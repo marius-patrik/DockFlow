@@ -39,7 +39,7 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-29',
     title:
-      'Your own keys, your account: Keychain gains Service keys — save an AI provider key (OpenAI, Anthropic, OpenRouter, Groq or a custom endpoint, with a default model) to power Agent chat and inline assist, and an AcoustID key to identify Music tracks by Chromaprint fingerprint from the metadata view. GitHub connect also accepts a personal access token beside the device code.',
+      'Your own keys, your account: Keychain gains Service keys — save an AI provider key (OpenAI, Anthropic, OpenRouter, Groq or a custom endpoint, with a default model) to power Agent chat and inline assist, and an AcoustID key to identify Music tracks by Chromaprint fingerprint from the metadata view.',
     surface: 'Keychain, Agent, Music, Repository',
     target: { kind: 'panel', panelId: 'keychain' },
   },

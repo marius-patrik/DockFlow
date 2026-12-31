@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { hideDiffOriginalScrollbar } from '../../../packages/client/src/lib/scroll/hide-diff-original-scrollbar';
+import { hideDiffOriginalScrollbar } from '../../../packages/lib/src/scroll/hide-diff-original-scrollbar';
 import { parseCss } from '../../scripts/css-rules';
 
 const root = path.resolve(import.meta.dir, '../../..');

@@ -23,7 +23,10 @@ if (import.meta.main) {
   const { collectIndexAudit } = await import(
     '../../packages/server/src/database/collect-index-audit'
   );
-  const pool = new Pool({ connectionString: databaseUrl });
+  const pool = new Pool({
+    connectionString: databaseUrl,
+    options: '-c search_path=app,auth,system,public,pg_temp',
+  });
   try {
     const report = await collectIndexAudit({
       query: async (text) => {

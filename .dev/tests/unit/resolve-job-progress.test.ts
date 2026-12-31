@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveJobProgress } from '../../../packages/client/src/lib/progress/resolve-job-progress';
+import { resolveJobProgress } from '../../../packages/lib/src/progress/resolve-job-progress';
 
 describe('resolveJobProgress (progress honesty, UX §10)', () => {
   test('queued and unreported jobs show a stage, never a fabricated 0%', () => {

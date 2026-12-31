@@ -2,8 +2,8 @@
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-podcast-depth-0002 -->
 parity state and open clauses live in the owning checklist
-[music.md](music.md) §Podcasts & audiobooks (measured 10/11 checked,
-1 open at conversion). Foundations: subscribe by RSS/Atom or Apple
+[music.md](music.md) §Podcasts & audiobooks (measured 10/
+ at conversion). Foundations: subscribe by RSS/Atom or Apple
 directory, episode sync, resume/played state, bookmarks, OPML,
 captions fetch.
 

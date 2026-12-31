@@ -9,8 +9,8 @@ import { queuedJobNotice } from '@/lib/async-data-jobs/queued-job-notice';
 import { resolveDataJobMode } from '@/lib/async-data-jobs/resolve-data-job-mode';
 import { workspaceErasureBlockedReason } from '@/lib/async-data-jobs/workspace-erasure-blocked-reason';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { useSetting } from '../lib/use-setting';
 
 export interface WorkspaceDataTarget {
   id: string;

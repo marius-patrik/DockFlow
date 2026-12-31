@@ -1,9 +1,9 @@
-import { parseGlobList } from '@dockflow/client/lib/workspace-search/parse-glob-list';
-import { parseRipgrepSearchOutput } from '@dockflow/client/lib/workspace-search/parse-ripgrep-search-output';
+import { parseGlobList } from '@dockflow/plugin-explorer/functions/workspace-search/parse-glob-list';
+import { parseRipgrepSearchOutput } from '@dockflow/plugin-explorer/functions/workspace-search/parse-ripgrep-search-output';
 import type {
   SearchMatchResult,
   WorkspaceSearchOptions,
-} from '@dockflow/client/lib/workspace-search/search-options';
+} from '@dockflow/plugin-explorer/functions/workspace-search/search-options';
 import { isEnvFile, isInternalWorkspacePath } from '../workspace-path';
 import { FILENAME_CAP, SEARCH_CAP } from './files-constants';
 import { ripgrepExclusions } from './ripgrep-exclusions';

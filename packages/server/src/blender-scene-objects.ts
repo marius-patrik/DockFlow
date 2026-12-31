@@ -12,8 +12,8 @@ import {
   normalizeSpeaker,
   type SceneObjectStatistics,
   speakerGainAt,
-} from '@dockflow/client/lib/blender/scene-objects';
-import type { BlenderObject } from '@dockflow/client/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-objects';
+import type { BlenderObject } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { cameraInput, emptyInput, lightInput, speakerInput } from './blender-scene-objects-input';

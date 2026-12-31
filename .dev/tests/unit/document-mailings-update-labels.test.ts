@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { updateLabels } from '../../../packages/client/src/lib/document/mailings-update-labels';
+import { updateLabels } from '@dockflow/plugin-document/functions/mailings-update-labels';
 
 const body = '«AddressBlock»\n«City»';
 

@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  listFormatStyle,
-  listMarkerLabel,
-  normalizeListFormat,
-  toAlpha,
-  toRoman,
-  typstListSetRule,
-} from '../../../packages/client/src/lib/document/list-format';
+import { listFormatStyle } from '@dockflow/plugin-document/functions/list-format-style';
+import { toRoman } from '@dockflow/plugin-document/functions/list-format-to-roman';
+import { listMarkerLabel } from '@dockflow/plugin-document/functions/list-marker-label';
+import { normalizeListFormat } from '@dockflow/plugin-document/functions/normalize-list-format';
+import { toAlpha } from '@dockflow/plugin-document/functions/to-alpha';
+import { typstListSetRule } from '@dockflow/plugin-document/functions/typst-list-set-rule';
 import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 const para = (text: string) => ({

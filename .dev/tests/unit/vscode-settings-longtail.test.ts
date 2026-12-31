@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveEditorSettingsOptions } from '@/lib/editor-options/resolve-editor-settings-options';
+import {
+  isExcludedPath,
+  parseFilesExclude,
+} from '@dockflow/lib/workbench-options/match-files-exclude';
+import { compactFolderChild } from '@dockflow/plugin-preferences/functions/compact-folder-chain';
+import { WORKSPACE_SETTING_KEYS } from '@dockflow/plugin-preferences/functions/workspace-setting-keys';
 import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain';
-import { isExcludedPath, parseFilesExclude } from '@/lib/workbench-options/match-files-exclude';
-import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
+import { resolveEditorSettingsOptions } from '../../../packages/lib/src/editor-options/resolve-editor-settings-options';
 import schemaJsonYaml from '../../../settings.yaml';
 
 const schemaJson: any = parseYaml(schemaJsonYaml);

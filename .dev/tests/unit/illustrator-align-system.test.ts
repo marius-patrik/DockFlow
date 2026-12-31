@@ -1,11 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  alignBounds,
-  alignCatalogue,
-  alignObjects,
-  distributeObjects,
-  snapToPixelGrid,
-} from '@dockflow/plugin-vector/functions/illustrator/align-system';
+import { alignBounds } from '@dockflow/plugin-vector/functions/illustrator/align-bounds';
+import { alignCatalogue } from '@dockflow/plugin-vector/functions/illustrator/align-catalogue';
+import { alignObjects } from '@dockflow/plugin-vector/functions/illustrator/align-objects';
+import { distributeObjects } from '@dockflow/plugin-vector/functions/illustrator/distribute-objects';
 import {
   createDocument,
   fillItem,
@@ -14,6 +11,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { snapToPixelGrid } from '@dockflow/plugin-vector/functions/illustrator/snap-to-pixel-grid';
 
 const shape = (id: string, x: number, y: number, w = 40, h = 20): VectorNode => ({
   kind: 'shape',

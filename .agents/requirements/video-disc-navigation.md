@@ -94,4 +94,4 @@ chapters), extract the playlist and probe the output duration;
 build a DVD folder with generated VOB + IFO fixtures, inspect
 (region/chapters/angles), extract angle 2.
 
-Status: built slice 22 (2026-12-27), parity 234 → 235 checked. <!-- req:video-disc-navigation-0022 -->
+Status: built slice 22 (2026-12-27), parity 234 → . <!-- req:video-disc-navigation-0022 -->

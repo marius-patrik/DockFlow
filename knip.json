@@ -19,6 +19,14 @@
       "entry": ["src/index.tsx", "src/panels/*.tsx"],
       "project": ["src/**/*.{ts,tsx}"]
     },
+    "packages/core": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.{ts,tsx}"]
+    },
+    "packages/framework": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.{ts,tsx}"]
+    },
     "packages/lib": {
       "entry": [
         "src/accessibility/*.ts",
@@ -94,6 +102,7 @@
         "src/tab-sizing.ts",
         "src/theme-import/*.ts",
         "src/theme-registry.ts",
+        "src/theme-var-usage-data.ts",
         "src/theme-registry/*.ts",
         "src/theme-schedule/*.ts",
         "src/theme-stack.ts",
@@ -125,24 +134,50 @@
         "src/prompt/*.ts",
         "src/confirm/*.ts",
         "src/profile-sync/*.ts",
-        "src/perf/*.ts"
+        "src/perf/*.ts",
+        "src/app-search-input-visible.ts",
+        "src/resolve-app-search-inputs.ts",
+        "src/use-app-search-input.ts",
+        "src/close-socket-quietly.ts",
+        "src/terminal-sessions/*.ts",
+        "src/confirm/*.ts",
+        "src/context-bus-core.ts",
+        "src/form-recovery/*.ts",
+        "src/panel-states/*.ts",
+        "src/scroll/*.ts",
+        "src/smart-defaults/*.ts",
+        "src/clipper-boolean.ts",
+        "src/number-format/*.ts",
+        "src/components/panel-states/*.tsx",
+        "src/panel-ux/*.ts",
+        "src/perf/*.ts",
+        "src/send-key/*.ts"
       ],
+      "project": ["src/**/*.{ts,tsx}"]
+    },
+    "packages/sdk": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.{ts,tsx}"]
+    },
+    "packages/server": {
+      "entry": ["src/index.ts", "src/acp/mock-agent.ts", "src/db/migrate.ts"],
       "project": ["src/**/*.{ts,tsx}"]
     },
     "plugins/diagram": {
       "entry": ["components/FlowPanel.tsx", "functions/diagram-model.ts"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
-    "packages/server": {
-      "entry": ["src/index.ts", "src/acp/mock-agent.ts", "src/db/migrate.ts"],
-      "project": ["src/**/*.{ts,tsx}"]
-    },
     "plugins/layout": {
       "entry": ["components/LayoutEditorPanel.tsx"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/document": {
-      "entry": ["components/PdfPanel.tsx", "components/PdfTools.tsx"],
+      "entry": [
+        "components/DocumentPanel.tsx",
+        "components/PdfPanel.tsx",
+        "components/PdfTools.tsx",
+        "functions/*.ts"
+      ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/sheet": {
@@ -154,11 +189,119 @@
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/image": {
-      "entry": ["components/ImagePanel.tsx"],
+      "entry": ["components/ImagePanel.tsx", "components/ImagePanelIcon.tsx", "functions/*.ts"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/vector": {
-      "entry": ["components/IllustratorPanel.tsx"],
+      "entry": ["components/IllustratorPanel.tsx", "functions/*.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/code": {
+      "entry": [
+        "components/EditorBreadcrumbs.tsx",
+        "components/EditorExternalChangeBanner.tsx",
+        "components/ProblemsPanel.tsx",
+        "functions/editor-breadcrumb-segments.ts",
+        "functions/filter-problem-files.ts"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/terminal": {
+      "entry": ["components/TerminalPanel.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/appearance": {
+      "entry": ["components/AppearancePanel.tsx", "components/ThemeEditor.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/git": {
+      "entry": ["components/GitPanel.tsx", "components/SourceControl.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/forge": {
+      "entry": [
+        "components/GitHubPanel.tsx",
+        "components/GitHubBrowser.tsx",
+        "components/GitHubConnectDialog.tsx",
+        "components/RepoSelector.tsx"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/pcb": {
+      "entry": ["components/KicadPanel.tsx", "functions/*.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/keychain": {
+      "entry": [
+        "components/KeychainPanel.tsx",
+        "components/KeychainBridgeHost.tsx",
+        "components/keychain-share-redeem-host.tsx",
+        "functions/*.ts"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/3d": {
+      "entry": ["components/BlenderPanel.tsx", "functions/*.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/preferences": {
+      "entry": ["components/SettingsPanel.tsx", "components/SettingsButton.tsx", "functions/*.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/cad": {
+      "entry": ["components/CadPanel.tsx", "functions/*.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/browser": {
+      "entry": ["components/BrowserPanel.tsx", "functions/*.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/slide": {
+      "entry": ["components/SlidePanel.tsx", "functions/*.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/remote": {
+      "entry": [
+        "components/RemotePanel.tsx",
+        "components/HostSwitcher.tsx",
+        "components/RemoteServerSwitcher.tsx",
+        "components/HostAccessAdmin.tsx",
+        "functions/**/*.ts"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/explorer": {
+      "entry": [
+        "components/FileExplorerPanel.tsx",
+        "components/SearchEditorPanel.tsx",
+        "components/FileTree.tsx",
+        "components/SearchView.tsx",
+        "components/file-icons.tsx",
+        "functions/**/*.ts"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/agent": {
+      "entry": [
+        "components/AgentPanel.tsx",
+        "components/McpUiCommandHost.tsx",
+        "components/agent/api.ts",
+        "components/agent/markdown.tsx",
+        "functions/**/*.ts"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/database": {
+      "entry": ["functions/**/*.ts"],
+      "project": ["functions/**/*.ts"]
+    },
+    "plugins/music": {
+      "entry": [
+        "components/MusicPanel.tsx",
+        "components/MusicStatusElement.tsx",
+        "components/client-entry.ts",
+        "functions/**/*.ts"
+      ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

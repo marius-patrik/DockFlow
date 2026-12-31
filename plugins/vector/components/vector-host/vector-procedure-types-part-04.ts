@@ -282,6 +282,20 @@ export interface VectorProcedureTypesPart04 {
       svg: string;
     };
   };
+  importWorkspaceFile: {
+    kind: 'mutation';
+    input: {
+      path: string;
+    };
+    output: {
+      document: import('../../functions/illustrator/model/part-02').VectorDocument;
+      report: {
+        format: string;
+        objects: number;
+        conversions: string[];
+      };
+    };
+  };
   importFile: {
     kind: 'mutation';
     input: {

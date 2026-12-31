@@ -1,4 +1,3 @@
-import { unzipFiles, zipFiles } from '../../packages/client/src/lib/profile-zip';
 import {
   BUILTIN_PROFILES,
   EMPTY_PROFILE_STATE,
@@ -10,6 +9,8 @@ import {
   resolveThemedValues,
   stackPatch,
 } from '../../packages/client/src/lib/theme-stack';
+import { unzipFiles } from '../../packages/client/src/lib/unzip-files';
+import { zipFiles } from '../../packages/client/src/lib/zip-files';
 
 let failures = 0;
 const check = (name: string, ok: boolean) => {

@@ -2,8 +2,8 @@
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-playback-engine-0002 -->
 parity state and open clauses live in the owning checklist
-[music.md](music.md) §Playback engine (measured 20/34 checked,
-14 open at conversion). No new dependencies: WebAudio
+[music.md](music.md) §Playback engine (measured 20/
+ at conversion). No new dependencies: WebAudio
 (BiquadFilter, StereoPanner, DynamicsCompressor, Gain) is the DSP
 platform; pure decision logic lives in
 `packages/client/src/lib/music-playback-engine.ts` so panel, server

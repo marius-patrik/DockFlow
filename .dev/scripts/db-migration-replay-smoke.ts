@@ -10,6 +10,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Client } from 'pg';
+import {
+  applyMigration,
+  migrationHash,
+  parseMigrationJournal,
+} from '../../packages/server/src/db/migrate';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {
@@ -33,10 +38,10 @@ const migrationsDir = path.join(
   'db',
   'migrations',
 );
-const journal = JSON.parse(
+const entries = parseMigrationJournal(
   readFileSync(path.join(migrationsDir, 'meta', '_journal.json'), 'utf8'),
-) as { entries: Array<{ tag: string }> };
-const tags = journal.entries.map((entry) => entry.tag);
+);
+const tags = entries.map((entry) => entry.tag);
 const files = readdirSync(migrationsDir)
   .filter((file) => file.endsWith('.sql'))
   .map((file) => file.replace(/\.sql$/, ''))
@@ -53,12 +58,20 @@ function scratchUrl(name: string): string {
 }
 
 async function applyMigrations(client: Client, subset: string[]): Promise<void> {
+  // Through the real migrator path: transactional migrations commit
+  // whole, non-transactional concurrent-index migrations (0070)
+  // run outside a transaction — a whole-file query would wrap them
+  // in an implicit transaction and Postgres would refuse.
+  await client.query('create schema if not exists drizzle');
+  await client.query(
+    'create table if not exists drizzle.__drizzle_migrations ' +
+      '(id serial primary key, hash text not null, created_at bigint)',
+  );
   for (const tag of subset) {
-    const sql = readFileSync(path.join(migrationsDir, `${tag}.sql`), 'utf8').replaceAll(
-      '--> statement-breakpoint',
-      '\n',
-    );
-    await client.query(sql);
+    const entry = entries.find((candidate) => candidate.tag === tag);
+    if (!entry) throw new Error(`unknown migration tag ${tag}`);
+    const sql = readFileSync(path.join(migrationsDir, `${tag}.sql`), 'utf8');
+    await applyMigration(client, { ...entry, hash: migrationHash(sql), sql });
   }
 }
 
@@ -90,7 +103,7 @@ let emptyClient: Client | undefined;
 try {
   emptyClient = await replay(emptyName, tags);
   const tables = await emptyClient.query(
-    `select count(*)::int as n from information_schema.tables where table_schema = 'public'`,
+    `select count(*)::int as n from information_schema.tables where table_schema in ('app','auth','system')`,
   );
   check(
     `migration chain replays from empty (${tags.length} migrations)`,

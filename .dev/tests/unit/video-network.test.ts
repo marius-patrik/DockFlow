@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  classifyStreamUrl,
-  mapNetworkError,
-  parseDashMpd,
-  parseHlsPlaylist,
-  parseIcecastDirectory,
-  parseM3uPlaylist,
-  parsePlsPlaylist,
-  parsePodcastFeed,
-  reconnectDelayMs,
-} from '../../../packages/client/src/lib/video-network';
+import { classifyStreamUrl } from '../../../packages/client/src/lib/classify-stream-url';
+import { mapNetworkError } from '../../../packages/client/src/lib/map-network-error';
+import { parseDashMpd } from '../../../packages/client/src/lib/parse-dash-mpd';
+import { parseHlsPlaylist } from '../../../packages/client/src/lib/parse-hls-playlist';
+import { parseIcecastDirectory } from '../../../packages/client/src/lib/parse-icecast-directory';
+import { parseM3uPlaylist } from '../../../packages/client/src/lib/parse-m3u-playlist';
+import { parsePlsPlaylist } from '../../../packages/client/src/lib/parse-pls-playlist';
+import { parsePodcastFeed } from '../../../packages/client/src/lib/parse-podcast-feed';
+import { reconnectDelayMs } from '../../../packages/client/src/lib/reconnect-delay-ms';
 
 describe('classifyStreamUrl', () => {
   test('direct kinds', () => {

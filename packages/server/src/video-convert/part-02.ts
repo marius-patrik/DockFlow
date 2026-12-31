@@ -2,27 +2,22 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import {
-  buildExtractArgs,
-  CONVERT_PROFILES,
-  concatListContent,
-  outputNameFor,
-  validateSoutUrl,
-} from '@dockflow/client/lib/video-convert';
+import { applySoutUrlOptions } from '@dockflow/client/lib/apply-sout-url-options';
+import { buildExtractArgs } from '@dockflow/client/lib/build-extract-args';
+import { buildTeeOutput } from '@dockflow/client/lib/build-tee-output';
+import { concatListContent } from '@dockflow/client/lib/concat-list-content';
+import { outputNameFor } from '@dockflow/client/lib/output-name-for';
+import { parseSoutDestination } from '@dockflow/client/lib/parse-sout-destination';
+import { validateSoutUrl } from '@dockflow/client/lib/validate-sout-url';
+import { CONVERT_PROFILES } from '@dockflow/client/lib/video-convert';
 import { MUXERS, VIDEO_ENCODERS } from '@dockflow/client/lib/video-encoding';
-import {
-  applySoutUrlOptions,
-  buildTeeOutput,
-  parseSoutDestination,
-  type TeeSlave,
-} from '@dockflow/client/lib/video-sout';
+import type { TeeSlave } from '@dockflow/client/lib/video-sout';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { hostProcedure } from '../procedure';
-import type { Schedule, SoutTokenEntry, VideoJob } from './part-01';
 import {
   armSchedule,
   convertOptionsInput,
@@ -37,13 +32,16 @@ import {
   resolveInput,
   resolveProfile,
   runFfmpeg,
+  type Schedule,
   SOUT_DIR,
+  type SoutTokenEntry,
   schedules,
   soutTokens,
   startConvertJob,
   startRecordJob,
   startSapAnnouncer,
   uniqueOutput,
+  type VideoJob,
 } from './part-01';
 
 export const videoConvertProcedures = {
@@ -297,7 +295,7 @@ export const videoConvertProcedures = {
     .input(z.object({ id: z.string().uuid() }))
     .mutation(({ ctx, input }) => {
       const schedule = schedules.get(input.id);
-      if (schedule?.userId === ctx.session.user.id) {
+      if (schedule && schedule.userId === ctx.session.user.id) {
         if (schedule.timer) clearTimeout(schedule.timer);
         schedules.delete(input.id);
       }

@@ -1,5 +1,6 @@
-import { normalizeListFormat, typstListSetRule } from '@dockflow/client/lib/document/list-format';
 import type { TiptapNode } from '@dockflow/lib/document-types';
+import { normalizeListFormat } from '@dockflow/plugin-document/functions/normalize-list-format';
+import { typstListSetRule } from '@dockflow/plugin-document/functions/typst-list-set-rule';
 import { blockToTypst } from './block-to-typst';
 import { inlinesToTypst } from './inlines-to-typst';
 

@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  patchRingBlend,
-  resamplePolyline,
-  resolveExtend,
-  resolvePatch,
-  resolveRuled,
-  resolveSweepSurface,
-  resolveTrim,
-  samplePolyline,
-  surfaceCatalogue,
-  sweepSections,
-} from '../../../packages/client/src/lib/cad/surfaces';
+import { patchRingBlend } from '@dockflow/plugin-cad/functions/patch-ring-blend';
+import { resamplePolyline } from '@dockflow/plugin-cad/functions/resample-polyline';
+import { resolveExtend } from '@dockflow/plugin-cad/functions/resolve-extend';
+import { resolvePatch } from '@dockflow/plugin-cad/functions/resolve-patch';
+import { resolveRuled } from '@dockflow/plugin-cad/functions/resolve-ruled';
+import { resolveSweepSurface } from '@dockflow/plugin-cad/functions/resolve-sweep-surface';
+import { resolveTrim } from '@dockflow/plugin-cad/functions/resolve-trim';
+import { samplePolyline } from '@dockflow/plugin-cad/functions/sample-polyline';
+import { surfaceCatalogue } from '@dockflow/plugin-cad/functions/surfaces-surface-catalogue';
+import { sweepSections } from '@dockflow/plugin-cad/functions/sweep-sections';
 
 describe('cad surfaces (slice 32)', () => {
   test('catalogue lists every kind and option set', () => {

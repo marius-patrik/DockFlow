@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  autoSum,
-  copyCells,
-  cutCells,
-  fillRange,
-  pasteCells,
-  seriesFill,
-  shiftFormula,
-} from '../../../plugins/sheet/functions/sheet-clipboard';
-import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { autoSum } from '../../../packages/client/src/lib/auto-sum';
+import { copyCells } from '../../../packages/client/src/lib/copy-cells';
+import { cutCells } from '../../../packages/client/src/lib/cut-cells';
+import { fillRange } from '../../../packages/client/src/lib/fill-range';
+import { pasteCells } from '../../../packages/client/src/lib/paste-cells';
+import { seriesFill } from '../../../packages/client/src/lib/series-fill';
+import { shiftFormula } from '../../../packages/client/src/lib/shift-formula';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Clipboard');

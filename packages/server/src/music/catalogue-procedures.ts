@@ -1,8 +1,10 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { fetchLyrics, foldText, searchCatalogue } from '../music-catalogue';
+import { fetchLyrics } from '../fetch-lyrics';
+import { foldText } from '../fold-text';
 import { hostProcedure, protectedProcedure } from '../procedure';
+import { searchCatalogue } from '../search-catalogue';
 import { runCommand } from './run-command';
 import { ytDlpPath } from './yt-dlp-path';
 

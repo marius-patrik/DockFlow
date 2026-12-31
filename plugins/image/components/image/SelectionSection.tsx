@@ -1,5 +1,7 @@
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getImageHost } from '../image-host/get-image-host';
@@ -55,7 +57,7 @@ export function SelectionSection({ doc }: { doc: Doc }) {
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label="Search selection checks"
             className={inputCls}
             placeholder="Search selection checks…"
@@ -116,11 +118,10 @@ export function SelectionSection({ doc }: { doc: Doc }) {
             />
           </div>
           <label className="flex items-center gap-1">
-            <input
+            <Checkbox
               aria-label="Smart radius"
-              type="checkbox"
               checked={smartRadius}
-              onChange={(e) => setSmartRadius(e.target.checked)}
+              onCheckedChange={(e) => setSmartRadius(e)}
             />
             Smart radius
           </label>

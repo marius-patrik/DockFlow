@@ -6,7 +6,7 @@ import {
   RIBBON_DISPLAY_MODES,
   resolveRibbonVisibility,
   toggleRibbonCollapsed,
-} from '../../../packages/client/src/lib/document/ribbon-display';
+} from '@dockflow/plugin-document/functions/ribbon-display';
 
 describe('document ribbon display options (§1)', () => {
   test('catalogue is the three Word modes, defaulting to tabs and commands', () => {

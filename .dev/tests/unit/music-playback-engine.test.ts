@@ -1,19 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { parsePlaybackPrefs } from '../../../packages/client/src/lib/music-playback';
-import {
-  dspSpec,
-  introSkipDue,
-  normaliseBufferedRanges,
-  parseResumeMap,
-  playbackRecoveryPlan,
-  recallOutputVolume,
-  recordResume,
-  rememberOutputVolume,
-  resolvePlaybackGain,
-  seekBarModel,
-  shouldResume,
-  sleepStopOnTrackEnd,
-} from '../../../packages/client/src/lib/music-playback-engine';
+import { dspSpec } from '../../../packages/client/src/lib/dsp-spec';
+import { introSkipDue } from '../../../packages/client/src/lib/intro-skip-due';
+import { parsePlaybackPrefs } from '../../../packages/client/src/lib/music-playback-parse-playback-prefs';
+import { normaliseBufferedRanges } from '../../../packages/client/src/lib/normalise-buffered-ranges';
+import { parseResumeMap } from '../../../packages/client/src/lib/parse-resume-map';
+import { playbackRecoveryPlan } from '../../../packages/client/src/lib/playback-recovery-plan';
+import { recallOutputVolume } from '../../../packages/client/src/lib/recall-output-volume';
+import { recordResume } from '../../../packages/client/src/lib/record-resume';
+import { rememberOutputVolume } from '../../../packages/client/src/lib/remember-output-volume';
+import { resolvePlaybackGain } from '../../../packages/client/src/lib/resolve-playback-gain';
+import { seekBarModel } from '../../../packages/client/src/lib/seek-bar-model';
+import { shouldResume } from '../../../packages/client/src/lib/should-resume';
+import { sleepStopOnTrackEnd } from '../../../packages/client/src/lib/sleep-stop-on-track-end';
 
 describe('music playback engine (slice 32)', () => {
   test('replaygain track/album, peak limiting, loudness fallback, off', () => {

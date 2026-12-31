@@ -18,7 +18,13 @@ if (!process.env.DATABASE_URL) {
   process.exit(2);
 }
 
-const client = new Client({ connectionString: process.env.DATABASE_URL });
+// "user" lives in the auth schema (migration 0064); pin the namespace
+// search_path like the server pool, or a bare client on a database
+// whose role has no pinned search_path (fresh CI) hits 42P01.
+const client = new Client({
+  connectionString: process.env.DATABASE_URL,
+  options: '-c search_path=app,auth,system,public,pg_temp',
+});
 await client.connect();
 try {
   const { rows } = await client.query<{ id: string; email: string }>(

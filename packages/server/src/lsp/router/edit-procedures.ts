@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import { hostProcedure } from '../../procedure';
-import { fileUriToPath, relativeToRoot } from '../file-uri';
-import { sessionForPath } from '../host';
-import { summariseWorkspaceEdit, type WorkspaceEditLike } from '../workspace-edit';
+import { fileUriToPath } from '../file-uri-to-path';
+import { relativeToRoot } from '../relative-to-root';
+import { sessionForPath } from '../session-for-path';
+import { summariseWorkspaceEdit } from '../summarise-workspace-edit';
+import type { WorkspaceEditLike } from '../workspace-edit';
 import { checkedPath } from './checked-path';
 import { type CodeActionLike, fetchCodeActions } from './fetch-code-actions';
 import { pathInput, positionInput, RESULT_CAP, rangeInput } from './router-inputs';

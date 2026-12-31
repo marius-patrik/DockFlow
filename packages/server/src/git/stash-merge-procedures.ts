@@ -1,5 +1,5 @@
-import { parseStashList } from '@dockflow/client/lib/git/parse-stash-list';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { parseStashList } from '@dockflow/plugin-git/functions/git/parse-stash-list';
 import { z } from 'zod';
 import { remoteGit } from '../hosts/remote-git';
 import { hostProcedure } from '../procedure';

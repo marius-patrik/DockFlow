@@ -3,7 +3,7 @@
 Status: implemented. This file is the module contract code links to; <!-- req:cad-bodies-0002 -->
 parity state and open clauses live in the owning requirements
 checklist [`fusion360.md`](fusion360.md) §4 ("Bodies and components
-in modelling", 8 boxes).
+in modelling", .
 
 ## Scope <!-- req:cad-bodies-0003 -->
 
@@ -25,7 +25,7 @@ in modelling", 8 boxes).
   `CadComponentDefinition.origin` (independent origin transform),
   `componentId` on every solid feature (sketches already had it) so
   the active component owns new timeline features.
-- Engine (`packages/client/src/lib/cad/bodies.ts`, pure): reconcile body metadata <!-- req:cad-bodies-0014 -->
+- Engine (`plugins/cad/functions/bodies.ts`, pure): reconcile body metadata <!-- req:cad-bodies-0014 -->
   with kernel solids, rename/material/visibility, body↔component
   conversion (features move with the body; reverse dissolves the
   instance and reports removed joints/groups), activate + stamp new

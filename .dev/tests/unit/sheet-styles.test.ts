@@ -1,21 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { applyCellFormat } from '../../../plugins/sheet/functions/sheet-format';
-import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
-import {
-  applyCellStyle,
-  applyTableStyle,
-  BUILTIN_TABLE_STYLES,
-  cellStyleCatalogue,
-  deleteCellStyle,
-  deleteTableStyle,
-  duplicateCellStyle,
-  mergeCellStyles,
-  patchFromStyleObject,
-  tableStyleCatalogue,
-  tint,
-  upsertCellStyle,
-  upsertTableStyle,
-} from '../../../plugins/sheet/functions/sheet-styles';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { BUILTIN_TABLE_STYLES } from '@dockflow/plugin-sheet/functions/sheet-styles';
+import { applyCellFormat } from '../../../packages/client/src/lib/apply-cell-format';
+import { applyTableStyle } from '../../../packages/client/src/lib/apply-table-style';
+import { deleteTableStyle } from '../../../packages/client/src/lib/delete-table-style';
+import { patchFromStyleObject } from '../../../packages/client/src/lib/patch-from-style-object';
+import { applyCellStyle } from '../../../packages/client/src/lib/sheet-styles-apply-cell-style';
+import { cellStyleCatalogue } from '../../../packages/client/src/lib/sheet-styles-cell-style-catalogue';
+import { deleteCellStyle } from '../../../packages/client/src/lib/sheet-styles-delete-cell-style';
+import { duplicateCellStyle } from '../../../packages/client/src/lib/sheet-styles-duplicate-cell-style';
+import { mergeCellStyles } from '../../../packages/client/src/lib/sheet-styles-merge-cell-styles';
+import { upsertCellStyle } from '../../../packages/client/src/lib/sheet-styles-upsert-cell-style';
+import { tableStyleCatalogue } from '../../../packages/client/src/lib/table-style-catalogue';
+import { tint } from '../../../packages/client/src/lib/tint';
+import { upsertTableStyle } from '../../../packages/client/src/lib/upsert-table-style';
 
 function seeded(): SheetWorkbook {
   const workbook = blankWorkbook('Styles');

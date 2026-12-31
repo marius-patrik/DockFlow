@@ -1,14 +1,14 @@
-import { blobs, clipboardItems } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, ilike, inArray, lt, or } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import type { BlobStore } from './blob-store';
+import { clipboardBlobStore } from './clipboard-blob-store';
 import { clipboardItemInput } from './clipboard-item-input';
-import { clipboardKeysetPage } from './clipboard-keyset-page';
-import { decodeClipboardCursor } from './decode-clipboard-cursor';
+import { blobs, clipboardItems } from './db/schema';
+import { CLIPBOARD_PAGE_MAX, listClipboardItems } from './list-clipboard-items';
 import { parseClipboardImageDataUrl } from './parse-clipboard-image-data-url';
-import { protectedProcedure, requireDb, t } from './procedure';
-import { resolveBlobStore } from './s3-blob-store';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
+import { type ClipboardRow, serializeClipboardItem } from './serialize-clipboard-item';
 import { storeClipboardImage } from './store-clipboard-image';
 
 /**
@@ -25,48 +25,14 @@ import { storeClipboardImage } from './store-clipboard-image';
  * `limit` unpinned items; pinned items are never pruned.
  */
 
-const MAX_LIST_BYTES = 8 * 1024 * 1024;
-
-let store: BlobStore | undefined;
-function blobStore(): BlobStore {
-  store ??= resolveBlobStore();
-  return store;
-}
-
-type ClipboardRow = typeof clipboardItems.$inferSelect & {
-  imageContentType?: string | null;
-  imageSizeBytes?: number | null;
-};
-
-async function serialize(row: ClipboardRow) {
-  let imageDataUrl = row.imageDataUrl;
-  if (!imageDataUrl && row.imageBlobSha) {
-    const bytes = await blobStore().get(row.imageBlobSha);
-    imageDataUrl = `data:${row.imageContentType ?? 'image/png'};base64,${Buffer.from(bytes).toString('base64')}`;
-  }
-  return {
-    id: row.id,
-    kind: row.kind as 'text' | 'html' | 'image' | 'files',
-    text: row.text,
-    html: row.html,
-    imageDataUrl,
-    preview: row.preview,
-    source: row.source,
-    pinned: row.pinned,
-    hash: row.hash,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-  };
-}
-
 async function serializeWithBlob(db: ReturnType<typeof requireDb>, row: ClipboardRow) {
-  if (!row.imageBlobSha || row.imageContentType !== undefined) return serialize(row);
+  if (!row.imageBlobSha || row.imageContentType !== undefined) return serializeClipboardItem(row);
   const [blob] = await db
     .select({ contentType: blobs.contentType, sizeBytes: blobs.sizeBytes })
     .from(blobs)
     .where(eq(blobs.sha256, row.imageBlobSha))
     .limit(1);
-  return serialize({
+  return serializeClipboardItem({
     ...row,
     imageContentType: blob?.contentType ?? null,
     imageSizeBytes: blob?.sizeBytes ?? null,
@@ -74,94 +40,21 @@ async function serializeWithBlob(db: ReturnType<typeof requireDb>, row: Clipboar
 }
 
 export const clipboardRouter = t.router({
-  /**
-   * One keyset page of history (database.md §22), pinned-first
-   * then newest-first on `(pinned, updated_at, id)`; pass the
-   * returned `nextCursor` back as `cursor` for the next page.
-   * The search query narrows in SQL before paging, so a cursor
-   * always resumes inside the same filtered ordering.
-   */
+  // Keyset pagination on (pinned, updated_at, id) desc (§22):
+  // returns { items, nextCursor } like browser.bookmarks.list,
+  // byte-bounded per page. Auto-projects as MCP tool
+  // clipboard.list with the same shape (gated class).
   list: protectedProcedure
     .input(
       z
         .object({
           query: z.string().trim().max(200).optional(),
-          limit: z.number().int().min(1).max(500).default(200),
-          cursor: z.string().max(512).optional(),
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(CLIPBOARD_PAGE_MAX).optional(),
         })
         .optional(),
     )
-    .query(async ({ ctx, input }) => {
-      const db = requireDb();
-      const query = input?.query;
-      const limit = input?.limit ?? 200;
-      const cursor = input?.cursor ? decodeClipboardCursor(input.cursor) : null;
-      const cursorUpdatedAt = cursor ? new Date(cursor.updatedAt) : null;
-      const rows = await db
-        .select({
-          item: clipboardItems,
-          imageContentType: blobs.contentType,
-          imageSizeBytes: blobs.sizeBytes,
-        })
-        .from(clipboardItems)
-        .leftJoin(blobs, eq(blobs.sha256, clipboardItems.imageBlobSha))
-        .where(
-          and(
-            eq(clipboardItems.userId, ctx.session.user.id),
-            query
-              ? or(
-                  ilike(clipboardItems.preview, `%${query}%`),
-                  ilike(clipboardItems.text, `%${query}%`),
-                )
-              : undefined,
-            // Strictly after the cursor tuple in pinned/updatedAt/id
-            // descending order (false < true, so an unpinned cursor
-            // never re-enters the pinned partition).
-            cursor && cursorUpdatedAt
-              ? or(
-                  lt(clipboardItems.pinned, cursor.pinned),
-                  and(
-                    eq(clipboardItems.pinned, cursor.pinned),
-                    lt(clipboardItems.updatedAt, cursorUpdatedAt),
-                  ),
-                  and(
-                    eq(clipboardItems.pinned, cursor.pinned),
-                    eq(clipboardItems.updatedAt, cursorUpdatedAt),
-                    lt(clipboardItems.id, cursor.id),
-                  ),
-                )
-              : undefined,
-          ),
-        )
-        .orderBy(
-          desc(clipboardItems.pinned),
-          desc(clipboardItems.updatedAt),
-          desc(clipboardItems.id),
-        )
-        .limit(limit + 1);
-      // Bound the response by bytes, not just rows: 500 rows x ~2 MB
-      // payloads would otherwise be a ~1 GB JSON response. The page
-      // helper applies both bounds and mints nextCursor from the
-      // last returned row, so byte truncation resumes exactly
-      // where it stopped instead of dropping the tail.
-      const page = clipboardKeysetPage(
-        rows.map(({ item, imageContentType, imageSizeBytes }) => ({
-          ...item,
-          imageContentType,
-          imageSizeBytes,
-        })),
-        limit,
-        (row) => {
-          // Blob images travel as base64 data URLs on the wire.
-          const imageBytes =
-            row.imageDataUrl?.length ??
-            (row.imageSizeBytes ? Math.ceil((row.imageSizeBytes * 4) / 3) + 32 : 0);
-          return (row.text?.length ?? 0) + (row.html?.length ?? 0) + imageBytes;
-        },
-        MAX_LIST_BYTES,
-      );
-      return { items: await Promise.all(page.items.map(serialize)), nextCursor: page.nextCursor };
-    }),
+    .query(({ ctx, input }) => listClipboardItems(requireDb(), ctx.session.user.id, input ?? {})),
 
   /** Insert, or bump updatedAt when the same content is copied again. */
   add: protectedProcedure.input(clipboardItemInput).mutation(async ({ ctx, input }) => {
@@ -185,7 +78,9 @@ export const clipboardRouter = t.router({
       return serializeWithBlob(db, row!);
     }
     const parsed = input.imageDataUrl ? parseClipboardImageDataUrl(input.imageDataUrl) : null;
-    const imageBlobSha = parsed ? await storeClipboardImage(db, blobStore(), parsed) : null;
+    const imageBlobSha = parsed
+      ? await storeClipboardImage(db, clipboardBlobStore(), parsed)
+      : null;
     const [row] = await db
       .insert(clipboardItems)
       .values({
@@ -201,7 +96,7 @@ export const clipboardRouter = t.router({
         hash: input.hash,
       })
       .returning();
-    return serialize({ ...row!, imageContentType: parsed?.contentType ?? null });
+    return serializeClipboardItem({ ...row!, imageContentType: parsed?.contentType ?? null });
   }),
 
   setPinned: protectedProcedure
