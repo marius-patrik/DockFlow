@@ -23,3 +23,8 @@ Jobs set up their own full environment in the workflow; runners provide
 only OS, template runner binaries, and `gh` auth for the autoscaler.
 
 Pool: hosted + VM dynamic + desktop dynamic when on. Desktop is not always on and nothing depends on it being reachable; routing is by job requirements with hosted fallback, never stall waiting for a host.
+- `install-macos.sh` — Mac: launchd agent, same canonical autoscaler.
+Reserve first, CI remaining whole CPU: VM reserves agents (Patrik's
+app is not on the VM), desktop reserves Patrik's app/server + user,
+Mac reserves user session. Runner RAM is runtime-measured tree RSS,
+never an estimated budget; runners run below-normal priority.

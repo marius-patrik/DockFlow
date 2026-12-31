@@ -49,6 +49,7 @@ RestartSec=10
 Environment=HOME=/home/hatch
 Environment=PATH=/opt/hatch/bin:/opt/hatch-image/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Environment=DOCKFLOW_AUTOSCALER_HOST=annie-vm
+Environment=DOCKFLOW_AUTOSCALER_HOST_CLASS=linux-vm
 Environment=DOCKFLOW_RUNNER_TEMPLATE=/home/hatch/actions-runner-dockflow
 Environment=DOCKFLOW_AUTOSCALER_POLL=$(python3 -c "import json;print(json.load(open('$DIR/config.json'))['hosts']['linux-vm']['pollSeconds'])")
 Environment=RUNNER_ALLOW_RUNASROOT=1

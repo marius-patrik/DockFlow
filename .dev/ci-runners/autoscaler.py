@@ -4,10 +4,13 @@ poll queued jobs for the dockflow-ci label, spawn one ephemeral runner
 (one job, auto-deregister) per queued job up to machine capacity, kill
 idle ephemerals after timeout. Idle machine runs zero runners.
 
-Capacity is dynamic per poll, never a fixed cap: one runner per
-queued portable job, bounded only by measured headroom at that poll
-(available RAM above the canonical reserve, at the canonical RAM
-budget per runner, logical cpu count, and load). A fixed cap of 3
+Capacity is dynamic per poll, never a fixed cap: reserve first
+(VM: agents — Patrik's app is not on the VM; desktop: Patrik's
+app/server + user; Mac: user session), CI uses remaining whole
+CPU. One runner per queued job bounded by cpu-reserveCpu, RAM
+above reserve at runtime-measured runner-tree RSS (no estimated
+budget; one probe runner before first measurement), and load.
+Runners spawn below-normal priority so reserved work preempts CI. A fixed cap of 3
 on the desktop was removed 2026-12-31: queued=11, running=3/3,
 avail=4.7 GiB, cpu 20% — the cap, not the machine, was the limit;
 the rate-limit root was API polling, fixed by bounded scans and
@@ -177,12 +180,19 @@ def kill_tree(proc):
     except Exception:
         pass
 
-# Canonical dynamic-capacity parameters live in config.json
-# ("dynamic"); these defaults only apply if config is unreadable.
-_dyn = _cfg.get("dynamic", {})
-RESERVE_RAM_GB = float(_dyn.get("reserveRamGb", 1.5))
-RAM_PER_RUNNER_GB = float(_dyn.get("ramPerRunnerGb", 2))
-MAX_LOAD_PER_CPU = float(_dyn.get("maxLoadPerCpu", 2))
+# Canonical reserve per host class lives in config.json hosts[];
+# install scripts set DOCKFLOW_AUTOSCALER_HOST_CLASS. Defaults
+# reserve agents/app first if config is unreadable.
+HOST_CLASS = os.environ.get("DOCKFLOW_AUTOSCALER_HOST_CLASS", "")
+_host_cfg = _cfg.get("hosts", {}).get(HOST_CLASS, {})
+RESERVE_CPU = int(_host_cfg.get("reserveCpu", 2))
+RESERVE_RAM_GB = float(_host_cfg.get("reserveRamGb", 3))
+RESERVE_FOR = _host_cfg.get("reserveFor", "agents/app")
+_STATE = pathlib.Path(__file__).parent / ".measured-runner-ram.json"
+def _load_measured():
+    try: return float(json.loads(_STATE.read_text())["gb"])
+    except Exception: return None
+MEASURED_RAM_GB = _load_measured()
 
 
 def mem_gb():
@@ -224,31 +234,81 @@ def mem_gb():
         return None, None
 
 
-def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count):
+def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count,
+                 measured_ram_gb=None, reserve_cpu=None, reserve_ram_gb=None):
     """Runners to spawn this poll (pure; unit-tested).
 
-    Dynamic capacity = queued jobs, bounded by measured headroom:
-    logical cpus, available RAM above reserve at RAM_PER_RUNNER_GB
-    per new runner, and load. No fixed cap: a host with headroom
-    takes every queued job; a saturated host (VM measured
-    2026-12-31: avail 1.5 GiB, load1 23 on 4 cpu) takes none and
-    jobs stay queued for another host or GitHub-hosted fallback.
+    Reserve agents/app first: CI slots = cpu - reserve_cpu.
+    No spawn while load1 > cpu (reserved work already saturates
+    whole CPU; VM measured load1 ~49/4cpu agents, avail 1.9GiB).
+    RAM above reserve at measured runner-tree RSS; unmeasured
+    hosts spawn at most one probe runner to measure, never an
+    estimated budget.
     """
     want = queued - idle
     if want <= 0:
         return 0
-    if load1 is not None and load1 > MAX_LOAD_PER_CPU * cpu_count:
+    if load1 is not None and load1 > cpu_count:
         return 0
-    slots = min(want, cpu_count - running)
+    rc = RESERVE_CPU if reserve_cpu is None else reserve_cpu
+    rr = RESERVE_RAM_GB if reserve_ram_gb is None else reserve_ram_gb
+    slots = min(want, cpu_count - rc - running)
+    if slots <= 0:
+        return 0
     if avail_gb is not None:
-        ram_slots = int((avail_gb - RESERVE_RAM_GB) // RAM_PER_RUNNER_GB)
-        # One runner may start on a host with nothing running as
-        # long as reserve headroom exists; queueing forever on an
-        # otherwise idle host helps nobody.
-        if running == 0 and avail_gb > RESERVE_RAM_GB:
-            ram_slots = max(ram_slots, 1)
-        slots = min(slots, ram_slots)
+        if avail_gb <= rr:
+            return 0
+        if not measured_ram_gb:
+            return min(slots, 1) if running == 0 else 0
+        slots = min(slots, int((avail_gb - rr) // measured_ram_gb))
     return max(0, slots)
+
+
+def _process_table():
+    """{pid: (ppid, rss_gb)} cross-platform, best effort."""
+    table = {}
+    try:
+        if WINDOWS:
+            out = subprocess.run(["powershell", "-NoProfile", "-Command",
+                "Get-CimInstance Win32_Process | ForEach-Object { \"$($_.ProcessId) $($_.ParentProcessId) $($_.WorkingSetSize)\" }"],
+                capture_output=True, text=True, timeout=30).stdout
+            for line in out.splitlines():
+                a = line.split()
+                if len(a) == 3: table[int(a[0])] = (int(a[1]), int(a[2]) / 1024**3)
+        else:
+            out = subprocess.run(["ps", "-axo", "pid=,ppid=,rss="],
+                capture_output=True, text=True, timeout=30).stdout
+            for line in out.splitlines():
+                a = line.split()
+                if len(a) == 3: table[int(a[0])] = (int(a[1]), int(a[2]) / 1024**2)
+    except Exception:
+        pass
+    return table
+
+
+def measure_runner_ram():
+    """Max RSS GiB of a tracked runner tree; persist the max.
+
+    Measured, never estimated: desktop 2026-12-31 runner trees
+    ~0.24 GiB each vs the old guessed 2 GiB budget that left CPU
+    half idle. Returns current measured value or None."""
+    global MEASURED_RAM_GB
+    roots = [proc.pid for proc, _b, _d in children.values() if proc.poll() is None]
+    if roots:
+        table = _process_table()
+        kids = {}
+        for pid, (ppid, _rss) in table.items(): kids.setdefault(ppid, []).append(pid)
+        for root in roots:
+            total, stack, seen = 0.0, [root], set()
+            while stack:
+                pid = stack.pop()
+                if pid in seen or pid not in table: continue
+                seen.add(pid); total += table[pid][1]; stack += kids.get(pid, [])
+            if total > 0 and (MEASURED_RAM_GB is None or total > MEASURED_RAM_GB):
+                MEASURED_RAM_GB = total
+                try: _STATE.write_text(json.dumps({"gb": total}))
+                except Exception: pass
+    return MEASURED_RAM_GB
 
 
 CPU_COUNT = os.cpu_count() or 2
@@ -359,8 +419,13 @@ def spawn():
         print(f"config failed {name}: {r.stdout[-300:]} {r.stderr[-300:]}", flush=True)
         queue_delete(dest); return
     run = os.path.join(dest, "run.cmd") if WINDOWS else "./run.sh"
-    popen_kw = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS
-                else {"start_new_session": True})
+    # Below-normal priority: reserved agents/app preempt CI.
+    if WINDOWS:
+        popen_kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | 0x00004000}
+    else:
+        def _preexec():
+            os.setsid(); os.nice(10)
+        popen_kw = {"preexec_fn": _preexec}
     proc = subprocess.Popen([run], cwd=dest, stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL, **popen_kw)
     children[name] = (proc, time.time(), dest)
@@ -380,8 +445,9 @@ def reap(all_runners):
             queue_delete(dest); del children[name]
 
 def main():
-    print(f"autoscaler host={HOST} capacity=dynamic cpu={CPU_COUNT} "
-          f"total_ram_gb={_total_gb} label={LABEL} template={TEMPLATE}", flush=True)
+    print(f"autoscaler host={HOST} class={HOST_CLASS} capacity=dynamic cpu={CPU_COUNT} "
+          f"reserve_cpu={RESERVE_CPU} reserve_ram_gb={RESERVE_RAM_GB} reserve_for={RESERVE_FOR} "
+          f"measured_ram_gb={MEASURED_RAM_GB} total_ram_gb={_total_gb} label={LABEL}", flush=True)
     while True:
         try:
             all_runners = runners()
@@ -405,10 +471,12 @@ def main():
             except (AttributeError, OSError):
                 load1 = None
             running = max(len(children), host_running(all_runners))
+            measured = measure_runner_ram()
             want = spawn_budget(q, idle_runners(all_runners), running,
-                                avail_gb, load1, CPU_COUNT)
+                                avail_gb, load1, CPU_COUNT, measured)
             print(f"queued={q} running={running} avail_gb={avail_gb} "
-                  f"load1={load1} spawn={want}", flush=True)
+                  f"load1={load1} reserve_cpu={RESERVE_CPU} reserve_ram_gb={RESERVE_RAM_GB} "
+                  f"measured_ram_gb={measured} spawn={want}", flush=True)
             ts=[threading.Thread(target=spawn) for _ in range(want)]
             [t.start() for t in ts]; [t.join() for t in ts]
         except Exception as e:

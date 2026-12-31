@@ -25,24 +25,26 @@ function evaluate(expression: string): unknown {
 }
 
 describe('ci autoscaler dynamic capacity', () => {
-  test('no fixed cap: queued jobs spawn while measured headroom allows', () => {
-    // queued, idle, running, avail_gb, load1, cpu_count
+  test('reserve agents/app first, CI remaining whole CPU, measured RAM', () => {
+    // queued, idle, running, avail, load1, cpu, measured_ram, reserve_cpu, reserve_ram
     const budget = (args: string) => evaluate(`mod.spawn_budget(${args})`);
-    // Desktop measured 2026-12-31: queued 11, running 3 (old cap),
-    // avail 4.7 GiB, 12 logical cpu -> headroom for one more now,
-    // more as RAM frees; the fixed cap of 3 is gone.
-    expect(budget('11, 0, 3, 4.7, None, 12')).toBe(1);
-    // Idle desktop with RAM free takes the whole queue up to cpu.
-    expect(budget('11, 0, 0, 14, None, 12')).toBe(6);
-    expect(budget('20, 0, 0, 40, None, 12')).toBe(12);
-    // Idle runners already cover the queue.
-    expect(budget('2, 2, 0, 20, 1, 4')).toBe(0);
-    // VM measured 2026-12-31: avail 1.5 GiB, load1 23 on 4 cpu.
-    expect(budget('9, 0, 0, 1.5, 23, 4')).toBe(0);
-    // Load alone gates spawning even with RAM free.
-    expect(budget('7, 0, 0, 20, 9, 4')).toBe(0);
-    // Reserve RAM is never spent on a second runner.
-    expect(budget('7, 0, 1, 3.4, 1, 12')).toBe(0);
+    // Desktop reserve app/server: 12cpu-2 reserve, measured runner
+    // tree 0.35GiB, avail 4.7 reserveRam 4 -> RAM slots 2.
+    expect(budget('11, 0, 3, 4.7, None, 12, 0.35, 2, 4')).toBe(2);
+    // Idle desktop takes queue up to remaining whole CPU (10).
+    expect(budget('11, 0, 0, 14, None, 12, 0.35, 2, 4')).toBe(10);
+    expect(budget('20, 0, 0, 40, None, 12, 0.35, 2, 4')).toBe(10);
+    // VM reserve agents: load1 49/4cpu saturates, CI spawns none.
+    expect(budget('9, 0, 0, 1.9, 49, 4, 0.35, 2, 3')).toBe(0);
+    // VM quiet: 4cpu-2 agent reserve = 2 CI slots.
+    expect(budget('9, 0, 0, 6, 1, 4, 0.35, 2, 3')).toBe(2);
+    // Unmeasured RAM: one probe runner only, no estimated budget.
+    expect(budget('9, 0, 0, 14, None, 12, None, 2, 4')).toBe(1);
+    expect(budget('9, 0, 1, 14, None, 12, None, 2, 4')).toBe(0);
+    // Reserve RAM never spent.
+    expect(budget('7, 0, 1, 3.9, 1, 12, 0.35, 2, 4')).toBe(0);
+    // Idle runners cover queue.
+    expect(budget('2, 2, 0, 20, 1, 4, 0.35, 2, 3')).toBe(0);
   });
 
   test('reap kills only a runner proven idle, never unknown state', () => {
