@@ -17,6 +17,8 @@ import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { getActiveOmnibarContribution } from '@/lib/get-active-omnibar-contribution';
 import type { OmnibarSuggestion } from '@/lib/omnibar';
+import { firstSuggestionHighlight } from '@/lib/omnibar/first-suggestion-highlight';
+import { moveSuggestionHighlight } from '@/lib/omnibar/move-suggestion-highlight';
 import { openGlobalPalette } from '@/lib/open-global-palette';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { registerOmnibarFocusHandler } from '@/lib/register-omnibar-focus-handler';
@@ -129,7 +131,7 @@ export function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
         .then((results) => {
           if (fetchSeq.current !== seq) return;
           setSuggestions(results ?? []);
-          setHighlighted(-1);
+          setHighlighted(firstSuggestionHighlight(results ?? []));
           setDropdownOpen(true);
         })
         .catch(() => {
@@ -217,15 +219,11 @@ export function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     if (event.key === 'ArrowDown' && hasSuggestions) {
       event.preventDefault();
       setDropdownOpen(true);
-      setHighlighted((current) =>
-        suggestions.length === 0 ? -1 : (current + 1) % suggestions.length,
-      );
+      setHighlighted((current) => moveSuggestionHighlight(suggestions, current, 1));
     } else if (event.key === 'ArrowUp' && hasSuggestions) {
       event.preventDefault();
       setDropdownOpen(true);
-      setHighlighted((current) =>
-        suggestions.length === 0 ? -1 : current <= 0 ? suggestions.length - 1 : current - 1,
-      );
+      setHighlighted((current) => moveSuggestionHighlight(suggestions, current, -1));
     } else if (event.key === 'Enter' && !(multiline && event.shiftKey)) {
       event.preventDefault();
       const suggestion = dropdownOpen ? suggestions[highlighted] : undefined;
@@ -432,6 +430,7 @@ export function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
         <div
           id={listboxId}
           role="listbox"
+          onMouseLeave={() => setHighlighted(firstSuggestionHighlight(suggestions))}
           aria-label={contribution.modeLabel}
           className={cn(
             'absolute start-0 z-50 max-h-80 overflow-y-auto rounded-(--popover-radius) border border-border bg-popover p-1 text-popover-foreground shadow-(--popover-shadow)',
