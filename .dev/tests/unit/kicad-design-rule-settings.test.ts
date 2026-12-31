@@ -1,22 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, netIdFor } from '../../../packages/client/src/lib/kicad/board';
+import { emptyBoard, netIdFor } from '@dockflow/plugin-pcb/functions/board';
 import {
   type BoardDesignSetup,
   defaultBoardDesignSetup,
   defaultNetClass,
-} from '../../../packages/client/src/lib/kicad/board-setup';
+} from '@dockflow/plugin-pcb/functions/board-setup';
+import { defaultDesignRuleSettings } from '@dockflow/plugin-pcb/functions/default-design-rule-settings';
 import {
-  defaultDesignRuleSettings,
   designRuleSettingsReport,
   FALLBACK_DELAY_PS_PER_MM,
   netDelayPs,
-  normalizeDesignRuleSettings,
   resolveNetDisplay,
   resolveTeardropSettings,
   resolveViaProtection,
   teardropPlan,
-  validateDesignRuleSettings,
-} from '../../../packages/client/src/lib/kicad/design-rule-settings';
+} from '@dockflow/plugin-pcb/functions/design-rule-settings';
+import { normalizeDesignRuleSettings } from '@dockflow/plugin-pcb/functions/normalize-design-rule-settings';
+import { validateDesignRuleSettings } from '@dockflow/plugin-pcb/functions/validate-design-rule-settings';
 
 function setupWith(): BoardDesignSetup {
   const setup = defaultBoardDesignSetup();

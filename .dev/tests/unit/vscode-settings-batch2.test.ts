@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { parseYaml } from '@/lib/parse-yaml';
-import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
-import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
+import { resolveShowTabs } from '@dockflow/lib/workbench-options/resolve-show-tabs';
+import { resolveAutofetchPeriodMs } from '@dockflow/plugin-git/functions/resolve-git-autofetch';
 import {
   associatedLanguage,
   parseFileAssociations,
-} from '@/lib/workbench-options/match-file-associations';
-import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
-import { resolveAutofetchPeriodMs } from '@/lib/workbench-options/resolve-git-autofetch';
-import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
-import { resolveTitleBarStyle } from '@/lib/workbench-options/resolve-title-bar-style';
-import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
+} from '@dockflow/plugin-preferences/functions/match-file-associations';
+import { resolveFilesEncoding } from '@dockflow/plugin-preferences/functions/resolve-files-encoding';
+import { resolveTitleBarStyle } from '@dockflow/plugin-preferences/functions/resolve-title-bar-style';
+import { WORKSPACE_SETTING_KEYS } from '@dockflow/plugin-preferences/functions/workspace-setting-keys';
+import { parseYaml } from '@/lib/parse-yaml';
+import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
+import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import schemaYaml from '../../../settings.yaml';
 
 const schema = parseYaml<{

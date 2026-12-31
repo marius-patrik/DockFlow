@@ -1,10 +1,10 @@
+import { and, asc, eq, sql } from 'drizzle-orm';
 import {
   type ConversationParticipantRole,
   conversationParticipants,
   conversations,
-} from '@dockflow/client/db/schema';
-import { and, asc, eq, sql } from 'drizzle-orm';
-import type { requireDb } from './procedure';
+} from './db/schema';
+import type { requireDb } from './require-db';
 
 /**
  * Conversation participants mechanism (database.md §1): every

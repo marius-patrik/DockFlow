@@ -1,11 +1,9 @@
-import { githubWikiCloneUrl } from '@dockflow/client/lib/github-enterprise';
-import {
-  classifyWikiPage,
-  listWikiPages,
-  parseWikiHistory,
-  searchWikiPages,
-  wikiTitleFromPath,
-} from '@dockflow/client/lib/github-wiki';
+import { classifyWikiPage } from '@dockflow/client/lib/classify-wiki-page';
+import { githubWikiCloneUrl } from '@dockflow/client/lib/github-wiki-clone-url';
+import { listWikiPages } from '@dockflow/client/lib/list-wiki-pages';
+import { parseWikiHistory } from '@dockflow/client/lib/parse-wiki-history';
+import { searchWikiPages } from '@dockflow/client/lib/search-wiki-pages';
+import { wikiTitleFromPath } from '@dockflow/client/lib/wiki-title-from-path';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

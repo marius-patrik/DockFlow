@@ -2,18 +2,23 @@ import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-m
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
-import { promptText } from '@dockflow/lib/prompt/prompt-text';
-import { proxyPaint, setProxyPaint } from '../functions/illustrator/appearance';
 import {
-  closeDecision,
-  type DocumentSession,
-  planSave,
-  type SaveOptions,
-} from '../functions/illustrator/lifecycle';
+  ILLUSTRATOR_OPEN_EVENT,
+  takeIllustratorOpenRequest,
+} from '@dockflow/lib/illustrator-open-request';
+import { promptText } from '@dockflow/lib/prompt/prompt-text';
+import { useEffect } from 'react';
+import { closeDecision } from '../functions/illustrator/close-decision';
+import type { DocumentSession, SaveOptions } from '../functions/illustrator/lifecycle';
+import { loadVectorPreferences } from '../functions/illustrator/load-vector-preferences';
 import { normalizeDocument, type VectorDocument } from '../functions/illustrator/model';
+import { planSave } from '../functions/illustrator/plan-save';
+import { pushVectorHistory } from '../functions/illustrator/preferences';
+import { proxyPaint } from '../functions/illustrator/proxy-paint';
+import { resolveVectorBlackExport } from '../functions/illustrator/resolve-vector-black-export';
+import { setProxyPaint } from '../functions/illustrator/set-proxy-paint';
 import type { useIllustratorPointerUp } from './illustrator-pointer-up';
 import { getVectorHost } from './vector-host/get-vector-host';
-
 /** Save/open/export/import, recolor, undo/redo and type server operations.
  * Split from IllustratorPanel.tsx (ratchet god-file split); behaviour
  * is unchanged, stages chain via ReturnType. */
@@ -32,6 +37,7 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
     setLastSavedAt,
     undoRef,
     redoRef,
+    vectorPrefs,
     listQuery,
     createMutation,
     updateMutation,
@@ -62,10 +68,16 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
     const fromBase64 = (base64: string, type: string) =>
       saveBlob(new Blob([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], { type }));
     if (options.format === 'pdf') {
-      const result = await client.illustrator.exportPdf.mutate({ document: doc as never });
+      const result = await client.illustrator.exportPdf.mutate({
+        document: doc as never,
+        blackExport: resolveVectorBlackExport(loadVectorPreferences()),
+      });
       fromBase64(result.base64, 'application/pdf');
     } else if (options.format === 'eps') {
-      const result = await client.illustrator.exportEps.mutate({ document: doc as never });
+      const result = await client.illustrator.exportEps.mutate({
+        document: doc as never,
+        blackExport: resolveVectorBlackExport(loadVectorPreferences()),
+      });
       saveBlob(new Blob([result.text], { type: 'application/postscript' }));
     } else if (options.format === 'dxf') {
       const result = await client.illustrator.exportDxf.mutate({ document: doc as never });
@@ -80,6 +92,7 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
       const result = await client.illustrator.exportAi.mutate({
         document: doc as never,
         template: options.format === 'ait',
+        blackExport: resolveVectorBlackExport(loadVectorPreferences()),
       });
       fromBase64(result.base64, 'application/pdf');
     }
@@ -209,6 +222,30 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
     };
     input.click();
   };
+  // Explorer routing (#1818): .ai/.ait/.svg/.svgz/.eps/.dxf/.dwg open
+  // here by workspace path; consume the pending request on mount and
+  // follow later requests while mounted.
+  useEffect(() => {
+    const openPath = async (path: string) => {
+      try {
+        const { document } = await client.illustrator.importWorkspaceFile.mutate({ path });
+        commit(normalizeDocument(document));
+        setSavedId(null);
+        setStatus(`Opened ${path}`);
+      } catch {
+        setStatus(`Could not open ${path} (sign-in or unsupported artwork)`);
+      }
+    };
+    const pending = takeIllustratorOpenRequest();
+    if (pending) void openPath(pending);
+    const onOpen = (event: Event) => {
+      const path =
+        takeIllustratorOpenRequest() ?? (event as CustomEvent<{ path?: string }>).detail?.path;
+      if (path) void openPath(path);
+    };
+    window.addEventListener(ILLUSTRATOR_OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(ILLUSTRATOR_OPEN_EVENT, onOpen);
+  }, [client, commit, setSavedId, setStatus]);
   const recolor = async (mode: 'invert' | 'grayscale' | 'saturate' | 'desaturate') => {
     try {
       const result = await client.illustrator.recolor.mutate({ document: doc as never, mode });
@@ -241,7 +278,7 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
   const undo = () => {
     const prev = undoRef.current.pop();
     if (prev) {
-      redoRef.current.push({ label: prev.label, document: doc });
+      pushVectorHistory(redoRef.current, { label: prev.label, document: doc }, vectorPrefs);
       setDoc(prev.document);
       setStatus(`Undo: ${prev.label}`);
     } else setStatus('Nothing to undo');
@@ -249,7 +286,7 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
   const redo = () => {
     const next = redoRef.current.pop();
     if (next) {
-      undoRef.current.push({ label: next.label, document: doc });
+      pushVectorHistory(undoRef.current, { label: next.label, document: doc }, vectorPrefs);
       setDoc(next.document);
       setStatus(`Redo: ${next.label}`);
     } else setStatus('Nothing to redo');

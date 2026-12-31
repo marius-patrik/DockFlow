@@ -1,0 +1,3 @@
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-preferences/functions/resolve-editor-settings-options
+ * (preferences extraction, row 63, issue #319). Import from '@dockflow/lib/editor-options/resolve-editor-settings-options' in new code. */
+export * from '@dockflow/lib/editor-options/resolve-editor-settings-options';

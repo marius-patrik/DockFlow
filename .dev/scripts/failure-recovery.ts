@@ -24,6 +24,7 @@
  * The tool only decides; it never re-runs anything itself.
  */
 import { readFileSync } from 'node:fs';
+import { decideRecovery } from './decide-recovery';
 
 export type RecoveryClass = 'transient' | 'model-fixable' | 'permanent' | 'budget';
 
@@ -58,7 +59,7 @@ export interface RecoveryVerdict {
   deadLetter: DeadLetter | null;
 }
 
-const PERMANENT: [RegExp, string][] = [
+export const PERMANENT: [RegExp, string][] = [
   [/\b(401|403)\b|unauthorized|forbidden|permission denied|EACCES/i, 'auth/permission'],
   [/spec(ification)? (conflict|contradiction)|conflicts? with (the )?spec/i, 'spec conflict'],
   [
@@ -69,7 +70,7 @@ const PERMANENT: [RegExp, string][] = [
   [/invalid (argument|request|input)|malformed (request|payload)/i, 'invalid request'],
 ];
 
-const TRANSIENT: [RegExp, string][] = [
+export const TRANSIENT: [RegExp, string][] = [
   [/\b429\b|rate.?limit|too many requests/i, 'rate limited'],
   [/\b(500|502|503|504)\b|bad gateway|service unavailable/i, 'upstream 5xx'],
   [/ETIMEDOUT|ECONNRESET|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|socket hang up/i, 'network'],
@@ -78,137 +79,13 @@ const TRANSIENT: [RegExp, string][] = [
   [/lock (held|busy)|EX_TEMPFAIL|heavy-gate.*(busy|full)/i, 'gate busy'],
 ];
 
-const MODEL_FIXABLE: [RegExp, string][] = [
+export const MODEL_FIXABLE: [RegExp, string][] = [
   [/error TS\d+|typeerror|referenceerror|syntaxerror/i, 'type/runtime error'],
   [/assertionerror|expect\(.*\)\.(toBe|toEqual)|test(s)? failed/i, 'test failure'],
   [/merge conflict|CONFLICT \(|automatic merge failed/i, 'merge conflict'],
   [/lint|biome.*(error|✖)|format.*(error|diff)/i, 'lint/format'],
   [/cannot find (module|name)|is not exported|no exported member/i, 'missing import/export'],
 ];
-
-function matchSignals(log: string, rules: [RegExp, string][]): string[] {
-  return rules.filter(([re]) => re.test(log)).map(([, signal]) => signal);
-}
-
-export function classifyRecovery(log: string): { class: RecoveryClass; signals: string[] } {
-  const permanent = matchSignals(log, PERMANENT);
-  if (permanent.length) return { class: 'permanent', signals: permanent };
-  const transient = matchSignals(log, TRANSIENT);
-  const fixable = matchSignals(log, MODEL_FIXABLE);
-  // A concrete code error beats a generic timeout mention in the log.
-  if (fixable.length && !/\b429\b|rate.?limit/i.test(log)) {
-    return { class: 'model-fixable', signals: fixable };
-  }
-  if (transient.length) return { class: 'transient', signals: transient };
-  if (fixable.length) return { class: 'model-fixable', signals: fixable };
-  // Unknown: one changed-approach retry is cheaper than a human ping,
-  // but it still counts against the budget.
-  return { class: 'model-fixable', signals: ['unclassified'] };
-}
-
-/** Capped exponential backoff, deterministic (no RNG): 5,10,20,…≤300s. */
-export function backoffSeconds(attempt: number): number {
-  const n = Math.max(1, Math.floor(attempt));
-  return Math.min(300, 5 * 2 ** (n - 1));
-}
-
-function deadLetter(input: RecoveryInput, klass: RecoveryClass, reason: string): DeadLetter {
-  return {
-    task: input.task?.trim() || 'unspecified',
-    step: input.step?.trim() || 'unspecified',
-    class: klass,
-    reason,
-    attempts: Math.max(1, Math.floor(input.attempt)),
-    checkpoint: input.checkpoint?.trim() || null,
-    nextAction:
-      klass === 'permanent'
-        ? 'human decision required; do not requeue'
-        : 'review dead-letter, fix root cause or raise budget explicitly, then re-dispatch from checkpoint',
-  };
-}
-
-export function decideRecovery(input: RecoveryInput): RecoveryVerdict {
-  const attempt = Math.max(1, Math.floor(input.attempt));
-  const maxAttempts = Math.max(1, Math.floor(input.maxAttempts ?? 3));
-  const { class: klass, signals } = classifyRecovery(input.log);
-
-  if (klass === 'permanent') {
-    const reason = `permanent failure (${signals.join(', ')}); fail fast`;
-    return {
-      class: klass,
-      signals,
-      retry: false,
-      backoffSeconds: 0,
-      reason,
-      deadLetter: deadLetter(input, klass, reason),
-    };
-  }
-  if (attempt >= maxAttempts) {
-    const reason = `budget exhausted: ${attempt}/${maxAttempts} attempts (${klass}: ${signals.join(', ')})`;
-    return {
-      class: 'budget',
-      signals,
-      retry: false,
-      backoffSeconds: 0,
-      reason,
-      deadLetter: deadLetter(input, 'budget', reason),
-    };
-  }
-  if (klass === 'model-fixable') {
-    const approach = input.approach?.trim();
-    const previous = input.previousApproach?.trim();
-    if (!approach || (previous && approach === previous)) {
-      const reason =
-        'model-fixable retry requires a changed approach note; identical retry refused as a loop';
-      return {
-        class: klass,
-        signals,
-        retry: false,
-        backoffSeconds: 0,
-        reason,
-        deadLetter: deadLetter(input, klass, reason),
-      };
-    }
-    return {
-      class: klass,
-      signals,
-      retry: true,
-      backoffSeconds: 0,
-      reason: `retry step with changed approach (attempt ${attempt + 1}/${maxAttempts})`,
-      deadLetter: null,
-    };
-  }
-  const wait = backoffSeconds(attempt);
-  return {
-    class: klass,
-    signals,
-    retry: true,
-    backoffSeconds: wait,
-    reason: `transient (${signals.join(', ')}); retry step after ${wait}s (attempt ${attempt + 1}/${maxAttempts})`,
-    deadLetter: null,
-  };
-}
-
-/** A dead-letter is only valid with task, step, reason and next action. */
-export function validateDeadLetter(record: unknown): string[] {
-  if (!record || typeof record !== 'object') return ['not an object'];
-  const r = record as Record<string, unknown>;
-  const problems: string[] = [];
-  for (const field of ['task', 'step', 'reason', 'nextAction']) {
-    if (
-      typeof r[field] !== 'string' ||
-      !(r[field] as string).trim() ||
-      r[field] === 'unspecified'
-    ) {
-      problems.push(`missing ${field}`);
-    }
-  }
-  if (!['transient', 'model-fixable', 'permanent', 'budget'].includes(String(r.class))) {
-    problems.push('unknown class');
-  }
-  if (typeof r.attempts !== 'number' || r.attempts < 1) problems.push('attempts < 1');
-  return problems;
-}
 
 if (import.meta.main) {
   const args = process.argv.slice(2);

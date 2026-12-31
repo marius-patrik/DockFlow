@@ -58,10 +58,14 @@ import { videoSoutProcedures } from '../video-sout';
 import { videoStreamingProcedures } from '../video-streaming';
 import { videoSubtitleProcedures } from '../video-subtitles';
 import { capabilitiesInput } from './capabilities-input';
-import { openSession, publicSession, resolveVideoSource } from './open-session';
+import { extractFrames } from './extract-frames';
+import { openSession } from './open-session';
 import { probeFile } from './probe-file';
+import { publicSession } from './public-session';
+import { resolveVideoSource } from './resolve-video-source';
 import { FFMPEG, run, sessions } from './session-store';
-import { extractFrames, storyboard, takeSnapshot } from './snapshot';
+import { storyboard } from './storyboard';
+import { takeSnapshot } from './take-snapshot';
 import type { PipelineKind, VideoOptions } from './video-types';
 
 const displayInput = z

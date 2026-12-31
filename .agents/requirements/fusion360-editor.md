@@ -33,7 +33,7 @@ and captures input (ADR-0017 server-processing rule).
 ## Panel contract <!-- req:fusion360-editor-0005 -->
 
 - Panel id `cad`, per-design tabs `cad:<designId>`, component <!-- req:fusion360-editor-0006 -->
-  `packages/client/src/panels/CadPanel.tsx`. Lazy chunk + idle prefetch like every panel; the 3D
+  `plugins/cad/components/CadPanel.tsx`. Lazy chunk + idle prefetch like every panel; the 3D
   viewport library loads only inside the CAD chunk.
 - Content-focused panel, no secondary header. Tools live in the titlebar via the hook/contribution systems: <!-- req:fusion360-editor-0007 -->
   - Global toolbar focused-target actions (`useToolbarFocus`): active <!-- req:fusion360-editor-0008 -->
@@ -77,12 +77,12 @@ geometry is a derived cache: recompute replays features through the kernel
 and stores tessellation + mass properties per feature. This mirrors
 Fusion's timeline and makes versioning, configurations, and collaboration
 tractable: diffs and merges operate on features, not B-rep bytes.
-Types live in `packages/client/src/lib/cad-types.ts` (import-free,
+Types live in `plugins/cad/functions/cad-types.ts` (import-free,
 server-safe); all slice fields are additive/optional so old designs
 parse unchanged, and bounded zod in `packages/server/src/cad-input.ts`
 validates the document at the boundary.
 
-### Types (contract sketch, `packages/client/src/lib/cad-types.ts`, import-free, server-safe) <!-- req:fusion360-editor-0023 -->
+### Types (contract sketch, `plugins/cad/functions/cad-types.ts`, import-free, server-safe) <!-- req:fusion360-editor-0023 -->
 
 The original contract sketch, retained as the document-shape record; <!-- req:fusion360-editor-0024 -->
 the disposition column states how each clause stands against the
@@ -222,7 +222,7 @@ Clause disposition: <!-- req:fusion360-editor-0026 -->
   results come from cache. Parameter edits dirty only features
   whose expressions reach that parameter. Disposition: the derived
   graph is implemented (`featureDependencies` in
-  `packages/client/src/lib/cad/history-depth.ts`, projected as a
+  `plugins/cad/functions/history-depth.ts`, projected as a
   server procedure); clean-prefix result caching is open — no
   per-feature result cache exists yet, recompute replays the
   timeline (see Recompute pipeline).
@@ -310,7 +310,7 @@ land together.
 - Solver: planegcs (FreeCAD PlaneGCS WASM) server-side <!-- req:fusion360-editor-0056 -->
   (`packages/server/src/cad/planegcs-solve.ts`), falling back
   whole-solve to the custom Levenberg-Marquardt solver over entity
-  parameters (`packages/client/src/lib/cad/solve-sketch.ts`) when a
+  parameters (`plugins/cad/functions/solve-sketch.ts`) when a
   constraint has no faithful planegcs mapping or the WASM solve
   fails — never partial. Warm-started from current positions so
   dragging stays continuous and predictable.
@@ -505,7 +505,7 @@ propose with trade-offs, maintainer picks, an ADR records it.
   wrong tool for joint definition, useful later for drop-test
   simulation.
 - Disposition: A is settled and implemented <!-- req:fusion360-editor-0085 -->
-  (`packages/client/src/lib/cad/assembly.ts` + contact sets: full
+  (`plugins/cad/functions/assembly.ts` + contact sets: full
   joint set with limits/rest/drive, motion-link ratio coupling,
   over-constraint diagnostics, interference/clearance from the OCCT
   compound). No physics engine is adopted for joint definition;
@@ -528,7 +528,7 @@ propose with trade-offs, maintainer picks, an ADR records it.
 - Disposition: superseded by C in a bounded form — neither CalculiX <!-- req:fusion360-editor-0090 -->
   nor Code_Aster is adopted. The implemented solver is a custom
   structured voxel hex-8 FEA over the recomputed mesh
-  (`packages/client/src/lib/cad/simulation.ts`: static,
+  (`plugins/cad/functions/simulation.ts`: static,
   nonlinear-secant, modal, thermal steady/transient, thermal-stress,
   buckling, fatigue, shape-optimisation studies, penalty contacts,
   connectors, mesh convergence, analytic cantilever/thermal/modal
@@ -571,7 +571,7 @@ propose with trade-offs, maintainer picks, an ADR records it.
   cost, licence, integration weight; revisit at CAM slice if A
   stalls.
 - Disposition: A is settled and implemented beyond the 2D-first <!-- req:fusion360-editor-0100 -->
-  staging (`packages/client/src/lib/cad/cam.ts`,
+  staging (`plugins/cad/functions/cam.ts`,
   `cam-surface.ts`, `cam-turning.ts`, `cam-additive.ts`: 2D milling
   and drilling, trochoidal adaptive clearing, 3D finishing
   strategies, 3+2 indexed and simultaneous multi-axis contour,
@@ -633,7 +633,7 @@ propose with trade-offs, maintainer picks, an ADR records it.
   silhouettes. Trade-offs: drawing-grade exact curves (circles
   stay circles) need A.
 - Disposition: B is what was built — drawings project server-side <!-- req:fusion360-editor-0111 -->
-  from the recompute mesh (`packages/client/src/lib/cad/drawings.ts`:
+  from the recompute mesh (`plugins/cad/functions/drawings.ts`:
   feature/silhouette/tangent edges, midpoint-occlusion hidden
   lines, shaded faces; dimension association, GD&T, BOM/tables are
   our layer, as A also assumed). A remains the open upgrade path

@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import type { requireDb } from '../procedure';
+import type { requireDb } from '../require-db';
 
 /**
  * Per-workspace storage reconciliation (database.md §9 quota):

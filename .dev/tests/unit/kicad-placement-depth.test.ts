@@ -5,20 +5,20 @@ import {
   instantiateFootprint,
   parseBoard,
   serializeBoard,
-} from '../../../packages/client/src/lib/kicad/board';
-import { editableFromBoardFootprint } from '../../../packages/client/src/lib/kicad/footprint-editor';
+} from '@dockflow/plugin-pcb/functions/board';
+import { copyGroup } from '@dockflow/plugin-pcb/functions/copy-group';
+import { editableFromBoardFootprint } from '@dockflow/plugin-pcb/functions/footprint-editor';
+import { moveGroup } from '@dockflow/plugin-pcb/functions/move-group';
 import {
-  copyGroup,
   courtyardHalos,
   createGroup,
-  moveGroup,
   ratsnestView,
-  rotateGroup,
   setFootprintProperties,
   setItemsLocked,
   swapFootprint,
   updateFootprintsFromLibrary,
-} from '../../../packages/client/src/lib/kicad/placement-depth';
+} from '@dockflow/plugin-pcb/functions/placement-depth';
+import { rotateGroup } from '@dockflow/plugin-pcb/functions/rotate-group';
 
 function fixture() {
   const board = emptyBoard();

@@ -376,8 +376,13 @@ jobs:
             echo "DOCKFLOW_CHROME_BIN=$chrome_bin"
           } >> "$GITHUB_ENV"
 
-      - name: Create database schema
-        run: bun run db:push
+      # Fresh CI database: run the full reviewed migration journal
+      # before starting the app or seeding the e2e account. db:push
+      # is the local-dev convergence path and records no journal;
+      # migrate-from-empty is the bootstrap this job must prove
+      # (auth."user" et al. land via migration 0064 namespaces).
+      - name: Migrate database schema
+        run: bun run db:migrate
         timeout-minutes: 5
 
       # verify's headless section drives the real app: API on 3001,

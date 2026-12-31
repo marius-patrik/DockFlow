@@ -24,26 +24,6 @@ export interface SmokeControl {
   panelId?: string;
 }
 
-/**
- * Dedupe key across the whole smoke run: shell chrome is clicked
- * once, not once per panel (24 panels re-clicking the same titlebar
- * /statusbar buttons was the smoke's growth path past its CI cap);
- * panel controls dedupe per panel, toolbar actions per active panel
- * because the same label is a different action there.
- */
-export function smokeControlKey(control: SmokeControl, panelTitle: string): string {
-  if (control.scope === 'panel') return `panel:${control.panelId ?? panelTitle}:${control.label}`;
-  if (control.scope === 'toolbar') return `toolbar:${panelTitle}:${control.label}`;
-  return `shell:${control.label}`;
-}
-
-/** Panel controls first, then toolbar actions, shell last: the
- * per-panel click cap spends on the panel under test. Stable. */
-export function orderSmokeControls<T extends SmokeControl>(controls: T[]): T[] {
-  const rank = (c: SmokeControl) => (c.scope === 'panel' ? 0 : c.scope === 'toolbar' ? 1 : 2);
-  return [...controls].sort((a, b) => rank(a) - rank(b));
-}
-
 export type SmokeDecision = { click: true } | { click: false; reason: string };
 
 const UNSAFE_VERBS = [
@@ -309,52 +289,12 @@ const UNSAFE_VERBS = [
   'undo',
   'redo',
 ];
-const UNSAFE = new RegExp(`\\b(${UNSAFE_VERBS.join('|')})\\b`, 'i');
 
-export function classifySmokeControl(control: SmokeControl): SmokeDecision {
-  const label = control.label.trim();
-  if (control.smokeOptOut) return { click: false, reason: 'data-smoke="skip" opt-out' };
-  if (control.visible === false) return { click: false, reason: 'not visible' };
-  if (control.disabled) return { click: false, reason: 'disabled' };
-  if (control.type === 'submit') return { click: false, reason: 'submit button' };
-  if (!label) return { click: false, reason: 'unlabelled control' };
-  const unsafe = label.match(UNSAFE)?.[0];
-  if (unsafe) return { click: false, reason: `unsafe verb "${unsafe.toLowerCase()}"` };
-  return { click: true };
-}
+export const UNSAFE = new RegExp(`\\b(${UNSAFE_VERBS.join('|')})\\b`, 'i');
 
 /** Console/page noise that is not a Dockflow defect. */
-const IGNORED_ERROR =
+export const IGNORED_ERROR =
   /ResizeObserver loop|Failed to load resource.*favicon|\[HMR\]|\[vite\]|rsbuild.*hmr|extension|ERR_BLOCKED_BY_CLIENT/i;
-
-export function isSmokeBlockerError(text: string): boolean {
-  return !IGNORED_ERROR.test(text);
-}
-
-/**
- * Network failures that count as blockers: same-origin API/app
- * responses at 400+ and failed requests, minus aborts (navigation /
- * HMR churn) and the signed-out session probe.
- */
-export function isSmokeBlockerResponse(url: string, status: number, origin: string): boolean {
-  if (status < 400) return false;
-  if (!url.startsWith(origin)) return false;
-  // Auth attempt outcomes are judged by the sign-in verdict itself;
-  // counting their 4xx again would triple-report one blocker.
-  if (url.includes('/api/auth/')) return false;
-  if (url.endsWith('/favicon.ico')) return false;
-  return true;
-}
-
-export function isSmokeBlockerRequestFailure(
-  url: string,
-  failure: string,
-  origin: string,
-): boolean {
-  if (!url.startsWith(origin)) return false;
-  if (/ERR_ABORTED|ERR_BLOCKED_BY_CLIENT|NS_BINDING_ABORTED/i.test(failure)) return false;
-  return true;
-}
 
 export interface SmokeBlocker {
   where: string;
@@ -372,27 +312,4 @@ export interface SmokeReport {
   buttonsClicked: number;
   buttonsSkipped: Record<string, number>;
   blockers: SmokeBlocker[];
-}
-
-/** Dedupe identical blockers (same surface + detail) keeping first. */
-export function dedupeBlockers(blockers: SmokeBlocker[]): SmokeBlocker[] {
-  const seen = new Set<string>();
-  return blockers.filter((blocker) => {
-    const key = `${blocker.where}\n${blocker.kind}\n${blocker.detail}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
-
-export function smokeVerdict(report: SmokeReport): { ok: boolean; summary: string } {
-  const blockers = dedupeBlockers(report.blockers);
-  const ok = blockers.length === 0 && report.signedIn;
-  const summary =
-    `client-smoke: ${report.panelsChecked.length} panels, ` +
-    `${report.menusOpened.length} menus (${report.menuItemsSeen} items), ` +
-    `${report.buttonsClicked} buttons clicked, ` +
-    `${Object.values(report.buttonsSkipped).reduce((a, b) => a + b, 0)} skipped, ` +
-    `${blockers.length} blockers`;
-  return { ok, summary };
 }

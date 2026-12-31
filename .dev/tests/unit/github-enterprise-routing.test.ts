@@ -3,9 +3,9 @@ import {
   cloneCommands,
   filePermalink,
   rawFileUrl,
-} from '../../../packages/client/src/lib/github-code';
-import { gitHubRouteUrl, parseGitHubUrl } from '../../../packages/client/src/lib/github-route';
-import { extractGitHubRouteFromText } from '../../../packages/client/src/lib/github-shell';
+} from '../../../plugins/forge/functions/github-code';
+import { gitHubRouteUrl, parseGitHubUrl } from '../../../plugins/forge/functions/github-route';
+import { extractGitHubRouteFromText } from '../../../plugins/forge/functions/github-shell';
 
 const GHES = 'github.example.com';
 const GHES_PORT = 'github.corp.example.com:8443';

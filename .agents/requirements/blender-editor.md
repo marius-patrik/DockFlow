@@ -52,7 +52,7 @@ carried here, and the rest is stale:
 ## 1. Panel contract <!-- req:blender-editor-0010 -->
 
 - Panel id `blender`, component <!-- req:blender-editor-0011 -->
-  `packages/client/src/panels/BlenderPanel.tsx`; one panel per open
+  `plugins/3d/components/BlenderPanel.tsx`; one panel per open
   scene as implemented. Still open (issue #283): several panels
   viewing one scene at once — viewport + shader editor + outliner
   as separate panels — staying in sync through the server scene
@@ -136,7 +136,7 @@ operator, so old scenes stay valid as fields are added optional.
     library/override origin on every block type remain still
     open, as do multi-scene-per-file (`scenes` + `activeSceneId`),
     linked `libraries` and the generic `assets` shape beyond
-    the implemented `assets` array (parity §1 boxes).
+ the implemented `assets` array (parity §. <!-- req:blender-editor-0076 -->
   - Still open: one attribute system across every domain — <!-- req:blender-editor-0029 -->
     typed columns (float, int, bool, vector, colour, string) on
     point, edge, face and face-corner domains serving mesh,

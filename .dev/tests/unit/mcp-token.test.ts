@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { mcpTokens } from '../../../packages/client/src/db/mcp-token-schema';
+import { mcpTokens } from '../../../packages/server/src/db/mcp-token-schema';
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
-import {
-  createMcpTokenSecret,
-  hashMcpToken,
-  isMcpTokenSecret,
-  mcpTokenFromHeader,
-  mcpTokenPrefix,
-  validateMcpTokenName,
-} from '../../../packages/server/src/mcp/token-secret';
+import { createMcpTokenSecret } from '../../../packages/server/src/mcp/create-mcp-token-secret';
+import { hashMcpToken } from '../../../packages/server/src/mcp/hash-mcp-token';
+import { isMcpTokenSecret } from '../../../packages/server/src/mcp/is-mcp-token-secret';
+import { mcpTokenFromHeader } from '../../../packages/server/src/mcp/mcp-token-from-header';
+import { mcpTokenPrefix } from '../../../packages/server/src/mcp/mcp-token-prefix';
+import { validateMcpTokenName } from '../../../packages/server/src/mcp/validate-mcp-token-name';
 
 describe('per-user MCP tokens (TODO 102)', () => {
   test('secrets are prefixed, unique and hash-only storable', () => {

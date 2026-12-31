@@ -8,7 +8,7 @@ import {
   githubSessionsUrl,
   isEnterpriseHostname,
   normalizeGithubHostname,
-} from '../../../packages/client/src/lib/github-enterprise';
+} from '../../../packages/lib/src/github-enterprise';
 
 describe('github.com service subdomains (sessions handoff)', () => {
   test('dotcom service hosts canonicalise to github.com, not GHES', () => {

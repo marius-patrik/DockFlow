@@ -20,7 +20,8 @@
  * request applies nothing rather than guessing positions.
  */
 
-import { type Breakpoint, validateBreakpoints } from './debug-breakpoints';
+import type { Breakpoint } from '@dockflow/plugin-code/functions/debug-breakpoints';
+import { validateBreakpoints } from './validate-breakpoints';
 
 /** One breakpoint as sent to the adapter (DAP SourceBreakpoint shape). */
 export interface SyncBreakpoint {

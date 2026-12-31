@@ -6,13 +6,14 @@ import { segmentMask } from '../image-ai';
 import type { ImageDocument, ImageLayer } from '../image-core';
 import { floatTiffPixels } from '../image-hdr';
 import { developFloatRadiance } from './develop-float-radiance';
-import type { RawMask, RawSettings } from './part-01';
 import {
   blurRgb,
   clamp,
   clamp255,
   hslToRgb,
   luma,
+  type RawMask,
+  type RawSettings,
   rgbToHsl,
   rng,
   s100,
