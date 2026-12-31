@@ -16,111 +16,111 @@ export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
   },
   {
     title: '4. Shell and UX requirements',
-    body: 'The shell is one unified chrome surface — sidebar, titlebar, and statusbar with no borders between them, the main area a rounded inset card, and one uniform spacing token governing every gap ADR-0009. Tab style chooses shape only; highlight style chooses the active indication, co',
+    body: 'The shell is one unified chrome surface --- sidebar, titlebar, and statusbar with no borders between them, the main area a rounded inset card, and one uniform spacing token governing every gap ADR-0009. Tab style chooses shape only; highlight style chooses the active indication,',
   },
   {
     title: '5. Panels and apps',
     body: 'The registered panel set is the PANELIDS registry packages/client/src/lib/layout/panel-ids.ts, enumerated by every discovery surface tab-group + menu, command palette, context-menu View → Panels: Explorer, Source Control, Repository, Diagram, Database, Agent, Browser, Keychain, D',
   },
   {
-    title: '5.1 Explorer',
+    title: '5.1 Explorer --- done',
     body: 'Full tab plus compact sidebar tree from one shared file-tree component, file-type icons, ripgrep search, live filesystem updates, real file CRUD, and path-traversal/symlink guards; .env files are refused except .env.example. Document-type files open in a Document tab. The sidebar',
   },
   {
-    title: '5.2 Code editor',
+    title: '5.2 Code editor --- done',
     body: 'Monaco in per-file Dockview tabs with dirty indication, untitled buffers with save-as, save via the File menu and Cmd+S, and outline/symbol search through the omnibar. A server-side language-server host per workspace serves the editor diagnostics, completion, hover, definition, r',
   },
   {
-    title: '5.3 Source Control',
+    title: '5.3 Source Control --- done',
     body: 'Git status, stage/unstage/discard worktree/staged/untracked, commit, branches, fetch/pull/push, log, and Monaco plus word-level diffs, in one unified tab/sidebar component; a sidebar diff click opens the Source Control tab with the pending selection.',
   },
   {
-    title: '5.4 Repository (GitHub)',
+    title: '5.4 Repository (GitHub) --- partial',
     body: 'A full in-app GitHub client: all accessible repos paginated with search/sort/filter; repo detail README, files, branches, commits, issues, pull requests, Actions, releases; issue/PR view, comment, create, close/reopen, merge, review submission and pending reviews; gists, orgs/tea',
   },
   {
-    title: '5.5 Terminal',
+    title: '5.5 Terminal --- done',
     body: 'xterm.js with a server PTY over WebSocket, session-gated, one PTY per tab or split, with the active repo as the default working directory.',
   },
   {
-    title: '5.6 Database',
+    title: '5.6 Database --- partial',
     body: 'A table grid with server pagination/sort/filter, inline edit/insert/delete with primary-key validation, structure/DDL views, a Monaco SQL console that is read-only by default with single-statement engine enforcement on every engine, and a collapsible, resizable, persisted tables ',
   },
   {
-    title: '5.7 Diagram',
-    body: 'An interactive React Flow visual editor shape palette, drag-connect edges with labels/styles, grouping, alignment, minimap, undo/redo plus a Monaco Mermaid code view with bidirectional sync for the flowchart subset; other Mermaid types edit as code with preview and a notice, and ',
+    title: '5.7 Diagram --- partial',
+    body: 'An interactive React Flow visual editor shape palette, drag-connect edges with labels/styles, grouping, alignment, minimap, undo/redo plus a Monaco Mermaid code view with bidirectional sync for the flowchart subset; other Mermaid types edit as code with preview and a notice, and',
   },
   {
-    title: '5.8 Agent',
+    title: '5.8 Agent --- partial',
     body: 'The Agent panel holds model conversations, coding agents, and a pinned Assistant conversation in one surface with a conversation sidebar. Models: an AI SDK streaming chat over a LiteLLM gateway, with attachments, stop/regenerate/edit-last, a model picker plus free-text model entr',
   },
   {
-    title: '5.9 Browser',
+    title: '5.9 Browser --- partial',
     body: 'A Scramjet rewriting proxy with native iframe rendering, per-page tabs, history/bookmarks/downloads/session in Postgres and local storage, private tabs, an ad/tracker blocklist, find/zoom/view-source/devtools, popup-to-tab, PDF-to-Document handoff, clear-data, an SSRF guard, keyc',
   },
   {
-    title: '5.10 Keychain',
+    title: '5.10 Keychain --- partial',
     body: 'Client-side envelope crypto Argon2id key-encryption key, wrapped vault key, per-item XChaCha20-Poly1305 with AAD binding, recovery key, auto-lock, clipboard clearing, and HIBP k-anonymity breach checks through a server proxy. Seven item types login+TOTP, passkey, OTP, card, ident',
   },
   {
-    title: '5.11 Document',
+    title: '5.11 Document --- partial',
     body: 'One editor for any file type: Tiptap WYSIWYG styles, tables, tasks, images, links, shapes and icons, SmartArt, charts, header/footer galleries with page numbering, text boxes, Quick Parts, WordArt, drop cap, signature line, embedded objects, character and paragraph formatting, li',
   },
   {
-    title: '5.12 Sheet',
+    title: '5.12 Sheet --- partial',
     body: 'A Univer grid with a server formula engine core, criteria/lookup/ text/date/statistical functions, defined names, conditional formatting, data validation, Name Manager and rules editors, an Insert Function catalogue, workbook properties and inspection, find/replace and Go To, sor',
   },
   {
-    title: '5.13 Slide',
+    title: '5.13 Slide --- partial',
     body: 'A canvas presentation editor: slide list and sorter, drag/resize shapes, text/shape/image/table/chart insertion, layouts, themes, slide sizes, transitions, entrance animations, hidden slides/shapes, find and replace, undo/redo, a format inspector, notes, and present mode with cli',
   },
   {
-    title: '5.14 Image',
+    title: '5.14 Image --- partial',
     body: 'A Photoshop-parity raster editor: WebGPU tile renderer, server-side document, layers with masks, adjustment/fill layers, clipping, blend modes and layer styles, brush and retouch tools, selections, filters destructive and smart, colour modes and proofing, type/shapes/paths, Camer',
   },
   {
-    title: '5.15 Vector',
+    title: '5.15 Vector --- partial',
     body: 'An Illustrator-parity vector editor: WebGPU renderer with Canvas2D fallback, Clipper2 booleans, HarfBuzz text shaping, appearance stacks, type depth area type, wrap, composer, hyphenation, OpenType features, text variables, brushes/symbols/masks, effects/envelopes/blends/ repeats',
   },
   {
-    title: '5.16 PCB',
+    title: '5.16 PCB --- partial',
     body: 'A KiCad-parity electronics editor: schematic editing symbols, wires, buses, labels, hierarchy, annotation, ERC with an editable pin-conflict matrix, PCB layout placement, routing with differential pairs and length tuning, zones and keepouts, design rules including custom .kicaddr',
   },
   {
-    title: '5.17 CAD',
+    title: '5.17 CAD --- partial',
     body: 'A Fusion 360-parity CAD editor: sketching with a constraint solver driving/driven dimensions, DOF and conflict diagnostics, solid modelling extrude, sweep, loft, coil, pipe, split, holes, threads, fillets, patterns, construction geometry and surfaces, sheet metal with flat patter',
   },
   {
-    title: '5.18 3D Model',
+    title: '5.18 3D Model --- partial',
     body: 'A Blender-parity 3D editor: WebGPU viewport, object and edit modes with server mesh operators, modifier and constraint stacks evaluated server-side, curve/metaball/text/NURBS-surface/lattice/volume/ point-cloud objects, sculpt and paint modes with a full brush system, UV unwrappi',
   },
   {
-    title: '5.19 Music',
+    title: '5.19 Music --- partial',
     body: "A Spotify/Apple Music-parity music app: catalogue search across MusicBrainz/Deezer/iTunes/Discogs, lyrics, acquisition from the user's own sources with rights attestation, client-device or server residency with a scored playback resolver, queue/playlists/smart playlists, library ",
   },
   {
-    title: '5.20 Video',
+    title: '5.20 Video --- partial',
     body: 'A VLC-parity video player: Shaka Player HLS/DASH/DRM with libass ASS subtitles and WebVTT tracks, transport overlay, picture-in-picture, fullscreen, and rate control. The server probes media and chooses direct stream, remux, audio transcode, or full transcode from client capabili',
   },
   {
-    title: '5.21 Problems',
+    title: '5.21 Problems --- done',
     body: 'Diagnostics from the language-server host and other producers in one panel, click-to-locate into the editor, sharing the omnibar and toolbar contribution systems.',
   },
   {
-    title: '5.22 Remote',
+    title: '5.22 Remote --- partial',
     body: 'A managed per-account Tailscale client userspace daemon, serve HTTPS share link/QR, funnel opt-in merged with SSH host management: subnet routes, exit-node advertising, DNS status, serve mappings, peer whois, account switching, Tailnet Lock status, route-approval readout, SSH-ser',
   },
   {
-    title: '5.23 Appearance, Preferences, and Layout editor',
+    title: '5.23 Appearance, Preferences, and Layout editor --- done',
     body: 'Appearance owns every appearance setting; Preferences owns the rest §4. The Layout editor edits the shell layout as movable elements with an inspector. Preferences sections today: general, labs, editor, workspace, terminal, browser, agent, document, diagram, database, keychain, c',
   },
   {
     title: '6. Data, server, and API requirements',
-    body: "Dockflow's data lives in plain PostgreSQL never a hosted database service as a requirement plus per-account localStorage mirrors §3. The server runs anywhere the operator chooses — a desktop, a home server, a VPS — and serves the client, the API, and all heavy processing from tha",
+    body: "Dockflow's data lives in plain PostgreSQL never a hosted database service as a requirement plus per-account localStorage mirrors §3. The server runs anywhere the operator chooses --- a desktop, a home server, a VPS --- and serves the client, the API, and all heavy processing from",
   },
   {
     title: '7. Auth requirements',
-    body: 'Email/password sign-in Better Auth is live, with per-account data separation and session gating on every surface, including the terminal WebSocket. One account control lives in the sidebar footer, with the host selector in its menu §4; a global sign-in dialog validates inline per',
+    body: 'Email/password sign-in Better Auth is live, with per-account data separation and session gating on every surface, including the terminal WebSocket. One account control lives in the sidebar footer, with the host selector in its menu §4; a global sign-in dialog validates inline',
   },
   {
     title: '8. Security requirements',
@@ -128,18 +128,18 @@ export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
   },
   {
     title: '9. Performance requirements',
-    body: 'Interaction latency comes first, load time second: typing, dragging, and panel switching stay immediate, with panels opening instantly from idle-prefetched chunks and heavy editors kept out of the initial bundle. There are no performance budgets — arbitrary numbers are the wrong ',
+    body: 'Interaction latency comes first, load time second: typing, dragging, and panel switching stay immediate, with panels opening instantly from idle-prefetched chunks and heavy editors kept out of the initial bundle. There are no performance budgets --- arbitrary numbers are the wron',
   },
   {
     title: '10. Direction and scope boundaries',
-    body: 'Work is tracked as GitHub issues, one task per issue with its full plan, acceptance criteria and current progress; editor parity checklist work and explicitly later work companion browser extension, hosted instance, dual licence are issues too, and approval-gated work names its b',
+    body: 'TODO holds everything except editor parity checklist work and explicitly later work companion browser extension, hosted instance, dual licence, which live in BACKLOG; approval-gated rows live in DECISIONS. The work list itself lives in .agents/PLAN.md; this section records the pr',
   },
   {
     title: 'Contributing',
-    body: "dev is the integration branch and integrates by direct-push batches; main is promoted from dev on demand. External contributions come through pull requests into dev and merge with the maintainer's approval — branch off origin/dev, keep the change scoped to one concern, and",
+    body: "dev is the integration branch and integrates by direct-push batches; main is promoted from dev on demand. External contributions come through pull requests into dev and merge with the maintainer's approval --- branch off origin/dev, keep the change scoped to one concern, and open",
   },
   {
     title: 'Licence',
-    body: 'Dockflow is free software licensed under the GNU Affero General Public License v3.0 only AGPL-3.0-only. See LICENSELICENSE for the full text. In short: you may use, study, modify and share Dockflow, but distributed modifications — and modified versions offered to users over a net',
+    body: 'Dockflow is free software licensed under the GNU Affero General Public License v3.0 only AGPL-3.0-only. See LICENSELICENSE for the full text. In short: you may use, study, modify and share Dockflow, but distributed modifications --- and modified versions offered to users over a n',
   },
 ];

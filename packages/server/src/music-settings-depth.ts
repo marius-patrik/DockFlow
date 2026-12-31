@@ -6,19 +6,19 @@
  * Every procedure auto-projects as an MCP tool.
  */
 import { stat } from 'node:fs/promises';
-import { musicTracks } from '@dockflow/client/db/schema';
-import { filterExplicit } from '@dockflow/client/lib/music-settings';
-import {
-  rankSimilarTracks,
-  validateLibraryRootPath,
-} from '@dockflow/client/lib/music-settings-depth';
+import { filterExplicit } from '@dockflow/client/lib/filter-explicit';
+import { rankSimilarTracks } from '@dockflow/client/lib/rank-similar-tracks';
+import { validateLibraryRootPath } from '@dockflow/client/lib/validate-library-root-path';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
+import { musicTracks } from './db/schema';
 import { findAudioFiles } from './music/find-audio-files';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 export const musicSettingsDepthProcedures = {
   /** Validate a library root and report what a scan would find. */

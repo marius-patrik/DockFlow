@@ -25,7 +25,10 @@ if (import.meta.main) {
   const { runTenantUniquesAudit } = await import(
     '../../packages/server/src/db/tenant-uniques-audit'
   );
-  const pool = new Pool({ connectionString: databaseUrl });
+  const pool = new Pool({
+    connectionString: databaseUrl,
+    options: '-c search_path=app,auth,system,public,pg_temp',
+  });
   try {
     const report = await runTenantUniquesAudit(async (text, params) => {
       const result = await pool.query(text, params);

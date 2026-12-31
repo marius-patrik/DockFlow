@@ -1,4 +1,4 @@
-import type { SlideDeck } from '@dockflow/client/lib/slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 
 function hexToRgb(hex: string): { r: number; g: number; b: number } | null {

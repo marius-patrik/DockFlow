@@ -1,5 +1,7 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -50,7 +52,7 @@ export function LayersSection({ doc }: { doc: Doc }) {
           </div>
         )}
         <div className={rowCls}>
-          <input
+          <Input
             aria-label="Search compositing checks"
             className={inputCls}
             placeholder="Search compositing checks…"
@@ -113,18 +115,18 @@ export function LayersSection({ doc }: { doc: Doc }) {
         <div className={rowCls}>
           <label className="flex items-center gap-1">
             Blend mode
-            <select
+            <ChoiceSelect
               aria-label="Blend preview mode"
               className={inputCls}
               value={mode}
-              onChange={(e) => setMode(e.target.value as LayerBlendMode)}
+              onValueChange={(e) => setMode(e as LayerBlendMode)}
             >
               {LAYER_BLEND_MODES.map((entry) => (
                 <option key={entry} value={entry}>
                   {entry}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <div className="flex items-center gap-1">
             Opacity

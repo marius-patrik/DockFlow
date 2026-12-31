@@ -1,7 +1,9 @@
-import { defaultCharacterAttrs } from '@dockflow/plugin-vector/functions/illustrator/text';
+import { defaultCharacterAttrs } from '@dockflow/plugin-vector/functions/illustrator/default-character-attrs';
 import sharp from 'sharp';
-import { listFonts, listGlyphs, shapeRun } from './illustrator-text';
 import type { ImageDocument } from './image-core';
+import { listFonts } from './list-fonts';
+import { listGlyphs } from './list-glyphs';
+import { shapeRun } from './shape-run';
 
 /** Photoshop slice 6: type + shapes + paths + frames.
  * Type/shape/frame layers store parameters on the layer and a rendered

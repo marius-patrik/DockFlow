@@ -47,7 +47,7 @@ import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { resolveDockAttention } from '@/lib/transient-motion';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
-import { useDockSettings } from './part-02';
+import { useDockSettings } from './use-dock-settings';
 
 export function usePinnedPlacement(): PinnedPlacement {
   const value = useSetting<string>('general.pinnedPlacement');

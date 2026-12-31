@@ -1,12 +1,16 @@
-import { diagrams } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, lt, or } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
-import { decodeKeysetCursor } from './decode-keyset-cursor';
-import { diagramsKeysetPage } from './diagrams-keyset-page';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { creatorKeysetPage } from './creator-keyset-page';
+import { CREATOR_PAGE_DEFAULT, creatorListInput } from './creator-list-input';
+import { creatorListWhere } from './creator-list-where';
+import { diagrams } from './db/schema';
+import { decodeCreatorCursor } from './decode-creator-cursor';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
+import { syncNodeIdentity } from './sync-node-identity';
+import { trashNodeIdentity } from './trash-node-identity';
 
 const MAX_CODE_BYTES = 512 * 1024;
 
@@ -27,58 +31,30 @@ function toClient(row: typeof diagrams.$inferSelect) {
 
 /** Per-user Mermaid diagrams for the Mermaid panel. */
 export const diagramsRouter = t.router({
-  list: protectedProcedure
-    .input(
-      z
-        .object({
-          cursor: z.string().min(1).max(512).optional(),
-          limit: z.number().int().min(1).max(200).optional(),
-        })
-        .optional(),
-    )
-    .query(async ({ ctx, input }) => {
-      // Keyset pagination on (updated_at, id) desc (database.md
-      // §22): no OFFSET, so concurrent updates cannot shift a
-      // page. Malformed cursors fail closed, never restart at
-      // page one. Diagrams carry their full code, so the default
-      // page is smaller than text-only lists.
-      const limit = input?.limit ?? 100;
-      let cursor: { updatedAt: Date; id: number } | null = null;
-      if (input?.cursor) {
-        try {
-          const decoded = decodeKeysetCursor(input.cursor);
-          const id = Number(decoded.id);
-          if (!Number.isSafeInteger(id) || id < 1) throw new Error('Invalid pagination cursor');
-          cursor = { updatedAt: new Date(decoded.createdAt), id };
-        } catch {
-          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
-        }
-      }
-      const db = requireDb();
-      const rows = await db
-        .select()
-        .from(diagrams)
-        .where(
-          and(
-            eq(diagrams.userId, ctx.session.user.id),
-            cursor
-              ? or(
-                  lt(diagrams.updatedAt, cursor.updatedAt),
-                  and(eq(diagrams.updatedAt, cursor.updatedAt), lt(diagrams.id, cursor.id)),
-                )
-              : undefined,
-          ),
-        )
-        .orderBy(desc(diagrams.updatedAt), desc(diagrams.id))
-        .limit(limit + 1);
-      const trashed = await trashedNodeSourceIds(db, {
-        ownerId: ctx.session.user.id,
-        kind: 'diagram',
-        sourceIds: rows.map((row) => row.id),
-      });
-      const page = diagramsKeysetPage(rows, limit, trashed);
-      return { items: page.items.map(toClient), nextCursor: page.nextCursor };
-    }),
+  // Keyset page (§22): (updated_at, id) desc, trashed
+  // identity rows anti-joined in SQL before paging,
+  // { items, nextCursor }; the panel walks every page.
+  list: protectedProcedure.input(creatorListInput).query(async ({ ctx, input }) => {
+    const db = requireDb();
+    const limit = input?.limit ?? CREATOR_PAGE_DEFAULT;
+    const rows = await db
+      .select()
+      .from(diagrams)
+      .where(
+        creatorListWhere({
+          userId: diagrams.userId,
+          updatedAt: diagrams.updatedAt,
+          id: diagrams.id,
+          ownerId: ctx.session.user.id,
+          kind: 'diagram',
+          cursor: decodeCreatorCursor(input?.cursor),
+        }),
+      )
+      .orderBy(desc(diagrams.updatedAt), desc(diagrams.id))
+      .limit(limit + 1);
+    const page = creatorKeysetPage(rows, limit);
+    return { items: page.items.map(toClient), nextCursor: page.nextCursor };
+  }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .query(async ({ ctx, input }) => {
@@ -105,13 +81,14 @@ export const diagramsRouter = t.router({
         .insert(diagrams)
         .values({ userId: ctx.session.user.id, name: input.name, code: input.code })
         .returning();
+      if (!row) throw new Error('row write returned no row');
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'diagram',
-        sourceId: row!.id,
-        name: row!.name,
+        sourceId: row.id,
+        name: row.name,
       });
-      return toClient(row!);
+      return toClient(row);
     }),
   update: protectedProcedure
     .input(

@@ -1,6 +1,6 @@
 /** Part 2 of 2 — split from ../image-color.ts; entry re-exports all parts. */
 
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { PDFDocument, rgb as pdfRgb } from 'pdf-lib';
 import sharp from 'sharp';
 import {

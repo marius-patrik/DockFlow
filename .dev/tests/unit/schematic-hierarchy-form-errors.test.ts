@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { schematicHierarchyFormErrors } from '../../../packages/client/src/lib/kicad/schematic-hierarchy-form-errors';
+import { schematicHierarchyFormErrors } from '@dockflow/plugin-pcb/functions/schematic-hierarchy-form-errors';
 
 const messages = {
   required: 'Enter a value.',

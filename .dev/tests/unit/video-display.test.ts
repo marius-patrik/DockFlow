@@ -1,26 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  cropScale,
-  cycleAspect,
-  cycleCrop,
-  DEFAULT_DISPLAY,
-  DEFAULT_EFFECTS,
-  deinterlaceFilter,
-  displayGraphStages,
-  displayStyle,
-  doubleTapSeekSeconds,
-  effectFilters,
-  geometryFilters,
-  isDefaultEffects,
-  normalizeDisplay,
-  normalizeEffects,
-  parseAspectRatio,
-  parseDisplayPrefs,
-  resolveDisplayPrefs,
-  stepZoom,
-  storeDisplayPrefs,
-  swipeAction,
-} from '../../../packages/client/src/lib/video-display';
+import { cropScale } from '../../../packages/client/src/lib/crop-scale';
+import { cycleAspect } from '../../../packages/client/src/lib/cycle-aspect';
+import { cycleCrop } from '../../../packages/client/src/lib/cycle-crop';
+import { deinterlaceFilter } from '../../../packages/client/src/lib/deinterlace-filter';
+import { displayGraphStages } from '../../../packages/client/src/lib/display-graph-stages';
+import { displayStyle } from '../../../packages/client/src/lib/display-style';
+import { doubleTapSeekSeconds } from '../../../packages/client/src/lib/double-tap-seek-seconds';
+import { effectFilters } from '../../../packages/client/src/lib/effect-filters';
+import { geometryFilters } from '../../../packages/client/src/lib/geometry-filters';
+import { isDefaultEffects } from '../../../packages/client/src/lib/is-default-effects';
+import { normalizeDisplay } from '../../../packages/client/src/lib/normalize-display';
+import { normalizeEffects } from '../../../packages/client/src/lib/normalize-effects';
+import { parseAspectRatio } from '../../../packages/client/src/lib/parse-aspect-ratio';
+import { parseDisplayPrefs } from '../../../packages/client/src/lib/parse-display-prefs';
+import { resolveDisplayPrefs } from '../../../packages/client/src/lib/resolve-display-prefs';
+import { stepZoom } from '../../../packages/client/src/lib/step-zoom';
+import { storeDisplayPrefs } from '../../../packages/client/src/lib/store-display-prefs';
+import { swipeAction } from '../../../packages/client/src/lib/swipe-action';
+import { DEFAULT_DISPLAY, DEFAULT_EFFECTS } from '../../../packages/client/src/lib/video-display';
 
 describe('video display geometry', () => {
   test('aspect parsing and cycling', () => {

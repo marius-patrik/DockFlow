@@ -5,7 +5,7 @@
  * MCP tools over the same pure engine the panel uses.
  */
 
-import { serializeSchematic } from '@dockflow/client/lib/kicad/schematic';
+import { serializeSchematic } from '@dockflow/plugin-pcb/functions/schematic';
 import {
   applyVariant,
   BOM_PRESETS,
@@ -16,7 +16,7 @@ import {
   supplierLinks,
   variantBomFile,
   variantSummary,
-} from '@dockflow/client/lib/kicad/schematic-fields';
+} from '@dockflow/plugin-pcb/functions/schematic-fields';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

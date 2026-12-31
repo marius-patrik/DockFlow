@@ -12,8 +12,8 @@ import {
   normalizeArmatures,
   selectCollectionBones,
   selectMirrorBones,
-} from '../../../packages/client/src/lib/blender/armature';
-import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/armature';
+import { defaultSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 
 function sceneWithArmature() {
   const document = defaultSceneDocument();

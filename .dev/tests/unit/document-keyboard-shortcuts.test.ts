@@ -36,7 +36,7 @@ import {
   shortcutCatalogue,
   shortcutConflicts,
   wordBoundaryOffset,
-} from '../../../packages/client/src/lib/document/keyboard-shortcuts';
+} from '@dockflow/plugin-document/functions/keyboard-shortcuts';
 
 describe('catalogue (§19 coverage)', () => {
   test('every section-19 category and key binding present', () => {

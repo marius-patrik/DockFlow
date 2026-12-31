@@ -1,18 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  albumPage,
-  alphabetJumpIndex,
-  applyFilterChips,
-  artistPage,
-  type BrowsingTrack,
-  browsingArtistGroups,
-  composerPage,
-  folderTree,
-  genrePage,
-  parseGridDensity,
-  parseVisibleColumns,
-  sortBrowsingTracks,
-} from '../../../packages/client/src/lib/music-browsing-depth';
+import { albumPage } from '../../../packages/client/src/lib/album-page';
+import { alphabetJumpIndex } from '../../../packages/client/src/lib/alphabet-jump-index';
+import { applyFilterChips } from '../../../packages/client/src/lib/apply-filter-chips';
+import { artistPage } from '../../../packages/client/src/lib/artist-page';
+import { browsingArtistGroups } from '../../../packages/client/src/lib/browsing-artist-groups';
+import { composerPage } from '../../../packages/client/src/lib/composer-page';
+import { folderTree } from '../../../packages/client/src/lib/folder-tree';
+import { genrePage } from '../../../packages/client/src/lib/genre-page';
+import type { BrowsingTrack } from '../../../packages/client/src/lib/music-browsing-depth';
+import { parseGridDensity } from '../../../packages/client/src/lib/parse-grid-density';
+import { parseVisibleColumns } from '../../../packages/client/src/lib/parse-visible-columns';
+import { sortBrowsingTracks } from '../../../packages/client/src/lib/sort-browsing-tracks';
 
 let nextId = 1;
 function track(patch: Partial<BrowsingTrack>): BrowsingTrack {

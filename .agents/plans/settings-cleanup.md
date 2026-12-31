@@ -1,28 +1,8 @@
-# Settings cleanup
+# Settings cleanup — contract
 
-Decision: "settings need a big cleanup".
-
-## Audit findings (2026-12-27)
-
-- 94 schema fields in 10 sections; every schema key has a live consumer
-  (no dead keys to remove). Non-schema extras ride in the same record by
-  design (`general.pinnedPanels`, `general.shellLayout`,
-  `general.contextMenu`, `keybindings.overrides`, `appearance.themeVars`,
-  `appearance.profileState`, icon mappings/custom icons).
-- `general` is a 30-field grab-bag: shell layout, pinned apps, omnibar,
-  secondary areas and button locations sit next to language/autosave.
-- Misnamed keys: `general.pinnedDockLabels` controls activity-bar labels;
-  `general.pinnedActivityBarSide` breaks the `activityBar*` family;
-  `pdf.defaultZoom` / `pdf.invertInDarkMode` live in the Document
-  section under a `pdf.*` namespace nothing else uses.
-- Stale labels: start-panel and sidebar-section options still say
-  Files/Git/GitHub (panels are Explorer/Source Control/Repository) and
-  the start-panel list misses the newer panels.
-- 20 fields have no description; field property order in
-  `settings.json` is inconsistent (key-first vs default-first).
-- Settings nav mixes schema sections with editor views in one flat list;
-  nothing shows which fields differ from their default, and resetting
-  one field means resetting its whole section.
+Status: implemented. This file is the contract code links to for
+section grouping, key aliases and dead-key removal; current settings
+behaviour lives in `.agents/notes/requirements/settings.md`.
 
 ## Contract
 
@@ -67,22 +47,9 @@ Decision: "settings need a big cleanup".
 - Typecheck + biome on touched files; headless screenshot of the
   Settings panel (test account) for nav grouping/modified dots.
 
-## Status
+## Dead keys
 
-Done 2026-12-27 (plan, schema+aliases, UI commits). Verified: unit
-tests (alias ingress + schema sanity), headless Settings screenshot
-with legacy-key seed (Layout modified count 2 from aliased values).
-Full verify/typecheck carry parallel-tree errors outside this change.
-
-## Group C dead-keys audit (2026-12-28)
-
-Scope: `music.*`, `video.*`, `browser.*`, `database.*`, `chat.*` plus
-notification keys (`general.notificationsDoNotDisturb`, `general.notify*`)
-— 104 schema keys. There are no `media.*`/`repository.*`/`agents.*`/
-`advanced.*`/`remote.*`/`privacy.*` settings keys; those areas have no
-settings section. Browser/chat/database/notification keys all had live
-consumers. Music/video keys that only resolved into a settings record
-now drive behaviour (playback gain/crossfade/gapless/automix advance,
+Every schema key has a live consumer. Music/video keys drive behaviour (playback gain/crossfade/gapless/automix advance,
 offline download quality + storage cap, visualizer/artwork/density/
 artwork-size, home-section order, lyrics/metadata source priority,
 auto-tag on import; video OSD position, resume policy, subtitle
@@ -90,9 +57,7 @@ auto-load/encoding/style seeds, audio-language selection, cache sizes,
 network proxy, stream muxer/TTL/SAP seeds, playlist-in-sidebar,
 mini-player/background playback, fullscreen/window decorations,
 deinterlace/EQ/normalisation/resample seeds, default directory,
-metadata-fetch policy). `video.skipWatchedDefault` and
-`video.rememberRecent` are wired in PR #92. Removed as obsolete (no
-consumer or backend exists): `music.scrobbleServices` (no token store
+metadata-fetch policy). Removed keys stay removed (no consumer or backend): `music.scrobbleServices` (no token store
 or scrobble sender), `video.hotkeyProfile` (Settings → Keybindings is
 canonical), `video.clockSync` (the playback engine owns A/V sync),
 `video.hardwareAcceleration` (no decode/encode path consumes it;

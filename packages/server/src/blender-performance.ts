@@ -2,9 +2,9 @@ import {
   normalizePerformance,
   PERFORMANCE_CATALOGUE,
   performanceReadout,
-} from '@dockflow/client/lib/blender/performance';
-import { applyPerformanceOperator } from '@dockflow/client/lib/blender/performance-operators';
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/performance';
+import { applyPerformanceOperator } from '@dockflow/plugin-3d/functions/performance-operators';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadScene, saveDocument } from './blender-scene-store';

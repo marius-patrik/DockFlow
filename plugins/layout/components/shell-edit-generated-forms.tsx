@@ -1,3 +1,5 @@
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
+import { useMemo, useState } from 'react';
 /**
  * Generated forms for shell layout edit mode: every settings-schema
  * field and every registered theme variable, rendered from the schema
@@ -9,6 +11,7 @@ import { RotateCcw } from '@dockflow/lib/components/AnimatedIcon';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Label } from '@dockflow/lib/components/ui/label';
 import {
@@ -27,12 +30,13 @@ import {
   isTabThemeVariable,
   tabSettingFields,
 } from '@dockflow/lib/layout-edit-forms';
-import { type SettingField, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
+import type { SettingField } from '@dockflow/lib/settings';
+import { updateSettingsValues, useSetting } from '@dockflow/lib/settings';
 import { SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
-import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
-import { parseThemeOverrides, type ThemeVariable, themeValue } from '@dockflow/lib/theme';
+
+import type { ThemeVariable } from '@dockflow/lib/theme';
+import { parseThemeOverrides, themeValue } from '@dockflow/lib/theme';
 import { THEME_VARIABLES } from '@dockflow/lib/theme-registry';
-import { useMemo, useState } from 'react';
 
 /** One settings-schema field as a form control (all field types). */
 function settingFieldControl(
@@ -44,11 +48,10 @@ function settingFieldControl(
   const kind = generatedFieldControlKind(field);
   if (kind === 'boolean') {
     control = (
-      <input
-        type="checkbox"
+      <Checkbox
         className="size-4 accent-primary"
         checked={Boolean(value ?? field.default)}
-        onChange={(event) => set(event.target.checked)}
+        onCheckedChange={(event) => set(event)}
         aria-label={field.label}
       />
     );

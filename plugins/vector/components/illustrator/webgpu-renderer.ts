@@ -7,11 +7,9 @@
  * native gradients/patterns/composite operations.
  */
 
-export type { ViewTransform } from './webgpu-renderer/part-01';
 /** Split into declaration parts under ./webgpu-renderer/ so no single file is a god-file. */
-export {
-  dashPolyline,
-  strokePolygons,
-  triangulateRings,
-} from './webgpu-renderer/part-01';
+export { dashPolyline } from './webgpu-renderer/dash-polyline';
+export type { ViewTransform } from './webgpu-renderer/part-01';
 export { IllustratorRenderer } from './webgpu-renderer/part-03';
+export { strokePolygons } from './webgpu-renderer/stroke-polygons';
+export { triangulateRings } from './webgpu-renderer/triangulate-rings';

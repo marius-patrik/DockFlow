@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'bun:test';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { confidenceHalfWidth } from '../../../packages/server/src/confidence-half-width';
+import { createForecastSheet } from '../../../packages/server/src/create-forecast-sheet';
+import { detectSeasonality } from '../../../packages/server/src/detect-seasonality';
+import { etsStat } from '../../../packages/server/src/ets-stat';
+import { forecastHorizon } from '../../../packages/server/src/forecast-horizon';
+import { forecastPreview } from '../../../packages/server/src/forecast-preview';
+import { prepareSeries } from '../../../packages/server/src/prepare-series';
+import { resolveFit } from '../../../packages/server/src/resolve-fit';
 import { SheetCalculator } from '../../../packages/server/src/sheet-calc';
-import {
-  confidenceHalfWidth,
-  createForecastSheet,
-  detectSeasonality,
-  etsStat,
-  forecastHorizon,
-  forecastPreview,
-  prepareSeries,
-  resolveFit,
-} from '../../../packages/server/src/sheet-forecast';
-import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
 
 const seasonal = Array.from({ length: 24 }, (_, i) => 100 + i * 2 + [0, 20, -10, 5][i % 4]!);
 

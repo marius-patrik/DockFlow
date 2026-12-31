@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+import { applySculptHide } from '@dockflow/plugin-3d/functions/apply-sculpt-hide';
+import { applySculptMaskBy } from '@dockflow/plugin-3d/functions/apply-sculpt-mask-by';
+import { applySculptTrim } from '@dockflow/plugin-3d/functions/apply-sculpt-trim';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import {
   applySculptFaceSetOperator,
   applySculptStroke,
@@ -7,12 +10,7 @@ import {
   type SculptBrush,
   sculptStatistics,
   symmetryDabs,
-} from '../../../packages/client/src/lib/blender/sculpt';
-import {
-  applySculptHide,
-  applySculptMaskBy,
-  applySculptTrim,
-} from '../../../packages/client/src/lib/blender/sculpt-advanced';
+} from '@dockflow/plugin-3d/functions/sculpt';
 
 const brush = (patch: Partial<SculptBrush>): SculptBrush => ({
   ...defaultSculptBrush(),

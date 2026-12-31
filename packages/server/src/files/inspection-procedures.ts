@@ -3,18 +3,19 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { activeRepoRoot } from '../active-repo';
-import { decodeFileBuffer, detectFileEncoding, FILE_ENCODINGS } from '../file-encoding';
+import { activeRepoRoot } from '../active-repo-root';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
+import { decodeFileBuffer } from '../decode-file-buffer';
+import { detectFileEncoding } from '../detect-file-encoding';
+import { FILE_ENCODINGS } from '../file-encoding';
 import { effectiveHost } from '../hosts/effective-host';
-import { remoteList, remoteRead } from '../hosts/remote-files';
+import { remoteList } from '../hosts/remote-list';
+import { remoteRead } from '../hosts/remote-read';
+import { isEnvFile } from '../is-env-file';
+import { isInternalWorkspacePath } from '../is-internal-workspace-path';
 import { hostProcedure } from '../procedure';
-import {
-  assertWorkspacePathAllowed,
-  isEnvFile,
-  isInternalWorkspacePath,
-  resolvesToForbiddenWorkspacePath,
-  resolveWorkspacePath,
-} from '../workspace-path';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
+import { resolvesToForbiddenWorkspacePath } from '../resolves-to-forbidden-workspace-path';
 import { MAX_READ_BYTES } from './files-constants';
 import { pathInput } from './files-inputs';
 import { fsError } from './fs-error';

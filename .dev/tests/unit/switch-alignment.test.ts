@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dir, '../../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
-const source = read('packages/client/src/components/ui/switch.tsx');
+const source = read('packages/lib/src/components/ui/switch.tsx');
 const defaults = read('packages/client/src/theme-defaults.generated.css');
 
 function themeVarPx(name: string): number {

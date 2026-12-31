@@ -1,7 +1,13 @@
-import { EQUATION_STRUCTURES, MATH_SYMBOL_GALLERIES } from './equations-galleries';
+import {
+  EQUATION_STRUCTURES,
+  MATH_SYMBOL_GALLERIES,
+} from '@dockflow/plugin-document/functions/equations-galleries';
 import { EQUATION_GALLERY, type EquationPreset, equationPreview } from './symbols';
 
-export { EQUATION_STRUCTURES, MATH_SYMBOL_GALLERIES } from './equations-galleries';
+export {
+  EQUATION_STRUCTURES,
+  MATH_SYMBOL_GALLERIES,
+} from '@dockflow/plugin-document/functions/equations-galleries';
 
 /**
  * Equations engine (Word parity §16): structures, symbol galleries,

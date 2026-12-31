@@ -1,25 +1,26 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useId, useRef, useState } from 'react';
-import {
-  addFreeformLine,
-  addFreeformPoint,
-  addGradientStop,
-  createGradientMesh,
-  defaultFreeform,
-  deleteFreeformLine,
-  deleteFreeformPoint,
-  gradientStopColor,
-  meshPointOp,
-  moveGradientStop,
-  releaseMesh,
-  removeGradientStop,
-  reverseGradient,
-  setGradientStop,
-  updateFreeformPoint,
-} from '../../functions/illustrator/gradients';
+
+import { addFreeformLine } from '../../functions/illustrator/add-freeform-line';
+import { addFreeformPoint } from '../../functions/illustrator/add-freeform-point';
+import { addGradientStop } from '../../functions/illustrator/add-gradient-stop';
+import { createGradientMesh } from '../../functions/illustrator/create-gradient-mesh';
+import { defaultFreeform } from '../../functions/illustrator/default-freeform';
+import { deleteFreeformLine } from '../../functions/illustrator/delete-freeform-line';
+import { deleteFreeformPoint } from '../../functions/illustrator/delete-freeform-point';
+import { gradientStopColor } from '../../functions/illustrator/gradient-stop-color';
+import { meshPointOp } from '../../functions/illustrator/mesh-point-op';
 import type { GradientPaint, Swatch } from '../../functions/illustrator/model';
+import { moveGradientStop } from '../../functions/illustrator/move-gradient-stop';
+import { releaseMesh } from '../../functions/illustrator/release-mesh';
+import { removeGradientStop } from '../../functions/illustrator/remove-gradient-stop';
+import { reverseGradient } from '../../functions/illustrator/reverse-gradient';
+import { setGradientStop } from '../../functions/illustrator/set-gradient-stop';
+import { updateFreeformPoint } from '../../functions/illustrator/update-freeform-point';
 
 /** Gradient panel editor (parity §8): stop bar with draggable stops +
  * midpoint diamonds, freeform points/lines, mesh grid. */
@@ -100,12 +101,12 @@ export function GradientEditor({
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <ChoiceSelect
           className="h-7 rounded border bg-background px-1 text-xs"
           aria-label="Gradient type"
           value={paint.gradientType}
-          onChange={(event) => {
-            const type = event.target.value as GradientPaint['gradientType'];
+          onValueChange={(event) => {
+            const type = event as GradientPaint['gradientType'];
             let next: GradientPaint = { ...paint, gradientType: type };
             if (type === 'freeform') next = { ...next, freeform: defaultFreeform(next) };
             if (type === 'mesh' && !next.mesh) next = createGradientMesh(next);
@@ -116,7 +117,7 @@ export function GradientEditor({
           <option value="radial">Radial</option>
           <option value="freeform">Freeform</option>
           <option value="mesh">Mesh</option>
-        </select>
+        </ChoiceSelect>
         {paint.gradientType === 'linear' && (
           <Num
             label="Angle"
@@ -165,27 +166,26 @@ export function GradientEditor({
           Reverse
         </Button>
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={paint.dither === true}
             aria-label="Dither"
-            onChange={(e) => onChange({ ...paint, dither: e.target.checked ? true : undefined })}
+            onCheckedChange={(e) => onChange({ ...paint, dither: e ? true : undefined })}
           />
           Dither
         </label>
         {isStroke && (
-          <select
+          <ChoiceSelect
             className="h-7 rounded border bg-background px-1 text-xs"
             aria-label="Stroke gradient mode"
             value={paint.strokeMode ?? 'within'}
-            onChange={(e) =>
-              onChange({ ...paint, strokeMode: e.target.value as GradientPaint['strokeMode'] })
+            onValueChange={(e) =>
+              onChange({ ...paint, strokeMode: e as GradientPaint['strokeMode'] })
             }
           >
             <option value="within">Within stroke</option>
             <option value="along">Along stroke</option>
             <option value="across">Across stroke</option>
-          </select>
+          </ChoiceSelect>
         )}
       </div>
 
@@ -286,14 +286,12 @@ export function GradientEditor({
               }
             />
           )}
-          <select
+          <ChoiceSelect
             className="h-7 max-w-32 rounded border bg-background px-1 text-xs"
             aria-label="Stop swatch link"
             value={stop.swatchId ?? ''}
-            onChange={(e) =>
-              onChange(
-                setGradientStop(paint, selectedStop, { swatchId: e.target.value || undefined }),
-              )
+            onValueChange={(e) =>
+              onChange(setGradientStop(paint, selectedStop, { swatchId: e || undefined }))
             }
           >
             <option value="">No swatch link</option>
@@ -305,7 +303,7 @@ export function GradientEditor({
                   {s.kind === 'spot' ? ' (spot)' : ''}
                 </option>
               ))}
-          </select>
+          </ChoiceSelect>
           {stop.swatchId && (
             <Num
               label="Tint %"
@@ -330,20 +328,20 @@ export function GradientEditor({
       {ff && (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <ChoiceSelect
               className="h-7 rounded border bg-background px-1 text-xs"
               aria-label="Freeform mode"
               value={ff.mode}
-              onChange={(e) =>
+              onValueChange={(e) =>
                 onChange({
                   ...paint,
-                  freeform: { ...ff, mode: e.target.value as 'points' | 'lines' },
+                  freeform: { ...ff, mode: e as 'points' | 'lines' },
                 })
               }
             >
               <option value="points">Points</option>
               <option value="lines">Lines</option>
-            </select>
+            </ChoiceSelect>
             <Num
               label="Spread"
               value={ff.spread}
@@ -459,14 +457,14 @@ export function GradientEditor({
               max={32}
               onChange={(cols) => onChange(createGradientMesh(paint, paint.mesh?.rows ?? 2, cols))}
             />
-            <select
+            <ChoiceSelect
               className="h-7 rounded border bg-background px-1 text-xs"
               aria-label="Mesh appearance"
               defaultValue="flat"
-              onChange={(e) =>
+              onValueChange={(e) =>
                 onChange(
                   createGradientMesh(paint, paint.mesh?.rows ?? 2, paint.mesh?.cols ?? 2, {
-                    appearance: e.target.value as 'flat' | 'to-center' | 'to-edge',
+                    appearance: e as 'flat' | 'to-center' | 'to-edge',
                   }),
                 )
               }
@@ -474,7 +472,7 @@ export function GradientEditor({
               <option value="flat">Flat</option>
               <option value="to-center">To centre</option>
               <option value="to-edge">To edge</option>
-            </select>
+            </ChoiceSelect>
             <Num
               label="Highlight %"
               value={0}

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { parseTailscaleAccounts } from '../../../packages/client/src/lib/tailscale/parse-tailscale-accounts';
-import { parseTailscaleLockStatus } from '../../../packages/client/src/lib/tailscale/parse-tailscale-lock-status';
-import { parseTailscaleStatus } from '../../../packages/client/src/lib/tailscale/parse-tailscale-status';
-import { routeApproval } from '../../../packages/client/src/lib/tailscale/route-approval';
+import { parseTailscaleAccounts } from '../../../plugins/remote/functions/tailscale/parse-tailscale-accounts';
+import { parseTailscaleLockStatus } from '../../../plugins/remote/functions/tailscale/parse-tailscale-lock-status';
+import { parseTailscaleStatus } from '../../../plugins/remote/functions/tailscale/parse-tailscale-status';
+import { routeApproval } from '../../../plugins/remote/functions/tailscale/route-approval';
 
 describe('tailscale accounts/lock/route-approval (slice 4)', () => {
   test('switch --list table with current marker', () => {

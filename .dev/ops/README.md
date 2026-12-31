@@ -83,7 +83,6 @@ unrendered — systemd would see literal placeholders.
 | `DOCKFLOW_PANDOC_VERSION` / `DOCKFLOW_PANDOC_ARCH` | `3.8.2.1` / `linux-amd64` | pandoc download in ensure-stack |
 | `DOCKFLOW_TYPST_VERSION` / `DOCKFLOW_TYPST_TARGET` | `0.15.1` / `x86_64-unknown-linux-musl` | typst download in ensure-stack |
 | `DOCKFLOW_NGSPICE_BIN` | `$DOCKFLOW_TOOLS_DIR/ngspice/usr/bin/ngspice` | PCB simulation (`DOCKFLOW_NGSPICE` in api unit) |
-| `GH_BIN` | `command -v gh` | GitHub CLI for device-flow login |
 | `YT_DLP_BIN` / `DOCKFLOW_YT_DLP_ASSET` | `$DOCKFLOW_TOOLS_DIR/music/yt-dlp`, `yt-dlp_linux` | yt-dlp standalone binary ensure-stack downloads when missing (music/video acquisition) |
 | `ARIA2_BIN` | `$DOCKFLOW_TOOLS_DIR/aria2/aria2c` | aria2 wrapper ensure-stack extracts from Ubuntu .debs when no PATH `aria2c` (magnet acquisition) |
 | `DOCKFLOW_CAD_VENV_DIR` / `DOCKFLOW_CAD_OCP_PACKAGE` / `DOCKFLOW_PYTHON_BIN` | `$DOCKFLOW_TOOLS_DIR/cad-venv`, `cadquery-ocp==8.0.1.2.0`, `python3` | CAD kernel venv ensure-stack rebuilds when OCP import is broken; `DOCKFLOW_SKIP_CAD_VENV=1` opts out |

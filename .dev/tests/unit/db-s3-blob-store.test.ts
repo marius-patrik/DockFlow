@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { createHash, createHmac } from 'node:crypto';
 import type { BlobStore } from '../../../packages/server/src/blob-store';
-import { sha256Hex } from '../../../packages/server/src/blob-store';
+
 import {
   initiateMultipartBlobUpload,
   sweepStaleMultipartUploads,
@@ -12,6 +12,7 @@ import {
   type S3BlobConfig,
   S3BlobStore,
 } from '../../../packages/server/src/s3-blob-store';
+import { sha256Hex } from '../../../packages/server/src/sha256-hex';
 
 /**
  * S3/R2/MinIO blob store (database.md §9/§2): env resolution fails

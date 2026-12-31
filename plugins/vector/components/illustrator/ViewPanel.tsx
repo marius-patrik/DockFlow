@@ -1,26 +1,29 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useState } from 'react';
-import { allArtboardsBounds } from '../../functions/illustrator/artboard-view';
+
+import { alignNodeToPixelGrid } from '../../functions/illustrator/align-node-to-pixel-grid';
+import { allArtboardsBounds } from '../../functions/illustrator/all-artboards-bounds';
+import { applyPerspectivePreset } from '../../functions/illustrator/apply-perspective-preset';
+import { definePerspectiveGrid } from '../../functions/illustrator/define-perspective-grid';
+import { deletePerspectivePreset } from '../../functions/illustrator/delete-perspective-preset';
+import { guidesFromSelection } from '../../functions/illustrator/guides-from-selection';
+import { infoReadout } from '../../functions/illustrator/info-readout';
 import type { Vec, VectorDocument } from '../../functions/illustrator/model';
+import { moveInPlane } from '../../functions/illustrator/move-in-plane';
+import { navigatorCentre } from '../../functions/illustrator/navigator-centre';
+import { navigatorGeometry } from '../../functions/illustrator/navigator-geometry';
 import { ILLUSTRATOR_OVERLAY_STROKE_WIDTH } from '../../functions/illustrator/overlay-stroke-widths';
-import {
-  alignNodeToPixelGrid,
-  applyPerspectivePreset,
-  definePerspectiveGrid,
-  deletePerspectivePreset,
-  guidesFromSelection,
-  infoReadout,
-  moveInPlane,
-  navigatorCentre,
-  navigatorGeometry,
-  previewStatus,
-  releaseGuides,
-  savePerspectivePreset,
-  type ViewState,
-  zoomAtPoint,
-} from '../../functions/illustrator/view-system';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { previewStatus } from '../../functions/illustrator/preview-status';
+import { releaseGuides } from '../../functions/illustrator/release-guides';
+import { savePerspectivePreset } from '../../functions/illustrator/save-perspective-preset';
+import type { ViewState } from '../../functions/illustrator/view-system';
+import { zoomAtPoint } from '../../functions/illustrator/zoom-at-point';
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 function Toggle({
   label,
@@ -34,7 +37,7 @@ function Toggle({
   return (
     <label className="flex items-center justify-between text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <Checkbox checked={checked} onCheckedChange={(e) => onChange(e)} />
     </label>
   );
 }
@@ -498,7 +501,7 @@ export function ViewPanel({
         />
         <label className="flex items-center justify-between gap-2 text-xs">
           <span className="text-muted-foreground">Preset name</span>
-          <input
+          <Input
             className="w-32 rounded border bg-transparent px-1 py-0.5"
             value={presetName}
             onChange={(e) => setPresetName(e.target.value)}

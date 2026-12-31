@@ -1,27 +1,23 @@
 import { describe, expect, test } from 'bun:test';
+import { LayoutNodeView } from '@dockflow/plugin-layout/components/declarative-layout/LayoutNodeView';
+import { layoutElementCatalogue } from '@dockflow/plugin-layout/functions/declarative-layout/layout-element-catalogue';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
+import { addLayoutElement } from '../../../packages/client/src/lib/declarative-layout/add-layout-element';
+import { layoutContainerIds } from '../../../packages/client/src/lib/declarative-layout/layout-container-ids';
 import { layoutNodeId } from '../../../packages/client/src/lib/declarative-layout/layout-node-id';
+import { layoutNodeStyle } from '../../../packages/client/src/lib/declarative-layout/layout-node-style';
+import { moveLayoutNode } from '../../../packages/client/src/lib/declarative-layout/move-layout-node';
+import { panelElementId } from '../../../packages/client/src/lib/declarative-layout/panel-element-id';
+import { panelIdFromElementId } from '../../../packages/client/src/lib/declarative-layout/panel-id-from-element-id';
 import { parseLayoutDocument } from '../../../packages/client/src/lib/declarative-layout/parse-layout-document';
+import { removeLayoutNode } from '../../../packages/client/src/lib/declarative-layout/remove-layout-node';
+import { resolveLayoutProps } from '../../../packages/client/src/lib/declarative-layout/resolve-layout-props';
+import { restoreLayoutNode } from '../../../packages/client/src/lib/declarative-layout/restore-layout-node';
+import { setLayoutElementProps } from '../../../packages/client/src/lib/declarative-layout/set-layout-element-props';
 import type { LayoutDocument } from '../../../packages/client/src/lib/declarative-layout/types';
 import { wholeShellLayoutDocument } from '../../../packages/client/src/lib/declarative-layout/whole-shell-layout-document';
 import { defaultShellLayout } from '../../../packages/client/src/lib/shell-layout';
-import { layoutNodeStyle } from '../../../packages/lib/src/declarative-layout/layout-node-style';
-import {
-  panelElementId,
-  panelIdFromElementId,
-} from '../../../packages/lib/src/declarative-layout/panel-element-id';
-import { resolveLayoutProps } from '../../../packages/lib/src/declarative-layout/resolve-layout-props';
-import { LayoutNodeView } from '../../../plugins/layout/components/declarative-layout/LayoutNodeView';
-import {
-  addLayoutElement,
-  layoutContainerIds,
-  moveLayoutNode,
-  removeLayoutNode,
-  restoreLayoutNode,
-  setLayoutElementProps,
-} from '../../../plugins/layout/functions/declarative-layout/edit-layout-document';
-import { layoutElementCatalogue } from '../../../plugins/layout/functions/declarative-layout/layout-element-catalogue';
 
 function fixture(): LayoutDocument {
   return parseLayoutDocument({

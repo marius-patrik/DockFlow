@@ -1,11 +1,12 @@
-import { NOT_MINIMIZED } from '@dockflow/client/lib/github-comment-minimize';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { NOT_MINIMIZED } from '@dockflow/plugin-forge/functions/github-comment-minimize';
 import { z } from 'zod';
 import { fetchCommentMinimizedStates } from '../github-minimized-states';
 import { protectedProcedure } from '../procedure';
 import { githubClient } from './github-client';
 import { bodyInput, ownerInput, ownerRepoInput, pageInput } from './github-inputs';
-import { mapLabels, mapUser } from './github-mappers';
+import { mapLabels } from './map-labels';
+import { mapUser } from './map-user';
 import { runGithub } from './run-github';
 
 export const githubIssueProcedures = {
