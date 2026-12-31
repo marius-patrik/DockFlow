@@ -82,6 +82,13 @@ controls.
   `blender-armature.md`, `blender-geometry-nodes.md`,
   `blender-grease-pencil.md`, `blender-particles.md`,
   `blender-physics.md`)
+- Contracts: [`blender-editor.md`](blender-editor.md) (umbrella),
+  [`blender-animation.md`](blender-animation.md),
+  [`blender-armature.md`](blender-armature.md),
+  [`blender-geometry-nodes.md`](blender-geometry-nodes.md),
+  [`blender-grease-pencil.md`](blender-grease-pencil.md),
+  [`blender-particles.md`](blender-particles.md),
+  [`blender-physics.md`](blender-physics.md)
 - Decisions: [`../decisions/0022-parity-checklists.md`](../decisions/0022-parity-checklists.md),
   [`../decisions/0017-server-processing-client-frontend.md`](../decisions/0017-server-processing-client-frontend.md),
   [`../decisions/0028-entire-app-api-as-mcp.md`](../decisions/0028-entire-app-api-as-mcp.md)
