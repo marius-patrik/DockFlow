@@ -1,4 +1,4 @@
-import { flattenTranslations } from '@/lib/i18n-parity/flatten-translations';
+import { flattenTranslations, type TranslationTree } from '@/lib/i18n-parity/flatten-translations';
 import type { ImportLanguagePackOptions } from './import-language-pack';
 
 /**
@@ -12,7 +12,9 @@ import type { ImportLanguagePackOptions } from './import-language-pack';
 export async function sourceCatalogueOptions(): Promise<
   Pick<ImportLanguagePackOptions, 'catalogueKeys' | 'catalogueMessages' | 'sourceCatalogue'>
 > {
-  const catalogueMessages = flattenTranslations((await import('@/i18n/en')).default);
+  const catalogueMessages = flattenTranslations(
+    (await import('@/i18n/en')).default as TranslationTree,
+  );
   return {
     catalogueKeys: Object.keys(catalogueMessages),
     catalogueMessages,

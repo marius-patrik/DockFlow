@@ -7,7 +7,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/toast';
 import { ensureLanguage, refreshLanguagePacks } from '@/i18n';
-import { flattenTranslations } from '@/lib/i18n-parity/flatten-translations';
+import { flattenTranslations, type TranslationTree } from '@/lib/i18n-parity/flatten-translations';
 import { buildTranslationReportUrl } from '@/lib/i18n-polish/build-translation-report-url';
 import { translationContributionUrl } from '@/lib/i18n-polish/translation-contribution-url';
 import { exportLanguagePack } from '@/lib/language-pack/export-language-pack';
@@ -93,7 +93,7 @@ export function TranslationFlowItems() {
         },
         dockflow: { localization: { formatVersion: 1, messageFormat: 'vscode' } },
       },
-      messages: { [code]: flattenTranslations(bundle) },
+      messages: { [code]: flattenTranslations(bundle as TranslationTree) },
       messageFormat: 'vscode',
       source: 'built-in',
       installedAt: Date.now(),
