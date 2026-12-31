@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { applySettings as clientApplySettings } from '../../../packages/client/src/lib/apply-settings';
+import { applyShellLayout as clientApplyShellLayout } from '../../../packages/client/src/lib/apply-shell-layout';
 import * as clientSettings from '../../../packages/client/src/lib/settings';
 import { updateSettingsValues as clientUpdateSettingsValues } from '../../../packages/client/src/lib/update-settings-values';
+import { applyShellLayout as libApplyShellLayout } from '../../../packages/lib/src/apply-shell-layout';
 import * as libSettings from '../../../packages/lib/src/settings';
 
 /**
@@ -25,5 +27,9 @@ describe('settings singleton', () => {
     expect(clientSettings.saveLocalSettings).toBe(libSettings.saveLocalSettings);
     expect(clientApplySettings).toBe(libSettings.applySettings);
     expect(clientUpdateSettingsValues).toBe(libSettings.updateSettingsValues);
+    // Shell-layout persist debounce is a singleton too: two copies
+    // each held a timer and could persist a stale captured config
+    // over the live layout (layout changing on its own).
+    expect(clientApplyShellLayout).toBe(libApplyShellLayout);
   });
 });

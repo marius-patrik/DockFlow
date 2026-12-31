@@ -127,6 +127,11 @@ import { resolveWorkbenchOptions } from './workbench-options/resolve-workbench-o
 // single entry point that updates the snapshot, the DOM, and the app store.
 
 let currentValues: SettingsValues = defaultValues();
+// Monotonic apply generation: async profile-layer loads re-apply the
+// values captured when they started, so a stale capture must never
+// overwrite a newer apply (a layout/settings edit made while layers
+// loaded reverted on its own when the load landed).
+let applyGeneration = 0;
 const settingsListeners = new Set<() => void>();
 function emitSettings() {
   for (const listener of settingsListeners) listener();
@@ -249,6 +254,7 @@ function ensureHotExitGuard(): void {
 
 /** Apply every setting that has real app behaviour. */
 export function applySettings(unmigratedValues: SettingsValues): void {
+  const generation = ++applyGeneration;
   const migrated = migrateSettingKeys(unmigratedValues);
   // Locale/region/timezone are account settings seeded from the
   // browser (anyone programme): unset keys take this device's values
@@ -269,16 +275,20 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // profile renders as itself without waiting on every built-in; the
   // all-built-ins pass follows for snapshot repair. A failed load is
   // surfaced, never an unhandled rejection or a silent wrong profile.
+  // Re-apply only when this capture is still the latest apply: a
+  // newer apply kicked its own load and re-applies its own (newer)
+  // values when it lands, so skipping the stale capture loses
+  // nothing and never rolls a live layout/settings edit back.
   fireAndForget(
     'load active profile stack',
     ensureStackProfiles(profileState).then((loaded) => {
-      if (loaded) applySettings(rawValues);
+      if (loaded && generation === applyGeneration) applySettings(rawValues);
     }),
   );
   fireAndForget(
     'load builtin profiles',
     ensureAllBuiltinProfiles().then((loaded) => {
-      if (loaded) applySettings(rawValues);
+      if (loaded && generation === applyGeneration) applySettings(rawValues);
     }),
   );
   const values = resolveThemedValues(rawValues, profileState);
@@ -871,7 +881,19 @@ export function applySettings(unmigratedValues: SettingsValues): void {
  * apply live, and notify subscribers — the shell syncs to the account.
  */
 export function updateSettingsValues(patch: SettingsValues): SettingsValues {
-  const next = { ...currentValues, ...patch };
+  // The live shell layout is canonical in the store and persists on
+  // a debounce (applyShellLayout): a settings write inside that
+  // window must carry the live layout, not the record's older copy,
+  // or the write reverts the layout edit on its own. An explicit
+  // shellLayout in the patch (profile switch, layout persist) wins.
+  const liveShell = getShellHost().shellLayoutState();
+  const next = {
+    ...currentValues,
+    ...(liveShell?.customized && !('general.shellLayout' in patch)
+      ? { 'general.shellLayout': liveShell.config }
+      : {}),
+    ...patch,
+  };
   recordSettingsHistory(currentValues, next, 'app');
   saveLocalSettings(next, new Date().toISOString());
   applySettings(next);
