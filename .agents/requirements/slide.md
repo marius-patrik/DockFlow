@@ -633,7 +633,7 @@ pdf-lib. No other dependency decision is recorded in the plan.
 - [x] Word count / slide count statistics (words, characters, paragraphs, slides, notes) (slice 20) <!-- req:slide-0362 -->
 - [x] Accessibility checker pane: errors/warnings/tips, fix suggestions, keep checker running (slice 20) <!-- req:slide-0363 -->
 - [x] Accessibility: alt text editor entry, reading order pane entry, captions check (slice 20) <!-- req:slide-0364 -->
-- [ ] Smart Lookup / Insights pane (definitions, web search) — or documented omission (slice 20: partial — local glossary definitions + web search entry, no Insights service) <!-- req:slide-0365 -->
+- [ ] Smart Lookup / Insights pane (definitions, web search) — Remaining: slice 20: partial — local glossary definitions + web search entry, no Insights service. Implemented part: or documented omission <!-- req:slide-0365 -->
 - [ ] Translate: selection / whole presentation, language pair, insert translation (slice 20: partial — built-in glossary EN/CS/SK/DE/FR/ES, selection/deck/insert built) <!-- req:slide-0366 -->
 - [x] Language: set proofing language for selection, detect language automatically (slice 20) <!-- req:slide-0367 -->
 - [x] New Comment, Delete comment, Previous/Next comment navigation (slice 20) <!-- req:slide-0368 -->
@@ -698,7 +698,8 @@ pdf-lib. No other dependency decision is recorded in the plan.
 
 ## 12. Slide Layouts, Masters & Themes <!-- req:slide-0418 -->
 
-- [x] Slide Master view: master slide + layout thumbnails, edit master placeholders (slice 22, slide-masters unit + smoke; inspector surface, shell master canvas pending) <!-- req:slide-0419 -->
+- [x] Slide Master view: master slide + layout thumbnails, edit master placeholders (slice 22, slide-masters unit + smoke) <!-- req:slide-0419 -->
+- [ ] Slide Master view: master slide + layout thumbnails, edit master placeholders: remaining part — Remaining: inspector surface, shell master canvas pending <!-- req:slide-0701 -->
 - [x] Insert Slide Master, insert Layout, duplicate layout, delete master/layout, rename master/layout (slice 22) <!-- req:slide-0420 -->
 - [x] Master placeholders: title, body (levels 1–9), date, footer, slide number; insert placeholder types (content, text, picture, chart, table, SmartArt, media, online image) (slice 22: 13 placeholder types, body level styles 1–9) <!-- req:slide-0421 -->
 - [x] Layout placeholders: insert/remove/reposition, placeholder prompt text editing (slice 22) <!-- req:slide-0422 -->
@@ -862,14 +863,14 @@ pdf-lib. No other dependency decision is recorded in the plan.
 ## 19. Printing & Handouts <!-- req:slide-0564 -->
 
 - [ ] Print backstage: printer picker, copies, collation, printer properties <!-- req:slide-0565 -->
-- [ ] Print range: all slides, selection, current slide, custom range, sections — partial 2026-12-29: print engine `plugins/slide/functions/slide-print.ts` (all/current/selection/custom resolution, custom range parse with named errors, hidden-slide option, unit-tested); sections and print backstage UI remain <!-- req:slide-0566 -->
+- [ ] Print range: all slides, selection, current slide, custom range, sections — Remaining: sections and print backstage UI remain. Implemented part: implemented subset: print engine `plugins/slide/functions/slide-print.ts` (all/current/selection/custom resolution, custom range parse with named errors, hidden-slide option, unit-tested <!-- req:slide-0566 -->
 - [ ] Print layout: full-page slides <!-- req:slide-0567 -->
-- [ ] Print handouts: 1, 2, 3 (with lines), 4, 6, 9 slides per page, horizontal/vertical order — partial 2026-12-29: handout layout engine in `plugins/slide/functions/slide-print.ts` (grids 1/2/3/4/6/9, note lines on 3, horizontal/vertical fill, collated/uncollated copy order, unit-tested); rendering and preview remain <!-- req:slide-0568 -->
+- [ ] Print handouts: 1, 2, 3 (with lines), 4, 6, 9 slides per page, horizontal/vertical order — Remaining: rendering and preview remain. Implemented part: implemented subset: handout layout engine in `plugins/slide/functions/slide-print.ts` (grids 1/2/3/4/6/9, note lines on 3, horizontal/vertical fill, collated/uncollated copy order, unit-tested <!-- req:slide-0568 -->
 - [ ] Print notes pages, outline view printing <!-- req:slide-0569 -->
-- [ ] Frame slides, scale to fit paper, high-quality print, print hidden slides, print comments/ink markups — partial 2026-12-30: frame + scale-to-fit placement engine in `plugins/slide/functions/slide-print.ts` (`fitSlideToPage`: centred in printable area, aspect-preserving, overflow named, frame rect hugs placed slide, unit-tested); high-quality/comments rendering remain <!-- req:slide-0570 -->
+- [ ] Frame slides, scale to fit paper, high-quality print, print hidden slides, print comments/ink markups — Remaining: high-quality/comments rendering remain. Implemented part: implemented subset: frame + scale-to-fit placement engine in `plugins/slide/functions/slide-print.ts` (`fitSlideToPage`: centred in printable area, aspect-preserving, overflow named, frame rect hugs placed slide, unit-tested <!-- req:slide-0570 -->
 - [ ] Colour / grayscale / pure black-and-white printing <!-- req:slide-0571 -->
 - [ ] Header/footer on handouts/notes (date, page number, header, footer) <!-- req:slide-0572 -->
-- [ ] Page setup: paper size, orientation, margins for handouts/notes — partial 2026-12-30: page-setup engine in `plugins/slide/functions/slide-print.ts` (`printPageSetup`: letter/legal/tabloid/A3/A4/A5, portrait/landscape, margins with named errors, printable area, unit-tested); handout/notes surfaces consuming it remain <!-- req:slide-0573 -->
+- [ ] Page setup: paper size, orientation, margins for handouts/notes — Remaining: handout/notes surfaces consuming it remain. Implemented part: implemented subset: page-setup engine in `plugins/slide/functions/slide-print.ts` (`printPageSetup`: letter/legal/tabloid/A3/A4/A5, portrait/landscape, margins with named errors, printable area, unit-tested <!-- req:slide-0573 -->
 - [ ] Handout Master / Notes Master affect print layout (see §12) <!-- req:slide-0574 -->
 - [ ] Print preview with page navigation, zoom <!-- req:slide-0575 -->
 - [ ] Export handouts to Word (notes next to / below slides, blank lines, outline only, paste vs link) <!-- req:slide-0576 -->
