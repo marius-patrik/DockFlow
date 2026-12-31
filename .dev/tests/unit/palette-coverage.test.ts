@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { PANEL_IDS } from '../../../packages/client/src/lib/layout/panel-ids';
 import { paletteCoverageOrphans } from '../../../packages/client/src/lib/palette/palette-coverage-orphans';
-import { panelSearchAliases } from '../../../packages/client/src/lib/palette/panel-search-aliases';
-import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schema';
-import { settingSearchHaystack } from '../../../packages/lib/src/settings-search/setting-search-haystack';
 
+// Real panel/settings palette reachability is asserted once, as the
+// palette leg of feature-reachability.test.ts; this file pins the
+// orphan semantics themselves.
 describe('paletteCoverageOrphans', () => {
   test('labelled, aliased, unique entries are all reachable', () => {
     expect(
@@ -45,7 +44,7 @@ describe('paletteCoverageOrphans', () => {
       })),
     );
     expect(paletteCoverageOrphans(entries)).toEqual([]);
-    expect(entries.length).toBe(480);
-    expect(new Set(entries.map((entry) => entry.id)).size).toBe(480);
+    // No hand-maintained field count: uniqueness is relative to the schema.
+    expect(new Set(entries.map((entry) => entry.id)).size).toBe(entries.length);
   });
 });

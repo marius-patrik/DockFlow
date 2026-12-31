@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
+import { resolveChevronAction } from '@/lib/shell-sidebar/resolve-chevron-action';
 import {
   EMPTY_PROFILE_STATE,
   expandedProfileStack,
   resolveStack,
   SCHEMA_DEFAULTS,
 } from '@/lib/theme-stack';
-import { resolveChevronAction } from '@/lib/shell-sidebar/resolve-chevron-action';
 
 /**
  * Dockflow layout (2026-12-29 00:52): titlebar menubar, repo
