@@ -184,6 +184,7 @@ export function Inspector({
             <Button
               variant="ghost"
               size="sm"
+              className="justify-start text-start"
               onClick={() =>
                 onNodeData(singleNode.id, {
                   fill: undefined,
@@ -196,7 +197,12 @@ export function Inspector({
             </Button>
           )}
           {singleNode.data.shape === 'group' && (
-            <Button variant="outline" size="sm" onClick={onUngroup}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="justify-start text-start"
+              onClick={onUngroup}
+            >
               <Ungroup className="size-4" /> Ungroup
             </Button>
           )}
@@ -336,7 +342,12 @@ export function Inspector({
               </Tip>
             </div>
           </Field>
-          <Button variant="outline" size="sm" onClick={onGroup}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="justify-start text-start"
+            onClick={onGroup}
+          >
             <Group className="size-4" /> Group selection
           </Button>
         </>
@@ -362,7 +373,13 @@ export function Inspector({
               onChange={onDirectionChange}
             />
           </Field>
-          <Button variant="outline" size="sm" disabled={nodeCount === 0} onClick={onAutoLayout}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="justify-start text-start"
+            disabled={nodeCount === 0}
+            onClick={onAutoLayout}
+          >
             <WandSparkles className="size-4" /> Auto-layout
           </Button>
           <Field label="Canvas">
