@@ -252,7 +252,7 @@ def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count,
         return 0
     rc = RESERVE_CPU if reserve_cpu is None else reserve_cpu
     rr = RESERVE_RAM_GB if reserve_ram_gb is None else reserve_ram_gb
-    slots = min(want, 2 * (cpu_count - rc) - running)  # 2 runners/remaining cpu: IO-bound jobs left desktop CPU 29-74% at 10 runners (measured)
+    slots = min(want, 3 * (cpu_count - rc) - running)  # 3 runners/remaining cpu: 15 runners CPU44-80% measured, saturate remaining CPU
     if slots <= 0:
         return 0
     if avail_gb is not None:

@@ -6,13 +6,29 @@
       "pollSeconds": 15,
       "idleTimeoutSeconds": 180,
       "namePrefix": "annie-vm",
-      "template": "~/actions-runner-dockflow"
+      "template": "~/actions-runner-dockflow",
+      "reserveFor": "agents (Rommie/subagents on VM; Patrik app is NOT on VM)",
+      "reserveCpu": 2,
+      "reserveRamGb": 1.5
     },
     "windows-desktop": {
       "pollSeconds": 15,
       "idleTimeoutSeconds": 180,
       "namePrefix": "desktop",
-      "template": "C:\\actions-runner-dockflow"
+      "template": "C:\\actions-runner-dockflow",
+      "reserveFor": "Patrik app/server + user session on desktop",
+      "reserveCpu": 2,
+      "reserveRamGb": 1,
+      "measuredRunnerRamGbSeed": 0.35
+    },
+    "macos-mac": {
+      "pollSeconds": 15,
+      "idleTimeoutSeconds": 180,
+      "namePrefix": "mac",
+      "template": "~/actions-runner-dockflow",
+      "reserveFor": "Patrik user session on Mac",
+      "reserveCpu": 2,
+      "reserveRamGb": 2
     }
   },
   "environment": "Jobs set up their own full environment in the workflow; runners provide only OS, git, gh auth for autoscaler registration, and runner binaries in template. No hand-maintained per-machine divergence: install scripts derive unit/task from this file.",
@@ -24,10 +40,10 @@
   "orphanAgeSeconds": 3600,
   "instanceCleanup": "Instance dir deleted after its one job, verified gone, retried every poll until gone (pending_deletes). Orphan dirs older than orphanAgeSeconds with no online runner registration are swept. Idle kill terminates the whole process tree first so no child holds files locked.",
   "dynamic": {
-    "reserveRamGb": 0.75,
-    "ramPerRunnerGb": 0.35,
-    "runnersPerCpu": 3,
-    "maxLoadPerCpu": 3,
-    "reasoning": "No fixed cap on any host (Patrik 2026-12-31: why cap desktop runners; throttle the runner polling, not agents, PC not at full load). Capacity per poll = queued portable jobs bounded by measured headroom: available RAM above reserve at ramPerRunnerGb per new runner, runnersPerCpu*logical cpus (jobs are IO/install-bound, 1 runner/cpu left desktop CPU 29-74% with 10 runners), load <= maxLoadPerCpu*cpu. Measured 2026-12-31 desktop per-runner process-tree working set over 60s, 10 runners: max 64-1407MB, median ~180MB, mean of maxes ~461MB (build/rsbuild is the 1.4GB outlier, static/docs/install 64-473MB); After deploying 0.5/1GB/2-per-cpu: 15 runners, CPU 44-80% avg ~59%, free RAM stable 2.5-3.5GB, per-tree max 293-417MB, queue 31->15. Retuned to measured 0.35GB budget, 0.75GB reserve, 3 runners/cpu to saturate CPU; build outlier peaks are absorbed by reserve+free headroom, spawn stops when avail approaches reserve. Patrik: use the whole CPU. Desktop measured 2026-12-31 queued=11 running=3/3 avail=4.7GiB cpu=20%: fixed cap was binding, machine was not. VM same day avail=1.5GiB load1=23/4cpu: headroom gate spawns none, hosted fallback carries queue. Poll 15s both hosts with status-filtered bounded scan, early stop past cpu+4 queued, 120s backoff on API failure: rate-limit root was 3-5s full scans, not runner count."
+    "measuredRunnerRam": "Runtime-measured max RSS of a busy runner process tree on that host, persisted beside autoscaler; no estimated per-runner budget. Before first measurement at most one probe runner spawns above reserve, then scale uses measured value.",
+    "loadGate": "No spawn while load1 exceeds logical cpu count: reserved agents/app already saturate whole CPU.",
+    "priority": "Runners spawn below-normal priority (Windows BELOW_NORMAL, Unix nice 10) so reserved agents/app preempt CI; CI uses remaining whole CPU.",
+    "reasoning": "Patrik 2026-12-31: reserve space for agents; app is not on VM. VM reserve is for agents (measured hatch+git+gh ~3.2GiB RSS, load1 ~49/4cpu, avail ~1.9GiB: CI spawns none, agents responsive first). Desktop reserve is for Patrik app/server+user (WebView2+bun+Chrome several GiB; runner trees measured ~0.24GiB each over 11 runners, not estimated 2GiB). Capacity = queued jobs bounded by cpu-reserveCpu-running, avail RAM above reserveRam at measured runner RAM, load gate. No fixed cap; remaining whole CPU is CI's. Desktop per-runner tree measured 60s/10 runners max 64-1407MB mean-of-maxes ~461MB seed 0.5GiB, runtime mean-of-peaks overrides; 2 runners/remaining cpu. Retune measured: 15 runners CPU44-80% freeRAM2.5-3.5GiB per-tree max293-417MB queue31->15, so 3 runners/remaining cpu, seed0.35, reserveRam is avail floor for reserved growth (VM agents1.5 desktop app1 Mac2) plus reserveCpu2+below-normal priority.",
+    "runnersPerRemainingCpu": 3
   }
 }
