@@ -37,10 +37,10 @@ export function Palette({
               event.dataTransfer.effectAllowed = 'copy';
             }}
             onClick={() => onAdd(entry.shape)}
-            className="flex h-12 w-full shrink-0 cursor-grab flex-col items-center justify-center gap-0.5 rounded-md px-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing"
+            className="flex h-auto min-h-12 w-full min-w-0 shrink-0 cursor-grab flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing"
           >
             <PaletteGlyph shape={entry.shape} />
-            <span className="w-full truncate text-center text-micro leading-flat">
+            <span className="w-full min-w-0 text-center text-micro leading-flat break-words whitespace-normal">
               {entry.label}
             </span>
           </Button>
