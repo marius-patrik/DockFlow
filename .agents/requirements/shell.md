@@ -104,7 +104,14 @@ defaults as data; no profile gets special-case components.
   and collect secondary actions into New/Organize/Music submenus
   (default grouping only; `general.contextMenu` regroups freely,
   panel contributions duplicating target actions are deduped and the
-  rest collect into the Panel submenu). Explorer file names
+  rest collect into the Panel submenu). Sections, groups, group order
+  and file/folder defaults are defined once in the canonical registry
+  (`packages/lib/src/context-menu-registry.ts`); GlobalContextMenu,
+  Explorer grouping, the Preferences catalogue and the Dockflow
+  profile `context-menu.yaml` derive from it. The Dockflow profile
+  does not append the shell Window/Layout/View/App submenus to
+  file/folder menus (re-showable via `general.contextMenu`), and menu
+  width comes from the `--context-menu-*` theme tokens. Explorer file names
   left-align with their icon in tree, gallery and columns rows.
 - One button system and exactly three adjustable icon-size tokens <!-- req:shell-0023 -->
   serve the whole UI; animated icons respect reduced motion.

@@ -553,7 +553,7 @@ export function GlobalContextMenu({
     >
       {menu ? (
         <DropdownMenuContent
-          className="w-max min-w-60 max-w-(--available-width)"
+          className="w-max min-w-(--context-menu-min-width) max-w-[min(var(--context-menu-max-width),var(--available-width))]"
           side="bottom"
           align="start"
           sideOffset={0}

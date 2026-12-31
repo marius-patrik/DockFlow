@@ -807,6 +807,8 @@
   --icon-size-lg: calc(var(--icon-size) * 1.25);
   /* Transient */
   --menu-row-min-height: 0px;
+  --context-menu-min-width: 15rem;
+  --context-menu-max-width: 24rem;
   --menu-row-padding-x: var(--density-menu-item-pad-x);
   --menu-row-padding-y: var(--density-menu-item-pad-y);
   --menu-row-gap: var(--density-gap);
