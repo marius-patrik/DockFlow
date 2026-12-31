@@ -11,13 +11,11 @@ import {
   DEFAULT_RLS_ROLE_NAMES,
   rlsEnforcementSql,
 } from '../../../packages/server/src/db/rls-enforcement-sql';
-import {
-  buildRoleUrl,
-  parseDbRolesArgs,
-  readEnvValue,
-  redactUrl,
-  updateEnvText,
-} from '../../scripts/db-roles';
+import { buildRoleUrl } from '../../scripts/build-role-url';
+import { parseDbRolesArgs } from '../../scripts/parse-db-roles-args';
+import { readEnvValue } from '../../scripts/read-env-value';
+import { redactUrl } from '../../scripts/redact-url';
+import { updateEnvText } from '../../scripts/update-env-text';
 
 function role(name: string, overrides: Partial<RoleAttrs> = {}): RoleAttrs {
   return {
@@ -127,7 +125,7 @@ describe('rlsEnforcementSql', () => {
   test('grants DML to app/panel, revokes internal tables from panel, forces RLS', () => {
     const sql = rlsEnforcementSql(DEFAULT_RLS_ROLE_NAMES);
     expect(sql).toContain(
-      'grant select, insert, update, delete on all tables in schema public to "dockflow_app"',
+      'grant select, insert, update, delete on all tables in schema app, auth, system to "dockflow_app"',
     );
     expect(sql).toContain('grant "dockflow_panel" to "dockflow_app"');
     expect(sql).toContain('force row level security');

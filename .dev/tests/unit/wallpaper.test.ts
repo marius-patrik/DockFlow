@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { BUNDLED_WALLPAPERS } from '@/lib/wallpaper/bundled-wallpapers';
 import {
   MAX_WALLPAPER_DATA_URL_CHARS,
@@ -118,5 +120,39 @@ describe('resolveWallpaperVars', () => {
     expect(junk.vars['--window-backdrop-size']).toBe('cover');
     expect(junk.vars['--window-backdrop-position']).toBe('center');
     expect(junk.vars['--window-backdrop-opacity']).toBe('1');
+  });
+});
+
+describe('welcome/empty-area wallpaper choices', () => {
+  test('solid colour resolves to a flat gradient; junk colour is inactive', () => {
+    const solid = resolveWallpaperVars({
+      'appearance.wallpaper': 'color',
+      'appearance.wallpaperColor': '#1e3a5f',
+    });
+    expect(solid.active).toBe(true);
+    expect(solid.vars['--window-backdrop-image']).toBe('linear-gradient(#1e3a5f, #1e3a5f)');
+    const oklch = resolveWallpaperVars({
+      'appearance.wallpaper': 'color',
+      'appearance.wallpaperColor': 'oklch(0.4 0.1 250)',
+    });
+    expect(oklch.active).toBe(true);
+    for (const bad of ['red; background: blue', 'url(https://example.com/x.jpg)', '', 42]) {
+      expect(
+        resolveWallpaperVars({ 'appearance.wallpaper': 'color', 'appearance.wallpaperColor': bad })
+          .active,
+      ).toBe(false);
+    }
+  });
+
+  test('Windows and macOS bundled wallpapers exist and profiles select them', () => {
+    const ids = BUNDLED_WALLPAPERS.map((wallpaper) => wallpaper.id);
+    expect(ids).toContain('windows-bloom');
+    expect(ids).toContain('macos-horizon');
+    const profileWallpaper = (pack: string) =>
+      parseYaml<{ settings: Record<string, unknown> }>(
+        readFileSync(`.data/resourcepacks/${pack}/profiles/layout.yaml`, 'utf8'),
+      ).settings['appearance.wallpaper'];
+    expect(profileWallpaper('windows')).toBe('windows-bloom');
+    expect(profileWallpaper('macos')).toBe('macos-horizon');
   });
 });

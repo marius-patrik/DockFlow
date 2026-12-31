@@ -3,17 +3,15 @@ import {
   sheetWorkbookSchema,
 } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
+import { calculateWorkbookNow } from './calculate-workbook-now';
+import { calculationSettings } from './calculation-settings';
+import { calculationStatus } from './calculation-status';
 import { protectedProcedure } from './procedure';
-import {
-  calculateWorkbookNow,
-  calculationSettings,
-  calculationStatus,
-  setCalculationSettings,
-} from './sheet-calculation';
+import { setCalculationSettings } from './set-calculation-settings';
 
 /**
  * Formulas > Calculation procedures (slice 19,
- * .agents/notes/requirements/sheet-calculation.md), spread into the sheet router;
+ * .agents/requirements/sheet-calculation.md), spread into the sheet router;
  * auto-project as MCP tools. Calculation runs server-side.
  */
 const workbookInput = { workbook: sheetWorkbookSchema };

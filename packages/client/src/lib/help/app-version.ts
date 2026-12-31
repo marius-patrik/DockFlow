@@ -5,7 +5,7 @@ import { commitCountFromVersion } from './commit-count-from-version';
  * Single source for the app version shown in Settings, About, diagnostics
  * and the app-version shell element.
  *
- * Commit-count versioning (.agents/notes/plans/commit-count-versioning.md):
+ * Commit-count versioning (.agents/plans/commit-count-versioning.md):
  * semver parts sum to the total git commit count and never reset, e.g.
  * commit 2315 at base `0.1.x` is `0.1.2314`. The client bundle gets the exact count injected at
  * dev/build start by rsbuild.config.ts (`__DOCKFLOW_APP_VERSION__`), so

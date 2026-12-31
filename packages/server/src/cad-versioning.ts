@@ -1,8 +1,9 @@
-import { cadDesigns } from '@dockflow/client/db/schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { CadDesign, CadVersionInfo } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   cadDesignThumbnailSvg,
   normalizeCadDocumentMeta,
-} from '@dockflow/client/lib/cad/documents';
+} from '@dockflow/plugin-cad/functions/documents';
 import {
   cadBranchNameError,
   cadDesignContentHash,
@@ -15,13 +16,16 @@ import {
   normalizeCadVersionInfo,
   normalizeCadVersioning,
   parseCadVersionRowName,
-} from '@dockflow/client/lib/cad/versioning';
-import type { CadDesign, CadVersionInfo } from '@dockflow/client/lib/cad-types';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { cadDesigns } from './db/schema';
+import { encodeTupleCursor } from './encode-tuple-cursor';
+import { keysetPage } from './keyset-page';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
+import { requireTupleCursor } from './require-keyset-cursor';
 
 /**
  * Versioning & branching procedures (Fusion parity §1): every save a
@@ -178,17 +182,21 @@ const versionInput = z.object({
 });
 
 export const cadVersioningRouter = t.router({
-  list: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
-    const row = await liveRow(ctx.session.user.id, input.id);
-    const design = row.document as CadDesign;
-    const rows = await versionRows(ctx.session.user.id, input.id);
-    return {
-      designId: input.id,
-      name: row.name,
-      branch: normalizeCadVersioning(design.versioning).branchName,
-      branchedFrom: normalizeCadVersioning(design.versioning).branchedFrom ?? null,
-      currentHash: cadDesignContentHash(design),
-      versions: rows.flatMap((version) => {
+  list: protectedProcedure
+    .input(
+      idInput.extend({
+        cursor: z.string().min(1).max(512).optional(),
+        limit: z.number().int().min(1).max(100).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const row = await liveRow(ctx.session.user.id, input.id);
+      const design = row.document as CadDesign;
+      const rows = await versionRows(ctx.session.user.id, input.id);
+      // Keyset pagination on version desc (database.md §22).
+      const limit = input.limit ?? 50;
+      const cursor = requireTupleCursor(input.cursor);
+      const infos = rows.flatMap((version) => {
         const info = infoOf(version);
         return info
           ? [
@@ -199,9 +207,26 @@ export const cadVersioningRouter = t.router({
               },
             ]
           : [];
-      }),
-    };
-  }),
+      });
+      const afterCursor = cursor
+        ? infos.filter((info) => info.version < Number(cursor.key))
+        : infos;
+      const page = keysetPage(
+        afterCursor.slice(0, limit + 1),
+        limit,
+        (info) => ({ key: String(info.version), id: String(info.version) }),
+        encodeTupleCursor,
+      );
+      return {
+        designId: input.id,
+        name: row.name,
+        branch: normalizeCadVersioning(design.versioning).branchName,
+        branchedFrom: normalizeCadVersioning(design.versioning).branchedFrom ?? null,
+        currentHash: cadDesignContentHash(design),
+        versions: page.items,
+        nextCursor: page.nextCursor,
+      };
+    }),
 
   snapshot: protectedProcedure
     .input(

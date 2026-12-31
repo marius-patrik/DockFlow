@@ -1,4 +1,4 @@
-/** When-clause expression AST + context value types (.agents/notes/plans/vscode-when-clauses.md). */
+/** When-clause expression AST + context value types (.agents/plans/vscode-when-clauses.md). */
 
 export type WhenClauseValue = string | number | boolean;
 

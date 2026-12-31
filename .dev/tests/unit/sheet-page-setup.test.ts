@@ -3,22 +3,22 @@ import {
   blankWorkbook,
   type SheetWorkbook,
   sheetWorkbookSchema,
-} from '../../../plugins/sheet/functions/sheet-model';
-import {
-  applyMarginPreset,
-  copyPageSetup,
-  pageSetupInfo,
-  paperSizeCode,
-  paperSizeFromCode,
-  renderHeaderFooter,
-  renderHeaderFooterText,
-  resetPageBreaks,
-  setHeaderFooter,
-  setPageBreak,
-  setPageSetup,
-  setPrintArea,
-  setPrintTitles,
-} from '../../../plugins/sheet/functions/sheet-page-setup';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
+import { applyMarginPreset } from '../../../packages/client/src/lib/apply-margin-preset';
+import { copyPageSetup } from '../../../packages/client/src/lib/copy-page-setup';
+import { pageSetupInfo } from '../../../packages/client/src/lib/page-setup-info';
+import { paperSizeCode } from '../../../packages/client/src/lib/paper-size-code';
+import { paperSizeFromCode } from '../../../packages/client/src/lib/paper-size-from-code';
+import { renderHeaderFooter } from '../../../packages/client/src/lib/render-header-footer';
+import { renderHeaderFooterText } from '../../../packages/client/src/lib/render-header-footer-text';
+import { resetPageBreaks } from '../../../packages/client/src/lib/reset-page-breaks';
+import { setBackgroundPicture } from '../../../packages/client/src/lib/set-background-picture';
+import { setHeaderFooter } from '../../../packages/client/src/lib/set-header-footer';
+import { setPageBreak } from '../../../packages/client/src/lib/set-page-break';
+import { setPageSetup } from '../../../packages/client/src/lib/set-page-setup';
+import { setPrintArea } from '../../../packages/client/src/lib/set-print-area';
+import { setPrintTitles } from '../../../packages/client/src/lib/set-print-titles';
+import { workbookToXlsx, xlsxToWorkbook } from '../../../packages/server/src/sheet-xlsx';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('PageSetup');
@@ -184,5 +184,58 @@ describe('sheet page setup', () => {
     expect(sheetOf(named.workbook, 1).outline.rowBreaks).toEqual([4]);
     expect(copyPageSetup(wb, {}).copiedTo).toEqual(['Other']);
     expect(() => copyPageSetup(wb, { toSheetNames: ['Missing'] })).toThrow(/not found/);
+  });
+
+  test('background picture set, readout, copy, clear; bad bytes refused', () => {
+    const png =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
+    const set = setBackgroundPicture(workbook(), {
+      picture: { name: 'tile.png', mediaType: 'image/png', dataBase64: png },
+    });
+    expect(set.backgroundPicture).toMatchObject({ name: 'tile.png', mediaType: 'image/png' });
+    expect(set.backgroundPicture?.bytes).toBeGreaterThan(0);
+    expect(pageSetupInfo(set.workbook).backgroundPicture?.name).toBe('tile.png');
+    expect(sheetOf(set.workbook).pageSetup.backgroundPicture?.dataBase64).toBe(png);
+    const copied = copyPageSetup(set.workbook, {});
+    expect(sheetOf(copied.workbook, 1).pageSetup.backgroundPicture?.name).toBe('tile.png');
+    const cleared = setBackgroundPicture(set.workbook, { picture: null });
+    expect(cleared.backgroundPicture).toBeNull();
+    expect(sheetOf(cleared.workbook).pageSetup.backgroundPicture).toBeUndefined();
+    expect(pageSetupInfo(cleared.workbook).backgroundPicture).toBeUndefined();
+    // JPEG magic declared as PNG, and non-base64, are refused by name.
+    expect(() =>
+      setBackgroundPicture(workbook(), {
+        picture: { name: 'x.png', mediaType: 'image/png', dataBase64: '/9j/4AAQ' },
+      }),
+    ).toThrow(/do not match image\/png/);
+    expect(() =>
+      setBackgroundPicture(workbook(), {
+        picture: { name: 'x.png', mediaType: 'image/png', dataBase64: 'not base64!' },
+      }),
+    ).toThrow(/not valid base64/);
+    const parsed = sheetWorkbookSchema.parse(set.workbook);
+    expect(sheetOf(parsed).pageSetup.backgroundPicture?.name).toBe('tile.png');
+  });
+
+  test('background picture xlsx round-trip writes picture part and reimports', async () => {
+    const png =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
+    let wb = setBackgroundPicture(workbook(), {
+      picture: { name: 'tile.png', mediaType: 'image/png', dataBase64: png },
+    }).workbook;
+    wb = copyPageSetup(wb, {}).workbook;
+    const bytes = await workbookToXlsx(wb);
+    // Zip entry names ride the central directory in plain text: one
+    // deduped media part plus per-sheet relationship parts.
+    const directory = bytes.toString('latin1');
+    expect(directory).toContain('xl/media/background1.png');
+    expect(directory).toContain('xl/worksheets/_rels/sheet1.xml.rels');
+    expect(directory).toContain('xl/worksheets/_rels/sheet2.xml.rels');
+    const back = await xlsxToWorkbook(bytes, 'Background');
+    const first = back.sheets[back.sheetOrder[0] as string];
+    const second = back.sheets[back.sheetOrder[1] as string];
+    expect(first?.pageSetup.backgroundPicture?.mediaType).toBe('image/png');
+    expect(first?.pageSetup.backgroundPicture?.dataBase64).toBe(png);
+    expect(second?.pageSetup.backgroundPicture?.dataBase64).toBe(png);
   });
 });

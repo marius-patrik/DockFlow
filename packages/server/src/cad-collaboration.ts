@@ -1,6 +1,5 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { user } from '@dockflow/client/db/auth-schema';
-import { cadDesigns } from '@dockflow/client/db/schema';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   appendCadActivity,
   CAD_COLLAB_PREFIX,
@@ -23,16 +22,20 @@ import {
   parseCadCollabRowName,
   planCadOfflineSync,
   pruneCadPresence,
-} from '@dockflow/client/lib/cad/collaboration';
-import { cadDesignThumbnailSvg } from '@dockflow/client/lib/cad/documents';
-import { isCadVersionRowName } from '@dockflow/client/lib/cad/versioning';
-import type { CadDesign } from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/collaboration';
+import { cadDesignThumbnailSvg } from '@dockflow/plugin-cad/functions/documents';
+import { isCadVersionRowName } from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
 import { eq, like } from 'drizzle-orm';
 import { z } from 'zod';
 import { designInput } from './cad-input';
 import { snapshotCadVersion } from './cad-versioning';
-import { protectedProcedure, publicProcedure, requireDb, t } from './procedure';
+import { user } from './db/auth-schema';
+import { cadDesigns } from './db/schema';
+import { protectedProcedure, publicProcedure, t } from './procedure';
+import { requireDb } from './require-db';
+import { requireTupleCursor } from './require-keyset-cursor';
+import { sortedKeysetPage } from './sorted-keyset-page';
 import { runWithRlsContext } from './workspace-rls';
 
 /**
@@ -210,42 +213,57 @@ export const cadCollaborationRouter = t.router({
       return publicState(access.state, access.role, access.row.updatedAt.toISOString());
     }),
 
-  sharedWithMe: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(cadDesigns)
-      .where(like(cadDesigns.name, `${CAD_COLLAB_PREFIX}%`));
-    const out: {
-      id: number;
-      name: string;
-      ownerName: string;
-      role: CadCollabRole;
-      updatedAt: string;
-    }[] = [];
-    for (const stored of rows) {
-      const designId = parseCadCollabRowName(stored.name);
-      if (designId === null || stored.userId === ctx.session.user.id) continue;
-      const row = await designRow(designId);
-      if (!row) continue;
-      const state = normalizeCadCollaboration(stored.document, {
-        designId,
-        ownerId: row.userId,
-        ownerName: 'Owner',
-      });
-      const role = cadCollabRoleFor(state, ctx.session.user);
-      if (role) {
-        out.push({
-          id: row.id,
-          name: row.name,
-          ownerName: state.ownerName,
-          role,
-          updatedAt: row.updatedAt.toISOString(),
+  sharedWithMe: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(cadDesigns)
+        .where(like(cadDesigns.name, `${CAD_COLLAB_PREFIX}%`));
+      const out: {
+        id: number;
+        name: string;
+        ownerName: string;
+        role: CadCollabRole;
+        updatedAt: string;
+      }[] = [];
+      for (const stored of rows) {
+        const designId = parseCadCollabRowName(stored.name);
+        if (designId === null || stored.userId === ctx.session.user.id) continue;
+        const row = await designRow(designId);
+        if (!row) continue;
+        const state = normalizeCadCollaboration(stored.document, {
+          designId,
+          ownerId: row.userId,
+          ownerName: 'Owner',
         });
+        const role = cadCollabRoleFor(state, ctx.session.user);
+        if (role) {
+          out.push({
+            id: row.id,
+            name: row.name,
+            ownerName: state.ownerName,
+            role,
+            updatedAt: row.updatedAt.toISOString(),
+          });
+        }
       }
-    }
-    return out.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  }),
+      out.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || b.id - a.id);
+      return sortedKeysetPage(out, {
+        cursor: requireTupleCursor(input?.cursor),
+        limit: input?.limit ?? 50,
+        direction: 'desc',
+        keyOf: (row) => ({ key: row.updatedAt, id: String(row.id).padStart(20, '0') }),
+      });
+    }),
 
   share: protectedProcedure
     .input(
@@ -574,34 +592,53 @@ export const cadCollaborationRouter = t.router({
       return publicState(next, access.role);
     }),
 
-  notifications: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(cadDesigns)
-      .where(like(cadDesigns.name, `${CAD_COLLAB_PREFIX}%`));
-    const out: {
-      designId: number;
-      commentId: string;
-      authorName: string;
-      body: string;
-      createdAt: string;
-    }[] = [];
-    for (const stored of rows) {
-      const designId = parseCadCollabRowName(stored.name);
-      if (designId === null) continue;
-      const state = normalizeCadCollaboration(stored.document, {
-        designId,
-        ownerId: stored.userId,
-        ownerName: 'Owner',
-      });
-      if (!cadCollabRoleFor(state, ctx.session.user)) continue;
-      for (const n of cadMentionNotifications(state, ctx.session.user)) {
-        out.push({ designId, ...n });
+  notifications: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(cadDesigns)
+        .where(like(cadDesigns.name, `${CAD_COLLAB_PREFIX}%`));
+      const out: {
+        designId: number;
+        commentId: string;
+        authorName: string;
+        body: string;
+        createdAt: string;
+      }[] = [];
+      for (const stored of rows) {
+        const designId = parseCadCollabRowName(stored.name);
+        if (designId === null) continue;
+        const state = normalizeCadCollaboration(stored.document, {
+          designId,
+          ownerId: stored.userId,
+          ownerName: 'Owner',
+        });
+        if (!cadCollabRoleFor(state, ctx.session.user)) continue;
+        for (const n of cadMentionNotifications(state, ctx.session.user)) {
+          out.push({ designId, ...n });
+        }
       }
-    }
-    return out.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 100);
-  }),
+      out.sort(
+        (a, b) =>
+          b.createdAt.localeCompare(a.createdAt) ||
+          `${b.designId}:${b.commentId}`.localeCompare(`${a.designId}:${a.commentId}`),
+      );
+      return sortedKeysetPage(out, {
+        cursor: requireTupleCursor(input?.cursor),
+        limit: input?.limit ?? 50,
+        direction: 'desc',
+        keyOf: (row) => ({ key: row.createdAt, id: `${row.designId}:${row.commentId}` }),
+      });
+    }),
 
   lockAcquire: protectedProcedure
     .input(z.object({ id: z.number().int(), hours: z.number().min(0.1).max(72).default(8) }))

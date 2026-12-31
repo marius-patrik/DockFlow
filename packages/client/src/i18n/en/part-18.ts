@@ -82,6 +82,11 @@ export default {
     refused: 'This link was refused: {{reason}}',
     done: 'Link action {{action}} finished',
     failed: 'Link action {{action}} failed: {{reason}}',
+    pendingSignIn: 'Link action {{action}} will run after you sign in',
+    signInRequired: 'sign in required',
+    copyLink: 'Copy link',
+    copyHttpsLink: 'Copy https link',
+    copySchemeLink: 'Copy dockflow:// link',
   },
   diagramPanel: {
     templateGallery: 'Template gallery',

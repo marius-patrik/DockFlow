@@ -8,7 +8,7 @@ import { updateSettingsValues, useSetting } from '../settings';
 import { computedThemeVar } from '../theme';
 
 /**
- * Shared resizable panel sidebar (.agents/notes/requirements/customization.md F7): every
+ * Shared resizable panel sidebar (.agents/requirements/customization.md F7): every
  * panel's own sidebar is this component, so width behaviour is one system
  * — drag the edge handle, arrow keys when it is focused, double-click to
  * reset. Widths persist per panel id in settings

@@ -23,7 +23,7 @@ import {
   stripJpegIcc,
   stripPngIcc,
   WORKING_SPACES,
-} from '../../../packages/client/src/lib/image-colour';
+} from '@dockflow/plugin-image/functions/image-colour';
 
 describe('image colour (§44)', () => {
   test('catalogue search folds diacritics', () => {

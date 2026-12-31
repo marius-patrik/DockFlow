@@ -1,10 +1,9 @@
-# Batch/promotion PRs only (CI redesign 2026-12-28): per-slice PRs
-# skip; strict up-to-date on every slice made 35/58 roots BEHIND
-# and cancelled 59% of CI. A batch PR merges
+# Every non-draft PR to dev/main (dev branch protection
+# 2026-12-30): a PR merges
 # only when its head contains the current base tip. Own workflow so
 # the required check never queues behind the heavy CI jobs; the
 # compare API answers ancestor-ness with no checkout at all.
-# Contract: .agents/notes/plans/ci-up-to-date-branches.md
+# Contract: .agents/plans/ci-up-to-date-branches.md
 name: Up to date
 
 "on":
@@ -24,7 +23,7 @@ concurrency:
 jobs:
   up-to-date:
     name: Up to date with base
-    if: (startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -38,5 +37,5 @@ jobs:
           echo "compare $BASE...$HEAD_SHA: $status"
           case "$status" in
             ahead|identical) echo "Up to date with $BASE." ;;
-            *) echo "::error::Branch is behind $BASE ($status). Comment /update-branch or /rebase, or use the Update branch button."; exit 1 ;;
+            *) echo "::error::Branch is behind $BASE ($status). Use the Update branch button or wait for the auto-rebase sweep."; exit 1 ;;
           esac

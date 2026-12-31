@@ -2,29 +2,30 @@ import '@univerjs/preset-sheets-core/lib/index.css';
 import { PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { SheetCalculationSection } from '@dockflow/plugin-sheet/components/sheet/sheet-calculation-section';
+import { SheetChartsSection } from '@dockflow/plugin-sheet/components/sheet/sheet-charts-section';
+import { SheetClipboardSection } from '@dockflow/plugin-sheet/components/sheet/sheet-clipboard-section';
+import { SheetDataSection } from '@dockflow/plugin-sheet/components/sheet/sheet-data-section';
+import { SheetFileSection } from '@dockflow/plugin-sheet/components/sheet/sheet-file-section';
+import { SheetFindSection } from '@dockflow/plugin-sheet/components/sheet/sheet-find-section';
+import { SheetForecastSection } from '@dockflow/plugin-sheet/components/sheet/sheet-forecast-section';
+import { SheetFormatSection } from '@dockflow/plugin-sheet/components/sheet/sheet-format-section';
+import { SheetFunctionsSection } from '@dockflow/plugin-sheet/components/sheet/sheet-functions-section';
+import { SheetReviewSection } from '@dockflow/plugin-sheet/components/sheet/sheet-review-section';
+import { SheetRulesSection } from '@dockflow/plugin-sheet/components/sheet/sheet-rules-section';
+import { SheetStylesSection } from '@dockflow/plugin-sheet/components/sheet/sheet-styles-section';
+import { SheetViewSection } from '@dockflow/plugin-sheet/components/sheet/sheet-view-section';
+import { SheetWhatIfSection } from '@dockflow/plugin-sheet/components/sheet/sheet-what-if-section';
+import { blankWorkbook, sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { Table2, Trash2 } from 'lucide-react';
-import { blankWorkbook, sheetWorkbookSchema } from '../functions/sheet-model';
 import { SheetSidebarSections } from './SheetPanel/sidebar-sections';
 import { useSheetPanel } from './SheetPanel/use-sheet-panel';
-import { SheetCalculationSection } from './sheet/sheet-calculation-section';
-import { SheetChartsSection } from './sheet/sheet-charts-section';
-import { SheetClipboardSection } from './sheet/sheet-clipboard-section';
-import { SheetDataSection } from './sheet/sheet-data-section';
-import { SheetFileSection } from './sheet/sheet-file-section';
-import { SheetFindSection } from './sheet/sheet-find-section';
-import { SheetForecastSection } from './sheet/sheet-forecast-section';
-import { SheetFormatSection } from './sheet/sheet-format-section';
-import { SheetFunctionsSection } from './sheet/sheet-functions-section';
-import { SheetReviewSection } from './sheet/sheet-review-section';
-import { SheetRulesSection } from './sheet/sheet-rules-section';
-import { SheetStylesSection } from './sheet/sheet-styles-section';
-import { SheetViewSection } from './sheet/sheet-view-section';
-import { SheetWhatIfSection } from './sheet/sheet-what-if-section';
 
 /**
  * Sheet panel: Univer renders the grid; calculation, xlsx conversion and
- * persistence run on the server (.agents/notes/plans/sheet-app.md). Tools live in
+ * persistence run on the server (.agents/plans/sheet-app.md). Tools live in
  * the global toolbar, per shell rules.
  */
 export function SheetPanel() {
@@ -123,7 +124,7 @@ export function SheetPanel() {
   return (
     <div className="flex h-full min-h-0">
       <aside className="flex w-52 shrink-0 flex-col gap-1 overflow-y-auto border-e p-2">
-        <input
+        <Input
           aria-label="Workbook name"
           className="rounded-md border bg-transparent px-2 py-1 text-sm"
           value={name}
@@ -141,9 +142,9 @@ export function SheetPanel() {
               variant="secondary"
               size="default"
               type="button"
-              className={`flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent ${
-                row.id === workbookId ? 'bg-accent' : ''
-              }`}
+              aria-current={row.id === workbookId || undefined}
+              data-highlight-active={row.id === workbookId || undefined}
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent"
               onClick={() => void openSaved(row.id)}
             >
               <Table2 className="size-4 shrink-0" />

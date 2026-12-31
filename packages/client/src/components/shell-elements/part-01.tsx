@@ -1,4 +1,7 @@
 /** Part 1 of 2 — split from ../shell-elements.tsx; entry re-exports all parts. */
+
+import { getFileTreeActions } from '@dockflow/plugin-explorer/components/FileTreeShared';
+import { resolveMenuBarVisibility } from '@dockflow/plugin-preferences/functions/resolve-menu-bar-visibility';
 import { useQuery } from '@tanstack/react-query';
 import {
   CircleHelp,
@@ -30,7 +33,6 @@ import {
   Undo,
   X,
 } from '@/components/AnimatedIcon';
-import { getFileTreeActions } from '@/components/FileTree';
 import { GlobalToolbar } from '@/components/GlobalToolbar';
 import { ActivityBarOmnibar } from '@/components/Omnibar';
 import { usePinnedDragReorder, usePinnedPlacement } from '@/components/PinnedApps';
@@ -92,7 +94,6 @@ import type { ShellElementInstance, ShellRegionId } from '@/lib/shell-layout';
 import { mergeMenuItems, type ToolbarAction, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { resolveWindowTitleText } from '@/lib/window-title/resolve-window-title-text';
-import { resolveMenuBarVisibility } from '@/lib/workbench-options/resolve-menu-bar-visibility';
 import { activeFilePathFromPanelId, useAppStore } from '@/store/app-store';
 import { SECONDARY_PANEL_ICONS } from './part-02';
 
@@ -515,7 +516,7 @@ export function MenubarElement() {
 }
 
 /** The global toolbar element: one toolbar for every tab, driven by the
- * focused target + active panel (.agents/notes/requirements/global-toolbar.md). */
+ * focused target + active panel (.agents/requirements/global-toolbar.md). */
 export function ToolbarActionsElement({ region }: ShellElementProps) {
   return <GlobalToolbar region={region} />;
 }

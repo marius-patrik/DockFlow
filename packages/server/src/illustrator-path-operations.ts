@@ -1,4 +1,4 @@
-import { cloneAppearance } from '@dockflow/client/lib/illustrator/appearance';
+import { cloneAppearance } from '@dockflow/plugin-vector/functions/illustrator/appearance';
 import {
   flattenSubpath,
   newId,
@@ -9,7 +9,7 @@ import {
   strokeItem,
   type VectorDocument,
   type VectorNode,
-} from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applyPathfinderOptions,
   expandCompoundShape,
@@ -25,16 +25,19 @@ import {
   simplifyWithOptions,
   splitIntoGrid,
   trimMarkSubpaths,
-} from '@dockflow/client/lib/illustrator/path-operations';
-import { averageAnchors, reverseSubpaths } from '@dockflow/client/lib/illustrator/path-ops';
+} from '@dockflow/plugin-vector/functions/illustrator/path-operations';
+import {
+  averageAnchors,
+  reverseSubpaths,
+} from '@dockflow/plugin-vector/functions/illustrator/path-ops';
 import {
   type ClipperLike,
   pathfinder,
   type Ring,
-} from '@dockflow/client/lib/illustrator/pathfinder';
+} from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

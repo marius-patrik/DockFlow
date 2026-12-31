@@ -1,21 +1,19 @@
-import { musicHistory, musicTracks } from '@dockflow/client/db/schema';
-import {
-  albumPage,
-  artistPage,
-  BROWSING_COLUMNS,
-  type BrowsingTrack,
-  browsingArtistGroups,
-  composerPage,
-  folderTree,
-  genrePage,
-} from '@dockflow/client/lib/music-browsing-depth';
+import { albumPage } from '@dockflow/client/lib/album-page';
+import { artistPage } from '@dockflow/client/lib/artist-page';
+import { browsingArtistGroups } from '@dockflow/client/lib/browsing-artist-groups';
+import { composerPage } from '@dockflow/client/lib/composer-page';
+import { folderTree } from '@dockflow/client/lib/folder-tree';
+import { genrePage } from '@dockflow/client/lib/genre-page';
+import { BROWSING_COLUMNS, type BrowsingTrack } from '@dockflow/client/lib/music-browsing-depth';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { musicHistory, musicTracks } from './db/schema';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Browsing depth procedures (slice 36,
- * .agents/notes/plans/music-browsing-depth.md): album/artist/genre/composer
+ * .agents/plans/music-browsing-depth.md): album/artist/genre/composer
  * pages, artist grouping toggle, folder tree and column catalogue
  * over the account library. Play counts come from music_history.
  * All auto-projected as MCP tools.

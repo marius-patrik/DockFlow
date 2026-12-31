@@ -15,7 +15,14 @@
 
  */
 import { deflateSync, inflateSync } from 'node:zlib';
-import { type Chromaticities, convertPrimariesToSrgb, SRGB_CHROMATICITIES } from './image-hdr';
+import {
+  type Chromaticities,
+  convertPrimariesToSrgb,
+  halfToFloat,
+  SRGB_CHROMATICITIES,
+} from './image-hdr';
+
+export { halfToFloat };
 
 /* ---------------- half float ---------------- */
 
@@ -46,16 +53,6 @@ export function floatToHalf(value: number): number {
   const rest = fraction & 0x1fff;
   if (rest > 0x1000 || (rest === 0x1000 && (half & 1) === 1)) half++;
   return half;
-}
-
-/** Number for IEEE 754 binary16 bits (exact). */
-export function halfToFloat(half: number): number {
-  const sign = half & 0x8000 ? -1 : 1;
-  const exponent = (half >> 10) & 0x1f;
-  const fraction = half & 0x3ff;
-  if (exponent === 0) return sign * fraction * 2 ** -24;
-  if (exponent === 31) return fraction ? Number.NaN : sign * Number.POSITIVE_INFINITY;
-  return sign * (1 + fraction / 1024) * 2 ** (exponent - 15);
 }
 
 /* ---------------- OpenEXR ---------------- */
@@ -97,9 +94,19 @@ export interface ExrWriteOptions {
   chromaticities?: Chromaticities | undefined;
 }
 
+export interface ExrWindow {
+  xmin: number;
+  ymin: number;
+  xmax: number;
+  ymax: number;
+}
+
 export interface ExrImage {
+  /** Display-window size: the document canvas the data window lands on. */
   width: number;
   height: number;
+  dataWindow: ExrWindow;
+  displayWindow: ExrWindow;
   compression: string;
   channels: ExrChannel[];
   chromaticities: Chromaticities | null;
@@ -458,6 +465,24 @@ export function decodeExr(bytes: Uint8Array): ExrImage {
   const height = ymax - ymin + 1;
   if (width < 1 || height < 1 || width * height > 512 * 1024 * 1024)
     throw new Error(`EXR data window ${width}x${height} is not a readable image size.`);
+  // The display window is the canvas: renderers crop/pad the data
+  // window onto it, so a data window offset from (0,0) or larger
+  // than the display must not silently become the document size.
+  const displayEntry = attributes.get('displayWindow');
+  let displayWindow: ExrWindow = { xmin, ymin, xmax, ymax };
+  if (displayEntry) {
+    if (displayEntry.value.length !== 16) throw new Error('EXR displayWindow is not a box2i.');
+    displayWindow = {
+      xmin: displayEntry.value.readInt32LE(0),
+      ymin: displayEntry.value.readInt32LE(4),
+      xmax: displayEntry.value.readInt32LE(8),
+      ymax: displayEntry.value.readInt32LE(12),
+    };
+    const dw = displayWindow.xmax - displayWindow.xmin + 1;
+    const dh = displayWindow.ymax - displayWindow.ymin + 1;
+    if (dw < 1 || dh < 1 || dw * dh > 512 * 1024 * 1024)
+      throw new Error(`EXR display window ${dw}x${dh} is not a readable image size.`);
+  }
   const compressionId = required('compression')[0] ?? 0;
   const compression = COMPRESSION_NAME[compressionId] ?? `unknown (${compressionId})`;
   if (compressionId > 3)
@@ -534,13 +559,17 @@ export function decodeExr(bytes: Uint8Array): ExrImage {
     if (chromaticities.some((value) => !Number.isFinite(value)))
       throw new Error('EXR chromaticities contain a non-finite coordinate.');
   }
+  const displayWidth = displayWindow.xmax - displayWindow.xmin + 1;
+  const displayHeight = displayWindow.ymax - displayWindow.ymin + 1;
   return {
-    width,
-    height,
+    width: displayWidth,
+    height: displayHeight,
+    dataWindow: { xmin, ymin, xmax, ymax },
+    displayWindow,
     compression,
     channels,
     chromaticities,
-    rgba: exrRgba(channels, width, height, xmin, ymin, chromaticities),
+    rgba: exrRgba(channels, width, height, xmin, ymin, chromaticities, displayWindow),
   };
 }
 
@@ -575,25 +604,54 @@ function exrRgba(
   xmin: number,
   ymin: number,
   chromaticities: Chromaticities | null,
+  display: ExrWindow,
 ): Float32Array {
+  // One channel layer, consistently: unlayered R/G/B/A wins, else the
+  // first layer prefix carrying R (or Y). Mixing `diffuse.R` with
+  // `specular.G` would fabricate a colour no pass rendered.
+  const prefixes: string[] = [];
+  for (const channel of channels) {
+    const dot = channel.name.lastIndexOf('.');
+    const prefix = dot < 0 ? '' : channel.name.slice(0, dot);
+    if (!prefixes.includes(prefix)) prefixes.push(prefix);
+  }
+  const has = (prefix: string, suffix: string) =>
+    channels.some((c) => c.name === (prefix ? `${prefix}.${suffix}` : suffix));
+  const prefix =
+    prefixes.find(
+      (candidate) => candidate === '' && (has(candidate, 'R') || has(candidate, 'Y')),
+    ) ?? prefixes.find((candidate) => has(candidate, 'R') || has(candidate, 'Y'));
+  if (prefix === undefined) throw new Error('EXR file has no R or Y channel to display.');
   const find = (suffix: string): ExrChannel | undefined =>
-    channels.find((channel) => channel.name === suffix) ??
-    channels.find((channel) => channel.name.endsWith(`.${suffix}`));
+    channels.find((c) => c.name === (prefix ? `${prefix}.${suffix}` : suffix)) ??
+    (suffix === 'A' ? channels.find((c) => c.name === 'A') : undefined);
   const red = channelAt(find('R'), width, height, xmin, ymin);
   const green = channelAt(find('G'), width, height, xmin, ymin);
   const blue = channelAt(find('B'), width, height, xmin, ymin);
   const gray = channelAt(find('Y'), width, height, xmin, ymin);
   const alpha = channelAt(find('A'), width, height, xmin, ymin);
-  if (!red && !gray) throw new Error('EXR file has no R or Y channel to display.');
-  const rgba = new Float32Array(width * height * 4);
-  for (let pixel = 0; pixel < width * height; pixel++) {
-    const a = alpha ? (alpha[pixel] ?? 1) : 1;
-    // Associated alpha: stored colour is premultiplied by alpha.
-    const unpremultiply = a !== 0 && a !== 1 ? 1 / a : 1;
-    rgba[pixel * 4] = (red ? (red[pixel] ?? 0) : (gray?.[pixel] ?? 0)) * unpremultiply;
-    rgba[pixel * 4 + 1] = (green ? (green[pixel] ?? 0) : (gray?.[pixel] ?? 0)) * unpremultiply;
-    rgba[pixel * 4 + 2] = (blue ? (blue[pixel] ?? 0) : (gray?.[pixel] ?? 0)) * unpremultiply;
-    rgba[pixel * 4 + 3] = a;
+  const displayWidth = display.xmax - display.xmin + 1;
+  const displayHeight = display.ymax - display.ymin + 1;
+  const rgba = new Float32Array(displayWidth * displayHeight * 4);
+  for (let y = 0; y < height; y++) {
+    const displayY = ymin + y - display.ymin;
+    if (displayY < 0 || displayY >= displayHeight) continue;
+    for (let x = 0; x < width; x++) {
+      const displayX = xmin + x - display.xmin;
+      if (displayX < 0 || displayX >= displayWidth) continue;
+      const pixel = y * width + x;
+      const at = (displayY * displayWidth + displayX) * 4;
+      const a = alpha ? (alpha[pixel] ?? 1) : 1;
+      // Associated alpha: stored colour is premultiplied by alpha.
+      // Alpha 0 keeps the stored RGB (invalid premultiplied colour,
+      // but discarding it would spend headroom the file carried);
+      // alpha outside 0..1 unpremultiplies like any other value.
+      const unpremultiply = a !== 0 && a !== 1 ? 1 / a : 1;
+      rgba[at] = (red ? (red[pixel] ?? 0) : (gray?.[pixel] ?? 0)) * unpremultiply;
+      rgba[at + 1] = (green ? (green[pixel] ?? 0) : (gray?.[pixel] ?? 0)) * unpremultiply;
+      rgba[at + 2] = (blue ? (blue[pixel] ?? 0) : (gray?.[pixel] ?? 0)) * unpremultiply;
+      rgba[at + 3] = a;
+    }
   }
   if (chromaticities) convertPrimariesToSrgb(rgba, chromaticities);
   return rgba;

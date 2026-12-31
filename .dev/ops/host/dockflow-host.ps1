@@ -58,8 +58,18 @@ function Start-One($name, $args_) {
   Log "started $name pid $($p.Id)"
 }
 function Stop-One($name) {
+  # Kill the whole tree: `bun run dev` spawns rsbuild/node children
+  # that hold port 5173 after the parent dies, so stopping only the
+  # pid-file process leaves a stale dev server serving (and the
+  # replacement dies on strictPort).
   $pidFile = Join-Path $LogDir "$name.pid"
-  if (Test-Path $pidFile) { Stop-Process -Id (Get-Content $pidFile) -Force -ErrorAction SilentlyContinue; Remove-Item $pidFile -Force }
+  if (Test-Path $pidFile) { & taskkill.exe /PID (Get-Content $pidFile) /T /F 2>$null | Out-Null; Remove-Item $pidFile -Force }
+}
+function Clear-BundlerCache {
+  # A corrupted rspack build cache can keep serving a bundle that
+  # does not parse (duplicate declaration, blank page) across
+  # restarts; health-failure restarts start from a clean compile.
+  Remove-Item -Recurse -Force (Join-Path $Root 'node_modules\.cache\rspack') -ErrorAction SilentlyContinue
 }
 function Ensure-Tools {
   # Document panel binaries (pandoc + typst), fail-soft like
@@ -119,7 +129,8 @@ function Clear-StaleGitLock {
   }
 }
 function Test-Health {
-  # health-check.ts requires 2xx + ok:true + database connected, so a
+  # health-check.ts requires 2xx + ok:true + database connected and a
+  # parseable client entry bundle, so a
   # rolled-back server (200/ok:true, database unreachable) counts as
   # unhealthy too; the current server's 503/ok:false fails the same probe.
   $health = & $Bun run .dev/scripts/health-check.ts 'http://127.0.0.1:5173/api/health'
@@ -163,13 +174,21 @@ switch ($Command) {
   }
   'start' { Start-Stack }
   'stop' { Stop-Stack }
-  'restart' { Stop-Stack; Start-Sleep 2; Start-Stack }
+  'restart' { Stop-Stack; Clear-BundlerCache; Start-Sleep 2; Start-Stack }
   'supervise' {
+    # Three consecutive failures before restarting: a fresh dev
+    # compile takes longer than one 20s probe interval, and the
+    # bundle-parse health check must not restart-loop the compile.
+    $failures = 0
     while ($true) {
       Start-Stack
       Start-Sleep 20
       $health = Test-Health
-      if (-not $health.Ok) { Log "health failed: $($health.Body); restarting"; Stop-Stack; Start-Sleep 5 }
+      if ($health.Ok) { $failures = 0 } else {
+        $failures++
+        Log "health failed ($failures/3): $($health.Body)"
+        if ($failures -ge 3) { Log 'restarting stack'; Stop-Stack; Clear-BundlerCache; Start-Sleep 5; $failures = 0 }
+      }
     }
   }
   'update' { Invoke-Update }
@@ -182,7 +201,7 @@ switch ($Command) {
     $health = Test-Health
     if (-not $health.Ok) {
       Log "watchdog: health failed: $($health.Body); restarting stack"
-      Stop-Stack; Start-Sleep 5; Start-Stack; Start-Sleep 20
+      Stop-Stack; Clear-BundlerCache; Start-Sleep 5; Start-Stack; Start-Sleep 20
       $health = Test-Health
       Log "watchdog: health after restart ok=$($health.Ok) $($health.Body)"
     }

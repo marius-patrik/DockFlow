@@ -1,15 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import {
-  analyzeMigrationSql,
-  hasContractMarker,
-  migrationGateFailures,
-} from '../../scripts/db-migration-safety';
+import { analyzeMigrationSql } from '../../scripts/analyze-migration-sql';
+import { hasContractMarker } from '../../scripts/has-contract-marker';
+import { migrationGateFailures } from '../../scripts/migration-gate-failures';
+import { parseSqlStatements } from './sql-statements';
 
 /**
  * Row 121 / issue #337: production migrations. Every pgTable in
- * packages/client/src/db must be created by a checked-in migration in packages/server/src/db/migrations/, so a
+ * packages/server/src/db must be created by a checked-in migration in packages/server/src/db/migrations/, so a
  * schema change without `bun run db:generate` fails here instead of
  * silently relying on db:push in production.
  */
@@ -18,16 +17,19 @@ const root = path.join(import.meta.dir, '..', '..', '..');
 function schemaTables(): string[] {
   const names = new Set<string>();
   const files = [
-    ...readdirSync(path.join(root, 'packages/client/src/db'))
+    ...readdirSync(path.join(root, 'packages/server/src/db'))
       .filter((f) => f.endsWith('schema.ts'))
-      .map((f) => path.join(root, 'packages/client/src/db', f)),
-    ...readdirSync(path.join(root, 'packages/client/src/db/tables'))
+      .map((f) => path.join(root, 'packages/server/src/db', f)),
+    ...readdirSync(path.join(root, 'packages/server/src/db/tables'))
       .filter((f) => f.endsWith('.ts'))
-      .map((f) => path.join(root, 'packages/client/src/db/tables', f)),
+      .map((f) => path.join(root, 'packages/server/src/db/tables', f)),
   ];
   for (const file of files) {
     const src = readFileSync(file, 'utf8');
-    for (const m of src.matchAll(/pgTable\(\s*'([a-z0-9_]+)'/g)) names.add(m[1]!);
+    for (const m of src.matchAll(
+      /(?:pgTable|(?:app|auth|system)Schema\s*\.\s*table)\(\s*'([a-z0-9_]+)'/g,
+    ))
+      names.add(m[1]!);
   }
   return [...names].sort();
 }
@@ -59,12 +61,10 @@ describe('db migrations', () => {
   });
 });
 
-import {
-  migrationCreatedTables,
-  migrationHash,
-  migratorChildEnv,
-  planRecordApplied,
-} from '../../scripts/db-migrate';
+import { migrationCreatedTables } from '../../scripts/migration-created-tables';
+import { migrationHash } from '../../scripts/migration-hash';
+import { migratorChildEnv } from '../../scripts/migrator-child-env';
+import { planRecordApplied } from '../../scripts/plan-record-applied';
 
 describe('expand-contract migration safety (#337)', () => {
   test('additive expand migration passes the gate', () => {
@@ -149,11 +149,13 @@ describe('expand-contract migration safety (#337)', () => {
       path.join(root, 'packages/server/src/db/migrations/0037_chat-seq-not-null.sql'),
       'utf8',
     );
-    const backfillAt = sql.indexOf('WHERE m.seq IS NULL');
-    const notValidAt = sql.indexOf('ADD CONSTRAINT "chat_messages_seq_not_null"');
-    const validateAt = sql.indexOf('VALIDATE CONSTRAINT "chat_messages_seq_not_null"');
-    const setNotNullAt = sql.indexOf('ALTER COLUMN "seq" SET NOT NULL');
-    expect(backfillAt).toBeGreaterThan(-1);
+    const statements = parseSqlStatements(sql);
+    const at = (needle: string) => statements.findIndex((statement) => statement.includes(needle));
+    const backfillAt = at('WHERE m.seq IS NULL');
+    const notValidAt = at('ADD CONSTRAINT "chat_messages_seq_not_null"');
+    const validateAt = at('VALIDATE CONSTRAINT "chat_messages_seq_not_null"');
+    const setNotNullAt = at('ALTER COLUMN "seq" SET NOT NULL');
+    expect(backfillAt).toBeGreaterThanOrEqual(0);
     expect(notValidAt).toBeGreaterThan(backfillAt);
     expect(validateAt).toBeGreaterThan(notValidAt);
     expect(setNotNullAt).toBeGreaterThan(validateAt);

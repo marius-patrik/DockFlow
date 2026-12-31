@@ -2,7 +2,7 @@
  * Insert > Illustrations > Pictures engine (Word parity §3): pure
  * picture-format model + insert validation, shared by the editor
  * picture bar and the server `document.insert.*` procedures
- * (auto-MCP). Contract: .agents/notes/requirements/document-insert-pictures.md.
+ * (auto-MCP). Contract: .agents/requirements/document-insert-pictures.md.
  */
 
 export interface PictureFormatInfo {

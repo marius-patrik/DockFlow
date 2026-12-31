@@ -1,5 +1,5 @@
 /**
- * CAD parameter expression evaluator (.agents/notes/plans/fusion360-editor.md
+ * CAD parameter expression evaluator (.agents/plans/fusion360-editor.md
  * § Parameters, parity §9): arithmetic over named parameters —
  * `+ - * / % ^`, parentheses, unary minus, `pi`, sin/cos/tan (degrees),
  * sqrt, abs, min, max, floor, ceil, round — plus unit suffixes on

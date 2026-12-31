@@ -1,43 +1,8 @@
-/**
- * Silent-catch / fire-and-forget scanner + gate (issue #206).
- *
- * A failure may be recovered from locally, but it is never silent: it is
- * either surfaced (reportCaughtError / console.* / a log/report/capture
- * call / rethrow) or it carries a reason comment at the site stating why
- * the failure is an expected, handled outcome. `ignoreCaughtError` with
- * its required reason is the call-site form of the same record.
- *
- * Findings (packages/**\/*.{ts,tsx} minus vendored hairline/react-bits
- * and checked-in db migrations):
- * - empty-catch: comment-free empty catch block.
- * - catch-fallback: catch block that only returns/assigns a constant
- *   fallback (`catch { return null }`) with no surfacing and no reason.
- * - promise-catch-empty: `.catch(() => undefined)` and friends, and the
- *   same shape as a `.then(ok, () => undefined)` rejection handler.
- * - void-fire-and-forget: `void someCall()` whose promise chain has no
- *   `.catch(...)` and no reason comment, so a rejection is unhandled.
- *
- * A reason comment is a comment inside the catch/handler block, on the
- * line above the site, or trailing on the site's line. Cleanup-only
- * catch blocks (clearTimeout, delete from a pending map, …) are
- * handling, not silence, and are not findings.
- *
- * Gate: GATED_SCOPES covers every package source tree, triaged to
- * zero; verify runs `--gate`, which fails on any finding inside a
- * gated scope. There is no baseline count to pin — a new silent
- * catch anywhere in packages/ fails the gate.
- *
- * The scan is a small tokenizer (strings, comments, template literals
- * and regex literals are single tokens) plus brace matching, so sites
- * inside strings/comments never count. TypeScript 7 ships no JS
- * compiler API, and this gate needs no new dependency.
- *
- * Usage: bun .dev/scripts/silent-catch.ts [--gate] [--json] [path...]
- */
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { toPosixPath } from './posix-path';
 
-const root = path.resolve(import.meta.dir, '../..');
+export const root = path.resolve(import.meta.dir, '../..');
 
 export type SilentCatchKind =
   'empty-catch' | 'catch-fallback' | 'promise-catch-empty' | 'void-fire-and-forget';
@@ -49,26 +14,37 @@ export interface SilentCatchFinding {
   snippet: string;
 }
 
-/** Scopes triaged to zero findings; the gate enforces exactly these. */
+/**
+ * Scopes triaged to zero findings; the gate enforces exactly these
+ * (PLAN row 5). Every shipped source tree is gated — packages,
+ * plugins and the native app shell. `.dev/` tooling is not shipped
+ * and stays measured-but-ungated (bare run with explicit paths).
+ */
 export const GATED_SCOPES: string[] = [
   'packages/client/src/',
   'packages/lib/src/',
   'packages/server/src/',
   'plugins/',
+  'apps/',
 ];
 
-const EXCLUDED = [
+/** The only exclusions inside gated scopes: vendored component trees
+ * (upstream code, not edited here), checked-in db migrations, and
+ * node_modules. Pinned by the audit gate test so the exclusion set
+ * cannot silently grow. */
+export const EXCLUDED_SCOPES: string[] = [
   'components/hairline/',
   'components/react-bits/',
   'src/db/migrations/',
   'node_modules/',
 ];
 
-export function isGated(file: string): boolean {
+export function isGated(rawFile: string): boolean {
+  const file = toPosixPath(rawFile);
   return GATED_SCOPES.some((scope) => file === scope || file.startsWith(scope));
 }
 
-interface Token {
+export interface Token {
   value: string;
   line: number; // 1-based
   start: number;
@@ -76,14 +52,14 @@ interface Token {
   kind: 'id' | 'string' | 'number' | 'punct';
 }
 
-interface CommentRange {
+export interface CommentRange {
   start: number;
   end: number;
   startLine: number;
   endLine: number;
 }
 
-const MULTI_PUNCT = [
+export const MULTI_PUNCT = [
   '...',
   '===',
   '!==',
@@ -268,7 +244,7 @@ function bracketMatches(tokens: Token[]): Map<number, number> {
   return matches;
 }
 
-const SURFACING_NAME = /^(report|log|capture|warn|error|notify|toast)/i;
+export const SURFACING_NAME = /^(report|log|capture|warn|error|notify|toast)/i;
 
 /** True when the token range surfaces the failure: throw or a log call. */
 function surfaces(tokens: Token[], from: number, to: number): boolean {
@@ -393,7 +369,8 @@ function blockIsSilent(tokens: Token[], from: number, to: number): 'empty' | 'fa
   return stmts.every(([a, b]) => statementIsConstantFallback(tokens, a, b)) ? 'fallback' : null;
 }
 
-export function scanSource(file: string, text: string): SilentCatchFinding[] {
+export function scanSource(rawFile: string, text: string): SilentCatchFinding[] {
+  const file = toPosixPath(rawFile);
   const { tokens, comments } = tokenize(text);
   const matches = bracketMatches(tokens);
   const matchToken = (_t: Token[], open: number): number => matches.get(open) ?? -1;
@@ -527,6 +504,8 @@ export function scanSource(file: string, text: string): SilentCatchFinding[] {
     if (
       t.value === 'void' &&
       next !== '{' &&
+      next !== '|' && // `field: void | {…}` is a type union, not a statement
+      next !== '&' &&
       next !== '=>' && // `): void {` / `: void =>` are types
       (prev === undefined || [';', '{', '}', ':', 'return'].includes(prev))
     ) {
@@ -581,13 +560,17 @@ export function scanSource(file: string, text: string): SilentCatchFinding[] {
 export function scanTree(paths?: string[]): SilentCatchFinding[] {
   const files = (
     paths && paths.length > 0
-      ? paths.flatMap((p) =>
-          p.endsWith('.ts') || p.endsWith('.tsx')
-            ? [p]
-            : globSync(`${p.replace(/\/$/, '')}/**/*.{ts,tsx}`, { cwd: root }),
-        )
+      ? paths
+          .map(toPosixPath)
+          .flatMap((p) =>
+            p.endsWith('.ts') || p.endsWith('.tsx')
+              ? [p]
+              : globSync(`${p.replace(/\/$/, '')}/**/*.{ts,tsx}`, { cwd: root }),
+          )
       : globSync('packages/**/*.{ts,tsx}', { cwd: root })
-  ).filter((f) => !EXCLUDED.some((x) => f.includes(x)) && !f.endsWith('.d.ts'));
+  )
+    .map(toPosixPath)
+    .filter((f) => !EXCLUDED_SCOPES.some((x) => f.includes(x)) && !f.endsWith('.d.ts'));
   return files.flatMap((f) => scanSource(f, readFileSync(path.join(root, f), 'utf8')));
 }
 

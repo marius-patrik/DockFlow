@@ -1,5 +1,5 @@
 /**
- * Video slice 6 (.agents/notes/plans/video-player.md §9.6): disc + capture.
+ * Video slice 6 (.agents/plans/video-player.md §9.6): disc + capture.
  * Discs are inspected server-side (folder structures and ISO9660/Joliet
  * images parsed directly — no mounting, no root), titles extract to
  * one playable file via stream copy, audio-CD CUE images split to FLAC
@@ -10,14 +10,10 @@
  * All procedures auto-project as MCP tools; host-gated throughout.
  */
 
-/** Split into declaration parts under ./video-disc/ so no single file is a god-file. */
-export {
-  discNavigationModel,
-  inspectDisc,
-} from './video-disc/part-01';
-export {
-  extractDiscTitle,
-  handleCaptureRequest,
-  startCapture,
-  videoDiscProcedures,
-} from './video-disc/part-02';
+/** One function per file under ./video-disc/; this entry re-exports the surface. */
+export { discNavigationModel } from './video-disc/disc-navigation-model';
+export { extractDiscTitle } from './video-disc/extract-disc-title';
+export { handleCaptureRequest } from './video-disc/handle-capture-request';
+export { inspectDisc } from './video-disc/inspect-disc';
+export { startCapture } from './video-disc/start-capture';
+export { videoDiscProcedures } from './video-disc/video-disc-procedures';

@@ -1,12 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Plus } from '@/components/AnimatedIcon';
-import { PanelPickerItems } from '@/components/PanelPickerItems';
+import { PanelMenuContent } from '@/components/PanelMenu';
+import { panelPickerSection } from '@/components/PanelPickerItems';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import type { PANEL_IDS } from '@/lib/layout';
 import { emptyHintVariant } from '@/lib/responsive/empty-hint-variant';
 
@@ -72,9 +69,12 @@ export function EdgeAreaEmptyHint({
             </Button>
           }
         />
-        <DropdownMenuContent align="center" className="w-52">
-          <PanelPickerItems label={t('edgeArea.openIn', { name })} onOpenPanel={onOpenPanel} />
-        </DropdownMenuContent>
+        <PanelMenuContent
+          align="center"
+          searchPlaceholder={t('panelUx.searchPanels')}
+          emptyLabel={t('panelUx.noPanelsMatch')}
+          sections={[panelPickerSection({ label: t('edgeArea.openIn', { name }), onOpenPanel })]}
+        />
       </DropdownMenu>
     </div>
   );

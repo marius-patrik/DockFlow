@@ -52,10 +52,12 @@ describe('CSS defaults generated from the registry (styling §A)', () => {
   });
 
   test('index.css imports the generated defaults before its own :root rules', () => {
-    const index = read('packages/client/src/index.css');
-    const importAt = index.indexOf('@import "./theme-defaults.generated.css";');
-    expect(importAt).toBeGreaterThan(-1);
-    expect(importAt).toBeLessThan(index.indexOf('\n:root {'));
+    const lines = read('packages/client/src/index.css')
+      .split('\n')
+      .map((line) => line.trim());
+    const importAt = lines.indexOf('@import "./theme-defaults.generated.css";');
+    expect(importAt).toBeGreaterThanOrEqual(0);
+    expect(importAt).toBeLessThan(lines.indexOf(':root {'));
   });
 
   test('no registered default is redeclared in index.css :root/.dark/.light', () => {

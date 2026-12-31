@@ -129,49 +129,8 @@ sections:
         description: Panel opened on launch when no layout is remembered. None = empty workspace.
         type: select
         default: none
-        options:
-          - value: none
-            label: None (empty workspace)
-          - value: files
-            label: Explorer
-          - value: git
-            label: Source Control
-          - value: github
-            label: Repository
-          - value: editor
-            label: Code
-          - value: flow
-            label: Diagram
-          - value: data
-            label: Database
-          - value: chat
-            label: Chat
-          - value: browser
-            label: Browser
-          - value: keychain
-            label: Keychain
-          - value: document
-            label: Document
-          - value: image
-            label: Image
-          - value: slide
-            label: Slide
-          - value: sheet
-            label: Sheet
-          - value: illustrator
-            label: Vector
-          - value: terminal
-            label: Terminal
-          - value: blender
-            label: 3D Model
-          - value: kicad
-            label: PCB
-          - value: cad
-            label: CAD
-          - value: video
-            label: Video
-          - value: settings
-            label: Settings
+        # Options derived from the canonical panel catalogue in
+        # packages/lib/src/settings-schema.ts (#1730); do not list here.
       - key: general.prefetchStrategy
         label: Panel prefetch
         description: Which panel chunks warm up on idle so first opens are instant. Pinned warms pinned apps, Recents warms panels in your saved layout, All warms every panel, Off warms none. Hovering a pinned app always warms it.
@@ -344,7 +303,7 @@ sections:
             label: All
       - key: update.channel
         label: Update channel
-        description: "Release channel for app updates: none, stable, or insider."
+        description: "Release channel for app updates. Stable is the default and checks automatically on launch; insider (dev) is opt-in only; none turns update checks off and wins whenever set."
         type: select
         default: stable
         options:
@@ -371,6 +330,11 @@ sections:
         description: Do not show recommended-extension notifications.
         type: boolean
         default: false
+      - key: extensions.customEditors
+        label: Extension custom editors
+        description: Let extensions open matching files in their contributed custom editors; off always uses the default editor.
+        type: boolean
+        default: true
   - id: plugins
     title: Plugins
     description: How the Preferences Plugins view lists install and per-account plugin enable choices, load order and diagnostics.
@@ -1708,6 +1672,12 @@ sections:
             value: bloom
           - label: Grid
             value: grid
+          - label: Windows bloom
+            value: windows-bloom
+          - label: macOS horizon
+            value: macos-horizon
+          - label: Solid colour
+            value: color
           - label: Custom image
             value: custom
       - key: appearance.wallpaperCustom
@@ -1715,6 +1685,16 @@ sections:
         description: "Upload an image (stored on the server, synced to your account as a reference) or paste an image URL. Used when Wallpaper is Custom image."
         type: wallpaper
         default: ""
+      - key: appearance.wallpaperColor
+        label: Wallpaper colour
+        description: Solid colour used when Wallpaper is Solid colour. Applies immediately.
+        type: color
+        default: "#1e3a5f"
+      - key: appearance.wallpaperOnEmptyArea
+        label: Wallpaper on welcome / empty area
+        description: Show the wallpaper in the welcome and empty main area as well as behind the shell chrome. Turn off to keep the empty area on the stock main background. Applies immediately.
+        type: boolean
+        default: true
       - key: appearance.wallpaperFit
         label: Wallpaper fit
         description: "How the wallpaper fills the window: cover crops to fill, contain letterboxes, fill stretches, tile repeats at natural size. Applies immediately."
@@ -1860,6 +1840,26 @@ sections:
         min: 0
         max: 100
         step: 1
+      - key: general.commandPalettePlacement
+        label: Command palette placement
+        description: Where the command palette anchors when it opens. The Windows profile places it bottom-left, Start-search style. Applies immediately.
+        type: select
+        default: top-center
+        options:
+          - label: Top centre
+            value: top-center
+          - label: Centre
+            value: center
+          - label: Top left
+            value: top-left
+          - label: Top right
+            value: top-right
+          - label: Bottom left
+            value: bottom-left
+          - label: Bottom centre
+            value: bottom-center
+          - label: Bottom right
+            value: bottom-right
       - key: appearance.uiIconPack
         label: UI icon pack
         description: Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react, Codicons = VS Code product icons.

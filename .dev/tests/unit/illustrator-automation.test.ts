@@ -1,39 +1,33 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyDataSet,
-  captureDataSet,
-  createGraph,
-  exportActionSet,
-  exportVariablesXml,
-  importActionSet,
-  importVariablesXml,
-  parseGraphData,
-  playAction,
-  runScript,
-  transposeGraphData,
-} from '../../../packages/client/src/lib/illustrator/automation';
+import { applyDataSet } from '@dockflow/plugin-vector/functions/illustrator/apply-data-set';
+import { attachToPlane } from '@dockflow/plugin-vector/functions/illustrator/attach-to-plane';
+import { captureDataSet } from '@dockflow/plugin-vector/functions/illustrator/capture-data-set';
+import { createGraph } from '@dockflow/plugin-vector/functions/illustrator/create-graph';
+import { defaultTraceOptions } from '@dockflow/plugin-vector/functions/illustrator/default-trace-options';
+import { dimensionArtwork } from '@dockflow/plugin-vector/functions/illustrator/dimension-artwork';
+import { effectivePpi } from '@dockflow/plugin-vector/functions/illustrator/effective-ppi';
+import { exportActionSet } from '@dockflow/plugin-vector/functions/illustrator/export-action-set';
+import { exportVariablesXml } from '@dockflow/plugin-vector/functions/illustrator/export-variables-xml';
+import { importActionSet } from '@dockflow/plugin-vector/functions/illustrator/import-action-set';
+import { importVariablesXml } from '@dockflow/plugin-vector/functions/illustrator/import-variables-xml';
+import { maskBoundaryRings } from '@dockflow/plugin-vector/functions/illustrator/mask-boundary-rings';
+import { measurePoints } from '@dockflow/plugin-vector/functions/illustrator/measure-points';
 import {
   createDocument,
   fillItem,
   normalizeDocument,
   solidPaint,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
-import {
-  attachToPlane,
-  dimensionArtwork,
-  measurePoints,
-  perspectiveGridLines,
-  planePoint,
-  planeQuad,
-} from '../../../packages/client/src/lib/illustrator/perspective';
-import {
-  defaultTraceOptions,
-  effectivePpi,
-  maskBoundaryRings,
-  quantizePalette,
-  tracePixels,
-} from '../../../packages/client/src/lib/illustrator/trace';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { parseGraphData } from '@dockflow/plugin-vector/functions/illustrator/parse-graph-data';
+import { perspectiveGridLines } from '@dockflow/plugin-vector/functions/illustrator/perspective-grid-lines';
+import { planePoint } from '@dockflow/plugin-vector/functions/illustrator/plane-point';
+import { planeQuad } from '@dockflow/plugin-vector/functions/illustrator/plane-quad';
+import { playAction } from '@dockflow/plugin-vector/functions/illustrator/play-action';
+import { quantizePalette } from '@dockflow/plugin-vector/functions/illustrator/quantize-palette';
+import { runScript } from '@dockflow/plugin-vector/functions/illustrator/run-script';
+import { tracePixels } from '@dockflow/plugin-vector/functions/illustrator/trace-pixels';
+import { transposeGraphData } from '@dockflow/plugin-vector/functions/illustrator/transpose-graph-data';
 
 function pixels(
   width: number,

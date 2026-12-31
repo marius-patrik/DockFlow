@@ -1,4 +1,4 @@
-import { resolveAiProviderConfig } from '@dockflow/client/lib/service-keys/resolve-ai-provider-config';
+import { resolveAiProviderConfig } from '@dockflow/plugin-keychain/functions/service-keys/resolve-ai-provider-config';
 import { getServiceKey } from '../keychain/get-service-key';
 import { litellmBaseUrl } from './litellm-base-url';
 
@@ -12,7 +12,7 @@ export interface ResolvedAiProvider {
 }
 
 /**
- * Which AI endpoint serves this account (.agents/notes/plans/
+ * Which AI endpoint serves this account (.agents/plans/
  * service-keys.md): the account's own provider key from Keychain
  * service keys when saved, else the host LiteLLM gateway with its
  * master key. A stored key whose config no longer validates falls

@@ -1,4 +1,6 @@
 import type { IconPackMapping } from './icon-pack-types';
+import { iconVariantPrefix } from './icon-variant-prefix';
+import type { IconThemeVariant } from './resolve-icon-theme-variant';
 
 /**
  * File icon resolution in VS Code's order (plan §1): exact filename
@@ -14,12 +16,12 @@ export function resolveFileIconMapping(
   options?: {
     path?: string | undefined;
     languageId?: string | undefined;
-    variant?: 'light' | 'highContrast' | null | undefined;
+    variant?: IconThemeVariant | undefined;
     /** Set false when the caller applies its own generic fallback order. */
     includeGeneric?: boolean | undefined;
   },
 ): IconPackMapping | undefined {
-  const prefix = options?.variant ? `${options.variant.toLowerCase()}:` : '';
+  const prefix = iconVariantPrefix(options?.variant);
   const lookup = (key: string) =>
     (prefix ? mappings[`${prefix}${key}`] : undefined) ?? mappings[key];
 

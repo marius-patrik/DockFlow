@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { createUploadSession } from '../../../packages/client/src/lib/create-upload-session';
 import {
-  createUploadSession,
   MAX_UPLOAD_CHUNK_BYTES,
   MIN_UPLOAD_CHUNK_BYTES,
-  planChunkedUpload,
-  transitionUploadSession,
-  uploadProgress,
 } from '../../../packages/client/src/lib/music-upload';
+import { planChunkedUpload } from '../../../packages/client/src/lib/music-upload-plan-chunked-upload';
+import { transitionUploadSession } from '../../../packages/client/src/lib/transition-upload-session';
+import { uploadProgress } from '../../../packages/client/src/lib/upload-progress';
 
 describe('music chunked upload (PLAN 68)', () => {
   test('plan: chunks cover the file exactly, last chunk short', () => {

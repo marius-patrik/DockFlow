@@ -1,6 +1,6 @@
 /**
  * Stage and archive a Dockflow server release asset
- * (.agents/notes/requirements/release-assets.md): Bun runtime binary + bundled
+ * (.agents/requirements/release-assets.md): Bun runtime binary + bundled
  * server.js + web client (dist/) + runtime files + native sidecars.
  * Packaging is fail-closed: every manifest entry below is required,
  * and a missing runtime file, sidecar or staged path aborts before
@@ -24,12 +24,14 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
-  readFileSync,
   realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
+import { assertArchiveComplete } from './assert-archive-complete';
+import { collectSidecarClosure } from './collect-sidecar-closure';
+import { missingArchivePaths } from './missing-archive-paths';
 
 /** Packages kept external to the server bundle; keep in sync with
  *  the --external flags in .github/workflows/release.yml. */
@@ -74,7 +76,7 @@ export const ARCHIVE_FILES = [
   ['settings.yaml', 'settings.yaml'],
   ['.env.example', '.env.example'],
   ['README.md', 'README.md'],
-  ['.agents/notes/requirements/release-assets.md', 'RELEASE.md'],
+  ['.agents/requirements/release-assets.md', 'RELEASE.md'],
   ['.data/resourcepacks', '.data/resourcepacks'],
 ] as const;
 
@@ -104,62 +106,13 @@ export const REQUIRED_ARCHIVE_PATHS = [
   'node_modules/pg/package.json',
 ] as const;
 
-/** Staged paths from REQUIRED_ARCHIVE_PATHS absent under `staging`. */
-export function missingArchivePaths(staging: string): string[] {
-  return REQUIRED_ARCHIVE_PATHS.filter((entry) => !existsSync(path.join(staging, entry)));
-}
-
-/** Throw naming every missing piece; packaging writes no archive. */
-export function assertArchiveComplete(missing: readonly string[]): void {
-  if (missing.length > 0)
-    throw new Error(
-      `package-server: incomplete archive, refusing to package; missing: ${[...missing].sort().join(', ')}`,
-    );
-}
-
 export interface SidecarClosure {
-  /** Package names to copy from node_modules, sorted. */
+  /** Package names to copy into the archive's node_modules, sorted. */
   packages: string[];
-  /** Required packages absent from node_modules. */
+  /** Resolved on-disk directory per package in `packages`. */
+  resolved: Record<string, string>;
+  /** Required packages that could not be resolved. */
   missingRequired: string[];
-}
-
-/**
- * Dependency closure of the external packages: required deps must
- * exist, optional deps (the per-platform native packages) are copied
- * only when installed for this platform.
- */
-export function collectSidecarClosure(
-  modulesDir: string,
-  roots: readonly string[] = SERVER_EXTERNAL_PACKAGES,
-): SidecarClosure {
-  const packages = new Set<string>();
-  const missingRequired = new Set<string>();
-  const queue: Array<{ name: string; required: boolean }> = roots.map((name) => ({
-    name,
-    required: true,
-  }));
-  while (queue.length > 0) {
-    const { name, required } = queue.shift() as { name: string; required: boolean };
-    if (packages.has(name)) continue;
-    const manifestPath = path.join(modulesDir, name, 'package.json');
-    if (!existsSync(manifestPath)) {
-      if (required) missingRequired.add(name);
-      continue;
-    }
-    packages.add(name);
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
-      dependencies?: Record<string, string>;
-      optionalDependencies?: Record<string, string>;
-    };
-    for (const dep of Object.keys(manifest.dependencies ?? {})) {
-      queue.push({ name: dep, required: true });
-    }
-    for (const dep of Object.keys(manifest.optionalDependencies ?? {})) {
-      queue.push({ name: dep, required: false });
-    }
-  }
-  return { packages: [...packages].sort(), missingRequired: [...missingRequired].sort() };
 }
 
 const root = path.resolve(import.meta.dir, '../..');
@@ -214,10 +167,9 @@ if (import.meta.main) {
     copyIfExists(path.join(root, from), path.join(staging, to), missing);
   }
 
-  const modulesDir = path.join(root, 'node_modules');
-  const closure = collectSidecarClosure(modulesDir, SIDECAR_PACKAGES);
+  const closure = collectSidecarClosure(path.join(root, 'packages/server'), SIDECAR_PACKAGES);
   for (const pkg of closure.packages) {
-    copyIfExists(path.join(modulesDir, pkg), path.join(staging, 'node_modules', pkg), missing);
+    copyIfExists(closure.resolved[pkg] as string, path.join(staging, 'node_modules', pkg), missing);
   }
   console.log(`package-server: sidecars copied: ${closure.packages.join(', ')}`);
   const allMissing = [...missing, ...closure.missingRequired, ...missingArchivePaths(staging)];

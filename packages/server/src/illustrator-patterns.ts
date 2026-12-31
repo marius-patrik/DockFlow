@@ -1,25 +1,23 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { applyPatternToSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-pattern-to-selection';
+import { builtinPatternLibraries } from '@dockflow/plugin-vector/functions/illustrator/builtin-pattern-libraries';
+import { defaultPatternPaint } from '@dockflow/plugin-vector/functions/illustrator/default-pattern-paint';
+import { expandPattern } from '@dockflow/plugin-vector/functions/illustrator/expand-pattern';
+import { exportPatternLibrary } from '@dockflow/plugin-vector/functions/illustrator/export-pattern-library';
+import { importPatternLibrary } from '@dockflow/plugin-vector/functions/illustrator/import-pattern-library';
 import {
   normalizeDocument,
   normalizePaint,
   type PatternPaint,
   type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
-import {
-  applyPatternToSelection,
-  builtinPatternLibraries,
-  defaultPatternPaint,
-  expandPattern,
-  exportPatternLibrary,
-  importPatternLibrary,
-  patternFromSelection,
-  patternPlacements,
-  transformPatternOnly,
-  updatePatternSwatch,
-} from '@dockflow/client/lib/illustrator/patterns';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { patternFromSelection } from '@dockflow/plugin-vector/functions/illustrator/pattern-from-selection';
+import { patternPlacements } from '@dockflow/plugin-vector/functions/illustrator/pattern-placements';
+import { transformPatternOnly } from '@dockflow/plugin-vector/functions/illustrator/transform-pattern-only';
+import { updatePatternSwatch } from '@dockflow/plugin-vector/functions/illustrator/update-pattern-swatch';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-24 procedures (parity §8 Patterns), auto-MCP. */

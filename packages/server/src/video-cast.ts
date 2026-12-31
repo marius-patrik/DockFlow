@@ -1,51 +1,52 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import dgram from 'node:dgram';
 import path from 'node:path';
-import { videoLibraryItems } from '@dockflow/client/db/schema';
+import { buildBrowseSoapResponse } from '@dockflow/client/lib/build-browse-soap-response';
+import { buildContentDirectoryDidl } from '@dockflow/client/lib/build-content-directory-didl';
+import { buildDeviceDescription } from '@dockflow/client/lib/build-device-description';
+import { buildProtocolInfoSoapResponse } from '@dockflow/client/lib/build-protocol-info-soap-response';
+import { buildRendererMetadata } from '@dockflow/client/lib/build-renderer-metadata';
+import { buildRendererTranscodeArgs } from '@dockflow/client/lib/build-renderer-transcode-args';
+import { buildSoapEnvelope } from '@dockflow/client/lib/build-soap-envelope';
+import { buildSsdpSearch } from '@dockflow/client/lib/build-ssdp-search';
+import { classifySsdpDevice } from '@dockflow/client/lib/classify-ssdp-device';
+import { decideRendererPlayback } from '@dockflow/client/lib/decide-renderer-playback';
+import { dedupeSsdpResponses } from '@dockflow/client/lib/dedupe-ssdp-responses';
+import { mimeForExtension } from '@dockflow/client/lib/mime-for-extension';
+import { parsePositionInfo } from '@dockflow/client/lib/parse-position-info';
+import { parseSinkProtocolInfo } from '@dockflow/client/lib/parse-sink-protocol-info';
+import { parseSoapFault } from '@dockflow/client/lib/parse-soap-fault';
+import { parseSoapValue } from '@dockflow/client/lib/parse-soap-value';
+import { parseSsdpResponse } from '@dockflow/client/lib/parse-ssdp-response';
+import { parseTransportInfo } from '@dockflow/client/lib/parse-transport-info';
+import { parseUpnpDeviceDescription } from '@dockflow/client/lib/parse-upnp-device-description';
+import { rendererProfileById } from '@dockflow/client/lib/renderer-profile-by-id';
+import { rendererSoapCall } from '@dockflow/client/lib/renderer-soap-call';
+import { soapActionHeader } from '@dockflow/client/lib/soap-action-header';
 import {
   AV_TRANSPORT_SERVICE,
-  buildBrowseSoapResponse,
-  buildContentDirectoryDidl,
-  buildDeviceDescription,
-  buildProtocolInfoSoapResponse,
-  buildRendererMetadata,
-  buildRendererTranscodeArgs,
-  buildSoapEnvelope,
-  buildSsdpSearch,
   CAST_STATUS,
   CONNECTION_MANAGER_SERVICE,
-  classifySsdpDevice,
-  decideRendererPlayback,
-  dedupeSsdpResponses,
-  mimeForExtension,
-  parsePositionInfo,
-  parseSinkProtocolInfo,
-  parseSoapFault,
-  parseSoapValue,
-  parseTransportInfo,
   RENDERER_PROFILES,
   RENDERING_CONTROL_SERVICE,
   type RendererDecision,
-  rendererProfileById,
-  rendererSoapCall,
   type SinkProtocol,
   SSDP_MULTICAST_HOST,
   SSDP_PORT,
   SSDP_SEARCH_TARGETS,
-  soapActionHeader,
 } from '@dockflow/client/lib/video-cast';
-import {
-  parseSsdpResponse,
-  parseUpnpDeviceDescription,
-} from '@dockflow/client/lib/video-streaming';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { assertStreamUrlAllowed } from './assert-stream-url-allowed';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
+import { videoLibraryItems } from './db/schema';
+import { fetchGuardedText } from './fetch-guarded-text';
 import { fetchUpstream } from './fetch-upstream';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
-import { assertStreamUrlAllowed, fetchGuardedText } from './video-network';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 /**
  * Video slice 20 (parity §24): SSDP discovery, DLNA renderer control
@@ -53,7 +54,7 @@ import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-pa
  * media server, Chromecast/AirPlay status. Auto-MCP via video.*.
  * Device access is host-gated; every device URL passes the stream
  * SSRF guard (LAN allowed for host users, metadata never).
- * Contract: .agents/notes/plans/video-cast-dlna.md.
+ * Contract: .agents/plans/video-cast-dlna.md.
  */
 
 const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';

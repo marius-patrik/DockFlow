@@ -1,77 +1,148 @@
+import { detectShellKind } from '@dockflow/lib/detect-shell-kind';
+import { getActiveRemoteServer } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
+import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { classifyDeepLink } from '@/lib/deep-links/classify-deep-link';
+import { executeDeepLink } from '@/lib/deep-links/execute-deep-link';
 import { parseDockflowLink } from '@/lib/deep-links/parse-dockflow-link';
+import { enqueuePendingDeepLink, takePendingDeepLinks } from '@/lib/deep-links/pending-deep-links';
 import { registerWebProtocolHandler } from '@/lib/deep-links/register-web-protocol-handler';
 import { resolveDeepLinkConfirmation } from '@/lib/deep-links/resolve-deep-link-confirmation';
-import { detectShellKind } from '@/lib/detect-shell-kind';
-import { openPanel } from '@/lib/layout';
+import { runCommandById } from '@/lib/keybindings';
+import { openPanel, PANEL_IDS } from '@/lib/layout';
+import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
 import { useSetting } from '@/lib/settings';
+import { runActiveToolbarAction } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
 
 /**
- * Deep-link executor (PLAN row 81): `dockflow://action/…` (dispatched as
- * `dockflow:deep-link` by the native/web handler) and `/link/…` on the
- * current host resolve here. Read actions run immediately; write actions
- * confirm first when `general.deepLinkWriteConfirmation` is on (default),
- * showing the decoded input; gated actions always confirm. The link is
- * stripped from the address bar so inputs never linger in history. On
- * mount the host also registers the `web+dockflow:` protocol handler
- * where the browser allows it (PLAN row 50), so scheme links open this
- * client on the current host; the handler lands here as `?deepLink=…`
- * and unwraps through the same flow.
+ * Deep-link executor host (PLAN rows 23/50/81): `dockflow://action/…`
+ * (dispatched as `dockflow:deep-link` by the native/web handler) and
+ * `/link/…` on the current host resolve here. Read actions run
+ * immediately; write actions confirm first when
+ * `general.deepLinkWriteConfirmation` is on (default), showing the
+ * decoded input; gated actions always confirm — that sheet is the
+ * gate on this surface, since `_confirm` tokens are enforced only on
+ * the MCP surface (see execute-deep-link.ts). The link is stripped
+ * from the address bar so inputs never linger in history. On mount
+ * the host also registers the `web+dockflow:` protocol handler where
+ * the browser allows it, so scheme links open this client on the
+ * current host; the handler lands here as `?deepLink=…` and unwraps
+ * through the same flow.
+ *
+ * Auth first (plan custom-links.md): a server-action link opened
+ * without a session is held pending (sessionStorage) and executed —
+ * confirmation sheet included — only after sign-in, instead of
+ * failing unauthenticated. Local `ui.*` intents need no session (the
+ * shell is usable signed out) and run immediately, still confirming
+ * write-class ones.
  */
 export function DeepLinkHost() {
   const { t } = useTranslation();
   const client = useTRPCClient();
+  const { data: session, isPending: sessionPending } = useSession();
+  const signedIn = Boolean(session);
   const confirmWrites = useSetting<boolean>('general.deepLinkWriteConfirmation') !== false;
-  const stateRef = useRef({ confirmWrites, client, t });
-  stateRef.current = { confirmWrites, client, t };
+  const stateRef = useRef({ confirmWrites, client, t, signedIn, sessionPending });
+  stateRef.current = { confirmWrites, client, t, signedIn, sessionPending };
 
-  useEffect(() => {
-    const run = async (raw: string) => {
-      const { confirmWrites: confirm, client: trpc, t: translate } = stateRef.current;
-      let link: ReturnType<typeof parseDockflowLink>;
-      try {
-        link = parseDockflowLink(raw);
-      } catch (error) {
-        toast.error(
-          translate('deepLink.refused', {
-            reason: error instanceof Error ? error.message : String(error),
-          }),
-        );
-        return;
-      }
-      const decision = resolveDeepLinkConfirmation(classifyDeepLink(link.path), confirm);
-      if (decision !== 'run') {
-        const approved = await requestConfirm({
-          title: translate('deepLink.confirmTitle'),
-          description: translate('deepLink.confirmBody', {
-            action: link.path,
-            input: JSON.stringify(link.input),
-          }),
-          actionLabel: translate('deepLink.run'),
-          cancelLabel: translate('deepLink.cancel'),
-          destructive: decision === 'confirm-gated',
-        });
-        if (!approved) return;
-      }
-      try {
-        await executeDeepLink(link.path, link.input, trpc as unknown as Record<string, unknown>);
-        toast.success(translate('deepLink.done', { action: link.path }));
-      } catch (error) {
+  const runRef = useRef<(raw: string) => Promise<void>>(async () => {});
+  runRef.current = async (raw: string) => {
+    const {
+      confirmWrites: confirm,
+      client: trpc,
+      t: translate,
+      signedIn: hasSession,
+      sessionPending: sessionResolving,
+    } = stateRef.current;
+    let link: ReturnType<typeof parseDockflowLink>;
+    try {
+      // Current host: the active server when one is selected, else
+      // the serving origin. HTTPS links naming any other host and
+      // scheme links carrying a host refuse in the parser.
+      link = parseDockflowLink(raw, getActiveRemoteServer()?.origin ?? window.location.origin);
+    } catch (error) {
+      toast.error(
+        translate('deepLink.refused', {
+          reason: error instanceof Error ? error.message : String(error),
+        }),
+      );
+      return;
+    }
+    if (!hasSession && !link.path.startsWith('ui.')) {
+      if (enqueuePendingDeepLink(raw)) {
+        // Still resolving the initial session check: the drain effect
+        // runs it momentarily if signed in, so only announce the hold
+        // when signed out is already known.
+        if (!sessionResolving) {
+          toast.success(translate('deepLink.pendingSignIn', { action: link.path }));
+        }
+      } else {
         toast.error(
           translate('deepLink.failed', {
             action: link.path,
-            reason: error instanceof Error ? error.message : String(error),
+            reason: translate('deepLink.signInRequired'),
           }),
         );
       }
-    };
+      return;
+    }
+    const decision = resolveDeepLinkConfirmation(classifyDeepLink(link.path), confirm);
+    if (decision !== 'run') {
+      const approved = await requestConfirm({
+        title: translate('deepLink.confirmTitle'),
+        description: translate('deepLink.confirmBody', {
+          action: link.path,
+          input: JSON.stringify(link.input),
+        }),
+        actionLabel: translate('deepLink.run'),
+        cancelLabel: translate('deepLink.cancel'),
+        destructive: decision === 'confirm-gated',
+      });
+      if (!approved) return;
+    }
+    try {
+      await executeDeepLink(link.path, link.input, {
+        openPanel: (panelId) => {
+          if (!(PANEL_IDS as readonly string[]).includes(panelId)) {
+            throw new Error(`Unknown panel "${panelId}"`);
+          }
+          openPanel(panelId as never);
+        },
+        requestSettingsTab,
+        requestSettingsField,
+        runCommand: runCommandById,
+        runToolbarAction: runActiveToolbarAction,
+        trpc: trpc as unknown as Record<string, unknown>,
+      });
+      toast.success(translate('deepLink.done', { action: link.path }));
+    } catch (error) {
+      toast.error(
+        translate('deepLink.failed', {
+          action: link.path,
+          reason: error instanceof Error ? error.message : String(error),
+        }),
+      );
+    }
+  };
+
+  // Drain links held pending sign-in as soon as a session exists
+  // (covers both sign-in in this tab and a link held during the
+  // initial session check resolving signed-in).
+  useEffect(() => {
+    if (!signedIn) return;
+    for (const raw of takePendingDeepLinks()) {
+      fireAndForget('open deep link', runRef.current(raw));
+    }
+  }, [signedIn]);
+
+  useEffect(() => {
+    const run = (raw: string) => runRef.current(raw);
     const onEvent = (event: Event) => {
       const detail = (event as CustomEvent<unknown>).detail;
       if (typeof detail === 'string') void run(detail);
@@ -118,39 +189,4 @@ export function DeepLinkHost() {
   }, []);
 
   return null;
-}
-
-async function executeDeepLink(
-  path: string,
-  input: Record<string, unknown>,
-  trpc: Record<string, unknown>,
-): Promise<void> {
-  if (path === 'ui.openPanel') {
-    const panelId = typeof input.panelId === 'string' ? input.panelId : '';
-    if (!panelId) throw new Error('ui.openPanel needs panelId');
-    openPanel(panelId as never);
-    if (typeof input.tab === 'string') requestSettingsTab(input.tab);
-    return;
-  }
-  if (path === 'ui.openSettingsTab') {
-    const tab = typeof input.tab === 'string' ? input.tab : '';
-    if (!tab) throw new Error('ui.openSettingsTab needs tab');
-    openPanel('settings' as never);
-    requestSettingsTab(tab);
-    return;
-  }
-  // tRPC procedure by path: traverse the typed client proxy; the leaf's
-  // own zod schema validates input server-side exactly like UI/MCP calls.
-  let node: unknown = trpc;
-  for (const segment of path.split('.')) {
-    if (!node || typeof node !== 'object') throw new Error(`Unknown action "${path}"`);
-    node = (node as Record<string, unknown>)[segment];
-  }
-  const leaf = node as {
-    query?: (input: unknown) => Promise<unknown>;
-    mutate?: (input: unknown) => Promise<unknown>;
-  } | null;
-  if (leaf?.mutate) await leaf.mutate(input);
-  else if (leaf?.query) await leaf.query(input);
-  else throw new Error(`Unknown action "${path}"`);
 }

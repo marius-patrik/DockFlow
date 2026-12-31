@@ -1,10 +1,10 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { createMcpHandler } from '@modelcontextprotocol/server';
-import { getAuth } from '../auth';
+import { getAuth } from '../get-auth';
 import type { Context } from '../procedure';
 import { resolveRequestId, withRequestIdHeader } from '../request-id';
 import { createDockflowMcpServer } from './create-mcp-server';
-import { ownerSessionForBearer } from './owner-session';
+import { ownerSessionForBearer } from './owner-session-for-bearer';
 
 /**
  * POST /api/mcp — Streamable HTTP MCP endpoint. Auth is the Better
@@ -23,7 +23,13 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
     return withRequestIdHeader(
       Response.json(
         { error: 'unauthorized', message: 'Sign in or present DOCKFLOW_MCP_TOKEN bearer' },
-        { status: 401 },
+        {
+          status: 401,
+          headers: {
+            // OAuth discovery for MCP clients (database.md §22).
+            'www-authenticate': `Bearer resource_metadata="${new URL(request.url).origin}/.well-known/oauth-protected-resource"`,
+          },
+        },
       ),
       requestId,
     );

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { type Board, emptyBoard, type Track } from '../../../packages/client/src/lib/kicad/board';
-import { defaultBoardDesignSetup } from '../../../packages/client/src/lib/kicad/board-setup';
+import { type Board, emptyBoard, type Track } from '@dockflow/plugin-pcb/functions/board';
+import { defaultBoardDesignSetup } from '@dockflow/plugin-pcb/functions/board-setup';
 import {
   arcTrack,
   breakTrack,
@@ -40,7 +40,15 @@ import {
   viaStitching,
   walkAroundPath,
   widthChoices,
-} from '../../../packages/client/src/lib/kicad/routing';
+} from '@dockflow/plugin-pcb/functions/routing';
+import {
+  deleteRoutingItems,
+  dragCornerDetailed,
+  dragTrackSegmentDetailed,
+  dragViaDetailed,
+  trackAtPoint,
+  viaAtPoint,
+} from '@dockflow/plugin-pcb/functions/routing/part-02';
 
 const track = (uuid: string, start: [number, number], end: [number, number], netId = 1): Track => ({
   uuid,
@@ -289,6 +297,111 @@ describe('chain editing', () => {
     const viaDragged = dragVia(withVia, 'v', [12, 3]);
     expect(viaDragged.vias[0]).toMatchObject({ x: 12, y: 3 });
     expect(viaDragged.tracks.find((entry) => entry.uuid === 'b')?.start).toEqual([12, 3]);
+  });
+  test('segment drag leaves other-net and other-layer coincident ends alone', () => {
+    const mixed = boardWith([
+      track('a', [0, 0], [10, 0]),
+      track('other-net', [10, 0], [10, 10], 2),
+      { ...track('other-layer', [10, 0], [20, 0]), layer: 'B.Cu' },
+      track('neighbour', [10, 0], [10, -10]),
+    ]);
+    const result = dragTrackSegmentDetailed(mixed, 'a', [0, 3]);
+    const byId = (id: string) => result.board.tracks.find((entry) => entry.uuid === id);
+    expect(byId('other-net')?.start).toEqual([10, 0]);
+    expect(byId('other-layer')?.start).toEqual([10, 0]);
+    expect(byId('neighbour')?.start).toEqual([10, 3]);
+    expect(result.movedTrackUuids.sort()).toEqual(['a', 'neighbour']);
+  });
+  test('45 degree drag jogs neighbours onto the angle grid; free stretches', () => {
+    const jogged = dragTrackSegmentDetailed(board, 'a', [2, 3]);
+    // b shared end follows to [12,3]; its far end [10,10] is rejoined by a
+    // diagonal leg then a vertical leg, never an arbitrary angle.
+    for (const entry of jogged.board.tracks) {
+      const dx = Math.abs(entry.end[0] - entry.start[0]);
+      const dy = Math.abs(entry.end[1] - entry.start[1]);
+      expect(dx === 0 || dy === 0 || Math.abs(dx - dy) < 1e-9).toBe(true);
+    }
+    expect(jogged.insertedTrackUuids).toHaveLength(1);
+    expect(trackChain(jogged.board, 'a').length).toBe(jogged.board.tracks.length - 2);
+    const free = dragTrackSegmentDetailed(board, 'a', [2, 3], { angleMode: 'free' });
+    expect(free.insertedTrackUuids).toHaveLength(0);
+    expect(free.board.tracks.find((entry) => entry.uuid === 'b')).toMatchObject({
+      start: [12, 3],
+      end: [10, 10],
+    });
+  });
+  test('locked target refuses; locked neighbour stays and is reported', () => {
+    const lockedBoard = boardWith([
+      track('a', [0, 0], [10, 0]),
+      { ...track('b', [10, 0], [10, 10]), locked: true },
+    ]);
+    const result = dragTrackSegmentDetailed(lockedBoard, 'a', [0, 2]);
+    expect(result.skippedLockedTrackUuids).toEqual(['b']);
+    expect(result.board.tracks.find((entry) => entry.uuid === 'b')?.start).toEqual([10, 0]);
+    expect(() =>
+      dragTrackSegmentDetailed(
+        boardWith([{ ...track('a', [0, 0], [10, 0]), locked: true }]),
+        'a',
+        [1, 0],
+      ),
+    ).toThrow('locked');
+    expect(() => dragTrackSegmentDetailed(board, 'missing', [1, 0])).toThrow('not found');
+    expect(dragTrackSegmentDetailed(board, 'a', [0, 0]).board).toBe(board);
+  });
+  test('via drag carries same-net ends across its span only', () => {
+    const withVia = boardWith([
+      track('f', [0, 0], [10, 0]),
+      { ...track('b', [10, 0], [20, 0]), layer: 'B.Cu' },
+      { ...track('inner', [10, 0], [10, 10]), layer: 'In1.Cu' },
+      track('other-net', [10, 0], [10, -10], 2),
+    ]);
+    withVia.vias = [
+      {
+        uuid: 'v',
+        x: 10,
+        y: 0,
+        size: 0.6,
+        drill: 0.3,
+        layers: ['F.Cu', 'B.Cu'],
+        netId: 1,
+      },
+    ];
+    const result = dragViaDetailed(withVia, 'v', [12, 2], { angleMode: 'free' });
+    const byId = (id: string) => result.board.tracks.find((entry) => entry.uuid === id);
+    expect(byId('f')?.end).toEqual([12, 2]);
+    expect(byId('b')?.start).toEqual([12, 2]);
+    expect(byId('inner')?.start).toEqual([10, 0]);
+    expect(byId('other-net')?.start).toEqual([10, 0]);
+    expect(result.movedViaUuids).toEqual(['v']);
+    const lockedVia = {
+      ...withVia,
+      vias: withVia.vias.map((via) => ({ ...via, locked: true })),
+    };
+    expect(() => dragViaDetailed(lockedVia, 'v', [0, 0])).toThrow('locked');
+    // Segment drag through the via carries the far-side track too.
+    const viaSegment = dragTrackSegmentDetailed(withVia, 'f', [0, 4], { angleMode: 'free' });
+    expect(viaSegment.movedViaUuids).toEqual(['v']);
+    expect(viaSegment.board.tracks.find((entry) => entry.uuid === 'b')?.start).toEqual([10, 4]);
+  });
+  test('corner drag refuses ambiguity, scoped drag moves only that net/layer', () => {
+    const ambiguous = boardWith([
+      track('a', [0, 0], [10, 0]),
+      track('gnd', [10, 0], [20, 0], 2),
+      { ...track('back', [10, 0], [10, 10]), layer: 'B.Cu' },
+    ]);
+    expect(() => dragCornerDetailed(ambiguous, [10, 0], [1, 1])).toThrow('ambiguous across nets');
+    expect(() => dragCornerDetailed(ambiguous, [10, 0], [1, 1], { netId: 1 })).toThrow(
+      'ambiguous across layers',
+    );
+    const scoped = dragCornerDetailed(ambiguous, [10, 0], [1, 1], {
+      netId: 1,
+      layer: 'F.Cu',
+      angleMode: 'free',
+    });
+    expect(scoped.board.tracks.find((entry) => entry.uuid === 'a')?.end).toEqual([11, 1]);
+    expect(scoped.board.tracks.find((entry) => entry.uuid === 'gnd')?.start).toEqual([10, 0]);
+    expect(scoped.board.tracks.find((entry) => entry.uuid === 'back')?.start).toEqual([10, 0]);
+    expect(() => dragCornerDetailed(ambiguous, [99, 99], [1, 1])).toThrow('no track or via');
   });
   test('break then heal merges collinear back', () => {
     const broken = breakTrack(boardWith([track('a', [0, 0], [10, 0])]), 'a', [4, 0]);
@@ -580,5 +693,61 @@ describe('routing remainder (slice 42)', () => {
     const missing = tuneDiffPairSkew(board, 'HDMI');
     expect(missing.ok).toBe(false);
     expect(missing.reason).toContain('HDMI');
+  });
+});
+
+describe('canvas track/via picking (row 34)', () => {
+  test('nearest segment wins; copper reach beats zero tolerance; far miss is null', () => {
+    const board = boardWith([track('a', [0, 0], [10, 0]), track('b', [0, 2], [10, 2])]);
+    expect(trackAtPoint(board, [5, 0.1])?.track.uuid).toBe('a');
+    expect(trackAtPoint(board, [5, 0.1])?.onCopper).toBe(true);
+    expect(trackAtPoint(board, [5, 0.6], { toleranceMm: 0.7 })?.track.uuid).toBe('a');
+    expect(trackAtPoint(board, [5, 0.6], { toleranceMm: 0.7 })?.onCopper).toBe(false);
+    expect(trackAtPoint(board, [5, 0.6])).toBeNull();
+    expect(trackAtPoint(board, [5, 5])).toBeNull();
+    // Beyond the segment end, distance is to the endpoint.
+    expect(trackAtPoint(board, [11, 0], { toleranceMm: 1.2 })?.at).toEqual([10, 0]);
+  });
+
+  test('active layer preferred and hidden layers excluded', () => {
+    const back = { ...track('back', [0, 0], [10, 0]), layer: 'B.Cu' };
+    const board = boardWith([track('front', [0, 0.4], [10, 0.4]), back]);
+    // Back track is nearer, but the active front layer wins the pick.
+    expect(
+      trackAtPoint(board, [5, 0.05], { toleranceMm: 0.5, preferredLayer: 'F.Cu' })?.track.uuid,
+    ).toBe('front');
+    expect(
+      trackAtPoint(board, [5, 0.05], {
+        toleranceMm: 0.5,
+        visibleLayers: new Set(['B.Cu']),
+      })?.track.uuid,
+    ).toBe('back');
+  });
+
+  test('via pick by copper radius and tolerance; hidden span excluded', () => {
+    const board = boardWith([]);
+    board.vias = [
+      { uuid: 'v1', x: 5, y: 5, size: 0.8, drill: 0.4, layers: ['F.Cu', 'B.Cu'], netId: 1 },
+    ];
+    expect(viaAtPoint(board, [5.3, 5])?.via.uuid).toBe('v1');
+    expect(viaAtPoint(board, [5.3, 5])?.onCopper).toBe(true);
+    expect(viaAtPoint(board, [6, 5])).toBeNull();
+    expect(viaAtPoint(board, [6, 5], { toleranceMm: 1.2 })?.onCopper).toBe(false);
+    expect(viaAtPoint(board, [5, 5], { visibleLayers: new Set(['F.SilkS']) })).toBeNull();
+  });
+
+  test('deleteRoutingItems removes a chain but keeps locked items', () => {
+    const locked = { ...track('c', [10, 0], [10, 5]), locked: true };
+    const board = boardWith([track('a', [0, 0], [10, 0]), locked]);
+    board.vias = [
+      { uuid: 'v1', x: 0, y: 0, size: 0.8, drill: 0.4, layers: ['F.Cu', 'B.Cu'], netId: 1 },
+    ];
+    const chain = trackChain(board, 'a').map((t) => t.uuid);
+    const result = deleteRoutingItems(board, [...chain, 'v1']);
+    expect(result.removedTracks).toBe(1);
+    expect(result.removedVias).toBe(1);
+    expect(result.lockedKept).toEqual(['c']);
+    expect(result.board.tracks.map((t) => t.uuid)).toEqual(['c']);
+    expect(result.board.vias).toEqual([]);
   });
 });

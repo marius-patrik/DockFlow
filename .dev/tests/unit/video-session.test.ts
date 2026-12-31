@@ -1,17 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  audioFocusActions,
-  duckedVolume,
-  exportVideoState,
-  importVideoState,
-  normalizeSnapshot,
-  recoverSession,
-  sleepTimerPlan,
-  stateKeyFor,
-  stripCredentials,
-  upsertFileState,
-  wakeStatus,
-} from '../../../packages/client/src/lib/video-session';
+import { audioFocusActions } from '../../../packages/client/src/lib/audio-focus-actions';
+import { duckedVolume } from '../../../packages/client/src/lib/ducked-volume';
+import { exportVideoState } from '../../../packages/client/src/lib/export-video-state';
+import { importVideoState } from '../../../packages/client/src/lib/import-video-state';
+import { normalizeSnapshot } from '../../../packages/client/src/lib/normalize-snapshot';
+import { recoverSession } from '../../../packages/client/src/lib/recover-session';
+import { sleepTimerPlan } from '../../../packages/client/src/lib/sleep-timer-plan';
+import { stateKeyFor } from '../../../packages/client/src/lib/state-key-for';
+import { stripCredentials } from '../../../packages/client/src/lib/strip-credentials';
+import { upsertFileState } from '../../../packages/client/src/lib/upsert-file-state';
+import { wakeStatus } from '../../../packages/client/src/lib/wake-status';
 
 describe('video session/state (§37)', () => {
   test('snapshot normalises junk, strips credentials, dedupes ids', () => {
@@ -39,8 +37,57 @@ describe('video session/state (§37)', () => {
 
   test('state key ignores credentials, differs per source', () => {
     expect(stateKeyFor('https://u:p@h/a.mkv')).toBe(stateKeyFor('https://h/a.mkv'));
-    expect(stateKeyFor('/a.mkv')).not.toBe(stateKeyFor('/b.mkv'));
+    expect([stateKeyFor('/a.mkv'), stateKeyFor('/b.mkv')]).toEqual(['v74f773b9', 'v191b8ee0']);
     expect(stripCredentials('smb://user@nas/share')).toBe('smb://nas/share');
+  });
+
+  test('signed/token parameters never survive snapshot, export or state key (row 62)', () => {
+    expect(
+      stripCredentials(
+        'https://u:p@h/a.mkv?token=abc&quality=hd&X-Amz-Signature=zzz#t=30&access_token=q',
+      ),
+    ).toBe('https://h/a.mkv?quality=hd#t=30');
+    expect(stripCredentials('https://h/a.mkv?a=1;token=x;b=2')).toBe('https://h/a.mkv?a=1%3Bb%3D2');
+    expect(stripCredentials('/a.mkv?api_key=k&b=1')).toBe('/a.mkv?b=1');
+    // Credential-free sources stay byte-identical (no normalisation).
+    expect(stripCredentials('https://h/a.mkv?quality=hd')).toBe('https://h/a.mkv?quality=hd');
+    // A rotating signature is the same source for per-file state.
+    expect(stateKeyFor('https://h/a?X-Amz-Signature=1')).toBe(
+      stateKeyFor('https://h/a?X-Amz-Signature=2'),
+    );
+    const exported = exportVideoState({
+      session: {
+        players: [{ source: 'https://h/a?token=x', queue: ['https://h/b?sig=y&v=1'] }],
+      },
+      now: 1,
+    });
+    expect(exported.session.players[0]?.source).toBe('https://h/a');
+    expect(exported.session.players[0]?.queue).toEqual(['https://h/b?v=1']);
+    expect(exported).toEqual({
+      version: 1,
+      exportedAt: 1,
+      session: {
+        version: 1,
+        savedAt: 0,
+        players: [
+          {
+            id: 'player-1',
+            source: 'https://h/a',
+            positionSec: 0,
+            durationSec: 0,
+            rate: 1,
+            volume: 1,
+            audioTrack: -1,
+            subtitleTrack: -1,
+            queue: ['https://h/b?v=1'],
+            queueIndex: 0,
+            playing: false,
+          },
+        ],
+      },
+      fileStates: {},
+      preferences: {},
+    });
   });
 
   test('recovery restores paused, reports age/stale/wasPlaying', () => {

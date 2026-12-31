@@ -1,21 +1,29 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { sheetWorkbooks } from '@dockflow/client/db/schema';
+import { advancedFilter } from '@dockflow/client/lib/advanced-filter';
+import { applyFilter } from '@dockflow/client/lib/apply-filter';
+import { autoSum } from '@dockflow/client/lib/auto-sum';
+import { checkAccessibility } from '@dockflow/client/lib/check-accessibility';
+import { checkCompatibility } from '@dockflow/client/lib/check-compatibility';
+import { clearFilter } from '@dockflow/client/lib/clear-filter';
+import { copyCells } from '@dockflow/client/lib/copy-cells';
+import { cutCells } from '@dockflow/client/lib/cut-cells';
+import { fillRange } from '@dockflow/client/lib/fill-range';
+import { filterValues } from '@dockflow/client/lib/filter-values';
+import { findInWorkbook } from '@dockflow/client/lib/find-in-workbook';
+import { goToSpecial } from '@dockflow/client/lib/go-to-special';
+import { inspectWorkbook } from '@dockflow/client/lib/inspect-workbook';
+import { pasteCells } from '@dockflow/client/lib/paste-cells';
+import { removeDuplicates } from '@dockflow/client/lib/remove-duplicates';
+import { removePersonalInfo } from '@dockflow/client/lib/remove-personal-info';
+import { replaceInWorkbook } from '@dockflow/client/lib/replace-in-workbook';
+import { resolveGoTo } from '@dockflow/client/lib/resolve-go-to';
+import { seriesFill } from '@dockflow/client/lib/series-fill';
+import { setAutoFilter } from '@dockflow/client/lib/set-auto-filter';
+import { sortRange } from '@dockflow/client/lib/sort-range';
+import { textToColumns } from '@dockflow/client/lib/text-to-columns';
+import { validateCustomProperties } from '@dockflow/client/lib/validate-custom-properties';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import {
-  autoSum,
-  copyCells,
-  cutCells,
-  fillRange,
-  pasteCells,
-  seriesFill,
-} from '@dockflow/plugin-sheet/functions/sheet-clipboard';
-import {
-  findInWorkbook,
-  goToSpecial,
-  replaceInWorkbook,
-  resolveGoTo,
-} from '@dockflow/plugin-sheet/functions/sheet-find-replace';
 import {
   SHEET_FUNCTION_CATEGORIES,
   searchSheetFunctions,
@@ -25,55 +33,52 @@ import {
   sheetCellSchema,
   sheetWorkbookSchema,
 } from '@dockflow/plugin-sheet/functions/sheet-model';
-import {
-  advancedFilter,
-  applyFilter,
-  clearFilter,
-  filterValues,
-  removeDuplicates,
-  setAutoFilter,
-  sortRange,
-  textToColumns,
-} from '@dockflow/plugin-sheet/functions/sheet-sort-filter';
-import {
-  checkAccessibility,
-  checkCompatibility,
-  inspectWorkbook,
-  removePersonalInfo,
-  validateCustomProperties,
-} from '@dockflow/plugin-sheet/functions/sheet-workbook-file';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, lt, or } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
+import type { AuditOutboxTx } from './audit-outbox';
+import { creatorKeysetPage } from './creator-keyset-page';
+import { CREATOR_PAGE_DEFAULT, creatorListInput } from './creator-list-input';
+import { creatorListWhere } from './creator-list-where';
+import { sheetWorkbooks } from './db/schema';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
-import { decodeKeysetCursor } from './decode-keyset-cursor';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
-import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
+import { decodeCreatorCursor } from './decode-creator-cursor';
+import { delimitedToWorkbook } from './delimited-to-workbook';
+import { evaluateConditionalFormats } from './evaluate-conditional-formats';
+import { evaluateDataValidations } from './evaluate-data-validations';
+import { type SheetWorkbookLike, syncSheetSubtype } from './node-subtypes';
+import { ensurePersonalWorkspaceId } from './personal-workspace';
+import { hostProcedure, protectedProcedure, t } from './procedure';
+import { replaceSearchChunks } from './replace-search-chunks';
+import { requireDb } from './require-db';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 import { MAX_XLSX_BYTES } from './sheet/sheet-inputs';
 import { sheetAuditProcedures } from './sheet-audit-procedures';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
 import { sheetCalculationProcedures } from './sheet-calculation-procedures';
 import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';
 import { sheetChartsProcedures } from './sheet-charts-procedures';
-import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
 import { sheetForecastProcedures } from './sheet-forecast-procedures';
 import { sheetFormatProcedures } from './sheet-format-procedures';
-import { sheetKeysetPage } from './sheet-keyset-page';
 import { sheetLinksProcedures } from './sheet-links-procedures';
 import { sheetOutlineProcedures } from './sheet-outline-procedures';
 import { sheetPageSetupProcedures } from './sheet-page-setup-procedures';
 import { sheetReviewProcedures } from './sheet-review-procedures';
-import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rules';
 import { sheetStructureProcedures } from './sheet-structure-procedures';
 import { sheetStylesProcedures } from './sheet-styles-procedures';
 import { sheetTablesProcedures } from './sheet-tables-procedures';
-import { SHEET_TEMPLATES, workbookFromTemplate, workbookStatistics } from './sheet-templates';
+import { SHEET_TEMPLATES } from './sheet-templates';
+import { workbookStatistics } from './sheet-templates-workbook-statistics';
 import { sheetThemesProcedures } from './sheet-themes-procedures';
 import { sheetViewProcedures } from './sheet-view-procedures';
 import { sheetWhatIfProcedures } from './sheet-what-if-procedures';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { syncNodeIdentity } from './sync-node-identity';
+import { trashNodeIdentity } from './trash-node-identity';
+import { workbookFromTemplate } from './workbook-from-template';
+import { workbookToDelimited } from './workbook-to-delimited';
 
 const nameInput = z.string().trim().min(1).max(300);
 
@@ -98,6 +103,41 @@ async function ownedWorkbook(userId: string, id: number) {
   return row;
 }
 
+/** Save-transaction tail: node identity + subtype projection + search. */
+async function syncSheetSave(
+  tx: AuditOutboxTx,
+  input: {
+    userId: string;
+    workspaceId: string;
+    workbookId: number;
+    name: string;
+    workbook: SheetWorkbookLike;
+  },
+) {
+  const nodeId = await syncNodeIdentity(tx, {
+    ownerId: input.userId,
+    workspaceId: input.workspaceId,
+    kind: 'sheet',
+    sourceId: input.workbookId,
+    name: input.name,
+  });
+  await tx.update(sheetWorkbooks).set({ nodeId }).where(eq(sheetWorkbooks.id, input.workbookId));
+  const subtype = await syncSheetSubtype(tx, {
+    nodeId,
+    workspaceId: input.workspaceId,
+    sheetWorkbookId: input.workbookId,
+    workbook: input.workbook,
+  });
+  await replaceSearchChunks(tx, {
+    userId: input.userId,
+    nodeId,
+    workspaceId: input.workspaceId,
+    title: input.name,
+    body: subtype.searchBody,
+  });
+  return nodeId;
+}
+
 function assertXlsxPath(rel: string) {
   if (!/\.xlsx$/i.test(rel)) {
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Only .xlsx files are supported' });
@@ -105,69 +145,47 @@ function assertXlsxPath(rel: string) {
 }
 
 /**
- * Sheet workbooks (.agents/notes/plans/sheet-app.md). Calculation and xlsx
+ * Sheet workbooks (.agents/plans/sheet-app.md). Calculation and xlsx
  * conversion run here on the server; every procedure is an MCP tool
  * automatically (dockflow_sheet_*).
  */
 export const sheetRouter = t.router({
-  list: protectedProcedure
-    .input(
-      z
-        .object({
-          cursor: z.string().min(1).max(512).optional(),
-          limit: z.number().int().min(1).max(200).optional(),
-        })
-        .optional(),
-    )
-    .query(async ({ ctx, input }) => {
-      // Keyset pagination on (updated_at, id) desc (database.md
-      // §22): no OFFSET, so concurrent saves cannot shift a page.
-      const limit = input?.limit ?? 100;
-      const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
-      const cursorId = cursor ? Number(cursor.id) : null;
-      if (cursor && !Number.isInteger(cursorId)) {
-        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
-      }
-      const db = requireDb();
-      const rows = await db
-        .select({
-          id: sheetWorkbooks.id,
-          name: sheetWorkbooks.name,
-          createdAt: sheetWorkbooks.createdAt,
+  // Keyset page (§22): (updated_at, id) desc, trashed
+  // identity rows anti-joined in SQL before paging,
+  // { items, nextCursor }; the panel walks every page.
+  list: protectedProcedure.input(creatorListInput).query(async ({ ctx, input }) => {
+    const db = requireDb();
+    const limit = input?.limit ?? CREATOR_PAGE_DEFAULT;
+    const rows = await db
+      .select({
+        id: sheetWorkbooks.id,
+        name: sheetWorkbooks.name,
+        createdAt: sheetWorkbooks.createdAt,
+        updatedAt: sheetWorkbooks.updatedAt,
+      })
+      .from(sheetWorkbooks)
+      .where(
+        creatorListWhere({
+          userId: sheetWorkbooks.userId,
           updatedAt: sheetWorkbooks.updatedAt,
-        })
-        .from(sheetWorkbooks)
-        .where(
-          and(
-            eq(sheetWorkbooks.userId, ctx.session.user.id),
-            cursor
-              ? or(
-                  lt(sheetWorkbooks.updatedAt, new Date(cursor.createdAt)),
-                  and(
-                    eq(sheetWorkbooks.updatedAt, new Date(cursor.createdAt)),
-                    lt(sheetWorkbooks.id, cursorId as number),
-                  ),
-                )
-              : undefined,
-          ),
-        )
-        .orderBy(desc(sheetWorkbooks.updatedAt), desc(sheetWorkbooks.id))
-        .limit(limit + 1);
-      const trashed = await trashedNodeSourceIds(db, {
-        ownerId: ctx.session.user.id,
-        kind: 'sheet',
-        sourceIds: rows.map((row) => row.id),
-      });
-      const page = sheetKeysetPage(rows, limit, trashed);
-      return {
-        items: page.items.map((r) => ({
-          ...r,
-          createdAt: r.createdAt.toISOString(),
-          updatedAt: r.updatedAt.toISOString(),
-        })),
-        nextCursor: page.nextCursor,
-      };
-    }),
+          id: sheetWorkbooks.id,
+          ownerId: ctx.session.user.id,
+          kind: 'sheet',
+          cursor: decodeCreatorCursor(input?.cursor),
+        }),
+      )
+      .orderBy(desc(sheetWorkbooks.updatedAt), desc(sheetWorkbooks.id))
+      .limit(limit + 1);
+    const page = creatorKeysetPage(rows, limit);
+    return {
+      items: page.items.map((r) => ({
+        ...r,
+        createdAt: r.createdAt.toISOString(),
+        updatedAt: r.updatedAt.toISOString(),
+      })),
+      nextCursor: page.nextCursor,
+    };
+  }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .query(async ({ ctx, input }) => toClient(await ownedWorkbook(ctx.session.user.id, input.id))),
@@ -176,17 +194,23 @@ export const sheetRouter = t.router({
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
       const workbook = input.workbook ?? blankWorkbook(input.name);
-      const [row] = await db
-        .insert(sheetWorkbooks)
-        .values({ userId: ctx.session.user.id, name: input.name, workbook })
-        .returning();
-      await syncNodeIdentity(db, {
-        ownerId: ctx.session.user.id,
-        kind: 'sheet',
-        sourceId: row!.id,
-        name: row!.name,
+      const workspaceId = await ensurePersonalWorkspaceId(db, ctx.session.user.id);
+      const row = await db.transaction(async (tx) => {
+        const [inserted] = await tx
+          .insert(sheetWorkbooks)
+          .values({ userId: ctx.session.user.id, workspaceId, name: input.name, workbook })
+          .returning();
+        if (!inserted) throw new Error('inserted write returned no row');
+        await syncSheetSave(tx, {
+          userId: ctx.session.user.id,
+          workspaceId,
+          workbookId: inserted.id,
+          name: inserted.name,
+          workbook,
+        });
+        return inserted;
       });
-      return toClient(row!);
+      return toClient(row);
     }),
   update: protectedProcedure
     .input(
@@ -212,22 +236,30 @@ export const sheetRouter = t.router({
         if (!check.ok) throw new TRPCError({ code: 'BAD_REQUEST', message: check.error });
         input.workbook = { ...input.workbook, customProperties: check.properties };
       }
-      const [row] = await db
-        .update(sheetWorkbooks)
-        .set({
-          name: input.name ?? current.name,
-          workbook: input.workbook ?? current.workbook,
-          updatedAt: new Date(),
-        })
-        .where(eq(sheetWorkbooks.id, input.id))
-        .returning();
-      await syncNodeIdentity(db, {
-        ownerId: ctx.session.user.id,
-        kind: 'sheet',
-        sourceId: row!.id,
-        name: row!.name,
+      const workspaceId =
+        current.workspaceId ?? (await ensurePersonalWorkspaceId(db, ctx.session.user.id));
+      const row = await db.transaction(async (tx) => {
+        const [updated] = await tx
+          .update(sheetWorkbooks)
+          .set({
+            name: input.name ?? current.name,
+            workbook: input.workbook ?? current.workbook,
+            workspaceId,
+            updatedAt: new Date(),
+          })
+          .where(eq(sheetWorkbooks.id, input.id))
+          .returning();
+        if (!updated) throw new Error('updated write returned no row');
+        await syncSheetSave(tx, {
+          userId: ctx.session.user.id,
+          workspaceId,
+          workbookId: updated.id,
+          name: updated.name,
+          workbook: sheetWorkbookSchema.parse(updated.workbook),
+        });
+        return updated;
       });
-      return toClient(row!);
+      return toClient(row);
     }),
   delete: protectedProcedure
     .input(z.object({ id: z.number().int() }))
@@ -266,11 +298,23 @@ export const sheetRouter = t.router({
       const workbook = withComputedValues(await xlsxToWorkbook(bytes, input.name));
       if (!input.save) return { id: null, name: input.name, workbook };
       const db = requireDb();
-      const [row] = await db
-        .insert(sheetWorkbooks)
-        .values({ userId: ctx.session.user.id, name: input.name, workbook })
-        .returning();
-      return toClient(row!);
+      const workspaceId = await ensurePersonalWorkspaceId(db, ctx.session.user.id);
+      const row = await db.transaction(async (tx) => {
+        const [inserted] = await tx
+          .insert(sheetWorkbooks)
+          .values({ userId: ctx.session.user.id, workspaceId, name: input.name, workbook })
+          .returning();
+        if (!inserted) throw new Error('inserted write returned no row');
+        await syncSheetSave(tx, {
+          userId: ctx.session.user.id,
+          workspaceId,
+          workbookId: inserted.id,
+          name: inserted.name,
+          workbook,
+        });
+        return inserted;
+      });
+      return toClient(row);
     }),
   exportXlsx: protectedProcedure
     .input(
@@ -392,7 +436,7 @@ export const sheetRouter = t.router({
       conditionalMatches: evaluateConditionalFormats(input.workbook),
       invalidCells: evaluateDataValidations(input.workbook),
     })),
-  /** Function catalogue for Insert Function (.agents/notes/requirements/sheet-functions.md). */
+  /** Function catalogue for Insert Function (.agents/requirements/sheet-functions.md). */
   functionCatalogue: protectedProcedure
     .input(
       z.object({
@@ -404,7 +448,7 @@ export const sheetRouter = t.router({
       categories: [...SHEET_FUNCTION_CATEGORIES],
       functions: searchSheetFunctions(input.query ?? '', input.category),
     })),
-  /** Find all (.agents/notes/requirements/sheet-find-replace.md). */
+  /** Find all (.agents/requirements/sheet-find-replace.md). */
   find: protectedProcedure
     .input(
       z.object({
@@ -461,7 +505,7 @@ export const sheetRouter = t.router({
       }),
     )
     .mutation(({ input }) => goToSpecial(input.workbook, input)),
-  /** Sort & Filter + Data Tools (.agents/notes/requirements/sheet-sort-filter.md). */
+  /** Sort & Filter + Data Tools (.agents/requirements/sheet-sort-filter.md). */
   sort: protectedProcedure
     .input(
       z.object({
@@ -589,7 +633,7 @@ export const sheetRouter = t.router({
       }),
     )
     .mutation(({ input }) => textToColumns(input.workbook, input)),
-  /** Clipboard, fill, series, AutoSum (.agents/notes/requirements/sheet-clipboard.md). */
+  /** Clipboard, fill, series, AutoSum (.agents/requirements/sheet-clipboard.md). */
   copy: protectedProcedure
     .input(
       z.object({
@@ -712,7 +756,7 @@ export const sheetRouter = t.router({
   ...sheetForecastProcedures,
   ...sheetReviewProcedures,
   ...sheetViewProcedures,
-  /** Inspect Document report (.agents/notes/requirements/sheet-workbook-file.md). */
+  /** Inspect Document report (.agents/requirements/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))
     .mutation(({ input }) => ({ findings: inspectWorkbook(input.workbook) })),

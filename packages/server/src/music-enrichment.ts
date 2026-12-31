@@ -1,32 +1,33 @@
-import { musicHistory, musicTracks } from '@dockflow/client/db/schema';
-import { similarArtists } from '@dockflow/client/lib/music-discovery';
-import {
-  artistLibrarySummary,
-  commonsImageUrl,
-  discographyCompleteness,
-  type EnrichmentPlay,
-  type EnrichmentTrack,
-  explicitCounts,
-  groupReleaseVariants,
-  libraryArtists,
-  type MbArtist,
-  newReleasesSince,
-  parseAlbumCredits,
-  parseCoverArtImages,
-  parseMusicBrainzArtist,
-  parseReleaseGroups,
-  parseWikidataArtist,
-  pickMusicBrainzArtist,
-  trackPopularity,
+import { artistLibrarySummary } from '@dockflow/client/lib/artist-library-summary';
+import { commonsImageUrl } from '@dockflow/client/lib/commons-image-url';
+import { discographyCompleteness } from '@dockflow/client/lib/discography-completeness';
+import { explicitCounts } from '@dockflow/client/lib/explicit-counts';
+import { groupReleaseVariants } from '@dockflow/client/lib/group-release-variants';
+import { libraryArtists } from '@dockflow/client/lib/library-artists';
+import type {
+  EnrichmentPlay,
+  EnrichmentTrack,
+  MbArtist,
 } from '@dockflow/client/lib/music-enrichment';
+import { parseMusicBrainzArtist } from '@dockflow/client/lib/music-enrichment-parse-music-brainz-artist';
+import { newReleasesSince } from '@dockflow/client/lib/new-releases-since';
+import { parseAlbumCredits } from '@dockflow/client/lib/parse-album-credits';
+import { parseCoverArtImages } from '@dockflow/client/lib/parse-cover-art-images';
+import { parseReleaseGroups } from '@dockflow/client/lib/parse-release-groups';
+import { parseWikidataArtist } from '@dockflow/client/lib/parse-wikidata-artist';
+import { pickMusicBrainzArtist } from '@dockflow/client/lib/pick-music-brainz-artist';
+import { similarArtists } from '@dockflow/client/lib/similar-artists';
+import { trackPopularity } from '@dockflow/client/lib/track-popularity';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicHistory, musicTracks } from './db/schema';
 import { fetchUpstream } from './fetch-upstream';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
- * Music slice 16: artist/album enrichment (.agents/notes/plans/music-app.md).
+ * Music slice 16: artist/album enrichment (.agents/plans/music-app.md).
  * Artist pages (bio + image via Wikidata/Wikipedia, discography
  * completeness and missing albums vs MusicBrainz release groups,
  * related artists from MusicBrainz relations plus the local similar

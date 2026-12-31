@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { decideSignupAllowed } from '../../../packages/server/src/decide-signup-allowed';
-import { resolveServerConfig } from '../../../packages/server/src/resolve-server-config';
+import {
+  resolveServerConfig,
+  resolveServerPort,
+  resolveServeTargetPort,
+} from '../../../packages/server/src/resolve-server-config';
 
 const SECRET = 'x'.repeat(64);
 
@@ -98,5 +102,22 @@ describe('decideSignupAllowed', () => {
   test('closed refuses everyone, open allows everyone', () => {
     expect(decideSignupAllowed({ ...base, mode: 'closed' })).toBe(false);
     expect(decideSignupAllowed({ ...base, mode: 'open', existingUserCount: 9 })).toBe(true);
+  });
+});
+
+describe('resolveServerPort / resolveServeTargetPort', () => {
+  test('PORT wins over legacy API_PORT; API_PORT alone and default still work', () => {
+    expect(resolveServerPort({ PORT: '8080', API_PORT: '4000' })).toBe(8080);
+    expect(resolveServerPort({ API_PORT: '4000' })).toBe(4000);
+    expect(resolveServerPort({})).toBe(3001);
+    expect(resolveServerPort({ PORT: ' 8080 ' })).toBe(8080);
+    expect(() => resolveServerPort({ PORT: 'nope', API_PORT: '4000' })).toThrow('PORT');
+  });
+
+  test('serve target: explicit wins, then PORT, else the dev client port', () => {
+    expect(resolveServeTargetPort({ PORT: '8080' }, 9000)).toBe(9000);
+    expect(resolveServeTargetPort({ PORT: '8080' })).toBe(8080);
+    expect(resolveServeTargetPort({ API_PORT: '4000' })).toBe(5173);
+    expect(resolveServeTargetPort({})).toBe(5173);
   });
 });

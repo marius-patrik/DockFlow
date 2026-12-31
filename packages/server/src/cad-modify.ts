@@ -4,15 +4,18 @@ import {
   resolveCombine,
   resolveDraft,
   resolveMove,
-} from '@dockflow/client/lib/cad/modify';
+} from '@dockflow/plugin-cad/functions/modify';
+import { pressPullCatalogue, resolvePressPull } from '@dockflow/plugin-cad/functions/press-pull';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 
 /**
  * Draft / combine / move / align procedures (Fusion parity §4,
- * slice 31; contract .agents/notes/plans/cad-draft-combine.md): catalogue
- * and feature resolution. Auto-MCP (dockflow_cad_modify_*).
+ * slice 31; contract .agents/plans/cad-draft-combine.md): catalogue
+ * and feature resolution, plus press-pull direct-edit resolution
+ * (face offset / fillet radius / hole diameter). Auto-MCP
+ * (dockflow_cad_modify_*).
  */
 
 const vec3 = z.tuple([num, num, num]);
@@ -68,4 +71,23 @@ export const cadModifyRouter = t.router({
       }),
     )
     .query(({ input }) => resolveCombine(input)),
+
+  pressPullCatalogue: protectedProcedure.query(() => pressPullCatalogue()),
+  pressPull: protectedProcedure
+    .input(
+      z.object({
+        target: z.enum(['face', 'fillet', 'hole']),
+        current: num,
+        drag: num.optional(),
+        value: num.optional(),
+        face: z.enum(['top', 'bottom']).optional(),
+        thickness: num.optional(),
+        adjacentWidths: z.array(num).max(64).optional(),
+        minEdgeDistance: num.optional(),
+        counterboreDiameter: num.optional(),
+        fit: z.enum(['none', 'clearance', 'tapped', 'threaded']).optional(),
+        snap: num.optional(),
+      }),
+    )
+    .query(({ input }) => resolvePressPull(input)),
 });

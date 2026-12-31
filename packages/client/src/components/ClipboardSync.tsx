@@ -1,5 +1,5 @@
+import { setCurrentAccount } from '@dockflow/lib/account-epoch';
 import { useEffect, useRef } from 'react';
-import { setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import {
   mergeServerClipboard,
@@ -19,7 +19,7 @@ export function ClipboardSync() {
 
   useEffect(() => {
     // Mirror ownership follows the account: swap history to this
-    // account's copy before any sync (.agents/notes/requirements/async-ownership.md).
+    // account's copy before any sync (.agents/requirements/async-ownership.md).
     const epoch = setCurrentAccount(userId);
     setClipboardAccount(userId);
     if (!userId) {

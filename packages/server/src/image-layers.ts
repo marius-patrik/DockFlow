@@ -2,7 +2,7 @@
  * Image slice 31 (§46): server layers engine — live document stack
  * report, blend preview over the real composite, deterministic
  * verification probes per catalogue case.
- * Pure rules live in packages/client/src/lib/image-layers.ts.
+ * Pure rules live in plugins/image/functions/image-layers.ts.
  */
 
 import {
@@ -19,7 +19,7 @@ import {
   type RgbaImage,
   rgbaStats,
   type StackLayer,
-} from '@dockflow/client/lib/image-layers';
+} from '@dockflow/plugin-image/functions/image-layers';
 import sharp from 'sharp';
 import { compositeRaw, type ImageDocument } from './image-core';
 

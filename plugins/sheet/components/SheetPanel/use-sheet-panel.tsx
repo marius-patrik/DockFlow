@@ -228,6 +228,7 @@ export function useSheetPanel() {
   const resetPageBreaksMut = api.resetPageBreaks;
   const setHeaderFooterMut = api.setHeaderFooter;
   const copyPageSetupMut = api.copyPageSetup;
+  const setBackgroundPictureMut = api.setBackgroundPicture;
   const applyThemeMut = api.applyTheme;
   const setThemeColorsMut = api.setThemeColors;
   const setThemeFontsMut = api.setThemeFonts;
@@ -641,6 +642,7 @@ export function useSheetPanel() {
     resetPageBreaksMut,
     setHeaderFooterMut,
     copyPageSetupMut,
+    setBackgroundPictureMut,
     applyThemeMut,
     setThemeColorsMut,
     setThemeFontsMut,

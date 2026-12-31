@@ -3,29 +3,29 @@ import {
   defaultPreferences as blenderDefaults,
   blenderResolutionScale,
   blenderShowGizmos,
-} from '../../../packages/client/src/lib/blender/workspaces';
+} from '@dockflow/plugin-3d/functions/workspaces';
 import {
   cadRecoveryIntervalMs,
   DEFAULT_CAD_PREFERENCES,
   snapSketchPoint,
-} from '../../../packages/client/src/lib/cad/customisation';
-import {
-  loadVectorPreferences,
-  nudgeDistance,
-  vectorCanvasColor,
-  vectorCanvasCursor,
-} from '../../../packages/client/src/lib/illustrator/preferences';
-import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/workspace';
+} from '@dockflow/plugin-cad/functions/customisation';
 import {
   imageWheelZooms,
   resolveImageCanvasColour,
-} from '../../../packages/client/src/lib/image-workspace';
+} from '@dockflow/plugin-image/functions/image-workspace';
 import {
   DEFAULT_PCB_PREFERENCES,
   nearestPinSnap,
   pcbTouchTargetMinHeightPx,
   resolvePcbReducedMotion,
-} from '../../../packages/client/src/lib/kicad/customisation';
+} from '@dockflow/plugin-pcb/functions/customisation';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
+import { nudgeDistance } from '@dockflow/plugin-vector/functions/illustrator/nudge-distance';
+import {
+  loadVectorPreferences,
+  vectorCanvasColor,
+  vectorCanvasCursor,
+} from '@dockflow/plugin-vector/functions/illustrator/preferences';
 
 describe('settings dead keys group B wiring', () => {
   test('cad sketchSnapping/snapIncrementMm/angleSnapDeg', () => {

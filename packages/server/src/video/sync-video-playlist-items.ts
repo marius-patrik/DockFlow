@@ -1,6 +1,7 @@
-import { videoLibraryItems, videoPlaylistItems } from '@dockflow/client/db/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { orderKeysForCount } from '../db/order-key';
+import { videoLibraryItems, videoPlaylistItems } from '../db/schema';
 
 /**
  * Playlist membership promotion (database.md §3): mirror a video
@@ -27,7 +28,7 @@ type PlaylistItemsDb = {
   };
   insert: (table: typeof videoPlaylistItems) => {
     values: (
-      rows: Array<{ playlistId: number; itemId: number; position: number }>,
+      rows: Array<{ playlistId: number; itemId: number; orderKey: string }>,
     ) => Promise<unknown>;
   };
 };
@@ -46,9 +47,13 @@ export async function syncVideoPlaylistItems(
     .from(videoLibraryItems)
     .where(inArray(videoLibraryItems.id, requested));
   const existingIds = new Set(existing.map((row) => row.id));
-  const rows = requested
-    .filter((itemId) => existingIds.has(itemId))
-    .map((itemId, position) => ({ playlistId, itemId, position }));
+  const kept = requested.filter((itemId) => existingIds.has(itemId));
+  const orderKeys = orderKeysForCount(kept.length);
+  const rows = kept.map((itemId, index) => ({
+    playlistId,
+    itemId,
+    orderKey: orderKeys[index] as string,
+  }));
   if (rows.length > 0) await db.insert(videoPlaylistItems).values(rows);
   return rows.length;
 }

@@ -16,20 +16,19 @@ export interface DiagramCursor {
 
 export const DIAGRAM_CURSOR_CHANNEL = 'dockflow:diagram-cursors';
 
-const PALETTE = ['#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2'];
+/** Caps on untrusted presence ids (parse + server relay room key). */
+export const DIAGRAM_CURSOR_MAX_PEER_ID_CHARS = 128;
+export const DIAGRAM_CURSOR_MAX_DOCUMENT_KEY_CHARS = 512;
 
-/** Stable colour per peer, same in every window. */
-export function diagramCursorColor(peerId: string): string {
-  let hash = 0;
-  for (const char of peerId) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return PALETTE[hash % PALETTE.length] as string;
-}
+export const PALETTE = [
+  '#2563eb',
+  '#dc2626',
+  '#059669',
+  '#d97706',
+  '#7c3aed',
+  '#db2777',
+  '#0891b2',
+];
 
-export function diagramCursorInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  return parts
-    .slice(0, 2)
-    .map((part) => (Array.from(part)[0] as string).toUpperCase())
-    .join('');
-}
+export { diagramCursorColor } from './diagram-cursor-color';
+export { diagramCursorInitials } from './diagram-cursor-initials';

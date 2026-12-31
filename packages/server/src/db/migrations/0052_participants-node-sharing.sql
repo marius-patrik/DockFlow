@@ -348,3 +348,17 @@ begin
 exception when insufficient_privilege then
   raise notice 'dockflow rls: FORCE skipped (insufficient privilege); host provisioning required (db:roles)';
 end $$;
+--> statement-breakpoint
+-- updated_at triggers (database.md §13) for the three new tables;
+-- db:push converges the same registry (updated-at-trigger-sql.ts).
+DROP TRIGGER IF EXISTS conversation_participants_set_updated_at ON "conversation_participants";
+--> statement-breakpoint
+CREATE TRIGGER conversation_participants_set_updated_at BEFORE UPDATE ON "conversation_participants" FOR EACH ROW EXECUTE FUNCTION dockflow_set_updated_at();
+--> statement-breakpoint
+DROP TRIGGER IF EXISTS node_shares_set_updated_at ON "node_shares";
+--> statement-breakpoint
+CREATE TRIGGER node_shares_set_updated_at BEFORE UPDATE ON "node_shares" FOR EACH ROW EXECUTE FUNCTION dockflow_set_updated_at();
+--> statement-breakpoint
+DROP TRIGGER IF EXISTS share_links_set_updated_at ON "share_links";
+--> statement-breakpoint
+CREATE TRIGGER share_links_set_updated_at BEFORE UPDATE ON "share_links" FOR EACH ROW EXECUTE FUNCTION dockflow_set_updated_at();

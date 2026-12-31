@@ -18,6 +18,8 @@ settings:
   appearance.mainCorners: rounded
   appearance.floatingCorners: rounded
   general.omnibarLocation: activity-bar
+  general.commandPalettePlacement: bottom-left
+  general.omnibarBackdropStyle: none
   general.pinnedPlacement: activity-bar-bottom
   general.activityBarAlign: center
   general.activityBarStartButton: true
@@ -112,6 +114,7 @@ settings:
       - statusbar
       - sidebar
   appearance.material: mica
+  appearance.wallpaper: windows-bloom
 root:
   container: stack
   id: root

@@ -1,14 +1,13 @@
 import { InMemoryTransport } from '@modelcontextprotocol/server';
+import { ackUiCommand } from '../../packages/server/src/mcp/ack-ui-command';
 import { callDockflowTool } from '../../packages/server/src/mcp/call-tool';
 import { classifyTool } from '../../packages/server/src/mcp/classify-tool';
 import { ConfirmationGate } from '../../packages/server/src/mcp/confirmation-gate';
 import { createDockflowMcpServer } from '../../packages/server/src/mcp/create-mcp-server';
-import { getToolRegistry, searchTools } from '../../packages/server/src/mcp/registry';
-import {
-  ackUiCommand,
-  enqueueUiCommand,
-  pendingUiCommands,
-} from '../../packages/server/src/mcp/ui-command-queue';
+import { enqueueUiCommand } from '../../packages/server/src/mcp/enqueue-ui-command';
+import { getToolRegistry } from '../../packages/server/src/mcp/get-tool-registry';
+import { pendingUiCommands } from '../../packages/server/src/mcp/pending-ui-commands';
+import { searchTools } from '../../packages/server/src/mcp/search-tools';
 import type { Context } from '../../packages/server/src/procedure';
 import { appRouter } from '../../packages/server/src/trpc';
 
@@ -84,7 +83,7 @@ const ctx = {
   headers: new Headers(),
 } as unknown as Context;
 const gated = await callDockflowTool(ctx, 'dockflow_clipboard_clear', { keepPinned: true });
-// Fake smoke user has no host access (.agents/notes/plans/host-access.md), so
+// Fake smoke user has no host access (.agents/plans/host-access.md), so
 // either the confirmation challenge or the host-access refusal proves
 // the gate executed nothing.
 check(

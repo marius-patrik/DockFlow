@@ -3,7 +3,7 @@
  * separation previews from real pixels, halftone screening, raster
  * trapping, press PDF export with output intent + marks, validation
  * and deterministic verification probes. Pure rules live in
- * packages/client/src/lib/image-prepress.ts.
+ * plugins/image/functions/image-prepress.ts.
  */
 
 import {
@@ -23,7 +23,7 @@ import {
   spotPlateName,
   trapPlan,
   validatePressPdf,
-} from '@dockflow/client/lib/image-prepress';
+} from '@dockflow/plugin-image/functions/image-prepress';
 import { PDFDocument, PDFName, PDFNumber, PDFString, rgb as pdfRgb } from 'pdf-lib';
 import sharp from 'sharp';
 import { compositeRaw, createDocument, type ImageDocument } from './image-core';

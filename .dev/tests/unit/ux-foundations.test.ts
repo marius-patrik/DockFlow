@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { resolveTerminalFont } from '../../../packages/client/src/lib/terminal-profiles/resolve-terminal-font';
+import { resolveTerminalFont } from '@dockflow/plugin-terminal/functions/resolve-terminal-font';
 import { parseCss } from '../../scripts/css-rules';
 
 const root = path.join(import.meta.dir, '../../..');
@@ -16,8 +16,14 @@ const entry = read('packages/client/src/index.tsx');
 
 describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
   test('imported after index.css so defaults yield only to inline profile vars', () => {
-    expect(entry.indexOf("import './ux-foundations.css'")).toBeGreaterThan(
-      entry.indexOf("import './index.css'"),
+    // Parsed import statements in order (tsStructure imports are sorted).
+    const importLines = entry
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith('import '));
+    expect(importLines.indexOf("import './index.css';")).toBeGreaterThanOrEqual(0);
+    expect(importLines.indexOf("import './ux-foundations.css';")).toBeGreaterThan(
+      importLines.indexOf("import './index.css';"),
     );
   });
 

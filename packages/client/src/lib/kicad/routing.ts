@@ -1,5 +1,5 @@
 /**
- * Interactive routing + track editing (slice 23, .agents/notes/requirements/kicad.md §5):
+ * Interactive routing + track editing (slice 23, .agents/requirements/kicad.md §5):
  * corner modes (45°/90°/free), collision highlight, walk-around detours,
  * push-and-shove of tracks, via types with stackup span rules, width
  * switching, layer switching with automatic via, differential pairs,
@@ -17,7 +17,7 @@ export type {
   RouterMode,
   ViaSize,
   ViaType,
-} from './routing/part-01';
+} from '@dockflow/plugin-pcb/functions/routing/part-01';
 /** Split into declaration parts under ./routing/ so no single file is a god-file. */
 export {
   midRouteVia,
@@ -35,15 +35,23 @@ export {
   viaSpan,
   walkAroundPath,
   widthChoices,
-} from './routing/part-01';
+} from '@dockflow/plugin-pcb/functions/routing/part-01';
 
+export type {
+  RoutingDragOptions,
+  RoutingDragResult,
+} from '@dockflow/plugin-pcb/functions/routing/part-02';
 export {
   breakTrack,
   delayPs,
+  deleteRoutingItems,
   diffPairSkewReport,
   dragCorner,
+  dragCornerDetailed,
   dragTrackSegment,
+  dragTrackSegmentDetailed,
   dragVia,
+  dragViaDetailed,
   editTracks,
   healTracks,
   meanderPath,
@@ -52,11 +60,13 @@ export {
   routeDiffPair,
   routeWithLayerSwitch,
   swapDiffPairPolarity,
+  trackAtPoint,
   trackChain,
   tuneDiffPairSkew,
   tuneNetLength,
   unroute,
-} from './routing/part-02';
+  viaAtPoint,
+} from '@dockflow/plugin-pcb/functions/routing/part-02';
 export {
   arcTrack,
   cleanupBoard,
@@ -65,4 +75,4 @@ export {
   teardropPolygon,
   viaShielding,
   viaStitching,
-} from './routing/part-03';
+} from '@dockflow/plugin-pcb/functions/routing/part-03';

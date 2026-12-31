@@ -1,5 +1,5 @@
 /**
- * VS Code settings batch 4 (.agents/notes/plans/vscode-settings-batch4.md):
+ * VS Code settings batch 4 (.agents/plans/vscode-settings-batch4.md):
  * watcher exclude, welcome walkthroughs, telemetry level, update
  * channel, extensions auto-update / ignore recommendations. Pure
  * resolvers; junk resolves to the stock Dockflow default, never throws.
@@ -25,6 +25,12 @@ export function telemetryAllows(value: unknown, kind: 'error' | 'crash' | 'usage
   return level === kind;
 }
 
+/**
+ * Auto-update defaults (maintainer decision 2026-12-30, D2): stable
+ * is the default channel and its launch check is on; insider (dev)
+ * is opt-in only, reached only by explicitly setting it; an explicit
+ * `none` wins and turns the check off. Unset/junk resolves to stable.
+ */
 export type UpdateChannel = 'none' | 'stable' | 'insider';
 
 export function resolveUpdateChannel(value: unknown): UpdateChannel {

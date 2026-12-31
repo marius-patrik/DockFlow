@@ -17,6 +17,8 @@ import {
   MenubarSubContent,
   MenubarSubTrigger,
 } from '@/components/ui/menubar';
+import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
+import { resolveActionShortcutHint } from '@/lib/menu/resolve-action-shortcut-hint';
 import type { ToolbarAction } from '@/lib/toolbar';
 
 /** Label plus the disabled reason, when the action explains itself. */
@@ -33,12 +35,25 @@ function ActionLabel({ item }: { item: ToolbarAction }) {
   );
 }
 
+function MenubarHint({ item }: { item: ToolbarAction }) {
+  const hint = resolveActionShortcutHint(item, bindingLabel);
+  return hint ? <MenubarShortcut>{hint}</MenubarShortcut> : null;
+}
+
+function DropdownHint({ item }: { item: ToolbarAction }) {
+  const hint = resolveActionShortcutHint(item, bindingLabel);
+  return hint ? <DropdownMenuShortcut>{hint}</DropdownMenuShortcut> : null;
+}
+
 function actionAriaLabel(item: ToolbarAction): string | undefined {
   return item.disabled && item.disabledReason ? `${item.label}. ${item.disabledReason}` : undefined;
 }
 
 /** Render registered toolbar actions as TitleBar (Menubar) items. */
 export function ToolbarMenubarItems({ items }: { items: ToolbarAction[] }) {
+  // Hints follow the live binding (rebind/platform), not only the
+  // contributor's static shortcut — one resolver for every surface.
+  useKeybindingsVersion();
   return (
     <>
       {items.map((item) => (
@@ -50,7 +65,7 @@ export function ToolbarMenubarItems({ items }: { items: ToolbarAction[] }) {
                 {item.icon ? <item.icon /> : null}
                 <ActionLabel item={item} />
               </MenubarSubTrigger>
-              <MenubarSubContent className="max-h-[70vh] overflow-y-auto">
+              <MenubarSubContent className="max-h-(--available-height) overflow-y-auto">
                 <ToolbarMenubarItems items={item.submenu} />
               </MenubarSubContent>
             </MenubarSub>
@@ -63,7 +78,7 @@ export function ToolbarMenubarItems({ items }: { items: ToolbarAction[] }) {
             >
               {item.icon ? <item.icon /> : null}
               <ActionLabel item={item} />
-              {item.shortcut ? <MenubarShortcut>{item.shortcut}</MenubarShortcut> : null}
+              <MenubarHint item={item} />
             </MenubarCheckboxItem>
           ) : (
             <MenubarItem
@@ -74,7 +89,7 @@ export function ToolbarMenubarItems({ items }: { items: ToolbarAction[] }) {
             >
               {item.icon ? <item.icon /> : null}
               <ActionLabel item={item} />
-              {item.shortcut ? <MenubarShortcut>{item.shortcut}</MenubarShortcut> : null}
+              <MenubarHint item={item} />
             </MenubarItem>
           )}
         </Fragment>
@@ -85,6 +100,7 @@ export function ToolbarMenubarItems({ items }: { items: ToolbarAction[] }) {
 
 /** Render registered toolbar actions as DropdownMenu items (context menu). */
 export function ToolbarDropdownItems({ items }: { items: ToolbarAction[] }) {
+  useKeybindingsVersion();
   return (
     <>
       {items.map((item) => (
@@ -96,7 +112,7 @@ export function ToolbarDropdownItems({ items }: { items: ToolbarAction[] }) {
                 {item.icon ? <item.icon /> : null}
                 <ActionLabel item={item} />
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="max-h-[70vh] overflow-y-auto">
+              <DropdownMenuSubContent className="max-h-(--available-height) overflow-y-auto">
                 <ToolbarDropdownItems items={item.submenu} />
               </DropdownMenuSubContent>
             </DropdownMenuSub>
@@ -109,7 +125,7 @@ export function ToolbarDropdownItems({ items }: { items: ToolbarAction[] }) {
             >
               {item.icon ? <item.icon /> : null}
               <ActionLabel item={item} />
-              {item.shortcut ? <DropdownMenuShortcut>{item.shortcut}</DropdownMenuShortcut> : null}
+              <DropdownHint item={item} />
             </DropdownMenuCheckboxItem>
           ) : (
             <DropdownMenuItem
@@ -120,7 +136,7 @@ export function ToolbarDropdownItems({ items }: { items: ToolbarAction[] }) {
             >
               {item.icon ? <item.icon /> : null}
               <ActionLabel item={item} />
-              {item.shortcut ? <DropdownMenuShortcut>{item.shortcut}</DropdownMenuShortcut> : null}
+              <DropdownHint item={item} />
             </DropdownMenuItem>
           )}
         </Fragment>

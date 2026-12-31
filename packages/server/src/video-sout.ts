@@ -1,24 +1,21 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
-import {
-  applyWatchCommand,
-  buildSapPacket,
-  buildSdp,
-  hardwareEncoderStatus,
-  normalizeRoomCode,
-  parseSoutDestination,
-  projectedWatchPosition,
-  SOUT_DESTINATION_KINDS,
-  validateWatchAgent,
-  type WatchState,
-} from '@dockflow/client/lib/video-sout';
+import { applyWatchCommand } from '@dockflow/client/lib/apply-watch-command';
+import { buildSapPacket } from '@dockflow/client/lib/build-sap-packet';
+import { buildSdp } from '@dockflow/client/lib/build-sdp';
+import { hardwareEncoderStatus } from '@dockflow/client/lib/hardware-encoder-status';
+import { normalizeRoomCode } from '@dockflow/client/lib/normalize-room-code';
+import { parseSoutDestination } from '@dockflow/client/lib/parse-sout-destination';
+import { projectedWatchPosition } from '@dockflow/client/lib/projected-watch-position';
+import { validateWatchAgent } from '@dockflow/client/lib/validate-watch-agent';
+import { SOUT_DESTINATION_KINDS, type WatchState } from '@dockflow/client/lib/video-sout';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { hostProcedure, protectedProcedure } from './procedure';
 
-/** Video slice 19 (.agents/notes/plans/video-sout-watch.md): sout catalogue
+/** Video slice 19 (.agents/plans/video-sout-watch.md): sout catalogue
  * (destination kinds, SAP defaults, hardware-encoder status),
  * SAP/SDP preview without sending, and watch-together rooms built
  * on the sout surface. Rooms are in-memory with a 6 h expiry, the

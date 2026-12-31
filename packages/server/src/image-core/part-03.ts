@@ -1,10 +1,14 @@
-import { detectFormat, formatByExtension } from '@dockflow/client/lib/image-access-formats';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import {
+  detectFormat,
+  formatByExtension,
+} from '@dockflow/plugin-image/functions/image-access-formats';
 import sharp from 'sharp';
 import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from '../image-decoders';
 import {
   depth16MasterTiff,
   encodedToolPixels,
+  floatMasterFromTiff,
   linearFromToolPixels,
   linearToSrgbEncoded,
   loadLayerPixels,
@@ -28,7 +32,6 @@ import type {
   ImageSelection,
 } from './part-01';
 import { blankPng, newId } from './part-01';
-import type { Raw } from './part-02';
 import {
   adjustmentSpatialRadius,
   applyAdjustmentPixel,
@@ -37,6 +40,7 @@ import {
   blurredSilhouette,
   clamp255,
   compositeOver,
+  type Raw,
   rawPng,
 } from './part-02';
 import { addLayerMask } from './part-04';
@@ -1017,19 +1021,22 @@ export async function importImage(name: string, buffer: Buffer): Promise<ImageDo
       ],
     };
   }
-  const meta = await sharp(buffer).metadata();
-  const width = meta.width ?? 1,
-    height = meta.height ?? 1;
-  const png = await sharp(buffer).ensureAlpha().png().toBuffer();
-  // A 32-bit float TIFF (the HDR decoder intermediate) opens as a
-  // 32-bit document and a 16-bit PNG/TIFF as a 16-bit document: the
-  // float master carries the full depth, the PNG above is its clamped
-  // 8-bit preview cache.
-  const float = floatTiffInfo(buffer);
-  const isFloat = float?.bitsPerSample === 32 && float?.sampleFormat === 3;
-  const depth16 = isFloat ? null : await depth16MasterTiff(buffer);
-  const master = isFloat ? buffer : depth16;
-  const masterBitDepth = isFloat ? (32 as const) : depth16 ? (16 as const) : undefined;
+  // A float TIFF (32-bit, or 16-bit half; gray/RGB/RGBA, chunky or
+  // planar, either byte order) opens as a 32-bit document normalised
+  // to the canonical master layout, and a 16-bit PNG/TIFF as a
+  // 16-bit document: the float master carries the full depth and
+  // headroom, the PNG is its clamped 8-bit preview cache.
+  const float = floatMasterFromTiff(buffer);
+  const depth16 = float ? null : await depth16MasterTiff(buffer);
+  const master = float?.master ?? depth16;
+  const masterBitDepth = float ? (32 as const) : depth16 ? (16 as const) : undefined;
+  const masterPixels = master ? floatTiffPixels(master) : null;
+  const meta = masterPixels ? null : await sharp(buffer).metadata();
+  const width = masterPixels?.width ?? meta?.width ?? 1;
+  const height = masterPixels?.height ?? meta?.height ?? 1;
+  const png = masterPixels
+    ? Buffer.from(await previewPngBase64(masterPixels.rgba, width, height), 'base64')
+    : await sharp(buffer).ensureAlpha().png().toBuffer();
   return {
     id: newId(),
     name,

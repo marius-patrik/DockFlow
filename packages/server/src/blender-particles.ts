@@ -3,12 +3,13 @@ import {
   evaluateParticleSystem,
   normalizeParticleSystems,
   PARTICLE_CATALOGUE,
-} from '@dockflow/client/lib/blender/particles';
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/particles';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene, saveDocument } from './blender-scene-store';
+import { loadScene } from './load-scene';
 import { protectedProcedure } from './procedure';
+import { saveDocument } from './save-document';
 
 /** Particle procedures (slice 28), spread into the blender router
  * so they auto-project as MCP tools. */

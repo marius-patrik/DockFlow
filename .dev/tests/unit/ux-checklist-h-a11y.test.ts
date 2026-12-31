@@ -30,10 +30,10 @@ describe('roving tabindex resolution (UX §8)', () => {
   test('every custom tablist/menu uses the roving handler with one tab stop', () => {
     for (const file of [
       'plugins/layout/components/ShellEditPanel.tsx',
-      'packages/client/src/components/document/DocumentSidebar.tsx',
+      'plugins/document/components/document/DocumentSidebar.tsx',
       'plugins/document/components/pdf/PdfSidebar.tsx',
-      'packages/client/src/components/document/DocumentShapesBar.tsx',
-      'packages/client/src/components/document/DocumentTextBar.tsx',
+      'plugins/document/components/document/DocumentShapesBar.tsx',
+      'plugins/document/components/document/DocumentTextBar.tsx',
       'packages/client/src/components/PinnedApps/part-01.tsx',
     ]) {
       const parsed = structure(file);
@@ -125,10 +125,8 @@ describe('live regions + canvas alternatives (UX §8)', () => {
     expect(
       hasJsx('packages/client/src/components/SyncStatusElement.tsx', 'className="sr-only"'),
     ).toBe(true);
-    expect(hasJsx('packages/client/src/components/MusicStatusElement.tsx', 'role="status"')).toBe(
-      true,
-    );
-    const chat = structure('packages/client/src/components/agent/agent-view.tsx');
+    expect(hasJsx('plugins/music/components/MusicStatusElement.tsx', 'role="status"')).toBe(true);
+    const chat = structure('plugins/agent/components/agent/agent-view.tsx');
     expect(chat.calls).toContain("t('a11y.chatComplete')");
     expect(chat.jsxUsages.some((usage) => usage.includes('role="status"'))).toBe(true);
   });
@@ -144,16 +142,16 @@ describe('live regions + canvas alternatives (UX §8)', () => {
     const pdf = structure('plugins/document/components/pdf/PdfPage.tsx');
     expect(pdf.jsxUsages.some((usage) => usage.includes('aria-hidden="true"'))).toBe(true);
     expect(pdf.calls).toContain("t('a11y.pdfPage')");
-    expect(structure('packages/client/src/panels/ImagePanelCanvasSection.tsx').calls).toContain(
+    expect(structure('plugins/image/components/ImagePanelCanvasSection.tsx').calls).toContain(
       "t('a11y.imageCanvas')",
     );
-    const uv = structure('packages/client/src/components/blender/UvProperties.tsx');
+    const uv = structure('plugins/3d/components/blender/UvProperties.tsx');
     expect(uv.calls).toContain("t('a11y.uvCanvas')");
     expect(uv.stringLiterals).toContain('ArrowRight');
   });
 
   test('voice labels start with the visible text', () => {
-    const source = structure('packages/client/src/components/slide/SlideParagraphSection.tsx');
+    const source = structure('plugins/slide/components/slide/SlideParagraphSection.tsx');
     expect(
       source.jsxUsages.some((usage) => usage.includes('aria-label="Level: decrease list level"')),
     ).toBe(true);
@@ -166,23 +164,17 @@ describe('live regions + canvas alternatives (UX §8)', () => {
 describe('input labels (UX §8)', () => {
   test('previously unlabelled clusters now carry accessible names', () => {
     for (const [file, label] of [
+      ['plugins/cad/components/cad/DocumentsSection.tsx', "aria-label={t('cadDocs.displayUnit')}"],
       [
-        'packages/client/src/components/cad/DocumentsSection.tsx',
-        "aria-label={t('cadDocs.displayUnit')}",
-      ],
-      [
-        'packages/client/src/components/document/DocumentSidebar.tsx',
+        'plugins/document/components/document/DocumentSidebar.tsx',
         "aria-label={t('document.paper')}",
       ],
       [
         'packages/client/src/components/video/VideoPlaybackDepthSection.tsx',
         "aria-label={t('video.playbackDepth.loop')}",
       ],
-      [
-        'packages/client/src/components/music/music-social-view.tsx',
-        "aria-label={t('a11y.visibility')}",
-      ],
-      ['packages/client/src/components/image/OptionsSection.tsx', 'aria-label={field.label}'],
+      ['plugins/music/components/music/music-social-view.tsx', "aria-label={t('a11y.visibility')}"],
+      ['plugins/image/components/image/OptionsSection.tsx', 'aria-label={field.label}'],
       ['packages/client/src/components/database/row-form-dialog.tsx', 'aria-label={column.name}'],
     ] as const)
       expect(hasJsx(file, label), file).toBe(true);

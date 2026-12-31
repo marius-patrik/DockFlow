@@ -8,16 +8,16 @@
  * kicad router as `kicad.routing.*`, auto-projected as MCP tools.
  */
 
-import { copperLayerNames } from '@dockflow/client/lib/kicad/board-setup';
+import { copperLayerNames } from '@dockflow/plugin-pcb/functions/board-setup';
 import {
   arcTrack,
   breakTrack,
   cleanupBoard,
   cleanupReport,
   diffPairSkewReport,
-  dragCorner,
-  dragTrackSegment,
-  dragVia,
+  dragCornerDetailed,
+  dragTrackSegmentDetailed,
+  dragViaDetailed,
   editTracks,
   fanoutFootprint,
   healTracks,
@@ -48,7 +48,7 @@ import {
   viaStitching,
   walkAroundPath,
   widthChoices,
-} from '@dockflow/client/lib/kicad/routing';
+} from '@dockflow/plugin-pcb/functions/routing';
 import { z } from 'zod';
 import { boardInput, pointInput, toBoard } from './kicad-board-input';
 import { setupInput, toSetup } from './kicad-setup';
@@ -393,16 +393,51 @@ export const kicadRoutingRouter = t.router({
       }),
     })),
   dragSegment: protectedProcedure
-    .input(z.object({ board: boardInput, trackUuid: uuid, delta: pointInput }))
-    .mutation(({ input }) => ({
-      board: dragTrackSegment(toBoard(input.board), input.trackUuid, input.delta),
-    })),
+    .input(
+      z.object({
+        board: boardInput,
+        trackUuid: uuid,
+        delta: pointInput,
+        angleMode: cornerMode.optional(),
+      }),
+    )
+    .mutation(({ input }) =>
+      dragTrackSegmentDetailed(toBoard(input.board), input.trackUuid, input.delta, {
+        angleMode: input.angleMode,
+      }),
+    ),
   dragCorner: protectedProcedure
-    .input(z.object({ board: boardInput, at: pointInput, delta: pointInput }))
-    .mutation(({ input }) => ({ board: dragCorner(toBoard(input.board), input.at, input.delta) })),
+    .input(
+      z.object({
+        board: boardInput,
+        at: pointInput,
+        delta: pointInput,
+        angleMode: cornerMode.optional(),
+        netId: z.number().int().optional(),
+        layer: layer.optional(),
+      }),
+    )
+    .mutation(({ input }) =>
+      dragCornerDetailed(toBoard(input.board), input.at, input.delta, {
+        angleMode: input.angleMode,
+        netId: input.netId,
+        layer: input.layer,
+      }),
+    ),
   dragVia: protectedProcedure
-    .input(z.object({ board: boardInput, viaUuid: uuid, to: pointInput }))
-    .mutation(({ input }) => ({ board: dragVia(toBoard(input.board), input.viaUuid, input.to) })),
+    .input(
+      z.object({
+        board: boardInput,
+        viaUuid: uuid,
+        to: pointInput,
+        angleMode: cornerMode.optional(),
+      }),
+    )
+    .mutation(({ input }) =>
+      dragViaDetailed(toBoard(input.board), input.viaUuid, input.to, {
+        angleMode: input.angleMode,
+      }),
+    ),
   breakTrack: protectedProcedure
     .input(z.object({ board: boardInput, trackUuid: uuid, at: pointInput }))
     .mutation(({ input }) => ({

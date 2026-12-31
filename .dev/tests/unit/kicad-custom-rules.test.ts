@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, netIdFor } from '../../../packages/client/src/lib/kicad/board';
-import { runDrcFull } from '../../../packages/client/src/lib/kicad/board-drc';
+import { emptyBoard, netIdFor } from '@dockflow/plugin-pcb/functions/board';
+
 import {
   defaultBoardDesignSetup,
   defaultNetClass,
-} from '../../../packages/client/src/lib/kicad/board-setup';
+} from '@dockflow/plugin-pcb/functions/board-setup';
 import {
   CUSTOM_RULES_EXAMPLE,
   compileCondition,
@@ -14,7 +14,9 @@ import {
   parseCustomRules,
   resolveCustomConstraints,
   serializeCustomRules,
-} from '../../../packages/client/src/lib/kicad/custom-rules';
+} from '@dockflow/plugin-pcb/functions/custom-rules';
+import { uncoupledLengthMm } from '@dockflow/plugin-pcb/functions/custom-rules/part-02';
+import { runDrcFull } from '@dockflow/plugin-pcb/functions/run-drc-full';
 
 const HV = `(version 1)
 # high voltage separation
@@ -305,5 +307,247 @@ describe('kicad custom rules depth: layer, severity, extended constraints', () =
       'same net spacing',
       'text and thermal',
     ]);
+  });
+});
+
+describe('kicad custom rules: via_hole + diff_pair_uncoupled (row 33)', () => {
+  const Rules = `(version 1)
+(rule "via drills"
+  (condition "A.Type == 'via'")
+  (constraint via_hole (min 0.3mm) (max 0.6mm)))
+(rule "usb coupling"
+  (condition "A.Net == 'USB_P'")
+  (constraint diff_pair_uncoupled (max 5mm)))
+(rule "hdmi coupling"
+  (condition "A.Net == 'HDMI_P'")
+  (constraint diff_pair_uncoupled (max 5mm)))
+`;
+
+  test('parse + serialize round-trip carries both kinds', () => {
+    const parsed = parseCustomRules(Rules);
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.rules[0]?.constraints[0]).toEqual({ kind: 'via_hole', min: 0.3, max: 0.6 });
+    expect(parsed.rules[1]?.constraints[0]).toEqual({ kind: 'diff_pair_uncoupled', max: 5 });
+    const again = parseCustomRules(serializeCustomRules(parsed.rules));
+    expect(again.errors).toEqual([]);
+    expect(again.rules.map((rule) => rule.constraints[0]?.kind)).toEqual([
+      'via_hole',
+      'diff_pair_uncoupled',
+      'diff_pair_uncoupled',
+    ]);
+  });
+
+  test('uncoupled length: partner within coupled gap couples, far partner does not', () => {
+    const side = [
+      {
+        start: [0, 0] as [number, number],
+        end: [10, 0] as [number, number],
+        width: 0.2,
+        layer: 'F.Cu',
+      },
+    ];
+    const near = [
+      {
+        start: [0, 0.35] as [number, number],
+        end: [10, 0.35] as [number, number],
+        width: 0.2,
+        layer: 'F.Cu',
+      },
+    ];
+    const far = [
+      {
+        start: [0, 5] as [number, number],
+        end: [10, 5] as [number, number],
+        width: 0.2,
+        layer: 'F.Cu',
+      },
+    ];
+    const otherLayer = [{ ...(near[0] as (typeof near)[number]), layer: 'B.Cu' }];
+    expect(uncoupledLengthMm(side, near, 0.2)).toBe(0);
+    expect(uncoupledLengthMm(side, far, 0.2)).toBe(10);
+    expect(uncoupledLengthMm(side, otherLayer, 0.2)).toBe(10);
+    expect(uncoupledLengthMm(side, [], 0.2)).toBe(10);
+  });
+
+  test('DRC enforces via_hole on vias only and uncoupled max per pair side', () => {
+    const board = emptyBoard();
+    const usbP = netIdFor(board, 'USB_P');
+    const usbN = netIdFor(board, 'USB_N');
+    const hdmiP = netIdFor(board, 'HDMI_P');
+    const hdmiN = netIdFor(board, 'HDMI_N');
+    board.tracks.push(
+      // USB pair routed 10mm apart: both 20mm sides fully uncoupled.
+      { uuid: 'u1', start: [10, 10], end: [30, 10], width: 0.2, layer: 'F.Cu', netId: usbP },
+      { uuid: 'u2', start: [10, 20], end: [30, 20], width: 0.2, layer: 'F.Cu', netId: usbN },
+      // HDMI pair at 0.15mm edge gap (inside the 0.2mm class gap): coupled.
+      { uuid: 'h1', start: [10, 30], end: [30, 30], width: 0.2, layer: 'F.Cu', netId: hdmiP },
+      { uuid: 'h2', start: [10, 30.35], end: [30, 30.35], width: 0.2, layer: 'F.Cu', netId: hdmiN },
+    );
+    board.vias.push(
+      { uuid: 'v1', x: 12, y: 10, size: 0.6, drill: 0.2, layers: ['F.Cu', 'B.Cu'], netId: usbP },
+      { uuid: 'v2', x: 14, y: 10, size: 0.9, drill: 0.45, layers: ['F.Cu', 'B.Cu'], netId: usbP },
+    );
+    board.footprints.push({
+      uuid: 'fp1',
+      libId: 'Connector:PinHeader',
+      reference: 'J1',
+      value: 'HDR',
+      x: 40,
+      y: 10,
+      angle: 0,
+      layer: 'F.Cu',
+      courtyardWidth: 3,
+      courtyardHeight: 3,
+      pads: [
+        {
+          number: '1',
+          type: 'thru_hole',
+          shape: 'circle',
+          x: 0,
+          y: 0,
+          width: 1.6,
+          height: 1.6,
+          drill: 0.2,
+          layers: ['F.Cu', 'B.Cu'],
+          netId: usbP,
+        },
+      ],
+    });
+    const setup = defaultBoardDesignSetup();
+    setup.customRules = Rules;
+    const custom = runDrcFull(board, setup).filter((marker) => marker.rule === 'custom_rule');
+    expect(custom.map((marker) => marker.message).sort()).toEqual([
+      'Custom rule "usb coupling": diff pair USB uncoupled length 20.00mm > 5mm on USB_N (segment-granular, coupled within 0.2mm gap)',
+      'Custom rule "usb coupling": diff pair USB uncoupled length 20.00mm > 5mm on USB_P (segment-granular, coupled within 0.2mm gap)',
+      'Custom rule "via drills": via drill 0.2mm outside 0.3–0.6mm (via_hole, USB_P)',
+    ]);
+  });
+});
+
+describe('kicad custom rules condition parity: A/B compare, wildcards, aliases', () => {
+  test('property-to-property comparisons (A.Net != B.Net and friends)', () => {
+    const a = emptyRuleItem({ net: 'USB_DP', netClass: 'USB', widthMm: 0.3, reference: 'U1' });
+    const b = emptyRuleItem({ net: 'USB_DM', netClass: 'USB', widthMm: 0.2, reference: 'U2' });
+    expect(conditionMatches('A.Net != B.Net', a, b)).toBe(true);
+    expect(conditionMatches('A.Net == B.Net', a, b)).toBe(false);
+    expect(conditionMatches('A.NetClass == B.NetClass && A.Width > B.Width', a, b)).toBe(true);
+    expect(conditionMatches('B.Width >= A.Width', a, b)).toBe(false);
+    expect(conditionMatches('A.Net != B.Net', a)).toBe(false);
+    expect(compileCondition('A.Net != B.Bogus').errors.join(' ')).toContain(
+      'Unknown condition property B.Bogus',
+    );
+    expect(compileCondition('A.Width == B.Net').errors.join(' ')).toContain('Type mismatch');
+    const parsed = parseCustomRules(
+      `(version 1)\n(rule "via spacing" (condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net") (constraint hole_to_hole (min 0.254mm)))`,
+    );
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.rules).toHaveLength(1);
+  });
+
+  test('wildcard string equality and KiCad aliases', () => {
+    const a = emptyRuleItem({ net: 'USB_DP', netClass: 'HV', reference: 'U12', layer: 'F.Cu' });
+    expect(conditionMatches("A.NetName == 'usb*'", a)).toBe(true);
+    expect(conditionMatches("A.NetName == 'USB_?P'", a)).toBe(true);
+    expect(conditionMatches("A.NetName != 'USB*'", a)).toBe(false);
+    expect(conditionMatches("A.Type == '*'", a)).toBe(true);
+    // Regex metacharacters in the pattern stay literal (layer dot).
+    expect(conditionMatches("A.Layer == 'F.Cu'", a)).toBe(true);
+    expect(conditionMatches("A.Layer == 'F0Cu'", a)).toBe(false);
+    expect(conditionMatches("A.hasNetclass('hv')", a)).toBe(true);
+    expect(conditionMatches("A.memberOfFootprint('U1*')", a)).toBe(true);
+    expect(conditionMatches("A.memberOfFootprint('U2')", a)).toBe(false);
+    expect(compileCondition("A.insideArea('keepout')").errors).toEqual([]);
+    expect(compileCondition("A.insideCourtyard('U1')").errors).toEqual([]);
+  });
+
+  test('DRC enforces a rule gated on A.Net != B.Net and a wildcard net name', () => {
+    const board = emptyBoard();
+    const dp = netIdFor(board, 'USB_DP');
+    const dm = netIdFor(board, 'USB_DM');
+    board.tracks.push(
+      { uuid: 'd1', start: [10, 10], end: [30, 10], width: 0.25, layer: 'F.Cu', netId: dp },
+      { uuid: 'd2', start: [10, 10.6], end: [30, 10.6], width: 0.25, layer: 'F.Cu', netId: dm },
+    );
+    const setup = defaultBoardDesignSetup();
+    setup.customRules = `(version 1)
+(rule "diff net gap" (condition "A.Net != B.Net") (constraint clearance (min 1mm)))
+(rule "usb width" (condition "A.NetName == 'USB*'") (constraint track_width (min 0.5mm)))
+`;
+    const messages = runDrcFull(board, setup)
+      .map((marker) => marker.message)
+      .join('\n');
+    expect(messages).toContain('diff net gap');
+    expect(messages).toContain('usb width');
+    // Same-net pair: the A.Net != B.Net clearance rule must not fire.
+    const same = emptyBoard();
+    const gnd = netIdFor(same, 'GND');
+    same.tracks.push(
+      { uuid: 's1', start: [10, 10], end: [30, 10], width: 0.25, layer: 'F.Cu', netId: gnd },
+      { uuid: 's2', start: [10, 10.6], end: [30, 10.6], width: 0.25, layer: 'F.Cu', netId: gnd },
+    );
+    expect(runDrcFull(same, setup).map((marker) => marker.message)).toEqual([]);
+  });
+});
+
+describe('kicad custom rules: track angle + segment length', () => {
+  const Geometry = `(version 1)
+(rule "no sharp bends"
+  (condition "A.Type == 'track'")
+  (constraint track_angle (min 135)))
+(rule "segment bounds"
+  (condition "A.Net == 'SIG'")
+  (constraint track_segment_length (min 5mm) (max 25mm)))
+`;
+
+  test('angle parses as bare degrees, deg suffix normalises, round-trips', () => {
+    const parsed = parseCustomRules(Geometry);
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.rules[0]?.constraints[0]).toEqual({ kind: 'track_angle', min: 135 });
+    expect(parsed.rules[1]?.constraints[0]).toEqual({
+      kind: 'track_segment_length',
+      min: 5,
+      max: 25,
+    });
+    const text = serializeCustomRules(parsed.rules);
+    expect(text).toContain('(constraint track_angle (min 135))');
+    expect(text).toContain('(constraint track_segment_length (min 5mm) (max 25mm))');
+    expect(parseCustomRules(text).errors).toEqual([]);
+    const deg = parseCustomRules(
+      `(version 1)\n(rule "d" (condition "A.Type == 'track'") (constraint track_angle (min 90deg) (max 180)))`,
+    );
+    expect(deg.errors).toEqual([]);
+    expect(deg.rules[0]?.constraints[0]).toEqual({ kind: 'track_angle', min: 90, max: 180 });
+    const bad = parseCustomRules(
+      `(version 1)\n(rule "b" (condition "A.Type == 'track'") (constraint track_angle (min 270)) (constraint track_segment_length (opt 10mm)))`,
+    );
+    const messages = bad.errors.map((error) => error.message).join('\n');
+    expect(messages).toContain('bare degrees 0–180');
+    expect(messages).toContain('track_segment_length takes (min …)/(max …) only');
+  });
+
+  test('DRC flags right-angle bend and out-of-bounds segments only', () => {
+    const board = emptyBoard();
+    const sig = netIdFor(board, 'SIG');
+    board.tracks.push(
+      // 20mm into a 90° bend at (30,10), then 10mm down.
+      { uuid: 's1', start: [10, 10], end: [30, 10], width: 0.25, layer: 'F.Cu', netId: sig },
+      { uuid: 's2', start: [30, 10], end: [30, 20], width: 0.25, layer: 'F.Cu', netId: sig },
+      // 135° bend at (50,10): 20mm in, diagonal out — compliant.
+      { uuid: 's3', start: [30, 30], end: [50, 30], width: 0.25, layer: 'F.Cu', netId: sig },
+      { uuid: 's4', start: [50, 30], end: [60, 40], width: 0.25, layer: 'F.Cu', netId: sig },
+      // 2mm stub (below min) and 40mm run (above max), unconnected ends.
+      { uuid: 's5', start: [10, 50], end: [12, 50], width: 0.25, layer: 'F.Cu', netId: sig },
+      { uuid: 's6', start: [10, 60], end: [50, 60], width: 0.25, layer: 'F.Cu', netId: sig },
+    );
+    const setup = defaultBoardDesignSetup();
+    setup.customRules = Geometry;
+    const custom = runDrcFull(board, setup).filter((marker) => marker.rule === 'custom_rule');
+    expect(custom.map((marker) => marker.message).sort()).toEqual([
+      'Custom rule "no sharp bends": track angle 90.0° outside 135–180° (SIG on F.Cu)',
+      'Custom rule "segment bounds": track segment length 2.000mm outside 5–25mm (SIG on F.Cu)',
+      'Custom rule "segment bounds": track segment length 40.000mm outside 5–25mm (SIG on F.Cu)',
+    ]);
+    const angle = custom.find((marker) => marker.message.includes('track angle'));
+    expect([angle?.x, angle?.y]).toEqual([30, 10]);
   });
 });

@@ -153,7 +153,6 @@ function makeSandbox(): Sandbox {
     DOCKFLOW_PITR_DIR: path.join(dir, 'pitr'),
     DOCKFLOW_BUN_BIN: path.join(bin, 'gh'),
     DOCKFLOW_PYTHON_BIN: path.join(bin, 'python3-stub'),
-    GH_BIN: path.join(bin, 'gh'),
   };
   return {
     dir,
@@ -289,6 +288,8 @@ describe('ensure-stack backup timer wiring (row 65)', () => {
         'dockflow-litellm.service',
         'dockflow-pitr.service',
         'dockflow-pitr.timer',
+        'dockflow-restore-drill.service',
+        'dockflow-restore-drill.timer',
         'dockflow-tunnel.service',
       ]);
       const service = readFileSync(path.join(out, 'dockflow-backup.service'), 'utf8');
@@ -314,7 +315,7 @@ describe('ensure-stack backup timer wiring (row 65)', () => {
       expect(existsSync(path.join(sandbox.dir, 'systemd/dockflow-backup.service'))).toBe(true);
       expect(existsSync(path.join(sandbox.dir, 'systemd/dockflow-backup.timer'))).toBe(true);
       expect(sandbox.logLines()).toContain(
-        'systemctl enable --now dockflow-backup.timer dockflow-pitr.timer',
+        'systemctl enable --now dockflow-backup.timer dockflow-pitr.timer dockflow-restore-drill.timer',
       );
       expect(sandbox.logLines()).toContain('systemctl is-enabled dockflow-backup.timer');
     } finally {

@@ -2,21 +2,19 @@ import { describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  acquireIntegrationLock,
-  isAppendOnlyPath,
-  isRuleResolvedConflictPath,
-  prLandingRefusal,
-  resolveConflict,
-} from '../../scripts/landing-merge';
+import { acquireIntegrationLock } from '../../scripts/acquire-integration-lock';
+import { isAppendOnlyPath } from '../../scripts/is-append-only-path';
+import { isRuleResolvedConflictPath } from '../../scripts/is-rule-resolved-conflict-path';
+import { prLandingRefusal } from '../../scripts/pr-landing-refusal';
+import { resolveConflict } from '../../scripts/resolve-conflict';
 
 const scripts = path.resolve(import.meta.dir, '../../scripts');
 
 describe('landing conflict resolution: 3-way, union only for named append-only files', () => {
   test('append-only allowlist is exactly the requests log and whats-new parts', () => {
-    expect(isAppendOnlyPath('.agents/notes/requests/2026-12-29.md')).toBe(true);
+    expect(isAppendOnlyPath('.agents/requests/2026-12-29.md')).toBe(true);
     expect(isAppendOnlyPath('packages/client/src/lib/help/whats-new/part-01.ts')).toBe(true);
-    expect(isAppendOnlyPath('.agents/notes/requests/README.md')).toBe(false);
+    expect(isAppendOnlyPath('.agents/requests/README.md')).toBe(false);
     expect(isAppendOnlyPath('packages/client/src/lib/help/whats-new.ts')).toBe(false);
     expect(isAppendOnlyPath('docs/CHANGELOG.md')).toBe(false);
     expect(isAppendOnlyPath('settings.yaml')).toBe(false);
@@ -48,7 +46,7 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
   test('requests log union keeps both appended entries', () => {
     const base = '# 2026-12-29\n\n## 00:00 CET\n\n> first\n';
     const result = resolveConflict(
-      '.agents/notes/requests/2026-12-29.md',
+      '.agents/requests/2026-12-29.md',
       base,
       `${base}\n## 01:00 CET\n\n> ours\n`,
       `${base}\n## 02:00 CET\n\n> theirs\n`,
@@ -65,7 +63,7 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
   test('append-only union refuses a side that edited existing lines', () => {
     const base = '# 2026-12-29\n\n> first\n';
     const result = resolveConflict(
-      '.agents/notes/requests/2026-12-29.md',
+      '.agents/requests/2026-12-29.md',
       base,
       '# 2026-12-29\n\n> rewritten\n\n> ours\n',
       `${base}\n> theirs\n`,
@@ -73,7 +71,7 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
     expect(result).toEqual({
       kind: 'conflict',
       reason:
-        '.agents/notes/requests/2026-12-29.md is append-only, but a side edited or deleted existing lines; union refused',
+        '.agents/requests/2026-12-29.md is append-only, but a side edited or deleted existing lines; union refused',
     });
   });
 
@@ -179,7 +177,7 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
 
   test('add/add requests log unions both entries; add/add code stays a conflict', () => {
     const log = resolveConflict(
-      '.agents/notes/requests/2026-12-29.md',
+      '.agents/requests/2026-12-29.md',
       '',
       '# 2026-12-29\n\n> ours\n',
       '# 2026-12-29\n\n> theirs\n',
@@ -229,7 +227,7 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
       '- [ ] Cursor (keyset) pagination — mechanism landed; `music.list` pages; remaining list APIs remain',
       '- [x] Other box — verified',
     );
-    const result = resolveConflict('.agents/notes/requirements/database.md', base, ours, theirs);
+    const result = resolveConflict('.agents/requirements/database.md', base, ours, theirs);
     expect(result.kind).toBe('resolved');
     if (result.kind !== 'resolved') return;
     expect(result.via).toBe('database checklist semantic merge');
@@ -245,12 +243,12 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
       '**Counts (measured 2026-12-30): 2 checked / 1 open / 3 total.**',
     );
     expect(result.text).toContain('Per section (checked/open): §1 1/0 · §2 1/1. Prose tail.');
-    expect(isRuleResolvedConflictPath('.agents/notes/requirements/database.md')).toBe(true);
+    expect(isRuleResolvedConflictPath('.agents/requirements/database.md')).toBe(true);
     expect(isRuleResolvedConflictPath('packages/server/src/sheet.ts')).toBe(false);
   });
 
   test('database checklist holds only true same-box disagreements', () => {
-    const file = '.agents/notes/requirements/database.md';
+    const file = '.agents/requirements/database.md';
     const base = '## 1. S\n\n- [ ] Box — base evidence; remains: alpha\n';
     // Opposite verdicts: one side checks it, the other keeps it
     // open with new evidence.
@@ -441,7 +439,7 @@ describe('land-all / merge-queue in real git repos', () => {
   repoTest('append-only requests entries from both sides land together', () => {
     const repo = makeRepo();
     try {
-      const file = '.agents/notes/requests/2026-12-29.md';
+      const file = '.agents/requests/2026-12-29.md';
       repo.write(file, '# 2026-12-29\n\n## 00:00 CET\n\n> first\n');
       repo.commit('requests log');
       repo.git('push', 'origin', 'dev');
@@ -603,6 +601,74 @@ describe('land-all / merge-queue in real git repos', () => {
       expect(heldTwo.code).toBe(1);
       expect(heldTwo.out).toContain('batch preflight failed');
       expect(repo.originDev()).toBe(beforeTwo);
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  repoTest('merge-queue refuses dev/main, unknown flags and missing branches', () => {
+    const repo = makeRepo();
+    try {
+      repo.branchWith('agent/solo', 'solo.txt', 'solo\n');
+      const before = repo.originDev();
+      for (const args of [['dev'], ['main'], ['agent/solo', '--frobnicate'], []]) {
+        const run = repo.run('merge-queue.ts', ...args);
+        expect(run.code).toBe(2);
+      }
+      const missing = repo.run('merge-queue.ts', 'agent/nope', '--skip-gates');
+      expect(missing.code).toBe(1);
+      expect(missing.out).toContain('agent/nope not found');
+      // Nothing landed, branch intact for the integrator.
+      expect(repo.originDev()).toBe(before);
+      expect(repo.git('branch', '--list', 'agent/solo')).toContain('agent/solo');
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  repoTest('merge-queue dry-run and already-integrated change nothing', () => {
+    const repo = makeRepo();
+    try {
+      repo.branchWith('agent/solo', 'solo.txt', 'solo\n');
+      const before = repo.originDev();
+      const dry = repo.run('merge-queue.ts', 'agent/solo', '--dry-run');
+      expect(dry.code).toBe(0);
+      expect(dry.out).toContain('dry run — no merge performed');
+      expect(repo.originDev()).toBe(before);
+      expect(repo.git('branch', '--list', 'agent/solo')).toContain('agent/solo');
+      // A branch with no commits ahead of dev is already integrated.
+      repo.git('branch', 'agent/at-dev', 'dev');
+      const done = repo.run('merge-queue.ts', 'agent/at-dev', '--skip-gates');
+      expect(done.code).toBe(0);
+      expect(done.out).toContain('already integrated into dev');
+      expect(repo.originDev()).toBe(before);
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  repoTest('merge-queue --no-cleanup keeps branch; dirty worktree is kept', () => {
+    const repo = makeRepo();
+    try {
+      repo.branchWith('agent/kept', 'kept.txt', 'kept\n');
+      const kept = repo.run('merge-queue.ts', 'agent/kept', '--skip-gates', '--no-cleanup');
+      expect(kept.code).toBe(0);
+      expect(readFileSync(path.join(repo.dir, 'kept.txt'), 'utf8')).toBe('kept\n');
+      expect(repo.git('branch', '--list', 'agent/kept')).toContain('agent/kept');
+      expect(repo.git('ls-remote', 'origin', 'agent/kept')).toContain('agent/kept');
+
+      // Dirty slice worktree: landing still happens, cleanup keeps
+      // the worktree and branch so uncommitted work is never lost.
+      repo.branchWith('agent/dirty', 'dirty.txt', 'dirty\n');
+      const wt = path.join(repo.dir, '..', 'dirty-wt');
+      repo.git('worktree', 'add', wt, 'agent/dirty');
+      writeFileSync(path.join(wt, 'wip.txt'), 'uncommitted\n');
+      const run = repo.run('merge-queue.ts', 'agent/dirty', '--skip-gates');
+      expect(run.code).toBe(0);
+      expect(run.out).toContain('keeping dirty worktree');
+      expect(readFileSync(path.join(repo.dir, 'dirty.txt'), 'utf8')).toBe('dirty\n');
+      expect(readFileSync(path.join(wt, 'wip.txt'), 'utf8')).toBe('uncommitted\n');
+      expect(repo.git('branch', '--list', 'agent/dirty')).toContain('agent/dirty');
     } finally {
       repo.cleanup();
     }

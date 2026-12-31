@@ -2,7 +2,7 @@
  * Image slice 28 (§43): server metadata engine — File Info report
  * from a real document, policy-filtered JPEG/PNG export with embedded
  * metadata, metadata sniffing, deterministic verification probes.
- * Pure rules live in packages/client/src/lib/image-metadata.ts.
+ * Pure rules live in plugins/image/functions/image-metadata.ts.
  */
 
 import {
@@ -28,7 +28,7 @@ import {
   stripJpegMetadata,
   stripPngMetadata,
   verifyProvenanceManifest,
-} from '@dockflow/client/lib/image-metadata';
+} from '@dockflow/plugin-image/functions/image-metadata';
 import sharp from 'sharp';
 import { compositeRaw, type ImageDocument } from './image-core';
 

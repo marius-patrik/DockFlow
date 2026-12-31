@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { PDFArray, type PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import {
   createDocument,
   defaultAppearance,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { addPdfLinkAnnotations } from '../../../packages/client/src/lib/illustrator/pdf-links';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { addPdfLinkAnnotations } from '@dockflow/plugin-vector/functions/illustrator/pdf-links';
 import {
   addSliceFromDrag,
   advanceBatchProgress,
@@ -16,7 +15,8 @@ import {
   normalizeHexColour,
   sliceFromDrag,
   updateSliceOptions,
-} from '../../../packages/client/src/lib/illustrator/web-export';
+} from '@dockflow/plugin-vector/functions/illustrator/web-export';
+import { PDFArray, type PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 
 function linkedDoc() {
   const doc = createDocument('Links');

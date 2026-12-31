@@ -1,57 +1,54 @@
+import { applySavedSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-saved-selection';
+import { applyTransformSpec } from '@dockflow/plugin-vector/functions/illustrator/apply-transform-spec';
+import { boundingBoxHandles } from '@dockflow/plugin-vector/functions/illustrator/bounding-box-handles';
+import { boundingBoxHit } from '@dockflow/plugin-vector/functions/illustrator/bounding-box-hit';
+import { boundingBoxTransform } from '@dockflow/plugin-vector/functions/illustrator/bounding-box-transform';
+import { boundsMovingPoints } from '@dockflow/plugin-vector/functions/illustrator/bounds-moving-points';
+import { boundsOf } from '@dockflow/plugin-vector/functions/illustrator/bounds-of';
+import { copyNodes } from '@dockflow/plugin-vector/functions/illustrator/copy-nodes';
+import { cutNodes } from '@dockflow/plugin-vector/functions/illustrator/cut-nodes';
+import { defaultMagicWand } from '@dockflow/plugin-vector/functions/illustrator/default-magic-wand';
+import { deleteAnchors } from '@dockflow/plugin-vector/functions/illustrator/delete-anchors';
+import { deleteNodes } from '@dockflow/plugin-vector/functions/illustrator/delete-nodes';
+import { deleteSavedSelection } from '@dockflow/plugin-vector/functions/illustrator/delete-saved-selection';
+import { deleteSegment } from '@dockflow/plugin-vector/functions/illustrator/delete-segment';
+import { directHitTest } from '@dockflow/plugin-vector/functions/illustrator/direct-hit-test';
+import { findByName } from '@dockflow/plugin-vector/functions/illustrator/find-by-name';
+import { groupSelectionAscend } from '@dockflow/plugin-vector/functions/illustrator/group-selection-ascend';
+import { hideSelected } from '@dockflow/plugin-vector/functions/illustrator/hide-selected';
+import { hoverAnchor } from '@dockflow/plugin-vector/functions/illustrator/hover-anchor';
+import { lassoSelect } from '@dockflow/plugin-vector/functions/illustrator/lasso-select';
+import { lockSelected } from '@dockflow/plugin-vector/functions/illustrator/lock-selected';
+import { magicWand } from '@dockflow/plugin-vector/functions/illustrator/magic-wand';
+import { marqueeSelect } from '@dockflow/plugin-vector/functions/illustrator/marquee-select';
 import {
-  boundingBoxHit,
-  boundsMovingPoints,
-  directHitTest,
-  hoverAnchor,
-  moveDirectionHandle,
-  moveSegment,
-  selectionOverlay,
-  snappedMoveDelta,
-  toggleAnchorRefs,
-} from '@dockflow/client/lib/illustrator/direct-selection';
-import { normalizeDocument, type VectorDocument } from '@dockflow/client/lib/illustrator/model';
-import {
-  applySavedSelection,
-  copyNodes,
-  cutNodes,
-  defaultMagicWand,
-  deleteAnchors,
-  deleteNodes,
-  deleteSavedSelection,
-  deleteSegment,
-  groupSelectionAscend,
-  hideSelected,
-  lassoSelect,
-  lockSelected,
-  magicWand,
-  marqueeSelect,
-  moveAnchors,
-  pasteClipboard,
-  renameSavedSelection,
-  reselect,
-  saveSelection,
-  selectAll,
-  selectInverse,
-  selectObject,
-  selectOnActiveArtboard,
-  selectSame,
-  showAll,
-  unlockAll,
-} from '@dockflow/client/lib/illustrator/selection';
-import {
-  applyTransformSpec,
-  boundingBoxHandles,
-  boundingBoxTransform,
-  findByName,
-  hitTest,
-  selectionHighlights,
-  setSelectionTransform,
-  smartSnap,
-  zoomToSelection,
-} from '@dockflow/client/lib/illustrator/selection-transform';
-import { boundsOf } from '@dockflow/client/lib/illustrator/structure';
+  normalizeDocument,
+  type VectorDocument,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { moveAnchors } from '@dockflow/plugin-vector/functions/illustrator/move-anchors';
+import { moveDirectionHandle } from '@dockflow/plugin-vector/functions/illustrator/move-direction-handle';
+import { moveSegment } from '@dockflow/plugin-vector/functions/illustrator/move-segment';
+import { pasteClipboard } from '@dockflow/plugin-vector/functions/illustrator/paste-clipboard';
+import { renameSavedSelection } from '@dockflow/plugin-vector/functions/illustrator/rename-saved-selection';
+import { reselect } from '@dockflow/plugin-vector/functions/illustrator/reselect';
+import { saveSelection } from '@dockflow/plugin-vector/functions/illustrator/save-selection';
+import { selectAll } from '@dockflow/plugin-vector/functions/illustrator/select-all';
+import { selectInverse } from '@dockflow/plugin-vector/functions/illustrator/select-inverse';
+import { selectObject } from '@dockflow/plugin-vector/functions/illustrator/select-object';
+import { selectOnActiveArtboard } from '@dockflow/plugin-vector/functions/illustrator/select-on-active-artboard';
+import { selectSame } from '@dockflow/plugin-vector/functions/illustrator/select-same';
+import { selectionHighlights } from '@dockflow/plugin-vector/functions/illustrator/selection-highlights';
+import { selectionOverlay } from '@dockflow/plugin-vector/functions/illustrator/selection-overlay';
+import { hitTest } from '@dockflow/plugin-vector/functions/illustrator/selection-transform-hit-test';
+import { setSelectionTransform } from '@dockflow/plugin-vector/functions/illustrator/set-selection-transform';
+import { showAll } from '@dockflow/plugin-vector/functions/illustrator/show-all';
+import { smartSnap } from '@dockflow/plugin-vector/functions/illustrator/smart-snap';
+import { snappedMoveDelta } from '@dockflow/plugin-vector/functions/illustrator/snapped-move-delta';
+import { toggleAnchorRefs } from '@dockflow/plugin-vector/functions/illustrator/toggle-anchor-refs';
+import { unlockAll } from '@dockflow/plugin-vector/functions/illustrator/unlock-all';
+import { zoomToSelection } from '@dockflow/plugin-vector/functions/illustrator/zoom-to-selection';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

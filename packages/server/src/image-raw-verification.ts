@@ -3,7 +3,7 @@ import {
   RAW_PANELS,
   rawPanelSummary,
   searchRawPanels,
-} from '@dockflow/client/lib/image-raw-panels';
+} from '@dockflow/plugin-image/functions/image-raw-panels';
 import { developRaw, luma, type RawMask, type RawSettings, rawMaskAlpha } from './image-raw';
 import { BUILTIN_RAW_PRESETS, parseXmpSettings, settingsToXmp } from './image-raw-presets';
 
@@ -12,7 +12,7 @@ import { BUILTIN_RAW_PRESETS, parseXmpSettings, settingsToXmp } from './image-ra
  * the catalogue develops a deterministic reference photo with probe
  * settings/masks and asserts directional evidence (luminance, saturation,
  * hue, edge energy, noise, mask locality, crop, spots, round-trips).
- * Contract: .agents/notes/plans/image-raw-verification.md.
+ * Contract: .agents/plans/image-raw-verification.md.
  */
 
 export const RAW_REFERENCE = { width: 96, height: 72 };

@@ -2,7 +2,7 @@
 # (.dev/scripts/verify.ts), sharded across parallel jobs (2026-12-28
 # efficiency pass; measured before: median 5.7m wall, Verify job
 # ~4.8-5.7m of it sequential). .dev/scripts/verify-shards.ts partitions
-# verify's sections across the docs / static-tests / build /
+# verify's sections across the docs / static / tests / build /
 # headless shard jobs plus the named Typecheck/Lint/Format/Dead
 # code required-check jobs (identical package scripts, so those
 # sections run once, not twice). The smoke suite runs exactly once,
@@ -13,35 +13,24 @@
 # included (--require-headless in the headless shard). Add or
 # change checks in .dev/scripts/verify.ts, not here.
 #
-# Docs-only changes (every file Markdown, .dev/scripts/ci-changes.ts)
-# fast-path: only the dependency-free docs shard + aggregator run;
-# heavy shards and named jobs skip (skipped required checks pass,
-# and the aggregator enforces the docs shard actually succeeded).
-# The workflow itself always triggers — path filters would leave
-# required checks pending forever.
+# Every non-draft PR to dev/main and every dev/main push runs the
+# full job set: a required check that skips proves nothing, so no
+# docs-only or behind-base fast path exists. Draft PRs run nothing
+# (they cannot merge); ready_for_review triggers the full run.
 #
-# Landing-efficiency pass (2026-12-28, 90 open PRs / 73 BEHIND,
-# CI median ~12-15m wall on runner queue): draft PRs run nothing
-# (job-level `if`, so every required name reports skipped;
-# ready_for_review triggers the full run), and PRs whose head does
-# not contain the base tip (compare behind/diverged) skip the heavy
-# shards + named jobs — strict protection + the required
-# Up-to-date check still block the merge, and updating the branch
-# creates a new head SHA that re-runs full CI, so no stale-head
-# green can ever land. Round 2: the docs shard skips when behind
-# too (68% of runner-minutes were DIRTY/BEHIND PRs; the aggregator
-# accepts docs skipped only when behind), and dev/main push runs
-# cancel in progress — only the newest tree needs proof.
-# No gate weakened, no check renamed.
-#
-# CI redesign:
-# full CI runs on dev/main push, workflow_dispatch, promotion PRs
-# to main, and batch PRs (head agent/land-* or agent/batch-*) only.
-# Per-slice PRs skip every job (skipped required checks pass):
-# slices are verified locally (preflight + targeted tests) and
-# proven once as part of their batch / on dev after landing.
-# Measured cause: 201 open PRs, CI last-100 59 cancelled / 23
-# queued / 14 success — per-slice CI was the landing bottleneck.
+# Dev branch protection (2026-12-30): PR required to merge to dev
+# with required checks Verify, Typecheck, Lint, Format, Dead code
+# and Up to date with base. Full CI therefore runs on every
+# non-draft PR to dev/main — a required check that skips proves
+# nothing. Autoscaling ephemeral runners absorb the parallel jobs;
+# each host's autoscaler caps concurrency by RAM and spawns only
+# with memory/load headroom (.dev/ops/ci-autoscaler.py), so excess
+# portable jobs queue for a free host instead of thrashing every
+# running job. Portable timeouts are 30m: measured 2026-12-30
+# under multi-run contention, desktop jobs took 11-14m and a VM
+# Verify (static) step 15.5m while Typecheck was killed at its
+# old 15m timeout (PR #1576) — the timeout is a hung-job kill
+# switch above contended duration, not a speed budget.
 name: CI
 
 "on":
@@ -61,11 +50,6 @@ name: CI
     branches: [dev, main]
     types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
-    inputs:
-      desktop_trial:
-        description: Also run the self-hosted runner trial job (non-required)
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -85,19 +69,19 @@ concurrency:
   # if the newest tree is red, bisecting which merge broke it is
   # on us — the queue was costing more than that is worth.)
   group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Cancel stale dev/PR runs; main push + promotion PRs queue
+  # (every main tree gets its full proof).
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.base_ref != 'main' }}
 
 jobs:
   changes:
     name: Changes
-    if: (github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      docs_only: ${{ steps.classify.outputs.docs_only }}
-      behind: ${{ steps.classify.outputs.behind }}
-      typecheck_runner: ${{ steps.classify.outputs.typecheck_runner }}
-      desktop_runner: ${{ steps.classify.outputs.desktop_runner }}
+      headless_matrix: ${{ steps.classify.outputs.headless_matrix }}
+      portable_runner: ${{ steps.classify.outputs.portable_runner }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -107,30 +91,20 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
-      # Fail-safe classifier: unknown/huge => full CI; behind/diverged => heavy skip (see header).
-      - name: Classify change (docs-only?)
+      - name: Allocate runners and headless matrix
         id: classify
         env:
-          GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-          DESKTOP_RUNNER_VAR: ${{ vars.DOCKFLOW_DESKTOP_RUNNER }}
+          CI_POOL_VAR: ${{ vars.DOCKFLOW_CI_POOL }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
         run: bun .dev/scripts/ci-changes.ts
 
   docs:
     name: Verify (docs)
-    # Needs Changes so behind-base PRs skip the docs shard too
-    # (round 2): a stale head's docs verdict proves nothing the
-    # updated head will not re-prove, and Up-to-date blocks the
-    # merge meanwhile. Docs-only PRs pay one short Changes wait.
     needs: changes
-    if: >-
-      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
-      needs.changes.outputs.behind != 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -139,21 +113,53 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Bun
+        if: runner.environment == 'github-hosted'
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
+
+      # Linux self-hosted (Percy VM ephemeral) runners ship Bun
+      # installed (e.g. /opt/hatch-image/bin/bun) but not on the
+      # runner PATH, and setup-bun's download is proxy-blocked
+      # there; expose the installed Bun instead. GITHUB_PATH
+      # applies to subsequent steps, so this precedes the shard.
+      - name: Add installed Bun to PATH (Linux self-hosted)
+        if: runner.environment != 'github-hosted' && runner.os != 'Windows'
+        shell: bash
+        run: |
+          for dir in /opt/hatch-image/bin "$HOME/.bun/bin"; do
+            if [ -x "$dir/bun" ]; then
+              echo "$dir" >> "$GITHUB_PATH"
+            fi
+          done
 
       # Dependency-free gates: no bun install, no cache restore.
       - name: Verify docs shard
         run: bun .dev/scripts/verify.ts --shard=docs
 
-  static-tests:
-    name: Verify (static+tests)
+  static:
+    name: Verify (static)
     needs: changes
-    if: >-
-      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: postgres://dockflow:dockflow@127.0.0.1:5432/dockflow # test-only CI value
+      BETTER_AUTH_SECRET: test-only-ci-throwaway-secret-not-used-anywhere-else
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Bun + dependencies
+        uses: ./.github/actions/bun-deps
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Verify static shard
+        run: bun .dev/scripts/verify.ts --shard=static
+
+  tests:
+    name: Verify (tests)
+    needs: changes
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -228,18 +234,15 @@ jobs:
           tools/ffmpeg-ci/ffmpeg -hide_banner -encoders | grep -E ' libjxl '
           tools/ffmpeg-ci/ffmpeg -hide_banner -encoders | grep -E ' libx264 '
 
-      - name: Verify static+tests shard (unit + acceptance + coverage)
-        run: bun .dev/scripts/verify.ts --shard=static-tests
+      - name: Verify tests shard (unit + acceptance + coverage)
+        run: bun .dev/scripts/verify.ts --shard=tests
 
   build:
     name: Verify (build)
     needs: changes
-    if: >-
-      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
+    timeout-minutes: 30
     # Build + bundle measurement only. The smoke suite this job
     # used to repeat on the runner (Postgres service, document/media
     # tools, db:push) runs in the smoke-container job instead,
@@ -266,10 +269,7 @@ jobs:
   smoke-container:
     name: Smoke (app container)
     needs: changes
-    if: >-
-      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -308,12 +308,13 @@ jobs:
         run: bun .dev/scripts/smoke-container.ts
 
   headless:
-    name: Verify (headless e2e)
+    name: Verify (headless ${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.headless_matrix) }}
     needs: changes
-    if: >-
-      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -336,6 +337,8 @@ jobs:
       BETTER_AUTH_SECRET: test-only-ci-throwaway-secret-not-used-anywhere-else
       BETTER_AUTH_URL: http://127.0.0.1:5173
       API_PORT: "3001"
+      DOCKFLOW_HEADLESS_PART: ${{ matrix.part }}
+      DOCKFLOW_SMOKE_SHARD: ${{ matrix.smoke_shard }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -383,8 +386,13 @@ jobs:
             echo "DOCKFLOW_CHROME_BIN=$chrome_bin"
           } >> "$GITHUB_ENV"
 
-      - name: Create database schema
-        run: bun run db:push
+      # Fresh CI database: run the full reviewed migration journal
+      # before starting the app or seeding the e2e account. db:push
+      # is the local-dev convergence path and records no journal;
+      # migrate-from-empty is the bootstrap this job must prove
+      # (auth."user" et al. land via migration 0064 namespaces).
+      - name: Migrate database schema
+        run: bun run db:migrate
         timeout-minutes: 5
 
       # verify's headless section drives the real app: API on 3001,
@@ -420,7 +428,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: ci-server-logs
+          name: ci-server-logs-${{ matrix.part }}-${{ strategy.job-index }}
           path: |
             ${{ runner.temp }}/api.log
             ${{ runner.temp }}/dev.log
@@ -435,24 +443,17 @@ jobs:
   typecheck:
     name: Typecheck
     needs: changes
-    if: >-
-      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
-    # The self-hosted runner is opt-in via the repo variable
-    # DOCKFLOW_DESKTOP_RUNNER=true. Route is decided live by the
-    # Changes job (.dev/scripts/ci-changes.ts typecheckRunner):
-    # self-hosted only when variable true AND runner online AND head non-fork;
-    # variable false, runner offline, fork, or probe failure all
-    # fall back to ubuntu. (2026-12-28: runs-on pinned at run
-    # creation queued 12 Typechecks on an offline runner for
-    # hours and flipping the variable did not reroute them.)
-    # Named jobs (Typecheck/Lint/Format/Dead code) route to the
-    # self-hosted runner pool when online; heavy shards
-    # stay ubuntu (postgres services, linux tools). Queue measured
-    # 2026-12-28 22:25: 100 runs queued / 5 in progress hosted.
-    runs-on: ${{ fromJSON(needs.changes.outputs.typecheck_runner || '["ubuntu-24.04"]') }}
-    timeout-minutes: 15
+    if: ${{ !github.event.pull_request.draft }}
+    # Dynamic runner allocation (ci-runner-allocator.ts): no job
+    # is fixed to a runner or fixed-size pool. Every self-hosted
+    # runner shares the dockflow-ci label and every portable job
+    # asks for it: whichever runner is free takes the next job,
+    # total runner count is however many are enrolled.
+    # DOCKFLOW_CI_POOL=false drains to hosted. Linux/Docker/
+    # service jobs (tests, smoke-container, headless) run on
+    # elastic hosted runners.
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -466,12 +467,9 @@ jobs:
   lint:
     name: Lint
     needs: changes
-    if: >-
-      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON(needs.changes.outputs.desktop_runner || '["ubuntu-24.04"]') }}
-    timeout-minutes: 15
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -485,12 +483,9 @@ jobs:
   format:
     name: Format
     needs: changes
-    if: >-
-      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON(needs.changes.outputs.desktop_runner || '["ubuntu-24.04"]') }}
-    timeout-minutes: 15
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -504,12 +499,9 @@ jobs:
   dead-code:
     name: Dead code
     needs: changes
-    if: >-
-      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON(needs.changes.outputs.desktop_runner || '["ubuntu-24.04"]') }}
-    timeout-minutes: 15
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -520,66 +512,18 @@ jobs:
       - name: Dead code
         run: bun run dead-code
 
-  # Self-hosted runner trial (non-required, workflow_dispatch opt-in):
-  # proves the exact Typecheck provisioning (bun-deps composite,
-  # incl. its Windows caches), tsc, biome and LF line endings on
-  # the self-hosted Windows runner before DOCKFLOW_DESKTOP_RUNNER routes
-  # Typecheck there; set that variable only after a green trial.
-  # Dispatch needs write access, and the head-repo guard keeps it
-  # non-fork even if the trigger ever widens: untrusted code never
-  # runs on the self-hosted runner. Not in the Verify aggregator's needs;
-  # never a required check.
-  desktop-trial:
-    name: Self-hosted runner trial
-    if: >-
-      github.event_name == 'workflow_dispatch' && inputs.desktop_trial &&
-      (github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: [self-hosted, Windows, X64, dockflow-desktop]
-    timeout-minutes: 20
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Bun + dependencies
-        uses: ./.github/actions/bun-deps
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
-      # PowerShell, not bash: `shell: bash` on Windows is the WSL
-      # stub (no distro on the self-hosted runner). Native exit codes
-      # do not stop PowerShell 5.1, so check each one.
-      - name: Validate bun, tsc, biome, line endings
-        shell: powershell
-        run: |
-          bun --version; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          bun run typecheck; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          bunx biome --version; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          # .gitattributes forces eol=lf except declared eol=crlf
-          # files (.dev/ops/host/*.ps1); any other CRLF in the working
-          # tree means the checkout did not honour it.
-          $crlf = git ls-files --eol | Select-String 'w/crlf' |
-            Where-Object { $_.Line -notmatch 'eol=crlf' } | Select-Object -First 20
-          if ($crlf) {
-            Write-Output "::error::CRLF files in working tree:"
-            $crlf | ForEach-Object { Write-Output $_.Line }
-            exit 1
-          }
-          Write-Output "self-hosted trial: bun + tsc + biome + LF endings OK"
-
   # Required status check. Green only when every shard, named job
-  # and the app-container smoke job succeeded — or, for docs-only
-  # changes, when the docs shard succeeded and the rest skipped; or,
-  # for behind-base PRs, when every shard (docs included) skipped.
-  # Behind-base green cannot land: Up-to-date still fails, and the
-  # branch update re-runs full CI on the new head. The verdict logic
-  # is .dev/scripts/verify-aggregator.ts (unit-tested), not inline
-  # shell, so the required set cannot drift from its tests.
+  # and the app-container smoke job succeeded; skipped is failure.
+  # The verdict logic is .dev/scripts/verify-aggregator.ts
+  # (unit-tested), not inline shell.
   verify:
     name: Verify
     needs:
       [
         changes,
         docs,
-        static-tests,
+        static,
+        tests,
         build,
         smoke-container,
         headless,
@@ -590,12 +534,10 @@ jobs:
       ]
     if: >-
       always() && !cancelled() &&
-      ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft)
+      (!github.event.pull_request.draft)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
-      DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
-      BEHIND: ${{ needs.changes.outputs.behind }}
       NEEDS: ${{ toJSON(needs) }}
     steps:
       - name: Check out repository

@@ -239,23 +239,21 @@ describe('renderPluginIndex', () => {
     expect(rendered.diagnostics).toEqual([]);
     expect(rendered.client).toContain('generatedClientPlugins');
     expect(rendered.client).toContain(
-      'load: () => import("../../../../plugins/git/components/index.ts")',
+      'load: () => import("@dockflow/plugin-git/components/index")',
     );
     expect(rendered.client).toContain(
-      'load: () => import("../../../../plugins/pdf/components/index.ts")',
+      'load: () => import("@dockflow/plugin-pdf/components/index")',
     );
     expect(rendered.client.indexOf('"git"')).toBeLessThan(rendered.client.indexOf('"pdf"'));
     expect(rendered.server).toContain('generatedServerPlugins');
-    expect(rendered.server).toContain(
-      'load: () => import("../../../plugins/git/functions/index.ts")',
-    );
+    expect(rendered.server).toContain('load: () => import("@dockflow/plugin-git/functions/index")');
     const importsOf = (module: string) =>
       [...module.matchAll(/import\("([^"]+)"\)/g)].map((match) => match[1]);
     expect(importsOf(rendered.client)).toEqual([
-      '../../../../plugins/git/components/index.ts',
-      '../../../../plugins/pdf/components/index.ts',
+      '@dockflow/plugin-git/components/index',
+      '@dockflow/plugin-pdf/components/index',
     ]);
-    expect(importsOf(rendered.server)).toEqual(['../../../plugins/git/functions/index.ts']);
+    expect(importsOf(rendered.server)).toEqual(['@dockflow/plugin-git/functions/index']);
   });
 
   test('services declaration merges provided services', () => {
@@ -293,7 +291,7 @@ describe('renderPluginIndex', () => {
       { pluginId: 'broken', paths: ['plugins/broken'], reason: 'manifest.json is missing' },
     ]);
     expect([...rendered.client.matchAll(/import\("([^"]+)"\)/g)].map((match) => match[1])).toEqual([
-      '../../../../plugins/git/client.ts',
+      '@dockflow/plugin-git/client',
     ]);
   });
 });

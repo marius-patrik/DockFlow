@@ -27,7 +27,7 @@ import {
   tilesForRect,
   validateCanvasSize,
   validateShortcutSet,
-} from '../../../packages/client/src/lib/image-engine';
+} from '@dockflow/plugin-image/functions/image-engine';
 
 describe('tile model + mip pyramid (§27)', () => {
   test('tile grid, rects and dirty tiles', () => {

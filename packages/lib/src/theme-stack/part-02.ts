@@ -73,6 +73,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.omnibarBackdropBlur',
   'general.omnibarBackdropColor',
   'general.omnibarBackdropOpacity',
+  'general.commandPalettePlacement',
   'general.secondaryPanelEnabled',
   'general.secondaryPanelLocation',
   'general.tilingLayout',
@@ -272,6 +273,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.material',
   'appearance.wallpaper',
   'appearance.wallpaperCustom',
+  'appearance.wallpaperColor',
+  'appearance.wallpaperOnEmptyArea',
   'appearance.wallpaperFit',
   'appearance.wallpaperPosition',
   'appearance.wallpaperOpacity',
@@ -721,7 +724,7 @@ export const PROFILE_META_KEYS = new Set([
   // Preferred themes describe which profile to be in when Theme is
   // System, so they live outside every bucket: capturing them per
   // profile would lose them on the switch they trigger
-  // (.agents/notes/plans/vscode-panel-preferred-themes.md).
+  // (.agents/plans/vscode-panel-preferred-themes.md).
   'workbench.preferredDarkColorTheme',
   'workbench.preferredLightColorTheme',
 ]);

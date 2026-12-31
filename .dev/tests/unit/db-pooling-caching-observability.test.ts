@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { poolBudget } from '../../../packages/client/src/db/pool-budget';
-import { resolveDirectClientConfig } from '../../../packages/client/src/db/resolve-direct-client-config';
-import { resolvePoolConfig } from '../../../packages/client/src/db/resolve-pool-config';
-import { resolveReadTarget } from '../../../packages/client/src/db/resolve-read-target';
+import { parseYaml } from '@/lib/parse-yaml';
 import { cacheKey } from '../../../packages/server/src/cache-key';
 import { createCacheAside } from '../../../packages/server/src/create-cache-aside';
 import { collectDbObservability } from '../../../packages/server/src/database/collect-db-observability';
 import { evaluateDbAlerts } from '../../../packages/server/src/database/evaluate-db-alerts';
+import { poolBudget } from '../../../packages/server/src/db/pool-budget';
+import { resolveDirectClientConfig } from '../../../packages/server/src/db/resolve-direct-client-config';
+import { resolvePoolConfig } from '../../../packages/server/src/db/resolve-pool-config';
+import { resolveReadTarget } from '../../../packages/server/src/db/resolve-read-target';
 
 /**
  * DB checklist rows 15/17/19/21/23 (database.md §13/§16/§17/§19/§21):
@@ -23,7 +24,9 @@ describe('pool config (§16/§13/§21)', () => {
     expect(resolved.pool.statement_timeout).toBe(30_000);
     expect(resolved.pool.idle_in_transaction_session_timeout).toBe(60_000);
     expect(resolved.pool.application_name).toBe('dockflow-app');
-    expect(resolved.pool.options).toBe('-c TimeZone=UTC');
+    expect(resolved.pool.options).toBe(
+      '-c TimeZone=UTC -c search_path=app,auth,system,public,pg_temp',
+    );
     expect(resolved.slowLogMs).toBe(1000);
   });
 
@@ -41,7 +44,9 @@ describe('pool config (§16/§13/§21)', () => {
     expect(resolved.max).toBe(4);
     expect(resolved.pool.application_name).toBe('dockflow-app-2');
     expect(resolved.slowLogMs).toBe(-1);
-    expect(resolved.pool.options).toBe('-c TimeZone=UTC');
+    expect(resolved.pool.options).toBe(
+      '-c TimeZone=UTC -c search_path=app,auth,system,public,pg_temp',
+    );
   });
 
   test('budget counts pool + listener per instance plus reserves', () => {
@@ -305,9 +310,29 @@ describe('observability metrics round 2 (§21)', () => {
   });
 
   test('compose deployment preloads pg_stat_statements and sampled auto_explain', async () => {
-    const compose = await Bun.file(new URL('../../../docker-compose.yml', import.meta.url)).text();
-    expect(compose).toContain('shared_preload_libraries=pg_stat_statements,auto_explain');
-    expect(compose).toContain('auto_explain.sample_rate=0.1');
-    expect(compose).toContain('auto_explain.log_parameter_max_length=0');
+    const compose = parseYaml<{ services: { postgres: { command: string[] } } }>(
+      await Bun.file(new URL('../../../docker-compose.yml', import.meta.url)).text(),
+    );
+    expect(compose.services.postgres.command).toEqual([
+      'postgres',
+      '-c',
+      'shared_preload_libraries=pg_stat_statements,auto_explain',
+      '-c',
+      'pg_stat_statements.track=all',
+      '-c',
+      'auto_explain.log_min_duration=1000',
+      '-c',
+      'auto_explain.log_analyze=off',
+      '-c',
+      'auto_explain.log_timing=off',
+      '-c',
+      'auto_explain.log_buffers=off',
+      '-c',
+      'auto_explain.log_parameter_max_length=0',
+      '-c',
+      'auto_explain.sample_rate=0.1',
+      '-c',
+      'log_min_duration_statement=1000',
+    ]);
   });
 });

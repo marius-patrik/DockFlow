@@ -9,7 +9,7 @@ import {
   planProfileOnOpen,
   recognisedIccProfile,
   recognisedIccSpaceId,
-} from '../../../packages/client/src/lib/image-colour';
+} from '@dockflow/plugin-image/functions/image-colour';
 import { verifyColour } from '../../../packages/server/src/image-colour';
 
 describe('custom RGB + custom ink setup (PLAN 27)', () => {

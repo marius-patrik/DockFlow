@@ -1,3 +1,4 @@
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   applyFeatureEdit,
   capturePosition,
@@ -13,15 +14,14 @@ import {
   setHistoryCapture,
   syncLinkedParameters,
   timelineEntries,
-} from '@dockflow/client/lib/cad/history-depth';
-import type { CadDesign } from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/history-depth';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 
 /**
  * History depth procedures (Fusion parity §9, slice 34; contract
- * .agents/notes/plans/cad-history-depth.md): dependencies, checked reorder,
+ * .agents/plans/cad-history-depth.md): dependencies, checked reorder,
  * delete preview, edit fields, reference repair, per-component
  * timeline, capture position, direct↔parametric, configured
  * insert, linked-parameter sheet sync. Auto-MCP (dockflow_cad_history_*).

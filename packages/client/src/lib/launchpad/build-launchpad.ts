@@ -1,6 +1,6 @@
 /**
  * Empty-workspace launchpad sections (UX phase 12,
- * .agents/notes/plans/ux-phase12.md). Pure: the component feeds the store's
+ * .agents/plans/ux-phase12.md). Pure: the component feeds the store's
  * recent files, the conversation list and the pinned panel ids in;
  * dedupe, ordering, caps and validity filtering happen here so they
  * are unit-tested without rendering.

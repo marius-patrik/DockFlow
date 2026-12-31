@@ -1,23 +1,25 @@
 import { randomUUID } from 'node:crypto';
-import { mcpTokens } from '@dockflow/client/db/mcp-token-schema';
-import { workspaceMembers, workspaces } from '@dockflow/client/db/workspace-schema';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, isNull, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
-import { writeAuditAndOutbox } from '../audit-outbox';
+import { mcpTokens } from '../db/mcp-token-schema';
+import { oauthClients, oauthGrants } from '../db/oauth-grant-schema';
+import { workspaceMembers, workspaces } from '../db/workspace-schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { encodeKeysetCursor } from '../encode-keyset-cursor';
-import { protectedProcedure, requireDb, t } from '../procedure';
+import { revokeGrant } from '../oauth/handle-oauth-request';
+import { protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
 import { setRlsUserId } from '../workspace-rls';
+import { writeAuditAndOutbox } from '../write-audit-and-outbox';
+import { ackUiCommand } from './ack-ui-command';
+import { createMcpTokenSecret } from './create-mcp-token-secret';
+import { hashMcpToken } from './hash-mcp-token';
+import { mcpBearerConfigured } from './mcp-bearer-configured';
+import { mcpTokenPrefix } from './mcp-token-prefix';
 import { DEFAULT_MCP_TOKEN_SCOPES, normalizeMcpTokenScopes } from './normalize-mcp-token-scopes';
-import { mcpBearerConfigured } from './owner-session';
-import {
-  createMcpTokenSecret,
-  hashMcpToken,
-  mcpTokenPrefix,
-  validateMcpTokenName,
-} from './token-secret';
-import { ackUiCommand, pendingUiCommands } from './ui-command-queue';
+import { pendingUiCommands } from './pending-ui-commands';
+import { validateMcpTokenName } from './validate-mcp-token-name';
 
 /**
  * tRPC plumbing for the MCP feature: the client polls queued UI
@@ -215,6 +217,92 @@ export const mcpRouter = t.router({
           });
         }
         return { revoked: updated.length > 0 };
+      });
+    }),
+  listGrants: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(100).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      // OAuth grants (database.md §22), keyset on (created_at, id)
+      // desc like listTokens; only the caller's own grants.
+      const limit = input?.limit ?? 50;
+      const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
+      const db = requireDb();
+      const rows = await db
+        .select({
+          id: oauthGrants.id,
+          clientId: oauthGrants.clientId,
+          clientName: oauthClients.name,
+          workspaceId: oauthGrants.workspaceId,
+          workspaceName: workspaces.name,
+          workspaceRole: oauthGrants.workspaceRole,
+          scopes: oauthGrants.scopes,
+          createdAt: oauthGrants.createdAt,
+          lastUsedAt: oauthGrants.lastUsedAt,
+          revokedAt: oauthGrants.revokedAt,
+        })
+        .from(oauthGrants)
+        .innerJoin(oauthClients, eq(oauthClients.id, oauthGrants.clientId))
+        .innerJoin(workspaces, eq(workspaces.id, oauthGrants.workspaceId))
+        .where(
+          and(
+            eq(oauthGrants.userId, ctx.session.user.id),
+            cursor
+              ? or(
+                  lt(oauthGrants.createdAt, new Date(cursor.createdAt)),
+                  and(
+                    eq(oauthGrants.createdAt, new Date(cursor.createdAt)),
+                    lt(oauthGrants.id, cursor.id),
+                  ),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(oauthGrants.createdAt), desc(oauthGrants.id))
+        .limit(limit + 1);
+      const page = rows.slice(0, limit);
+      const last = page[page.length - 1];
+      return {
+        items: page.map((row) => ({
+          ...row,
+          scopes: normalizeMcpTokenScopes(row.scopes),
+        })),
+        nextCursor:
+          rows.length > limit && last
+            ? encodeKeysetCursor({ createdAt: last.createdAt.toISOString(), id: last.id })
+            : null,
+      };
+    }),
+  revokeGrant: protectedProcedure
+    .input(z.object({ id: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      requireInteractiveSession(ctx.session.session.id);
+      const db = requireDb();
+      return db.transaction(async (tx) => {
+        const [grant] = await tx
+          .select({ id: oauthGrants.id, revokedAt: oauthGrants.revokedAt })
+          .from(oauthGrants)
+          .where(and(eq(oauthGrants.id, input.id), eq(oauthGrants.userId, ctx.session.user.id)))
+          .limit(1);
+        if (!grant || grant.revokedAt) return { revoked: false };
+        await revokeGrant(tx, grant.id);
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          action: 'oauth.grant.revoked',
+          entityType: 'oauth_grant',
+          entityId: grant.id,
+          topic: 'oauth.grant.changed',
+          payload: { grantId: grant.id, change: 'revoked' },
+        });
+        return { revoked: true };
       });
     }),
   pendingUiCommands: protectedProcedure.query(({ ctx }) =>

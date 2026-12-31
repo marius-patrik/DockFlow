@@ -21,6 +21,8 @@ export interface DbAlertInput {
   pgStatStatements: boolean;
   replicationLagSeconds?: number | null;
   walArchiveFailures?: number;
+  walArchiveLastSuccessAgeSeconds?: number | null;
+  walArchiveStaleAfterSeconds?: number;
   unusedIndexes?: number;
   bloatedIndexes?: number;
 }
@@ -65,6 +67,15 @@ export function evaluateDbAlerts(input: DbAlertInput): string[] {
   }
   if ((input.walArchiveFailures ?? 0) > 0) {
     alerts.push('WAL archiving has recorded failures (pg_stat_archiver)');
+  }
+  if (
+    input.walArchiveLastSuccessAgeSeconds !== null &&
+    input.walArchiveLastSuccessAgeSeconds !== undefined &&
+    input.walArchiveLastSuccessAgeSeconds > (input.walArchiveStaleAfterSeconds ?? 3600)
+  ) {
+    alerts.push(
+      'WAL archiving last succeeded over an hour ago (archive_command may be failing silently)',
+    );
   }
   if ((input.unusedIndexes ?? 0) > 20) {
     alerts.push('more than 20 indexes have never been scanned');

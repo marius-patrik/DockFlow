@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { evaluateDocument } from '../../../packages/client/src/lib/illustrator/evaluate';
+import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
 import {
   computeEdges,
   computeFaces,
@@ -16,8 +16,8 @@ import {
   setLivePaintGap,
   shapeBuilder,
   shaperScribble,
-} from '../../../packages/client/src/lib/illustrator/live-paint';
-import { closeGaps } from '../../../packages/client/src/lib/illustrator/live-paint-geometry';
+} from '@dockflow/plugin-vector/functions/illustrator/live-paint';
+import { closeGaps } from '@dockflow/plugin-vector/functions/illustrator/live-paint-geometry';
 import {
   createDocument,
   fillItem,
@@ -26,8 +26,8 @@ import {
   strokeItem,
   type VectorDocument,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
-import type { ClipperLike } from '../../../packages/client/src/lib/illustrator/pathfinder';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import type { ClipperLike } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 
 // Real Clipper2 WASM, same module the server router loads.
 const clipperSpecifier: string = 'clipper2-wasm/dist/es/clipper2z.js';

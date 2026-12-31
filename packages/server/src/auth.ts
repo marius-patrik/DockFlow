@@ -1,94 +1,32 @@
-import { sign } from 'node:crypto';
 import { passkey } from '@better-auth/passkey';
-import * as authSchema from '@dockflow/client/db/auth-schema';
-import { getDb } from '@dockflow/client/db/index';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError } from 'better-auth/api';
 import { twoFactor } from 'better-auth/plugins';
 import { count } from 'drizzle-orm';
 import { acceptInviteForNewUser } from './accept-invite-signup';
+import { appleClientSecret } from './auth-apple-client-secret';
+import { getDb } from './db';
+import * as authSchema from './db/auth-schema';
 import { decideSignupAllowed } from './decide-signup-allowed';
-import { peekInviteSignupGrant } from './invite-signup-grant';
-import { type PasskeyConfig, resolvePasskeyConfig } from './resolve-passkey-config';
-import { resolveServerConfig, type ServerConfig } from './resolve-server-config';
+import { getPasskeyConfig } from './get-passkey-config';
+import { getServerConfig } from './get-server-config';
+import { peekInviteSignupGrant } from './peek-invite-signup-grant';
 
-let serverConfigInstance: ServerConfig | undefined;
+export const githubConfigured = Boolean(
+  process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET,
+);
 
-/**
- * Lazy server-config singleton. Resolving config validates env and
- * throws on invalid/unsafe values (e.g. production or a non-loopback
- * bind without BETTER_AUTH_SECRET), so it must not run at import time:
- * CI smokes import auth/the tRPC router with no DATABASE_URL/.env just
- * to enumerate procedures (#351). The API server calls this (and
- * getAuth()) at startup, so a real deployment still fails fast.
- */
-export function getServerConfig(): ServerConfig {
-  serverConfigInstance ??= resolveServerConfig(process.env);
-  return serverConfigInstance;
-}
+export const googleConfigured = Boolean(
+  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
+);
 
-function base64url(value: string | Buffer): string {
-  return Buffer.from(value).toString('base64url');
-}
-
-/**
- * Apple does not issue a static client secret: it is an ES256 JWT signed
- * with the .p8 key from the Apple Developer portal. Generate it at startup
- * from APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY, or accept a
- * pre-generated APPLE_CLIENT_SECRET.
- */
-function appleClientSecret(): string | undefined {
-  if (process.env.APPLE_CLIENT_SECRET) return process.env.APPLE_CLIENT_SECRET;
-  const teamId = process.env.APPLE_TEAM_ID;
-  const keyId = process.env.APPLE_KEY_ID;
-  const privateKey = process.env.APPLE_PRIVATE_KEY?.replace(/\\n/g, '\n');
-  const clientId = process.env.APPLE_CLIENT_ID;
-  if (!teamId || !keyId || !privateKey || !clientId) return undefined;
-
-  const now = Math.floor(Date.now() / 1000);
-  const header = base64url(JSON.stringify({ alg: 'ES256', kid: keyId }));
-  const payload = base64url(
-    JSON.stringify({
-      iss: teamId,
-      iat: now,
-      exp: now + 60 * 60 * 24 * 180,
-      aud: 'https://appleid.apple.com',
-      sub: clientId,
-    }),
-  );
-  const signature = sign('sha256', Buffer.from(`${header}.${payload}`), {
-    key: privateKey,
-    dsaEncoding: 'ieee-p1363',
-  });
-  return `${header}.${payload}.${base64url(signature)}`;
-}
-
-const githubConfigured = Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
-const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
-// Presence only: signing the Apple secret happens in createAuth(), so
-// importing this module never throws (CI smokes import the tRPC router
 // with no DATABASE_URL/.env; auth is constructed on first real use).
-const appleConfigured = Boolean(
+export const appleConfigured = Boolean(
   process.env.APPLE_CLIENT_ID &&
     (process.env.APPLE_CLIENT_SECRET ||
       (process.env.APPLE_TEAM_ID && process.env.APPLE_KEY_ID && process.env.APPLE_PRIVATE_KEY)),
 );
-
-// Passkeys bind to one RP ID (registrable domain), never hardcoded:
-// explicit PASSKEY_RP_ID/PASSKEY_ORIGIN win, otherwise the config
-// derives from the deployment's trusted https origins
-// (resolve-passkey-config.ts, TODO row 150). Lazy like server config:
-// resolving validates env, so import stays side-effect free.
-let passkeyConfigInstance: PasskeyConfig | undefined;
-let passkeyConfigResolved = false;
-export function getPasskeyConfig(): PasskeyConfig | undefined {
-  if (!passkeyConfigResolved) {
-    passkeyConfigInstance = resolvePasskeyConfig(process.env, getServerConfig());
-    passkeyConfigResolved = true;
-  }
-  return passkeyConfigInstance;
-}
 
 export const configuredProviders = {
   github: githubConfigured,
@@ -134,7 +72,7 @@ function createAuth() {
       // (2026-12-28). 5 min revocation lag is the trade-off.
       cookieCache: { enabled: true, maxAge: 5 * 60 },
     },
-    // TOTP + backup codes (.agents/notes/requirements/login-2fa.md). Email OTP stays
+    // TOTP + backup codes (.agents/requirements/login-2fa.md). Email OTP stays
     // off: no mail sender is configured, so it would fake a channel.
     plugins: [
       twoFactor({ issuer: 'Dockflow' }),
@@ -206,7 +144,7 @@ function createAuth() {
     user: {
       additionalFields: {
         // Read-only on the session user; clients cannot set it at
-        // sign-up or profile update (.agents/notes/plans/host-access.md).
+        // sign-up or profile update (.agents/plans/host-access.md).
         hostAccess: {
           type: 'boolean',
           required: false,

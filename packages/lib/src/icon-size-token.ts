@@ -1,6 +1,6 @@
 /**
  * The three shared Dockflow icon-size tokens
- * (.agents/notes/plans/icon-size-tokens.md). Numeric icon props bucket into
+ * (.agents/plans/icon-size-tokens.md). Numeric icon props bucket into
  * small / base / large; the rendered size always comes from CSS:
  * --icon-size-sm, --icon-size or --icon-size-lg.
  */

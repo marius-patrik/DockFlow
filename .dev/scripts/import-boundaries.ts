@@ -1,15 +1,15 @@
 /**
- * Import boundaries (.agents/notes/plans/autonomy.md item 4, no new dependency):
+ * Import boundaries (.agents/plans/autonomy.md item 4, no new dependency):
  * the mandated client/server split ("everything through the
  * server, client frontend only") enforced statically, so a stray
  * runtime import cannot pull server code (secrets, fs, DB) into the
  * browser bundle or client code into the API process.
  *
- * Zones by path under packages/client/src/:
- *   client  components/ panels/ store/ hooks/ i18n/ App.tsx index.tsx
- *   server  server/
- *   db      db/
- *   lib     lib/ (shared; imported by both sides)
+ * Zones by path:
+ *   client  packages/client/src/ components/ panels/ store/ hooks/ i18n/ App.tsx index.tsx
+ *   server  packages/server/src/ (except db/)
+ *   db      packages/server/src/db/ (schema ownership: server package, row 73)
+ *   lib     packages/client/src/lib/ (shared; imported by both sides)
  *   core    packages/lib/src/ (@dockflow/lib, extracted shared core)
  *
  * Rules:
@@ -17,10 +17,13 @@
  *           type-only imports of server/ are the tRPC contract
  *           (AppRouter) and stay legal.
  *   server  no import (runtime or type) of client zones.
- *   db      no import of client zones or server/.
- *   core    no import (runtime or type) of client/server/db zones and
- *           no runtime node: specifiers or bun — lib never depends on the apps
- *           (multipackage plan); client/server may import core.
+ *   db      no import of client zones (server/ is its own package).
+ *   core    no import (runtime or type) of client/db zones, no runtime
+ *           import of server, and no runtime node: specifiers or bun —
+ *           lib never depends on the apps (multipackage plan);
+ *           client/server may import core. Type-only server imports are
+ *           the tRPC contract (AppRouter in @dockflow/lib/trpc), erased
+ *           at runtime exactly as in the client zone.
  *   plugin  plugins/<name>/ (@dockflow/plugin-<name>): no import of
  *           client/server/db/lib zones, no runtime node:/bun, and no
  *           import of another plugin — cooperation is typed Cordis
@@ -36,11 +39,11 @@
  * Exit 1 on any violation beyond the baseline; stale baseline
  * entries warn so the allowlist shrinks.
  */
-
 import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
 import { stringifyYaml } from '../../packages/client/src/lib/stringify-yaml';
+import { toPosixPath } from './posix-path';
 
 const root = path.resolve(import.meta.dir, '../..');
 const baselinePath = path.join(root, 'import-boundaries-baseline.yaml');
@@ -48,7 +51,7 @@ const baselinePath = path.join(root, 'import-boundaries-baseline.yaml');
 export type Zone = 'client' | 'server' | 'db' | 'lib' | 'core' | 'plugin' | 'other';
 
 export function zoneOf(file: string): Zone {
-  const rel = file.replaceAll('\\', '/').replace(/^\.?\//, '');
+  const rel = toPosixPath(file).replace(/^\.?\//, '');
   if (rel === 'packages/client/src/App.tsx' || rel === 'packages/client/src/index.tsx')
     return 'client';
   if (rel.startsWith('packages/server/src/')) return 'server';
@@ -112,7 +115,9 @@ export function targetZone(fromFile: string, specifier: string): Zone | 'node' |
     rel =
       slash === -1 ? `plugins/${rest}` : `plugins/${rest.slice(0, slash)}/${rest.slice(slash + 1)}`;
   } else if (specifier.startsWith('.')) {
-    rel = path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), specifier));
+    rel = path.posix.normalize(
+      path.posix.join(path.posix.dirname(toPosixPath(fromFile)), specifier),
+    );
   } else {
     return 'external';
   }
@@ -126,27 +131,34 @@ export interface Violation {
   rule: string;
 }
 
-const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
+export const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   client: ['server', 'db', 'node'],
   lib: ['server', 'db', 'node'],
   core: ['node'],
   plugin: ['node'],
 };
-const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
+export const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   server: ['client'],
   db: ['client', 'server'],
   core: ['client', 'server', 'db', 'lib'],
   plugin: ['client', 'server', 'db', 'lib'],
 };
 
-export function checkFile(file: string, text: string): Violation[] {
+export function checkFile(rawFile: string, text: string): Violation[] {
+  // Windows glob results carry backslashes; every check below (own
+  // plugin, relative resolution, violation identity) is POSIX.
+  const file = toPosixPath(rawFile);
   const zone = zoneOf(file);
   if (zone === 'other') return [];
   const violations: Violation[] = [];
   for (const ref of extractImports(text)) {
     const target = targetZone(file, ref.specifier);
     const runtimeBad = !ref.typeOnly && (RUNTIME_FORBIDDEN[zone]?.includes(target) ?? false);
-    const anyBad = ANY_FORBIDDEN[zone]?.includes(target) ?? false;
+    const anyBad =
+      (ANY_FORBIDDEN[zone]?.includes(target) ?? false) &&
+      // Type-only server import from core is the tRPC contract, erased
+      // at runtime (same allowance the client zone already has).
+      !(zone === 'core' && ref.typeOnly && target === 'server');
     const typeDbBad = zone === 'client' && ref.typeOnly && target === 'db';
     const ownPlugin = file.match(/^plugins\/([^/]+)\//)?.[1];
     const targetPlugin =
@@ -173,7 +185,7 @@ export function checkFile(file: string, text: string): Violation[] {
 }
 
 export function violationKey(v: Violation): string {
-  return `${v.file} -> ${v.specifier}`;
+  return `${toPosixPath(v.file)} -> ${v.specifier}`;
 }
 
 function scan(): Violation[] {
@@ -181,6 +193,7 @@ function scan(): Violation[] {
     ...globSync('packages/{client,server,lib}/src/**/*.{ts,tsx}', { cwd: root }),
     ...globSync('plugins/*/{components,functions}/**/*.{ts,tsx}', { cwd: root }),
   ]
+    .map(toPosixPath)
     .filter(
       (f) =>
         !f.startsWith('packages/client/src/components/hairline/') &&
@@ -198,9 +211,11 @@ if (import.meta.main) {
     console.log(`import-boundaries: baseline written (${allow.length} allowlisted)`);
     process.exit(0);
   }
-  const baseline: string[] = existsSync(baselinePath)
-    ? (parseYaml<{ allow?: string[] }>(readFileSync(baselinePath, 'utf8')).allow ?? [])
-    : [];
+  const baseline: string[] = (
+    existsSync(baselinePath)
+      ? (parseYaml<{ allow?: string[] }>(readFileSync(baselinePath, 'utf8')).allow ?? [])
+      : []
+  ).map(toPosixPath);
   const allowed = new Set(baseline);
   const fresh = violations.filter((v) => !allowed.has(violationKey(v)));
   const seen = new Set(violations.map(violationKey));

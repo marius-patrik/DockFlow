@@ -1,6 +1,6 @@
 /**
  * OS notification preference types and stock defaults (UX phase 25,
- * .agents/notes/plans/ux-phase25.md). Defaults reproduce stock behaviour:
+ * .agents/plans/ux-phase25.md). Defaults reproduce stock behaviour:
  * no OS banner ever, and if the user opts in, only while away.
  */
 

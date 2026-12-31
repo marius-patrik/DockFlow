@@ -7,8 +7,8 @@ import { promisify } from 'node:util';
 import {
   detectFormat,
   FORMAT_REGISTRY,
-} from '../../../packages/client/src/lib/image-access-formats';
-import { classifyBytes, classifyDrop } from '../../../packages/client/src/lib/image-import';
+} from '@dockflow/plugin-image/functions/image-access-formats';
+import { classifyBytes, classifyDrop } from '@dockflow/plugin-image/functions/image-import';
 import { createDocument, importImage } from '../../../packages/server/src/image-core';
 import { masterPixels } from '../../../packages/server/src/image-depth';
 import { importDocumentFormat } from '../../../packages/server/src/image-formats';

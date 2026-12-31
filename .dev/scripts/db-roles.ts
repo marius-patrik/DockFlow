@@ -27,107 +27,16 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { buildRoleUrl } from './build-role-url';
+import { parseDbRolesArgs } from './parse-db-roles-args';
+import { readEnvValue } from './read-env-value';
+import { redactUrl } from './redact-url';
+import { updateEnvText } from './update-env-text';
 
 export interface DbRolesArgs {
   mode: 'check' | 'apply' | 'rollback';
   writeEnv: boolean;
   envFile: string;
-}
-
-export function parseDbRolesArgs(argv: string[]): DbRolesArgs {
-  let mode: DbRolesArgs['mode'] | null = null;
-  let writeEnv = false;
-  let envFile = '.env';
-  let envFileSeen = false;
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === '--check' || arg === '--apply' || arg === '--rollback') {
-      // Fail closed: a second mode flag must never silently win over
-      // the first on a host-provisioning command.
-      if (mode !== null) throw new Error('choose exactly one of --check, --apply, --rollback');
-      mode = arg.slice(2) as DbRolesArgs['mode'];
-    } else if (arg === '--write-env') writeEnv = true;
-    else if (arg === '--env-file') {
-      const value = argv[i + 1];
-      if (!value || value.startsWith('--')) throw new Error('--env-file needs a path');
-      if (envFileSeen) throw new Error('--env-file given more than once');
-      envFileSeen = true;
-      envFile = value;
-      i += 1;
-    } else if (arg === '--') continue;
-    else throw new Error(`unknown argument: ${arg}`);
-  }
-  const resolvedMode = mode ?? 'check';
-  if (writeEnv && resolvedMode === 'check') {
-    throw new Error('--write-env only applies to --apply and --rollback');
-  }
-  return { mode: resolvedMode, writeEnv, envFile };
-}
-
-/**
- * Set KEY=value lines in env-file text, preserving everything else.
- * Duplicate KEY lines collapse to the first position: a stale second
- * DATABASE_URL/DATABASE_RLS_ENFORCEMENT line must not override the
- * enforcement flip depending on the loader's duplicate handling.
- */
-export function updateEnvText(text: string, updates: Record<string, string>): string {
-  let out = text;
-  for (const [key, value] of Object.entries(updates)) {
-    if (!/^[A-Z_][A-Z0-9_]*$/.test(key)) throw new Error(`invalid env key: ${key}`);
-    if (/[\r\n]/.test(value)) throw new Error(`env value for ${key} must be a single line`);
-    const line = `${key}=${/[\s#"]/.test(value) ? JSON.stringify(value) : value}`;
-    let replaced = false;
-    const lines = out.split('\n').filter((existing) => {
-      if (!existing.startsWith(`${key}=`)) return true;
-      if (replaced) return false;
-      replaced = true;
-      return true;
-    });
-    out = replaced
-      ? lines.map((existing) => (existing.startsWith(`${key}=`) ? line : existing)).join('\n')
-      : `${out.replace(/\n?$/, '\n')}${line}\n`;
-  }
-  return out;
-}
-
-/**
- * Read one KEY=value from env-file text (quotes stripped), or null.
- * The last occurrence wins, matching env loaders, so rollback reads
- * the DATABASE_URL that was actually in effect from a backup that
- * carries duplicate lines.
- */
-export function readEnvValue(text: string, key: string): string | null {
-  const matches = [...text.matchAll(new RegExp(`^${key}=(.*)$`, 'gm'))];
-  const match = matches[matches.length - 1];
-  if (!match) return null;
-  const raw = (match[1] ?? '').trim();
-  if (raw.startsWith('"') && raw.endsWith('"')) {
-    try {
-      return JSON.parse(raw) as string;
-    } catch {
-      return raw.slice(1, -1);
-    }
-  }
-  return raw || null;
-}
-
-/** Admin URL with user/password swapped for a provisioned role. */
-export function buildRoleUrl(adminUrl: string, user: string, password: string): string {
-  const url = new URL(adminUrl);
-  url.username = encodeURIComponent(user);
-  url.password = encodeURIComponent(password);
-  return url.toString();
-}
-
-/** URL with the password masked, safe to print. */
-export function redactUrl(raw: string): string {
-  try {
-    const url = new URL(raw);
-    if (url.password) url.password = '***';
-    return url.toString();
-  } catch {
-    return '(unparseable url)';
-  }
 }
 
 function loadEnvFile(envFile: string): Record<string, string | undefined> {
@@ -256,7 +165,7 @@ async function apply(args: DbRolesArgs, env: Record<string, string | undefined>)
     }
     const owners = await client.query<{ owner: string }>(
       `select distinct pg_get_userbyid(relowner) as owner from pg_class
-        where relnamespace in ('public'::regnamespace)
+        where relnamespace in (select oid from pg_namespace where nspname in ('app','auth','system','public'))
           and relkind in ('r', 'p', 'S', 'v', 'm', 'f')`,
     );
     const foreignOwners = owners.rows.map((r) => r.owner).filter((o) => o !== names.migrator);
@@ -284,29 +193,30 @@ async function apply(args: DbRolesArgs, env: Record<string, string | undefined>)
       await client.query(rows[0]?.stmt ?? '');
     }
     await client.query(`alter role "${names.panel}" nologin`);
-    // Ownership to the migrator: tables/sequences/views in public,
+    // Ownership to the migrator: tables/sequences/views in app/auth/system,
     // functions in public + dockflow_private, the private schema.
     await client.query(
       `do $$
        declare r record;
        begin
          for r in
-           select c.relname, c.relkind from pg_class c
-            where c.relnamespace = 'public'::regnamespace
+           select n.nspname as schemaname, c.relname, c.relkind from pg_class c
+            join pg_namespace n on n.oid = c.relnamespace
+            where n.nspname in ('app', 'auth', 'system', 'public')
               and c.relkind in ('r', 'p', 'S', 'v', 'm', 'f')
               and pg_get_userbyid(c.relowner) <> '${names.migrator}'
          loop
-           execute format('alter %s public.%I owner to "${names.migrator}"',
+           execute format('alter %s %I.%I owner to "${names.migrator}"',
              case r.relkind when 'S' then 'sequence' when 'v' then 'view'
                             when 'm' then 'materialized view' when 'f' then 'foreign table'
                             else 'table' end,
-             r.relname);
+             r.schemaname, r.relname);
          end loop;
          for r in
            select n.nspname, p.proname,
                   pg_get_function_identity_arguments(p.oid) as args, p.prokind
              from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-            where n.nspname in ('public', 'dockflow_private')
+            where n.nspname in ('app', 'auth', 'system', 'public', 'dockflow_private')
               and pg_get_userbyid(p.proowner) <> '${names.migrator}'
          loop
            execute format('alter %s %I.%I(%s) owner to "${names.migrator}"',
@@ -323,10 +233,10 @@ async function apply(args: DbRolesArgs, env: Record<string, string | undefined>)
     // --rollback (DATABASE_URL back, enforcement=warn) still serves.
     if (![names.app, names.migrator, names.panel].includes(previousUser)) {
       await client.query(
-        `grant select, insert, update, delete on all tables in schema public to "${previousUser}"`,
+        `grant select, insert, update, delete on all tables in schema app, auth, system to "${previousUser}"`,
       );
       await client.query(
-        `grant usage, select, update on all sequences in schema public to "${previousUser}"`,
+        `grant usage, select, update on all sequences in schema app, auth, system to "${previousUser}"`,
       );
     }
     // Second pass now that the helper is migrator-owned: FORCE RLS,

@@ -1,14 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { createInstance } from 'i18next';
 import { exportLanguagePack } from '../../../packages/client/src/lib/language-pack/export-language-pack';
 import {
   languageFallbackChain,
   matchPreferredLanguage,
   truncateLanguageId,
 } from '../../../packages/client/src/lib/language-pack/fallback-chain';
-import {
-  packResourceBundle,
-  renderIcuPackMessage,
-} from '../../../packages/client/src/lib/language-pack/format-pack-message';
 import { importLanguagePack } from '../../../packages/client/src/lib/language-pack/import-language-pack';
 import {
   installLanguagePack,
@@ -17,8 +14,12 @@ import {
   setLanguagePackEnabled,
 } from '../../../packages/client/src/lib/language-pack/language-pack-registry';
 import type { LanguagePack } from '../../../packages/client/src/lib/language-pack/language-pack-types';
+import { packResourceBundle } from '../../../packages/client/src/lib/language-pack/pack-resource-bundle';
+import { renderIcuPackMessage } from '../../../packages/client/src/lib/language-pack/render-icu-pack-message';
+import { sourceCatalogueOptions } from '../../../packages/client/src/lib/language-pack/source-catalogue-options';
 import { validateLanguagePack } from '../../../packages/client/src/lib/language-pack/validate-language-pack';
-import { unzipFiles, zipFiles } from '../../../packages/client/src/lib/profile-zip';
+import { unzipFiles } from '../../../packages/client/src/lib/unzip-files';
+import { zipFiles } from '../../../packages/client/src/lib/zip-files';
 
 function pack(overrides: Partial<LanguagePack> = {}): LanguagePack {
   return {
@@ -59,6 +60,19 @@ describe('fallback chain and discovery (row 86)', () => {
     expect(resolvePackMessage([pack()], 'sk-SK', 'music.queue')?.locale).toBe('cs');
     expect(resolvePackMessage([pack()], 'sk', 'language.title')?.message).toBe('Jazyk');
     expect(resolvePackMessage([pack()], 'sk', 'missing.key')).toBeNull();
+    // Exact language beats fallback even when the fallback pack is
+    // later in layering order; within one language step, later wins.
+    const exact = pack({ messages: { sk: { 'language.title': 'Jazyk (sk)' } } });
+    const fallbackLater = pack({
+      messages: { cs: { 'language.title': 'Jazyk (cs)' } },
+    });
+    expect(resolvePackMessage([exact, fallbackLater], 'sk', 'language.title')?.message).toBe(
+      'Jazyk (sk)',
+    );
+    const exactLater = pack({ messages: { sk: { 'language.title': 'Jazyk (sk 2)' } } });
+    expect(resolvePackMessage([exact, exactLater], 'sk', 'language.title')?.message).toBe(
+      'Jazyk (sk 2)',
+    );
   });
 
   test('discovery matches preferred list against installed languages', () => {
@@ -105,6 +119,33 @@ describe('payload formats (row 85)', () => {
     });
   });
 
+  test('CS plural forms render 1 / 2-4 / 5+ through i18next count', async () => {
+    const bundle = packResourceBundle(
+      pack({
+        messages: {
+          cs: {
+            'music.queue.count#one': '{count} skladba',
+            'music.queue.count#few': '{count} skladby',
+            'music.queue.count#other': '{count} skladeb',
+          },
+        },
+      }),
+      'cs',
+    );
+    const instance = createInstance();
+    await instance.init({ lng: 'cs', resources: { cs: { translation: bundle } } });
+    expect(instance.t('music.queue.count', { count: 1 })).toBe('1 skladba');
+    expect(instance.t('music.queue.count', { count: 3 })).toBe('3 skladby');
+    expect(instance.t('music.queue.count', { count: 5 })).toBe('5 skladeb');
+  });
+
+  test('source catalogue options carry keys, texts and the reverse map', async () => {
+    const options = await sourceCatalogueOptions();
+    expect(options.catalogueKeys).toContain('languageMenu.enablePack');
+    expect(options.catalogueMessages?.['languageMenu.enablePack']).toBe('Enable {{name}}');
+    expect(options.sourceCatalogue?.['Enable {{name}}']).toBe('languageMenu.enablePack');
+  });
+
   test('ICU packs register raw and render through the post-processor path', () => {
     const icu = pack({
       messageFormat: 'icu',
@@ -132,7 +173,7 @@ describe('payload formats (row 85)', () => {
       'language.current': 'Current language: {{name}}',
     });
     expect(result.ok).toBe(false);
-    expect(result.errors.join(' ')).toContain('placeholders');
+    expect(result.errors.join(' ')).toContain('sk:language.current: placeholders');
     const good = pack({ messages: { sk: { 'language.current': 'Aktuálny jazyk: {name}' } } });
     expect(
       validateLanguagePack(good, [], { 'language.current': 'Current language: {{name}}' }).ok,
@@ -147,7 +188,9 @@ describe('distribution interop (row 86)', () => {
       'duplicate key',
     );
     // Same key in sibling objects is fine.
-    const ok = new Blob(['{"contents":{"dockflow/shell":{"a.b":"1"},"dockflow/music":{"a.b":"2"}}}']);
+    const ok = new Blob([
+      '{"contents":{"dockflow/shell":{"a.b":"1"},"dockflow/music":{"a.b":"2"}}}',
+    ]);
     await expect(importLanguagePack(ok, 'override.cs.i18n.json')).rejects.toThrow('more than one');
   });
 
@@ -196,6 +239,7 @@ describe('distribution interop (row 86)', () => {
     const files = await unzipFiles(exportLanguagePack(imported));
     expect(files['extension/package.nls.sk.json']).toContain('Slovenčina');
     expect(files['extension/l10n/bundle.l10n.sk.json']).toContain('language.title');
+    expect(JSON.parse(files['extension/package.json'] as string).l10n).toBe('./l10n');
     const reimported = await importLanguagePack(exportLanguagePack(imported), 'sk.vsix');
     expect(reimported.foreignMessages?.sk?.vscode?.['workbench.action.files.save']).toBe('Uložiť');
     expect(reimported.messages.sk?.['language.title']).toBe('Jazyk');

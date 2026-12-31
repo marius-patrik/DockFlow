@@ -1,6 +1,6 @@
 /**
  * Surface creation + boundary editing engine (Fusion parity §5,
- * slice 32; contract .agents/notes/plans/cad-surfaces.md). Pure catalogue +
+ * slice 32; contract .agents/plans/cad-surfaces.md). Pure catalogue +
  * resolution shared by the panel, the cad.surface.* procedures
  * (auto-MCP) and tests; the OCCT kernel re-derives geometry from
  * the same fields. Units are mm. Junk-tolerant: never throws.
@@ -18,7 +18,7 @@ import type {
   CadTrimKeepSide,
   CadTrimSurfaceFeature,
   CadTrimTool,
-} from '../cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
 
 export type {
   CadExtendEdge,

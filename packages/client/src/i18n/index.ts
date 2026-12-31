@@ -1,16 +1,14 @@
+import { applyHtmlDirection } from '@dockflow/lib/layout-direction/apply-html-direction';
+import { registerShellHost } from '@dockflow/lib/shell-host/register-shell-host';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { matchPreferredLanguage, languageFallbackChain } from '@/lib/language-pack/fallback-chain';
-import {
-  packResourceBundle,
-  renderIcuPackMessage,
-} from '@/lib/language-pack/format-pack-message';
-import {
-  installedPackLanguages,
-  loadLanguagePacks,
-} from '@/lib/language-pack/language-pack-registry';
-import { applyHtmlDirection } from '@/lib/layout-direction/apply-html-direction';
+import { languageFallbackChain, matchPreferredLanguage } from '@/lib/language-pack/fallback-chain';
+import { installedPackLanguages } from '@/lib/language-pack/installed-pack-languages';
+import { invalidateLanguagePackCache } from '@/lib/language-pack/language-pack-cache';
+import { loadLanguagePacks } from '@/lib/language-pack/load-language-packs';
+import { packResourceBundle } from '@/lib/language-pack/pack-resource-bundle';
+import { renderIcuPackMessage } from '@/lib/language-pack/render-icu-pack-message';
 import { createLocaleBundleLoader } from './locale-bundle-loader';
 import { createMissingKeyReloader } from './missing-key-reloader';
 
@@ -69,6 +67,27 @@ export async function ensureLanguage(code: string): Promise<void> {
   // A pack installed for the already-active language changes no
   // language event, but its declared direction still applies.
   syncHtmlLang(code);
+}
+
+/**
+ * Re-layer packs after enable/disable/remove: pack strings were merged
+ * into the i18next bundles, so unlayering means re-registering the
+ * built-in bundles (which overwrites pack overrides) and dropping
+ * pack-only languages outright, then applying the enabled packs again.
+ * `changedLanguageIds` names languages of a just-removed pack, which
+ * the registry no longer lists.
+ */
+export async function refreshLanguagePacks(changedLanguageIds: string[] = []): Promise<void> {
+  invalidateLanguagePackCache();
+  const packLanguageIds = loadLanguagePacks().flatMap((pack) => Object.keys(pack.messages));
+  for (const languageId of new Set([...packLanguageIds, ...changedLanguageIds])) {
+    if (!['en', 'cs', 'sk'].includes(languageId)) {
+      i18n.removeResourceBundle(languageId, 'translation');
+    }
+  }
+  await localeBundles.reloadLoaded();
+  applyLanguagePacks();
+  if (i18n.language) syncHtmlLang(i18n.language);
 }
 
 // First run (plan §4.4): best installed pack or built-in locale for
@@ -159,3 +178,11 @@ syncHtmlLang(i18n.language);
 i18n.on('languageChanged', syncHtmlLang);
 
 export default i18n;
+
+// Lib/plugin surfaces read language/translate through the shell host,
+// never by importing the client i18n instance (import-boundaries gate).
+registerShellHost({
+  language: () => i18n.language,
+  ensureLanguage,
+  translate: (key) => i18n.t(key),
+});

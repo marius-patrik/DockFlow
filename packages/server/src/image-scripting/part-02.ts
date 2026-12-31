@@ -1,7 +1,13 @@
 /** Part 2 of 3 — split from ../image-scripting.ts; entry re-exports all parts. */
 import { createContext, runInContext } from 'node:vm';
-import type { AutomationStep, PluginManifest } from '@dockflow/client/lib/image-automation';
-import { missingPermissions, SCRIPT_API_VERSION } from '@dockflow/client/lib/image-scripting';
+import type {
+  AutomationStep,
+  PluginManifest,
+} from '@dockflow/plugin-image/functions/image-automation';
+import {
+  missingPermissions,
+  SCRIPT_API_VERSION,
+} from '@dockflow/plugin-image/functions/image-scripting';
 import sharp from 'sharp';
 import { applyAutomationStep } from '../image-automation';
 import {
@@ -13,14 +19,17 @@ import {
   resizeCanvas,
   selectionMask,
 } from '../image-core';
-import type { ApplyState, ScriptExtras, ScriptOp, ScriptResult } from './part-01';
 import {
+  type ApplyState,
   BOOTSTRAP,
   clamp,
   layerByName,
   morphSelection,
   paintSelection,
   parseColor,
+  type ScriptExtras,
+  type ScriptOp,
+  type ScriptResult,
   scriptDocumentSummary,
   str,
 } from './part-01';

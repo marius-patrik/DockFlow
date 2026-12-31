@@ -1,6 +1,6 @@
-import { languageShares } from '@dockflow/client/lib/github-code';
-import { parseTopics } from '@dockflow/client/lib/github-repo-home';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { languageShares } from '@dockflow/plugin-forge/functions/github-code';
+import { parseTopics } from '@dockflow/plugin-forge/functions/github-repo-home';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';
@@ -8,7 +8,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub code browsing + repository home (parity slice 8,
- * .agents/notes/requirements/github.md §3; contract .agents/notes/plans/github-client.md).
+ * .agents/requirements/github.md §3; contract .agents/plans/github-client.md).
  * Languages/contributors/latest-commit/community sidebar data, blame
  * (GraphQL), code search, in-app file create/edit/delete/rename/upload,
  * and ZIP/tarball archive download. Octokit server-side with the

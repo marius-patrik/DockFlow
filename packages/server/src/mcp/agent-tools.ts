@@ -2,10 +2,10 @@ import { tool } from 'ai';
 import { z } from 'zod';
 import type { Context } from '../procedure';
 import { callDockflowTool } from './call-tool';
-import { searchTools } from './registry';
+import { searchTools } from './search-tools';
 
 /**
- * Agent consumption of the MCP registry (.agents/notes/plans/mcp-app-api.md):
+ * Agent consumption of the MCP registry (.agents/plans/mcp-app-api.md):
  * two meta-tools over the same registry/gates/session, because 200+
  * tool schemas per request would swamp small gateway models.
  */

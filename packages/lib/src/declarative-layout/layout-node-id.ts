@@ -6,7 +6,7 @@ import type { LayoutNode } from './types';
  * path (`element@$.root.children[0]`), so re-rendering the same
  * document never remounts the shell (the v8 lesson) and edit
  * operations can address every node.
- * Contract: .agents/notes/plans/declarative-layout.md
+ * Contract: .agents/plans/declarative-layout.md
  */
 export function layoutNodeId(node: LayoutNode, path: string): string {
   if (node.id) return node.id;

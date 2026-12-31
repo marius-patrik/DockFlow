@@ -19,7 +19,7 @@ import {
   textureAlpha,
   tipAlpha,
   transferAlpha,
-} from '../../../packages/client/src/lib/image-painting';
+} from '@dockflow/plugin-image/functions/image-painting';
 
 describe('image painting & brush verification (§49)', () => {
   test('catalogue search folds diacritics', () => {

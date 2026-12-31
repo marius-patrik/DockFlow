@@ -5,14 +5,14 @@
  * document title/language metadata, tagged-PDF structure manifest,
  * caption-track validation, screen-reader announcements and the
  * check-on-save/export gate. Pure and server-usable; contract
- * .agents/notes/requirements/document-accessibility.md.
+ * .agents/requirements/document-accessibility.md.
  */
 
 export type {
   A11yMetadata,
   A11ySettings,
   HeadingEntry,
-} from './accessibility/part-01';
+} from '@dockflow/plugin-document/functions/accessibility/part-01';
 /** Split into declaration parts under ./accessibility/ so no single file is a god-file. */
 export {
   A11Y_LANGUAGES,
@@ -24,7 +24,7 @@ export {
   isValidLanguageTag,
   normalizeA11yMetadata,
   normalizeA11ySettings,
-} from './accessibility/part-01';
+} from '@dockflow/plugin-document/functions/accessibility/part-01';
 
 export {
   accessibilityCatalogue,
@@ -36,4 +36,4 @@ export {
   readingOrder,
   structureTree,
   validateCaptions,
-} from './accessibility/part-02';
+} from '@dockflow/plugin-document/functions/accessibility/part-02';

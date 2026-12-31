@@ -38,7 +38,7 @@ function refSafe(name: string): string {
 }
 
 /**
- * Suggested name for a new branch (.agents/notes/plans/ux-phase33.md). A
+ * Suggested name for a new branch (.agents/plans/ux-phase33.md). A
  * conventional-commit prefix in the draft commit message becomes the
  * branch prefix (`fix: login redirect` → `fix/login-redirect`); a
  * plain message slugs under the prefix style the repo already uses;

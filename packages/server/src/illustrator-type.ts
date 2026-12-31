@@ -1,38 +1,37 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { bindTextVariables } from '@dockflow/plugin-vector/functions/illustrator/bind-text-variables';
+import { composeParagraph } from '@dockflow/plugin-vector/functions/illustrator/compose-paragraph';
+import { defaultHyphenationOptions } from '@dockflow/plugin-vector/functions/illustrator/default-hyphenation-options';
+import { defaultTypeAreaOptions } from '@dockflow/plugin-vector/functions/illustrator/default-type-area-options';
+import { expandTabs } from '@dockflow/plugin-vector/functions/illustrator/expand-tabs';
+import { findFontNodes } from '@dockflow/plugin-vector/functions/illustrator/find-font-nodes';
+import { firstBaselineOffset } from '@dockflow/plugin-vector/functions/illustrator/first-baseline-offset';
+import { fitHeadlineSize } from '@dockflow/plugin-vector/functions/illustrator/fit-headline-size';
+import { fontStatus } from '@dockflow/plugin-vector/functions/illustrator/font-status';
+import { layoutAreaInPath } from '@dockflow/plugin-vector/functions/illustrator/layout-area-in-path';
+import { leadingOf } from '@dockflow/plugin-vector/functions/illustrator/leading-of';
 import {
   nodeSubpaths,
   normalizeDocument,
   type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
-import { leadingOf, resolveTextAttrs } from '@dockflow/client/lib/illustrator/text';
-import {
-  bindTextVariables,
-  composeParagraph,
-  defaultHyphenationOptions,
-  defaultTypeAreaOptions,
-  expandTabs,
-  findFontNodes,
-  firstBaselineOffset,
-  fitHeadlineSize,
-  fontStatus,
-  layoutAreaInPath,
-  namedInstances,
-  redefineCharacterStyle,
-  redefineParagraphStyle,
-  replaceFont,
-  STYLISTIC_SETS,
-  selectionRange,
-  setTouchTypeChar,
-  spellcheck,
-  threadPorts,
-  typeAreaCells,
-  verticalMetrics,
-  wrapExclusionSpans,
-} from '@dockflow/client/lib/illustrator/type-system';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { namedInstances } from '@dockflow/plugin-vector/functions/illustrator/named-instances';
+import { redefineCharacterStyle } from '@dockflow/plugin-vector/functions/illustrator/redefine-character-style';
+import { redefineParagraphStyle } from '@dockflow/plugin-vector/functions/illustrator/redefine-paragraph-style';
+import { resolveTextAttrs } from '@dockflow/plugin-vector/functions/illustrator/resolve-text-attrs';
+import { selectionRange } from '@dockflow/plugin-vector/functions/illustrator/selection-range';
+import { setTouchTypeChar } from '@dockflow/plugin-vector/functions/illustrator/set-touch-type-char';
+import { spellcheck } from '@dockflow/plugin-vector/functions/illustrator/spellcheck';
+import { threadPorts } from '@dockflow/plugin-vector/functions/illustrator/thread-ports';
+import { typeAreaCells } from '@dockflow/plugin-vector/functions/illustrator/type-area-cells';
+import { STYLISTIC_SETS } from '@dockflow/plugin-vector/functions/illustrator/type-system';
+import { replaceFont } from '@dockflow/plugin-vector/functions/illustrator/type-system-replace-font';
+import { verticalMetrics } from '@dockflow/plugin-vector/functions/illustrator/vertical-metrics';
+import { wrapExclusionSpans } from '@dockflow/plugin-vector/functions/illustrator/wrap-exclusion-spans';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
-import { listFonts } from './illustrator-text';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
+import { listFonts } from './list-fonts';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-25 procedures (parity §10 Type), auto-MCP. */

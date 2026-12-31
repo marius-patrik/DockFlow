@@ -1,12 +1,20 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  assemblePinnedItemsState,
+  inspectSocialPreviewCandidate,
   isPrivateHostname,
   marketplaceQuery,
+  nextPinnableCursor,
   normaliseTopic,
   parseImportSource,
+  pinnedItemFromNode,
   pinnedItemsProfileUrl,
   planPinnedItemsChange,
+  readSocialPreviewImageBytes,
   sniffSocialPreviewFormat,
+  socialPreviewContentType,
+  socialPreviewDimensions,
+  socialPreviewDownloadExtension,
   socialPreviewSettingsUrl,
   socialPreviewUploadPlan,
   socialPreviewUrl,
@@ -14,7 +22,7 @@ import {
   trendingQuery,
   validatePinnedSelection,
   validateSocialPreviewImage,
-} from '../../../packages/client/src/lib/github-discovery';
+} from '../../../plugins/forge/functions/github-discovery';
 
 describe('github discovery', () => {
   test('trending query windows + language', () => {
@@ -56,6 +64,61 @@ describe('github discovery', () => {
     expect(sniffSocialPreviewFormat(new TextEncoder().encode('GIF87a....'))).toBe('gif');
     expect(sniffSocialPreviewFormat(new TextEncoder().encode('RIFF....WEBP'))).toBeNull();
     expect(sniffSocialPreviewFormat(new Uint8Array([]))).toBeNull();
+  });
+
+  test('social preview dimensions parsed from PNG/GIF/JPEG headers', () => {
+    const png = new Uint8Array(24);
+    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+    png.set(new TextEncoder().encode('IHDR'), 12);
+    new DataView(png.buffer).setUint32(16, 1280);
+    new DataView(png.buffer).setUint32(20, 640);
+    expect(socialPreviewDimensions(png)).toEqual({ width: 1280, height: 640 });
+    expect(validateSocialPreviewImage(inspectSocialPreviewCandidate(png)).ok).toBe(true);
+
+    const gif = new Uint8Array(10);
+    gif.set(new TextEncoder().encode('GIF89a'));
+    new DataView(gif.buffer).setUint16(6, 640, true);
+    new DataView(gif.buffer).setUint16(8, 320, true);
+    expect(socialPreviewDimensions(gif)).toEqual({ width: 640, height: 320 });
+
+    // APP0 segment, then DHT (not a frame), then progressive SOF2.
+    const jpeg = new Uint8Array([
+      0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00, 0xff, 0xc4, 0x00, 0x04, 0x00, 0x00, 0xff,
+      0xc2, 0x00, 0x0b, 0x08, 0x02, 0x80, 0x05, 0x00, 0x01, 0x01, 0x11, 0x00,
+    ]);
+    expect(socialPreviewDimensions(jpeg)).toEqual({ width: 1280, height: 640 });
+    expect(inspectSocialPreviewCandidate(jpeg).format).toBe('jpeg');
+  });
+
+  test('social preview validation fails closed on unreadable dimensions', () => {
+    const truncatedPng = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    expect(socialPreviewDimensions(truncatedPng)).toBeNull();
+    const verdict = validateSocialPreviewImage(inspectSocialPreviewCandidate(truncatedPng));
+    expect(verdict.ok).toBe(false);
+    expect(verdict.errors.some((error) => error.includes('dimensions could not be read'))).toBe(
+      true,
+    );
+    // Start-of-scan before any start-of-frame: no dimensions to trust.
+    expect(
+      socialPreviewDimensions(new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0x00, 0x08])),
+    ).toBeNull();
+    expect(socialPreviewDimensions(new Uint8Array([0xff, 0xd8, 0xff, 0xff, 0xff]))).toBeNull();
+    for (const candidate of [
+      { format: 'png' as const, byteLength: 1000 },
+      { format: 'png' as const, byteLength: 1000, width: Number.NaN, height: 640 },
+      { format: 'png' as const, byteLength: 1000, width: 1280.5, height: 640 },
+      { format: 'png' as const, byteLength: 1000.5, width: 1280, height: 640 },
+    ])
+      expect(validateSocialPreviewImage(candidate).ok).toBe(false);
+  });
+
+  test('social preview content type and download extension are canonical', () => {
+    expect(socialPreviewContentType('png')).toBe('image/png');
+    expect(socialPreviewContentType('jpeg')).toBe('image/jpeg');
+    expect(socialPreviewContentType('gif')).toBe('image/gif');
+    expect(socialPreviewDownloadExtension('image/jpeg')).toBe('jpg');
+    expect(socialPreviewDownloadExtension('image/gif')).toBe('gif');
+    expect(socialPreviewDownloadExtension('text/html')).toBe('png');
   });
 
   test('social preview validation accepts a documented-good image', () => {
@@ -102,6 +165,46 @@ describe('github discovery', () => {
     expect(plan.steps[0]).toContain('https://github.com/octo/hello/settings');
     expect(plan.steps.some((step) => step.includes('Upload an image'))).toBe(true);
     expect(socialPreviewUploadPlan('octo', 'hello').validation).toBeNull();
+  });
+
+  test('social preview body read is byte-capped while streaming', async () => {
+    const streamOf = (chunks: Uint8Array[], onCancel?: () => void) =>
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          for (const chunk of chunks) controller.enqueue(chunk);
+          controller.close();
+        },
+        cancel() {
+          onCancel?.();
+        },
+      });
+    // Chunked body under the cap reassembles exactly.
+    await expect(
+      readSocialPreviewImageBytes(
+        streamOf([new Uint8Array([0x89, 0x50]), new Uint8Array([0x4e, 0x47])]),
+        4,
+      ),
+    ).resolves.toEqual(new Uint8Array([0x89, 0x50, 0x4e, 0x47]));
+    // Exactly at the cap is accepted; one byte over, spread across
+    // chunks with no declared length, cancels instead of buffering.
+    await expect(
+      readSocialPreviewImageBytes(streamOf([new Uint8Array(3), new Uint8Array(2)]), 5),
+    ).resolves.toHaveLength(5);
+    let cancelled = false;
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(new Uint8Array(3));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    await expect(readSocialPreviewImageBytes(endless, 5)).resolves.toBeNull();
+    expect(cancelled).toBe(true);
+    // No body / empty body / nonsense cap resolve to no image.
+    await expect(readSocialPreviewImageBytes(null)).resolves.toBeNull();
+    await expect(readSocialPreviewImageBytes(streamOf([]))).resolves.toBeNull();
+    await expect(readSocialPreviewImageBytes(streamOf([new Uint8Array(1)]), 0)).resolves.toBeNull();
   });
 
   test('private hostnames refused', () => {
@@ -156,6 +259,8 @@ describe('github discovery', () => {
     expect(plan.toPin.map((item) => item.label)).toEqual(['octo/three']);
     expect(plan.toUnpin.map((item) => item.label)).toEqual(['octo/two']);
     expect(plan.resultingCount).toBe(2);
+    expect(plan.resulting.map((item) => item.label)).toEqual(['octo/one', 'octo/three']);
+    expect(plan.remainingAfter).toBe(4);
     expect(plan.profileUrl).toBe('https://github.com/octo');
     expect(pinnedItemsProfileUrl('octo', 'ghe.example.com')).toBe('https://ghe.example.com/octo');
     expect(plan.steps.some((step) => step.includes('Customize your pins'))).toBe(true);
@@ -169,6 +274,7 @@ describe('github discovery', () => {
     expect(noop.ok).toBe(true);
     expect(noop.toPin).toEqual([]);
     expect(noop.toUnpin).toEqual([]);
+    expect(noop.resulting.map((item) => item.id)).toEqual(['R1', 'R2']);
   });
 
   test('pin/unpin plan fails closed by name', () => {
@@ -199,6 +305,74 @@ describe('github discovery', () => {
       desiredIds: ['1', '2', '3', '4', '5', '6', '7'],
     });
     expect(tooMany.ok).toBe(false);
+  });
+
+  test('pin/unpin plan handoff points at the connected GHES host', () => {
+    const plan = planPinnedItemsChange({
+      login: 'octo',
+      hostname: 'ghe.example.com',
+      viewerCanChange: true,
+      pinned: [],
+      pinnable: [{ id: 'R3', kind: 'repository', label: 'octo/three', private: false }],
+      desiredIds: ['R3'],
+    });
+    expect(plan.ok).toBe(true);
+    expect(plan.profileUrl).toBe('https://ghe.example.com/octo');
+    expect(plan.steps[0]).toBe('Open https://ghe.example.com/octo');
+  });
+
+  test('pinned state assembly maps gist visibility and dedupes pages', () => {
+    const repo = {
+      __typename: 'Repository',
+      id: 'R1',
+      nameWithOwner: 'octo/one',
+      description: null,
+      stargazerCount: 7,
+      isPrivate: false,
+    };
+    const secretGist = {
+      __typename: 'Gist',
+      id: 'G1',
+      name: 'notes',
+      description: 'secret',
+      isPublic: false,
+    };
+    expect(pinnedItemFromNode(secretGist)).toEqual({
+      id: 'G1',
+      kind: 'gist',
+      label: 'notes',
+      description: 'secret',
+      stars: null,
+      private: true,
+    });
+    const state = assemblePinnedItemsState({
+      viewerCanChange: true,
+      remaining: 99,
+      pinnedNodes: [repo, null, repo],
+      pinnableNodes: [repo, secretGist, secretGist, null],
+    });
+    expect(state.pinned.map((item) => item.id)).toEqual(['R1']);
+    expect(state.pinnable.map((item) => item.id)).toEqual(['G1']);
+    expect(state.remaining).toBe(5);
+    const refused = planPinnedItemsChange({
+      login: 'octo',
+      viewerCanChange: state.viewerCanChange,
+      pinned: state.pinned,
+      pinnable: state.pinnable,
+      desiredIds: ['G1'],
+    });
+    expect(refused.ok).toBe(false);
+    expect(refused.errors).toEqual(['Only public items can be pinned: notes.']);
+    expect(refused.resulting).toEqual([]);
+  });
+
+  test('pinnable paging follows cursors and stops on repeat or end', () => {
+    expect(nextPinnableCursor({ hasNextPage: true, endCursor: 'c2' }, null)).toBe('c2');
+    expect(nextPinnableCursor({ hasNextPage: true, endCursor: 'c3' }, 'c2')).toBe('c3');
+    expect(nextPinnableCursor({ hasNextPage: true, endCursor: 'c3' }, 'c3')).toBeNull();
+    expect(nextPinnableCursor({ hasNextPage: false, endCursor: 'c9' }, 'c3')).toBeNull();
+    expect(nextPinnableCursor({ hasNextPage: true, endCursor: null }, 'c3')).toBeNull();
+    expect(nextPinnableCursor(null, null)).toBeNull();
   });
 
   test('pinned selection rules', () => {

@@ -1,22 +1,22 @@
 /**
- * Property tests (.agents/notes/plans/autonomy.md): invariants over seeded-random
+ * Property tests (.agents/plans/autonomy.md): invariants over seeded-random
  * inputs, no new dependency. Seed is fixed; a failure prints the case so
  * it replays deterministically. (fast-check adoption is a dependency
  * decision for the owner — see autonomy plan.)
  */
 import { describe, expect, test } from 'bun:test';
+import { changeCase } from '@dockflow/plugin-document/functions/change-case';
 import { parseCssColor } from '../../../packages/client/src/lib/color/parse-css-color';
 import { rgbaToHex } from '../../../packages/client/src/lib/color/rgba-to-hex';
+import { makeContextItem } from '../../../packages/client/src/lib/context-bus';
 import {
   CONTEXT_ITEM_CAP_BYTES,
   CONTEXT_SEND_CAP_BYTES,
   capContextItem,
   capContextItems,
   contextBodyBytes,
-  makeContextItem,
 } from '../../../packages/client/src/lib/context-bus-core';
-import { changeCase } from '../../../packages/client/src/lib/document/change-case';
-import { fingerprint } from '../../scripts/ci-classify';
+import { fingerprint } from '../../scripts/fingerprint';
 
 function mulberry32(seed: number) {
   return () => {

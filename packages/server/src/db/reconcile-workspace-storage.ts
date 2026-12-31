@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import type { requireDb } from '../procedure';
+import type { requireDb } from '../require-db';
 
 /**
  * Per-workspace storage reconciliation (database.md §9 quota):
@@ -26,6 +26,9 @@ from (
       join blobs b on b.sha256 = fv.blob_sha where fv.workspace_id = w2.id), 0)
     + coalesce((select sum(b.size_bytes) from media_derivatives md
       join blobs b on b.sha256 = md.blob_sha where md.workspace_id = w2.id), 0)
+    + coalesce((select sum(b.size_bytes) from media_derivatives md
+      cross join lateral jsonb_array_elements(coalesce(md.metadata->'segments', '[]'::jsonb)) seg
+      join blobs b on b.sha256 = seg->>'sha256' where md.workspace_id = w2.id), 0)
     + coalesce((select sum(b.size_bytes) from doc_versions dv
       join blobs b on b.sha256 = dv.blob_sha where dv.workspace_id = w2.id), 0)
     as total

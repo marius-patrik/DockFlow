@@ -6,16 +6,15 @@
  * runs exactly once in CI, inside the app image (`smoke-container`
  * job); the build shard no longer repeats it on the runner, so this
  * aggregator requiring `smoke-container` is what keeps the smokes
- * gating. Docs-only and behind-base runs skip the heavy jobs by
- * design (see ci.yml header): there, `skipped` is the expected
- * result for heavy jobs and only the docs shard (unless behind)
- * must have succeeded. A missing job result fails closed.
+ * gating. Skipped is failure: every job runs on every non-draft
+ * run, so a skipped result proves nothing. A missing job result
+ * fails closed.
  */
 
-/** Heavy jobs: success required on a full run, skipped allowed on
- * docs-only / behind-base runs. Order matches ci.yml `needs`. */
+/** Heavy jobs: success required, always. Order matches ci.yml `needs`. */
 export const VERIFY_AGGREGATOR_HEAVY_JOBS = [
-  'static-tests',
+  'static',
+  'tests',
   'build',
   'smoke-container',
   'headless',
@@ -28,8 +27,6 @@ export const VERIFY_AGGREGATOR_HEAVY_JOBS = [
 export interface VerifyAggregatorInput {
   /** GitHub `needs` context: job id -> { result }. */
   needs: Record<string, { result?: string } | undefined>;
-  docsOnly: boolean;
-  behind: boolean;
 }
 
 export interface VerifyAggregatorVerdict {
@@ -48,12 +45,8 @@ export function evaluateVerifyAggregator(input: VerifyAggregatorInput): VerifyAg
   };
 
   expect('changes', ['success']);
-  // Docs must succeed unless behind (then it skips with the heavy
-  // jobs; the updated head re-runs it for real, and Up-to-date
-  // blocks the behind head from landing meanwhile).
-  expect('docs', input.behind ? ['success', 'skipped'] : ['success']);
-  const heavyAllowed = input.docsOnly || input.behind ? ['success', 'skipped'] : ['success'];
-  for (const job of VERIFY_AGGREGATOR_HEAVY_JOBS) expect(job, heavyAllowed);
+  expect('docs', ['success']);
+  for (const job of VERIFY_AGGREGATOR_HEAVY_JOBS) expect(job, ['success']);
 
   return { ok: failures.length === 0, failures };
 }

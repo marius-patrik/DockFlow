@@ -1,6 +1,6 @@
 /**
  * Music slice 25: performance & scale server procedures
- * (.agents/notes/requirements/music-performance.md). Server-paged library search with
+ * (.agents/requirements/music-performance.md). Server-paged library search with
  * a bounded TTL cache, sharp artwork thumbnails in a bounded disk
  * cache, and chunked resumable host-folder scans. Every procedure
  * auto-projects as an MCP tool.
@@ -8,26 +8,28 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readdir, rm, stat, utimes } from 'node:fs/promises';
 import path from 'node:path';
-import { musicTracks } from '@dockflow/client/db/schema';
 import {
   ARTWORK_THUMBNAIL_SIZES,
   BoundedCache,
   MUSIC_PERFORMANCE_BUDGETS,
-  scanProgress,
 } from '@dockflow/client/lib/music-performance';
+import { scanProgress } from '@dockflow/client/lib/music-performance-scan-progress';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, asc, count, desc, eq, gt, ilike, lt, or } from 'drizzle-orm';
 import sharp from 'sharp';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
+import { musicTracks } from './db/schema';
 import { decodeMusicLibraryCursor } from './decode-music-library-cursor';
 import { fetchUpstream } from './fetch-upstream';
 import { findAudioFiles } from './music/find-audio-files';
 import { importAudioFile } from './music/import-audio-file';
 import { STAGING_DIR } from './music/music-store-constants';
 import { musicLibraryKeysetPage } from './music-library-keyset-page';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 const ARTWORK_CACHE_DIR = path.join(process.cwd(), 'data', 'music', 'artwork-cache');
 

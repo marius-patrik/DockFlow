@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { makeRgba } from '../../../packages/client/src/lib/image-layers';
+import { makeRgba } from '@dockflow/plugin-image/functions/image-layers';
 import {
   applyHomography,
   applyMatrix,
@@ -24,7 +24,7 @@ import {
   transformSummary,
   WARP_PRESETS,
   warpSourcePoint,
-} from '../../../packages/client/src/lib/image-transform';
+} from '@dockflow/plugin-image/functions/image-transform';
 
 describe('image transform catalogue', () => {
   test('12 cases, summary adds up, search folds diacritics', () => {

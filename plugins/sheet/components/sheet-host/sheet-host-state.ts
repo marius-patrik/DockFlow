@@ -48,6 +48,7 @@ export const sheetHostState: { host: SheetHost } = {
       convertTableToRange: unregistered,
       copy: unregistered,
       copyPageSetup: unregistered,
+      setBackgroundPicture: unregistered,
       copySheet: unregistered,
       create: unregistered,
       createChart: unregistered,

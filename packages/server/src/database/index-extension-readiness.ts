@@ -77,7 +77,7 @@ export function indexExtensionReadiness(
       'vector',
       hasMethod('hnsw'),
       facts.vectorColumns === 0
-        ? 'no embedding vector column in the schema — HNSW arrives with the pgvector pick (§8)'
+        ? 'no embedding column in the schema — HNSW domain absent (§8)'
         : null,
     ),
   ];

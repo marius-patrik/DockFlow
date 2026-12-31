@@ -1,20 +1,22 @@
 import { randomBytes } from 'node:crypto';
+import { clampStartSec } from '@dockflow/client/lib/clamp-start-sec';
+import { evaluateSmartPlaylist } from '@dockflow/client/lib/evaluate-smart-playlist';
+import { parseSmartPlaylistRules } from '@dockflow/client/lib/parse-smart-playlist-rules';
+import type { SharedTrackSnapshot } from '@dockflow/plugin-music/functions/music-social';
+import { TRPCError } from '@trpc/server';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { z } from 'zod';
 import {
   musicPlaylists,
   musicShareComments,
   musicShareLikes,
   musicShares,
   musicTracks,
-} from '@dockflow/client/db/schema';
-import {
-  evaluateSmartPlaylist,
-  parseSmartPlaylistRules,
-} from '@dockflow/client/lib/music-smart-playlist';
-import { clampStartSec, type SharedTrackSnapshot } from '@dockflow/client/lib/music-social';
-import { TRPCError } from '@trpc/server';
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
-import { z } from 'zod';
-import { protectedProcedure, requireDb } from '../procedure';
+} from '../db/schema';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
+import { requireTupleCursor } from '../require-keyset-cursor';
+import { sortedKeysetPage } from '../sorted-keyset-page';
 import { assertShareAccess } from './assert-share-access';
 import { loadShare } from './load-share';
 import { publicShare } from './public-share';
@@ -141,32 +143,56 @@ export const musicSocialShareProcedures = {
       return publicShare(row!, ctx.session.user.name);
     }),
 
-  myShares: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(musicShares)
-      .where(eq(musicShares.userId, ctx.session.user.id))
-      .orderBy(desc(musicShares.createdAt), desc(musicShares.id))
-      .limit(200);
-    const likes = rows.length
-      ? await db
-          .select()
-          .from(musicShareLikes)
-          .where(
-            inArray(
-              musicShareLikes.shareId,
-              rows.map((row) => row.id),
-            ),
-          )
-      : [];
-    const likeCounts = new Map<number, number>();
-    for (const like of likes) likeCounts.set(like.shareId, (likeCounts.get(like.shareId) ?? 0) + 1);
-    return rows.map((row) => ({
-      ...publicShare(row, ctx.session.user.name),
-      likes: likeCounts.get(row.id) ?? 0,
-    }));
-  }),
+  myShares: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(musicShares)
+        .where(eq(musicShares.userId, ctx.session.user.id))
+        .orderBy(desc(musicShares.createdAt), desc(musicShares.id));
+      const likes = rows.length
+        ? await db
+            .select()
+            .from(musicShareLikes)
+            .where(
+              inArray(
+                musicShareLikes.shareId,
+                rows.map((row) => row.id),
+              ),
+            )
+        : [];
+      const likeCounts = new Map<number, number>();
+      for (const like of likes)
+        likeCounts.set(like.shareId, (likeCounts.get(like.shareId) ?? 0) + 1);
+      const shares = rows.map((row) => ({
+        ...publicShare(row, ctx.session.user.name),
+        likes: likeCounts.get(row.id) ?? 0,
+        createdAt: row.createdAt,
+        shareId: row.id,
+      }));
+      const page = sortedKeysetPage(shares, {
+        cursor: requireTupleCursor(input?.cursor),
+        limit: input?.limit ?? 50,
+        direction: 'desc',
+        keyOf: (share) => ({
+          key: share.createdAt.toISOString(),
+          id: String(share.shareId).padStart(20, '0'),
+        }),
+      });
+      return {
+        items: page.items.map(({ createdAt: _createdAt, shareId: _shareId, ...share }) => share),
+        nextCursor: page.nextCursor,
+      };
+    }),
 
   revokeShare: protectedProcedure
     .input(z.object({ token: z.string().min(1).max(100) }))

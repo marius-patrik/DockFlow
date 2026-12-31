@@ -8,7 +8,7 @@ import type {
   Vec3,
 } from './scene-types';
 
-/** Curve evaluation (slice 7, .agents/notes/plans/blender-editor.md §5):
+/** Curve evaluation (slice 7, .agents/plans/blender-editor.md §5):
  * Bézier / NURBS / poly splines sampled with parallel-transport frames,
  * bevelled into a tube, extruded as a filled cyclic profile, or left
  * as a line. Pure and deterministic; the server is authoritative and

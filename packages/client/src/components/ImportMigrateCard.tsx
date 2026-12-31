@@ -1,9 +1,11 @@
+import { fetchAllBrowserBookmarks } from '@dockflow/plugin-browser/functions/browser-bookmarks/fetch-all-browser-bookmarks';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import {
   type ImportedBookmark,
   parseBrowserBookmarks,
@@ -14,7 +16,6 @@ import {
 } from '@/lib/import-migrate/parse-vscode-settings';
 import { planBookmarkImport } from '@/lib/import-migrate/plan-bookmark-import';
 import { serializeVscodeSettings } from '@/lib/import-migrate/serialize-vscode-settings';
-import { getSettingsValues, updateSettingsValues } from '@/lib/settings';
 import {
   type ProfileFolder,
   parseProfileFolder,
@@ -22,9 +23,10 @@ import {
   profileFromFiles,
 } from '@/lib/theme-stack';
 import { useTRPCClient } from '@/lib/trpc';
+import { updateSettingsValues } from '@/lib/update-settings-values';
 
 /**
- * UX §1 import/migrate (contract .agents/notes/plans/import-migrate.md):
+ * UX §1 import/migrate (contract .agents/plans/import-migrate.md):
  * VS Code settings/theme and browser bookmarks, always preview first,
  * apply explicitly, undo exactly what the import changed.
  */
@@ -87,7 +89,9 @@ export function ImportMigrateCard() {
       }
       let existingUrls = new Set<string>();
       if (session) {
-        const existing = await client.browser.bookmarks.list.query();
+        const existing = await fetchAllBrowserBookmarks((cursor) =>
+          client.browser.bookmarks.list.query({ cursor, limit: 500 }),
+        );
         existingUrls = new Set(existing.map((entry) => entry.url));
       }
       const plan = planBookmarkImport(entries, existingUrls);
@@ -132,7 +136,9 @@ export function ImportMigrateCard() {
         };
       } else {
         if (!session) return;
-        const existing = await client.browser.bookmarks.list.query();
+        const existing = await fetchAllBrowserBookmarks((cursor) =>
+          client.browser.bookmarks.list.query({ cursor, limit: 500 }),
+        );
         const existingIds = new Set(existing.map((entry) => entry.id));
         const createdIds: number[] = [];
         for (let i = 0; i < preview.fresh.length; i += 10) {

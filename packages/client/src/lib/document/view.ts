@@ -1,5 +1,5 @@
 /**
- * Document View engine (Word §10, .agents/notes/requirements/document-view.md).
+ * Document View engine (Word §10, .agents/requirements/document-view.md).
  * Pure model + helpers shared by the panel and `document.view.*`
  * (auto-MCP). View settings are presentation state only.
  */

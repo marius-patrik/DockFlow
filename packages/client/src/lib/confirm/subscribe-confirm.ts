@@ -1,8 +1,4 @@
-import { type ConfirmListener, confirmState } from './confirm-state';
-
-/** Host subscription: fires immediately with the pending request, if any. */
-export function subscribeConfirm(listener: ConfirmListener): () => void {
-  confirmState.listeners.add(listener);
-  listener(confirmState.current);
-  return () => confirmState.listeners.delete(listener);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (vector plugin extraction closure, issue #319). Import from
+ * '@dockflow/lib/confirm/subscribe-confirm' in new code. */
+export * from '@dockflow/lib/confirm/subscribe-confirm';

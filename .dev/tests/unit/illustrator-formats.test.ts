@@ -1,17 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  exportDxf,
-  exportEps,
-  importDxf,
-  importEps,
-} from '../../../packages/client/src/lib/illustrator/formats';
+import { exportDxf } from '@dockflow/plugin-vector/functions/illustrator/export-dxf';
+import { exportEps } from '@dockflow/plugin-vector/functions/illustrator/export-eps';
+import { importDxf } from '@dockflow/plugin-vector/functions/illustrator/import-dxf';
+import { importEps } from '@dockflow/plugin-vector/functions/illustrator/import-eps';
 import {
   createDocument,
   fillItem,
   normalizeDocument,
   solidPaint,
   strokeItem,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   buildXmp,
   convertColorMode,
@@ -24,7 +22,7 @@ import {
   preflight,
   printerMarks,
   separations,
-} from '../../../packages/client/src/lib/illustrator/prepress';
+} from '@dockflow/plugin-vector/functions/illustrator/prepress';
 
 function fixture() {
   const doc = createDocument('Fixture');

@@ -1,5 +1,5 @@
 /**
- * Invite signup grants (.agents/notes/plans/anyone-ssh-and-invites.md,
+ * Invite signup grants (.agents/plans/anyone-ssh-and-invites.md,
  * PLAN row 61): host login is the gate, and a valid workspace invite
  * link also admits registration. The client presents the invite
  * token + the email it will register with (`workspaces.
@@ -21,43 +21,6 @@ export interface InviteSignupGrant {
   expiresAt: number;
 }
 
-const grants = new Map<string, InviteSignupGrant>();
+export const grants = new Map<string, InviteSignupGrant>();
 
-const keyOf = (email: string) => email.trim().toLowerCase();
-
-export function recordInviteSignupGrant(
-  input: { email: string; tokenHash: string },
-  now: number = Date.now(),
-): InviteSignupGrant {
-  const grant: InviteSignupGrant = {
-    email: keyOf(input.email),
-    tokenHash: input.tokenHash,
-    expiresAt: now + INVITE_SIGNUP_GRANT_TTL_MS,
-  };
-  grants.set(grant.email, grant);
-  return grant;
-}
-
-/** The live grant for an email, or null; expired grants are dropped. */
-export function peekInviteSignupGrant(
-  email: string,
-  now: number = Date.now(),
-): InviteSignupGrant | null {
-  const grant = grants.get(keyOf(email));
-  if (!grant) return null;
-  if (grant.expiresAt <= now) {
-    grants.delete(grant.email);
-    return null;
-  }
-  return grant;
-}
-
-/** Single-use: returns the grant and removes it. */
-export function consumeInviteSignupGrant(
-  email: string,
-  now: number = Date.now(),
-): InviteSignupGrant | null {
-  const grant = peekInviteSignupGrant(email, now);
-  if (grant) grants.delete(grant.email);
-  return grant;
-}
+export { restoreInviteSignupGrant } from './restore-invite-signup-grant';

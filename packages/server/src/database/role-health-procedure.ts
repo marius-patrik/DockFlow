@@ -1,5 +1,5 @@
-import { getPool } from '@dockflow/client/db/index';
 import { TRPCError } from '@trpc/server';
+import { getPool } from '../db/index';
 import { hostProcedure } from '../procedure';
 import { classifyRlsEnforcement } from './classify-rls-enforcement';
 import { classifyRoleHealth } from './classify-role-health';
@@ -10,7 +10,7 @@ import { resolveRlsEnforcement } from './resolve-rls-enforcement';
 
 /**
  * Migrator/app/panel role-separation health for the built-in Postgres
- * (.agents/notes/requirements/database.md §5) plus the RLS enforcement
+ * (.agents/requirements/database.md §5) plus the RLS enforcement
  * switch state (§15: mode, enforced or the exact blockers). Host-access
  * only: role attributes are infrastructure detail. Saved connections
  * return `applicable: false` — their role model belongs to that

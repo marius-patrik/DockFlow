@@ -7,11 +7,12 @@ exportStep, exportAssemblyStep, exportBodies, importStep, exportIges,
 importIges. Units are mm. STEP export is XCAF (assembly structure,
 names, colours) with AP203/AP214/AP242 schema selection (parity §1).
 
-The design document is a feature program (.agents/notes/plans/fusion360-editor.md):
+The design document is a feature program (.agents/plans/fusion360-editor.md):
 sketch, extrude, revolve, primitive, fillet, chamfer, shell, draft, hole,
 mirror, pattern, scale, move, sweep, loft, coil, pipe, split,
 construction plane/axis/point, surface extrude/revolve/loft, patch,
 offset surface, reverse normal, stitch, unstitch, thicken, rib/web,
+emboss/deboss onto a cylindrical face,
 offset/replace/split face, sheet metal (flange, edge flange, hem,
 contour flange, bend, punch, unfold). Features recompute in timeline order; a
 failing feature after a body exists records an error state and the body
@@ -221,6 +222,33 @@ def plane_frame(feature):
             vec_cross(x_axis, vec_sub(points[2], points[0])), "plane normal"
         )
         return origin, x_axis, vec_cross(normal, x_axis), normal
+    if mode == "tangent":
+        # Tangent to a cylindrical face: origin is the tangent point,
+        # normal radial, y along the axis, x circumferential. Mirrors
+        # resolveTangentPlane (lib/cad/solid-tangent-plane.ts) exactly,
+        # including the deterministic angle-0 reference radial.
+        cyl = feature.get("tangentCylinder")
+        if not cyl:
+            raise ValueError("tangent plane needs a tangentCylinder")
+        centre = tuple(float(v) for v in cyl.get("centre", [0, 0, 0]))
+        axis = vec_norm(
+            tuple(float(v) for v in cyl.get("axis", [0, 0, 1])),
+            "tangent cylinder axis",
+        )
+        radius = float(cyl.get("radius", 0))
+        if radius <= 0:
+            raise ValueError("tangent cylinder radius must be positive")
+        helper = (0.0, 0.0, 1.0) if abs(axis[2]) < 0.9 else (1.0, 0.0, 0.0)
+        dot = sum(helper[i] * axis[i] for i in range(3))
+        reference = vec_norm(
+            tuple(helper[i] - dot * axis[i] for i in range(3)),
+            "tangent plane reference radial",
+        )
+        normal = vec_rotate(reference, axis, float(cyl.get("angleDeg", 0)))
+        if cyl.get("flip"):
+            normal = tuple(-component for component in normal)
+        origin = tuple(centre[i] + radius * normal[i] for i in range(3))
+        return origin, vec_cross(axis, normal), axis, normal
     x_axis, y_axis, normal = BASE_FRAMES[feature.get("basePlane", "XY")]
     offset = float(feature.get("offset", 0))
     if mode == "midplane":
@@ -1457,21 +1485,154 @@ def path_wire(path, label):
     return builder.Wire(), points
 
 
+def _shortest_arc(v, source, target):
+    """Rotate v by the shortest arc taking unit source to unit target."""
+    axis = vec_cross(source, target)
+    sin = math.sqrt(sum(c * c for c in axis))
+    cos = max(-1.0, min(1.0, sum(source[i] * target[i] for i in range(3))))
+    if sin < 1e-12:
+        if cos > 0:
+            return v
+        helper = (1.0, 0.0, 0.0) if abs(source[0]) < 0.9 else (0.0, 1.0, 0.0)
+        return vec_rotate(v, vec_cross(source, helper), 180.0)
+    return vec_rotate(
+        v, tuple(c / sin for c in axis), math.degrees(math.atan2(sin, cos))
+    )
+
+
+def sweep_stations(points, profile_frame, orientation, twist_deg, scale_end):
+    """Stations (point, x, y, normal, scale) for an oriented sweep.
+
+    Mirrors resolveSweep in packages/client/src/lib/cad/solid-sweep.ts:
+    perpendicular = parallel-transported frame, parallel = fixed world
+    profile orientation, fixed-twist = per-segment shortest-arc frame;
+    twist and scale are distributed by arc length. Interior vertices
+    get one station per adjoining segment tangent.
+    """
+    _origin, profile_x, profile_y, profile_normal = profile_frame
+    segments = []
+    total = 0.0
+    for start, end in zip(points, points[1:]):
+        delta = vec_sub(end, start)
+        seg_length = math.sqrt(sum(c * c for c in delta))
+        segments.append((start, tuple(c / seg_length for c in delta), seg_length, total))
+        total += seg_length
+    stations = []
+    transported_x = None
+    transported_tangent = None
+    for start, tangent, seg_length, arc_start in segments:
+        steps = max(1, math.ceil(abs(twist_deg) * (seg_length / total) / 5.0))
+        for step in range(steps + 1):
+            local = step / steps
+            fraction = (arc_start + seg_length * local) / total
+            twist = twist_deg * fraction
+            if orientation == "parallel":
+                x_axis = vec_rotate(profile_x, tangent, twist)
+                y_axis = vec_rotate(profile_y, tangent, twist)
+                normal = vec_rotate(profile_normal, tangent, twist)
+            elif orientation == "fixed-twist":
+                base_x = _shortest_arc(profile_x, profile_normal, tangent)
+                base_y = _shortest_arc(profile_y, profile_normal, tangent)
+                x_axis = vec_rotate(base_x, tangent, twist)
+                y_axis = vec_rotate(base_y, tangent, twist)
+                normal = tangent
+            else:  # perpendicular
+                if transported_x is None:
+                    transported_x = _shortest_arc(profile_x, profile_normal, tangent)
+                elif step == 0:
+                    transported_x = _shortest_arc(
+                        transported_x, transported_tangent, tangent
+                    )
+                transported_tangent = tangent
+                dot = sum(transported_x[i] * tangent[i] for i in range(3))
+                base_x = vec_norm(
+                    tuple(transported_x[i] - tangent[i] * dot for i in range(3)),
+                    "sweep profile axis",
+                )
+                base_y = vec_cross(tangent, base_x)
+                x_axis = vec_rotate(base_x, tangent, twist)
+                y_axis = vec_rotate(base_y, tangent, twist)
+                normal = tangent
+            point = tuple(start[i] + tangent[i] * seg_length * local for i in range(3))
+            stations.append(
+                (point, x_axis, y_axis, normal, 1.0 + (scale_end - 1.0) * fraction)
+            )
+    return stations
+
+
 def sweep_tool(feature, sketches, planes=None):
     spine, points = path_wire(feature.get("path", []), "sweep")
     sketch = sketch_of(feature, sketches)
     frame = sketch_frame(sketch, planes or {})
     origin = frame[0] if frame else (0.0, 0.0, 0.0)
-    shift = tuple(points[0][i] - origin[i] for i in range(3))
+    orientation = feature.get("orientation")
+    twist_deg = float(feature.get("twistAngle") or 0)
+    scale_end = 1.0 if feature.get("scaleEnd") is None else float(feature["scaleEnd"])
+    if orientation is None and twist_deg == 0 and scale_end == 1:
+        shift = tuple(points[0][i] - origin[i] for i in range(3))
+        solids = []
+        for face in profile_body(feature, sketches, planes):
+            placed = translated(face, *shift) if any(shift) else face
+            solids.append(BRepOffsetAPI_MakePipe(spine, placed).Shape())
+        return fuse_all(solids)
+    # Oriented / twisted / scaled sweep (parity §4): loft the profile
+    # wire through the resolved stations.
+    if orientation is None:
+        orientation = "perpendicular"
+    if orientation not in ("perpendicular", "parallel", "fixed-twist"):
+        raise ValueError(f"unknown sweep orientation: {orientation}")
+    if abs(twist_deg) > 3600:
+        raise ValueError("sweep twist angle must be within ±3600 degrees")
+    if scale_end <= 0 or scale_end > 100:
+        raise ValueError("sweep scaleEnd must be within (0, 100]")
+    profile_frame = frame or ((0.0, 0.0, 0.0), *BASE_FRAMES["XY"])
+    _origin, frame_x, frame_y, frame_normal = profile_frame
+    stations = sweep_stations(points, profile_frame, orientation, twist_deg, scale_end)
     solids = []
     for face in profile_body(feature, sketches, planes):
-        placed = translated(face, *shift) if any(shift) else face
-        solids.append(BRepOffsetAPI_MakePipe(spine, placed).Shape())
+        wires = subshapes(face, TopAbs_WIRE)
+        if len(wires) != 1:
+            raise ValueError("oriented sweep needs a single-wire profile face")
+        maker = BRepOffsetAPI_ThruSections(True, True, 1e-6)
+        for point, x_axis, y_axis, normal, scale in stations:
+            # Affine map: sketch-origin-relative profile coordinates
+            # (u, v, w) land at point + scale*(u*x + v*y + w*normal).
+            columns = [
+                tuple(scale * c for c in x_axis),
+                tuple(scale * c for c in y_axis),
+                tuple(scale * c for c in normal),
+            ]
+            basis = (frame_x, frame_y, frame_normal)
+            gtrsf = gp_GTrsf()
+            for row in range(3):
+                for col in range(3):
+                    gtrsf.SetValue(
+                        row + 1,
+                        col + 1,
+                        sum(columns[k][row] * basis[k][col] for k in range(3)),
+                    )
+                gtrsf.SetValue(
+                    row + 1,
+                    4,
+                    point[row]
+                    - sum(
+                        sum(columns[k][row] * basis[k][col] for k in range(3))
+                        * origin[col]
+                        for col in range(3)
+                    ),
+                )
+            placed = BRepBuilderAPI_GTransform(wires[0], gtrsf, True).Shape()
+            maker.AddWire(as_wire(placed))
+        maker.Build()
+        if not maker.IsDone():
+            raise ValueError("sweep failed: profile may self-intersect along the path")
+        solids.append(maker.Shape())
     return fuse_all(solids)
 
 
-def sketch_wire_at(sketch, z, scale):
-    """Closed profile wire(s) of a sketch, scaled about origin, at height z."""
+def sketch_wire_at(sketch, z, scale, offset=(0.0, 0.0)):
+    """Closed profile wire(s) of a sketch, scaled about origin, at
+    height z, profile origin shifted by offset in XY."""
     wires = []
     builder = BRepBuilderAPI_MakeWire()
     has_wire = False
@@ -1480,21 +1641,24 @@ def sketch_wire_at(sketch, z, scale):
         if kind == "line":
             builder.Add(
                 BRepBuilderAPI_MakeEdge(
-                    pnt(e["x1"] * scale, e["y1"] * scale, z),
-                    pnt(e["x2"] * scale, e["y2"] * scale, z),
+                    pnt(e["x1"] * scale + offset[0], e["y1"] * scale + offset[1], z),
+                    pnt(e["x2"] * scale + offset[0], e["y2"] * scale + offset[1], z),
                 ).Edge()
             )
             has_wire = True
         elif kind == "arc":
             arc = GC_MakeArcOfCircle(
-                pnt(e["x1"] * scale, e["y1"] * scale, z),
-                pnt(e["xm"] * scale, e["ym"] * scale, z),
-                pnt(e["x2"] * scale, e["y2"] * scale, z),
+                pnt(e["x1"] * scale + offset[0], e["y1"] * scale + offset[1], z),
+                pnt(e["xm"] * scale + offset[0], e["ym"] * scale + offset[1], z),
+                pnt(e["x2"] * scale + offset[0], e["y2"] * scale + offset[1], z),
             ).Value()
             builder.Add(BRepBuilderAPI_MakeEdge(arc).Edge())
             has_wire = True
         elif kind == "circle":
-            axis = gp_Ax2(pnt(e["cx"] * scale, e["cy"] * scale, z), gp_Dir(0, 0, 1))
+            axis = gp_Ax2(
+                pnt(e["cx"] * scale + offset[0], e["cy"] * scale + offset[1], z),
+                gp_Dir(0, 0, 1),
+            )
             circ = gp_Circ(axis, float(e["r"]) * scale)
             wires.append(BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(circ).Edge()).Wire())
         else:
@@ -1506,19 +1670,172 @@ def sketch_wire_at(sketch, z, scale):
     return wires
 
 
-def loft_tool(feature, sketches):
+def _point_at_z(points, z):
+    """Polyline point interpolated at height z (clamped to the ends)."""
+    first, last = points[0], points[-1]
+    if len(points) == 1:
+        return first
+    ascending = last[2] >= first[2]
+    if (z <= first[2]) if ascending else (z >= first[2]):
+        return first
+    if (z >= last[2]) if ascending else (z <= last[2]):
+        return last
+    for a, b in zip(points, points[1:]):
+        if (z - a[2]) * (z - b[2]) <= 0 and a[2] != b[2]:
+            t = (z - a[2]) / (b[2] - a[2])
+            return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z)
+    return last
+
+
+def loft_stations(feature):
+    """Resolved loft stations (parity §4 guide rails / centreline /
+    end conditions), mirroring lib/cad/solid-loft.ts resolveLoft:
+    centreline carries the profile origin, guide rails scale the
+    profile by their centreline distance relative to the first
+    section (averaged), rail/centreline vertices between same-sketch
+    sections become intermediate stations, and tangent/smooth end
+    conditions add ghost stations just inside the end profiles."""
     sections = feature.get("sections", [])
     if len(sections) < 2:
         raise ValueError("loft needs at least two sections")
+    secs = [
+        {
+            "sketchId": section.get("sketchId"),
+            "z": float(section.get("z", 0)),
+            "scale": positive(section.get("scale", 1), "loft section scale"),
+        }
+        for section in sections
+    ]
+    centreline = [
+        tuple(float(v) for v in point) for point in feature.get("centreline") or []
+    ]
+    if len(centreline) < 2:
+        centreline = []
+    rails = []
+    for rail in (feature.get("guideRails") or [])[:16]:
+        points = [tuple(float(v) for v in point) for point in rail.get("points") or []]
+        if len(points) >= 2:
+            rails.append(points)
+
+    def centre_at(z):
+        if not centreline:
+            return (0.0, 0.0)
+        point = _point_at_z(centreline, z)
+        return (point[0], point[1])
+
+    z_first = secs[0]["z"]
+    rail_base = []
+    for rail in rails:
+        point, centre = _point_at_z(rail, z_first), centre_at(z_first)
+        rail_base.append(math.hypot(point[0] - centre[0], point[1] - centre[1]))
+
+    def rail_factor_at(z):
+        factors = []
+        for rail, base in zip(rails, rail_base):
+            if base < 1e-9:
+                continue
+            point, centre = _point_at_z(rail, z), centre_at(z)
+            factors.append(math.hypot(point[0] - centre[0], point[1] - centre[1]) / base)
+        return sum(factors) / len(factors) if factors else 1.0
+
+    def base_scale_at(z):
+        for a, b in zip(secs, secs[1:]):
+            if (z - a["z"]) * (z - b["z"]) <= 0 and a["z"] != b["z"]:
+                return a["scale"] + (b["scale"] - a["scale"]) * (z - a["z"]) / (b["z"] - a["z"])
+        return secs[0]["scale"] if z < z_first else secs[-1]["scale"]
+
+    def station_at(sketch_id, z):
+        return {
+            "sketchId": sketch_id,
+            "z": z,
+            "scale": base_scale_at(z) * rail_factor_at(z),
+            "offset": centre_at(z),
+        }
+
+    resolved = [station_at(sec["sketchId"], sec["z"]) for sec in secs]
+
+    def ghosts(condition, magnitude, end):
+        if condition not in ("tangent", "smooth") or len(end) < 2:
+            return []
+        magnitude = float(magnitude or 1)
+        if magnitude <= 0 or magnitude > 10:
+            magnitude = 1.0
+        a, b = end[0], end[1]
+        dz = b["z"] - a["z"]
+        if dz == 0:
+            return []
+
+        def value(pick, z):
+            if condition == "smooth" and len(end) >= 3:
+                c = end[2]
+
+                def lagrange(s, o1, o2):
+                    denom = (s["z"] - o1["z"]) * (s["z"] - o2["z"]) or 1
+                    return (z - o1["z"]) * (z - o2["z"]) / denom
+
+                quad = (
+                    pick(a) * lagrange(a, b, c)
+                    + pick(b) * lagrange(b, a, c)
+                    + pick(c) * lagrange(c, a, b)
+                )
+                return pick(a) + magnitude * (quad - pick(a))
+            return pick(a) + magnitude * (pick(b) - pick(a)) * (z - a["z"]) / dz
+
+        count = 2 if condition == "smooth" and len(end) >= 3 else 1
+        out = []
+        for k in range(1, count + 1):
+            z = a["z"] + dz * 0.1 * k
+            out.append(
+                {
+                    "sketchId": a["sketchId"],
+                    "z": z,
+                    "scale": max(value(lambda s: s["scale"], z), 1e-6),
+                    "offset": (
+                        value(lambda s: s["offset"][0], z),
+                        value(lambda s: s["offset"][1], z),
+                    ),
+                }
+            )
+        return out
+
+    stations = [resolved[0]]
+    stations += ghosts(
+        feature.get("startCondition"), feature.get("startMagnitude"), resolved[:3]
+    )
+    end_ghosts = ghosts(
+        feature.get("endCondition"), feature.get("endMagnitude"), resolved[-3:][::-1]
+    )[::-1]
+    for i, (a, b) in enumerate(zip(secs, secs[1:])):
+        if a["sketchId"] == b["sketchId"] and a["z"] != b["z"]:
+            lo, hi = min(a["z"], b["z"]), max(a["z"], b["z"])
+            vertex_z = sorted(
+                {
+                    point[2]
+                    for points in rails + [centreline]
+                    for point in points
+                    if lo < point[2] < hi
+                },
+                reverse=a["z"] > b["z"],
+            )
+            stations += [station_at(a["sketchId"], z) for z in vertex_z]
+        if i + 2 == len(secs):
+            stations += end_ghosts
+        stations.append(resolved[i + 1])
+    return stations
+
+
+def loft_tool(feature, sketches):
+    stations = loft_stations(feature)
     # One ThruSections per profile wire index (multi-profile sketches loft
     # each closed loop and fuse the results).
     per_section = []
-    for section in sections:
-        sketch = sketches.get(section.get("sketchId"))
+    for station in stations:
+        sketch = sketches.get(station["sketchId"])
         if sketch is None:
             raise ValueError(f"{feature.get('name')} references a missing sketch")
-        scale = positive(section.get("scale", 1), "loft section scale")
-        per_section.append(sketch_wire_at(sketch, float(section.get("z", 0)), scale))
+        per_section.append(
+            sketch_wire_at(sketch, station["z"], station["scale"], station["offset"])
+        )
     count = min(len(wires) for wires in per_section)
     solids = []
     for index in range(count):
@@ -1992,6 +2309,113 @@ def rib_tool(feature, sketches, planes):
     vector = gp_Vec(*(component * depth for component in normal))
     sheet = fuse_all([BRepPrimAPI_MakePrism(wire, vector).Shape() for wire in wires])
     return thicken_sheet(sheet, thickness, "both")
+
+
+def emboss_tool(shape, feature, sketches):
+    """Emboss/deboss (parity section 4): profile in tangent-plane
+    coordinates (x circumferential, y axial) projected radially onto
+    a cylindrical face. The tool is the profile lofted along the
+    radial direction (taper narrows it away from the face), clipped
+    to the annular shell radius..radius+depth (emboss) or
+    radius-depth..radius (deboss), so the far face conforms to the
+    cylinder. Mirrors resolveEmboss in lib/cad/solid-emboss.ts."""
+    sketch = sketch_of(feature, sketches)
+    mode = feature.get("mode", "emboss")
+    if mode not in ("emboss", "deboss"):
+        raise ValueError(f"unknown emboss mode: {mode}")
+    depth = positive(feature.get("depth", 2), "emboss depth")
+    taper = float(feature.get("taperAngle", 0))
+    if abs(taper) > 45:
+        raise ValueError("emboss taper angle must be within ±45 degrees")
+    cylinder = feature.get("cylinder") or {}
+    host = sketch.get("host") or {}
+    if not cylinder and host.get("kind") == "tangent-cylinder":
+        cylinder = host
+    if not cylinder:
+        raise ValueError(
+            "emboss needs a cylinder (feature cylinder or tangent-cylinder sketch host)"
+        )
+    centre = cylinder.get("centre") or [0, 0]
+    cx, cy = float(centre[0]), float(centre[1])
+    radius = positive(cylinder.get("radius", 10), "emboss cylinder radius")
+    if mode == "deboss" and depth >= radius:
+        raise ValueError("deboss depth must be less than the cylinder radius")
+    angle = math.radians(float(cylinder.get("angleDeg", 0)))
+    normal = (math.cos(angle), math.sin(angle), 0.0)
+    x_axis = (-math.sin(angle), math.cos(angle), 0.0)
+    wires = sketch_wires(sketch.get("entities", []))
+    # Profile extents in tangent-plane coordinates drive taper scale
+    # and the radial over-travel that keeps booleans off coincident
+    # faces (sagitta of the widest profile point plus margin).
+    boxes = [bbox(wire) for wire in wires]
+    xmin = min(box[0][0] for box in boxes)
+    xmax = max(box[1][0] for box in boxes)
+    ymin = min(box[0][1] for box in boxes)
+    ymax = max(box[1][1] for box in boxes)
+    width, height = xmax - xmin, ymax - ymin
+    if width <= 0 or height <= 0:
+        raise ValueError("emboss profile has no area")
+    taper_offset = depth * math.tan(math.radians(taper))
+    if 2 * taper_offset >= min(width, height):
+        raise ValueError("emboss taper narrows the profile to nothing")
+    extra = math.hypot(radius, max(abs(xmin), abs(xmax))) - radius + 1.0
+    # Signed radial distance from the face, outward positive. The
+    # loft spans past both shell boundaries; taper scale is a
+    # function of distance into the raised/engraved region.
+    if mode == "emboss":
+        stations = [-extra, depth + extra]
+        inner_radius, outer_radius = radius, radius + depth
+    else:
+        stations = [-(depth + extra), extra]
+        inner_radius, outer_radius = radius - depth, radius
+
+    def section(wire, t):
+        into = t if mode == "emboss" else -t
+        # Radial projection: circumferential coordinates scale with
+        # radius about the tangent point (x=0) so profile edges stay
+        # at constant angle about the cylinder axis (side walls are
+        # planes through the axis); taper narrows about the profile
+        # centre before that projection.
+        radial = (radius + t) / radius
+        taper_sx = 1 - 2 * math.tan(math.radians(taper)) * into / width
+        sx = radial * taper_sx
+        sy = 1 - 2 * math.tan(math.radians(taper)) * into / height
+        if sx <= 0 or sy <= 0:
+            raise ValueError("emboss taper narrows the profile to nothing")
+        gtrsf = gp_GTrsf()
+        gtrsf.SetValue(1, 1, sx)
+        gtrsf.SetValue(2, 2, sy)
+        gtrsf.SetValue(1, 4, (xmin + xmax) / 2 * (1 - taper_sx) * radial)
+        gtrsf.SetValue(2, 4, (ymin + ymax) / 2 * (1 - sy))
+        scaled = BRepBuilderAPI_GTransform(wire, gtrsf, True).Shape()
+        origin = (
+            cx + (radius + t) * normal[0],
+            cy + (radius + t) * normal[1],
+            0.0,
+        )
+        return on_frame(scaled, (origin, x_axis, (0.0, 0.0, 1.0), normal))
+
+    solids = []
+    for wire in wires:
+        maker = BRepOffsetAPI_ThruSections(True, True, 1e-6)
+        for t in stations:
+            maker.AddWire(as_wire(section(wire, t)))
+        maker.Build()
+        if not maker.IsDone():
+            raise ValueError("emboss loft failed: profile may be incompatible")
+        solids.append(maker.Shape())
+    prism = fuse_all(solids)
+    (_, _, zmin), (_, _, zmax) = bbox(shape)
+    shell = BRepAlgoAPI_Cut(
+        cylinder_tool(cx, cy, zmin, outer_radius, zmax - zmin),
+        cylinder_tool(cx, cy, zmin - 1, inner_radius, zmax - zmin + 2),
+    ).Shape()
+    tool = BRepAlgoAPI_Common(prism, shell).Shape()
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(tool, props)
+    if abs(props.Mass()) < 1e-9:
+        raise ValueError("emboss profile misses the cylindrical face")
+    return tool
 
 
 def offset_face_body(shape, face_name, distance):
@@ -3065,6 +3489,13 @@ def apply_feature(shape, feature, sketches, planes=None, design=None):
         return shell_body(shape, feature)
     if kind == "draft":
         return draft_body(shape, feature)
+    if kind == "emboss":
+        mode = feature.get("mode", "emboss")
+        return combine(
+            shape,
+            emboss_tool(shape, feature, sketches),
+            feature.get("operation", "join" if mode == "emboss" else "cut"),
+        )
     if kind == "hole":
         return BRepAlgoAPI_Cut(shape, hole_tool(shape, feature)).Shape()
     if kind == "thread":

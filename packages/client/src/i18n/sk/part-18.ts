@@ -82,6 +82,11 @@ export default {
     refused: 'Tento odkaz bol odmietnutý: {{reason}}',
     done: 'Akcia odkazu {{action}} dokončená',
     failed: 'Akcia odkazu {{action}} zlyhala: {{reason}}',
+    pendingSignIn: 'Akcia odkazu {{action}} sa spustí po prihlásení',
+    signInRequired: 'je potrebné prihlásenie',
+    copyLink: 'Kopírovať odkaz',
+    copyHttpsLink: 'Kopírovať https odkaz',
+    copySchemeLink: 'Kopírovať odkaz dockflow://',
   },
   diagramPanel: {
     templateGallery: 'Galéria šablón',

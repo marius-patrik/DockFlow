@@ -57,9 +57,6 @@ DOCKFLOW_PANDOC_ARCH=${DOCKFLOW_PANDOC_ARCH:-linux-amd64}
 PANDOC_BIN=${PANDOC_BIN:-$DOCKFLOW_TOOLS_DIR/pandoc-$DOCKFLOW_PANDOC_VERSION/bin/pandoc}
 TYPST_BIN=${TYPST_BIN:-$DOCKFLOW_TOOLS_DIR/typst-$DOCKFLOW_TYPST_TARGET/typst}
 DOCKFLOW_NGSPICE_BIN=${DOCKFLOW_NGSPICE_BIN:-$DOCKFLOW_TOOLS_DIR/ngspice/usr/bin/ngspice}
-if [ -z "${GH_BIN:-}" ]; then
-  GH_BIN=$(command -v gh || printf '%s' /usr/bin/gh)
-fi
 # Music acquisition tools ensure-stack.sh reinstalls after a VM
 # replacement (TODO row 64): yt-dlp standalone release binary, aria2
 # Ubuntu .debs extracted with an LD_LIBRARY_PATH wrapper.
@@ -83,7 +80,10 @@ DOCKFLOW_SSH_CONFIG=${DOCKFLOW_SSH_CONFIG:-$DOCKFLOW_HOME/.ssh/config}
 DOCKFLOW_TUNNEL_REMOTE_BIND=${DOCKFLOW_TUNNEL_REMOTE_BIND:-127.0.0.1}
 DOCKFLOW_TUNNEL_REMOTE_PORT=${DOCKFLOW_TUNNEL_REMOTE_PORT:-5173}
 DOCKFLOW_TUNNEL_LOCAL_BIND=${DOCKFLOW_TUNNEL_LOCAL_BIND:-127.0.0.1}
-DOCKFLOW_TUNNEL_LOCAL_PORT=${DOCKFLOW_TUNNEL_LOCAL_PORT:-5173}
+# Local port default depends on the serving mode (dev client 5173 vs
+# production API port), so it is derived at the end of this file;
+# empty here means "not set explicitly".
+DOCKFLOW_TUNNEL_LOCAL_PORT=${DOCKFLOW_TUNNEL_LOCAL_PORT-}
 DOCKFLOW_TUNNEL_RETRY_SEC=${DOCKFLOW_TUNNEL_RETRY_SEC:-10}
 DOCKFLOW_TUNNEL_ALIVE_INTERVAL=${DOCKFLOW_TUNNEL_ALIVE_INTERVAL:-15}
 DOCKFLOW_TUNNEL_ALIVE_COUNT=${DOCKFLOW_TUNNEL_ALIVE_COUNT:-2}
@@ -119,3 +119,17 @@ case "$DOCKFLOW_SERVING_MODE" in
   production) DOCKFLOW_NODE_ENV=production ;;
   *) DOCKFLOW_NODE_ENV=development ;;
 esac
+
+# Tunnel local target: dev forwards to the Rsbuild dev server (5173);
+# production has no dev client, so an unset local port forwards to the
+# API port instead of a dead 5173. DOCKFLOW_API_PORT mirrors a custom
+# PORT/API_PORT in .env (server default 3001,
+# packages/server/src/resolve-server-config.ts). An explicitly set
+# DOCKFLOW_TUNNEL_LOCAL_PORT always wins.
+DOCKFLOW_API_PORT=${DOCKFLOW_API_PORT:-3001}
+if [ -z "$DOCKFLOW_TUNNEL_LOCAL_PORT" ]; then
+  case "$DOCKFLOW_SERVING_MODE" in
+    production) DOCKFLOW_TUNNEL_LOCAL_PORT=$DOCKFLOW_API_PORT ;;
+    *) DOCKFLOW_TUNNEL_LOCAL_PORT=5173 ;;
+  esac
+fi

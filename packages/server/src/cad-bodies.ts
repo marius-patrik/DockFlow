@@ -21,18 +21,25 @@ import {
   setBodyVisible,
   setComponentOrigin,
   validateBodies,
-} from '@dockflow/client/lib/cad/bodies';
-import type { CadDesign, CadFeature } from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/bodies';
+import type { CadDesign, CadFeature } from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  applyMotionStudy,
+  motionStudyCatalogue,
+  resolveMotionPlayback,
+  sampleMotionStudy,
+  validateMotionStudy,
+} from '@dockflow/plugin-cad/functions/motion-study';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 
 /**
  * Bodies & components procedures (Fusion parity §4; contract
- * .agents/notes/plans/cad-bodies.md): body records/material,
+ * .agents/plans/cad-bodies.md): body records/material,
  * body↔component conversion, active component, grounding, rigid
- * groups, independent origins, per-body properties. Auto-MCP
- * (dockflow_cad_bodies_*).
+ * groups, independent origins, per-body properties, plus motion
+ * study keyframes/playback (§8). Auto-MCP (dockflow_cad_bodies_*).
  */
 
 const designInput = z.object({ design: z.record(z.string(), z.unknown()) });
@@ -51,6 +58,28 @@ const kernelBody = z.object({
     inertia: vec3,
     bbox: z.object({ min: vec3, max: vec3 }),
   }),
+});
+
+const motionStudyInput = z.object({
+  id: id.optional(),
+  name: name.optional(),
+  durationSec: num.optional(),
+  tracks: z
+    .array(
+      z.object({
+        jointId: id,
+        keyframes: z
+          .array(
+            z.object({
+              timeSec: num,
+              values: vec3,
+              easing: z.enum(['linear', 'ease-in', 'ease-out', 'ease-in-out', 'smooth']).optional(),
+            }),
+          )
+          .max(1000),
+      }),
+    )
+    .max(500),
 });
 
 export const cadBodiesRouter = t.router({
@@ -166,4 +195,24 @@ export const cadBodiesRouter = t.router({
     .query(({ input }) =>
       componentOriginPlanes(design(input), input.definitionId, input.instanceId),
     ),
+  motionStudyCatalogue: protectedProcedure.query(() => motionStudyCatalogue()),
+  motionStudyValidate: protectedProcedure
+    .input(designInput.extend({ study: motionStudyInput }))
+    .query(({ input }) => validateMotionStudy(design(input), input.study)),
+  motionStudySample: protectedProcedure
+    .input(designInput.extend({ study: motionStudyInput, timeSec: num }))
+    .query(({ input }) => sampleMotionStudy(design(input), input.study, input.timeSec)),
+  motionStudyApply: protectedProcedure
+    .input(designInput.extend({ study: motionStudyInput, timeSec: num }))
+    .query(({ input }) => applyMotionStudy(design(input), input.study, input.timeSec)),
+  motionPlayback: protectedProcedure
+    .input(
+      z.object({
+        durationSec: num,
+        elapsedSec: num,
+        speed: num.optional(),
+        loop: z.enum(['once', 'loop', 'ping-pong']).optional(),
+      }),
+    )
+    .query(({ input }) => resolveMotionPlayback(input)),
 });

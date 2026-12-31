@@ -87,7 +87,9 @@ export async function collectIndexAudit(input: {
       where a.name in ('pg_trgm', 'btree_gist', 'vector', 'ltree')`,
   );
   const domainRows = await input.query(
-    `select count(*) filter (where udt_name = 'vector') as vector_columns,
+    `select count(*) filter (where udt_name = 'vector'
+        or (table_name = 'search_chunks' and column_name = 'embedding'
+          and udt_name = '_float4')) as vector_columns,
             count(*) filter (
               where udt_name in ('ltree', 'tstzrange', 'tsrange', 'daterange',
                                  'int4range', 'int8range', 'numrange')

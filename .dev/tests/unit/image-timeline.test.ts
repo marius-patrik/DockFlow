@@ -18,7 +18,7 @@ import {
   tweenFrames,
   type VideoClip,
   validateDataSets,
-} from '../../../packages/client/src/lib/image-timeline';
+} from '@dockflow/plugin-image/functions/image-timeline';
 
 let seq = 0;
 const makeId = () => `id-${++seq}`;

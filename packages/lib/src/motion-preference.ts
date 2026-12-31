@@ -1,5 +1,5 @@
 /**
- * Motion preference hooks (contract .agents/notes/plans/ux-phase5.md). The pure
+ * Motion preference hooks (contract .agents/plans/ux-phase5.md). The pure
  * resolver lives in motion-preference/resolve-motion-preference.ts;
  * these hooks feed it the live `appearance.motion` setting and the OS
  * `prefers-reduced-motion` query (one shared matchMedia listener), so

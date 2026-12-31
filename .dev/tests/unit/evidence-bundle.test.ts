@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { buildBundle, formatBundle, parseNumstat } from '../../scripts/evidence-bundle';
+import { buildBundle } from '../../scripts/build-bundle';
+import { parseNumstat } from '../../scripts/evidence-bundle-parse-numstat';
+import { formatBundle } from '../../scripts/format-bundle';
 
 describe('parseNumstat', () => {
   test('parses counts, binary and renames', () => {
@@ -95,7 +97,7 @@ describe('buildBundle', () => {
       branch: 'agent/d',
       base: 'main',
       commits: [],
-      files: [{ path: '.agents/notes/plans/x.md', added: 3, deleted: 0 }],
+      files: [{ path: '.agents/plans/x.md', added: 3, deleted: 0 }],
       diff: '+hello\n',
     });
     expect(bundle.tier).toBe(0);

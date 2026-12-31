@@ -1,5 +1,5 @@
 /**
- * Passkey (WebAuthn) RP config (TODO row 150, .agents/notes/requirements/passkeys.md).
+ * Passkey (WebAuthn) RP config (TODO row 150, .agents/requirements/passkeys.md).
  *
  * Explicit PASSKEY_RP_ID + PASSKEY_ORIGIN always win and are validated
  * fail-closed: setting only one, a non-https (non-localhost) origin, or

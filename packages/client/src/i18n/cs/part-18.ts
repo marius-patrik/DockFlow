@@ -82,6 +82,11 @@ export default {
     refused: 'Tento odkaz byl odmítnut: {{reason}}',
     done: 'Akce odkazu {{action}} dokončena',
     failed: 'Akce odkazu {{action}} selhala: {{reason}}',
+    pendingSignIn: 'Akce odkazu {{action}} se spustí po přihlášení',
+    signInRequired: 'je nutné přihlášení',
+    copyLink: 'Kopírovat odkaz',
+    copyHttpsLink: 'Kopírovat https odkaz',
+    copySchemeLink: 'Kopírovat odkaz dockflow://',
   },
   diagramPanel: {
     templateGallery: 'Galerie šablon',

@@ -1,9 +1,11 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Camera, ClipboardCopy, Images } from 'lucide-react';
 import { useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput } from '@/components/numeric-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { getSettingsValues } from '@/lib/settings';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,
@@ -48,12 +50,7 @@ function Toggle({
   return (
     <label className="flex items-center justify-between gap-2 text-xs">
       <span>{label}</span>
-      <input
-        type="checkbox"
-        aria-label={label}
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
+      <Checkbox aria-label={label} checked={checked} onCheckedChange={(event) => onChange(event)} />
     </label>
   );
 }
@@ -106,26 +103,24 @@ export function VideoSnapshotSection({
         <Camera className="size-4" /> Snapshot & frames
       </div>
       <div className="flex gap-2">
-        <select
+        <ChoiceSelect
           aria-label="Snapshot format"
           className="h-7 rounded-md border bg-background px-1 text-xs"
           value={options.format}
-          onChange={(event) => patch({ format: event.target.value as SnapshotOptions['format'] })}
+          onValueChange={(event) => patch({ format: event as SnapshotOptions['format'] })}
         >
           <option value="jpeg">JPEG</option>
           <option value="png">PNG</option>
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           aria-label="Snapshot resolution"
           className="h-7 flex-1 rounded-md border bg-background px-1 text-xs"
           value={options.resolution}
-          onChange={(event) =>
-            patch({ resolution: event.target.value as SnapshotOptions['resolution'] })
-          }
+          onValueChange={(event) => patch({ resolution: event as SnapshotOptions['resolution'] })}
         >
           <option value="original">Original resolution</option>
           <option value="display">Display size</option>
-        </select>
+        </ChoiceSelect>
       </div>
       <Toggle
         label="Include subtitles"
@@ -168,16 +163,16 @@ export function VideoSnapshotSection({
         </Button>
       </div>
       <div className="flex items-center gap-2">
-        <select
+        <ChoiceSelect
           aria-label="Frame extraction mode"
           className="h-7 rounded-md border bg-background px-1 text-xs"
           value={mode}
-          onChange={(event) => setMode(event.target.value as FrameExtractionMode)}
+          onValueChange={(event) => setMode(event as FrameExtractionMode)}
         >
           <option value="burst">Burst</option>
           <option value="interval">Every N seconds</option>
           <option value="scene">Scene changes</option>
-        </select>
+        </ChoiceSelect>
         {mode === 'burst' ? (
           <NumericInput
             id="video-snapshot-count"

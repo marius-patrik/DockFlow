@@ -1,12 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import { createHash, createHmac } from 'node:crypto';
-import { sha256Hex } from '../../../packages/server/src/blob-store';
+import type { BlobStore } from '../../../packages/server/src/blob-store';
+
+import {
+  initiateMultipartBlobUpload,
+  sweepStaleMultipartUploads,
+} from '../../../packages/server/src/blob-upload';
 import {
   resolveBlobStore,
   resolveS3BlobConfig,
   type S3BlobConfig,
   S3BlobStore,
 } from '../../../packages/server/src/s3-blob-store';
+import { sha256Hex } from '../../../packages/server/src/sha256-hex';
 
 /**
  * S3/R2/MinIO blob store (database.md §9/§2): env resolution fails
@@ -237,5 +243,125 @@ describe('s3 blob store', () => {
     } finally {
       server.stop(true);
     }
+  });
+});
+
+describe('s3 presigned multipart upload (row 27)', () => {
+  function multipartBucket() {
+    const calls: { method: string; url: string; body: string }[] = [];
+    const fetchFn = (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = new URL(String(input));
+      const method = init?.method ?? 'GET';
+      const body = typeof init?.body === 'string' ? init.body : '';
+      calls.push({ method, url: url.toString(), body });
+      if (method === 'POST' && url.searchParams.has('uploads')) {
+        return new Response(
+          '<InitiateMultipartUploadResult><UploadId>upload-123</UploadId></InitiateMultipartUploadResult>',
+          { status: 200, headers: { 'content-type': 'application/xml' } },
+        );
+      }
+      if (method === 'POST' && url.searchParams.get('uploadId') === 'upload-123') {
+        return new Response('<CompleteMultipartUploadResult></CompleteMultipartUploadResult>', {
+          status: 200,
+        });
+      }
+      if (method === 'DELETE' && url.searchParams.has('uploadId')) {
+        return new Response(null, { status: 204 });
+      }
+      if (method === 'GET' && url.searchParams.has('uploads')) {
+        const sha = sha256Hex(new TextEncoder().encode('stale'));
+        return new Response(
+          `<ListMultipartUploadsResult><IsTruncated>false</IsTruncated>` +
+            `<Upload><Key>aa/bb/${sha}</Key><UploadId>stale-1</UploadId>` +
+            `<Initiated>2026-12-01T00:00:00.000Z</Initiated></Upload>` +
+            `<Upload><Key>foreign/key</Key><UploadId>foreign-1</UploadId>` +
+            `<Initiated>2026-12-01T00:00:00.000Z</Initiated></Upload>` +
+            `</ListMultipartUploadsResult>`,
+          { status: 200 },
+        );
+      }
+      return new Response('unexpected', { status: 400 });
+    }) as typeof fetch;
+    return { calls, fetchFn };
+  }
+
+  test('create, presign part, complete with sorted parts, abort', async () => {
+    const bucket = multipartBucket();
+    const store = new S3BlobStore(CONFIG, { fetchFn: bucket.fetchFn, now: FIXED_NOW });
+    const sha256 = sha256Hex(new TextEncoder().encode('large file bytes'));
+    const created = await store.createMultipartUpload(sha256, 'video/mp4');
+    expect(created.uploadId).toBe('upload-123');
+    const part = await store.presignUploadPart(sha256, created.uploadId, 2);
+    const parsed = new URL(part.url);
+    expect(parsed.searchParams.get('partNumber')).toBe('2');
+    expect(parsed.searchParams.get('uploadId')).toBe('upload-123');
+    expect(parsed.searchParams.get('X-Amz-Signature')).toBeTruthy();
+    await expect(store.presignUploadPart(sha256, created.uploadId, 0)).rejects.toThrow(
+      'partNumber',
+    );
+    await store.completeMultipartUpload(sha256, created.uploadId, [
+      { partNumber: 2, etag: '"etag-2"' },
+      { partNumber: 1, etag: '"etag-1"' },
+    ]);
+    const complete = bucket.calls.find((call) => call.body.includes('CompleteMultipartUpload'));
+    expect(complete?.body.indexOf('<PartNumber>1</PartNumber>')).toBeLessThan(
+      complete?.body.indexOf('<PartNumber>2</PartNumber>') ?? 0,
+    );
+    await store.abortMultipartUpload(sha256, created.uploadId);
+    expect(bucket.calls.some((call) => call.method === 'DELETE')).toBe(true);
+  });
+
+  test('list parses uploads; sweep aborts stale sha-keyed only', async () => {
+    const bucket = multipartBucket();
+    const store = new S3BlobStore(CONFIG, { fetchFn: bucket.fetchFn, now: FIXED_NOW });
+    const listings = await store.listMultipartUploads();
+    expect(listings).toHaveLength(2);
+    expect(listings[0]?.sha256).toBe(sha256Hex(new TextEncoder().encode('stale')));
+    expect(listings[1]?.sha256).toBeNull();
+    const swept = await sweepStaleMultipartUploads(store, {
+      now: new Date('2026-12-30T00:00:00Z'),
+      graceMs: 7 * 24 * 60 * 60 * 1000,
+    });
+    expect(swept).toEqual({ listed: 2, aborted: 1, kept: 1 });
+    const deletes = bucket.calls.filter((call) => call.method === 'DELETE');
+    expect(deletes).toHaveLength(1);
+    expect(deletes[0]?.url).toContain('uploadId=stale-1');
+    // Fresh uploads are kept.
+    const fresh = await sweepStaleMultipartUploads(store, {
+      now: new Date('2026-12-03T00:00:00Z'),
+      graceMs: 7 * 24 * 60 * 60 * 1000,
+    });
+    expect(fresh.aborted).toBe(0);
+  });
+
+  test('initiate refuses on a local store and on bad shape before any gate', async () => {
+    const { LocalBlobStore } = await import('../../../packages/server/src/blob-store');
+    const sha256 = sha256Hex(new TextEncoder().encode('x'));
+    await expect(
+      initiateMultipartBlobUpload({} as never, new LocalBlobStore('/tmp/df-test-blobs'), {
+        userId: 'u1',
+        workspaceId: '00000000-0000-4000-8000-000000000001',
+        sha256,
+        sizeBytes: 10,
+      }),
+    ).rejects.toThrow('needs object storage');
+    const store = new S3BlobStore(CONFIG, { now: FIXED_NOW }) as BlobStore;
+    await expect(
+      initiateMultipartBlobUpload({} as never, store, {
+        userId: 'u1',
+        workspaceId: '00000000-0000-4000-8000-000000000001',
+        sha256: 'not-a-sha',
+        sizeBytes: 10,
+      }),
+    ).rejects.toThrow('sha256');
+    await expect(
+      initiateMultipartBlobUpload({} as never, store, {
+        userId: 'u1',
+        workspaceId: '00000000-0000-4000-8000-000000000001',
+        sha256,
+        sizeBytes: 10,
+        partSizeBytes: 1024,
+      }),
+    ).rejects.toThrow('partSizeBytes');
   });
 });

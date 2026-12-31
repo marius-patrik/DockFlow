@@ -12,7 +12,12 @@
  *
  * HDR fidelity (PLAN 27/30): JXL decodes to 16-bit PNG
  * (`-pix_fmt rgba64be`; ffmpeg otherwise writes 8-bit PNG for JXL,
- * discarding HDR bit depth before sharp ever sees it), EXR to
+ * discarding HDR bit depth before sharp ever sees it) — except
+ * PQ/HLG JXL (PNG `cICP` transfer 16/18), whose encoded values the
+ * 16-bit master path would linearise as sRGB and crush HDR headroom
+ * to SDR; those re-decode to exact 16-bit samples and land as
+ * linear float TIFF (PQ at 100 nits = 1.0, HLG scene-linear,
+ * primaries converted to linear sRGB), EXR to
  * 32-bit float TIFF via planar `gbrapf32le` rawvideo (float values
  * outside 0..1 survive; ffmpeg's TIFF encoder has no float format,
  * so `image-hdr.ts` writes the TIFF), RAW to 16-bit TIFF, and HEIC
@@ -33,6 +38,8 @@ import { promisify } from 'node:util';
 import { encodeDepth16 } from './image-depth';
 import { decodeExr } from './image-exr-hdr';
 import {
+  assertHeicBasePreserved,
+  type Chromaticities,
   composeHeicAppleGainMap,
   composeHeicGainMap,
   convertPrimariesToSrgb,
@@ -46,6 +53,7 @@ import {
   parseExrChromaticities,
   parseGainMapXmp,
   parseTmapMetadata,
+  SRGB_CHROMATICITIES,
 } from './image-hdr';
 import {
   JPEG2000_ENUMERATED,
@@ -53,7 +61,9 @@ import {
   parseJpeg2000Container,
   recognisedIccSpace,
 } from './image-jpeg2000-boxes';
-import { resolveTool, type ToolPathEnv } from './tool-path';
+import { hlgToLinear, pqToLinear } from './image-legacy-shared';
+import { resolveTool } from './resolve-tool';
+import type { ToolPathEnv } from './tool-path';
 
 const run = promisify(execFile);
 
@@ -221,10 +231,12 @@ export interface DecoderFidelity {
 const DOWNSTREAM_FLOAT =
   'decodes land on the layer as a linear float master beside the 8-bit ' +
   'preview cache (document bitDepth 16 for 16-bit decodes, 32 for HDR ' +
-  'float); pixel tools, destructive filters and retouch edit the ' +
-  'master in encoded float space and regenerate the preview, and ' +
-  '16-bit PNG/TIFF export encodes the ' +
-  'master back at full depth';
+  'float, and the document depth follows the deepest master placed ' +
+  'into it); pixel tools, destructive filters and retouch edit the ' +
+  'master in encoded float space and regenerate the preview, ' +
+  '16-bit PNG/TIFF and float TIFF/EXR export encode the master back ' +
+  'at full depth, and 8-bit export formats clamp headroom to SDR ' +
+  'white at encode time only';
 
 const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
   heic: {
@@ -234,9 +246,11 @@ const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
     losses: [
       'gain-map auxiliary images compose to linear float TIFF from ISO 21496-1 ' +
         'hdrgm XMP, binary tmap item metadata, or Apple MakerNote/XMP headroom; ' +
-        'a gain map whose base already holds the HDR rendition decodes as that base',
-      'output depth follows the libheif PNG writer when no gain map composes ' +
-        '(no depth flag exists)',
+        'a gain map whose base already holds the HDR rendition decodes as that base ' +
+        'only when its signalling survives the PNG intermediate (below)',
+      'a PQ/HLG base with no composable gain map refuses by name (its PNG ' +
+        'would linearise as sRGB and crush HDR headroom to SDR), as does a ' +
+        '>8-bit source the libheif PNG writer emitted at 8 bits',
       DOWNSTREAM_FLOAT,
     ],
   },
@@ -244,7 +258,15 @@ const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
     format: 'jxl',
     hdrCapable: true,
     outputBitDepth: 16,
-    losses: [DOWNSTREAM_FLOAT],
+    losses: [
+      'PQ/HLG JPEG XL (cICP transfer 16/18) decodes to linear float TIFF ' +
+        'instead of the 16-bit PNG intermediate — PQ at 100 nits = 1.0, HLG ' +
+        'scene-linear, primaries converted to linear sRGB — so HDR headroom ' +
+        'is not linearised as sRGB and crushed to SDR; PQ/HLG with ' +
+        'unrecognised primaries, a non-RGB matrix, or limited range refuses ' +
+        'by name; other transfers keep the 16-bit PNG',
+      DOWNSTREAM_FLOAT,
+    ],
   },
   jp2: {
     format: 'jp2',
@@ -266,10 +288,16 @@ const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
     outputBitDepth: 32,
     losses: [
       'EXR float values outside 0..1 are preserved in the 32-bit float TIFF, ' +
-        'associated alpha is unpremultiplied to the straight-alpha master, and ' +
-        'source chromaticities convert to linear sRGB (scrgb), Bradford-adapted ' +
-        'when the white point differs from D65; scanline none/RLE/ZIP decode in ' +
-        'the built-in codec, tiled/deep/PIZ/B44/DWA fall back to ffmpeg',
+        'associated alpha is unpremultiplied to the straight-alpha master ' +
+        '(alpha 0 keeps its stored RGB, alpha outside 0..1 unpremultiplies), ' +
+        'the display window is the document canvas with the data window ' +
+        'cropped/padded onto it, one channel layer is read consistently ' +
+        '(unlayered first, never mixed passes), and source chromaticities ' +
+        'convert to linear sRGB (scrgb), Bradford-adapted when the white ' +
+        'point differs from D65; non-finite samples refuse by name rather ' +
+        'than poisoning the float master; scanline none/RLE/ZIP decode in ' +
+        'the built-in codec, tiled/deep/PIZ/B44/DWA fall back to ffmpeg ' +
+        "(whose display-window and alpha handling is ffmpeg's own)",
       DOWNSTREAM_FLOAT,
     ],
   },
@@ -295,6 +323,96 @@ export function pngBitDepth(bytes: Uint8Array): number | null {
   // then the bit-depth byte.
   if (String.fromCharCode(...bytes.subarray(12, 16)) !== 'IHDR') return null;
   return bytes[24] ?? null;
+}
+
+/** PNG `cICP` colour coding (ITU-T H.273 code points); null when absent. */
+export interface PngCicp {
+  primaries: number;
+  transfer: number;
+  matrix: number;
+  fullRange: boolean;
+}
+
+export function pngCicp(bytes: Uint8Array): PngCicp | null {
+  if (pngBitDepth(bytes) === null) return null;
+  let at = 8;
+  while (at + 8 <= bytes.length) {
+    const length =
+      ((bytes[at] ?? 0) << 24) |
+      ((bytes[at + 1] ?? 0) << 16) |
+      ((bytes[at + 2] ?? 0) << 8) |
+      (bytes[at + 3] ?? 0);
+    if (length < 0 || at + 12 + length > bytes.length) return null;
+    const type = String.fromCharCode(...bytes.subarray(at + 4, at + 8));
+    if (type === 'cICP' && length === 4)
+      return {
+        primaries: bytes[at + 8] ?? 0,
+        transfer: bytes[at + 9] ?? 0,
+        matrix: bytes[at + 10] ?? 0,
+        fullRange: bytes[at + 11] === 1,
+      };
+    if (type === 'IDAT' || type === 'IEND') return null;
+    at += 12 + length;
+  }
+  return null;
+}
+
+/** Chromaticities for the cICP primaries Dockflow converts from. */
+const CICP_PRIMARIES: Record<number, Chromaticities> = {
+  1: SRGB_CHROMATICITIES,
+  9: [0.708, 0.292, 0.17, 0.797, 0.131, 0.046, 0.3127, 0.329], // BT.2020
+  10: [0.68, 0.32, 0.265, 0.69, 0.15, 0.06, 0.314, 0.351], // DCI-P3
+  12: [0.68, 0.32, 0.265, 0.69, 0.15, 0.06, 0.3127, 0.329], // Display P3
+};
+
+/**
+ * Exact 16-bit RGBA samples (little-endian rawvideo) carrying a PQ
+ * (transfer 16) or HLG (18) cICP coding, to the linear float TIFF
+ * master: PQ linearises at 100 nits = 1.0 and HLG to scene-linear
+ * (the DPX HDR convention), primaries convert to linear sRGB.
+ * Unrecognised primaries, a non-RGB matrix, or limited range refuse
+ * by name rather than guessing an HDR interpretation.
+ */
+export function hdrCicpSamplesToFloatTiff(
+  raw: Buffer,
+  width: number,
+  height: number,
+  cicp: PngCicp,
+): Buffer {
+  if (cicp.transfer !== 16 && cicp.transfer !== 18)
+    throw new Error(`cICP transfer ${cicp.transfer} is not PQ/HLG — refusing the HDR conversion.`);
+  if (cicp.matrix !== 0 || !cicp.fullRange)
+    throw new Error(
+      `PQ/HLG image with cICP matrix ${cicp.matrix} / ` +
+        `${cicp.fullRange ? 'full' : 'limited'} range is not opened yet ` +
+        '(full-range RGB is) — refusing to misread its HDR values.',
+    );
+  const chromaticities = CICP_PRIMARIES[cicp.primaries];
+  if (!chromaticities)
+    throw new Error(
+      `PQ/HLG image with cICP primaries ${cicp.primaries} is not opened yet ` +
+        '(BT.709, BT.2020, DCI-P3 and Display P3 are) — refusing to guess ' +
+        'its HDR colour.',
+    );
+  const pixels = width * height;
+  if (raw.length !== pixels * 8)
+    throw new Error(
+      `HDR decode produced ${raw.length} raw sample bytes for ${width}x${height} ` +
+        `(expected ${pixels * 8}) — refusing the mismatched image.`,
+    );
+  const toLinear = cicp.transfer === 16 ? pqToLinear : hlgToLinear;
+  const rgba = new Float32Array(pixels * 4);
+  for (let pixel = 0; pixel < pixels; pixel++) {
+    for (let channel = 0; channel < 3; channel++)
+      rgba[pixel * 4 + channel] = toLinear(raw.readUInt16LE((pixel * 4 + channel) * 2) / 65535);
+    rgba[pixel * 4 + 3] = raw.readUInt16LE((pixel * 4 + 3) * 2) / 65535;
+  }
+  convertPrimariesToSrgb(rgba, chromaticities);
+  const tiff = floatTiff(width, height, rgba);
+  const info = floatTiffInfo(tiff);
+  if (info?.bitsPerSample !== 32 || info?.sampleFormat !== 3)
+    throw new Error('HDR float TIFF verification failed — refusing the unverified image.');
+  return tiff;
 }
 
 const INPUT_EXT: Record<ExternalDecoderFormat, string> = {
@@ -344,6 +462,12 @@ export function exrRawToFloatTiff(raw: Buffer, stderr: string, source?: Buffer):
     if (alpha !== 0 && alpha !== 1)
       for (let channel = 0; channel < 3; channel++) rgba[pixel * 4 + channel]! /= alpha;
   }
+  for (let i = 0; i < rgba.length; i++)
+    if (!Number.isFinite(rgba[i]))
+      throw new Error(
+        'EXR decode produced a non-finite sample (NaN/Infinity) — refusing ' +
+          'rather than poisoning the float master and its preview.',
+      );
   // ffmpeg passes EXR float values through unconverted (verified with
   // an AP0 file: R=1 stays R=1), so primaries conversion is ours:
   // chromaticities from the source header, Rec.709/D65 when absent.
@@ -392,8 +516,14 @@ async function composeHeicIfGainMap(dir: string, basePng: Buffer, source: Buffer
       if (exif) appleHeadroom = parseAppleMakerNoteHeadroom(exif);
     }
   }
-  if (!metadata && appleHeadroom === null) return basePng;
-  if (metadata?.baseRenditionIsHdr) return basePng;
+  if (!metadata && appleHeadroom === null) {
+    assertHeicBasePreserved(source, pngBitDepth(basePng));
+    return basePng;
+  }
+  if (metadata?.baseRenditionIsHdr) {
+    assertHeicBasePreserved(source, pngBitDepth(basePng));
+    return basePng;
+  }
   const aux = files.filter((f) => f.endsWith('.png') && f !== 'decoded.png');
   const gainName =
     aux.find((f) => f.toLowerCase().includes('gain')) ?? (aux.length === 1 ? aux[0] : undefined);
@@ -503,7 +633,8 @@ async function decodeJpeg2000Colour(
 
 /**
  * Decode HEIC/JXL/JP2/EXR/RAW bytes to the HDR-preserving intermediate:
- * 16-bit PNG (JXL/JP2), 32-bit float TIFF (EXR, composed HEIC gain map),
+ * 16-bit PNG (JXL/JP2), 32-bit float TIFF (EXR, PQ/HLG JXL, composed
+ * HEIC gain map),
  * PNG (HEIC base), 16-bit TIFF (RAW). Sharp reads all of them.
  */
 export async function decodeExternalImage(
@@ -572,6 +703,41 @@ export async function decodeExternalImage(
           `${plan.outputBitDepth}-bit HDR-preserving output — refusing the ` +
           'silently downconverted image.',
       );
+    if (format === 'jxl') {
+      // PQ/HLG values in the 16-bit PNG would linearise as sRGB
+      // downstream and lose their headroom; re-decode to the exact
+      // 16-bit samples and land them as a linear float master.
+      const cicp = pngCicp(decoded);
+      if (cicp && (cicp.transfer === 16 || cicp.transfer === 18)) {
+        const rawOutput = join(dir, 'decoded-hdr.raw');
+        await run(
+          bin,
+          [
+            '-hide_banner',
+            '-nostdin',
+            '-loglevel',
+            'error',
+            '-y',
+            '-i',
+            input,
+            '-frames:v',
+            '1',
+            '-pix_fmt',
+            'rgba64le',
+            '-f',
+            'rawvideo',
+            rawOutput,
+          ],
+          { timeout: 120_000, maxBuffer: 16 * 1024 * 1024 },
+        );
+        return hdrCicpSamplesToFloatTiff(
+          await readFile(rawOutput),
+          decoded.readUInt32BE(16),
+          decoded.readUInt32BE(20),
+          cicp,
+        );
+      }
+    }
     return decoded;
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -591,6 +757,12 @@ export async function decodeExrToFloatTiff(
 ): Promise<Buffer> {
   try {
     const image = decodeExr(buffer);
+    for (let i = 0; i < image.rgba.length; i++)
+      if (!Number.isFinite(image.rgba[i]))
+        throw new Error(
+          'EXR decode produced a non-finite sample (NaN/Infinity) — refusing ' +
+            'rather than poisoning the float master and its preview.',
+        );
     return floatTiff(image.width, image.height, image.rgba);
   } catch (e) {
     if (!/built-in codec/.test((e as Error).message)) throw e;

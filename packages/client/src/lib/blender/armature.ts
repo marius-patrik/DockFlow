@@ -3,12 +3,12 @@
  * bone constraints, skinning weights and FK pose evaluation with
  * linear-blend skinning. Pure and shared by the server evaluation
  * (authoritative) and the panel echo. Contract:
- * .agents/notes/plans/blender-armature.md. */
+ * .agents/plans/blender-armature.md. */
 
 export type {
   ArmatureOperator,
   ArmatureOperatorOptions,
-} from './armature/part-01';
+} from '@dockflow/plugin-3d/functions/armature/part-01';
 /** Split into declaration parts under ./armature/ so no single file is a god-file. */
 export {
   ARMATURE_CATALOGUE,
@@ -26,5 +26,5 @@ export {
   SKIN_MODES,
   selectCollectionBones,
   selectMirrorBones,
-} from './armature/part-01';
-export { applyArmatureOperator } from './armature/part-02';
+} from '@dockflow/plugin-3d/functions/armature/part-01';
+export { applyArmatureOperator } from '@dockflow/plugin-3d/functions/armature/part-02';

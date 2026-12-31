@@ -1,14 +1,16 @@
-import { user } from '@dockflow/client/db/auth-schema';
-import { getDb } from '@dockflow/client/db/index';
-import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import { backfillClipboardImages } from './backfill-clipboard-images';
-import { registerMediaBlobs } from './blob-register-media';
-import { runBlobGc } from './blob-upload';
+import { backfillNodes } from './backfill-nodes';
+import { getDb } from './db';
+import { user } from './db/auth-schema';
 import { reconcileWorkspaceStorage } from './db/reconcile-workspace-storage';
-import { sweepExpiredIdempotencyKeys } from './idempotency';
-import { NODE_TRASH_DEFAULT_RETENTION_DAYS, purgeExpiredTrashedNodes } from './node-trash';
-import { backfillNodes } from './nodes-backfill';
+import { runWithRlsContext } from './db/run-with-rls-context';
+import { NODE_TRASH_DEFAULT_RETENTION_DAYS } from './node-trash';
+import { purgeExpiredTrashedNodes } from './purge-expired-trashed-nodes';
+import { registerMediaBlobs } from './register-media-blobs';
+import { runBlobGc } from './run-blob-gc';
 import { resolveBlobStore } from './s3-blob-store';
+import { sweepExpiredIdempotencyKeys } from './sweep-expired-idempotency-keys';
+import { sweepStaleMultipartUploads } from './sweep-stale-multipart-uploads';
 
 /**
  * Periodic database maintenance (DB wiring): nodes backfill for
@@ -37,8 +39,40 @@ interface DbMaintenanceResult {
   clipboardImagesMoved: number;
   storageCorrected: number;
   blobsDeleted: number;
+  multipartAborted: number;
   idempotencyDeleted: number;
   nodesPurged: number;
+}
+
+/**
+ * Incomplete-multipart lifecycle (row 28): abort uploads older than
+ * the grace period (default 7 days, `DOCKFLOW_MULTIPART_ABORT_DAYS`)
+ * so abandoned parts do not accumulate in the bucket. Local store:
+ * no-op. Returns the aborted count; failures log and retry next tick.
+ */
+async function runMultipartSweep(log: (message: string) => void): Promise<number> {
+  try {
+    const rawDays = process.env.DOCKFLOW_MULTIPART_ABORT_DAYS;
+    const abortDays = rawDays === undefined ? 7 : Number.parseInt(rawDays, 10);
+    if (!Number.isSafeInteger(abortDays) || abortDays <= 0) {
+      console.error(
+        `[db-maintenance] multipart sweep skipped: bad retention ${JSON.stringify(rawDays)}`,
+      );
+      return 0;
+    }
+    const multipart = await sweepStaleMultipartUploads(resolveBlobStore(), {
+      graceMs: abortDays * 24 * 60 * 60 * 1000,
+    });
+    if (multipart.aborted > 0) {
+      log(
+        `[db-maintenance] aborted ${multipart.aborted} stale multipart uploads of ${multipart.listed} listed`,
+      );
+    }
+    return multipart.aborted;
+  } catch (error) {
+    console.error('[db-maintenance] multipart sweep failed:', error);
+    return 0;
+  }
 }
 
 async function runDbMaintenance(
@@ -52,6 +86,7 @@ async function runDbMaintenance(
     clipboardImagesMoved: 0,
     storageCorrected: 0,
     blobsDeleted: 0,
+    multipartAborted: 0,
     idempotencyDeleted: 0,
     nodesPurged: 0,
   };
@@ -136,6 +171,7 @@ async function runDbMaintenance(
   } catch (error) {
     console.error('[db-maintenance] blob GC failed:', error);
   }
+  result.multipartAborted = await runMultipartSweep(log);
   try {
     const sweep = await runWithRlsContext({ systemActor: true }, () =>
       sweepExpiredIdempotencyKeys(db),

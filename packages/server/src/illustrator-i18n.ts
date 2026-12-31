@@ -1,25 +1,22 @@
-import {
-  collate,
-  diacriticsCoverage,
-  fontFallbackChain,
-  formatDate,
-  formatMeasurement,
-  formatNumber,
-  hyphenate,
-  I18N_CATALOGUE,
-  languageMetadata,
-  localizeName,
-  lookupTerm,
-  missingTranslations,
-  normalizeLocale,
-  parseMeasurement,
-  punctuationSpacing,
-  shortcutDisplay,
-  smartQuotes,
-  spellCheck,
-  TERM_CATALOGUE,
-  textDirection,
-} from '@dockflow/client/lib/illustrator/i18n';
+import { collate } from '@dockflow/plugin-vector/functions/illustrator/collate';
+import { diacriticsCoverage } from '@dockflow/plugin-vector/functions/illustrator/diacritics-coverage';
+import { fontFallbackChain } from '@dockflow/plugin-vector/functions/illustrator/font-fallback-chain';
+import { formatDate } from '@dockflow/plugin-vector/functions/illustrator/format-date';
+import { formatMeasurement } from '@dockflow/plugin-vector/functions/illustrator/format-measurement';
+import { formatNumber } from '@dockflow/plugin-vector/functions/illustrator/format-number';
+import { hyphenate } from '@dockflow/plugin-vector/functions/illustrator/hyphenate';
+import { I18N_CATALOGUE, TERM_CATALOGUE } from '@dockflow/plugin-vector/functions/illustrator/i18n';
+import { languageMetadata } from '@dockflow/plugin-vector/functions/illustrator/language-metadata';
+import { localizeName } from '@dockflow/plugin-vector/functions/illustrator/localize-name';
+import { lookupTerm } from '@dockflow/plugin-vector/functions/illustrator/lookup-term';
+import { missingTranslations } from '@dockflow/plugin-vector/functions/illustrator/missing-translations';
+import { normalizeLocale } from '@dockflow/plugin-vector/functions/illustrator/normalize-locale';
+import { parseMeasurement } from '@dockflow/plugin-vector/functions/illustrator/parse-measurement';
+import { punctuationSpacing } from '@dockflow/plugin-vector/functions/illustrator/punctuation-spacing';
+import { shortcutDisplay } from '@dockflow/plugin-vector/functions/illustrator/shortcut-display';
+import { smartQuotes } from '@dockflow/plugin-vector/functions/illustrator/smart-quotes';
+import { spellCheck } from '@dockflow/plugin-vector/functions/illustrator/spell-check';
+import { textDirection } from '@dockflow/plugin-vector/functions/illustrator/text-direction';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

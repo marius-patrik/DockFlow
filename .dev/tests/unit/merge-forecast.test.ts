@@ -1,18 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  forecastBranch,
-  isHotFile,
-  landingOrder,
-  pairwiseOverlap,
-  summariseForecasts,
-} from '../../scripts/merge-forecast';
+import { forecastBranch } from '../../scripts/forecast-branch';
+import { isHotFile } from '../../scripts/is-hot-file';
+import { landingOrder } from '../../scripts/landing-order';
+import { pairwiseOverlap } from '../../scripts/pairwise-overlap';
+import { summariseForecasts } from '../../scripts/summarise-forecasts';
 
 describe('merge forecast', () => {
   test('hot files are the union-resolve set', () => {
     expect(isHotFile('packages/client/src/lib/help/whats-new.ts')).toBe(true);
     expect(isHotFile('.agents/PLAN.md')).toBe(true);
     expect(isHotFile('packages/client/src/i18n/cs.ts')).toBe(true);
-    expect(isHotFile('.agents/notes/requirements/github.md')).toBe(true);
+    expect(isHotFile('.agents/requirements/github.md')).toBe(true);
     expect(isHotFile('packages/client/src/panels/MusicPanel.tsx')).toBe(false);
     expect(isHotFile('packages/client/src/lib/help/other.ts')).toBe(false);
   });

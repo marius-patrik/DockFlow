@@ -55,8 +55,8 @@ describe('yaml documents', () => {
     expect(files).toContain('settings.yaml');
     const failures: string[] = [];
     for (const file of files) {
-      const text = readFileSync(path.join(root, file), 'utf8');
-      for (const doc of parseAllDocuments(text, { uniqueKeys: true })) {
+      const yamlText = readFileSync(path.join(root, file), 'utf8');
+      for (const doc of parseAllDocuments(yamlText, { uniqueKeys: true })) {
         for (const error of doc.errors) {
           const line = error.linePos?.[0]?.line;
           failures.push(`${file}${line ? `:${line}` : ''} ${error.message.split('\n')[0]}`);

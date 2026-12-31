@@ -1,6 +1,6 @@
 /**
  * Image slice 7: Camera Raw develop + HDR / panorama / focus-stack merges
- * (.agents/notes/plans/photoshop-editor.md §8 slice 7). Pure server pixel work over
+ * (.agents/plans/photoshop-editor.md §8 slice 7). Pure server pixel work over
  * raw RGBA buffers with the existing sharp stack — no new dependencies.
  * Develop settings are stored on the layer next to the untouched source
  * PNG, so re-editing sliders re-renders from source (non-destructive,

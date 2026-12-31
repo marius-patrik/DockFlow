@@ -4,13 +4,15 @@ import {
   type SlideDeck,
   type SlideShape,
   slideDeckSchema,
+  slideMasterSchema,
   slideSchema,
-} from '@dockflow/client/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-model';
 import JSZip from 'jszip';
 import { decodeXml } from './decode-xml';
 import { EMU_PER_INCH } from './emu-per-inch';
 import { parseAnimations } from './parse-animations';
 import { parseChart } from './parse-chart';
+import { parseMasterTextStyles } from './parse-master-text-styles';
 import { parseShape } from './parse-shape';
 import { parseTable } from './parse-table';
 import { parseTransition } from './parse-transition';
@@ -95,6 +97,19 @@ export async function importPptxToDeck(bytes: Buffer, fallbackTitle: string): Pr
     );
   }
   if (slides.length === 0) throw new Error('No slides found in .pptx');
+  // Master title/body level styles incl. bullet/numbering (§12).
+  const masterPath = Object.keys(zip.files)
+    .filter((path) => /^ppt\/slideMasters\/slideMaster\d+\.xml$/.test(path))
+    .sort()[0];
+  const masterStyles = masterPath ? parseMasterTextStyles((await read(masterPath)) ?? '') : null;
+  const importedMaster = masterStyles
+    ? slideMasterSchema.parse({
+        id: newSlideId(),
+        name: 'Imported master',
+        titleStyle: masterStyles.titleStyle,
+        bodyStyles: masterStyles.bodyStyles,
+      })
+    : null;
   const core = await read('docProps/core.xml');
   const app = await read('docProps/app.xml');
   const coreField = (tag: string) => {
@@ -128,6 +143,8 @@ export async function importPptxToDeck(bytes: Buffer, fallbackTitle: string): Pr
       headingFont: 'Calibri',
       bodyFont: 'Calibri',
     },
+    masters: importedMaster ? [importedMaster] : [],
+    activeMasterId: importedMaster?.id ?? '',
     footerText: '',
     showSlideNumber: false,
     showFooter: false,

@@ -1,8 +1,9 @@
 /**
  * Frozen acceptance tests — spec-derived, hash-pinned in manifest.yaml.
- * Sources: .agents/notes/plans/context-bus.md (caps, sensitive exclusion).
+ * Sources: .agents/plans/context-bus.md (caps, sensitive exclusion).
  */
 import { describe, expect, test } from 'bun:test';
+import { makeContextItem } from '../../../packages/client/src/lib/context-bus';
 import {
   CONTEXT_ITEM_CAP_BYTES,
   CONTEXT_SEND_CAP_BYTES,
@@ -10,7 +11,6 @@ import {
   capContextItems,
   contextBodyBytes,
   isSensitiveContextItem,
-  makeContextItem,
 } from '../../../packages/client/src/lib/context-bus-core';
 
 const item = (body: string, path?: string) =>

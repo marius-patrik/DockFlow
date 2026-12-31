@@ -1,10 +1,18 @@
 import { describe, expect, test } from 'bun:test';
+import { bakedFrame } from '@dockflow/plugin-3d/functions/baked-frame';
+import { runRepeatZone } from '@dockflow/plugin-3d/functions/run-repeat-zone';
+import { runSimulationZone } from '@dockflow/plugin-3d/functions/run-simulation-zone';
 import {
-  bakedFrame,
-  runRepeatZone,
-  runSimulationZone,
-  validateZoneState,
-} from '../../../packages/client/src/lib/blender/simulation-repeat-zones';
+  deserializeSimulationBake,
+  emptySimulationBakeCache,
+  freeSimulationBake,
+  readCachedFrame,
+  sampleBakedFrame,
+  serializeSimulationBake,
+  simulationBakeCacheStatus,
+  storeSimulationBake,
+} from '@dockflow/plugin-3d/functions/simulation-repeat-zones';
+import { validateZoneState } from '@dockflow/plugin-3d/functions/validate-zone-state';
 
 const items = [
   { name: 'count', type: 'int' },
@@ -143,5 +151,117 @@ describe('runSimulationZone + bakedFrame', () => {
     expect(
       runSimulationZone({ ...base, startFrame: 1, endFrame: 4, substeps: 0 }).issues[0]?.code,
     ).toBe('substeps-out-of-range');
+  });
+});
+
+describe('bake persistence, scrubbing and cache', () => {
+  const bakeItems = [
+    { name: 'height', type: 'float' },
+    { name: 'count', type: 'int' },
+    { name: 'done', type: 'bool' },
+    { name: 'offset', type: 'vector' },
+  ] as const;
+  const makeBake = () => {
+    const result = runSimulationZone({
+      items: bakeItems,
+      initial: { height: 0, count: 0, done: false, offset: [0, 0, 0] },
+      startFrame: 1,
+      endFrame: 3,
+      substeps: 1,
+      inputKey: 'gravity=-9.8',
+      step: (context, state) => ({
+        height: (state.height as number) + 2,
+        count: (state.count as number) + 1,
+        done: context.frame === 3,
+        offset: [((state.offset as readonly number[])[0] ?? 0) + 4, 0, 0],
+      }),
+    });
+    if (!result.bake) throw new Error('bake missing');
+    return result.bake;
+  };
+
+  test('serialize → JSON → deserialize round-trips every frame', () => {
+    const record = serializeSimulationBake(makeBake());
+    expect(record.version).toBe(1);
+    expect(record.frames.map((entry) => entry.frame)).toEqual([1, 2, 3]);
+    const restored = deserializeSimulationBake(
+      bakeItems,
+      JSON.parse(JSON.stringify(record)) as unknown,
+    );
+    expect(restored.ok).toBe(true);
+    if (!restored.bake) throw new Error('restored bake missing');
+    expect(bakedFrame(restored.bake, 3, 'gravity=-9.8').state).toEqual({
+      height: 4,
+      count: 2,
+      done: true,
+      offset: [8, 0, 0],
+    });
+    expect(bakedFrame(restored.bake, 3, 'gravity=-1.6').issues[0]?.code).toBe('bake-input-changed');
+  });
+
+  test('deserialize refuses incomplete, duplicated and mistyped records whole', () => {
+    const record = serializeSimulationBake(makeBake());
+    const missing = { ...record, frames: record.frames.slice(0, 2) };
+    expect(deserializeSimulationBake(bakeItems, missing).issues[0]?.code).toBe(
+      'bake-record-invalid',
+    );
+    const duplicated = {
+      ...record,
+      frames: [record.frames[0], record.frames[0], record.frames[2]],
+    };
+    expect(deserializeSimulationBake(bakeItems, duplicated).issues[0]?.code).toBe(
+      'bake-record-invalid',
+    );
+    const mistyped = JSON.parse(JSON.stringify(record)) as typeof record;
+    const mistypedFrame = mistyped.frames[1];
+    if (!mistypedFrame) throw new Error('frame missing');
+    (mistypedFrame.state as Record<string, unknown>).count = 1.5;
+    expect(deserializeSimulationBake(bakeItems, mistyped).issues[0]?.code).toBe(
+      'state-type-mismatch',
+    );
+    expect(deserializeSimulationBake(bakeItems, { ...record, version: 2 }).issues[0]?.code).toBe(
+      'bake-record-invalid',
+    );
+    expect(deserializeSimulationBake(bakeItems, 'junk').issues[0]?.code).toBe(
+      'bake-record-invalid',
+    );
+  });
+
+  test('subframe scrub lerps float/vector, rounds int, holds bool', () => {
+    const bake = makeBake();
+    expect(sampleBakedFrame(bakeItems, bake, 2.5, 'gravity=-9.8').state).toEqual({
+      height: 3,
+      count: 2,
+      done: false,
+      offset: [6, 0, 0],
+    });
+    expect(sampleBakedFrame(bakeItems, bake, 1, 'gravity=-9.8').state?.height).toBe(0);
+    expect(sampleBakedFrame(bakeItems, bake, 3, 'gravity=-9.8').state?.done).toBe(true);
+    expect(sampleBakedFrame(bakeItems, bake, 3.5, 'gravity=-9.8').issues[0]?.code).toBe(
+      'bake-frame-missing',
+    );
+    expect(sampleBakedFrame(bakeItems, bake, 2.5, 'other').issues[0]?.code).toBe(
+      'bake-input-changed',
+    );
+  });
+
+  test('cache stores, reads, reports status and frees', () => {
+    expect(readCachedFrame(emptySimulationBakeCache, 1, 'k').issues[0]?.code).toBe(
+      'bake-cache-empty',
+    );
+    const cache = storeSimulationBake(makeBake());
+    expect(simulationBakeCacheStatus(cache)).toEqual({
+      baked: true,
+      inputKey: 'gravity=-9.8',
+      startFrame: 1,
+      endFrame: 3,
+      substeps: 1,
+      frameCount: 3,
+    });
+    expect(readCachedFrame(cache, 2, 'gravity=-9.8').state?.height).toBe(2);
+    const freed = freeSimulationBake(cache);
+    expect(freed.freed).toBe(true);
+    expect(simulationBakeCacheStatus(freed.cache)).toMatchObject({ baked: false, frameCount: 0 });
+    expect(freeSimulationBake(freed.cache).freed).toBe(false);
   });
 });

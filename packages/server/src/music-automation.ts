@@ -1,30 +1,32 @@
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { musicPlaylists, musicQueue, musicTracks } from '@dockflow/client/db/schema';
-import {
-  buildAutomationEvent,
-  MUSIC_AUTOMATION_EVENTS,
-  type MusicAutomationEvent,
-  type MusicAutomationEventType,
-  parseSmartPlaylistRequest,
-  summariseNowPlaying,
-  validateWebhookUrl,
-} from '@dockflow/client/lib/music-automation';
-import { evaluateSmartPlaylist } from '@dockflow/client/lib/music-smart-playlist';
+import { buildAutomationEvent } from '@dockflow/client/lib/build-automation-event';
+import { evaluateSmartPlaylist } from '@dockflow/client/lib/evaluate-smart-playlist';
+import { parseSmartPlaylistRequest } from '@dockflow/client/lib/parse-smart-playlist-request';
+import { summariseNowPlaying } from '@dockflow/client/lib/summarise-now-playing';
+import { validateWebhookUrl } from '@dockflow/client/lib/validate-webhook-url';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
+import {
+  MUSIC_AUTOMATION_EVENTS,
+  type MusicAutomationEvent,
+  type MusicAutomationEventType,
+} from '@dockflow/plugin-music/functions/music-automation';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPlaylists, musicQueue, musicTracks } from './db/schema';
 import { fetchUpstreamStream } from './fetch-upstream';
+import { listMusicDevices } from './list-music-devices';
 import { enrichedLibraryTracks } from './music/enriched-library-tracks';
-import { listMusicDevices, queueMusicDeviceCommand } from './music-devices';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { queueMusicDeviceCommand } from './queue-music-device-command';
+import { requireDb } from './require-db';
 
 /**
- * Music slice 23: MCP & automation (.agents/notes/requirements/music-mcp-automation.md).
+ * Music slice 23: MCP & automation (.agents/requirements/music-mcp-automation.md).
  * Agent-grade playback control, natural-language smart playlists and
  * webhook hooks over the same procedures the panel uses; every
  * procedure auto-projects as an MCP tool. Webhook subscriptions and
@@ -282,7 +284,7 @@ export const musicAutomationProcedures = {
           .map((id) => byId.get(id))
           .filter((row): row is typeof musicTracks.$inferSelect => Boolean(row));
       } else if (input.query.trim()) {
-        const { searchMusicLibrary } = await import('@dockflow/client/lib/music-discovery');
+        const { searchMusicLibrary } = await import('@dockflow/client/lib/search-music-library');
         const { toDiscoveryTrack } = await import('./music-discovery');
         const library = await db.select().from(musicTracks).where(eq(musicTracks.userId, userId));
         const result = searchMusicLibrary(library.map(toDiscoveryTrack), [], input.query, {

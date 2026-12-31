@@ -1,20 +1,18 @@
-import {
-  filterPackages,
-  PACKAGE_TYPES,
-  summariseCodeFrequency,
-  summariseCommitActivity,
-  summarisePackages,
-  summariseParticipation,
-  summarisePunchCard,
-  summariseTraffic,
-} from '@dockflow/client/lib/github-insights';
+import { filterPackages } from '@dockflow/client/lib/filter-packages';
+import { summariseCodeFrequency } from '@dockflow/client/lib/summarise-code-frequency';
+import { summariseCommitActivity } from '@dockflow/client/lib/summarise-commit-activity';
+import { summarisePackages } from '@dockflow/client/lib/summarise-packages';
+import { summariseParticipation } from '@dockflow/client/lib/summarise-participation';
+import { summarisePunchCard } from '@dockflow/client/lib/summarise-punch-card';
+import { summariseTraffic } from '@dockflow/client/lib/summarise-traffic';
+import { PACKAGE_TYPES } from '@dockflow/plugin-forge/functions/github-insights';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
 /**
- * GitHub insights + packages (parity slice 13, .agents/notes/requirements/github.md
- * §3 Insights / §8 Packages; contract .agents/notes/plans/github-client.md).
+ * GitHub insights + packages (parity slice 13, .agents/requirements/github.md
+ * §3 Insights / §8 Packages; contract .agents/plans/github-client.md).
  * Insights aggregates the statistics + traffic endpoints (pulse,
  * contributors, commit activity, code frequency, participation,
  * punch card, traffic views/clones/top paths/referrers, fork network);

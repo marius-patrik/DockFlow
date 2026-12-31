@@ -1,5 +1,5 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
@@ -7,8 +7,8 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub repository settings / admin (parity slice 7,
- * .agents/notes/requirements/github.md §16 + §7 secrets/variables/environments;
- * contract .agents/notes/plans/github-client.md). General settings, collaborators
+ * .agents/requirements/github.md §16 + §7 secrets/variables/environments;
+ * contract .agents/plans/github-client.md). General settings, collaborators
  * and invitations, rulesets, webhooks, deploy keys, Actions permissions,
  * secrets (sealed-box encrypted server-side; values never returned),
  * variables, environments with protection rules, Pages, interaction

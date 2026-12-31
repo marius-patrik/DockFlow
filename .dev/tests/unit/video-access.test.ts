@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  ACCESS_MODULES,
-  accessSummary,
-  classifyAccess,
-  mapAccessError,
-  searchAccessModules,
-} from '../../../packages/client/src/lib/video-access';
+import { accessSummary } from '../../../packages/client/src/lib/access-summary';
+import { classifyAccess } from '../../../packages/client/src/lib/classify-access';
+import { mapAccessError } from '../../../packages/client/src/lib/map-access-error';
+import { searchAccessModules } from '../../../packages/client/src/lib/search-access-modules';
+import { ACCESS_MODULES } from '../../../packages/client/src/lib/video-access';
 
 describe('video access modules (§36)', () => {
   test('catalogue covers every named module with honest status', () => {
@@ -61,6 +59,16 @@ describe('video access modules (§36)', () => {
     const result = classifyAccess('https://user:secret@x.test/v.mp4');
     expect(result.hasCredentials).toBe(true);
     expect(result.displayUrl).toBe('https://x.test/v.mp4');
+  });
+
+  test('signed/token parameters are stripped from displayUrl (row 62)', () => {
+    const signed = classifyAccess('https://h/live.m3u8?token=abc&v=2#access_token=q');
+    expect(signed.hasCredentials).toBe(true);
+    expect(signed.displayUrl).toBe('https://h/live.m3u8?v=2');
+    expect(signed.module?.id).toBe('hls');
+    const clean = classifyAccess('https://h/v.mp4?quality=hd');
+    expect(clean.hasCredentials).toBe(false);
+    expect(clean.displayUrl).toBe('https://h/v.mp4?quality=hd');
   });
 
   test('errors map to human messages with actions', () => {

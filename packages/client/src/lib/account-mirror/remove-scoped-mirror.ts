@@ -1,5 +1,6 @@
-import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
+import { accountMirrorKey } from '@/lib/account-mirror-key';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { currentAccountId } from '@/lib/current-account-id';
 
 /**
  * Remove the current account's scoped local mirror; see

@@ -1,4 +1,4 @@
-import type { PartialUndefined } from '../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import type {
   BlenderCollisionShape,
   BlenderForceField,
@@ -16,7 +16,7 @@ import type {
  * rigid-body world with force fields, sphere-proxy collision,
  * iterative constraints and a bake cache. Pure and shared by the
  * server evaluation (authoritative) and the panel echo. Contract:
- * .agents/notes/requirements/blender-physics.md. */
+ * .agents/requirements/blender-physics.md. */
 
 export const FORCE_FIELD_TYPES: BlenderForceFieldType[] = [
   'force',

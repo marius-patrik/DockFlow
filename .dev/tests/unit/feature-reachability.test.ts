@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { buildViewActions } from '../../../packages/client/src/components/context-menu/scoped-action-lists';
+import { buildViewActions } from '../../../packages/client/src/components/context-menu/build-view-actions';
 import { featureReachabilityOrphans } from '../../../packages/client/src/lib/feature-reachability/feature-reachability-orphans';
 import { PANEL_IDS } from '../../../packages/client/src/lib/layout/panel-ids';
 import { panelSearchAliases } from '../../../packages/client/src/lib/palette/panel-search-aliases';
-import { buildSettingContextActions } from '../../../packages/client/src/lib/settings/build-setting-context-actions';
 import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schema';
-import { settingSearchHaystack } from '../../../packages/client/src/lib/settings-search/setting-search-haystack';
+import { buildSettingContextActions } from '../../../packages/lib/src/settings/build-setting-context-actions';
+import { settingSearchHaystack } from '../../../packages/lib/src/settings-search/setting-search-haystack';
 
 // UX §2: every feature reachable three ways — visible UI, command
 // palette, context menu — with zero orphans. Panels: visible UI is
@@ -62,8 +62,8 @@ describe('feature reachability (UX §2)', () => {
       }),
     );
     expect(featureReachabilityOrphans(entries)).toEqual([]);
-    expect(entries.length).toBe(473);
-    expect(new Set(entries.map((entry) => entry.id)).size).toBe(473);
+    expect(entries.length).toBe(479);
+    expect(new Set(entries.map((entry) => entry.id)).size).toBe(479);
   });
 
   test('setting reset explains itself when already at the default', () => {

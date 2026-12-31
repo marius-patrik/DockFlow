@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { remoteLoginServeVerification } from '../../../packages/client/src/lib/tailscale/remote-login-serve-verification';
+import { remoteLoginServeVerification } from '../../../plugins/remote/functions/tailscale/remote-login-serve-verification';
 import {
   EMPTY_TAILSCALE_STATUS,
   type TailscalePeer,
   type TailscaleStatus,
-} from '../../../packages/client/src/lib/tailscale-types';
+} from '../../../plugins/remote/functions/tailscale-types';
 
 const self: TailscalePeer = {
   id: 'node-1',
@@ -182,5 +182,70 @@ describe('remoteLoginServeVerification (PLAN row 26)', () => {
     expect(
       stepState(verifiedStatus({ shareUrl: 'https://dockflow.example.ts.net/?x=1' }), 'shareUrl'),
     ).toBe('fail');
+  });
+
+  test('a login claim missing any live link is pending, never verified', () => {
+    const cases: Partial<TailscaleStatus>[] = [
+      { available: false },
+      { daemonRunning: false },
+      { mode: 'none' },
+      { authUrl: 'https://login.tailscale.com/a/example' },
+      { self: { ...self, online: false } },
+    ];
+    for (const overrides of cases) {
+      const status = verifiedStatus(overrides);
+      expect(stepState(status, 'loggedIn')).toBe('pending');
+      expect(remoteLoginServeVerification(status).overall).toBe('pending');
+    }
+    // The unmodified status still verifies: each case above is the
+    // single broken link, not a fixture that never passes.
+    expect(remoteLoginServeVerification(verifiedStatus()).overall).toBe('verified');
+  });
+
+  test('a serve endpoint naming two ports, or also mapping / elsewhere, is blocked', () => {
+    const portDisagreement = verifiedStatus({
+      serveMappings: [
+        {
+          hostPort: 'dockflow.example.ts.net:8443',
+          httpsPort: 443,
+          path: '/',
+          target: 'http://127.0.0.1:5173',
+          funnel: false,
+        },
+      ],
+    });
+    expect(stepState(portDisagreement, 'serve')).toBe('fail');
+    expect(remoteLoginServeVerification(portDisagreement).overall).toBe('blocked');
+
+    const conflictingRoot = verifiedStatus({
+      serveMappings: [
+        ...verifiedStatus().serveMappings,
+        {
+          hostPort: 'Dockflow.Example.TS.Net.:443',
+          httpsPort: 443,
+          path: '/',
+          target: 'http://127.0.0.1:3000',
+          funnel: false,
+        },
+      ],
+    });
+    expect(stepState(conflictingRoot, 'serve')).toBe('fail');
+    expect(remoteLoginServeVerification(conflictingRoot).overall).toBe('blocked');
+
+    // A second root mapping on a different port serving another app
+    // is legitimate and still verifies on the share-URL port.
+    const otherPortApp = verifiedStatus({
+      serveMappings: [
+        ...verifiedStatus().serveMappings,
+        {
+          hostPort: 'dockflow.example.ts.net:8443',
+          httpsPort: 8443,
+          path: '/',
+          target: 'http://127.0.0.1:3000',
+          funnel: false,
+        },
+      ],
+    });
+    expect(remoteLoginServeVerification(otherPortApp).overall).toBe('verified');
   });
 });

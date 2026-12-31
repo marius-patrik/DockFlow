@@ -1,30 +1,30 @@
-import { normalizeDocument } from '@dockflow/client/lib/illustrator/model';
-import {
-  addEntry,
-  addSlice,
-  autoSlices,
-  type BatchItem,
-  batchAdvance,
-  batchCancel,
-  batchPlan,
-  batchProgress,
-  type ColourTableEntry,
-  colourTable,
-  deleteEntry,
-  divideSlice,
-  editEntryColour,
-  pdfLinkAnnotationDict,
-  pdfLinkAnnotations,
-  remapToTable,
-  setEntryLocked,
-  setSliceOptions,
-  sliceFromDrag,
-  sortColourTable,
-  webSafeEntry,
-} from '@dockflow/client/lib/illustrator/web-depth';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { addEntry } from '@dockflow/plugin-vector/functions/illustrator/add-entry';
+import { addSlice } from '@dockflow/plugin-vector/functions/illustrator/add-slice';
+import { autoSlices } from '@dockflow/plugin-vector/functions/illustrator/auto-slices';
+import { batchAdvance } from '@dockflow/plugin-vector/functions/illustrator/batch-advance';
+import { batchCancel } from '@dockflow/plugin-vector/functions/illustrator/batch-cancel';
+import { batchPlan } from '@dockflow/plugin-vector/functions/illustrator/batch-plan';
+import { batchProgress } from '@dockflow/plugin-vector/functions/illustrator/batch-progress';
+import { colourTable } from '@dockflow/plugin-vector/functions/illustrator/colour-table';
+import { deleteEntry } from '@dockflow/plugin-vector/functions/illustrator/delete-entry';
+import { divideSlice } from '@dockflow/plugin-vector/functions/illustrator/divide-slice';
+import { editEntryColour } from '@dockflow/plugin-vector/functions/illustrator/edit-entry-colour';
+import { normalizeDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { pdfLinkAnnotationDict } from '@dockflow/plugin-vector/functions/illustrator/pdf-link-annotation-dict';
+import { pdfLinkAnnotations } from '@dockflow/plugin-vector/functions/illustrator/pdf-link-annotations';
+import { remapToTable } from '@dockflow/plugin-vector/functions/illustrator/remap-to-table';
+import { setEntryLocked } from '@dockflow/plugin-vector/functions/illustrator/set-entry-locked';
+import { setSliceOptions } from '@dockflow/plugin-vector/functions/illustrator/set-slice-options';
+import { sliceFromDrag } from '@dockflow/plugin-vector/functions/illustrator/slice-from-drag';
+import { sortColourTable } from '@dockflow/plugin-vector/functions/illustrator/sort-colour-table';
+import type {
+  BatchItem,
+  ColourTableEntry,
+} from '@dockflow/plugin-vector/functions/illustrator/web-depth';
+import { webSafeEntry } from '@dockflow/plugin-vector/functions/illustrator/web-safe-entry';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-36 procedures (parity §22 Web/Export completion),

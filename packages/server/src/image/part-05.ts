@@ -13,7 +13,7 @@ import {
   trimClip,
   tweenFrames,
   validateDataSets,
-} from '@dockflow/client/lib/image-timeline';
+} from '@dockflow/plugin-image/functions/image-timeline';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { windowLevelLayer } from '../image-analysis';

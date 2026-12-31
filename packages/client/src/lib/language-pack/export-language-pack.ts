@@ -9,9 +9,10 @@
  * Form follows function.
  */
 
-import { localeDirection } from '../layout-direction/resolve-layout-direction';
-import { zipFiles } from '../profile-zip';
-import { buildCanonicalPayload, canonicalNamespaces } from './build-canonical-payload';
+import { localeDirection } from '../layout-direction/locale-direction';
+import { zipFiles } from '../zip-files';
+import { buildCanonicalPayload } from './build-canonical-payload';
+import { canonicalNamespaces } from './canonical-namespaces';
 import type { LanguagePack } from './language-pack-types';
 
 export interface ExportLanguagePackOptions {
@@ -105,6 +106,7 @@ export function exportLanguagePack(
       };
     }
   }
+  if (pack.messageFormat !== 'icu') manifest.l10n = './l10n';
   files['extension/package.json'] = JSON.stringify(manifest, null, 2);
   files['extension/package.nls.json'] = JSON.stringify(
     pack.manifestStrings?.[''] ?? {
@@ -118,7 +120,6 @@ export function exportLanguagePack(
     if (!locale) continue;
     files[`extension/package.nls.${locale}.json`] = JSON.stringify(strings, null, 2);
   }
-  if (pack.messageFormat !== 'icu') manifest.l10n = './l10n';
   const languages = localizations
     .map((entry) => `- ${entry.localizedLanguageName} (${entry.languageId})`)
     .join('\n');

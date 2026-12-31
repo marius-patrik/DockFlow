@@ -25,7 +25,6 @@ import {
   moveZOrder,
   normalizeObjectArrange,
 } from '@dockflow/client/lib/document/arrange';
-import { dictationLanguages, parseDictation } from '@dockflow/client/lib/document/dictation';
 import {
   BUILTIN_PENS,
   DRAWING_WRAPS,
@@ -37,7 +36,6 @@ import {
   PEN_KINDS,
   parseInkMl,
 } from '@dockflow/client/lib/document/draw';
-import { recognizeMath, recognizeText } from '@dockflow/client/lib/document/draw-recognition';
 import {
   applyMathAutoCorrect,
   convertEquationFormat,
@@ -79,14 +77,6 @@ import {
   runMerge,
   validateRecipients,
 } from '@dockflow/client/lib/document/mailings';
-import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
-import {
-  canEditRestricted,
-  editableRangesFor,
-  normalizeRestrictEditing,
-  restrictEditingSummary,
-  validateRestrictEditing,
-} from '@dockflow/client/lib/document/restrict-editing';
 import {
   applyCommentOp,
   canEdit,
@@ -112,17 +102,109 @@ import {
   visibleOutline,
   zoomFitPercent,
 } from '@dockflow/client/lib/document/view';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { canEditRestricted } from '@dockflow/plugin-document/functions/can-edit-restricted';
+import { dictationLanguages } from '@dockflow/plugin-document/functions/dictation-languages';
+import { editableRangesFor } from '@dockflow/plugin-document/functions/editable-ranges-for';
+import { checkMerge, findInPreview } from '@dockflow/plugin-document/functions/mailings-check';
+import {
+  type CreateMergeLinkInput,
+  createMergeDataSourceLink,
+  dataSourceLinkCatalogue,
+  normalizeMergeDataSourceLink,
+  relinkMergeDataSource,
+  removeMergeData,
+  reopenMergeDocument,
+} from '@dockflow/plugin-document/functions/mailings-data-source';
+import {
+  docxFieldMarkersToTemplate,
+  extractMailMergeFieldsFromDocumentXml,
+  mailMergeFieldToFldSimpleXml,
+  mailMergeFieldToTemplate,
+  templateToDocxFieldMarkers,
+  templateToMailMergeFields,
+} from '@dockflow/plugin-document/functions/mailings-docx-fields';
+import {
+  EDIT_FILTER_OPERATORS,
+  editRecipients,
+} from '@dockflow/plugin-document/functions/mailings-edit';
+import {
+  addEnvelopeSection,
+  envelopePlan,
+  envelopesLabelsCatalogue,
+  labelsDocumentPlan,
+} from '@dockflow/plugin-document/functions/mailings-envelopes-labels';
+import {
+  EMAIL_MERGE_FORMATS,
+  finishMergeCatalogue,
+  planFinishMergeEmail,
+  planFinishMergePrint,
+  type RecordRangeSelection,
+} from '@dockflow/plugin-document/functions/mailings-finish';
+import { renderLabelSheet } from '@dockflow/plugin-document/functions/mailings-labels';
+import {
+  listMailingRules,
+  runMailingRules,
+} from '@dockflow/plugin-document/functions/mailings-rules';
+import { updateLabels } from '@dockflow/plugin-document/functions/mailings-update-labels';
+import { normalizeRestrictEditing } from '@dockflow/plugin-document/functions/normalize-restrict-editing';
+import { parseDictation } from '@dockflow/plugin-document/functions/parse-dictation';
+import { analyzeProofing } from '@dockflow/plugin-document/functions/proofing';
+import { recognizeMath } from '@dockflow/plugin-document/functions/recognize-math';
+import { recognizeText } from '@dockflow/plugin-document/functions/recognize-text';
+import { restrictEditingSummary } from '@dockflow/plugin-document/functions/restrict-editing-summary';
+import { validateRestrictEditing } from '@dockflow/plugin-document/functions/validate-restrict-editing';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { protectedProcedure, t } from '../procedure';
 import { pdfProcedures, stylesProcedures, typstProcedures } from './shared';
 
+type MailingsSelection =
+  | { kind: 'all' }
+  | { kind: 'current'; index: number }
+  | { kind: 'range'; from: number; to: number }
+  | undefined;
+
+/** Procedure selection (record index / 1-based range) → engine range. */
+function mailingsRange(
+  selection: MailingsSelection,
+  table: ReturnType<typeof normalizeRecipientTable>,
+): RecordRangeSelection {
+  if (!selection || selection.kind === 'all') return { mode: 'all' };
+  if (selection.kind === 'range')
+    return { mode: 'from-to', from: selection.from, to: selection.to };
+  const included = table.records.map((_, i) => i).filter((i) => table.included[i]);
+  return { mode: 'current', position: included.indexOf(selection.index) + 1 };
+}
+
+const escapeXmlText = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Template → document.xml runs: text runs plus w:fldSimple fields. */
+function templateToDocxXml(template: string, record?: Record<string, string>) {
+  const { fields, nonFieldPlaceholders } = templateToMailMergeFields(template);
+  let xml = '';
+  let cursor = 0;
+  for (const entry of fields) {
+    const text = template.slice(cursor, entry.index);
+    if (text) xml += `<w:r><w:t xml:space="preserve">${escapeXmlText(text)}</w:t></w:r>`;
+    const display =
+      entry.field.kind === 'mergefield' && record
+        ? (record[entry.field.name] ?? mailMergeFieldToTemplate(entry.field))
+        : mailMergeFieldToTemplate(entry.field);
+    xml += mailMergeFieldToFldSimpleXml(entry.field, display);
+    cursor = entry.index + entry.placeholder.length;
+  }
+  const tail = template.slice(cursor);
+  if (tail) xml += `<w:r><w:t xml:space="preserve">${escapeXmlText(tail)}</w:t></w:r>`;
+  return { xml, fields: fields.map((entry) => entry.field), nonFieldPlaceholders };
+}
+
 export const documentProceduresPart01 = {
   pdf: pdfProcedures,
   typst: typstProcedures,
   styles: stylesProcedures,
-  /** Editor proofing (.agents/notes/requirements/document-dictate-editor.md), server-side. */
+  /** Editor proofing (.agents/requirements/document-dictate-editor.md), server-side. */
   proofing: t.router({
     analyze: protectedProcedure
       .input(
@@ -135,9 +217,50 @@ export const documentProceduresPart01 = {
         analyzeProofing(input.paragraphs, { longSentenceWords: input.longSentenceWords }),
       ),
   }),
-  /** Mailings §8 (.agents/notes/requirements/document-mailings.md), server-side merge. */
+  /** Mailings §8 (.agents/requirements/document-mailings.md), server-side merge. */
   mailings: t.router({
     catalogue: protectedProcedure.query(() => mailingsCatalogue()),
+    docxFieldCatalogue: protectedProcedure.query(() => ({
+      fieldKinds: ['mergefield', 'addressblock', 'greetingline'],
+      instructions: ['MERGEFIELD', 'ADDRESSBLOCK', 'GREETINGLINE'],
+      finish: finishMergeCatalogue(),
+    })),
+    templateToDocx: protectedProcedure
+      .input(
+        z.object({
+          template: z.string().max(2_000_000),
+          record: z.record(z.string(), z.string()).optional(),
+        }),
+      )
+      .mutation(({ input }) => templateToDocxXml(input.template, input.record)),
+    docxToTemplate: protectedProcedure
+      .input(z.object({ xml: z.string().max(2_000_000) }))
+      .mutation(({ input }) => {
+        const extracted = extractMailMergeFieldsFromDocumentXml(input.xml);
+        return {
+          ...extracted,
+          templateFields: extracted.fields.map((entry) => mailMergeFieldToTemplate(entry.field)),
+        };
+      }),
+    docxRoundTrip: protectedProcedure
+      .input(
+        z.object({
+          template: z.string().max(2_000_000),
+          record: z.record(z.string(), z.string()).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const markers = templateToDocxFieldMarkers(input.template);
+        const back = docxFieldMarkersToTemplate(markers.text);
+        return {
+          xml: templateToDocxXml(input.template, input.record).xml,
+          template: back.text,
+          fields: back.fields,
+          nonFieldPlaceholders: markers.nonFieldPlaceholders,
+          refused: back.refused,
+          preserved: back.text === input.template,
+        };
+      }),
     parseRecipients: protectedProcedure
       .input(z.object({ text: z.string().max(2_000_000) }))
       .mutation(({ input }) => parseRecipientText(input.text)),
@@ -159,6 +282,84 @@ export const documentProceduresPart01 = {
     merge: protectedProcedure
       .input(z.object({ template: z.string().max(2_000_000), table: z.unknown() }))
       .mutation(({ input }) => runMerge(input.template, normalizeRecipientTable(input.table))),
+    prompts: protectedProcedure
+      .input(z.object({ template: z.string().max(2_000_000) }))
+      .mutation(({ input }) =>
+        listMailingRules(input.template)
+          .filter((rule) => rule.kind === 'ask' || rule.kind === 'fill-in')
+          .map((rule) => ({
+            kind: rule.kind,
+            bookmark: rule.bookmark ?? null,
+            prompt: rule.prompt ?? '',
+            defaultValue: rule.defaultValue ?? null,
+            once: rule.once ?? rule.kind === 'ask',
+          })),
+      ),
+    mergeWithRules: protectedProcedure
+      .input(
+        z.object({
+          template: z.string().max(2_000_000),
+          table: z.unknown(),
+          answers: z.record(z.string().max(200), z.string().max(10_000)).optional(),
+          fillIns: z
+            .record(
+              z.string().max(500),
+              z.union([z.string().max(10_000), z.array(z.string().max(10_000)).max(5000)]),
+            )
+            .optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const fillInQueues = new Map<string, string[]>(
+          Object.entries(input.fillIns ?? {}).map(([prompt, value]) => [
+            prompt,
+            Array.isArray(value) ? [...value] : [value],
+          ]),
+        );
+        return runMailingRules(input.template, normalizeRecipientTable(input.table), {
+          answers: (prompt, bookmark) => {
+            const queue = fillInQueues.get(prompt);
+            if (queue && queue.length > 0) return queue.shift();
+            return (bookmark ? input.answers?.[bookmark] : undefined) ?? input.answers?.[prompt];
+          },
+        });
+      }),
+    checkErrors: protectedProcedure
+      .input(z.object({ template: z.string().max(2_000_000), table: z.unknown() }))
+      .mutation(({ input }) => checkMerge(input.template, normalizeRecipientTable(input.table))),
+    findRecipient: protectedProcedure
+      .input(
+        z.object({
+          table: z.unknown(),
+          query: z.string().max(500),
+          from: z.number().int().min(-1).max(4999).optional(),
+          direction: z.enum(['next', 'previous']).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const table = normalizeRecipientTable(input.table);
+        const mapping = matchFields(table.fields);
+        const documents = table.records
+          .map((record, index) => ({
+            index,
+            text: `${addressBlock(record, mapping, { country: true })}\n${greetingLine(record, mapping)}`,
+          }))
+          .filter((_, index) => table.included[index]);
+        if (input.direction === 'previous') {
+          const reversed = [...documents].reverse();
+          const startAfter =
+            input.from === undefined || input.from < 0
+              ? -1
+              : reversed.findIndex((doc) => doc.index === input.from);
+          const hit = findInPreview(reversed, input.query, startAfter);
+          return hit ? { position: documents.length - 1 - hit.position, index: hit.index } : null;
+        }
+        const startAfter =
+          input.from === undefined || input.from < 0
+            ? -1
+            : documents.findIndex((doc) => doc.index === input.from);
+        return findInPreview(documents, input.query, startAfter);
+      }),
     envelope: protectedProcedure
       .input(
         z.object({
@@ -189,6 +390,196 @@ export const documentProceduresPart01 = {
           .map((r) => addressBlock(r, mapping));
         return { label, sheet: label ? labelSheet(label, addresses) : [] };
       }),
+    updateLabels: protectedProcedure
+      .input(
+        z.object({
+          grid: z.unknown(),
+          source: z
+            .object({
+              row: z.number().int().min(1).max(200),
+              column: z.number().int().min(1).max(50),
+            })
+            .optional(),
+          marker: z.enum(['guillemet', 'braces']).optional(),
+          table: z.unknown().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const result = updateLabels(
+          input.grid,
+          omitUndefined({
+            source: input.source
+              ? { row: input.source.row - 1, column: input.source.column - 1 }
+              : undefined,
+            nextRecordMarker: input.marker === 'braces' ? '{{NextRecord}}' : '«Next Record»',
+          }),
+        );
+        return {
+          ...result,
+          rendered:
+            input.table === undefined
+              ? null
+              : renderLabelSheet(result.grid, normalizeRecipientTable(input.table)),
+        };
+      }),
+    finish: protectedProcedure
+      .input(
+        z.object({
+          template: z.string().max(2_000_000),
+          table: z.unknown(),
+          mode: z.enum(['new-document', 'print', 'email']),
+          selection: z
+            .union([
+              z.object({ kind: z.literal('all') }),
+              z.object({ kind: z.literal('current'), index: z.number().int().min(0).max(4999) }),
+              z.object({
+                kind: z.literal('range'),
+                from: z.number().int().min(-9999).max(9999),
+                to: z.number().int().min(-9999).max(9999),
+              }),
+            ])
+            .optional(),
+          sectionBreak: z.enum(['next-page', 'continuous', 'none']).optional(),
+          copies: z.number().int().min(1).max(99).optional(),
+          toField: z.string().max(200).optional(),
+          subject: z.string().max(2000).optional(),
+          format: z.enum(EMAIL_MERGE_FORMATS).optional(),
+          attachmentName: z.string().max(200).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const table = normalizeRecipientTable(input.table);
+        const range = mailingsRange(input.selection, table);
+        if (input.mode === 'print')
+          return planFinishMergePrint(
+            input.template,
+            table,
+            omitUndefined({ range, copies: input.copies }),
+          );
+        if (input.mode === 'email')
+          return {
+            ...planFinishMergeEmail(
+              input.template,
+              table,
+              omitUndefined({
+                range,
+                toField: input.toField,
+                subject: input.subject,
+                format: input.format,
+              }),
+            ),
+            attachmentName: input.attachmentName ?? null,
+          };
+        const plan = planFinishMergePrint(input.template, table, { range, copies: 1 });
+        const separator =
+          input.sectionBreak === 'continuous'
+            ? '\n'
+            : input.sectionBreak === 'none'
+              ? ''
+              : '\n\f\n';
+        return {
+          ok: plan.ok,
+          documents: plan.jobs.map((job) => ({ index: job.index, text: job.text })),
+          text: plan.jobs.map((job) => job.text).join(separator),
+          skipped: plan.skipped,
+          issues: plan.issues,
+          sectionBreak: input.sectionBreak ?? 'next-page',
+        };
+      }),
+    editRecipients: protectedProcedure
+      .input(
+        z.object({
+          table: z.unknown(),
+          conditions: z
+            .array(
+              z.object({
+                field: z.string().max(200),
+                operator: z.enum(EDIT_FILTER_OPERATORS),
+                value: z.string().max(2000).optional(),
+                join: z.enum(['and', 'or']).optional(),
+              }),
+            )
+            .max(32)
+            .optional(),
+          sort: z
+            .array(z.object({ field: z.string().max(200), descending: z.boolean().optional() }))
+            .max(3)
+            .optional(),
+          excludeDuplicates: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        editRecipients(
+          normalizeRecipientTable(input.table),
+          omitUndefined({
+            conditions: input.conditions?.map((condition) => omitUndefined(condition)),
+            sort: input.sort?.map((key) => omitUndefined(key)),
+            excludeDuplicates: input.excludeDuplicates,
+          }),
+        ),
+      ),
+    envelopesLabelsCatalogue: protectedProcedure.query(() => envelopesLabelsCatalogue()),
+    envelopePlan: protectedProcedure
+      .input(z.object({ input: z.unknown(), sections: z.unknown().optional() }))
+      .mutation(({ input }) => {
+        const plan = envelopePlan(input.input);
+        return {
+          ...plan,
+          document: input.sections === undefined ? null : addEnvelopeSection(input.sections, plan),
+        };
+      }),
+    labelsPlan: protectedProcedure
+      .input(z.object({ input: z.unknown() }))
+      .mutation(({ input }) => labelsDocumentPlan(input.input)),
+    dataSourceCatalogue: protectedProcedure.query(() => dataSourceLinkCatalogue()),
+    createDataSourceLink: protectedProcedure
+      .input(z.object({ input: z.unknown() }))
+      .mutation(({ input }) =>
+        createMergeDataSourceLink((input.input ?? {}) as CreateMergeLinkInput),
+      ),
+    reopenMerge: protectedProcedure
+      .input(
+        z.object({
+          link: z.unknown(),
+          sourceAvailable: z.boolean().optional(),
+          currentTable: z.unknown().optional(),
+        }),
+      )
+      .mutation(({ input }) => ({
+        link: normalizeMergeDataSourceLink(input.link),
+        decision: reopenMergeDocument(
+          input.link,
+          omitUndefined({
+            sourceAvailable: input.sourceAvailable,
+            currentTable:
+              input.currentTable === undefined
+                ? undefined
+                : normalizeRecipientTable(input.currentTable),
+          }),
+        ),
+      })),
+    relinkDataSource: protectedProcedure
+      .input(
+        z.object({
+          link: z.unknown(),
+          sourceKind: z.enum(['new-list', 'existing-list', 'contacts']).optional(),
+          fileName: z.string().max(500).optional(),
+          table: z.unknown(),
+        }),
+      )
+      .mutation(({ input }) =>
+        relinkMergeDataSource(
+          input.link,
+          omitUndefined({
+            sourceKind: input.sourceKind,
+            fileName: input.fileName,
+            table: normalizeRecipientTable(input.table),
+          }),
+        ),
+      ),
+    removeMergeData: protectedProcedure
+      .input(z.object({ link: z.unknown(), template: z.string().max(2_000_000).optional() }))
+      .mutation(({ input }) => removeMergeData(input.link, input.template ?? '')),
   }),
   /** Dictation command parsing, identical to the Dictate bar. */
   dictation: t.router({
@@ -204,7 +595,7 @@ export const documentProceduresPart01 = {
         parseDictation(input.transcript, { capitalizeFirst: input.capitalizeFirst }),
       ),
   }),
-  /** Draw tab ink (.agents/notes/requirements/document-draw.md); recognition server-side. */
+  /** Draw tab ink (.agents/requirements/document-draw.md); recognition server-side. */
   draw: t.router({
     catalogue: protectedProcedure.query(() => ({
       pens: BUILTIN_PENS,
@@ -254,7 +645,7 @@ export const documentProceduresPart01 = {
         return { drawing, svg: drawingSvg(drawing) };
       }),
   }),
-  /** Layout tab (.agents/notes/requirements/document-layout.md); pure computation. */
+  /** Layout tab (.agents/requirements/document-layout.md); pure computation. */
   layout: t.router({
     catalogue: protectedProcedure.query(() => layoutCatalogue()),
     resolve: protectedProcedure
@@ -274,7 +665,7 @@ export const documentProceduresPart01 = {
         hyphenationCandidates(input.text, omitUndefined({ hyphenateCaps: input.hyphenateCaps })),
       ),
   }),
-  /** Layout > Arrange (.agents/notes/requirements/document-arrange.md); pure computation. */
+  /** Layout > Arrange (.agents/requirements/document-arrange.md); pure computation. */
   arrange: t.router({
     catalogue: protectedProcedure.query(() => arrangeCatalogue()),
     resolve: protectedProcedure
@@ -362,7 +753,7 @@ export const documentProceduresPart01 = {
         };
       }),
   }),
-  /** Review tab (.agents/notes/requirements/document-review.md); pure computation. */
+  /** Review tab (.agents/requirements/document-review.md); pure computation. */
   review: t.router({
     catalogue: protectedProcedure.query(() => reviewCatalogue()),
     wordCount: protectedProcedure
@@ -449,7 +840,7 @@ export const documentProceduresPart01 = {
         };
       }),
   }),
-  /** View tab (.agents/notes/requirements/document-view.md); pure computation. */
+  /** View tab (.agents/requirements/document-view.md); pure computation. */
   view: t.router({
     catalogue: protectedProcedure.query(() => viewCatalogue()),
     normalize: protectedProcedure
@@ -544,7 +935,7 @@ export const documentProceduresPart01 = {
         browseTargets: browseTargets(input.doc, input.browseKind ?? 'page'),
       })),
   }),
-  /** Fields (.agents/notes/requirements/document-fields.md); pure computation. */
+  /** Fields (.agents/requirements/document-fields.md); pure computation. */
   fields: t.router({
     catalogue: protectedProcedure.query(() => fieldCatalogue()),
     parse: protectedProcedure
@@ -572,7 +963,7 @@ export const documentProceduresPart01 = {
         return { doc, report, fields: collectFields(doc) };
       }),
   }),
-  /** Equations §16 (.agents/notes/requirements/document-equations.md); auto-MCP. */
+  /** Equations §16 (.agents/requirements/document-equations.md); auto-MCP. */
   equations: t.router({
     catalogue: protectedProcedure.query(() => equationsCatalogue()),
     convert: protectedProcedure
@@ -625,7 +1016,7 @@ export const documentProceduresPart01 = {
       .input(z.object({ source: z.string().max(5000), options: z.unknown().optional() }))
       .mutation(({ input }) => ({ corrected: applyMathAutoCorrect(input.source, input.options) })),
   }),
-  /** Accessibility §17 (.agents/notes/requirements/document-accessibility.md); auto-MCP. */
+  /** Accessibility §17 (.agents/requirements/document-accessibility.md); auto-MCP. */
   accessibility: t.router({
     catalogue: protectedProcedure.query(() => accessibilityCatalogue()),
     check: protectedProcedure

@@ -1,22 +1,23 @@
-import { musicHistory, musicPlaylists } from '@dockflow/client/db/schema';
+import { dynamicMixCatalogue } from '@dockflow/client/lib/dynamic-mix-catalogue';
+import { generateDynamicMix } from '@dockflow/client/lib/generate-dynamic-mix';
+import { generateDynamicMixes } from '@dockflow/client/lib/generate-dynamic-mixes';
+import { normalizePlaylistDetails } from '@dockflow/client/lib/normalize-playlist-details';
+import { tasteProfile } from '@dockflow/client/lib/taste-profile';
 import {
   DYNAMIC_MIX_KINDS,
-  dynamicMixCatalogue,
-  generateDynamicMix,
-  generateDynamicMixes,
   MIX_MOODS,
   type MixOptions,
-  tasteProfile,
-} from '@dockflow/client/lib/music-dynamic-mixes';
-import { normalizePlaylistDetails } from '@dockflow/client/lib/music-playlist-depth';
+} from '@dockflow/plugin-music/functions/music-dynamic-mixes';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicHistory, musicPlaylists } from './db/schema';
 import { enrichedLibraryTracks } from './music/enriched-library-tracks';
 import { ownedTrackIds } from './music/owned-track-ids';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
- * Dynamic mixes (slice 38, .agents/notes/plans/music-dynamic-mixes.md):
+ * Dynamic mixes (slice 38, .agents/plans/music-dynamic-mixes.md):
  * daily/weekly/on-repeat/repeat-rewind/discover/release-radar/blend/
  * time-capsule/mood/smart-shuffle generated server-side from the
  * caller's library + history. All auto-projected as MCP tools.

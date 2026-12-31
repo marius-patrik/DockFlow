@@ -1,12 +1,15 @@
 import { describe, expect, test } from 'bun:test';
+import { handoutGrid } from '../../../packages/client/src/lib/handout-grid';
+import { handoutPages } from '../../../packages/client/src/lib/handout-pages';
+import { parseSlideRange } from '../../../packages/client/src/lib/parse-slide-range';
+import { printJobOrder } from '../../../packages/client/src/lib/print-job-order';
+import { resolvePrintSlides } from '../../../packages/client/src/lib/resolve-print-slides';
 import {
+  fitSlideToPage,
   HANDOUT_PER_PAGE,
-  handoutGrid,
-  handoutPages,
-  parseSlideRange,
-  printJobOrder,
-  resolvePrintSlides,
-} from '../../../packages/client/src/lib/slide-print';
+  PAPER_SIZES,
+  printPageSetup,
+} from '../../../plugins/slide/functions/slide-print';
 
 describe('slide print range', () => {
   test('custom range parses spans, singles, order and duplicates', () => {
@@ -82,5 +85,79 @@ describe('slide handouts', () => {
     expect(printJobOrder(0, 2, true)).toEqual([]);
     expect(() => printJobOrder(3, 0, true)).toThrow('invalid-copies:0');
     expect(() => printJobOrder(-1, 1, true)).toThrow('invalid-page-count:-1');
+  });
+});
+
+describe('slide print page setup', () => {
+  const margins = { top: 0.5, right: 0.5, bottom: 0.5, left: 0.5 };
+
+  test('paper sizes resolve with orientation and printable area', () => {
+    expect(PAPER_SIZES).toEqual(['letter', 'legal', 'tabloid', 'a3', 'a4', 'a5']);
+    const portrait = printPageSetup('letter', 'portrait', margins);
+    expect(portrait.widthIn).toBe(8.5);
+    expect(portrait.heightIn).toBe(11);
+    expect(portrait.contentWidthIn).toBe(7.5);
+    expect(portrait.contentHeightIn).toBe(10);
+    const landscape = printPageSetup('a4', 'landscape', margins);
+    expect(landscape.widthIn).toBe(11.69);
+    expect(landscape.heightIn).toBe(8.27);
+    expect(landscape.contentWidthIn).toBeCloseTo(10.69);
+    expect(landscape.contentHeightIn).toBeCloseTo(7.27);
+    for (const paper of PAPER_SIZES) {
+      const setup = printPageSetup(paper, 'portrait', margins);
+      expect(setup.heightIn).toBeGreaterThan(setup.widthIn);
+    }
+  });
+
+  test('bad margins are named, never clamped silently', () => {
+    expect(() => printPageSetup('letter', 'portrait', { ...margins, left: -0.1 })).toThrow(
+      'invalid-margin:left:-0.1',
+    );
+    expect(() => printPageSetup('letter', 'portrait', { ...margins, top: Number.NaN })).toThrow(
+      'invalid-margin:top:NaN',
+    );
+    expect(() =>
+      printPageSetup('a5', 'portrait', { top: 0, right: 3, bottom: 0, left: 3 }),
+    ).toThrow('margins-exceed-page:a5:portrait');
+  });
+
+  test('scale to fit touches the limiting axis and preserves aspect', () => {
+    const page = printPageSetup('letter', 'landscape', margins);
+    const fitted = fitSlideToPage({ widthIn: 13.333, heightIn: 7.5 }, page, {
+      scaleToFit: true,
+      frame: true,
+    });
+    expect(fitted.overflow).toBe(false);
+    expect(fitted.widthIn).toBeCloseTo(page.contentWidthIn);
+    expect(fitted.widthIn / fitted.heightIn).toBeCloseTo(13.333 / 7.5);
+    expect(fitted.xIn).toBeCloseTo(margins.left);
+    expect(fitted.yIn).toBeGreaterThan(margins.top);
+    expect(fitted.frame).toEqual({
+      xIn: fitted.xIn,
+      yIn: fitted.yIn,
+      widthIn: fitted.widthIn,
+      heightIn: fitted.heightIn,
+    });
+    const small = fitSlideToPage({ widthIn: 5, heightIn: 2.5 }, page, { scaleToFit: true });
+    expect(small.scale).toBeGreaterThan(1);
+    expect(small.frame).toBeNull();
+  });
+
+  test('without scale to fit the slide prints at authored size, overflow named', () => {
+    const page = printPageSetup('letter', 'portrait', margins);
+    const placed = fitSlideToPage({ widthIn: 13.333, heightIn: 7.5 }, page);
+    expect(placed.scale).toBe(1);
+    expect(placed.widthIn).toBe(13.333);
+    expect(placed.overflow).toBe(true);
+    const fits = fitSlideToPage({ widthIn: 7.5, heightIn: 10 }, page);
+    expect(fits.overflow).toBe(false);
+    expect(fits.xIn).toBeCloseTo(margins.left);
+    expect(fits.yIn).toBeCloseTo(margins.top);
+    expect(() => fitSlideToPage({ widthIn: 0, heightIn: 7.5 }, page)).toThrow(
+      'invalid-slide-width:0',
+    );
+    expect(() => fitSlideToPage({ widthIn: 10, heightIn: -1 }, page)).toThrow(
+      'invalid-slide-height:-1',
+    );
   });
 });

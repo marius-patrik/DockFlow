@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  cyclePanelDockState,
-  deleteCustomWorkspace,
-  editCustomToolbar,
-  resetWorkspace,
-  saveCustomWorkspace,
-  WORKSPACE_PRESETS,
-} from '../../../packages/client/src/lib/illustrator/workspace';
+import { cyclePanelDockState } from '@dockflow/plugin-vector/functions/illustrator/cycle-panel-dock-state';
+import { deleteCustomWorkspace } from '@dockflow/plugin-vector/functions/illustrator/delete-custom-workspace';
+import { editCustomToolbar } from '@dockflow/plugin-vector/functions/illustrator/edit-custom-toolbar';
+import { resetWorkspace } from '@dockflow/plugin-vector/functions/illustrator/reset-workspace';
+import { saveCustomWorkspace } from '@dockflow/plugin-vector/functions/illustrator/save-custom-workspace';
+import { WORKSPACE_PRESETS } from '@dockflow/plugin-vector/functions/illustrator/workspace';
 
 describe('illustrator workspace engine', () => {
   test('reset returns the named preset, unknown ids fall back to Essentials', () => {

@@ -1,8 +1,9 @@
 /**
  * Streaming caps / SSRF / redirect-credential smoke checks
- * (.agents/notes/requirements/streaming-caps.md). No network: fetch is stubbed.
+ * (.agents/requirements/streaming-caps.md). No network: fetch is stubbed.
  */
 
+import { assertUpstreamUrlAllowed } from '../../packages/server/src/assert-upstream-url-allowed';
 import { capRequestBody } from '../../packages/server/src/cap-request-body';
 import { clampAcpOutputByteLimit } from '../../packages/server/src/clamp-acp-output-byte-limit';
 import { clipboardItemInput } from '../../packages/server/src/clipboard-item-input';
@@ -12,7 +13,6 @@ import {
   PayloadTooLargeError,
   readBodyWithCap,
 } from '../../packages/server/src/read-body-with-cap';
-import { assertUpstreamUrlAllowed } from '../../packages/server/src/upstream-url';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

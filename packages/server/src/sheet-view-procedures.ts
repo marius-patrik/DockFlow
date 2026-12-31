@@ -4,39 +4,37 @@ import {
   sheetWorkspaceSchema,
 } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
+import { addCustomView } from './add-custom-view';
+import { applySheetView } from './apply-sheet-view';
+import { arrangeWindows } from './arrange-windows';
+import { createSheetView } from './create-sheet-view';
+import { deleteCustomView } from './delete-custom-view';
+import { deleteSheetView } from './delete-sheet-view';
+import { exitSheetView } from './exit-sheet-view';
+import { exportWorkspace } from './export-workspace';
+import { freezePanes } from './freeze-panes';
+import { importWorkspace } from './import-workspace';
+import { keepSheetView } from './keep-sheet-view';
+import { navigationPane } from './navigation-pane';
+import { newWindow } from './new-window';
+import { pageBreakPreview } from './page-break-preview';
 import { protectedProcedure } from './procedure';
-import {
-  addCustomView,
-  applySheetView,
-  arrangeWindows,
-  createSheetView,
-  deleteCustomView,
-  deleteSheetView,
-  exitSheetView,
-  exportWorkspace,
-  freezePanes,
-  importWorkspace,
-  keepSheetView,
-  navigationPane,
-  newWindow,
-  pageBreakPreview,
-  removeSplit,
-  renameSheetView,
-  resetWindowPosition,
-  selectionSummary,
-  setSideBySide,
-  setViewMode,
-  setViewToggles,
-  setWindowHidden,
-  setZoom,
-  showCustomView,
-  splitWindow,
-  switchWindow,
-  zoomToSelection,
-} from './sheet-view';
+import { removeSplit } from './remove-split';
+import { renameSheetView } from './rename-sheet-view';
+import { resetWindowPosition } from './reset-window-position';
+import { selectionSummary } from './selection-summary';
+import { setSideBySide } from './set-side-by-side';
+import { setViewMode } from './set-view-mode';
+import { setViewToggles } from './set-view-toggles';
+import { setWindowHidden } from './set-window-hidden';
+import { setZoom } from './set-zoom';
+import { showCustomView } from './show-custom-view';
+import { splitWindow } from './split-window';
+import { switchWindow } from './switch-window';
+import { zoomToSelection } from './zoom-to-selection';
 
 /**
- * View procedures (slice 23, .agents/notes/requirements/sheet-view.md), spread into
+ * View procedures (slice 23, .agents/requirements/sheet-view.md), spread into
  * the sheet router; auto-project as MCP tools.
  */
 const wb = { workbook: sheetWorkbookSchema };

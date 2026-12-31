@@ -1,23 +1,27 @@
-import { keychainItems, keychainVaults } from '@dockflow/client/db/keychain-schema';
+import { asc, eq, inArray } from 'drizzle-orm';
+import { z } from 'zod';
+import { ensureConversationParticipant } from './conversation-participants';
+import { batchedInsert } from './db/batched-insert';
+import { keychainItems, keychainVaults } from './db/keychain-schema';
 import {
   agentMessages,
   blenderScenes,
   cadDesigns,
   conversations,
+  DEFAULT_LAYOUT_NAME,
   diagrams,
   illustratorDocuments,
   layouts,
   presentations,
   sheetWorkbooks,
-  userSettings,
-} from '@dockflow/client/db/schema';
-import { CURRENT_PAYLOAD_SCHEMA_VERSION } from '@dockflow/client/db/schema-version';
-import { eq, inArray, sql } from 'drizzle-orm';
-import { z } from 'zod';
-import { ensureConversationParticipant } from './conversation-participants';
-import { batchedInsert } from './db/batched-insert';
+} from './db/schema';
 import { stagedBulkInsert } from './db/staged-bulk-insert';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
+import { readUserSettingValues } from './settings-rows/read-user-setting-values';
+import { readUserSettings } from './settings-rows/read-user-settings';
+import { writeUserSettings } from './settings-rows/write-user-settings';
+import { upsertNamedLayout } from './upsert-named-layout';
 
 /**
  * Workspace backup (UX §12): one-click export of the account's
@@ -34,6 +38,10 @@ const rows = z.array(record).max(2000);
 const importInput = z.object({
   settings: record.nullable().optional(),
   layout: record.nullable().optional(),
+  layouts: z
+    .array(z.object({ name: z.string().trim().min(1).max(120), state: record }))
+    .max(200)
+    .optional(),
   diagrams: rows.optional(),
   presentations: rows.optional(),
   sheetWorkbooks: rows.optional(),
@@ -67,12 +75,15 @@ export const backupRouter = t.router({
   exportWorkspace: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
     const userId = ctx.session.user.id;
-    const [settings] = await db
-      .select()
-      .from(userSettings)
-      .where(eq(userSettings.userId, userId))
-      .limit(1);
-    const [layout] = await db.select().from(layouts).where(eq(layouts.userId, userId)).limit(1);
+    const settings = await readUserSettings(db, userId);
+    const layoutRows = await db
+      .select({ name: layouts.name, state: layouts.state })
+      .from(layouts)
+      .where(eq(layouts.userId, userId))
+      .orderBy(asc(layouts.name));
+    const layout =
+      layoutRows.find((row) => row.name.toLowerCase() === DEFAULT_LAYOUT_NAME.toLowerCase()) ??
+      null;
     const own = async <T extends Record<string, unknown>>(tableRows: T[]) =>
       tableRows.map((row) => stripRow(row));
     const conversationRows = await db
@@ -100,8 +111,12 @@ export const backupRouter = t.router({
       ? await db.select().from(keychainItems).where(eq(keychainItems.userId, userId))
       : [];
     const server = {
-      settings: settings ? (settings.data as Record<string, unknown>) : null,
-      layout: layout ? (layout.data as Record<string, unknown>) : null,
+      settings: settings ? settings.data : null,
+      layout: layout ? (layout.state as Record<string, unknown>) : null,
+      layouts: layoutRows.map((row) => ({
+        name: row.name,
+        state: row.state as Record<string, unknown>,
+      })),
       diagrams: await own(await db.select().from(diagrams).where(eq(diagrams.userId, userId))),
       presentations: await own(
         await db.select().from(presentations).where(eq(presentations.userId, userId)),
@@ -141,7 +156,7 @@ export const backupRouter = t.router({
       server.conversations.length +
       (server.keychain?.items.length ?? 0) +
       (server.settings ? 1 : 0) +
-      (server.layout ? 1 : 0);
+      server.layouts.length;
     return { server, count };
   }),
 
@@ -151,14 +166,10 @@ export const backupRouter = t.router({
     let restored = 0;
     // Write scaling (§19): the account's staging threshold decides
     // when a bulk restore stages through an unlogged temp table.
-    const [settingsRow] = await db
-      .select({ data: userSettings.data })
-      .from(userSettings)
-      .where(eq(userSettings.userId, userId))
-      .limit(1);
-    const stagingThresholdRaw = (settingsRow?.data as Record<string, unknown> | undefined)?.[
-      'database.bulkImportStagingThreshold'
-    ];
+    const stagingSettings = await readUserSettingValues(db, userId, [
+      'database.bulkImportStagingThreshold',
+    ]);
+    const stagingThresholdRaw = stagingSettings['database.bulkImportStagingThreshold'];
     const stagingThreshold =
       typeof stagingThresholdRaw === 'number' &&
       Number.isInteger(stagingThresholdRaw) &&
@@ -166,47 +177,18 @@ export const backupRouter = t.router({
         ? stagingThresholdRaw
         : undefined;
     if (input.settings) {
-      await db
-        .insert(userSettings)
-        .values({
-          userId,
-          data: input.settings,
-          schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
-          updatedAt: new Date(),
-        })
-        .onConflictDoUpdate({
-          target: userSettings.userId,
-          set: {
-            data: input.settings,
-            schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
-            updatedAt: new Date(),
-            // §10: a restore is an update; bump the version so
-            // writers based on the pre-restore row conflict.
-            version: sql`${userSettings.version} + 1`,
-          },
-        });
+      // Per-key diff write; the sentinel version bumps so writers
+      // based on the pre-restore settings conflict (§10).
+      await writeUserSettings(db, userId, input.settings);
       restored += 1;
     }
-    if (input.layout) {
-      await db
-        .insert(layouts)
-        .values({
-          userId,
-          data: input.layout,
-          schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
-          updatedAt: new Date(),
-        })
-        .onConflictDoUpdate({
-          target: layouts.userId,
-          set: {
-            data: input.layout,
-            schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
-            updatedAt: new Date(),
-            // §10: a restore is an update; bump the version so
-            // writers based on the pre-restore row conflict.
-            version: sql`${layouts.version} + 1`,
-          },
-        });
+    if (input.layouts && input.layouts.length > 0) {
+      for (const named of input.layouts) {
+        await upsertNamedLayout(db, userId, named.name, named.state);
+        restored += 1;
+      }
+    } else if (input.layout) {
+      await upsertNamedLayout(db, userId, DEFAULT_LAYOUT_NAME, input.layout);
       restored += 1;
     }
     const insertNamed = async (
@@ -242,7 +224,7 @@ export const backupRouter = t.router({
             name: value.name,
             [payloadKey]: value[payloadKey as keyof typeof value],
           })),
-          threshold: stagingThreshold,
+          ...(stagingThreshold === undefined ? {} : { threshold: stagingThreshold }),
         },
         () => batchedInsert(db, table, values as never[]),
       );
@@ -281,16 +263,6 @@ export const backupRouter = t.router({
         role: 'owner',
         lastReadSeq: messages.length,
       });
-      if (messages.length > 0) {
-        await db.insert(agentMessages).values(
-          messages.map((message, index) => ({
-            conversationId: row.id,
-            seq: index + 1,
-            role: message.role,
-            parts: message.parts as never,
-          })),
-        );
-      }
       await batchedInsert(
         db,
         agentMessages,

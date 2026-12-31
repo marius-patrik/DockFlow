@@ -5,35 +5,35 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { Diagnostic, InitializeResult } from 'vscode-languageserver-protocol';
 import { serverAppVersion } from '../app-version';
-import { assertWorkspacePathAllowed, isEnvFile } from '../workspace-path';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
+import { isEnvFile } from '../is-env-file';
+import { applyTextChange } from './apply-text-change';
+import { canonicaliseDocumentParams } from './canonicalise-document-params';
+import { classifyDocumentUri } from './classify-document-uri';
+import { compareEditsDescending } from './compare-edits-descending';
 import { LspConnection } from './connection';
-import { documentKey, fileUriToPath, pathToFileUri, relativeToRoot } from './file-uri';
+import { documentKey } from './document-key';
+import { fileUriToPath } from './file-uri-to-path';
 import { languageIdForPath } from './language-id-for-path';
 import { normalizeDiagnosticResult } from './normalize-diagnostic-result';
+import { pathToFileUri } from './path-to-file-uri';
+import { pollWatchedFiles } from './poll-watched-files';
+import { probeRemoteServer } from './probe-remote-server';
+import { pumpLspStderr } from './pump-lsp-stderr';
+import { pumpLspStdout } from './pump-lsp-stdout';
 import type { LanguageServerDefinition } from './registry';
-import {
-  remoteCreateDocument,
-  remoteDeleteDocument,
-  remoteReadDocument,
-  remoteRenameDocument,
-  remoteWriteDocument,
-} from './remote-documents';
-import { probeRemoteServer } from './resolve-remote-server';
+import { relativeToRoot } from './relative-to-root';
+import { remoteCreateDocument } from './remote-create-document';
+import { remoteDeleteDocument } from './remote-delete-document';
+import { remoteReadDocument } from './remote-read-document';
+import { remoteRenameDocument } from './remote-rename-document';
+import { remoteWriteDocument } from './remote-write-document';
 import { type ResolvedServerCommand, resolveServerCommand } from './resolve-server-command';
 import { clientCapabilities } from './session-capabilities';
-import {
-  applyTextChange,
-  canonicaliseDocumentParams,
-  classifyDocumentUri,
-  type TextChangeLike,
-} from './session-documents';
-import { pollWatchedFiles, pumpLspStderr, pumpLspStdout } from './session-io';
-import { spawnLanguageServer } from './spawn-server';
-import {
-  compareEditsDescending,
-  type WorkspaceEditLike,
-  workspaceEditOperations,
-} from './workspace-edit';
+import type { TextChangeLike } from './session-documents';
+import { spawnLanguageServer } from './spawn-language-server';
+import type { WorkspaceEditLike } from './workspace-edit';
+import { workspaceEditOperations } from './workspace-edit-operations';
 
 export interface OpenDocument {
   /** Canonical file:// URI (real case). */
@@ -57,7 +57,7 @@ const STDERR_RING_LINES = 200;
  * One language-server process per (user, workspace root, server).
  * The host performs initialize once; editor connections and agent
  * calls share the process, the document registry and the diagnostics
- * cache, so both always see the same buffers (.agents/notes/plans/lsp.md).
+ * cache, so both always see the same buffers (.agents/plans/lsp.md).
  */
 export class LspSession {
   readonly key: string;

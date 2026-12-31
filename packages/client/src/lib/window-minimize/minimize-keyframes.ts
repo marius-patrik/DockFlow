@@ -45,7 +45,7 @@ function frame(
 
 /**
  * WAAPI keyframes for one minimize/restore (contract
- * .agents/notes/requirements/styling-minimize-effect.md). Scale shrinks uniformly
+ * .agents/requirements/styling-minimize-effect.md). Scale shrinks uniformly
  * into the target centre (or in place); genie squeezes horizontally
  * first and skews toward the target, macOS-style. Restore is the
  * exact reverse of minimize. Degenerate rects stay finite.

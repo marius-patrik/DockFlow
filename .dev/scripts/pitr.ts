@@ -6,6 +6,8 @@
  *   bun .dev/scripts/pitr.ts restore --base DIR --target-dir DIR \
  *       --target time:<ISO>|lsn:<X/Y>|name:<point>|immediate [--port N] [--yes]
  *   bun .dev/scripts/pitr.ts prune [--yes]
+ *   bun .dev/scripts/pitr.ts policy
+ *   bun .dev/scripts/pitr.ts drill-status
  *
  * Configuration is environment-only (see pitr-core.ts): DOCKFLOW_PITR_DIR
  * is required; DOCKFLOW_PITR_WAL_DIR defaults to $DOCKFLOW_PITR_DIR/wal.
@@ -13,18 +15,22 @@
  * Runbook: .dev/ops/backup.md § PITR.
  */
 import path from 'node:path';
-import { parseDbUrl } from './backup-core';
+import { executeBaseBackup } from './execute-base-backup';
+import { executePitrPrune } from './execute-pitr-prune';
+import { executePitrRestore } from './execute-pitr-restore';
+import { parseDbUrl } from './parse-db-url';
+import { parseRecoveryTarget } from './parse-recovery-target';
+import { BackupError } from './pitr-core';
+import { planPitrRestore } from './plan-pitr-restore';
+import { readPitrPrunePlan } from './read-pitr-prune-plan';
 import {
-  BackupError,
-  executeBaseBackup,
-  executePitrPrune,
-  executePitrRestore,
-  parseRecoveryTarget,
-  planPitrRestore,
-  readPitrPrunePlan,
-  renderPitrServerSettings,
-  resolvePitrConfig,
-} from './pitr-core';
+  evaluateDrillStatus,
+  readDrillStatus,
+  renderRecoveryPromise,
+  resolveRecoveryPolicy,
+} from './recovery-core';
+import { renderPitrServerSettings } from './render-pitr-server-settings';
+import { resolvePitrConfig } from './resolve-pitr-config';
 
 function flag(args: string[], name: string): string | undefined {
   const index = args.indexOf(name);
@@ -34,6 +40,26 @@ function flag(args: string[], name: string): string | undefined {
 function main(): void {
   const [command, ...args] = process.argv.slice(2);
   const config = resolvePitrConfig(process.env);
+  if (command === 'policy') {
+    process.stdout.write(renderRecoveryPromise(resolveRecoveryPolicy(process.env, config)));
+    return;
+  }
+  if (command === 'drill-status') {
+    const statusPath = process.env.DOCKFLOW_RESTORE_DRILL_STATUS?.trim();
+    if (!statusPath) {
+      throw new BackupError('drill-status needs $DOCKFLOW_RESTORE_DRILL_STATUS');
+    }
+    const status = readDrillStatus(statusPath);
+    const alerts = evaluateDrillStatus(status, resolveRecoveryPolicy(process.env, config));
+    console.log(
+      status
+        ? `last restore drill: ${status.drill} ${status.ok ? 'ok' : 'FAILED'} at ${status.finishedAt}`
+        : 'no restore drill recorded',
+    );
+    for (const alert of alerts) console.error(`alert: ${alert}`);
+    if (alerts.length > 0) process.exit(1);
+    return;
+  }
   if (command === 'config') {
     process.stdout.write(renderPitrServerSettings(config));
     return;
@@ -102,7 +128,7 @@ function main(): void {
     return;
   }
   throw new BackupError(
-    'usage: pitr.ts config|base-backup|restore|prune (see .dev/ops/backup.md § PITR)',
+    'usage: pitr.ts config|base-backup|restore|prune|policy|drill-status (see .dev/ops/backup.md § PITR)',
   );
 }
 

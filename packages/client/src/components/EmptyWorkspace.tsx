@@ -1,14 +1,19 @@
+import { welcomeExtrasVisible } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
+import {
+  type Conversation,
+  loadMirror,
+  saveMirror,
+} from '@dockflow/plugin-agent/components/agent/api';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type Conversation, loadMirror, saveMirror } from '@/components/agent/api';
 import { FeatureTipLine } from '@/components/FeatureTipLine';
 import { ImportMigrateCard } from '@/components/ImportMigrateCard';
 import { OnboardingProfilePicker } from '@/components/OnboardingProfilePicker';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { SampleWorkspaceCard } from '@/components/SampleWorkspaceCard';
-import { SetupChecklist } from '@/components/SetupChecklist';
 import { ShortcutChips } from '@/components/ShortcutChips';
+import { SetupChecklist } from '@/components/setup-checklist';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import { resolveDelightEggs } from '@/lib/delight/resolve-delight-eggs';
@@ -17,6 +22,7 @@ import { resolveSeasonalEgg } from '@/lib/delight/resolve-seasonal-egg';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { buildLaunchpad } from '@/lib/launchpad/build-launchpad';
+import { resolveWelcomeWatermarkHints } from '@/lib/launchpad/resolve-welcome-watermark-hints';
 import {
   openFileInEditor,
   openPanel,
@@ -28,16 +34,18 @@ import {
 import { emptyHintVariant } from '@/lib/responsive/empty-hint-variant';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
+import { emptyWorkspaceReservesTabBarTop } from '@/lib/tab-bar-visibility/resolve-empty-workspace-top-reserve';
 import { allProfiles, parseProfileState } from '@/lib/theme-stack';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { welcomeExtrasVisible } from '@/lib/workbench-options/resolve-settings-batch4';
 import { useAppStore } from '@/store/app-store';
 
 /**
- * Empty main area (UX phase 12, .agents/notes/plans/ux-phase12.md): the tab bar
- * never disappears — an empty grid group stays (lib/layout
- * ensureMainGroup) and paints the card + header, so this is only the
- * centred content below that header, inset half --main-inset from the
+ * Empty main area (UX phase 12, .agents/plans/ux-phase12.md): an empty
+ * grid group stays (lib/layout ensureMainGroup) and paints the card;
+ * its header paints only while appearance.tabBarVisibility keeps it
+ * (Windows/macOS profiles hide the empty tab bar), so this is the
+ * centred content below that header when present, inset half
+ * --main-inset from the
  * main slot boundary on every side. The slot boundary moves with the
  * secondary area: when it is visible (expanded or collapsed strip) the
  * content stops half an inset short of it, so it stays centred in the
@@ -77,9 +85,10 @@ function SectionHeading({ children }: { children: string }) {
 export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void }) {
   const { t, i18n } = useTranslation();
   const paletteBinding = useBindingLabel('palette.open');
-  const sidebarBinding = useBindingLabel('view.toggle-sidebar');
-  const terminalBinding = useBindingLabel('view.toggle-secondary-panel');
-  const zenBinding = useBindingLabel('view.toggle-zen');
+  // Watermark hints prefer a profile-bound alias id over the
+  // canonical command (VS Code keymap: mod+shift+p vs mod+p);
+  // useBindingLabel above subscribes to binding changes.
+  const watermarkHints = resolveWelcomeWatermarkHints(bindingLabel);
   const location = useAppStore((state) => state.secondaryLocation);
   const sidebarVisible = useAppStore((state) => !isShellRegionHidden(state.shellLayout, 'sidebar'));
   const hintVariant = emptyHintVariant({
@@ -146,10 +155,17 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
       location === side ? secondarySlotSize : sidebarSide === side ? secondarySidebarSlotSize : 0;
     return slot > 0 ? `calc(${slot}px + var(--main-gap) / 2)` : halfInset;
   };
+  const tabBarVisibility = useSetting<string>('appearance.tabBarVisibility');
+  const tabBarPosition = useSetting<string>('appearance.tabBarPosition');
+  const reservesTabBarTop = emptyWorkspaceReservesTabBarTop({
+    tabBarVisibility,
+    tabBarPosition,
+  });
   const style: React.CSSProperties = {
-    // Below the always-present empty-group tab bar (header height
-    // includes its border, like EdgeAreaEmptyHint's content box).
-    top: `calc(${sideInset('top')} + var(--tabbar-height))`,
+    // Below the empty-group tab bar while it paints at the top
+    // (header height includes its border, like EdgeAreaEmptyHint's
+    // content box); no reserve when the bar is hidden or elsewhere.
+    top: reservesTabBarTop ? `calc(${sideInset('top')} + var(--tabbar-height))` : sideInset('top'),
     bottom: sideInset('bottom'),
     left: sideInset('left'),
     right: sideInset('right'),
@@ -299,16 +315,12 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
         data-empty-watermark
         className="grid shrink-0 grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-start text-xs text-muted-foreground/70 [@media(max-height:900px)]:hidden"
       >
-        <span>{t('launchpad.watermarkCommands')}</span>
-        <ShortcutChips label={paletteBinding} />
-        <span>{t('launchpad.watermarkFile')}</span>
-        <ShortcutChips label={paletteBinding} />
-        <span>{t('launchpad.watermarkTerminal')}</span>
-        <ShortcutChips label={terminalBinding} />
-        <span>{t('launchpad.watermarkSidebar')}</span>
-        <ShortcutChips label={sidebarBinding} />
-        <span>{t('launchpad.watermarkZen')}</span>
-        <ShortcutChips label={zenBinding} />
+        {watermarkHints.map((hint) => (
+          <Fragment key={hint.labelKey}>
+            <span>{t(hint.labelKey)}</span>
+            <ShortcutChips label={hint.bindingLabel} />
+          </Fragment>
+        ))}
       </div>
     </div>
   );

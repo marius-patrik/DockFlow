@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { sketchHealth } from '../../../packages/client/src/lib/cad/sketch-geometry';
+import { type CadSketchEntity, defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import { sketchHealth } from '@dockflow/plugin-cad/functions/sketch-geometry';
 import {
   centrelineAxes,
   explodeSketchText,
@@ -13,8 +14,7 @@ import {
   sketchLifecycle,
   sketchPointToWorld,
   worldPointToSketch,
-} from '../../../packages/client/src/lib/cad/sketch-planes';
-import { type CadSketchEntity, defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/sketch-planes';
 
 const rect: CadSketchEntity[] = [
   { type: 'line', x1: 0, y1: 0, x2: 10, y2: 0 },

@@ -1,5 +1,5 @@
 /**
- * KiCad s-expression parser/serialiser (.agents/notes/plans/kicad-editor.md §7.5, §8).
+ * KiCad s-expression parser/serialiser (.agents/plans/kicad-editor.md §7.5, §8).
  * Unknown nodes survive verbatim in the AST and re-emit on save, so newer
  * KiCad fields round-trip through a Dockflow edit.
  */

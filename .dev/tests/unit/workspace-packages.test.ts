@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { WORKSPACES } from '../../scripts/workspace-registry';
 
 // Multipackage mechanics (issue #319): Bun isolated linker adopted,
 // workspace packages private with publishable-clean exports, Cordis
-// exact-pinned behind the lib facade (issue #570).
+// exact-pinned behind the lib facade (issue #570). Membership comes
+// from the workspace registry (issue #1730), which derives it from
+// the root package.json; this test never restates the list.
 
 const root = join(import.meta.dirname, '..', '..', '..');
 
@@ -23,19 +26,14 @@ const readPackage = (dir: string): PackageJson =>
   JSON.parse(readFileSync(join(root, dir, 'package.json'), 'utf8')) as PackageJson;
 
 describe('workspace packages', () => {
-  const rootPackage = readPackage('.');
-  const workspaceDirs = rootPackage.workspaces ?? [];
+  const workspaceDirs = [...WORKSPACES];
 
   test('root declares the workspace packages and isolated linker', () => {
-    expect(workspaceDirs).toEqual([
-      'packages/client',
-      'packages/lib',
-      'packages/server',
-      'plugins/diagram',
-      'plugins/layout',
-      'plugins/document',
-      'plugins/sheet',
-    ]);
+    expect(workspaceDirs.length).toBeGreaterThan(0);
+    expect(new Set(workspaceDirs).size).toBe(workspaceDirs.length);
+    for (const dir of workspaceDirs) {
+      expect(existsSync(join(root, dir, 'package.json'))).toBe(true);
+    }
     // Parsed TOML: section -> key -> value.
     const bunfig: Record<string, Record<string, string>> = {};
     let section = '';
@@ -52,6 +50,9 @@ describe('workspace packages', () => {
     }
     expect(bunfig).toEqual({ install: { linker: 'isolated' } });
   });
+
+  // The Dockerfile manifest COPY lines are generated from the same
+  // registry and pinned byte-for-byte in workspace-registry.test.ts.
 
   test('every workspace package is private with clean exports', () => {
     for (const dir of workspaceDirs) {

@@ -1,11 +1,20 @@
 /** cad router procedures, part 1 of 4 — merged by ../cad.ts. */
 
-import { cadDesigns } from '@dockflow/client/db/schema';
-import { explodeAssembly } from '@dockflow/client/lib/cad/assembly';
-import { enrichBodyResults } from '@dockflow/client/lib/cad/bodies';
-import { isCadCollabRowName } from '@dockflow/client/lib/cad/collaboration';
-import { CAD_RECOVERY_PREFIX, normalizeCadDocumentMeta } from '@dockflow/client/lib/cad/documents';
-import { GENERATIVE_METHODS } from '@dockflow/client/lib/cad/generative';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { explodeAssembly } from '@dockflow/plugin-cad/functions/assembly';
+import { enrichBodyResults } from '@dockflow/plugin-cad/functions/bodies';
+import type {
+  CadConstraint,
+  CadDesign,
+  CadMassProperties,
+  CadRecomputeResult,
+  CadSimulationStudy,
+} from '@dockflow/plugin-cad/functions/cad-types';
+import { CAD_COLLAB_PREFIX } from '@dockflow/plugin-cad/functions/collaboration';
+import { splitDecalAcrossChain } from '@dockflow/plugin-cad/functions/decal-chain';
+import { CAD_RECOVERY_PREFIX } from '@dockflow/plugin-cad/functions/documents';
+import { GENERATIVE_METHODS } from '@dockflow/plugin-cad/functions/generative';
 import {
   configurationsFromCsv,
   configurationsToCsv,
@@ -14,7 +23,8 @@ import {
   parametersFromCsv,
   parametersToCsv,
   snapshotConfiguration,
-} from '@dockflow/client/lib/cad/history';
+} from '@dockflow/plugin-cad/functions/history';
+import { snapJointOrigin } from '@dockflow/plugin-cad/functions/joint-origin-snap';
 import {
   APPEARANCE_LIBRARY,
   calibrateCanvas,
@@ -25,27 +35,18 @@ import {
   massAnalysis,
   PHYSICAL_MATERIAL_LIBRARY,
   resolveAppearance,
-} from '@dockflow/client/lib/cad/materials';
+} from '@dockflow/plugin-cad/functions/materials';
 import {
   compareResults,
   probeResult,
   SIMULATION_STUDY_TYPES,
-} from '@dockflow/client/lib/cad/simulation';
-import { isCadVersionRowName } from '@dockflow/client/lib/cad/versioning';
-import type {
-  CadConstraint,
-  CadDesign,
-  CadMassProperties,
-  CadRecomputeResult,
-  CadSimulationStudy,
-} from '@dockflow/client/lib/cad-types';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-cad/functions/simulation';
+import { CAD_VERSION_PREFIX } from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, lt, or } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { assemblyRequest } from '../assembly-request';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
-import { assemblyRequest, hasAssembly } from '../cad-assembly';
 import {
   assertCadCanSave,
   recordCadSaveActivity,
@@ -60,11 +61,17 @@ import {
   simulationStudyInput,
 } from '../cad-input';
 import { cadKernelInstalled, callCadKernel } from '../cad-kernel';
-import { cadKeysetPage } from '../cad-keyset-page';
+import { syncCadProject } from '../cad-project-metadata';
 import { snapshotCadVersion } from '../cad-versioning';
-import { decodeKeysetCursor } from '../decode-keyset-cursor';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
-import { protectedProcedure, requireDb } from '../procedure';
+import { creatorKeysetPage } from '../creator-keyset-page';
+import { CREATOR_PAGE_DEFAULT, creatorListInput } from '../creator-list-input';
+import { creatorListWhere } from '../creator-list-where';
+import { cadDesigns } from '../db/schema';
+import { decodeCreatorCursor } from '../decode-creator-cursor';
+import { hasAssembly } from '../has-assembly';
+import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { solveSketchPlanegcs } from './planegcs-solve';
 import {
   findStudy,
@@ -94,72 +101,49 @@ export const cadProceduresPart01 = {
       return { installed: false, kernel: null };
     }
   }),
-  list: protectedProcedure
-    .input(
-      z
-        .object({
-          cursor: z.string().min(1).max(512).optional(),
-          limit: z.number().int().min(1).max(100).optional(),
-        })
-        .optional(),
-    )
-    .query(async ({ ctx, input }) => {
-      // Keyset pagination on (updated_at, id) desc (database.md
-      // §22): no OFFSET, so concurrent saves cannot shift a page.
-      // Rows carry their full design JSON, so the page cap is 100.
-      const limit = input?.limit ?? 50;
-      const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
-      const cursorId = cursor ? Number(cursor.id) : null;
-      if (cursor && (!Number.isInteger(cursorId) || (cursorId as number) < 1)) {
-        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
-      }
-      const db = requireDb();
-      const rows = await db
-        .select()
-        .from(cadDesigns)
-        .where(
-          and(
-            eq(cadDesigns.userId, ctx.session.user.id),
-            cursor
-              ? or(
-                  lt(cadDesigns.updatedAt, new Date(cursor.createdAt)),
-                  and(
-                    eq(cadDesigns.updatedAt, new Date(cursor.createdAt)),
-                    lt(cadDesigns.id, cursorId as number),
-                  ),
-                )
-              : undefined,
-          ),
-        )
-        .orderBy(desc(cadDesigns.updatedAt), desc(cadDesigns.id))
-        .limit(limit + 1);
-      const trashed = await trashedNodeSourceIds(db, {
-        ownerId: ctx.session.user.id,
-        kind: 'cad',
-        sourceIds: rows.map((row) => row.id),
-      });
-      const hidden = new Set(
-        rows
-          .filter(
-            (row) =>
-              trashed.has(row.id) ||
-              row.name.startsWith(CAD_RECOVERY_PREFIX) ||
-              isCadVersionRowName(row.name) ||
-              isCadCollabRowName(row.name) ||
-              normalizeCadDocumentMeta((row.document as CadDesign)?.documentMeta).trashedAt,
-          )
-          .map((row) => row.id),
-      );
-      const page = cadKeysetPage(rows, limit, hidden);
-      return {
-        items: page.items.map((row) => ({
-          id: row.id,
-          name: row.name,
-          updatedAt: row.updatedAt.toISOString(),
-        })),
-        nextCursor: page.nextCursor,
-      };
-    }),
+  // Keyset page (§22): (updated_at, id) desc, trashed
+  // identity rows anti-joined in SQL before paging, hidden
+  // recovery/version/collab rows and meta-trashed designs
+  // excluded in the same WHERE, { items, nextCursor }; the
+  // panel walks every page.
+  list: protectedProcedure.input(creatorListInput).query(async ({ ctx, input }) => {
+    const db = requireDb();
+    const limit = input?.limit ?? CREATOR_PAGE_DEFAULT;
+    const rows = await db
+      .select({
+        id: cadDesigns.id,
+        name: cadDesigns.name,
+        updatedAt: cadDesigns.updatedAt,
+      })
+      .from(cadDesigns)
+      .where(
+        and(
+          creatorListWhere({
+            userId: cadDesigns.userId,
+            updatedAt: cadDesigns.updatedAt,
+            id: cadDesigns.id,
+            ownerId: ctx.session.user.id,
+            kind: 'cad',
+            cursor: decodeCreatorCursor(input?.cursor),
+          }),
+          sql`not starts_with(${cadDesigns.name}, ${CAD_RECOVERY_PREFIX})`,
+          sql`not starts_with(${cadDesigns.name}, ${CAD_COLLAB_PREFIX})`,
+          sql`${cadDesigns.name} !~ ${`^${CAD_VERSION_PREFIX}[0-9]+:[0-9]+$`}`,
+          sql`coalesce(${cadDesigns.document} -> 'documentMeta' ->> 'trashedAt', '') = ''`,
+        ),
+      )
+      .orderBy(desc(cadDesigns.updatedAt), desc(cadDesigns.id))
+      .limit(limit + 1);
+    const page = creatorKeysetPage(rows, limit);
+    return {
+      items: page.items.map((row) => ({
+        id: row.id,
+        name: row.name,
+        updatedAt: row.updatedAt.toISOString(),
+      })),
+      nextCursor: page.nextCursor,
+    };
+  }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .query(async ({ ctx, input }) => {
@@ -174,16 +158,22 @@ export const cadProceduresPart01 = {
         .insert(cadDesigns)
         .values({ userId: ctx.session.user.id, name: input.name, document: input.document })
         .returning();
+      if (!row) throw new Error('row write returned no row');
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'cad',
-        sourceId: row!.id,
-        name: row!.name,
+        sourceId: row.id,
+        name: row.name,
       });
-      await snapshotCadVersion(ctx.session.user, row!.id, input.document as CadDesign, {
+      await syncCadProject(db, {
+        ownerId: ctx.session.user.id,
+        cadDesignId: row.id,
+        document: row.document,
+      });
+      await snapshotCadVersion(ctx.session.user, row.id, input.document as CadDesign, {
         source: 'save',
       });
-      return toClient(row!);
+      return toClient(row);
     }),
   save: protectedProcedure
     .input(
@@ -216,6 +206,11 @@ export const cadProceduresPart01 = {
         kind: 'cad',
         sourceId: row.id,
         name: row.name,
+      });
+      await syncCadProject(db, {
+        ownerId: row.userId,
+        cadDesignId: row.id,
+        document: row.document,
       });
       if (input.document !== undefined) {
         await snapshotCadVersion(
@@ -419,6 +414,28 @@ export const cadProceduresPart01 = {
         exploded: explodeAssembly(evaluation, input.explodeFactor ?? 0.5),
       };
     }),
+  /** Joint-origin placement snap (§8): nearest face-centre / edge-
+   * midpoint / vertex / hole-axis candidate to a picked point. */
+  jointOriginSnap: protectedProcedure
+    .input(
+      z.object({
+        point: z.tuple([num, num, num]),
+        toleranceMm: num.min(0).max(1000),
+        candidates: z
+          .array(
+            z.object({
+              id: z.string().min(1).max(200),
+              kind: z.enum(['face-centre', 'edge-midpoint', 'vertex', 'hole-axis']),
+              position: z.tuple([num, num, num]),
+              axis: z.tuple([num, num, num]).optional(),
+            }),
+          )
+          .max(10000),
+      }),
+    )
+    .query(({ input }) => ({
+      snap: snapJointOrigin(input.point, input.candidates, input.toleranceMm),
+    })),
   importStep: protectedProcedure
     .input(
       z.object({
@@ -632,6 +649,47 @@ export const cadProceduresPart01 = {
         throw new TRPCError({
           code: 'BAD_REQUEST',
           message: error instanceof Error ? error.message : 'canvas calibration failed',
+        });
+      }
+    }),
+
+  /** Decal chain-faces continuation (§10): split a decal across the
+   * ordered adjacent faces it crosses, per-face UV polygons + world
+   * points and the uncovered fraction past the chain. */
+  decalChain: protectedProcedure
+    .input(
+      z.object({
+        faces: z
+          .array(
+            z.object({
+              id: z.string().min(1).max(100),
+              widthMm: num.positive(),
+              vMinMm: num.optional(),
+              vMaxMm: num.optional(),
+              origin: z.tuple([num, num, num]),
+              tangent: z.tuple([num, num, num]),
+              bitangent: z.tuple([num, num, num]),
+              normal: z.tuple([num, num, num]),
+            }),
+          )
+          .min(1)
+          .max(256),
+        widthMm: num.positive(),
+        heightMm: num.positive(),
+        centreSMm: num,
+        centreVMm: num.optional(),
+        rotationDeg: num.optional(),
+        opacity: num.min(0).max(1).optional(),
+        surfaceOffsetMm: num.min(0).optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      try {
+        return splitDecalAcrossChain(input);
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'decal chain split failed',
         });
       }
     }),

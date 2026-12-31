@@ -1,5 +1,8 @@
-import { buildSearchQuery, GITHUB_SEARCH_TYPES } from '@dockflow/client/lib/github-search';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import {
+  buildSearchQuery,
+  GITHUB_SEARCH_TYPES,
+} from '@dockflow/plugin-forge/functions/github-search';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';
@@ -7,7 +10,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub global search + notification thread management (parity slice 9,
- * .agents/notes/requirements/github.md §11-12; contract .agents/notes/plans/github-client.md).
+ * .agents/requirements/github.md §11-12; contract .agents/plans/github-client.md).
  * One search procedure across code/repos/issues/PRs/users/orgs/commits/
  * discussions with a unified item shape; notification done/save-adjacent
  * thread actions, thread + repository subscriptions, unread count for

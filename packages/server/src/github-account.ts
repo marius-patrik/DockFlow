@@ -2,21 +2,21 @@ import {
   isArmoredGpgPublicKey,
   isValidEmail,
   parseSshPublicKey,
-} from '@dockflow/client/lib/github-account';
-import { githubSecurityLogUrl, githubSessionsUrl } from '@dockflow/client/lib/github-enterprise';
+} from '@dockflow/lib/github-account';
+import { resolveGithubSessionsLinks } from '@dockflow/lib/github-enterprise';
 import { z } from 'zod';
-import { githubClient, mapUser, runGithub } from './github';
-import { getStoredGitHubConnection } from './github-auth';
-import { protectedProcedure, providerAccessToken } from './procedure';
+import { githubClient, githubConnection, mapUser, runGithub } from './github';
+import { protectedProcedure } from './procedure';
 
 /**
- * GitHub account settings (parity slice 10, .agents/notes/requirements/github.md §1;
- * contract .agents/notes/plans/github-client.md): SSH authentication + signing
+ * GitHub account settings (parity slice 10, .agents/requirements/github.md §1;
+ * contract .agents/plans/github-client.md): SSH authentication + signing
  * keys, GPG keys, email addresses (+ primary-email privacy), blocked
  * users, social accounts, and Sponsors state. Personal access tokens
- * have no user-token API; sessions/security-log are web-only, so
- * githubSessions returns the connected host's pages for them instead
- * of faking a list. Octokit server-side; auto-MCP via the
+ * and sessions/security-log have no user-token API, so
+ * githubPersonalAccessTokens / githubSessions return the connected
+ * host's pages for them instead of faking a list. Octokit
+ * server-side; auto-MCP via the
  * integrations router spread in packages/server/src/trpc.ts.
  */
 
@@ -271,26 +271,24 @@ export const githubAccountProcedures = {
     }),
 
   /**
-   * Sessions / security log (PLAN 90): GitHub has no user-token API
-   * for either, so this verifies the connection and returns the
-   * connected host's own pages (github.com or GHES) to open.
+   * Sessions / security log (PLAN row 58): GitHub has no user-token
+   * API for either, so this returns the connected host's own pages
+   * (github.com or GHES) to open, listing/revoke explicitly
+   * web-only. Host comes from the single githubConnection
+   * resolution — linked provider token is github.com, else the
+   * stored device-flow connection carries its host — and fails
+   * closed when neither exists instead of defaulting to github.com.
+   * Connection presence is checked; token validity is not
+   * live-verified (the handoff pages are where a stale session
+   * gets revoked, so they must stay reachable).
    */
   githubSessions: protectedProcedure.query(async ({ ctx }) => {
-    await githubClient(ctx.headers, ctx.session.user.id);
-    // Mirror githubClient's host choice: a linked provider token is
-    // github.com; the stored device-flow/PAT connection carries its host.
-    let hostname = 'github.com';
-    try {
-      await providerAccessToken(ctx.headers, 'github');
-    } catch {
-      hostname = (await getStoredGitHubConnection(ctx.session.user.id))?.hostname ?? hostname;
-    }
-    return {
-      apiAvailable: false,
-      hostname,
-      sessionsUrl: githubSessionsUrl(hostname),
-      securityLogUrl: githubSecurityLogUrl(hostname),
-    };
+    // One connection resolution: the hostname reported is the host of
+    // the client actually resolved, never a second lookup that could
+    // race a link/unlink and flip to the other host. Fails closed
+    // (githubConnection throws) when GitHub is not connected.
+    const { hostname } = await githubConnection(ctx.headers, ctx.session.user.id);
+    return resolveGithubSessionsLinks({ hasProviderToken: false, storedHostname: hostname });
   }),
 
   /** Sponsors: who you sponsor (with tier), your sponsors, listing state. */

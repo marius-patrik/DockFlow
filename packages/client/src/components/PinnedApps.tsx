@@ -3,7 +3,7 @@
  * - sidebar: the pinned-list shell element (shell-elements.tsx)
  * - activity-bar: VS Code-style vertical icon bar on either edge,
  *   independent of the main sidebar's side, as a section of the one
- *   shell sidebar (.agents/notes/plans/one-shell-sidebar.md)
+ *   shell sidebar (.agents/plans/one-shell-sidebar.md)
  * - activity-bar-top/bottom: horizontal activity bar; bottom +
  *   centred alignment + omnibar in the bar is the Windows taskbar
  *   look — general customisation, no taskbar component
@@ -15,12 +15,8 @@
  * data-highlight-active so appearance.highlightStyle applies.
  */
 
-/** Split into declaration parts under ./PinnedApps/ so no single file is a god-file. */
-export {
-  usePinnedDragReorder,
-  usePinnedPlacement,
-} from './PinnedApps/part-01';
-export {
-  PinnedActivityBar,
-  PinnedAppsHost,
-} from './PinnedApps/part-02';
+export { PinnedActivityBar } from './PinnedApps/pinned-activity-bar';
+export { PinnedAppsHost } from './PinnedApps/pinned-apps-host';
+/** One function per file under ./PinnedApps/; this entry re-exports the surface. */
+export { usePinnedDragReorder } from './PinnedApps/use-pinned-drag-reorder';
+export { usePinnedPlacement } from './PinnedApps/use-pinned-placement';

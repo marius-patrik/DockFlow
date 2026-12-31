@@ -9,7 +9,7 @@
  * (what a target format will flatten or drop, before saving), a fidelity
  * score per target, plain-text encoding detection/conversion, and the
  * clipboard-format preference order. Pure functions; conversion itself
- * stays server-side. Contract: .agents/notes/requirements/document-file-formats.md.
+ * stays server-side. Contract: .agents/requirements/document-file-formats.md.
  * Form follows function.
  */
 
@@ -224,13 +224,13 @@ export const DOCUMENT_FORMATS: DocumentFormat[] = [
     label: 'Word XML / custom XML (.xml)',
     extensions: ['xml'],
     mime: 'application/xml',
-    read: 'partial',
+    read: 'none',
     write: 'none',
     engine: 'native',
     binary: false,
     macroCapable: false,
     template: false,
-    note: 'Custom XML data parts are inventoried on open; Flat OPC write pending.',
+    note: 'Standalone .xml opens as code in the editor (#1818: advertised = openable); custom XML data parts inside OOXML are inventoried on document open. Flat OPC write pending.',
   },
   {
     id: 'xps',

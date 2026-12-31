@@ -4,7 +4,7 @@ import path from 'node:path';
 /**
  * Serve the built web client (dist/) same-origin from the API server
  * so a standalone server release works end to end: the client calls
- * relative /api/... (.agents/notes/requirements/release-assets.md). Returns null when
+ * relative /api/... (.agents/requirements/release-assets.md). Returns null when
  * dist/ is absent (dev: Rsbuild serves the client and proxies /api),
  * for non-GET requests, and for /api paths. SPA fallback serves
  * index.html for extensionless paths; asset-looking paths 404.

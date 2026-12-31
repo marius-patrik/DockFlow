@@ -12,6 +12,7 @@
 @source not "./components/hairline";
 @source not "./components/react-bits";
 @source "./components/hairline/code-block.tsx";
+@source "./components/hairline/empty-state.tsx";
 @source "./components/hairline/number-roll.tsx";
 @source "./components/hairline/prompt-composer.tsx";
 @source "./components/hairline/status-button.tsx";
@@ -24,6 +25,9 @@
 @source "../../../plugins/layout/components";
 @source "../../../plugins/document/components";
 @source "../../../plugins/sheet/components";
+@source "../../../plugins/image/components";
+@source "../../../plugins/vector/components";
+@source "./components/hairline/voice-input.tsx";
 
 @custom-variant dark (&:is(.dark *));
 /* shadcn Base UI components style orientation via data-horizontal:/data-vertical:
@@ -118,7 +122,7 @@
   --leading-row: 1.25rem;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-display: var(--font-sans);
-  /* Icon scale: exactly three shared tokens (.agents/notes/plans/icon-size-tokens.md).
+  /* Icon scale: exactly three shared tokens (.agents/plans/icon-size-tokens.md).
      --icon-size is the base; small/large derive from it unless a profile
      or theme-editor override pins either token directly. */
   --icon-size: 1rem;
@@ -1980,6 +1984,58 @@ html[data-touch-mode="on"] {
 [data-slot="dialog-content"]:has(> [data-slot="command"]) {
   border-radius: var(--palette-radius) !important;
   box-shadow: var(--palette-shadow);
+}
+/* Command palette placement (general.commandPalettePlacement):
+   top-center is the stock omnibar anchor (CommandDialog classes);
+   corner/bottom placements are profile data (Windows: bottom-left,
+   Start-search style). Insets derive from --shell-spacing so the
+   palette tracks shell geometry in every profile. */
+html[data-command-palette-placement="center"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  top: 50%;
+  translate: -50% -50%;
+}
+html[data-command-palette-placement="top-left"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]),
+html[data-command-palette-placement="top-right"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]),
+html[data-command-palette-placement="bottom-left"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]),
+html[data-command-palette-placement="bottom-right"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]),
+html[data-command-palette-placement="bottom-center"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  translate: none;
+}
+html[data-command-palette-placement="top-left"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  top: var(--shell-spacing);
+  left: var(--shell-spacing);
+}
+html[data-command-palette-placement="top-right"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  top: var(--shell-spacing);
+  right: var(--shell-spacing);
+  left: auto;
+}
+html[data-command-palette-placement="bottom-left"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  top: auto;
+  bottom: var(--shell-spacing);
+  left: var(--shell-spacing);
+}
+html[data-command-palette-placement="bottom-right"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  top: auto;
+  right: var(--shell-spacing);
+  bottom: var(--shell-spacing);
+  left: auto;
+}
+html[data-command-palette-placement="bottom-center"]
+  [data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  top: auto;
+  bottom: var(--shell-spacing);
+  translate: -50% 0;
 }
 [data-slot="command"] {
   border-radius: var(--palette-radius) !important;
@@ -4781,7 +4837,7 @@ html[data-toast-motion="none"] [data-slot="toast"][data-ending-style] {
     scale(var(--scale));
 }
 
-/* --- Motion + focus (.agents/notes/requirements/motion-and-focus.md) -----------------------
+/* --- Motion + focus (.agents/requirements/motion-and-focus.md) -----------------------
    appearance.motion stamps html[data-motion]: system follows the OS
    reduced-motion query, full always animates, reduced/off collapse every
    duration app-wide (vendor included) so state changes land instantly on
@@ -5017,7 +5073,7 @@ html .monaco-editor .find-widget {
   padding-bottom: var(--agent-code-padding-y);
 }
 [data-agent-code-block] pre code > span:last-child {
-  padding-right: var(--agent-code-padding-x);
+  padding-inline-end: var(--agent-code-padding-x);
 }
 [data-agent-row] {
   height: var(--agent-row-height);
@@ -5130,6 +5186,21 @@ html[data-material="liquid-glass"] {
 [data-window-backdrop] {
   position: relative;
   isolation: isolate;
+}
+/* Wallpaper on the welcome/empty area
+   (appearance.wallpaperOnEmptyArea, default on): an empty group's
+   header and content paint transparent so the --window-backdrop-*
+   layer shows through the welcome surface; groups with tabs keep
+   the opaque main background, so panels are untouched. */
+html[data-wallpaper="on"][data-wallpaper-empty-area="on"]
+  .dockflow-main-card
+  .dv-groupview:not(:has(.dv-tab))
+  > .dv-tabs-and-actions-container,
+html[data-wallpaper="on"][data-wallpaper-empty-area="on"]
+  .dockflow-main-card
+  .dv-groupview:not(:has(.dv-tab))
+  > .dv-content-container {
+  background: transparent;
 }
 [data-window-backdrop]::before {
   content: "";
@@ -5311,7 +5382,7 @@ html[data-increase-contrast="on"] {
   padding-left: calc(var(--menu-row-padding-x) + 1.375rem);
 }
 [data-slot="select-item"] {
-  padding-right: calc(var(--menu-row-padding-x) + 1.625rem);
+  padding-inline-end: calc(var(--menu-row-padding-x) + 1.625rem);
 }
 :is(
   [data-slot="dropdown-menu-separator"],
@@ -5732,4 +5803,627 @@ html[data-workspace-folder="none"] [data-shell-statusbar] {
 }
 html[data-high-contrast="on"] :focus-visible {
   outline-color: var(--contrast-border);
+}
+
+/* VS Code §29 batch 7 consumers: debug/testing icon + chart colours
+   paint elements stamped with the matching data attribute; stock vars
+   alias core status colours, so invisible change by default. */
+[data-debug-icon="breakpoint"] {
+  color: var(--debug-icon-breakpoint);
+}
+[data-debug-icon="breakpoint-disabled"] {
+  color: var(--debug-icon-breakpoint-disabled);
+}
+[data-debug-icon="breakpoint-unverified"] {
+  color: var(--debug-icon-breakpoint-unverified);
+}
+[data-debug-icon="breakpoint-current-stackframe"] {
+  color: var(--debug-icon-breakpoint-current-stackframe);
+}
+[data-debug-icon="breakpoint-stackframe"] {
+  color: var(--debug-icon-breakpoint-stackframe);
+}
+[data-debug-icon="start"] {
+  color: var(--debug-icon-start);
+}
+[data-debug-icon="pause"] {
+  color: var(--debug-icon-pause);
+}
+[data-debug-icon="stop"] {
+  color: var(--debug-icon-stop);
+}
+[data-debug-icon="disconnect"] {
+  color: var(--debug-icon-disconnect);
+}
+[data-debug-icon="restart"] {
+  color: var(--debug-icon-restart);
+}
+[data-debug-icon="step-over"] {
+  color: var(--debug-icon-step-over);
+}
+[data-debug-icon="step-into"] {
+  color: var(--debug-icon-step-into);
+}
+[data-debug-icon="step-out"] {
+  color: var(--debug-icon-step-out);
+}
+[data-debug-icon="continue"] {
+  color: var(--debug-icon-continue);
+}
+[data-debug-icon="step-back"] {
+  color: var(--debug-icon-step-back);
+}
+[data-testing-icon="errored"] {
+  color: var(--testing-icon-errored);
+}
+[data-testing-icon="queued"] {
+  color: var(--testing-icon-queued);
+}
+[data-testing-icon="unset"] {
+  color: var(--testing-icon-unset);
+}
+[data-testing-icon="skipped"] {
+  color: var(--testing-icon-skipped);
+}
+[data-testing-run-action="run"] {
+  color: var(--testing-run-action);
+}
+[data-chart="foreground"] {
+  color: var(--chart-foreground);
+}
+[data-chart="red"] {
+  color: var(--chart-red);
+}
+[data-chart="blue"] {
+  color: var(--chart-blue);
+}
+[data-chart="yellow"] {
+  color: var(--chart-yellow);
+}
+[data-chart="orange"] {
+  color: var(--chart-orange);
+}
+[data-chart="green"] {
+  color: var(--chart-green);
+}
+[data-chart="purple"] {
+  color: var(--chart-purple);
+}
+
+/* VS Code §29 batch 8 consumers: notebook colours paint elements
+   stamped with the matching data attribute; stock vars alias core
+   surface/status colours, so invisible change by default. */
+[data-notebook="cell-border"] {
+  border-color: var(--notebook-cell-border);
+}
+[data-notebook="focused-editor-border"] {
+  border-color: var(--notebook-focused-editor-border);
+}
+[data-notebook="status-success-icon"] {
+  color: var(--notebook-status-success-icon);
+}
+[data-notebook="overview-ruler-running-cell"] {
+  color: var(--notebook-overview-ruler-running-cell);
+}
+[data-notebook="status-error-icon"] {
+  color: var(--notebook-status-error-icon);
+}
+[data-notebook="status-running-icon"] {
+  color: var(--notebook-status-running-icon);
+}
+[data-notebook="output-container-border"] {
+  border-color: var(--notebook-output-container-border);
+}
+[data-notebook="output-container-background"] {
+  background: var(--notebook-output-container-background);
+}
+[data-notebook="cell-toolbar-separator"] {
+  background: var(--notebook-cell-toolbar-separator);
+}
+[data-notebook="focused-cell-background"] {
+  background: var(--notebook-focused-cell-background);
+}
+[data-notebook="selected-cell-background"] {
+  background: var(--notebook-selected-cell-background);
+}
+[data-notebook="cell-hover-background"] {
+  background: var(--notebook-cell-hover-background);
+}
+[data-notebook="selected-cell-border"] {
+  border-color: var(--notebook-selected-cell-border);
+}
+[data-notebook="inactive-selected-cell-border"] {
+  border-color: var(--notebook-inactive-selected-cell-border);
+}
+[data-notebook="focused-cell-border"] {
+  border-color: var(--notebook-focused-cell-border);
+}
+[data-notebook="inactive-focused-cell-border"] {
+  border-color: var(--notebook-inactive-focused-cell-border);
+}
+[data-notebook="cell-statusbar-item-hover-background"] {
+  background: var(--notebook-cell-statusbar-item-hover-background);
+}
+[data-notebook="cell-insertion-indicator"] {
+  background: var(--notebook-cell-insertion-indicator);
+}
+[data-notebook="scrollbar-slider-background"] {
+  background: var(--notebook-scrollbar-slider-background);
+}
+[data-notebook="scrollbar-slider-hover-background"] {
+  background: var(--notebook-scrollbar-slider-hover-background);
+}
+[data-notebook="scrollbar-slider-active-background"] {
+  background: var(--notebook-scrollbar-slider-active-background);
+}
+[data-notebook="symbol-highlight-background"] {
+  background: var(--notebook-symbol-highlight-background);
+}
+[data-notebook="cell-editor-background"] {
+  background: var(--notebook-cell-editor-background);
+}
+[data-notebook="editor-background"] {
+  background: var(--notebook-editor-background);
+}
+
+/* VS Code §29 batch 9 consumers: chat colours paint elements
+   stamped with the matching data attribute; stock vars alias core
+   surface/status colours, so invisible change by default. */
+[data-chat="agent-status-indicator-background"] {
+  background: var(--agent-status-indicator-background);
+}
+[data-chat="request-border"] {
+  border-color: var(--chat-request-border);
+}
+[data-chat="request-background"] {
+  background: var(--chat-request-background);
+}
+[data-chat="status-background"] {
+  background: var(--chat-status-background);
+}
+[data-chat="session-in-progress-border"] {
+  border-color: var(--chat-session-in-progress-border);
+}
+[data-chat="session-unvisited-border"] {
+  border-color: var(--chat-session-unvisited-border);
+}
+[data-chat="session-needs-input-border"] {
+  border-color: var(--chat-session-needs-input-border);
+}
+[data-chat="slash-command-background"] {
+  background: var(--chat-slash-command-background);
+}
+[data-chat="slash-command-foreground"] {
+  color: var(--chat-slash-command-foreground);
+}
+[data-chat="avatar-background"] {
+  background: var(--chat-avatar-background);
+}
+[data-chat="avatar-foreground"] {
+  color: var(--chat-avatar-foreground);
+}
+[data-chat="edited-file-foreground"] {
+  color: var(--chat-edited-file-foreground);
+}
+[data-chat="request-code-border"] {
+  border-color: var(--chat-request-code-border);
+}
+[data-chat="request-bubble-background"] {
+  background: var(--chat-request-bubble-background);
+}
+[data-chat="request-bubble-hover-background"] {
+  background: var(--chat-request-bubble-hover-background);
+}
+[data-chat="checkpoint-separator"] {
+  background: var(--chat-checkpoint-separator);
+}
+[data-chat="lines-added-foreground"] {
+  color: var(--chat-lines-added-foreground);
+}
+[data-chat="lines-removed-foreground"] {
+  color: var(--chat-lines-removed-foreground);
+}
+[data-chat="find-match-highlight-background"] {
+  background: var(--chat-find-match-highlight-background);
+}
+[data-chat="find-match-background"] {
+  background: var(--chat-find-match-background);
+}
+[data-chat="thinking-shimmer"] {
+  color: var(--chat-thinking-shimmer);
+}
+[data-chat="working-progress-stable-icon-foreground"] {
+  color: var(--chat-working-progress-stable-icon-foreground);
+}
+[data-chat="working-progress-insiders-icon-foreground"] {
+  color: var(--chat-working-progress-insiders-icon-foreground);
+}
+[data-chat="input-working-border"] {
+  border-color: var(--chat-input-working-border);
+}
+[data-chat="voice-glow-base"] {
+  color: var(--chat-voice-glow-base);
+}
+[data-chat="voice-listening-glow"] {
+  color: var(--chat-voice-listening-glow);
+}
+[data-chat="dictation-active-mic-glow"] {
+  color: var(--chat-dictation-active-mic-glow);
+}
+
+/* VS Code §29 batch 10 consumers: inline chat colours paint elements
+   stamped with the matching data attribute; stock vars alias core
+   surface/status colours, so invisible change by default. */
+[data-inline-chat="foreground"] {
+  color: var(--inline-chat-foreground);
+}
+[data-inline-chat="background"] {
+  background: var(--inline-chat-background);
+}
+[data-inline-chat="border"] {
+  border-color: var(--inline-chat-border);
+}
+[data-inline-chat="shadow"] {
+  box-shadow: 0 2px 8px var(--inline-chat-shadow);
+}
+[data-inline-chat="input-border"] {
+  border-color: var(--inline-chat-input-border);
+}
+[data-inline-chat="input-focus-border"] {
+  border-color: var(--inline-chat-input-focus-border);
+}
+[data-inline-chat="input-placeholder-foreground"] {
+  color: var(--inline-chat-input-placeholder-foreground);
+}
+[data-inline-chat="input-background"] {
+  background: var(--inline-chat-input-background);
+}
+[data-inline-chat="diff-inserted"] {
+  background: var(--inline-chat-diff-inserted-background);
+}
+[data-inline-chat="overview-ruler-inserted"] {
+  background: var(--inline-chat-overview-ruler-inserted);
+}
+[data-inline-chat="minimap-inserted"] {
+  background: var(--inline-chat-minimap-inserted);
+}
+[data-inline-chat="diff-removed"] {
+  background: var(--inline-chat-diff-removed-background);
+}
+[data-inline-chat="overview-ruler-removed"] {
+  background: var(--inline-chat-overview-ruler-removed);
+}
+
+/* VS Code §29 batch 11 consumers: symbol icon colours paint elements
+   stamped with the matching data attribute (outline/breadcrumb/suggest
+   symbol kinds); stock vars alias core foreground or the upstream
+   dark/light kind colours. */
+[data-symbol-icon="array"] {
+  color: var(--symbol-icon-array-foreground);
+}
+[data-symbol-icon="boolean"] {
+  color: var(--symbol-icon-boolean-foreground);
+}
+[data-symbol-icon="class"] {
+  color: var(--symbol-icon-class-foreground);
+}
+[data-symbol-icon="color"] {
+  color: var(--symbol-icon-color-foreground);
+}
+[data-symbol-icon="constant"] {
+  color: var(--symbol-icon-constant-foreground);
+}
+[data-symbol-icon="constructor"] {
+  color: var(--symbol-icon-constructor-foreground);
+}
+[data-symbol-icon="enumerator"] {
+  color: var(--symbol-icon-enumerator-foreground);
+}
+[data-symbol-icon="enumerator-member"] {
+  color: var(--symbol-icon-enumerator-member-foreground);
+}
+[data-symbol-icon="event"] {
+  color: var(--symbol-icon-event-foreground);
+}
+[data-symbol-icon="field"] {
+  color: var(--symbol-icon-field-foreground);
+}
+[data-symbol-icon="file"] {
+  color: var(--symbol-icon-file-foreground);
+}
+[data-symbol-icon="folder"] {
+  color: var(--symbol-icon-folder-foreground);
+}
+[data-symbol-icon="function"] {
+  color: var(--symbol-icon-function-foreground);
+}
+[data-symbol-icon="interface"] {
+  color: var(--symbol-icon-interface-foreground);
+}
+[data-symbol-icon="key"] {
+  color: var(--symbol-icon-key-foreground);
+}
+[data-symbol-icon="keyword"] {
+  color: var(--symbol-icon-keyword-foreground);
+}
+[data-symbol-icon="method"] {
+  color: var(--symbol-icon-method-foreground);
+}
+[data-symbol-icon="module"] {
+  color: var(--symbol-icon-module-foreground);
+}
+[data-symbol-icon="namespace"] {
+  color: var(--symbol-icon-namespace-foreground);
+}
+[data-symbol-icon="null"] {
+  color: var(--symbol-icon-null-foreground);
+}
+[data-symbol-icon="number"] {
+  color: var(--symbol-icon-number-foreground);
+}
+[data-symbol-icon="object"] {
+  color: var(--symbol-icon-object-foreground);
+}
+[data-symbol-icon="operator"] {
+  color: var(--symbol-icon-operator-foreground);
+}
+[data-symbol-icon="package"] {
+  color: var(--symbol-icon-package-foreground);
+}
+[data-symbol-icon="property"] {
+  color: var(--symbol-icon-property-foreground);
+}
+[data-symbol-icon="reference"] {
+  color: var(--symbol-icon-reference-foreground);
+}
+[data-symbol-icon="snippet"] {
+  color: var(--symbol-icon-snippet-foreground);
+}
+[data-symbol-icon="string"] {
+  color: var(--symbol-icon-string-foreground);
+}
+[data-symbol-icon="struct"] {
+  color: var(--symbol-icon-struct-foreground);
+}
+[data-symbol-icon="text"] {
+  color: var(--symbol-icon-text-foreground);
+}
+[data-symbol-icon="type-parameter"] {
+  color: var(--symbol-icon-type-parameter-foreground);
+}
+[data-symbol-icon="unit"] {
+  color: var(--symbol-icon-unit-foreground);
+}
+[data-symbol-icon="variable"] {
+  color: var(--symbol-icon-variable-foreground);
+}
+
+/* VS Code §29 batch 12 consumers: settings editor colours paint
+   elements stamped with the matching data attribute (section headers,
+   modified indicator, dropdown/checkbox/text/number controls, rows);
+   stock vars carry the upstream registry defaults or alias the core
+   var the upstream default references. */
+[data-settings-header] {
+  color: var(--settings-header-foreground);
+}
+[data-settings-header]:hover {
+  color: var(--settings-header-hover-foreground);
+}
+[data-settings-modified-indicator] {
+  border-left-color: var(--settings-modified-item-indicator);
+}
+[data-settings-header-container] {
+  border-color: var(--settings-header-border);
+}
+[data-settings-sash] {
+  border-color: var(--settings-sash-border);
+}
+[data-settings-dropdown] {
+  background-color: var(--settings-dropdown-background);
+}
+[data-settings-dropdown] {
+  color: var(--settings-dropdown-foreground);
+}
+[data-settings-dropdown] {
+  border-color: var(--settings-dropdown-border);
+}
+[data-settings-dropdown-list] {
+  border-color: var(--settings-dropdown-list-border);
+}
+[data-settings-checkbox] {
+  background-color: var(--settings-checkbox-background);
+}
+[data-settings-checkbox] {
+  color: var(--settings-checkbox-foreground);
+}
+[data-settings-checkbox] {
+  border-color: var(--settings-checkbox-border);
+}
+[data-settings-text-input] {
+  background-color: var(--settings-text-input-background);
+}
+[data-settings-text-input] {
+  color: var(--settings-text-input-foreground);
+}
+[data-settings-text-input] {
+  border-color: var(--settings-text-input-border);
+}
+[data-settings-number-input] {
+  background-color: var(--settings-number-input-background);
+}
+[data-settings-number-input] {
+  color: var(--settings-number-input-foreground);
+}
+[data-settings-number-input] {
+  border-color: var(--settings-number-input-border);
+}
+[data-settings-row][data-focused="true"] {
+  background-color: var(--settings-focused-row-background);
+}
+[data-settings-row]:hover {
+  background-color: var(--settings-row-hover-background);
+}
+[data-settings-row][data-focused="true"] {
+  border-color: var(--settings-focused-row-border);
+}
+
+/* VS Code §29 batch 13 consumers: peek view colours paint elements
+   stamped with the matching data attribute (title, result list rows,
+   editor gutter/sticky scroll, match highlights); Monaco reads the
+   same vars through monaco-theme-palette. Stock vars carry the
+   upstream registry defaults, aliasing the peek editor background
+   where upstream defaults to that colour reference. */
+[data-peek-view-title] {
+  background-color: var(--peek-view-title-background);
+}
+[data-peek-view-title-label] {
+  color: var(--peek-view-title-label-foreground);
+}
+[data-peek-view-title-description] {
+  color: var(--peek-view-title-description-foreground);
+}
+[data-peek-view-result-file] {
+  color: var(--peek-view-result-file-foreground);
+}
+[data-peek-view-result-line] {
+  color: var(--peek-view-result-line-foreground);
+}
+[data-peek-view-result-row][data-selected="true"] {
+  background-color: var(--peek-view-result-selection-background);
+}
+[data-peek-view-result-row][data-selected="true"] {
+  color: var(--peek-view-result-selection-foreground);
+}
+[data-peek-view-result-match] {
+  background-color: var(--peek-view-result-match-highlight-background);
+}
+[data-peek-view-editor-gutter] {
+  background-color: var(--peek-view-editor-gutter-background);
+}
+[data-peek-view-editor-sticky-scroll] {
+  background-color: var(--peek-view-editor-sticky-scroll-background);
+}
+[data-peek-view-editor-sticky-scroll-gutter] {
+  background-color: var(--peek-view-editor-sticky-scroll-gutter-background);
+}
+[data-peek-view-editor-match] {
+  background-color: var(--peek-view-editor-match-highlight-background);
+}
+[data-peek-view-editor-match] {
+  border-color: var(--peek-view-editor-match-highlight-border);
+}
+
+/* VS Code §29 batch 14 consumers: diff/merge colours paint elements
+   stamped with the matching data attribute; Monaco reads the same
+   vars through monaco-theme-palette. Stock vars alias the existing
+   diff/status/surface colours, so no change by default. */
+[data-diff-editor="inserted-line"] {
+  background-color: var(--diff-editor-inserted-line-background);
+}
+[data-diff-editor="removed-line"] {
+  background-color: var(--diff-editor-removed-line-background);
+}
+[data-diff-editor="inserted-text"] {
+  border-color: var(--diff-editor-inserted-text-border);
+}
+[data-diff-editor="removed-text"] {
+  border-color: var(--diff-editor-removed-text-border);
+}
+[data-diff-editor="gutter-inserted-line"] {
+  background-color: var(--diff-gutter-insert-background-color);
+}
+[data-diff-editor="gutter-removed-line"] {
+  background-color: var(--diff-gutter-delete-background-color);
+}
+[data-diff-editor="overview-inserted"] {
+  color: var(--diff-editor-overview-inserted-foreground);
+}
+[data-diff-editor="overview-removed"] {
+  color: var(--diff-editor-overview-removed-foreground);
+}
+[data-diff-editor="border"] {
+  border-color: var(--diff-editor-border);
+}
+[data-diff-editor="diagonal-fill"] {
+  background-color: var(--diff-editor-diagonal-fill);
+}
+[data-diff-editor="unchanged-region"] {
+  background-color: var(--diff-editor-unchanged-region-background);
+  color: var(--diff-editor-unchanged-region-foreground);
+  box-shadow: inset 0 0 0 1px var(--diff-editor-unchanged-region-shadow);
+}
+[data-diff-editor="unchanged-code"] {
+  background-color: var(--diff-editor-unchanged-code-background);
+}
+[data-diff-editor="move"] {
+  border-color: var(--diff-editor-move-border);
+}
+[data-diff-editor="move-active"] {
+  border-color: var(--diff-editor-move-active-border);
+}
+[data-multi-diff-editor="header"] {
+  background-color: var(--multi-diff-editor-header-background);
+}
+[data-multi-diff-editor="background"] {
+  background-color: var(--multi-diff-editor-background);
+}
+[data-multi-diff-editor="border"] {
+  border-color: var(--multi-diff-editor-border);
+}
+[data-merge="current-content"] {
+  background-color: var(--merge-current-content-background);
+}
+[data-merge="incoming-content"] {
+  background-color: var(--merge-incoming-content-background);
+}
+[data-merge="common-header"] {
+  background-color: var(--merge-common-header-background);
+}
+[data-merge="common-content"] {
+  background-color: var(--merge-common-content-background);
+}
+[data-merge="border"] {
+  border-color: var(--merge-border);
+}
+
+/* VS Code §29 batch 15 consumers: form-control surfaces paint from the
+   dedicated vars when stamped; stock vars alias input/foreground/
+   popover/primary, so unchanged by default. */
+[data-dropdown] {
+  background: var(--dropdown-background);
+  color: var(--dropdown-foreground);
+  border-color: var(--dropdown-border);
+}
+[data-dropdown-list] {
+  background: var(--dropdown-list-background);
+}
+[data-checkbox] {
+  background: var(--checkbox-background);
+  color: var(--checkbox-foreground);
+  border-color: var(--checkbox-border);
+}
+[data-progress-bar] {
+  background: var(--progress-bar-background);
+}
+
+/* VS Code §29 batch 16 consumers: text surfaces (blockquote, code
+   block, preformat, separator, active link) paint from the dedicated
+   vars when stamped; stock vars alias muted/border/foreground/link,
+   so unchanged by default. */
+[data-text-blockquote] {
+  background: var(--text-blockquote-background);
+  border-color: var(--text-blockquote-border);
+}
+[data-text-code-block] {
+  background: var(--text-code-block-background);
+}
+[data-text-link]:active {
+  color: var(--text-link-active-foreground);
+}
+[data-text-preformat] {
+  color: var(--text-preformat-foreground);
+  background: var(--text-preformat-background);
+}
+[data-text-separator] {
+  color: var(--text-separator-foreground);
 }

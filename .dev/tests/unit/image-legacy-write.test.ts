@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { FORMAT_REGISTRY } from '../../../packages/client/src/lib/image-access-formats';
+import { FORMAT_REGISTRY } from '@dockflow/plugin-image/functions/image-access-formats';
 import { importImage } from '../../../packages/server/src/image-core';
 import { exportDocumentFormat } from '../../../packages/server/src/image-formats';
 import { floatTiff, srgbToLinear } from '../../../packages/server/src/image-hdr';

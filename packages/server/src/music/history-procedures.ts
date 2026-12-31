@@ -1,15 +1,18 @@
-import { musicHistory, userSettings } from '@dockflow/client/db/schema';
-import {
-  exportMusicHistory,
-  filterMusicHistory,
-  MUSIC_STATS_PERIODS,
-} from '@dockflow/client/lib/music-stats';
+import { exportMusicHistory } from '@dockflow/client/lib/export-music-history';
+import { filterMusicHistory } from '@dockflow/client/lib/filter-music-history';
+import { MUSIC_STATS_PERIODS } from '@dockflow/plugin-music/functions/music-stats';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicHistory } from '../db/schema';
 import { emitMusicAutomationEvent } from '../music-automation';
-import { protectedProcedure, requireDb } from '../procedure';
+import { musicHistoryKeysetPage } from '../music-history-keyset-page';
+import { musicHistoryWhere } from '../music-history-where';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
+import { requireMusicHistoryCursor } from '../require-music-history-cursor';
 import { submitScrobbles } from '../scrobble/submit-scrobbles';
+import { readUserSettingValues } from '../settings-rows/read-user-setting-values';
 
 /** Play recording, history listing/export/deletion procedures. */
 export const musicHistoryProcedures = {
@@ -43,12 +46,7 @@ export const musicHistoryProcedures = {
       // the account turned it off (music.scrobble, default on).
       // Private listening never reaches recordPlay. Results ride the
       // response; a failed scrobble never fails history recording.
-      const [settingsRow] = await db
-        .select({ data: userSettings.data })
-        .from(userSettings)
-        .where(eq(userSettings.userId, ctx.session.user.id))
-        .limit(1);
-      const settings = (settingsRow?.data ?? {}) as Record<string, unknown>;
+      const settings = await readUserSettingValues(db, ctx.session.user.id, ['music.scrobble']);
       const scrobble =
         settings['music.scrobble'] === false
           ? []
@@ -65,23 +63,34 @@ export const musicHistoryProcedures = {
       z
         .object({
           limit: z.number().int().min(1).max(500).default(50),
+          cursor: z.string().min(1).max(512).optional(),
           query: z.string().max(200).default(''),
           period: z.enum(MUSIC_STATS_PERIODS).default('all'),
         })
         .optional(),
     )
     .query(async ({ ctx, input }) => {
+      // True SQL keyset on (played_at, id) desc (database.md §22):
+      // owner/period/search/cursor all narrow in SQL before the
+      // limit+1 probe, so history past any fetch cap stays
+      // reachable and concurrent plays cannot shift a page.
       const db = requireDb();
+      const limit = input?.limit ?? 50;
       const rows = await db
         .select()
         .from(musicHistory)
-        .where(eq(musicHistory.userId, ctx.session.user.id))
+        .where(
+          musicHistoryWhere({
+            userId: ctx.session.user.id,
+            query: input?.query ?? '',
+            period: input?.period ?? 'all',
+            now: Date.now(),
+            cursor: requireMusicHistoryCursor(input?.cursor),
+          }),
+        )
         .orderBy(desc(musicHistory.playedAt), desc(musicHistory.id))
-        .limit(5000);
-      return filterMusicHistory(rows, {
-        period: input?.period ?? 'all',
-        query: input?.query ?? '',
-      }).slice(0, input?.limit ?? 50);
+        .limit(limit + 1);
+      return musicHistoryKeysetPage(rows, limit);
     }),
   exportHistory: protectedProcedure
     .input(

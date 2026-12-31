@@ -1,16 +1,19 @@
 # Keep PR branches rebased onto their base + formatted, bot-pushed
 # ( auto-rebase dev branches if no conflicts,
 # via bot push, formatting also bot push).
-# Contract: .agents/notes/plans/ci-up-to-date-branches.md
-# MANUAL ONLY (efficiency): push/schedule auto-rebase
-# disabled — every dev merge rebased all open PRs, each force-push
-# re-ran full CI (median 5.7m) and parked bot runs awaiting approval,
-# invalidating the rest. Batch landing (bun run land, default batches)
-# brings tips up to date once, in one PR. /update-branch, /rebase and
-# workflow_dispatch still do the same for one PR on demand.
+# Contract: .agents/plans/ci-up-to-date-branches.md
+# Automatic on push to dev/main: every open non-draft same-repo PR
+# targeting the pushed base whose head is behind is rebased onto the
+# base tip when conflict-free (conflicts abort, label needs-rebase).
+# Bot pushes use GITHUB_TOKEN, which does not retrigger workflows;
+# the updated head is proved when the PR is marked ready / edited.
+# workflow_dispatch does the same for one PR on demand. No
+# issue_comment trigger: it fired a skipped run on every comment.
 name: Update PR branches
 
 "on":
+  push:
+    branches: [dev, main]
   workflow_dispatch:
     inputs:
       base:
@@ -22,8 +25,6 @@ name: Update PR branches
         description: Single PR number (overrides base)
         type: string
         default: ""
-  issue_comment:
-    types: [created]
 
 permissions:
   contents: write
@@ -32,12 +33,15 @@ permissions:
 
 concurrency:
   group: update-branches-${{ github.event_name }}-${{ github.ref }}
+  # Never cancel a running sweep: dev pushes land minutes apart and a
+  # cancelled sweep rebases nothing. GitHub keeps only the newest
+  # pending run per group, and the script fetches the base tip per PR,
+  # so the queued sweep rebases onto the newest tip anyway.
   cancel-in-progress: false
 
 jobs:
   auto-update:
     name: Auto-rebase PR branches
-    if: github.event_name != 'issue_comment'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -57,7 +61,7 @@ jobs:
       - name: Rebase PR branches and bot-push formatting
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BASE: ${{ inputs.base || 'all' }}
+          BASE: ${{ inputs.base || github.ref_name }}
           PR: ${{ inputs.pr }}
         run: |
           if [ -n "$PR" ]; then
@@ -65,33 +69,3 @@ jobs:
           else
             bun .dev/scripts/update-pr-branches.ts --base "$BASE"
           fi
-
-  command:
-    name: /update-branch or /rebase command
-    if: >-
-      github.event_name == 'issue_comment' &&
-      github.event.issue.pull_request &&
-      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
-      (startsWith(github.event.comment.body, '/update-branch') ||
-       startsWith(github.event.comment.body, '/rebase'))
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.4
-
-      - name: Install Biome
-        run: bun install --frozen-lockfile
-
-      - name: Rebase and bot-push formatting
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR: ${{ github.event.issue.number }}
-        run: bun .dev/scripts/update-pr-branches.ts --pr "$PR" --force

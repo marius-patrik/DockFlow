@@ -2,31 +2,29 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, rm } from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
-import {
-  classifyStreamUrl,
-  mapNetworkError,
-  parseDashMpd,
-  parseHlsPlaylist,
-  parseIcecastDirectory,
-  parseM3uPlaylist,
-  parsePlsPlaylist,
-  parsePodcastFeed,
-  type StreamClassification,
-} from '@dockflow/client/lib/video-network';
-import { relayWindowSegments } from '@dockflow/client/lib/video-streaming';
+import { classifyStreamUrl } from '@dockflow/client/lib/classify-stream-url';
+import { mapNetworkError } from '@dockflow/client/lib/map-network-error';
+import { parseDashMpd } from '@dockflow/client/lib/parse-dash-mpd';
+import { parseHlsPlaylist } from '@dockflow/client/lib/parse-hls-playlist';
+import { parseIcecastDirectory } from '@dockflow/client/lib/parse-icecast-directory';
+import { parseM3uPlaylist } from '@dockflow/client/lib/parse-m3u-playlist';
+import { parsePlsPlaylist } from '@dockflow/client/lib/parse-pls-playlist';
+import { parsePodcastFeed } from '@dockflow/client/lib/parse-podcast-feed';
+import { relayWindowSegments } from '@dockflow/client/lib/relay-window-segments';
+import type { StreamClassification } from '@dockflow/client/lib/video-network';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { getAuth } from './auth';
+import { assertUpstreamUrlAllowed } from './assert-upstream-url-allowed';
 import { fetchUpstream, fetchUpstreamStream } from './fetch-upstream';
-import { hasHostAccess } from './host-access';
+import { isAlwaysBlockedIp } from './is-always-blocked-ip';
+import { isLoopbackIp } from './is-loopback-ip';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { PayloadTooLargeError } from './read-body-with-cap';
-import { assertUpstreamUrlAllowed, isAlwaysBlockedIp, isLoopbackIp } from './upstream-url';
-import { resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 /**
- * Video slice 5 (.agents/notes/plans/video-player.md §9.5): network breadth.
+ * Video slice 5 (.agents/plans/video-player.md §9.5): network breadth.
  * HLS/DASH/progressive HTTP play direct in Shaka; everything the browser
  * cannot speak (RTSP cameras, RTMP, SRT, RTP/UDP, FTP, WebDAV, radio
  * mounts) relays through a server ffmpeg into a live HLS playlist —
@@ -39,10 +37,10 @@ import { resolveWorkspacePath } from './workspace-path';
  * per-open, never stored or logged.
  */
 
-const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
-const FFPROBE = process.env.DOCKFLOW_FFPROBE ?? 'ffprobe';
-const RELAY_DIR = path.join(process.cwd(), 'data', 'video-cache', 'network');
-const MAX_RELAYS_PER_USER = 4;
+export const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
+export const FFPROBE = process.env.DOCKFLOW_FFPROBE ?? 'ffprobe';
+export const RELAY_DIR = path.join(process.cwd(), 'data', 'video-cache', 'network');
+export const MAX_RELAYS_PER_USER = 4;
 const MANIFEST_CAP_BYTES = 2 * 1024 * 1024;
 const DIRECTORY_CAP_BYTES = 8 * 1024 * 1024;
 const EPISODE_CAP_BYTES = 512 * 1024 * 1024;
@@ -52,7 +50,7 @@ const headersInput = z
   .refine((h) => Object.keys(h).length <= 8, 'too many headers')
   .default({});
 
-const ALLOWED_HEADERS = new Set([
+export const ALLOWED_HEADERS = new Set([
   'user-agent',
   'referer',
   'cookie',
@@ -152,7 +150,7 @@ export interface RelaySession {
   stderrTail: string;
 }
 
-const relays = new Map<string, RelaySession>();
+export const relays = new Map<string, RelaySession>();
 
 /** ffmpeg argv for one relay, every input scheme → live HLS. Pure for smoke. */
 export function buildRelayArgs(options: {
@@ -204,7 +202,7 @@ export function buildRelayArgs(options: {
   return args;
 }
 
-interface RelayProbe {
+export interface RelayProbe {
   hasVideo: boolean;
   hasAudio: boolean;
   videoCodec: string | null;
@@ -378,33 +376,6 @@ function publicRelay(session: RelaySession) {
     running: session.proc?.exitCode === null,
   };
 }
-
-/** Serve relay playlists/segments: authenticated, host-gated, owner-only. */
-export async function handleNetworkRequest(request: Request): Promise<Response | null> {
-  const url = new URL(request.url);
-  if (!url.pathname.startsWith('/api/video/network/')) return null;
-  const session = await getAuth().api.getSession({ headers: request.headers });
-  if (!session) return Response.json({ error: 'unauthorized' }, { status: 401 });
-  if (!(await hasHostAccess(session.user.id)))
-    return Response.json({ error: 'host access required' }, { status: 403 });
-  const parts = url.pathname.split('/').filter(Boolean);
-  const relay = parts[3] ? relays.get(parts[3]) : undefined;
-  if (!relay || relay.userId !== session.user.id)
-    return Response.json({ error: 'unknown relay' }, { status: 404 });
-  const name = parts[4] ?? 'index.m3u8';
-  if (!/^(index\.m3u8|seg\d{5}\.ts)$/.test(name))
-    return Response.json({ error: 'bad segment name' }, { status: 400 });
-  const file = Bun.file(path.join(RELAY_DIR, relay.id, name));
-  if (!(await file.exists())) return Response.json({ error: 'segment not ready' }, { status: 404 });
-  return new Response(file, {
-    headers: {
-      'content-type': name.endsWith('.m3u8') ? 'application/vnd.apple.mpegurl' : 'video/mp2t',
-      'cache-control': name.endsWith('.m3u8') ? 'no-cache' : 'private, max-age=60',
-    },
-  });
-}
-
-// ---------------------------------------------------------- procedures ----
 
 const urlInput = z.string().min(1).max(4096);
 

@@ -1,17 +1,35 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  EDITOR_ACTION_COMMANDS,
+  runEditorAction,
+} from '@dockflow/plugin-code/functions/editor-actions';
+import { EDITOR_GROUP_LAYOUTS } from '@dockflow/plugin-code/functions/editor-group-layout';
+import { toggleEditorViewSetting } from '@dockflow/plugin-code/functions/editor-options/toggle-editor-view-setting';
+import {
+  SNIPPETS_PATH,
+  SNIPPETS_TEMPLATE,
+} from '@dockflow/plugin-code/functions/snippets/parse-code-snippets';
+import {
+  parseWorkspaceSymbolResults,
+  WORKSPACE_SYMBOL_QUERY,
+} from '@dockflow/plugin-code/functions/symbols/parse-workspace-symbol-results';
+import { parseWorkspaceTasks } from '@dockflow/plugin-code/functions/tasks/parse-workspace-tasks';
+import { navigateShellPanelHistory } from '@/lib/navigate-shell-panel-history';
+import { requestLineReveal } from '@/lib/request-line-reveal';
+import { runToolbarAction } from '@/lib/run-toolbar-action';
 /**
  * Shell view/help/file/terminal commands, registered by DockflowShell in App.tsx after the window commands. Split from App.tsx; registration order preserved.
  */
 
+import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { resolveUpdateChannel } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
+import { registerVscodeCommandAliases } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 import type React from 'react';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { collectAuditedElements } from '@/lib/accessibility/collect-audited-elements';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
-import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
-import { toggleEditorViewSetting } from '@/lib/editor-options/toggle-editor-view-setting';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { registerCommand, runCommandById } from '@/lib/keybindings';
 import {
@@ -19,7 +37,7 @@ import {
   applyEditorGroupLayout,
   closeActivePanel,
   editorPanelId,
-  focusFirstEditorGroup,
+  focusEditorGroup,
   moveActivePanelToSecondarySidebar,
   openPanel,
   openSearchEditor,
@@ -30,24 +48,14 @@ import {
   toggleSecondarySidebar,
 } from '@/lib/layout';
 import { a11yAudit } from '@/lib/measurement/a11y-audit';
-import { requestLineReveal } from '@/lib/outline';
 import { requestPaletteOpen } from '@/lib/palette/palette-open-request';
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
-import { navigateShellPanelHistory } from '@/lib/panel-history';
-import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
+
 import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
-import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
-import {
-  parseWorkspaceSymbolResults,
-  WORKSPACE_SYMBOL_QUERY,
-} from '@/lib/symbols/parse-workspace-symbol-results';
-import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
-import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
+import { runActiveToolbarAction } from '@/lib/toolbar';
 import type { AppClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
-import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
-import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
 import { useAppStore } from '@/store/app-store';
 
 export type ShellHelpSection =
@@ -410,7 +418,7 @@ export function registerShellViewCommands(deps: {
         }
       },
     }),
-    // Batch-3 canonicals (.agents/notes/plans/vscode-commands-batch3.md):
+    // Batch-3 canonicals (.agents/plans/vscode-commands-batch3.md):
     // search reveal, terminal/window, focus/move, panel history.
     ...(
       [
@@ -454,13 +462,30 @@ export function registerShellViewCommands(deps: {
       defaultBinding: '',
       handler: () => window.close(),
     }),
-    registerCommand({
-      id: 'view.focus-first-group',
-      label: 'Focus first editor group',
-      category: 'View',
-      defaultBinding: '',
-      handler: () => focusFirstEditorGroup(),
-    }),
+    // Editor-group focus (VS Code Ctrl+1..9): first..eighth + last,
+    // all through focusEditorGroup; a group that does not exist
+    // leaves focus unchanged.
+    ...(
+      [
+        ['view.focus-first-group', 'Focus first editor group', 1],
+        ['view.focus-group-2', 'Focus second editor group', 2],
+        ['view.focus-group-3', 'Focus third editor group', 3],
+        ['view.focus-group-4', 'Focus fourth editor group', 4],
+        ['view.focus-group-5', 'Focus fifth editor group', 5],
+        ['view.focus-group-6', 'Focus sixth editor group', 6],
+        ['view.focus-group-7', 'Focus seventh editor group', 7],
+        ['view.focus-group-8', 'Focus eighth editor group', 8],
+        ['view.focus-last-group', 'Focus last editor group', 'last'],
+      ] as const
+    ).map(([id, label, target]) =>
+      registerCommand({
+        id,
+        label,
+        category: 'View',
+        defaultBinding: '',
+        handler: () => focusEditorGroup(target),
+      }),
+    ),
     registerCommand({
       id: 'view.move-panel-to-secondary-sidebar',
       label: 'Move panel to secondary sidebar',
@@ -485,7 +510,7 @@ export function registerShellViewCommands(deps: {
         },
       }),
     ),
-    // Batch-4 canonicals (.agents/notes/plans/vscode-commands-batch4.md):
+    // Batch-4 canonicals (.agents/plans/vscode-commands-batch4.md):
     // open folder, updates, snippets, tasks, workspace symbols.
     registerCommand({
       id: 'file.open-folder',

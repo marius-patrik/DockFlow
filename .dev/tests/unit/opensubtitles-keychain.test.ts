@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { decodeOpenSubtitlesCredential } from '../../../packages/client/src/lib/service-keys/decode-opensubtitles-credential';
-import { encodeOpenSubtitlesCredential } from '../../../packages/client/src/lib/service-keys/encode-opensubtitles-credential';
-import { resolveOpenSubtitlesConfig } from '../../../packages/client/src/lib/service-keys/resolve-opensubtitles-config';
-import { validateOpenSubtitlesCredentials } from '../../../packages/client/src/lib/service-keys/validate-opensubtitles-credentials';
-import { legacyOpenSubtitlesFile } from '../../../packages/server/src/opensubtitles/read-opensubtitles-credentials';
+import { decodeOpenSubtitlesCredential } from '@dockflow/lib/service-keys/decode-opensubtitles-credential';
+import { encodeOpenSubtitlesCredential } from '@dockflow/lib/service-keys/encode-opensubtitles-credential';
+import { resolveOpenSubtitlesConfig } from '@dockflow/lib/service-keys/resolve-opensubtitles-config';
+import { validateOpenSubtitlesCredentials } from '@dockflow/lib/service-keys/validate-opensubtitles-credentials';
+import { legacyOpenSubtitlesFile } from '../../../packages/server/src/opensubtitles/legacy-open-subtitles-file';
+import type { OpenSubtitlesFetch } from '../../../packages/server/src/opensubtitles/provider-request';
 import { removeLegacyOpenSubtitlesFile } from '../../../packages/server/src/opensubtitles/remove-legacy-opensubtitles-file';
 import { resolveOpenSubtitlesCredentials } from '../../../packages/server/src/opensubtitles/resolve-opensubtitles-credentials';
 import { testOpenSubtitlesConnection } from '../../../packages/server/src/opensubtitles/test-opensubtitles-connection';
@@ -126,8 +127,15 @@ describe('OpenSubtitles per-user Keychain key (PLAN 49)', () => {
   });
 
   test('connection test is fail-closed: 429/5xx never claim search ready (PLAN 60)', async () => {
-    const respond = (status: number): typeof fetch =>
-      Object.assign(async () => new Response(null, { status }), { preconnect: () => {} });
+    const respond =
+      (status: number, body = '{}'): OpenSubtitlesFetch =>
+      async (url) => ({
+        status,
+        statusText: '',
+        headers: [['content-type', 'application/json']],
+        body: new TextEncoder().encode(body),
+        finalUrl: url,
+      });
     const full = { apiKey: 'test-key-123456', username: 'viewer', password: 'test-pass' };
     const rateLimited = await testOpenSubtitlesConnection(full, respond(429));
     expect(rateLimited).toEqual({
@@ -147,22 +155,47 @@ describe('OpenSubtitles per-user Keychain key (PLAN 49)', () => {
     expect(rejected.message).toBe(
       'OpenSubtitles rejected the API key check (401): check the saved API key.',
     );
-    const unreachable = await testOpenSubtitlesConnection(
-      full,
-      Object.assign(
-        async (): Promise<Response> => {
-          throw new Error('offline');
-        },
-        { preconnect: () => {} },
-      ),
-    );
+    const unreachable = await testOpenSubtitlesConnection(full, async () => {
+      throw new Error('offline');
+    });
     expect(unreachable.message).toBe('Could not reach OpenSubtitles to test the saved key.');
+    // A bare 200 proves nothing: login needs a session token, search
+    // needs a usable data answer, unreadable bodies prove neither.
+    const tokenless = await testOpenSubtitlesConnection(full, respond(200, '{}'));
+    expect(tokenless).toEqual({
+      ok: false,
+      searchReady: false,
+      downloadReady: false,
+      message:
+        'OpenSubtitles login check returned no session token: search and download are not proven yet — try again shortly.',
+    });
+    const dataless = await testOpenSubtitlesConnection(
+      { apiKey: 'test-key-123456', username: null, password: null },
+      respond(200, 'not json'),
+    );
+    expect(dataless.ok).toBe(false);
+    expect(dataless.searchReady).toBe(false);
+    expect(dataless.message).toContain('no usable search answer');
   });
 
-  test('connection test proves readiness live and names the missing download piece (PLAN 60)', async () => {
-    const okFetch: typeof fetch = Object.assign(async () => new Response(null, { status: 200 }), {
-      preconnect: () => {},
-    });
+  test('connection test proves readiness via the shared upstream boundary (PLAN 60)', async () => {
+    const calls: {
+      url: string;
+      headers: [string, string][] | undefined;
+      maxBytes: number | undefined;
+    }[] = [];
+    const okFetch: OpenSubtitlesFetch = async (url, options = {}) => {
+      calls.push({ url, headers: options.headers, maxBytes: options.maxBytes });
+      return {
+        status: 200,
+        statusText: '',
+        headers: [['content-type', 'application/json']],
+        body: new TextEncoder().encode(
+          url.endsWith('/login') ? JSON.stringify({ token: 'session-token' }) : '{"data":[]}',
+        ),
+        finalUrl: url,
+      };
+    };
     const login = await testOpenSubtitlesConnection(
       { apiKey: 'test-key-123456', username: 'viewer', password: 'test-pass' },
       okFetch,
@@ -173,6 +206,12 @@ describe('OpenSubtitles per-user Keychain key (PLAN 49)', () => {
       downloadReady: true,
       message: 'OpenSubtitles login succeeded: search and download are ready.',
     });
+    // Same boundary as search/download: provider origin, Api-Key
+    // header, capped body — so the upstream fetch can strip the key
+    // on a cross-origin redirect instead of leaking it raw.
+    expect(calls[0]?.url).toBe('https://api.opensubtitles.com/api/v1/login');
+    expect(calls[0]?.headers).toContainEqual(['Api-Key', 'test-key-123456']);
+    expect(calls[0]?.maxBytes).toBeGreaterThan(0);
     const usernameOnly = await testOpenSubtitlesConnection(
       { apiKey: 'test-key-123456', username: 'viewer', password: null },
       okFetch,
@@ -180,5 +219,12 @@ describe('OpenSubtitles per-user Keychain key (PLAN 49)', () => {
     expect(usernameOnly.searchReady).toBe(true);
     expect(usernameOnly.downloadReady).toBe(false);
     expect(usernameOnly.message).toContain('Add the account password for downloads.');
+    const passwordOnly = await testOpenSubtitlesConnection(
+      { apiKey: 'test-key-123456', username: null, password: 'test-pass' },
+      okFetch,
+    );
+    expect(passwordOnly.searchReady).toBe(true);
+    expect(passwordOnly.downloadReady).toBe(false);
+    expect(passwordOnly.message).toContain('Add the account username for downloads.');
   });
 });

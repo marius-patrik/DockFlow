@@ -1,7 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { parseYaml } from '@/lib/parse-yaml';
-import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
-import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
   resolveExtensionsAutoUpdate,
   resolveIgnoreRecommendations,
@@ -11,8 +8,11 @@ import {
   telemetryAllows,
   watcherChangeSurvives,
   welcomeExtrasVisible,
-} from '@/lib/workbench-options/resolve-settings-batch4';
-import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
+} from '@dockflow/lib/workbench-options/resolve-settings-batch4';
+import { WORKSPACE_SETTING_KEYS } from '@dockflow/plugin-preferences/functions/workspace-setting-keys';
+import { parseYaml } from '@/lib/parse-yaml';
+import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
+import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import schemaYaml from '../../../settings.yaml';
 
 const schema = parseYaml<{
@@ -34,7 +34,11 @@ describe('settings batch 4 resolvers', () => {
     expect(resolveTelemetryLevel('junk')).toBe('off');
     expect(resolveTelemetryLevel(undefined)).toBe('off');
     expect(resolveUpdateChannel('insider')).toBe('insider');
+    expect(resolveUpdateChannel('none')).toBe('none');
+    expect(resolveUpdateChannel(undefined)).toBe('stable');
     expect(resolveUpdateChannel(42)).toBe('stable');
+    // D2 defaults: stable channel, auto-check on; dev/insider opt-in.
+    expect(SETTING_DEFAULTS['update.channel']).toBe('stable');
     expect(resolveExtensionsAutoUpdate('onlyEnabledExtensions')).toBe('onlyEnabledExtensions');
     expect(resolveExtensionsAutoUpdate(false)).toBe('false');
     expect(resolveExtensionsAutoUpdate('junk')).toBe('true');

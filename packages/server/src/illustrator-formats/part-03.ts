@@ -1,12 +1,21 @@
 /** Part 3 of 3 — split from ../illustrator-formats.ts; entry re-exports all parts. */
+
+import { readFile, stat } from 'node:fs/promises';
 import { gunzipSync, gzipSync } from 'node:zlib';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { encodeBmp } from '@dockflow/plugin-vector/functions/illustrator/encode-bmp';
+import { encodePsd } from '@dockflow/plugin-vector/functions/illustrator/encode-psd';
+import { encodeTga } from '@dockflow/plugin-vector/functions/illustrator/encode-tga';
+import { exportDxf } from '@dockflow/plugin-vector/functions/illustrator/export-dxf';
+import { exportEps } from '@dockflow/plugin-vector/functions/illustrator/export-eps';
+import { importDxf } from '@dockflow/plugin-vector/functions/illustrator/import-dxf';
+import { importEps } from '@dockflow/plugin-vector/functions/illustrator/import-eps';
 import {
-  exportDxf,
-  exportEps,
-  importDxf,
-  importEps,
-} from '@dockflow/client/lib/illustrator/formats';
-import { createDocument, normalizeDocument } from '@dockflow/client/lib/illustrator/model';
+  createDocument,
+  normalizeDocument,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { normalizePrintSettings } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-settings';
 import {
   buildXmp,
   convertColorMode,
@@ -17,18 +26,81 @@ import {
   planPrintPages,
   preflight,
   separations,
-} from '@dockflow/client/lib/illustrator/prepress';
-import { normalizePrintSettings } from '@dockflow/client/lib/illustrator/print-system';
-import { encodeBmp, encodeTga } from '@dockflow/client/lib/illustrator/raster-codecs';
-import { exportSvg, importSvg } from '@dockflow/client/lib/illustrator/svg';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/prepress';
+import type { PsdLayerInput } from '@dockflow/plugin-vector/functions/illustrator/psd-types';
+import type { RasterImage } from '@dockflow/plugin-vector/functions/illustrator/raster-codecs';
+import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+import { TRPCError } from '@trpc/server';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 import { z } from 'zod';
-import { convertDwgToDxf } from '../dwg-convert';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
+import { convertDwgToDxf } from '../convert-dwg-to-dxf';
 import { protectedProcedure } from '../procedure';
-import { documentInput, marksInput, PDF_PRESETS, renderPdf } from './part-01';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
+import { documentInput, marksInput, PDF_PRESETS } from './part-01';
 import { importPdf, printSettingsInput } from './part-02';
+import { renderPdf } from './render-pdf';
+
+/** Import vector bytes by content detection (§1/§26), shared by the
+ * upload and workspace-path open routes (#1818). */
+async function importVectorBytes(bytes: Buffer, filename: string) {
+  const detected = detectVectorFormat(bytes, filename);
+  const name = filename.replace(/\.[^.]+$/, '') || 'Imported artwork';
+  switch (detected.format) {
+    case 'svg':
+      return {
+        document: importSvg(bytes.toString('utf8'), name),
+        report: { format: 'svg', objects: 0, conversions: [detected.detail] },
+      };
+    case 'svgz': {
+      const svg = gunzipSync(bytes).toString('utf8');
+      return {
+        document: importSvg(svg, name),
+        report: {
+          format: 'svgz',
+          objects: 0,
+          conversions: ['gzip decompressed, then SVG import'],
+        },
+      };
+    }
+    case 'eps':
+      return importEps(bytes.toString('latin1'), name);
+    case 'dxf':
+      return importDxf(bytes.toString('utf8'), name);
+    case 'dwg': {
+      // LibreDWG server-side (row 57): DWG -> DXF -> pure importer.
+      // Missing dwg2dxf fails closed with an actionable error.
+      const dxf = await convertDwgToDxf(bytes);
+      const imported = importDxf(dxf, name);
+      return {
+        document: imported.document,
+        report: {
+          format: 'dwg',
+          objects: imported.report.objects,
+          conversions: [
+            'DWG converted to DXF by LibreDWG dwg2dxf, then DXF import',
+            ...imported.report.conversions,
+          ],
+        },
+      };
+    }
+    case 'ai':
+    case 'pdf':
+      return importPdf(bytes, name);
+    default:
+      return {
+        document: createDocument(name),
+        report: {
+          format: detected.format,
+          objects: 0,
+          conversions: [
+            `${detected.detail}: no vector importer for this format yet (raster files place as images in §15)`,
+          ],
+        },
+      };
+  }
+}
 
 export const illustratorFormatsProcedures = {
   /** Export PDF with a preset, marks/bleed, XMP (§26). */
@@ -40,6 +112,7 @@ export const illustratorFormatsProcedures = {
         marks: marksInput.optional(),
         markOffset: z.number().min(0).max(200).default(18),
         preserveEditing: z.boolean().default(false),
+        blackExport: z.enum(['accurate', 'rich']).default('accurate'),
       }),
     )
     .mutation(async ({ input }) => {
@@ -49,6 +122,7 @@ export const illustratorFormatsProcedures = {
         marks: input.marks,
         markOffset: input.markOffset,
         embedPrivateData: input.preserveEditing,
+        blackExport: input.blackExport,
       });
       return {
         filename: `${doc.name}.pdf`,
@@ -65,6 +139,7 @@ export const illustratorFormatsProcedures = {
         document: documentInput,
         pdfCompatible: z.boolean().default(true),
         template: z.boolean().default(false),
+        blackExport: z.enum(['accurate', 'rich']).default('accurate'),
       }),
     )
     .mutation(async ({ input }) => {
@@ -72,6 +147,7 @@ export const illustratorFormatsProcedures = {
       const { bytes, notes } = await renderPdf(doc, {
         preset: 'illustrator-default',
         embedPrivateData: true,
+        blackExport: input.blackExport,
       });
       return {
         filename: `${doc.name}.${input.template ? 'ait' : 'ai'}`,
@@ -93,69 +169,51 @@ export const illustratorFormatsProcedures = {
         filename: z.string().max(300).default('artwork'),
       }),
     )
+    .mutation(async ({ input }) =>
+      importVectorBytes(Buffer.from(input.base64, 'base64'), input.filename),
+    ),
+  /** Open a workspace artwork file by path (#1818 explorer routing:
+   * .ai/.ait/.svg/.svgz/.eps/.dxf/.dwg). Same guards as document
+   * readFile: workspace path resolution + internal-dir refusal. */
+  importWorkspaceFile: protectedProcedure
+    .input(z.object({ path: z.string().min(1).max(1024) }))
     .mutation(async ({ input }) => {
-      const bytes = Buffer.from(input.base64, 'base64');
-      const detected = detectVectorFormat(bytes, input.filename);
-      const name = input.filename.replace(/\.[^.]+$/, '') || 'Imported artwork';
-      switch (detected.format) {
-        case 'svg':
-          return {
-            document: importSvg(bytes.toString('utf8'), name),
-            report: { format: 'svg', objects: 0, conversions: [detected.detail] },
-          };
-        case 'svgz': {
-          const svg = gunzipSync(bytes).toString('utf8');
-          return {
-            document: importSvg(svg, name),
-            report: {
-              format: 'svgz',
-              objects: 0,
-              conversions: ['gzip decompressed, then SVG import'],
-            },
-          };
-        }
-        case 'eps':
-          return importEps(bytes.toString('latin1'), name);
-        case 'dxf':
-          return importDxf(bytes.toString('utf8'), name);
-        case 'dwg': {
-          // LibreDWG server-side (row 57): DWG -> DXF -> pure importer.
-          // Missing dwg2dxf fails closed with an actionable error.
-          const dxf = await convertDwgToDxf(bytes);
-          const imported = importDxf(dxf, name);
-          return {
-            document: imported.document,
-            report: {
-              format: 'dwg',
-              objects: imported.report.objects,
-              conversions: [
-                'DWG converted to DXF by LibreDWG dwg2dxf, then DXF import',
-                ...imported.report.conversions,
-              ],
-            },
-          };
-        }
-        case 'ai':
-        case 'pdf':
-          return importPdf(bytes, name);
-        default:
-          return {
-            document: createDocument(name),
-            report: {
-              format: detected.format,
-              objects: 0,
-              conversions: [
-                `${detected.detail}: no vector importer for this format yet (raster files place as images in §15)`,
-              ],
-            },
-          };
+      const { abs, rel } = resolveWorkspacePath(input.path);
+      await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
+      const info = await stat(abs).catch((error: unknown) => {
+        ignoreCaughtError(
+          'stat illustrator workspace file',
+          error,
+          'absent or unreadable path is reported as not found below',
+        );
+        return null;
+      });
+      if (!info || info.isDirectory()) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: `Not found: ${rel}` });
       }
+      if (info.size > 64 * 1024 * 1024) {
+        throw new TRPCError({
+          code: 'PAYLOAD_TOO_LARGE',
+          message: `File larger than 64 MB: ${rel}`,
+        });
+      }
+      const bytes = await readFile(abs);
+      return importVectorBytes(bytes, rel.split('/').pop() ?? rel);
     }),
   exportEps: protectedProcedure
-    .input(z.object({ document: documentInput, marks: marksInput.optional() }))
+    .input(
+      z.object({
+        document: documentInput,
+        marks: marksInput.optional(),
+        blackExport: z.enum(['accurate', 'rich']).default('accurate'),
+      }),
+    )
     .mutation(async ({ input }) => {
       const doc = normalizeDocument(input.document);
-      return { filename: `${doc.name}.eps`, text: exportEps(doc, { marks: input.marks }) };
+      return {
+        filename: `${doc.name}.eps`,
+        text: exportEps(doc, { marks: input.marks, blackExport: input.blackExport }),
+      };
     }),
   exportDxf: protectedProcedure
     .input(z.object({ document: documentInput }))
@@ -172,12 +230,12 @@ export const illustratorFormatsProcedures = {
         base64: gzipSync(Buffer.from(exportSvg(doc))).toString('base64'),
       };
     }),
-  /** Raster export (§26): PNG/JPEG/TIFF/WebP/GIF/BMP/TGA at scale or DPI. */
+  /** Raster export (§26): PNG/JPEG/TIFF/WebP/GIF/BMP/TGA/PSD at scale or DPI. */
   exportRaster: protectedProcedure
     .input(
       z.object({
         document: documentInput,
-        format: z.enum(['png', 'jpeg', 'tiff', 'webp', 'gif', 'bmp', 'tga']).default('png'),
+        format: z.enum(['png', 'jpeg', 'tiff', 'webp', 'gif', 'bmp', 'tga', 'psd']).default('png'),
         scale: z.number().min(0.1).max(16).default(2),
         quality: z.number().int().min(1).max(100).default(90),
         transparent: z.boolean().default(true),
@@ -191,6 +249,83 @@ export const illustratorFormatsProcedures = {
         width,
       });
       if (!input.transparent) pipeline = pipeline.flatten({ background: '#ffffff' });
+      if (input.format === 'psd') {
+        // Layered PSD (§26 write layers): render the composite plus one
+        // full-canvas layer per top-level layer through the same SVG path.
+        const renderRaw = async (renderDoc: typeof doc): Promise<RasterImage> => {
+          let renderPipeline = sharp(Buffer.from(exportSvg(renderDoc)), {
+            density: 72 * input.scale,
+          }).resize({ width });
+          if (!input.transparent)
+            renderPipeline = renderPipeline.flatten({ background: '#ffffff' });
+          const { data, info } = await renderPipeline
+            .ensureAlpha()
+            .raw()
+            .toBuffer({ resolveWithObject: true });
+          return { width: info.width, height: info.height, rgba: new Uint8Array(data) };
+        };
+        const composite = await renderRaw(doc);
+        const notes: string[] = [];
+        let layers: PsdLayerInput[] | undefined;
+        if (input.transparent) {
+          const topLayers = doc.layers.filter((layer) => !layer.parentId && !layer.template);
+          if (topLayers.length > 64)
+            notes.push(
+              `PSD layer cap: ${topLayers.length - 64} top-level layer(s) beyond 64 stay in the composite only`,
+            );
+          if (doc.layers.some((layer) => layer.parentId))
+            notes.push('Sublayers flattened into their top-level PSD layer');
+          layers = [];
+          for (const layer of topLayers.slice(0, 64)) {
+            const subtree = new Set([layer.id]);
+            let grew = true;
+            while (grew) {
+              grew = false;
+              for (const candidate of doc.layers)
+                if (
+                  candidate.parentId &&
+                  subtree.has(candidate.parentId) &&
+                  !subtree.has(candidate.id)
+                ) {
+                  subtree.add(candidate.id);
+                  grew = true;
+                }
+            }
+            // Force the subtree visible (hidden layers keep their pixels,
+            // PSD flag carries visibility) and strip layer appearance so
+            // opacity is not applied twice: PSD layer opacity carries it.
+            const layerDoc = {
+              ...doc,
+              nodes: doc.nodes.filter((node) => node.layerId && subtree.has(node.layerId)),
+              layers: doc.layers.map((candidate) =>
+                subtree.has(candidate.id)
+                  ? { ...candidate, visible: true, appearance: undefined }
+                  : candidate,
+              ),
+            };
+            layers.push({
+              name: layer.name || 'Layer',
+              image: await renderRaw(layerDoc),
+              opacity: layer.appearance?.opacity ?? 1,
+              visible: layer.visible,
+            });
+          }
+          notes.push('Blend modes write as normal; text/vector rasterised per layer');
+        } else {
+          notes.push('Flattened to a single Background layer (transparent off)');
+        }
+        const encoded = encodePsd(composite, {
+          ...(layers ? { layers } : {}),
+          alpha: input.transparent,
+        });
+        return {
+          filename: `${doc.name}.psd`,
+          base64: Buffer.from(encoded).toString('base64'),
+          width: composite.width,
+          height: composite.height,
+          notes,
+        };
+      }
       if (input.format === 'bmp' || input.format === 'tga') {
         // sharp has no BMP/TGA encoder: raw RGBA through the pure codec.
         const { data, info } = await pipeline

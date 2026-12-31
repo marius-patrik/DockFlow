@@ -1,14 +1,20 @@
-import { EQUATION_STRUCTURES, MATH_SYMBOL_GALLERIES } from './equations-galleries';
+import {
+  EQUATION_STRUCTURES,
+  MATH_SYMBOL_GALLERIES,
+} from '@dockflow/plugin-document/functions/equations-galleries';
 import { EQUATION_GALLERY, type EquationPreset, equationPreview } from './symbols';
 
-export { EQUATION_STRUCTURES, MATH_SYMBOL_GALLERIES } from './equations-galleries';
+export {
+  EQUATION_STRUCTURES,
+  MATH_SYMBOL_GALLERIES,
+} from '@dockflow/plugin-document/functions/equations-galleries';
 
 /**
  * Equations engine (Word parity §16): structures, symbol galleries,
  * Math AutoCorrect, professional/linear formats, options, numbering,
  * user gallery, normal-text conversion, OMML/MathML interchange,
  * LaTeX input, insertion contexts and chemical/physics notation.
- * Pure and server-usable; contract .agents/notes/requirements/document-equations.md.
+ * Pure and server-usable; contract .agents/requirements/document-equations.md.
  */
 
 /* Math AutoCorrect ---------------------------------------------------- */

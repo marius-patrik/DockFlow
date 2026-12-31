@@ -9,7 +9,7 @@
  * Form follows function.
  */
 
-import { unzipFiles } from '../profile-zip';
+import { unzipFiles } from '../unzip-files';
 import type {
   LanguagePack,
   LanguagePackManifest,
@@ -99,7 +99,10 @@ function flattenMessages(parsed: unknown): Record<string, string> {
 
 /** Normalise source text for catalogue matching (plan §6.2). */
 function normaliseSource(text: string): string {
-  return text.replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, '{$1}').replace(/\s+/g, ' ').trim();
+  return text
+    .replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, '{$1}')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /**

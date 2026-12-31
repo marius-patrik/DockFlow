@@ -1,0 +1,195 @@
+{
+  "name": "@dockflow/plugin-vector",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
+    },
+    "./components/illustrator/*": {
+      "types": "./components/illustrator/*.tsx",
+      "default": "./components/illustrator/*.tsx"
+    },
+    "./components/illustrator/AppearancePanel/*": {
+      "types": "./components/illustrator/AppearancePanel/*.tsx",
+      "default": "./components/illustrator/AppearancePanel/*.tsx"
+    },
+    "./components/illustrator/colour-panel-modes": {
+      "types": "./components/illustrator/colour-panel-modes.ts",
+      "default": "./components/illustrator/colour-panel-modes.ts"
+    },
+    "./components/illustrator/data-panel-state": {
+      "types": "./components/illustrator/data-panel-state.ts",
+      "default": "./components/illustrator/data-panel-state.ts"
+    },
+    "./components/illustrator/effects-menus": {
+      "types": "./components/illustrator/effects-menus.ts",
+      "default": "./components/illustrator/effects-menus.ts"
+    },
+    "./components/illustrator/export-panel-state": {
+      "types": "./components/illustrator/export-panel-state.ts",
+      "default": "./components/illustrator/export-panel-state.ts"
+    },
+    "./components/illustrator/use-vector-ops": {
+      "types": "./components/illustrator/use-vector-ops.ts",
+      "default": "./components/illustrator/use-vector-ops.ts"
+    },
+    "./components/illustrator/use-vector-slice5": {
+      "types": "./components/illustrator/use-vector-slice5.ts",
+      "default": "./components/illustrator/use-vector-slice5.ts"
+    },
+    "./components/illustrator/vector-menus": {
+      "types": "./components/illustrator/vector-menus.ts",
+      "default": "./components/illustrator/vector-menus.ts"
+    },
+    "./components/illustrator/webgpu-renderer/part-01": {
+      "types": "./components/illustrator/webgpu-renderer/part-01.ts",
+      "default": "./components/illustrator/webgpu-renderer/part-01.ts"
+    },
+    "./components/illustrator/webgpu-renderer/part-02": {
+      "types": "./components/illustrator/webgpu-renderer/part-02.ts",
+      "default": "./components/illustrator/webgpu-renderer/part-02.ts"
+    },
+    "./components/illustrator/webgpu-renderer/part-03": {
+      "types": "./components/illustrator/webgpu-renderer/part-03.ts",
+      "default": "./components/illustrator/webgpu-renderer/part-03.ts"
+    },
+    "./components/illustrator/webgpu-renderer": {
+      "types": "./components/illustrator/webgpu-renderer.ts",
+      "default": "./components/illustrator/webgpu-renderer.ts"
+    },
+    "./components/illustrator-file-ops": {
+      "types": "./components/illustrator-file-ops.ts",
+      "default": "./components/illustrator-file-ops.ts"
+    },
+    "./components/illustrator-finish": {
+      "types": "./components/illustrator-finish.ts",
+      "default": "./components/illustrator-finish.ts"
+    },
+    "./components/illustrator-pointer-down": {
+      "types": "./components/illustrator-pointer-down.ts",
+      "default": "./components/illustrator-pointer-down.ts"
+    },
+    "./components/illustrator-pointer-move": {
+      "types": "./components/illustrator-pointer-move.ts",
+      "default": "./components/illustrator-pointer-move.ts"
+    },
+    "./components/illustrator-pointer-up": {
+      "types": "./components/illustrator-pointer-up.ts",
+      "default": "./components/illustrator-pointer-up.ts"
+    },
+    "./components/illustrator-selection": {
+      "types": "./components/illustrator-selection.ts",
+      "default": "./components/illustrator-selection.ts"
+    },
+    "./components/illustrator-state": {
+      "types": "./components/illustrator-state.ts",
+      "default": "./components/illustrator-state.ts"
+    },
+    "./components/illustrator-toolbar": {
+      "types": "./components/illustrator-toolbar.ts",
+      "default": "./components/illustrator-toolbar.ts"
+    },
+    "./components/plugin-entry": {
+      "types": "./components/plugin-entry.ts",
+      "default": "./components/plugin-entry.ts"
+    },
+    "./components/vector-host/get-vector-host": {
+      "types": "./components/vector-host/get-vector-host.ts",
+      "default": "./components/vector-host/get-vector-host.ts"
+    },
+    "./components/vector-host/register-vector-host": {
+      "types": "./components/vector-host/register-vector-host.ts",
+      "default": "./components/vector-host/register-vector-host.ts"
+    },
+    "./components/vector-host/vector-host-state": {
+      "types": "./components/vector-host/vector-host-state.ts",
+      "default": "./components/vector-host/vector-host-state.ts"
+    },
+    "./components/vector-host/vector-host-types": {
+      "types": "./components/vector-host/vector-host-types.ts",
+      "default": "./components/vector-host/vector-host-types.ts"
+    },
+    "./components/vector-host/vector-procedure-types-part-01": {
+      "types": "./components/vector-host/vector-procedure-types-part-01.ts",
+      "default": "./components/vector-host/vector-procedure-types-part-01.ts"
+    },
+    "./components/vector-host/vector-procedure-types-part-02": {
+      "types": "./components/vector-host/vector-procedure-types-part-02.ts",
+      "default": "./components/vector-host/vector-procedure-types-part-02.ts"
+    },
+    "./components/vector-host/vector-procedure-types-part-03": {
+      "types": "./components/vector-host/vector-procedure-types-part-03.ts",
+      "default": "./components/vector-host/vector-procedure-types-part-03.ts"
+    },
+    "./components/vector-host/vector-procedure-types-part-04": {
+      "types": "./components/vector-host/vector-procedure-types-part-04.ts",
+      "default": "./components/vector-host/vector-procedure-types-part-04.ts"
+    },
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./functions/illustrator/*": {
+      "types": "./functions/illustrator/*.ts",
+      "default": "./functions/illustrator/*.ts"
+    },
+    "./functions/illustrator/brushes/*": {
+      "types": "./functions/illustrator/brushes/*.ts",
+      "default": "./functions/illustrator/brushes/*.ts"
+    },
+    "./functions/illustrator/colour-system/*": {
+      "types": "./functions/illustrator/colour-system/*.ts",
+      "default": "./functions/illustrator/colour-system/*.ts"
+    },
+    "./functions/illustrator/drawing/*": {
+      "types": "./functions/illustrator/drawing/*.ts",
+      "default": "./functions/illustrator/drawing/*.ts"
+    },
+    "./functions/illustrator/evaluate/*": {
+      "types": "./functions/illustrator/evaluate/*.ts",
+      "default": "./functions/illustrator/evaluate/*.ts"
+    },
+    "./functions/illustrator/model/*": {
+      "types": "./functions/illustrator/model/*.ts",
+      "default": "./functions/illustrator/model/*.ts"
+    },
+    "./functions/illustrator/prepress/*": {
+      "types": "./functions/illustrator/prepress/*.ts",
+      "default": "./functions/illustrator/prepress/*.ts"
+    },
+    "./functions/illustrator/svg/*": {
+      "types": "./functions/illustrator/svg/*.ts",
+      "default": "./functions/illustrator/svg/*.ts"
+    },
+    "./functions/illustrator/web-export/*": {
+      "types": "./functions/illustrator/web-export/*.ts",
+      "default": "./functions/illustrator/web-export/*.ts"
+    },
+    "./manifest.json": {
+      "types": "./manifest.json",
+      "default": "./manifest.json"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "components",
+    "functions",
+    "manifest.json"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "cn": "^0.5.2",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5"
+  }
+}

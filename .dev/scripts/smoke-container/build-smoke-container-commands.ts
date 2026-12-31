@@ -7,9 +7,10 @@ export interface SmokeContainerOptions {
 /** Docker commands that build the app image and run the smoke suite
  * inside it (PLAN row 44). Postgres stays a CI service on the host;
  * the container reaches it through host-gateway, so DATABASE_URL is
- * passed in already rewritten by the caller. The in-container command
- * mirrors verify's build shard smoke glob, minus client-smoke (that
- * one drives a real browser and stays in the headless shard). */
+ * passed in already rewritten by the caller. The in-container runner
+ * derives its list from the smoke registry shipped in the image
+ * (.dev/scripts/smoke-registry.ts, smoke lane) — the same derived
+ * list verify runs on the host, restated nowhere. */
 export function buildSmokeContainerCommands(options: SmokeContainerOptions): string[][] {
   return [
     ['docker', 'build', '--tag', options.image, '.'],
@@ -27,15 +28,16 @@ export function buildSmokeContainerCommands(options: SmokeContainerOptions): str
       'bun',
       '-e',
       [
-        "import { globSync } from 'node:fs';",
         "import { spawnSync } from 'node:child_process';",
-        "const smokes = globSync('.dev/scripts/*-smoke.ts')",
-        "  .filter((s) => !s.endsWith('client-smoke.ts'))",
-        '  .sort();',
+        "import { smokesInLane } from './.dev/scripts/smoke-registry.ts';",
+        "const smokes = smokesInLane('smoke');",
+        // Fail closed: an empty lane (renamed dir, bad image) is a
+        // broken suite, never a green 0/0 run.
+        'if (smokes.length === 0) { console.error("no smoke tests found in container"); process.exit(1); }',
         'let failed = 0;',
         'for (const smoke of smokes) {',
-        '  console.log(`smoke: ${smoke}`);',
-        "  const run = spawnSync('bun', ['run', smoke], { stdio: 'inherit', timeout: 300000 });",
+        '  console.log(`smoke: ${smoke.path}`);',
+        "  const run = spawnSync('bun', ['run', smoke.path], { stdio: 'inherit', timeout: smoke.timeoutMs });",
         '  if (run.status !== 0) failed += 1;',
         '}',
         'console.log(`${smokes.length - failed}/${smokes.length} smokes passed in container`);',

@@ -1,13 +1,20 @@
 import { describe, expect, test } from 'bun:test';
+import { ToggleChips } from '@dockflow/plugin-forge/components/github/shared';
+import { BoardSidebarLists } from '@dockflow/plugin-pcb/components/kicad/BoardSidebarLists';
+import { FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
+import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
+import { DrawingPanel } from '@dockflow/plugin-vector/components/illustrator/DrawingPanel';
+import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { ToggleChips } from '../../../packages/client/src/components/github/shared';
-import { DrawingPanel } from '../../../packages/client/src/components/illustrator/DrawingPanel';
-import { BoardSidebarLists } from '../../../packages/client/src/components/kicad/BoardSidebarLists';
-import { SettingsNav } from '../../../packages/client/src/components/settings/SettingsNav';
-import { defaultDrawingOptions } from '../../../packages/client/src/lib/illustrator/drawing';
-import { FOOTPRINT_LIBRARY } from '../../../packages/client/src/lib/kicad/board';
-import { isGated, scanSource } from '../../scripts/highlight-surfaces';
+
+import {
+  findingsByFile,
+  isGated,
+  KNOWN_FINDINGS,
+  scanSource,
+  scanTree,
+} from '../../scripts/highlight-surfaces';
 
 /** Selected surfaces paint through the one highlight token (PLAN
  * row 39): aria-current / data-highlight-active hooks, which the
@@ -91,15 +98,30 @@ describe('selected surfaces use the highlight token hooks', () => {
         "const b = cn('hover:bg-accent', unread && 'bg-accent/50');",
         "const c = value === option ? 'bg-accent' : 'text-muted-foreground';",
         "const d = 'rounded-full bg-accent px-1.5';",
+        "const e = cn('hover:bg-muted', selected && 'bg-muted font-medium');",
+        "const f = cn('hover:bg-muted', unread && 'bg-muted/50');",
+        "const g = loading ? 'h-full animate-pulse bg-primary' : 'bg-transparent';",
       ].join('\n'),
     );
-    expect(findings.map((f) => f.line)).toEqual([1, 3]);
+    expect(findings.map((f) => f.line)).toEqual([1, 3, 5]);
     expect(isGated('packages/client/src/components/github/wiki.tsx')).toBe(true);
-    expect(isGated('packages/client/src/components/slide/SlideDrawSection.tsx')).toBe(true);
+    expect(isGated('plugins/forge/components/github/wiki.tsx')).toBe(true);
+    expect(isGated('plugins/slide/components/slide/SlideDrawSection.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/sheet/sheet-tables-section.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/illustrator/DrawingPanel.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/blender/PaintProperties.tsx')).toBe(true);
+    expect(isGated('plugins/vector/components/illustrator/DrawingPanel.tsx')).toBe(true);
+    expect(isGated('plugins/3d/components/blender/PaintProperties.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/CommandPalette.tsx')).toBe(true);
-    expect(isGated('packages/client/src/lib/example.ts')).toBe(false);
+    expect(isGated('packages/client/src/panels/CadPanel.tsx')).toBe(true);
+    expect(isGated('packages/lib/src/components/ui/button.tsx')).toBe(true);
+    expect(isGated('plugins/sheet/components/SheetPanel.tsx')).toBe(true);
+    expect(isGated('packages/server/src/index.ts')).toBe(false);
   });
+});
+
+describe('highlight debt map (PLAN row 2)', () => {
+  test('measured conditional selected paint equals the exact known debt', () => {
+    expect(findingsByFile(scanTree())).toEqual(KNOWN_FINDINGS);
+  }, 60_000);
 });

@@ -18,8 +18,14 @@ const SYSTEM =
 
 describe('forced-colors completeness (UX §8)', () => {
   test('imported after index.css so mappings win', () => {
-    expect(entry.indexOf("import './forced-colors.css'")).toBeGreaterThan(
-      entry.indexOf("import './index.css'"),
+    // Parsed import statements in order (tsStructure imports are sorted).
+    const importLines = entry
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith('import '));
+    expect(importLines.indexOf("import './index.css';")).toBeGreaterThanOrEqual(0);
+    expect(importLines.indexOf("import './forced-colors.css';")).toBeGreaterThan(
+      importLines.indexOf("import './index.css';"),
     );
   });
 
@@ -28,7 +34,7 @@ describe('forced-colors completeness (UX §8)', () => {
     const mappings = sheet.rules.flatMap((rule) =>
       Object.entries(rule.declarations).filter(([name]) => name.startsWith('--')),
     );
-    expect(mappings.length).toBe(112);
+    expect(mappings.length).toBe(127);
     const offenders = mappings
       .filter(([name, value]) => !theme.customProperties.has(name) || !SYSTEM.test(value))
       .map(([name, value]) => `${name}: ${value}`);

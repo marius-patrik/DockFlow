@@ -1,11 +1,18 @@
 import { describe, expect, test } from 'bun:test';
+import { deletePrintPreset } from '@dockflow/plugin-vector/functions/illustrator/delete-print-preset';
+import { exportPrintPresets } from '@dockflow/plugin-vector/functions/illustrator/export-print-presets';
+import { flattenerDecision } from '@dockflow/plugin-vector/functions/illustrator/flattener-decision';
+import { flattenerRegions } from '@dockflow/plugin-vector/functions/illustrator/flattener-regions';
+import { importPrintPresets } from '@dockflow/plugin-vector/functions/illustrator/import-print-presets';
 import {
   createDocument,
   fillItem,
   solidPaint,
   strokeItem,
   type VectorDocument,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { normalizePrintPresets } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-presets';
+import { normalizePrintSettings } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-settings';
 import {
   defaultPrintSettings,
   linkInventory,
@@ -13,23 +20,14 @@ import {
   placementOrigin,
   planPrintPages,
   preflight,
-} from '../../../packages/client/src/lib/illustrator/prepress';
-import {
-  deletePrintPreset,
-  exportPrintPresets,
-  flattenerDecision,
-  flattenerRegions,
-  importPrintPresets,
-  MEDIA_PRESETS,
-  normalizePrintPresets,
-  normalizePrintSettings,
-  printSummary,
-  readAttributes,
-  screeningTable,
-  separationsReport,
-  setAttributes,
-  upsertPrintPreset,
-} from '../../../packages/client/src/lib/illustrator/print-system';
+} from '@dockflow/plugin-vector/functions/illustrator/prepress';
+import { printSummary } from '@dockflow/plugin-vector/functions/illustrator/print-summary';
+import { MEDIA_PRESETS } from '@dockflow/plugin-vector/functions/illustrator/print-system';
+import { readAttributes } from '@dockflow/plugin-vector/functions/illustrator/read-attributes';
+import { screeningTable } from '@dockflow/plugin-vector/functions/illustrator/screening-table';
+import { separationsReport } from '@dockflow/plugin-vector/functions/illustrator/separations-report';
+import { setAttributes } from '@dockflow/plugin-vector/functions/illustrator/set-attributes';
+import { upsertPrintPreset } from '@dockflow/plugin-vector/functions/illustrator/upsert-print-preset';
 
 function fixture(): VectorDocument {
   const doc = createDocument('Print fixture');

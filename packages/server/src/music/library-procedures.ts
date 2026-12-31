@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicTracks } from '@dockflow/client/db/schema';
-import {
-  groupMusicFacet,
-  MUSIC_METADATA_FIELDS,
-  normalizeMusicMetadata,
-  normalizeMusicMetadataPatch,
-} from '@dockflow/client/lib/music-metadata';
+import { groupMusicFacet } from '@dockflow/client/lib/group-music-facet';
+import { normalizeMusicMetadata } from '@dockflow/client/lib/normalize-music-metadata';
+import { normalizeMusicMetadataPatch } from '@dockflow/client/lib/normalize-music-metadata-patch';
+import { validateClientRelPath } from '@dockflow/client/lib/validate-client-rel-path';
+import { validateMusicUpload } from '@dockflow/client/lib/validate-music-upload';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { MUSIC_METADATA_FIELDS } from '@dockflow/plugin-music/functions/music-metadata';
 import {
   ARTIST_IMAGE_STEMS,
   FOLDER_ARTWORK_STEMS,
@@ -15,17 +15,21 @@ import {
   normalizeGenre,
   pickArtworkFilename,
   splitArtists,
-} from '@dockflow/client/lib/music-metadata-depth/index';
-import { validateClientRelPath, validateMusicUpload } from '@dockflow/client/lib/music-privacy';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-metadata-depth/index';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
+import { musicTracks } from '../db/schema';
 import { effectiveHost } from '../hosts/effective-host';
-import { remoteList } from '../hosts/remote-files';
-import { fetchRemoteToCache, remoteStat } from '../hosts/remote-source';
-import { hostProcedure, protectedProcedure, requireDb } from '../procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
+import { fetchRemoteToCache } from '../hosts/fetch-remote-to-cache';
+import { remoteList } from '../hosts/remote-list';
+import { remoteStat } from '../hosts/remote-stat';
+import { keysetPage } from '../keyset-page';
+import { hostProcedure, protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
+import { requireKeysetCursor } from '../require-keyset-cursor';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { findAudioFiles } from './find-audio-files';
 import { importAudioFile } from './import-audio-file';
 import { metadataUndoEntry } from './metadata-undo';
@@ -35,15 +39,44 @@ import { trackInput } from './track-input';
 
 /** Library residency, host import/upload, metadata and facets procedures. */
 export const musicLibraryProcedures = {
-  library: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    return db
-      .select()
-      .from(musicTracks)
-      .where(eq(musicTracks.userId, ctx.session.user.id))
-      .orderBy(desc(musicTracks.createdAt), desc(musicTracks.id))
-      .limit(1000);
-  }),
+  library: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(500).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on (created_at, id) desc (database.md §22).
+      const limit = input?.limit ?? 200;
+      const cursor = requireKeysetCursor(input?.cursor);
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(musicTracks)
+        .where(
+          and(
+            eq(musicTracks.userId, ctx.session.user.id),
+            cursor
+              ? or(
+                  lt(musicTracks.createdAt, new Date(cursor.createdAt)),
+                  and(
+                    eq(musicTracks.createdAt, new Date(cursor.createdAt)),
+                    lt(musicTracks.id, Number(cursor.id)),
+                  ),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(musicTracks.createdAt), desc(musicTracks.id))
+        .limit(limit + 1);
+      return keysetPage(rows, limit, (row) => ({
+        createdAt: row.createdAt.toISOString(),
+        id: String(row.id),
+      }));
+    }),
   addToLibrary: protectedProcedure.input(trackInput).mutation(async ({ ctx, input }) => {
     const db = requireDb();
     const [row] = await db

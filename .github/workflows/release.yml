@@ -1,5 +1,5 @@
 # Release assets for all platforms, server + client
-# (.agents/notes/requirements/release-assets.md). One version scheme: semver
+# (.agents/requirements/release-assets.md). One version scheme: semver
 # parts sum to the commit count, never resetting; tag v<count>.
 # Dispatch from main for a real release, or push a v<count> tag.
 name: Release
@@ -15,9 +15,23 @@ name: Release
         description: Create as draft
         type: boolean
         default: false
+      channel:
+        description: Release channel
+        type: choice
+        options: [stable, dev]
+        default: stable
+  workflow_call:
+    inputs:
+      channel:
+        type: string
+        default: stable
+      sha:
+        type: string
+        default: ""
   push:
     tags:
       - "v[0-9]+"
+      - "v[0-9]+-dev"
 
 permissions:
   contents: read
@@ -41,16 +55,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.sha || github.sha }}
           fetch-depth: 0 # commit count needs full history
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - id: version
         run: |
+          DEV=""
+          if [ "${{ inputs.channel }}" = "dev" ] || [ "${{ endsWith(github.ref_name, '-dev') }}" = "true" ]; then DEV="--dev"; fi
           if [ "${{ github.ref_type }}" = "tag" ]; then
-            bun .dev/scripts/release-version.ts --github-output --check-tag "${{ github.ref_name }}"
+            bun .dev/scripts/release-version.ts --github-output $DEV --check-tag "${{ github.ref_name }}"
           else
-            bun .dev/scripts/release-version.ts --github-output
+            bun .dev/scripts/release-version.ts --github-output $DEV
           fi
 
   server:
@@ -203,7 +220,7 @@ jobs:
       - name: Stamp version (semver parts sum to commit count)
         run: bun .dev/scripts/release-version.ts --stamp
       # Signing is opt-in via secrets; absent secrets = unsigned build
-      # (honest gaps in .agents/notes/requirements/release-assets.md).
+      # (honest gaps in .agents/requirements/release-assets.md).
       - name: Import Apple signing certificate (when configured)
         if: runner.os == 'macOS'
         shell: bash
@@ -331,12 +348,12 @@ jobs:
           bun install --frozen-lockfile
           bun .dev/scripts/host-update-manifest.ts --assets-dir release-assets \
             --version "${{ needs.version.outputs.version }}" --tag "$TAG" \
-            --sha "${{ needs.version.outputs.sha }}" --channel stable
+            --sha "${{ needs.version.outputs.sha }}" --channel ${{ inputs.channel || 'stable' }}
           ./node_modules/.bin/tauri signer sign release-assets/host-manifest.json
           bun .dev/scripts/verify-host-update-manifest.ts \
             --manifest release-assets/host-manifest.json \
             --signature release-assets/host-manifest.json.sig \
-            --channel stable --version "${{ needs.version.outputs.version }}"
+            --channel ${{ inputs.channel || 'stable' }} --version "${{ needs.version.outputs.version }}"
       - name: Checksums
         run: bun .dev/scripts/release-checksums.ts release-assets
       - name: Release notes
@@ -381,9 +398,9 @@ jobs:
             echo "No signed update manifests in this release; endpoint unchanged."
             exit 0
           fi
-          if ! gh release view updater >/dev/null 2>&1; then
-            gh release create updater --prerelease \
+          if ! gh release view "updater${{ inputs.channel == 'dev' && '-dev' || '' }}" >/dev/null 2>&1; then
+            gh release create "updater${{ inputs.channel == 'dev' && '-dev' || '' }}" --prerelease \
               --title "Dockflow updater manifest" \
               --notes "Rolling update manifests (latest.json, host-manifest.json), mirrored by the release workflow. Install a versioned release instead."
           fi
-          gh release upload updater "${manifests[@]}" --clobber
+          gh release upload "updater${{ inputs.channel == 'dev' && '-dev' || '' }}" "${manifests[@]}" --clobber

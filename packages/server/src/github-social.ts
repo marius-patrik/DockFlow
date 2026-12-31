@@ -1,13 +1,13 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
 /**
  * GitHub profile / social / repository-creation procedures (parity
- * slice 4, .agents/notes/requirements/github.md §1-2; contract
- * .agents/notes/plans/github-client.md). Same rules as packages/server/src/github.ts:
+ * slice 4, .agents/requirements/github.md §1-2; contract
+ * .agents/plans/github-client.md). Same rules as packages/server/src/github.ts:
  * Octokit server-side with the signed-in user's token, zod-validated
  * inputs, capped payloads, everything renders in-app.
  */

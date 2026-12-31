@@ -6,7 +6,7 @@ import type { ProbeInput, ProbeMeasurement, ProbeRect } from './probe-types';
 
 /**
  * Measure every spacing junction the shell contract names, from plain
- * rects. Contract: .agents/notes/requirements/styling-geometry-probe.md. The same
+ * rects. Contract: .agents/requirements/styling-geometry-probe.md. The same
  * engine backs the edit-mode overlay today and the headless verify
  * geometry assertions later.
  */

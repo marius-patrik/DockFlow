@@ -50,6 +50,7 @@ export function SheetSidebarSections(
     | 'resetPageBreaksMut'
     | 'setHeaderFooterMut'
     | 'copyPageSetupMut'
+    | 'setBackgroundPictureMut'
     | 'applyThemeMut'
     | 'setThemeColorsMut'
     | 'setThemeFontsMut'
@@ -107,6 +108,7 @@ export function SheetSidebarSections(
     resetPageBreaksMut,
     setHeaderFooterMut,
     copyPageSetupMut,
+    setBackgroundPictureMut,
     applyThemeMut,
     setThemeColorsMut,
     setThemeFontsMut,
@@ -234,6 +236,9 @@ export function SheetSidebarSections(
         resetPageBreaks={async (workbook) => resetPageBreaksMut({ workbook })}
         setHeaderFooter={async (workbook, patch) => setHeaderFooterMut({ workbook, patch })}
         copyPageSetup={async (workbook) => copyPageSetupMut({ workbook })}
+        setBackgroundPicture={async (workbook, picture) =>
+          setBackgroundPictureMut({ workbook, picture })
+        }
       />
       <SheetThemesSection
         snapshot={snapshot}

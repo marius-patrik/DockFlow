@@ -5,7 +5,7 @@
  * uniformly to pictures, shapes, drawings, charts, SmartArt, tables
  * and text boxes. Pure — shared by the Arrange section of the Layout
  * bar, the object node views and the server document.arrange.*
- * procedures (auto-MCP). Contract: .agents/notes/requirements/document-arrange.md.
+ * procedures (auto-MCP). Contract: .agents/requirements/document-arrange.md.
  */
 
 export const ARRANGE_WRAPS = [

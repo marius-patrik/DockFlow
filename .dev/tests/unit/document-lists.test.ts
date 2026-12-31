@@ -1,17 +1,18 @@
 import { describe, expect, test } from 'bun:test';
+import { abstractNumXml } from '@dockflow/plugin-document/functions/abstract-num-xml';
+import { applyNumberingValue } from '@dockflow/plugin-document/functions/apply-numbering-value';
+import { levelMarker } from '@dockflow/plugin-document/functions/level-marker';
 import {
-  abstractNumXml,
-  applyNumberingValue,
   BUILTIN_LIST_STYLES,
-  levelMarker,
   MULTILEVEL_GALLERY,
-  normalizeMultilevel,
-  outlineNumber,
-  parseAbstractNumXml,
-  promoteDemote,
-  removeListStyle,
-  upsertListStyle,
-} from '../../../packages/client/src/lib/document/lists';
+  numberDocumentBlocks,
+} from '@dockflow/plugin-document/functions/lists';
+import { normalizeMultilevel } from '@dockflow/plugin-document/functions/normalize-multilevel';
+import { outlineNumber } from '@dockflow/plugin-document/functions/outline-number';
+import { parseAbstractNumXml } from '@dockflow/plugin-document/functions/parse-abstract-num-xml';
+import { promoteDemote } from '@dockflow/plugin-document/functions/promote-demote';
+import { removeListStyle } from '@dockflow/plugin-document/functions/remove-list-style';
+import { upsertListStyle } from '@dockflow/plugin-document/functions/upsert-list-style';
 
 describe('document lists §15', () => {
   test('gallery 9 levels, legal zero-padded marker', () => {
@@ -80,5 +81,69 @@ describe('document lists §15', () => {
     expect(back.overrides).toEqual({ 0: 5 });
     expect(back.def.levels).toHaveLength(9);
     expect(back.def.name).toBe('Legal');
+  });
+  test('numbering pass: headings, chapter captions restart per chapter and label', () => {
+    const results = numberDocumentBlocks([
+      { kind: 'caption', label: 'Figure', includeChapter: true },
+      { kind: 'heading', level: 0 },
+      { kind: 'caption', label: 'Figure', includeChapter: true },
+      { kind: 'caption', label: 'Figure', includeChapter: true },
+      { kind: 'caption', label: 'Table', includeChapter: true, separator: '.' },
+      { kind: 'heading', level: 1 },
+      { kind: 'caption', label: 'Figure', includeChapter: true, chapterLevel: 1 },
+      { kind: 'caption', label: 'Equation', style: 'lowerRoman' },
+      { kind: 'caption', label: 'Equation', style: 'lowerRoman' },
+      { kind: 'heading', level: 0 },
+      { kind: 'caption', label: 'Figure', includeChapter: true },
+      { kind: 'junk' },
+    ]);
+    expect(results.map((r) => [r.index, r.kind, r.number])).toEqual([
+      [0, 'caption', '1'],
+      [1, 'heading', '1'],
+      [2, 'caption', '1-1'],
+      [3, 'caption', '1-2'],
+      [4, 'caption', '1.1'],
+      [5, 'heading', '1.1'],
+      [6, 'caption', '1.1-1'],
+      [7, 'caption', 'i'],
+      [8, 'caption', 'ii'],
+      [9, 'heading', '2'],
+      [10, 'caption', '2-1'],
+    ]);
+    expect(results[2]!.label).toBe('Figure');
+  });
+  test('numbering pass: table lists continue across cells, restart and continue options', () => {
+    const cell = (...levels: number[]) => ({ items: levels.map((level) => ({ level })) });
+    const results = numberDocumentBlocks([
+      { kind: 'listItem', level: 0 },
+      {
+        kind: 'table',
+        rows: [
+          [cell(0, 1), cell(1)],
+          [
+            cell(0),
+            {
+              items: [
+                { level: 0, restart: true },
+                { level: 0, setValue: 7 },
+              ],
+            },
+          ],
+        ],
+      },
+      { kind: 'listItem', level: 0 },
+      { kind: 'table', rows: [[cell(0)]] },
+      { kind: 'table', continueNumbering: true, rows: [[cell(0)]] },
+    ]);
+    expect(results[0]!.number).toBe('1.');
+    expect(results[1]!.markers).toEqual([
+      [['1.', '1.1.'], ['1.2.']],
+      [['2.'], ['1.', '7.']],
+    ]);
+    // Body list counters are untouched by the table between them.
+    expect(results[2]!.number).toBe('2.');
+    // A new table restarts; continueNumbering carries the path over.
+    expect(results[3]!.markers).toEqual([[['1.']]]);
+    expect(results[4]!.markers).toEqual([[['2.']]]);
   });
 });

@@ -1,7 +1,7 @@
 import { registerSheetHost } from '@dockflow/plugin-sheet/components/sheet-host/register-sheet-host';
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
-import { fetchAllSheetPages } from '@/lib/fetch-all-sheet-pages';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import './register-shell-host';
 
@@ -60,6 +60,7 @@ registerSheetHost({
         convertTableToRange: (input) => client.sheet.convertTableToRange.mutate(input),
         copy: (input) => client.sheet.copy.mutate(input),
         copyPageSetup: (input) => client.sheet.copyPageSetup.mutate(input),
+        setBackgroundPicture: (input) => client.sheet.setBackgroundPicture.mutate(input),
         copySheet: (input) => client.sheet.copySheet.mutate(input),
         create: (input) => client.sheet.create.mutate(input),
         createChart: (input) => client.sheet.createChart.mutate(input),
@@ -117,10 +118,9 @@ registerSheetHost({
         insertSymbol: (input) => client.sheet.insertSymbol.mutate(input),
         inspect: (input) => client.sheet.inspect.mutate(input),
         keepSheetView: (input) => client.sheet.keepSheetView.mutate(input),
+        // Keyset list (§22): walk every page for the panel's full set.
         list: () =>
-          fetchAllSheetPages((cursor) =>
-            client.sheet.list.query({ limit: 100, ...(cursor ? { cursor } : {}) }),
-          ),
+          fetchAllKeysetItems((cursor) => client.sheet.list.query({ limit: 500, cursor })),
         mergeCellStyles: (input) => client.sheet.mergeCellStyles.mutate(input),
         mergeCells: (input) => client.sheet.mergeCells.mutate(input),
         mergeNamedCellStyles: (input) => client.sheet.mergeNamedCellStyles.mutate(input),

@@ -19,7 +19,8 @@ import {
   splitCell,
   splitTableAtRow,
   TABLE_STYLES,
-} from '../../../packages/client/src/lib/document/tables';
+  tableStyleGallery,
+} from '@dockflow/plugin-document/functions/tables';
 
 const grid = () =>
   normalizeGrid([
@@ -50,15 +51,71 @@ describe('document tables properties + styles', () => {
     expect(resolved[2]![0]!.bold).toBe(true);
     const tableStylesIds = TABLE_STYLES.map((entry) => entry.id);
     expect(new Set(tableStylesIds).size).toBe(tableStylesIds.length);
-    expect([...tableStylesIds].sort()).toEqual([
-      'dark-list',
-      'grid',
-      'light-grid-accent',
-      'light-shading',
-      'medium-grid',
-      'medium-shading',
+    // Legacy ids stay first so stored documents keep resolving.
+    expect(tableStylesIds.slice(0, 7)).toEqual([
       'plain',
+      'grid',
+      'light-shading',
+      'light-grid-accent',
+      'medium-shading',
+      'medium-grid',
+      'dark-list',
     ]);
+  });
+
+  test('built-in gallery covers Word families and every accent variant', () => {
+    expect(TABLE_STYLES.length).toBe(84);
+    const byId = new Map(TABLE_STYLES.map((style) => [style.id, style]));
+    for (const id of [
+      'plain-5',
+      'grid-light',
+      'light-shading-accent-6',
+      'light-list',
+      'light-list-accent-3',
+      'light-grid',
+      'light-grid-accent-6',
+      'medium-shading-2',
+      'medium-shading-1-accent-1',
+      'medium-shading-2-accent-6',
+      'medium-list-1',
+      'medium-list-2-accent-4',
+      'medium-grid-2',
+      'medium-grid-3-accent-5',
+      'dark-list-accent-2',
+    ]) {
+      expect(byId.get(id)?.name.length).toBeGreaterThan(0);
+      expect(normalizeTableProperties({ styleId: id }).styleId).toBe(id);
+    }
+    // Accent variants are visually distinct in the header row.
+    const headers = [1, 2, 3, 4, 5, 6].map(
+      (n) => byId.get(`medium-shading-1-accent-${n}`)?.headerShading,
+    );
+    expect(new Set(headers).size).toBe(6);
+    // Gallery groups partition the catalogue in Word family order.
+    const gallery = tableStyleGallery();
+    expect(gallery.map((group) => [group.family, group.styles.length])).toEqual([
+      ['plain', 7],
+      ['light', 21],
+      ['medium', 49],
+      ['dark', 7],
+    ]);
+    expect(gallery.flatMap((group) => group.styles.map((style) => style.id)).sort()).toEqual(
+      TABLE_STYLES.map((style) => style.id).sort(),
+    );
+    // A dark accent style resolves header/total shading + bold end to end.
+    const resolved = resolveTableStyle(
+      normalizeTableProperties({
+        styleId: 'dark-list-accent-2',
+        styleOptions: { headerRow: true, totalRow: true, bandedRows: true },
+      } as never),
+      4,
+      2,
+    );
+    const darkListAccent2 = byId.get('dark-list-accent-2');
+    if (!darkListAccent2) throw new Error('dark-list-accent-2 style missing');
+    expect(resolved[0]![0]!.shading).toBe(darkListAccent2.headerShading);
+    expect(resolved[0]![0]!.bold).toBe(true);
+    expect(resolved[3]![0]!.shading).toBe(darkListAccent2.totalShading);
   });
 });
 

@@ -1,5 +1,5 @@
 /**
- * Music slice 17: social & sharing (.agents/notes/plans/music-app.md).
+ * Music slice 17: social & sharing (.agents/plans/music-app.md).
  * Per-surface privacy profile (everything defaults private), share
  * links for tracks/albums/playlists with start-at timestamps, expiry
  * and revocation, share-card PNG generation, follows + activity feed,

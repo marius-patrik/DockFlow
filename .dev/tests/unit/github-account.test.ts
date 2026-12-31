@@ -5,7 +5,7 @@ import {
   isValidEmail,
   parseSshPublicKey,
   shortenKeyBlob,
-} from '../../../packages/client/src/lib/github-account';
+} from '../../../plugins/forge/functions/github-account';
 
 const ED25519 =
   'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl user@host';

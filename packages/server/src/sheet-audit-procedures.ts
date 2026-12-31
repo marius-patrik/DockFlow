@@ -1,20 +1,18 @@
 import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
+import { addWatch } from './add-watch';
+import { errorCheck } from './error-check';
+import { evaluateSteps } from './evaluate-steps';
 import { protectedProcedure } from './procedure';
-import {
-  addWatch,
-  errorCheck,
-  evaluateSteps,
-  removeWatch,
-  setShowFormulas,
-  traceDependents,
-  tracePrecedents,
-  watchRows,
-} from './sheet-audit';
+import { removeWatch } from './remove-watch';
+import { setShowFormulas } from './set-show-formulas';
+import { traceDependents } from './trace-dependents';
+import { tracePrecedents } from './trace-precedents';
+import { watchRows } from './watch-rows';
 
 /**
  * Formulas > Formula Auditing procedures (slice 18,
- * .agents/notes/requirements/sheet-audit.md), spread into the sheet router;
+ * .agents/requirements/sheet-audit.md), spread into the sheet router;
  * auto-project as MCP tools. All auditing runs server-side.
  */
 const workbookInput = { workbook: sheetWorkbookSchema };

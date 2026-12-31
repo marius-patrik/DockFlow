@@ -1,6 +1,6 @@
 /**
  * Surface modelling depth engine (Fusion parity §5, slice 32;
- * contract .agents/notes/plans/cad-surface-depth.md). Pure catalogue,
+ * contract .agents/plans/cad-surface-depth.md). Pure catalogue,
  * feature resolution and analysis shared by the panel, the
  * cad.surface.* procedures (auto-MCP) and tests; the OCCT kernel
  * re-derives geometry from the same fields. Units mm/degrees.
@@ -12,7 +12,7 @@ import type {
   CadRuledDirectionType,
   CadSurfaceExtensionType,
   CadSurfaceKeep,
-} from '../cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
 
 export type {
   CadPatchEdgeCondition,

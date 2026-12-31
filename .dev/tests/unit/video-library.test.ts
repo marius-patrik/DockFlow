@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  matchesSmartRules,
-  parseM3u,
-  parseVideoFilename,
-  serializeM3u,
-} from '../../../packages/client/src/lib/video-library';
+import { matchesSmartRules } from '../../../packages/client/src/lib/matches-smart-rules';
+import { parseM3u } from '../../../packages/client/src/lib/parse-m3u';
+import { parseVideoFilename } from '../../../packages/client/src/lib/parse-video-filename';
+import { serializeM3u } from '../../../packages/client/src/lib/serialize-m3u';
 
 describe('parseVideoFilename', () => {
   test('show episode', () => {
@@ -43,5 +41,26 @@ describe('smart rules + m3u', () => {
   test('m3u round trip', () => {
     const text = serializeM3u([{ path: 'a/b.mkv', title: 'B', durationSec: 61.4 }]);
     expect(parseM3u(text)).toEqual([{ path: 'a/b.mkv', title: 'B', durationSec: 61 }]);
+  });
+  test('m3u export/import strips stream credentials, plain entries unchanged (row 62)', () => {
+    const text = serializeM3u([
+      {
+        path: 'https://u:p@cdn.example/v.mkv?token=sekret&quality=hd&X-Amz-Signature=zzz#t=30&access_token=sekret',
+        title: 'Film',
+        durationSec: 60,
+      },
+      { path: 'media/plain.mkv?quality=hd', title: 'Plain', durationSec: null },
+    ]);
+    expect(text).toBe(
+      '#EXTM3U\n#EXTINF:60,Film\nhttps://cdn.example/v.mkv?quality=hd#t=30\n' +
+        '#EXTINF:-1,Plain\nmedia/plain.mkv?quality=hd\n',
+    );
+    expect(
+      parseM3u('#EXTM3U\n#EXTINF:-1,Shared\nhttps://cdn.example/s?api_key=sekret&v=2\n'),
+    ).toEqual([{ path: 'https://cdn.example/s?v=2', title: 'Shared', durationSec: null }]);
+    // A title cannot inject an extra playlist entry.
+    expect(
+      serializeM3u([{ path: 'a.mkv', title: 'A\nhttps://evil.example/x', durationSec: 1 }]),
+    ).toBe('#EXTM3U\n#EXTINF:1,A https://evil.example/x\na.mkv\n');
   });
 });

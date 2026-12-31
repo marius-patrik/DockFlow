@@ -198,7 +198,7 @@ export function animatedIcon(Icon: RawAnimatedIcon, displayName: string): Compon
     const sizedByClass = className !== undefined && SIZE_CLASS.test(className);
     const strokeStyle = iconStrokeStyle(effectiveStrokeWidth);
     // Numeric sizes bucket into the three shared tokens
-    // (.agents/notes/plans/icon-size-tokens.md); a size class already buckets
+    // (.agents/plans/icon-size-tokens.md); a size class already buckets
     // through the index.css [data-icon] rules.
     return (
       <span

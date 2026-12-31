@@ -83,14 +83,14 @@ unrendered — systemd would see literal placeholders.
 | `DOCKFLOW_PANDOC_VERSION` / `DOCKFLOW_PANDOC_ARCH` | `3.8.2.1` / `linux-amd64` | pandoc download in ensure-stack |
 | `DOCKFLOW_TYPST_VERSION` / `DOCKFLOW_TYPST_TARGET` | `0.15.1` / `x86_64-unknown-linux-musl` | typst download in ensure-stack |
 | `DOCKFLOW_NGSPICE_BIN` | `$DOCKFLOW_TOOLS_DIR/ngspice/usr/bin/ngspice` | PCB simulation (`DOCKFLOW_NGSPICE` in api unit) |
-| `GH_BIN` | `command -v gh` | GitHub CLI for device-flow login |
 | `YT_DLP_BIN` / `DOCKFLOW_YT_DLP_ASSET` | `$DOCKFLOW_TOOLS_DIR/music/yt-dlp`, `yt-dlp_linux` | yt-dlp standalone binary ensure-stack downloads when missing (music/video acquisition) |
 | `ARIA2_BIN` | `$DOCKFLOW_TOOLS_DIR/aria2/aria2c` | aria2 wrapper ensure-stack extracts from Ubuntu .debs when no PATH `aria2c` (magnet acquisition) |
 | `DOCKFLOW_CAD_VENV_DIR` / `DOCKFLOW_CAD_OCP_PACKAGE` / `DOCKFLOW_PYTHON_BIN` | `$DOCKFLOW_TOOLS_DIR/cad-venv`, `cadquery-ocp==8.0.1.2.0`, `python3` | CAD kernel venv ensure-stack rebuilds when OCP import is broken; `DOCKFLOW_SKIP_CAD_VENV=1` opts out |
 | `DOCKFLOW_TUNNEL_HOST` | `dockflow-host` | reverse-tunnel ssh destination (alias or `user@host`) |
 | `DOCKFLOW_SSH_BIN` / `DOCKFLOW_SSH_CONFIG` | `ssh` / `$DOCKFLOW_HOME/.ssh/config` | tunnel ssh command/config |
 | `DOCKFLOW_TUNNEL_REMOTE_BIND` / `_REMOTE_PORT` | `127.0.0.1` / `5173` | listen side on the tunnel host |
-| `DOCKFLOW_TUNNEL_LOCAL_BIND` / `_LOCAL_PORT` | `127.0.0.1` / `5173` | Dockflow dev server side |
+| `DOCKFLOW_TUNNEL_LOCAL_BIND` / `_LOCAL_PORT` | `127.0.0.1` / derived | local side the tunnel forwards to: dev client `5173` in dev mode, API port in production; an explicit `_LOCAL_PORT` always wins |
+| `DOCKFLOW_API_PORT` | `3001` | API port the production tunnel target derives from; mirror a custom `PORT`/`API_PORT` in `.env` |
 | `DOCKFLOW_TUNNEL_RETRY_SEC` | `10` | tunnel reconnect delay |
 | `DOCKFLOW_TUNNEL_ALIVE_INTERVAL` / `_ALIVE_COUNT` / `_CONNECT_TIMEOUT` | `15` / `2` / `10` | ssh keepalive/connect timeouts |
 | `DOCKFLOW_LITELLM_BIN` | `$DOCKFLOW_PROJECT_DIR/.venv-litellm/bin/litellm` | LiteLLM gateway binary |
@@ -106,8 +106,9 @@ unit, stops any leftover dev client unit, and restarts the API so the
 rebuilt `dist/` and current server code are what serve. The public
 origin (reverse proxy, Tailscale Serve, tunnel) must reach the API
 port — the API serves the client same-origin in production, there is
-no separate client server on 5173; tunnel users set
-`DOCKFLOW_TUNNEL_LOCAL_PORT` to the API port. Re-running ensure-stack
+no separate client server on 5173; the tunnel local port derives to
+the API port (`DOCKFLOW_API_PORT`, default 3001) unless
+`DOCKFLOW_TUNNEL_LOCAL_PORT` is set explicitly. Re-running ensure-stack
 is the production update path.
 
 Example — another user/host, direct outbound, no tunnel host alias:

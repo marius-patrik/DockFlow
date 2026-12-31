@@ -81,12 +81,16 @@ describe('settings.yaml schema', () => {
     for (const field of fields) expect(SETTING_KEY_ALIASES[field.key]).toBeUndefined();
   });
 
-  test('start panel offers every panel with current names', () => {
-    const startPanel = fields.find((field) => field.key === 'general.startPanel');
+  test('start panel options derive from the panel catalogue (#1730)', async () => {
+    // settings.yaml no longer hand-lists the options (they had drifted:
+    // stale chat/editor, six panels missing); settings-schema derives
+    // them from PANEL_CATALOGUE, so the schema is what is asserted.
+    const { ALL_FIELDS } = await import('@/lib/settings-schema');
+    const { PANEL_IDS } = await import('@dockflow/lib/panel-ids');
+    const startPanel = ALL_FIELDS.find((field) => field.key === 'general.startPanel');
     const values = startPanel?.options?.map((option) => option.value) ?? [];
-    expect(values).toContain('none');
-    expect(values).toContain('sheet');
-    expect(values).toContain('video');
-    expect(values).toContain('cad');
+    expect(values).toEqual(['none', ...PANEL_IDS]);
+    const yamlField = fields.find((field) => field.key === 'general.startPanel');
+    expect(yamlField?.options).toBeUndefined();
   });
 });

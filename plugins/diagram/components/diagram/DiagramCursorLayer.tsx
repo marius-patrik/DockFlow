@@ -9,14 +9,17 @@ import {
   diagramCursorColor,
   diagramCursorInitials,
 } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
-import { leaveDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/leave-diagram-cursor-message';
-import { parseDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/parse-diagram-cursor-message';
+import { diagramCursorHeartbeatMs } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor-heartbeat-ms';
 import {
-  pruneDiagramCursors,
-  upsertDiagramCursor,
-} from '@dockflow/plugin-diagram/functions/diagram-cursors/upsert-diagram-cursor';
+  createDiagramCursorPresence,
+  type DiagramCursorFrame,
+  type DiagramCursorPresence,
+} from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor-presence';
+import { parseDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/parse-diagram-cursor-message';
+import { pruneDiagramCursors } from '@dockflow/plugin-diagram/functions/diagram-cursors/prune-diagram-cursors';
+import { upsertDiagramCursor } from '@dockflow/plugin-diagram/functions/diagram-cursors/upsert-diagram-cursor';
 import { useReactFlow, ViewportPortal } from '@xyflow/react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface DiagramCursorLayerProps {
   documentKey: string;
@@ -29,7 +32,11 @@ interface DiagramCursorLayerProps {
  * relay (`/api/diagram/cursors/ws`, cross-device) with one message
  * shape, and renders peers editing the same
  * diagram as coloured pointer + name chips in the viewport, so they
- * track pan/zoom. Settings: `diagram.realtimeCursors` (show),
+ * track pan/zoom. A heartbeat re-announces a stationary cursor so
+ * peers only stale-prune a peer that actually went away; pagehide,
+ * sharing toggled off, and unmount each send one leave over both
+ * transports, and a bfcache pageshow re-announces the last position.
+ * Settings: `diagram.realtimeCursors` (show),
  * `diagram.shareCursor` (send), `diagram.cursorLabel`,
  * `diagram.cursorStaleSeconds`.
  */
@@ -45,6 +52,19 @@ export function DiagramCursorLayer({ documentKey, peerName }: DiagramCursorLayer
   const channelRef = useRef<BroadcastChannel | null>(null);
   const relayRef = useRef<DiagramCursorRelay | null>(null);
   const frameRef = useRef<number | null>(null);
+  const presenceRef = useRef<DiagramCursorPresence>(createDiagramCursorPresence());
+
+  /** One frame over both transports; same peerId dedupes on receipt. */
+  const broadcast = useCallback((frame: DiagramCursorFrame | null) => {
+    if (!frame) return;
+    channelRef.current?.postMessage(frame);
+    relayRef.current?.send(frame.kind, frame);
+  }, []);
+
+  /** Idempotent: pagehide + share-off + unmount send one leave total. */
+  const sendLeave = useCallback(() => {
+    broadcast(presenceRef.current.leave(Date.now()));
+  }, [broadcast]);
 
   useEffect(() => {
     if (!show) return;
@@ -79,42 +99,35 @@ export function DiagramCursorLayer({ documentKey, peerName }: DiagramCursorLayer
       () => setCursors((previous) => pruneDiagramCursors(previous, Date.now(), staleMs)),
       1000,
     );
-    const sendLeave = () =>
-      channel?.postMessage(
-        leaveDiagramCursorMessage({
-          peerId: peerIdRef.current,
-          name: peerName,
-          documentKey,
-          updatedAt: Date.now(),
-        }),
-      );
     // Closing the window never runs React cleanup; pagehide is the last
     // chance to drop this peer instead of leaving a ghost cursor behind
-    // until the stale prune. The channel stays open so a bfcache
-    // restore re-announces on the next pointer move.
+    // until the stale prune, on the relay as well as the channel. The
+    // transports stay open so a bfcache restore can re-announce the
+    // last position on pageshow (see the share effect).
     window.addEventListener('pagehide', sendLeave);
     return () => {
       window.removeEventListener('pagehide', sendLeave);
       window.clearInterval(prune);
       sendLeave();
-      relay.send(
-        'leave',
-        leaveDiagramCursorMessage({
-          peerId: peerIdRef.current,
-          name: peerName,
-          documentKey,
-          updatedAt: Date.now(),
-        }),
-      );
       channel?.close();
       channelRef.current = null;
       relay.close();
       relayRef.current = null;
     };
-  }, [documentKey, peerName, show, staleMs]);
+  }, [documentKey, sendLeave, show, staleMs]);
+
+  // Turning sharing (or the whole layer) off drops this peer at once
+  // instead of leaving a ghost until the stale prune.
+  useEffect(() => {
+    if (!show || !share) sendLeave();
+  }, [sendLeave, share, show]);
 
   useEffect(() => {
     if (!show || !share) return;
+    const presence = presenceRef.current;
+    // Re-announce after a leave that this same document caused:
+    // sharing re-enabled, an effect remount, or (below) pageshow.
+    broadcast(presence.resume(Date.now(), { documentKey, name: peerName }));
     const onPointerMove = (event: PointerEvent) => {
       const target = event.target as Element | null;
       if (!target?.closest?.('[data-diagram-cursor-root]')) return;
@@ -122,21 +135,44 @@ export function DiagramCursorLayer({ documentKey, peerName }: DiagramCursorLayer
       frameRef.current = requestAnimationFrame(() => {
         frameRef.current = null;
         const point = reactFlow.screenToFlowPosition({ x: event.clientX, y: event.clientY });
-        const cursor: DiagramCursor = {
-          peerId: peerIdRef.current,
-          name: peerName,
-          documentKey,
-          x: point.x,
-          y: point.y,
-          updatedAt: Date.now(),
-        };
-        channelRef.current?.postMessage({ kind: 'cursor', ...cursor });
-        relayRef.current?.send('cursor', cursor);
+        broadcast(
+          presence.move({
+            peerId: peerIdRef.current,
+            name: peerName,
+            documentKey,
+            x: point.x,
+            y: point.y,
+            updatedAt: Date.now(),
+          }),
+        );
       });
     };
+    // Stationary peers stay present: re-announce the last position
+    // inside the stale window until an explicit leave.
+    const heartbeat = window.setInterval(
+      () => broadcast(presence.heartbeat(Date.now(), staleMs)),
+      diagramCursorHeartbeatMs(staleMs),
+    );
+    const onPageShow = () =>
+      broadcast(presence.resume(Date.now(), { documentKey, name: peerName }));
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        broadcast(presence.heartbeat(Date.now(), staleMs, true));
+      }
+    };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onPointerMove);
-  }, [documentKey, peerName, reactFlow, share, show]);
+    window.addEventListener('pageshow', onPageShow);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pageshow', onPageShow);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.clearInterval(heartbeat);
+      // A queued frame must not re-announce after this effect ends.
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
+    };
+  }, [broadcast, documentKey, peerName, reactFlow, share, show, staleMs]);
 
   if (!show || cursors.length === 0) return null;
   return (

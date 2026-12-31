@@ -1,17 +1,17 @@
 import * as React from 'react';
 import { PinnedActivityBar } from '@/components/PinnedApps';
-import { ShellRegion } from '@/components/ShellLayout';
+import { ShellRegion } from '@/components/shell-region';
 import { Sidebar, SidebarRail, useSidebar } from '@/components/ui/sidebar';
-import { useKeyCommand } from '@/lib/keybindings';
-import { resolveEditModeRegion } from '@/lib/layout-edit-forms';
+import { resolveEditModeRegion } from '@/lib/resolve-edit-mode-region';
 import { resolveSwipeGesture } from '@/lib/responsive/resolve-swipe-gesture';
-import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
 import { resolveShellSidebar } from '@/lib/shell-sidebar/resolve-shell-sidebar';
+import { useKeyCommand } from '@/lib/use-key-command';
+import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
 /**
- * The primary shell sidebar (.agents/notes/plans/one-shell-sidebar.md):
+ * The primary shell sidebar (.agents/plans/one-shell-sidebar.md):
  * pinned rail section (activity-bar placement) + shell-layout content
  * column, positioned/sized via appearance.sidebar*. The secondary tab
  * sidebar is independent (own side/width) and opening it never closes

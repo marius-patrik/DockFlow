@@ -11,7 +11,8 @@ import {
   githubWikiCloneUrl,
   isEnterpriseHostname,
   normalizeGithubHostname,
-} from '../../../packages/client/src/lib/github-enterprise';
+  resolveGithubSessionsLinks,
+} from '@dockflow/lib/github-enterprise';
 
 describe('normalizeGithubHostname', () => {
   test('empty and dotcom variants normalise to github.com', () => {
@@ -21,6 +22,23 @@ describe('normalizeGithubHostname', () => {
     expect(normalizeGithubHostname('api.github.com')).toBe('github.com');
     expect(normalizeGithubHostname('github.com:443')).toBe('github.com');
   });
+  test('www.github.com canonicalises to dotcom, not GHES (sessions handoff)', () => {
+    for (const input of [
+      'www.github.com',
+      'https://www.GitHub.com/settings/sessions',
+      'www.github.com:443',
+    ]) {
+      expect(normalizeGithubHostname(input)).toBe('github.com');
+      expect(isEnterpriseHostname(input)).toBe(false);
+      expect(githubSessionsUrl(input)).toBe('https://github.com/settings/sessions');
+      expect(githubSecurityLogUrl(input)).toBe('https://github.com/settings/security-log');
+      expect(githubApiBaseUrl(input)).toBe('https://api.github.com');
+      expect(githubHostLabel(input)).toBe('github.com');
+    }
+    // A non-default port is a distinct endpoint, kept verbatim.
+    expect(normalizeGithubHostname('www.github.com:8443')).toBe('www.github.com:8443');
+    expect(isEnterpriseHostname('www.github.com:8443')).toBe(true);
+  });
   test('enterprise hostnames, scheme/path/port handling', () => {
     expect(normalizeGithubHostname('github.example.com')).toBe('github.example.com');
     expect(normalizeGithubHostname('https://GitHub.Corp.Example.com/login')).toBe(
@@ -28,6 +46,31 @@ describe('normalizeGithubHostname', () => {
     );
     expect(normalizeGithubHostname('github.example.com:8443')).toBe('github.example.com:8443');
     expect(normalizeGithubHostname('fc-github.example.com')).toBe('fc-github.example.com');
+  });
+  test('FQDN root dot before a port canonicalises like the bare host', () => {
+    expect(normalizeGithubHostname('github.example.com.:8443')).toBe('github.example.com:8443');
+    expect(normalizeGithubHostname('https://github.example.com.:8443/settings/sessions')).toBe(
+      'github.example.com:8443',
+    );
+    expect(normalizeGithubHostname('github.com.:443')).toBe('github.com');
+    expect(normalizeGithubHostname('api.github.com.:443')).toBe('github.com');
+    expect(githubSessionsUrl('github.example.com.:8443')).toBe(
+      'https://github.example.com:8443/settings/sessions',
+    );
+    expect(githubSecurityLogUrl('github.example.com.:8443')).toBe(
+      'https://github.example.com:8443/settings/security-log',
+    );
+    expect(isEnterpriseHostname('github.example.com.:8443')).toBe(true);
+    expect(isEnterpriseHostname('github.com.:443')).toBe(false);
+    for (const bad of [
+      'github.example.com..:8443',
+      '.:8443',
+      'github.example.com.:99999',
+      'localhost.:8443',
+      '127.0.0.1.:8443',
+    ]) {
+      expect(() => normalizeGithubHostname(bad)).toThrow();
+    }
   });
   test('rejects credentials, loopback, private IPs and junk', () => {
     for (const bad of [
@@ -46,6 +89,51 @@ describe('normalizeGithubHostname', () => {
     ]) {
       expect(() => normalizeGithubHostname(bad)).toThrow();
     }
+  });
+});
+
+describe('dotcom custom port', () => {
+  test('github.com with a non-default port is refused, never GHES', () => {
+    expect(() => normalizeGithubHostname('github.com:8443')).toThrow(/custom port/);
+    expect(() => normalizeGithubHostname('https://github.com:8443/login')).toThrow(/custom port/);
+    expect(() => isEnterpriseHostname('github.com:8443')).toThrow(/custom port/);
+    expect(() => githubSessionsUrl('github.com:8443')).toThrow(/custom port/);
+    expect(() => githubSecurityLogUrl('github.com:8443')).toThrow(/custom port/);
+    expect(() => githubApiBaseUrl('github.com:8443')).toThrow(/custom port/);
+  });
+  test('api.github.com with a non-default port is refused, not silently dropped', () => {
+    expect(() => normalizeGithubHostname('api.github.com:8443')).toThrow(/custom port/);
+    expect(() => githubSessionsUrl('api.github.com:8443')).toThrow(/custom port/);
+  });
+  test('default port and GHES custom ports still work', () => {
+    expect(normalizeGithubHostname('github.com:443')).toBe('github.com');
+    expect(normalizeGithubHostname('api.github.com:443')).toBe('github.com');
+    expect(githubSessionsUrl('github.com:443')).toBe('https://github.com/settings/sessions');
+    expect(normalizeGithubHostname('github.example.com:8443')).toBe('github.example.com:8443');
+    expect(githubSessionsUrl('github.example.com:8443')).toBe(
+      'https://github.example.com:8443/settings/sessions',
+    );
+  });
+  test('non-blank input with no authority refuses instead of defaulting to dotcom', () => {
+    for (const bad of [
+      '//github.example.com',
+      '/settings/sessions',
+      '?host=github.example.com',
+      '#sessions',
+      'https://',
+      'https:///github.example.com',
+      'https://?host=github.example.com',
+      '.',
+      'https://.',
+    ]) {
+      expect(() => normalizeGithubHostname(bad)).toThrow('is not a valid hostname');
+    }
+    // Sessions/security pages inherit the refusal, never dotcom pages.
+    expect(() => githubSessionsUrl('//github.example.com')).toThrow('is not a valid hostname');
+    expect(() => githubSecurityLogUrl('/settings/security-log')).toThrow('is not a valid hostname');
+    // Blank input alone still defaults to github.com.
+    expect(normalizeGithubHostname('   ')).toBe('github.com');
+    expect(normalizeGithubHostname(undefined)).toBe('github.com');
   });
 });
 
@@ -78,5 +166,46 @@ describe('derived URLs', () => {
       'https://github.example.com:8443/acme/app.wiki.git',
     );
     expect(githubHostLabel(host)).toContain('GitHub Enterprise');
+  });
+});
+
+describe('resolveGithubSessionsLinks', () => {
+  test('provider token links github.com, ignoring any stored GHES host', () => {
+    expect(
+      resolveGithubSessionsLinks({
+        hasProviderToken: true,
+        storedHostname: 'github.example.com',
+      }),
+    ).toEqual({
+      apiAvailable: false,
+      hostname: 'github.com',
+      sessionsUrl: 'https://github.com/settings/sessions',
+      securityLogUrl: 'https://github.com/settings/security-log',
+    });
+  });
+  test('stored connection links its normalised host', () => {
+    expect(
+      resolveGithubSessionsLinks({
+        hasProviderToken: false,
+        storedHostname: 'https://GitHub.Example.com:8443/',
+      }),
+    ).toEqual({
+      apiAvailable: false,
+      hostname: 'github.example.com:8443',
+      sessionsUrl: 'https://github.example.com:8443/settings/sessions',
+      securityLogUrl: 'https://github.example.com:8443/settings/security-log',
+    });
+  });
+  test('neither provider nor stored host refuses instead of defaulting to github.com', () => {
+    for (const storedHostname of [null, undefined, '', '  ']) {
+      expect(() => resolveGithubSessionsLinks({ hasProviderToken: false, storedHostname })).toThrow(
+        'GitHub is not connected',
+      );
+    }
+  });
+  test('invalid stored host refuses', () => {
+    expect(() =>
+      resolveGithubSessionsLinks({ hasProviderToken: false, storedHostname: '127.0.0.1' }),
+    ).toThrow('loopback or private');
   });
 });

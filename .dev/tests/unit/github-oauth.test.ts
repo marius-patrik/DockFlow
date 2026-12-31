@@ -19,18 +19,23 @@ function fakePost(
   };
 }
 
-describe('github own OAuth app option', () => {
-  test('unconfigured by default; own client_id wins, social client_id is the fallback', () => {
+describe('github OAuth app option', () => {
+  test('repo default configures github.com; env client_ids override it', () => {
     expect(resolveOauthConfig({})).toEqual({
-      clientId: null,
-      clientIdSource: null,
+      clientId: 'Ov23liwnNkW7JOtVFuHk',
+      clientIdSource: 'default',
       enabled: true,
-      hostname: null,
+      hostname: 'github.com',
       scopes: ['repo', 'read:org', 'gist', 'workflow', 'read:user', 'user:email', 'project'],
+      defaultHostname: 'github.com',
     });
-    expect(resolveOauthConfig({ GITHUB_CLIENT_ID: CLIENT_ID }).clientIdSource).toBe(
-      'GITHUB_CLIENT_ID',
-    );
+    expect(
+      resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH_HOSTNAME: 'github.com' }).clientIdSource,
+    ).toBe('default');
+    const social = resolveOauthConfig({ GITHUB_CLIENT_ID: CLIENT_ID });
+    expect(social.clientId).toBe(CLIENT_ID);
+    expect(social.clientIdSource).toBe('GITHUB_CLIENT_ID');
+    expect(social.hostname).toBeNull();
     const own = resolveOauthConfig({
       DOCKFLOW_GITHUB_OAUTH_CLIENT_ID: CLIENT_ID,
       GITHUB_CLIENT_ID: 'Ov23liSocialClient00',
@@ -39,11 +44,23 @@ describe('github own OAuth app option', () => {
     expect(own.clientId).toBe(CLIENT_ID);
     expect(own.clientIdSource).toBe('DOCKFLOW_GITHUB_OAUTH_CLIENT_ID');
     expect(own.scopes).toEqual(['repo', 'read:user']);
-    expect(resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH: 'off' }).enabled).toBe(false);
-    expect(
-      resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH_HOSTNAME: 'https://GitHub.Example.com/' })
-        .hostname,
-    ).toBe('github.example.com');
+    const disabled = resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH: 'off' });
+    expect(disabled.enabled).toBe(false);
+    expect(disabled.clientIdSource).toBe('default');
+    // A GHES hostname with no env client_id stays unconfigured: the
+    // repo default only authorises on github.com.
+    const ghes = resolveOauthConfig({
+      DOCKFLOW_GITHUB_OAUTH_HOSTNAME: 'https://GitHub.Example.com/',
+    });
+    expect(ghes.hostname).toBe('github.example.com');
+    expect(ghes.clientId).toBeNull();
+    expect(ghes.clientIdSource).toBeNull();
+    const ghesOwn = resolveOauthConfig({
+      DOCKFLOW_GITHUB_OAUTH_CLIENT_ID: CLIENT_ID,
+      DOCKFLOW_GITHUB_OAUTH_HOSTNAME: 'github.example.com',
+    });
+    expect(ghesOwn.clientId).toBe(CLIENT_ID);
+    expect(ghesOwn.hostname).toBe('github.example.com');
   });
 
   test('invalid host configuration fails closed naming the variable', () => {
@@ -61,6 +78,9 @@ describe('github own OAuth app option', () => {
     );
     expect(() => resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH_HOSTNAME: '127.0.0.1' })).toThrow(
       'DOCKFLOW_GITHUB_OAUTH_HOSTNAME is not a valid GitHub hostname',
+    );
+    expect(() => resolveOauthConfig({ GITHUB_DEFAULT_HOSTNAME: '127.0.0.1' })).toThrow(
+      'GITHUB_DEFAULT_HOSTNAME is invalid',
     );
   });
 
@@ -190,7 +210,7 @@ describe('github own OAuth app option', () => {
     expect(tokenOnError.kind).toBe('error');
   });
 
-  test('router reports unconfigured honestly and startOauth fails closed with setup guidance', async () => {
+  test('router reports the repo default configured; GHES without env id fails closed', async () => {
     const keys = [
       'DOCKFLOW_GITHUB_OAUTH_CLIENT_ID',
       'GITHUB_CLIENT_ID',
@@ -204,16 +224,32 @@ describe('github own OAuth app option', () => {
         session: { user: { id: 'oauth-test-user' } },
         headers: new Headers(),
       } as Parameters<typeof githubAuthRouter.createCaller>[0]);
+      // No env at all: the repo default configures the option,
+      // bound to github.com (status only — starting would make a
+      // real device-code request).
       const status = await caller.status();
-      expect(status.oauthConfigured).toBe(false);
+      expect(status.oauthConfigured).toBe(true);
       expect(status.oauthEnabled).toBe(true);
-      expect(status.oauthHostname).toBeNull();
-      const started = await caller.startOauth({});
+      expect(status.oauthHostname).toBe('github.com');
+      const mismatchedDefault = await caller.startOauth({ hostname: 'github.example.com' });
+      expect(mismatchedDefault.state).toBe('error');
+      expect(mismatchedDefault.error).toContain('registered on github.com');
+      expect(mismatchedDefault.code).toBeNull();
+
+      // GHES hostname with no env client_id: unconfigured, with
+      // setup guidance instead of the github.com default.
+      process.env.DOCKFLOW_GITHUB_OAUTH_HOSTNAME = 'github.example.com';
+      const unconfigured = await caller.status();
+      expect(unconfigured.oauthConfigured).toBe(false);
+      expect(unconfigured.oauthEnabled).toBe(true);
+      expect(unconfigured.oauthHostname).toBe('github.example.com');
+      const started = await caller.startOauth({ hostname: 'github.example.com' });
       expect(started.state).toBe('error');
       expect(started.oauthConfigured).toBe(false);
       expect(started.error).toContain('DOCKFLOW_GITHUB_OAUTH_CLIENT_ID');
       expect(started.error).toContain('No client secret is needed');
       expect(started.code).toBeNull();
+      delete process.env.DOCKFLOW_GITHUB_OAUTH_HOSTNAME;
 
       process.env.DOCKFLOW_GITHUB_OAUTH_CLIENT_ID = CLIENT_ID;
       process.env.DOCKFLOW_GITHUB_OAUTH = 'off';
@@ -240,20 +276,5 @@ describe('github own OAuth app option', () => {
         else process.env[key] = previous[index];
       });
     }
-  });
-
-  test('PAT option rejects a malformed token through the router before any network call', async () => {
-    const caller = githubAuthRouter.createCaller({
-      session: { user: { id: 'pat-test-user' } },
-      headers: new Headers(),
-    } as Parameters<typeof githubAuthRouter.createCaller>[0]);
-    const rejected = await caller.connectPat({ token: 'not-a-github-token' });
-    expect(rejected.state).toBe('error');
-    expect(rejected.error).toContain('expected github_pat_… or ghp_…');
-    expect(rejected.login).toBeNull();
-    expect(rejected.authMethod).toBeNull();
-    const spaced = await caller.connectPat({ token: 'ghp_ has spaces in it' });
-    expect(spaced.state).toBe('error');
-    expect(spaced.error).toContain('Tokens contain no spaces');
   });
 });

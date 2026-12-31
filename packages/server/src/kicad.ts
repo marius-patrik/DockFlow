@@ -1,6 +1,6 @@
 /**
- * KiCad server API (.agents/notes/plans/kicad-editor.md §5). Every procedure is
- * automatically an MCP tool (.agents/notes/plans/mcp-app-api.md), so agents get
+ * KiCad server API (.agents/plans/kicad-editor.md §5). Every procedure is
+ * automatically an MCP tool (.agents/plans/mcp-app-api.md), so agents get
  * the same schematic control as the panel.
  */
 
@@ -16,7 +16,7 @@ import {
   runDrc,
   serializeBoard,
   updateBoardFromSchematic,
-} from '@dockflow/client/lib/kicad/board';
+} from '@dockflow/plugin-pcb/functions/board';
 import {
   archiveManifest,
   defaultProject,
@@ -30,8 +30,11 @@ import {
   setTextVariable,
   substituteTextVariables,
   textVariables,
-} from '@dockflow/client/lib/kicad/project';
-import { checkArchiveEntries, safeArchivePath } from '@dockflow/client/lib/kicad/project-archive';
+} from '@dockflow/plugin-pcb/functions/project';
+import {
+  checkArchiveEntries,
+  safeArchivePath,
+} from '@dockflow/plugin-pcb/functions/project-archive';
 import {
   addRecentProject,
   BUILTIN_TEMPLATES,
@@ -45,7 +48,7 @@ import {
   templateById,
   templatesByCategory,
   toggleRecentPin,
-} from '@dockflow/client/lib/kicad/project-templates';
+} from '@dockflow/plugin-pcb/functions/project-templates';
 import {
   compileNets,
   emptySchematic,
@@ -54,14 +57,14 @@ import {
   parseSchematic,
   runErc,
   serializeSchematic,
-} from '@dockflow/client/lib/kicad/schematic';
+} from '@dockflow/plugin-pcb/functions/schematic';
 import {
   annotateSchematic,
   ercReport,
   exportNetlist,
   runErcFull,
-} from '@dockflow/client/lib/kicad/schematic-checks';
-import { parseSexpr } from '@dockflow/client/lib/kicad/sexpr';
+} from '@dockflow/plugin-pcb/functions/schematic-checks';
+import { parseSexpr } from '@dockflow/plugin-pcb/functions/sexpr';
 import {
   BUILTIN_SYMBOLS,
   parseSymbolLibrary,
@@ -69,7 +72,7 @@ import {
   searchSymbols,
   symbolBodyStyles,
   symbolUnitCount,
-} from '@dockflow/client/lib/kicad/symbol-library';
+} from '@dockflow/plugin-pcb/functions/symbol-library';
 import JSZip from 'jszip';
 import { z } from 'zod';
 import { boardInput, pointInput as point, toBoard } from './kicad-board-input';

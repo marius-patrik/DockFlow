@@ -1,7 +1,8 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (75 tables incl. Better Auth, 46 carrying `workspace_id`):
+ * schema (91 tables incl. Better Auth, 62 carrying `workspace_id`):
+ * schema (91 tables incl. Better Auth, 62 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -26,8 +27,8 @@
  *   tenant unit for that data (browser, clipboard, keychain, social).
  * - `tenant-defining`: `workspaces` itself; slug is unique per owner.
  * - `owner-pk` / `composite-pk`: primary keys that are owner-scoped or
- *   composite; `layouts`/`music_queue` stay one row per account until
- *   named layouts land (§1), the rest are account state or join rows.
+ *   composite; account state or join rows. Named layouts (§1) carry a
+ *   surrogate id plus the per-account name unique below.
  */
 
 export type UniqueDisposition =
@@ -63,7 +64,7 @@ const USER = 'no workspace_id on this table; the account is the tenant unit';
 const OWNER_PK = 'one row per account by design; workspace flip does not change cardinality';
 
 export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
-  // --- rekey-workspace: the per-tenant uniques proper (4) ---
+  // --- rekey-workspace: the per-tenant uniques proper (5) ---
   {
     table: 'document_states',
     name: 'document_states_user_file_idx',
@@ -95,12 +96,22 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   },
   {
     table: 'search_chunks',
-    name: 'search_chunks_entity_chunk_idx',
-    columns: ['user_id', 'entity_type', 'entity_id', 'chunk_index'],
+    name: 'search_chunks_node_chunk_idx',
+    columns: ['user_id', 'node_id', 'chunk_index'],
     disposition: 'rekey-workspace',
     reason: REKEY,
-    newName: 'search_chunks_workspace_entity_chunk_idx',
-    newColumns: ['workspace_id', 'entity_type', 'entity_id', 'chunk_index'],
+    newName: 'search_chunks_workspace_node_chunk_idx',
+    newColumns: ['workspace_id', 'node_id', 'chunk_index'],
+  },
+  {
+    table: 'git_repos',
+    name: 'git_repos_owner_repo_idx',
+    columns: ['owner_id', 'repo_id'],
+    disposition: 'rekey-workspace',
+    reason: REKEY,
+    newName: 'git_repos_workspace_repo_idx',
+    newColumns: ['workspace_id', 'repo_id'],
+    callSites: ['packages/server/src/git-repo-mirror.ts onConflict target nodeId'],
   },
   // --- promote-to-unique: live sibling names (§1) ---
   {
@@ -183,6 +194,34 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: PARENT,
   },
   {
+    table: 'music_playlist_items',
+    name: 'music_playlist_items_playlist_order_key_idx',
+    columns: ['playlist_id', 'order_key'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'video_playlist_items',
+    name: 'video_playlist_items_playlist_order_key_idx',
+    columns: ['playlist_id', 'order_key'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'music_tracks',
+    name: 'music_tracks_media_asset_idx',
+    columns: ['media_asset_node_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'video_library_items',
+    name: 'video_library_items_media_asset_idx',
+    columns: ['media_asset_node_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
     table: 'video_playlist_items',
     name: 'video_playlist_items_playlist_item_idx',
     columns: ['playlist_id', 'item_id'],
@@ -205,7 +244,57 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: PARENT,
     partialWhere: 'revoked_at is null and subject_workspace_id is not null',
   },
+  {
+    table: 'cad_projects',
+    name: 'cad_projects_cad_design_idx',
+    columns: ['cad_design_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'nodes',
+    name: 'nodes_workspace_id_id_idx',
+    columns: ['workspace_id', 'id'],
+    disposition: 'parent-scoped',
+    reason: 'composite parent key for child composite FKs (§19, migration 0070 concurrent)',
+  },
+  {
+    table: 'oauth_grants',
+    name: 'oauth_grants_workspace_id_idx',
+    columns: ['workspace_id', 'id'],
+    disposition: 'parent-scoped',
+    reason: 'composite parent key for refresh-token composite FK (§19, migration 0069)',
+  },
+  {
+    table: 'node_comments',
+    name: 'node_comments_node_id_id_idx',
+    columns: ['node_id', 'id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'tags',
+    name: 'tags_live_workspace_name_idx',
+    columns: ['workspace_id', 'name'],
+    disposition: 'parent-scoped',
+    reason: 'already tenant-leading: one live canonical tag name per workspace',
+    partialWhere: 'deleted_at is null',
+  },
   // --- global-identity ---
+  {
+    table: 'oauth_authorization_codes',
+    name: 'oauth_codes_hash_idx',
+    columns: ['code_hash'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'oauth_refresh_tokens',
+    name: 'oauth_refresh_hash_idx',
+    columns: ['token_hash'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
   {
     table: 'user',
     name: 'user_email_unique',
@@ -609,10 +698,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   },
   {
     table: 'layouts',
-    name: 'layouts:pk(user_id)',
-    columns: ['user_id'],
-    disposition: 'owner-pk',
-    reason: 'one layout blob per account until named layouts (§1) give it an id',
+    name: 'layouts_user_name_lower_idx',
+    columns: ['user_id', 'lower(name)'],
+    disposition: 'rekey-workspace',
+    reason:
+      'named layout unique per account (§1); flip leads with workspace_id, keeping per-account names inside the workspace',
+    newName: 'layouts_workspace_user_name_lower_idx',
+    newColumns: ['workspace_id', 'user_id', 'lower(name)'],
   },
   {
     table: 'music_queue',
@@ -635,13 +727,6 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     disposition: 'owner-pk',
     reason: OWNER_PK,
   },
-  {
-    table: 'user_settings',
-    name: 'user_settings:pk(user_id)',
-    columns: ['user_id'],
-    disposition: 'owner-pk',
-    reason: OWNER_PK,
-  },
   // --- composite-pk ---
   {
     table: 'idempotency_keys',
@@ -652,15 +737,15 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   },
   {
     table: 'music_playlist_items',
-    name: 'music_playlist_items:pk(playlist_id,position)',
-    columns: ['playlist_id', 'position'],
+    name: 'music_playlist_items:pk(playlist_id,track_id)',
+    columns: ['playlist_id', 'track_id'],
     disposition: 'composite-pk',
     reason: PARENT,
   },
   {
     table: 'video_playlist_items',
-    name: 'video_playlist_items:pk(playlist_id,position)',
-    columns: ['playlist_id', 'position'],
+    name: 'video_playlist_items:pk(playlist_id,item_id)',
+    columns: ['playlist_id', 'item_id'],
     disposition: 'composite-pk',
     reason: PARENT,
   },
@@ -682,6 +767,92 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     table: 'conversation_participants',
     name: 'conversation_participants:pk(conversation_id,user_id)',
     columns: ['conversation_id', 'user_id'],
+    disposition: 'composite-pk',
+    reason: PARENT,
+  },
+  // --- node subtypes/satellites, rows 12-13 (migration 0071) ---
+  {
+    table: 'documents',
+    name: 'documents_document_state_idx',
+    columns: ['document_state_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'sheets',
+    name: 'sheets_sheet_workbook_idx',
+    columns: ['sheet_workbook_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'sheet_tabs',
+    name: 'sheet_tabs_sheet_tab_key_idx',
+    columns: ['sheet_node_id', 'tab_key'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'sheet_tabs',
+    name: 'sheet_tabs_sheet_position_idx',
+    columns: ['sheet_node_id', 'position'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'node_comments',
+    name: 'node_comments_source_key_idx',
+    columns: ['node_id', 'source', 'source_key'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+    partialWhere: 'source_key is not null and deleted_at is null',
+  },
+  {
+    table: 'document_states',
+    name: 'document_states_node_idx',
+    columns: ['node_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'sheet_workbooks',
+    name: 'sheet_workbooks_node_idx',
+    columns: ['node_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'sheet_cells',
+    name: 'sheet_cells:pk(tab_id,row_key,col_key)',
+    columns: ['tab_id', 'row_key', 'col_key'],
+    disposition: 'composite-pk',
+    reason: PARENT,
+  },
+  {
+    table: 'git_refs',
+    name: 'git_refs:pk(repo_node_id,name)',
+    columns: ['repo_node_id', 'name'],
+    disposition: 'composite-pk',
+    reason: PARENT,
+  },
+  {
+    table: 'user_settings',
+    name: 'user_settings:pk(user_id,key)',
+    columns: ['user_id', 'key'],
+    disposition: 'composite-pk',
+    reason: 'per-key settings rows (§1); the account is the tenant unit for own settings',
+  },
+  {
+    table: 'workspace_settings',
+    name: 'workspace_settings:pk(workspace_id,key)',
+    columns: ['workspace_id', 'key'],
+    disposition: 'composite-pk',
+    reason: 'already tenant-leading: per-key workspace defaults (§1)',
+  },
+  {
+    table: 'node_tags',
+    name: 'node_tags:pk(node_id,tag_id)',
+    columns: ['node_id', 'tag_id'],
     disposition: 'composite-pk',
     reason: PARENT,
   },
@@ -711,6 +882,9 @@ export interface TenantFkInventoryEntry {
   child: string;
   column: string;
   parent: string;
+  /** Parent key column; `id` unless the parent is a node subtype. */
+  /** Parent key column; subtype parents key by node_id, not id. */
+  parentColumn?: string;
   disposition: TenantFkDisposition;
   /** Existing single-column FK name; null when no FK exists yet. */
   currentFkName: string | null;
@@ -785,25 +959,18 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     onDelete: 'cascade',
     reason: READY,
   },
-  // --- missing-fk: plain reference columns on tenant tables (4) ---
+  // --- composite-ready: file versions node FK, migration 0072 (1) ---
+  // --- missing-fk: plain reference columns on tenant tables (2) ---
   {
     child: 'file_versions',
     column: 'node_id',
     parent: 'nodes',
-    disposition: 'missing-fk',
-    currentFkName: null,
+    disposition: 'composite-ready',
+    currentFkName: 'file_versions_node_id_nodes_id_fk',
     onDelete: 'cascade',
-    reason: 'plain uuid, no FK yet; composite FK + workspace FK added at the flip',
+    reason: READY,
   },
-  {
-    child: 'media_derivatives',
-    column: 'node_id',
-    parent: 'nodes',
-    disposition: 'missing-fk',
-    currentFkName: null,
-    onDelete: 'cascade',
-    reason: 'plain uuid, no FK yet; composite FK + workspace FK added at the flip',
-  },
+  // --- missing-fk: plain reference columns on tenant tables (2) ---
   {
     child: 'music_history',
     column: 'track_id',
@@ -913,6 +1080,231 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     parent: 'nodes',
     disposition: 'composite-ready',
     currentFkName: 'share_links_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  // --- composite-ready: OAuth grants, migrations 0053+0054 (2) ---
+  {
+    child: 'oauth_refresh_tokens',
+    column: 'grant_id',
+    parent: 'oauth_grants',
+    disposition: 'composite-ready',
+    currentFkName: 'oauth_refresh_tokens_grant_id_oauth_grants_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  // --- composite-ready: media assets, migration 0066 (4) ---
+  {
+    child: 'media_assets',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'media_assets_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'media_derivatives',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'media_derivatives_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'music_tracks',
+    column: 'media_asset_node_id',
+    parent: 'media_assets',
+    disposition: 'composite-ready',
+    currentFkName: 'music_tracks_media_asset_node_id_media_assets_node_id_fk',
+    onDelete: 'set null',
+    reason: READY,
+  },
+  {
+    child: 'video_library_items',
+    column: 'media_asset_node_id',
+    parent: 'media_assets',
+    disposition: 'composite-ready',
+    currentFkName: 'video_library_items_media_asset_node_id_media_assets_node_id_fk',
+    onDelete: 'set null',
+    reason: READY,
+  },
+  // --- composite-ready: node comments/tags, migration 0067 (4) ---
+  {
+    child: 'node_comments',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'node_comments_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'node_comments',
+    column: 'parent_comment_id',
+    parent: 'node_comments',
+    disposition: 'composite-ready',
+    currentFkName: 'node_comments_parent_comment_id_node_comments_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'node_tags',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'node_tags_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'node_tags',
+    column: 'tag_id',
+    parent: 'tags',
+    disposition: 'composite-ready',
+    currentFkName: 'node_tags_tag_id_tags_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  // --- composite-ready: node subtypes, rows 12-13 (10) ---
+  {
+    child: 'documents',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'documents_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'mcp_tokens',
+    column: 'oauth_grant_id',
+    parent: 'oauth_grants',
+    disposition: 'composite-ready-system-nullable',
+    currentFkName: 'mcp_tokens_oauth_grant_id_oauth_grants_id_fk',
+    onDelete: 'cascade',
+    reason:
+      'workspace binding is optional on mcp_tokens (null = account-wide token, oauth_grant_id null with it); MATCH SIMPLE composite FK plus retained single-column grant FK, OAuth-minted tokens always carry the grant workspace',
+  },
+  {
+    child: 'documents',
+    column: 'document_state_id',
+    parent: 'document_states',
+    disposition: 'composite-ready',
+    currentFkName: 'documents_document_state_id_document_states_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'sheets',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'sheets_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'sheets',
+    column: 'sheet_workbook_id',
+    parent: 'sheet_workbooks',
+    disposition: 'composite-ready',
+    currentFkName: 'sheets_sheet_workbook_id_sheet_workbooks_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'sheet_tabs',
+    column: 'sheet_node_id',
+    parent: 'sheets',
+    parentColumn: 'node_id',
+    disposition: 'composite-ready',
+    currentFkName: 'sheet_tabs_sheet_node_id_sheets_node_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'sheet_cells',
+    column: 'tab_id',
+    parent: 'sheet_tabs',
+    disposition: 'composite-ready',
+    currentFkName: 'sheet_cells_tab_id_sheet_tabs_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'sheet_cells',
+    column: 'sheet_node_id',
+    parent: 'sheets',
+    parentColumn: 'node_id',
+    disposition: 'composite-ready',
+    currentFkName: 'sheet_cells_sheet_node_id_sheets_node_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'document_states',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'document_states_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'sheet_workbooks',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'sheet_workbooks_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'pdf_annotations',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'pdf_annotations_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  // --- composite-ready: CAD/git metadata, migration 0072 (4) ---
+  {
+    child: 'cad_projects',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'cad_projects_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'cad_projects',
+    column: 'cad_design_id',
+    parent: 'cad_designs',
+    disposition: 'composite-ready',
+    currentFkName: 'cad_projects_cad_design_id_cad_designs_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'git_repos',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'git_repos_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'git_refs',
+    column: 'repo_node_id',
+    parent: 'git_repos',
+    parentColumn: 'node_id',
+    disposition: 'composite-ready',
+    currentFkName: 'git_refs_repo_node_id_git_repos_node_id_fk',
     onDelete: 'cascade',
     reason: READY,
   },

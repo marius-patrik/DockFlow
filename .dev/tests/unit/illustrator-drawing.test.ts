@@ -25,13 +25,13 @@ import {
   smoothSubpaths,
   snapDrawingPoint,
   stylusNibFactor,
-} from '../../../packages/client/src/lib/illustrator/drawing';
+} from '@dockflow/plugin-vector/functions/illustrator/drawing';
 import {
   createDocument,
   defaultAppearance,
   flattenSubpath,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 
 const pathNode = (id: string, anchors: { x: number; y: number }[], closed = false): VectorNode => ({
   kind: 'path',

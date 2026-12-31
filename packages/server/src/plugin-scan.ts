@@ -15,6 +15,9 @@ import {
  * plugins never executes plugin code — and reports facts
  * composition cannot read itself: the parsed manifest (or why it
  * could not be read) and which declared entry files are missing.
+ * A symlinked folder counts — linking a plugin under development
+ * into `.data/plugins/` is a drop-in — and a broken symlink
+ * surfaces as a missing-manifest diagnostic instead of vanishing.
  * A missing root scans empty; core boots with zero plugins.
  */
 
@@ -28,7 +31,7 @@ export interface PluginFolderRoots {
 function scanRoot(root: string, source: PluginSource): DiscoveredPlugin[] {
   if (!existsSync(root)) return [];
   const folders = readdirSync(root, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() || entry.isSymbolicLink())
     .map((entry) => entry.name)
     .sort();
   return folders.map((folderId) => {

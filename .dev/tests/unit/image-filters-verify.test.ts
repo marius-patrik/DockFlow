@@ -23,7 +23,7 @@ import {
   solarizeFilter,
   surfaceBlur,
   unsharpMask,
-} from '../../../packages/client/src/lib/image-filters';
+} from '@dockflow/plugin-image/functions/image-filters';
 import { filtersProbe, verifyFilters } from '../../../packages/server/src/image-filters-verify';
 
 function scene() {

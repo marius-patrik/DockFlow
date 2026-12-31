@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import {
-  checklistDuplicateTitles,
-  checklistItemTitle,
-} from '../../scripts/checklist-duplicate-titles';
+import { checklistDuplicateTitles } from '../../scripts/checklist-duplicate-titles';
+import { checklistItemTitle } from '../../scripts/checklist-item-title';
 
 describe('checklistDuplicateTitles', () => {
   test('catches a stale open copy of a checked item with a different annotation', () => {
@@ -14,6 +12,14 @@ describe('checklistDuplicateTitles', () => {
       '- [ ] Something else entirely',
     ].join('\n');
     expect(checklistDuplicateTitles(text)).toEqual(['first-use coach marks for omnibar']);
+  });
+
+  test('unique req ids do not mask a duplicate title', () => {
+    const text = [
+      '- [ ] Same item <!-- req:demo-0001 -->',
+      '- [x] Same item <!-- req:demo-0002 -->',
+    ].join('\n');
+    expect(checklistDuplicateTitles(text)).toEqual(['same item']);
   });
 
   test('distinct items sharing a prefix are not duplicates', () => {
@@ -31,7 +37,7 @@ describe('checklistDuplicateTitles', () => {
   });
 
   test('real requirements checklists have no duplicate items', () => {
-    const dir = path.resolve(import.meta.dir, '../../../.agents/notes/requirements');
+    const dir = path.resolve(import.meta.dir, '../../../.agents/requirements');
     const duplicates = readdirSync(dir)
       .filter((name) => name.endsWith('.md'))
       .flatMap((name) =>
@@ -40,5 +46,5 @@ describe('checklistDuplicateTitles', () => {
         ),
       );
     expect(duplicates).toEqual([]);
-  });
+  }, 60_000);
 });

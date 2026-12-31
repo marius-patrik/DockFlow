@@ -6,10 +6,10 @@
  * formats, embedded objects and horizontal lines. Pure — shared by
  * the editor Text bar, the text-object node view and the server
  * document.insert.* procedures (auto-MCP).
- * Contract: .agents/notes/requirements/document-insert-text.md.
+ * Contract: .agents/requirements/document-insert-text.md.
  */
 
-export type { DocumentTextObject } from './insert-text/part-01';
+export type { DocumentTextObject } from '@dockflow/plugin-document/functions/insert-text/part-01';
 /** Split into declaration parts under ./insert-text/ so no single file is a god-file. */
 export {
   applyTextBoxGallery,
@@ -29,11 +29,11 @@ export {
   textObjectToText,
   WORDART_GALLERY,
   WORDART_TRANSFORMS,
-} from './insert-text/part-01';
+} from '@dockflow/plugin-document/functions/insert-text/part-01';
 export type {
   BuildingBlock,
   BuildingBlockCategory,
-} from './insert-text/part-02';
+} from '@dockflow/plugin-document/functions/insert-text/part-02';
 export {
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
@@ -61,4 +61,4 @@ export {
   signSignatureLine,
   textBoxChain,
   upsertBuildingBlock,
-} from './insert-text/part-02';
+} from '@dockflow/plugin-document/functions/insert-text/part-02';

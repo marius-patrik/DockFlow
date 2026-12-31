@@ -1,3 +1,6 @@
+import { saveMirror } from '@dockflow/plugin-agent/components/agent/api';
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
+import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleHelp, Database, History, MessageSquare } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -10,7 +13,6 @@ import {
   RefreshCw,
   Search,
 } from '@/components/AnimatedIcon';
-import { saveMirror } from '@/components/agent/api';
 import { paletteLayoutActions } from '@/components/command-palette/layout-actions';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { applyProfilePatchWithUndo } from '@/components/profile-patch-undo';
@@ -28,12 +30,10 @@ import {
 } from '@/components/ui/command';
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
-import { openBrowserTab } from '@/lib/browser-engine';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import { FileTypeIcon } from '@/lib/file-icons';
 import { buildHelpSearchIndex } from '@/lib/help-search/build-help-search-index';
 import { searchHelpEntries } from '@/lib/help-search/search-help-entries';
 import {
@@ -45,6 +45,7 @@ import {
 } from '@/lib/keybindings';
 import { labsFlagEnabled } from '@/lib/labs/labs-flag-enabled';
 import { openPanel, panelTitle } from '@/lib/layout';
+import { resolveActionShortcutHint } from '@/lib/menu/resolve-action-shortcut-hint';
 import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnibar';
 import type { CommandArgument } from '@/lib/palette/command-argument';
 import { commandArgumentError } from '@/lib/palette/command-argument-error';
@@ -466,8 +467,8 @@ export function CommandPalette({
                     {path.length > 0 ? `${path.join(' › ')} › ` : ''}
                     {action.label}
                   </span>
-                  {bindingLabel(action.id) || action.shortcut ? (
-                    <ShortcutChips label={bindingLabel(action.id) || action.shortcut || ''} />
+                  {resolveActionShortcutHint(action, bindingLabel) ? (
+                    <ShortcutChips label={resolveActionShortcutHint(action, bindingLabel) ?? ''} />
                   ) : null}
                 </CommandItem>
               ))}

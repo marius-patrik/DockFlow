@@ -1,18 +1,20 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { getSettingsValues } from '@/lib/get-settings-values';
 import { buildProfilePicker } from '@/lib/profile-picker/build-profile-picker';
-import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   allProfiles,
   ensureAllBuiltinProfiles,
   parseProfileState,
   profileActivationPatch,
 } from '@/lib/theme-stack';
+import { updateSettingsValues } from '@/lib/update-settings-values';
+import { useSetting } from '@/lib/use-setting';
 
 /**
  * Profile picker on the first-run welcome surface (UX phase 14,
- * .agents/notes/plans/ux-phase14.md). Live preview is the real shell:
+ * .agents/plans/ux-phase14.md). Live preview is the real shell:
  * choosing a card activates the profile through the same patch path
  * as Settings → Profiles, so everything around the picker restyles
  * instantly. Cards are manifest data over one shared component —

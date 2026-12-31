@@ -1,6 +1,6 @@
 /**
  * Verify a signed host update manifest before trusting it
- * (`.agents/notes/plans/update-and-version-switching.md`, D1).
+ * (`.agents/plans/update-and-version-switching.md`, D1).
  *
  *   bun .dev/scripts/verify-host-update-manifest.ts \
  *     --manifest host-manifest.json \
@@ -20,8 +20,8 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseHostUpdateManifest } from './host-update-manifest';
-import { verifyMinisignSignature } from './minisign-verify';
+import { parseHostUpdateManifest } from './parse-host-update-manifest';
+import { verifyMinisignSignature } from './verify-minisign-signature';
 
 function option(args: string[], name: string): string | undefined {
   const at = args.indexOf(name);

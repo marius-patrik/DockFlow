@@ -1,14 +1,14 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { normalizeAdjustmentDefaults } from '@dockflow/client/lib/image-adjustment-defaults';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { normalizeAdjustmentDefaults } from '@dockflow/plugin-image/functions/image-adjustment-defaults';
 import {
   diffToolOptions,
   normalizePresetLibrary,
   normalizeToolOptionsState,
   type PresetLibrary,
   type ToolOptionsState,
-} from '@dockflow/client/lib/image-options';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-image/functions/image-options';
 
 /**
  * Slice 16 server side: options bar & dialogs (§30/§31) persistence.

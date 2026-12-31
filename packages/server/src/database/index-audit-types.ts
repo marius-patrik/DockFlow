@@ -46,7 +46,7 @@ export interface IndexAuditFacts {
   /** Seconds since pg_stat counters were reset; null when unknown. */
   statsResetAgeSeconds: number | null;
   extensions: IndexAuditExtension[];
-  /** Columns of pgvector `vector` type (the HNSW domain). */
+  /** Embedding columns (pgvector `vector` or search_chunks.embedding; the HNSW domain). */
   vectorColumns: number;
   /** Range/ltree columns (the GiST domain). */
   rangeOrLtreeColumns: number;

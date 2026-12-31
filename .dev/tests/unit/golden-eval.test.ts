@@ -1,21 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import {
-  aggregateResults,
-  detectRegression,
-  formatRunEntry,
-  parseGoldenTasks,
-  parseLastRun,
-  templateResults,
-  validateResults,
-} from '../../scripts/golden-eval';
+import { aggregateResults } from '../../scripts/aggregate-results';
+import { detectRegression } from '../../scripts/detect-regression';
+import { formatRunEntry } from '../../scripts/format-run-entry';
+import { parseGoldenTasks } from '../../scripts/parse-golden-tasks';
+import { parseLastRun } from '../../scripts/parse-last-run';
+import { templateResults } from '../../scripts/template-results';
+import { validateResults } from '../../scripts/validate-results';
 
 const tasks = parseGoldenTasks(
-  readFileSync(
-    path.join(import.meta.dir, '../../../.agents/notes/requirements/golden-tasks.md'),
-    'utf8',
-  ),
+  readFileSync(path.join(import.meta.dir, '../../../.agents/requirements/golden-tasks.md'), 'utf8'),
 );
 
 function perfect() {

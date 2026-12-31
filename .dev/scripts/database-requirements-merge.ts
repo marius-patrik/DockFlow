@@ -1,14 +1,16 @@
 /**
  * Semantic 3-way merge for the database requirements checklist
- * (.agents/notes/requirements/database.md), the one Markdown file
+ * (.agents/requirements/database.md), the one Markdown file
  * parallel slices all edit on the same lines: each keyset/evidence
  * slice appends a clause to the same checkbox line and bumps the
  * header counts, so a plain line merge conflicts on every landing
  * and the tip holds for a manual union that is mechanical.
  *
  * The merge is structured, never a blind line union:
- * - checkbox lines are keyed by title (the text before the first
- *   ` — ` evidence separator); the evidence after it is a list of
+ * - checkbox lines are keyed by their stable req id
+ *   (`.dev/scripts/requirements-rows.ts`; title, the text before the
+ *   first ` — ` evidence separator, when a box has no id yet); the
+ *   evidence after it is a list of
  *   `; `-separated clauses (semicolons inside backticks/parens do
  *   not split). Both sides' added clauses union in anchor order,
  *   a clause one side removed while the other kept it unchanged
@@ -30,7 +32,7 @@
  */
 import { mergeFileText } from './merge-file';
 
-const DATABASE_REQUIREMENTS_PATH = '.agents/notes/requirements/database.md';
+const DATABASE_REQUIREMENTS_PATH = '.agents/requirements/database.md';
 
 export function isDatabaseRequirementsPath(file: string): boolean {
   return file.replace(/^\.\//, '') === DATABASE_REQUIREMENTS_PATH;
@@ -43,10 +45,15 @@ const conflict = (reason: string): DatabaseMergeResult => ({ kind: 'conflict', r
 
 interface Box {
   checked: boolean;
+  /** Stable req id, or null for a box not yet assigned one. */
+  id: string | null;
   title: string;
   clauses: string[];
   line: string;
 }
+
+/** Merge key: the stable req id when present, else the title. */
+const boxKey = (box: Box) => box.id ?? box.title;
 
 const BOX_RE = /^- \[( |x)\] (.*)$/;
 const REMAINS_RE = /^(remains?|remaining)\b/i;
@@ -76,16 +83,18 @@ function splitClauses(evidence: string): string[] {
 function parseBox(line: string): Box | null {
   const match = BOX_RE.exec(line);
   if (!match) return null;
-  const rest = match[2] ?? '';
+  const id = /<!-- req:([a-z0-9-]+) -->/.exec(line)?.[1] ?? null;
+  const rest = (match[2] ?? '').replace(/\s*<!-- req:[a-z0-9-]+ -->/g, '');
   const sep = rest.indexOf(' — ');
   const title = (sep >= 0 ? rest.slice(0, sep) : rest).trim();
   const evidence = sep >= 0 ? rest.slice(sep + 3).trim() : '';
-  return { checked: match[1] === 'x', title, clauses: splitClauses(evidence), line };
+  return { checked: match[1] === 'x', id, title, clauses: splitClauses(evidence), line };
 }
 
 function renderBox(box: Box): string {
   const evidence = box.clauses.join('; ');
-  return `- [${box.checked ? 'x' : ' '}] ${box.title}${evidence ? ` — ${evidence}` : ''}`;
+  const carrier = box.id ? ` <!-- req:${box.id} -->` : '';
+  return `- [${box.checked ? 'x' : ' '}] ${box.title}${evidence ? ` — ${evidence}` : ''}${carrier}`;
 }
 
 /** Merge one box keyed by title across the three stages. */
@@ -149,17 +158,19 @@ function mergeBox(
     if (anchor < 0) clauses.push(clause);
     else clauses.splice(anchor, 0, clause);
   }
-  return { box: { checked: ours.checked, title, clauses, line: '' } };
+  return { box: { checked: ours.checked, id: ours.id ?? theirs.id, title, clauses, line: '' } };
 }
 
-const COUNTS_RE = /^\*\*Counts \(measured (\d{4}-\d{2}-\d{2})\):.*\*\*$/;
+const COUNTS_RE =
+  /^\*\*Counts \(measured (\d{4}-\d{2}-\d{2})\):.*\*\*(?: <!-- req:([a-z0-9-]+) -->)?$/;
 const COUNTS_PLACEHOLDER = '@@dockflow-database-counts@@';
-const boxPlaceholder = (title: string) => `@@dockflow-database-box@@ ${title}`;
+const boxPlaceholder = (key: string) => `@@dockflow-database-box@@ ${key}`;
 
 interface Skeleton {
   text: string;
   boxes: Map<string, Box>;
   countsDate: string | null;
+  countsId: string | null;
   countsProse: string | null;
   duplicateTitle: string | null;
 }
@@ -176,6 +187,7 @@ function skeletonise(text: string): Skeleton {
   const out: string[] = [];
   const boxes = new Map<string, Box>();
   let countsDate: string | null = null;
+  let countsId: string | null = null;
   let countsProse: string | null = null;
   let duplicateTitle: string | null = null;
   for (let i = 0; i < lines.length; i++) {
@@ -183,10 +195,11 @@ function skeletonise(text: string): Skeleton {
     const counts = COUNTS_RE.exec(line);
     if (counts) {
       countsDate = counts[1] ?? null;
+      countsId = counts[2] ?? null;
       const paragraph = [line];
       while (i + 1 < lines.length && (lines[i + 1] ?? '').trim() !== '')
         paragraph.push(lines[++i] ?? '');
-      const joined = paragraph.join(' ');
+      const joined = paragraph.join(' ').replace(/\s*<!-- req:[a-z0-9-]+ -->/g, '');
       const proseAt = joined.search(/§\d+ \d+\/\d+\.\s/);
       countsProse =
         proseAt >= 0
@@ -200,14 +213,14 @@ function skeletonise(text: string): Skeleton {
     }
     const box = parseBox(line);
     if (box) {
-      if (boxes.has(box.title)) duplicateTitle = box.title;
-      boxes.set(box.title, box);
-      out.push(boxPlaceholder(box.title));
+      if (boxes.has(boxKey(box))) duplicateTitle = box.title;
+      boxes.set(boxKey(box), box);
+      out.push(boxPlaceholder(boxKey(box)));
       continue;
     }
     out.push(line);
   }
-  return { text: out.join('\n'), boxes, countsDate, countsProse, duplicateTitle };
+  return { text: out.join('\n'), boxes, countsDate, countsId, countsProse, duplicateTitle };
 }
 
 /** Wrap units (kept whole) at the counts paragraph's width. */
@@ -231,7 +244,7 @@ function wrapUnits(units: string[], width = 72): string[] {
  * totals over every box, per-section checked/open under each
  * numbered `## N.` heading, prose carried through.
  */
-function renderCounts(text: string, date: string, prose: string): string {
+function renderCounts(text: string, date: string, prose: string, id: string | null): string {
   let checked = 0;
   let open = 0;
   const sections: { n: string; checked: number; open: number }[] = [];
@@ -262,8 +275,9 @@ function renderCounts(text: string, date: string, prose: string): string {
     ),
     ...prose.split(/\s+/).filter(Boolean),
   ];
+  const carrier = id ? ` <!-- req:${id} -->` : '';
   return [
-    `**Counts (measured ${date}): ${checked} checked / ${open} open / ${checked + open} total.**`,
+    `**Counts (measured ${date}): ${checked} checked / ${open} open / ${checked + open} total.**${carrier}`,
     ...wrapUnits(units),
   ].join('\n');
 }
@@ -290,11 +304,12 @@ function substituteBoxes(
       outLines.push(line);
       continue;
     }
-    const title = line.slice('@@dockflow-database-box@@ '.length);
-    mergedTitles.add(title);
-    const oursBox = o.boxes.get(title);
-    const theirsBox = t.boxes.get(title);
-    const baseBox = b.boxes.get(title);
+    const key = line.slice('@@dockflow-database-box@@ '.length);
+    mergedTitles.add(key);
+    const oursBox = o.boxes.get(key);
+    const theirsBox = t.boxes.get(key);
+    const baseBox = b.boxes.get(key);
+    const title = (oursBox ?? theirsBox ?? baseBox)?.title ?? key;
     if (oursBox && theirsBox) {
       const merged = mergeBox(title, baseBox, oursBox, theirsBox);
       if ('reason' in merged) return { reason: merged.reason };
@@ -314,9 +329,10 @@ function substituteBoxes(
   }
   // A base box the skeleton dropped while a side edited it is
   // delete/modify even when its placeholder never survived.
-  for (const [title, baseBox] of b.boxes) {
-    if (mergedTitles.has(title)) continue;
-    const kept = o.boxes.get(title) ?? t.boxes.get(title);
+  for (const [key, baseBox] of b.boxes) {
+    if (mergedTitles.has(key)) continue;
+    const title = baseBox.title;
+    const kept = o.boxes.get(key) ?? t.boxes.get(key);
     if (kept && kept.line !== baseBox.line) {
       return {
         reason: `database.md box "${title}" was deleted on one side and edited on the other; integrator decides once`,
@@ -341,7 +357,7 @@ export function mergeDatabaseRequirements(
     if (side.duplicateTitle) {
       return conflict(
         `database.md box title "${side.duplicateTitle}" appears twice on one side; ` +
-          'titles key the merge, integrator dedupes once',
+          'req ids key the merge, integrator dedupes once',
       );
     }
   }
@@ -368,7 +384,10 @@ export function mergeDatabaseRequirements(
   const outLines = substituted.lines;
   const withBoxes = outLines.join('\n');
   const text = withBoxes.includes(COUNTS_PLACEHOLDER)
-    ? withBoxes.replace(COUNTS_PLACEHOLDER, renderCounts(withBoxes, date, prose))
+    ? withBoxes.replace(
+        COUNTS_PLACEHOLDER,
+        renderCounts(withBoxes, date, prose, o.countsId ?? t.countsId ?? b.countsId),
+      )
     : withBoxes;
   return { kind: 'resolved', text };
 }

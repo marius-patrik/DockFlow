@@ -1,24 +1,20 @@
+import { applyEffectToSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-effect-to-selection';
+import { applyWarpBrushToSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-warp-brush-to-selection';
 import {
-  defaultBlend,
-  defaultEnvelope,
-  defaultRepeat,
-  makeBlend,
-  makeEnvelope,
-  makeRepeat,
-  releaseEnvelope,
-  replaceBlendSpine,
-  reverseBlend,
-  updateBlend,
-  updateEnvelope,
-  updateRepeat,
-} from '@dockflow/client/lib/illustrator/containers';
-import { defaultEffect } from '@dockflow/client/lib/illustrator/effect-catalog';
+  blendReleaseAvailability,
+  releaseBlend,
+} from '@dockflow/plugin-vector/functions/illustrator/blend-release';
+import { defaultBlend } from '@dockflow/plugin-vector/functions/illustrator/default-blend';
+import { defaultEnvelope } from '@dockflow/plugin-vector/functions/illustrator/default-envelope';
+import { defaultRepeat } from '@dockflow/plugin-vector/functions/illustrator/default-repeat';
+import { defaultEffect } from '@dockflow/plugin-vector/functions/illustrator/effect-catalog';
 import {
-  applyEffectToSelection,
-  moveEffect,
-  removeEffect,
-  updateEffect,
-} from '@dockflow/client/lib/illustrator/effects';
+  freeDistortDialogState,
+  freeDistortEffect,
+} from '@dockflow/plugin-vector/functions/illustrator/free-distort-dialog';
+import { makeBlend } from '@dockflow/plugin-vector/functions/illustrator/make-blend';
+import { makeEnvelope } from '@dockflow/plugin-vector/functions/illustrator/make-envelope';
+import { makeRepeat } from '@dockflow/plugin-vector/functions/illustrator/make-repeat';
 import {
   type BlendSpec,
   type EnvelopeSpec,
@@ -27,13 +23,19 @@ import {
   normalizeDocument,
   type RepeatSpec,
   WARP_STYLES,
-} from '@dockflow/client/lib/illustrator/model';
-import {
-  applyWarpBrushToSelection,
-  type WarpBrushTool,
-} from '@dockflow/client/lib/illustrator/warp-brush';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { moveEffect } from '@dockflow/plugin-vector/functions/illustrator/move-effect';
+import { releaseEnvelope } from '@dockflow/plugin-vector/functions/illustrator/release-envelope';
+import { removeEffect } from '@dockflow/plugin-vector/functions/illustrator/remove-effect';
+import { replaceBlendSpine } from '@dockflow/plugin-vector/functions/illustrator/replace-blend-spine';
+import { reverseBlend } from '@dockflow/plugin-vector/functions/illustrator/reverse-blend';
+import { updateBlend } from '@dockflow/plugin-vector/functions/illustrator/update-blend';
+import { updateEffect } from '@dockflow/plugin-vector/functions/illustrator/update-effect';
+import { updateEnvelope } from '@dockflow/plugin-vector/functions/illustrator/update-envelope';
+import { updateRepeat } from '@dockflow/plugin-vector/functions/illustrator/update-repeat';
+import type { WarpBrushTool } from '@dockflow/plugin-vector/functions/illustrator/warp-brush';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**
@@ -321,4 +323,39 @@ export const illustratorEffectsProcedures = {
             : null,
       };
     }),
+  freeDistortDialog: protectedProcedure
+    .input(
+      z.object({
+        corners: z.array(z.object({ x: z.number().finite(), y: z.number().finite() })).length(4),
+        bounds: z
+          .object({
+            x: z.number().finite(),
+            y: z.number().finite(),
+            width: z.number().positive().max(1_000_000),
+            height: z.number().positive().max(1_000_000),
+          })
+          .optional(),
+        effectId: z.string().max(200).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const state = freeDistortDialogState(input.corners, input.bounds);
+      return {
+        ...state,
+        effect:
+          state.validation.ok && input.effectId
+            ? freeDistortEffect(input.corners, input.effectId)
+            : null,
+      };
+    }),
+  /** Object > Blend > Release availability: label, counts, named reason. */
+  blendReleaseAvailability: protectedProcedure
+    .input(z.object({ document: documentInput, ids: idsInput }))
+    .mutation(async ({ input }) =>
+      blendReleaseAvailability(normalizeDocument(input.document), input.ids),
+    ),
+  /** Object > Blend > Release: sources (and custom spine) restored. */
+  releaseBlend: protectedProcedure
+    .input(z.object({ document: documentInput, ids: idsInput }))
+    .mutation(async ({ input }) => releaseBlend(normalizeDocument(input.document), input.ids)),
 };

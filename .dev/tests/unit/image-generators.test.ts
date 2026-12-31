@@ -14,7 +14,7 @@ import {
   sanitizeExportBase,
   searchGeneratorCases,
   staleAssets,
-} from '../../../packages/client/src/lib/image-generators';
+} from '@dockflow/plugin-image/functions/image-generators';
 
 describe('image generators catalogue', () => {
   test('10 cases, diacritics-folded search', () => {

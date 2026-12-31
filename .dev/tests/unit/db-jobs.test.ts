@@ -8,6 +8,7 @@ import { builtInJobHandlers } from '../../../packages/server/src/jobs/built-in-j
 import { derivativeKindsForUpload } from '../../../packages/server/src/jobs/derivative-plan';
 import { enqueueJob } from '../../../packages/server/src/jobs/enqueue-job';
 import { jobBackoffMs } from '../../../packages/server/src/jobs/fail-job';
+import { hlsProducer } from '../../../packages/server/src/jobs/hls-producer';
 import { imageThumbnailProducer } from '../../../packages/server/src/jobs/image-thumbnail-producer';
 import type {
   ClaimedJob,
@@ -294,11 +295,11 @@ describe('upload derivative plan and producers', () => {
     expect(derivativeKindsForUpload({ contentType: 'audio/mpeg; codecs=mp3' })).toEqual([
       'waveform',
     ]);
-    expect(derivativeKindsForUpload({ contentType: 'VIDEO/MP4' })).toEqual(['proxy']);
+    expect(derivativeKindsForUpload({ contentType: 'VIDEO/MP4' })).toEqual(['proxy', 'hls']);
     expect(
       derivativeKindsForUpload({ contentType: 'application/octet-stream', name: 'a.FLAC' }),
     ).toEqual(['waveform']);
-    expect(derivativeKindsForUpload({ name: 'clip.webm' })).toEqual(['proxy']);
+    expect(derivativeKindsForUpload({ name: 'clip.webm' })).toEqual(['proxy', 'hls']);
     expect(derivativeKindsForUpload({ contentType: 'text/plain', name: 'a.png' })).toEqual([]);
     expect(derivativeKindsForUpload({ contentType: 'application/pdf' })).toEqual([]);
     expect(derivativeKindsForUpload({})).toEqual([]);
@@ -372,6 +373,67 @@ describe('upload derivative plan and producers', () => {
       videoProxyProducer.produce({
         sourceBytes: new Uint8Array(fixture.stdout),
         sourceSha: 'c'.repeat(64),
+        recipeVersion: 2,
+      }),
+    ).rejects.toThrow('recipe v2 is not implemented');
+  });
+
+  test('hls recipe v1 produces a VOD playlist plus segment blobs (row 28)', async () => {
+    const fixture = spawnSync(
+      process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg',
+      [
+        '-v',
+        'error',
+        '-f',
+        'lavfi',
+        '-i',
+        'testsrc=size=640x360:rate=15:duration=2',
+        '-f',
+        'lavfi',
+        '-i',
+        'sine=frequency=440:duration=2',
+        '-c:v',
+        'libx264',
+        '-pix_fmt',
+        'yuv420p',
+        '-c:a',
+        'aac',
+        '-shortest',
+        '-movflags',
+        '+frag_keyframe+empty_moov+default_base_moof',
+        '-f',
+        'mp4',
+        'pipe:1',
+      ],
+      { maxBuffer: 32 * 1024 * 1024 },
+    );
+    expect(fixture.status).toBe(0);
+    const produced = await hlsProducer.produce({
+      sourceBytes: new Uint8Array(fixture.stdout),
+      sourceSha: 'd'.repeat(64),
+      recipeVersion: 1,
+    });
+    expect(produced.contentType).toBe('application/vnd.apple.mpegurl');
+    const playlist = new TextDecoder().decode(produced.bytes);
+    expect(playlist.startsWith('#EXTM3U')).toBe(true);
+    expect(playlist).toContain('#EXT-X-ENDLIST');
+    expect(produced.extraBlobs?.length).toBeGreaterThan(0);
+    const segments = (produced.metadata?.segments ?? []) as {
+      name: string;
+      sha256: string;
+      sizeBytes: number;
+    }[];
+    expect(segments).toHaveLength(produced.extraBlobs?.length ?? 0);
+    for (const [index, segment] of segments.entries()) {
+      expect(playlist).toContain(segment.name);
+      expect(segment.sha256).toMatch(/^[0-9a-f]{64}$/);
+      expect(segment.sizeBytes).toBe(produced.extraBlobs?.[index]?.bytes.byteLength ?? -1);
+      expect(produced.extraBlobs?.[index]?.contentType).toBe('video/mp2t');
+    }
+    await expect(
+      hlsProducer.produce({
+        sourceBytes: new Uint8Array(fixture.stdout),
+        sourceSha: 'd'.repeat(64),
         recipeVersion: 2,
       }),
     ).rejects.toThrow('recipe v2 is not implemented');

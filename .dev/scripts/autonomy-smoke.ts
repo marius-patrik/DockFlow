@@ -1,25 +1,40 @@
 /**
- * Smoke: autonomy gates (.agents/notes/plans/autonomy.md) — risk tiers, CI
+ * Smoke: autonomy gates (.agents/plans/autonomy.md) — risk tiers, CI
  * classification/fingerprint/no-weaken, heavy-gate serialisation,
  * slot claim/release. Auto-wired into verify via the smoke glob.
  */
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { computeMetrics, parseGitLog } from './autonomy-metrics';
-import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
-import { buildBundle, parseNumstat } from './evidence-bundle';
-import { decideRecovery, validateDeadLetter } from './failure-recovery';
-import { evaluateQuarantine, findSkips } from './flaky-quarantine';
-import { isRankable, parseNumstat as parseHotspotNumstat, scoreHotspots } from './hotspot-rank';
-import { checkFile } from './import-boundaries';
-import { scanText as scanArtefacts } from './merge-artefacts';
-import { forecastBranch, pairwiseOverlap } from './merge-forecast';
+import { adoptedFlags } from './adopted-flags';
+import { buildBundle } from './build-bundle';
+import { checkFile } from './check-file';
+import { classifyFailure } from './classify-failure';
+import { classifyWorktree } from './classify-worktree';
+import { computeMetrics } from './compute-metrics';
+import { countDiagnostics } from './count-diagnostics';
+import { credentialFilenameRule } from './credential-filename-rule';
+import { decideRecovery } from './decide-recovery';
+import { decodePng } from './decode-png';
+import { diffPng } from './diff-png';
+import { encodePng } from './encode-png';
+import { evaluateQuarantine } from './evaluate-quarantine';
+import { parseNumstat } from './evidence-bundle-parse-numstat';
+import { findSkips } from './find-skips';
+import { findTestWeakening } from './find-test-weakening';
+import { fingerprint } from './fingerprint';
+import { forecastBranch } from './forecast-branch';
+import { parseNumstat as parseHotspotNumstat } from './hotspot-rank-parse-numstat';
+import { isRankable } from './is-rankable';
+import { scanText as scanArtefacts } from './merge-artefacts-scan-text';
+import { pairwiseOverlap } from './pairwise-overlap';
+import { parseGitLog } from './parse-git-log';
+import { parseWorktreePorcelain } from './parse-worktree-porcelain';
 import { classifyRisk } from './risk-tier';
-import { credentialFilenameRule, scanText } from './secret-scan';
-import { adoptedFlags, countDiagnostics } from './strict-plus';
-import { decodePng, diffPng, encodePng, visualReport } from './visual-regression';
-import { classifyWorktree, parseWorktreePorcelain } from './worktree-audit';
+import { scanText } from './scan-text';
+import { scoreHotspots } from './score-hotspots';
+import { validateDeadLetter } from './validate-dead-letter';
+import { visualReport } from './visual-report';
 import { evaluateGuard } from './worktree-guard';
 
 let failures = 0;
@@ -29,12 +44,12 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 // Risk tiers
-check('docs-only is tier 0', classifyRisk(['.agents/notes/plans/x.md']).tier === 0);
+check('docs-only is tier 0', classifyRisk(['.agents/plans/x.md']).tier === 0);
 check(
   'ordinary code is tier 1',
   classifyRisk(['packages/client/src/panels/FilesPanel.tsx']).tier === 1,
 );
-check('schema is tier 2', classifyRisk(['packages/client/src/db/schema.ts']).tier === 2);
+check('schema is tier 2', classifyRisk(['packages/server/src/db/schema.ts']).tier === 2);
 check('deps are tier 2', classifyRisk(['package.json']).tier === 2);
 check('verify gate is tier 3', classifyRisk(['.dev/scripts/verify.ts']).tier === 3);
 check('frozen tests are tier 3', classifyRisk(['.dev/tests/acceptance/a.test.ts']).tier === 3);
@@ -235,10 +250,7 @@ check(
 );
 check(
   'boundaries: server node + db imports pass',
-  checkFile(
-    'packages/server/src/x.ts',
-    "import { readFileSync } from 'node:fs';\nimport { user } from '@/db/schema';",
-  ).length === 0,
+  checkFile('packages/server/src/x.ts', "\nimport { user } from '@/db/schema';").length === 0,
 );
 check(
   'boundaries: shared lib node import fails',

@@ -119,8 +119,9 @@ export async function collectDbObservability(input: {
     });
   const archiver = await input
     .query(
-      `select failed_count,
-              extract(epoch from now() - last_failed_time) as last_failure_age_seconds
+      `select failed_count, archived_count,
+              extract(epoch from now() - last_failed_time) as last_failure_age_seconds,
+              extract(epoch from now() - last_archived_time) as last_success_age_seconds
          from pg_stat_archiver`,
     )
     .catch((error: unknown) => {
@@ -273,6 +274,12 @@ export async function collectDbObservability(input: {
         ? null
         : num(replication.rows[0].lag_seconds),
     walArchiveFailures: num(archiver?.rows[0]?.failed_count),
+    walArchivedCount: num(archiver?.rows[0]?.archived_count),
+    walArchiveLastSuccessAgeSeconds:
+      archiver?.rows[0]?.last_success_age_seconds === null ||
+      archiver?.rows[0]?.last_success_age_seconds === undefined
+        ? null
+        : num(archiver.rows[0].last_success_age_seconds),
     walArchiveLastFailureAgeSeconds:
       archiver?.rows[0]?.last_failure_age_seconds === null ||
       archiver?.rows[0]?.last_failure_age_seconds === undefined
@@ -320,6 +327,7 @@ export async function collectDbObservability(input: {
       pgStatStatements: snapshot.pgStatStatements,
       replicationLagSeconds: snapshot.replicationLagSeconds,
       walArchiveFailures: snapshot.walArchiveFailures,
+      walArchiveLastSuccessAgeSeconds: snapshot.walArchiveLastSuccessAgeSeconds,
       unusedIndexes: snapshot.unusedIndexes,
       bloatedIndexes: snapshot.bloatedIndexes,
     }),

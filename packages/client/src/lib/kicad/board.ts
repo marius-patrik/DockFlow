@@ -1,5 +1,10 @@
+import { boardFromSchematic } from '@dockflow/plugin-pcb/functions/board/board-from-schematic';
+import { instantiateFootprint } from '@dockflow/plugin-pcb/functions/board/instantiate-footprint';
+import { netIdFor } from '@dockflow/plugin-pcb/functions/board/net-id-for';
+import { updateBoardFromSchematic } from '@dockflow/plugin-pcb/functions/board/update-board-from-schematic';
+
 /**
- * PCB board document model (slice 2, .agents/notes/plans/kicad-editor.md §2.2/§9):
+ * PCB board document model (slice 2, .agents/plans/kicad-editor.md §2.2/§9):
  * footprints with pads, tracks, vias, zones, graphics/outline, layers and
  * nets in KiCad millimetres. Parses/serialises `.kicad_pcb` with unknown
  * top-level nodes preserved, compiles ratsnest connectivity, runs basic
@@ -12,6 +17,7 @@ export type {
   BoardGraphicKind,
   BoardGroup,
   BoardLayer,
+  BoardNet,
   DimensionPayload,
   DrcMarker,
   FootprintInstance,
@@ -20,26 +26,23 @@ export type {
   Via,
   Zone,
   ZoneKeepout,
-} from './board/part-01';
+} from '@dockflow/plugin-pcb/functions/board/part-01';
 /** Split into declaration parts under ./board/ so no single file is a god-file. */
 export {
-  boardFromSchematic,
   DEFAULT_LAYERS,
   emptyBoard,
   FOOTPRINT_LIBRARY,
-  instantiateFootprint,
   LAYER_COLOURS,
-  netIdFor,
   netName,
   padLayer,
   padPosition,
   pointSegmentDistance,
   ratsnest,
-  updateBoardFromSchematic,
-} from './board/part-01';
+} from '@dockflow/plugin-pcb/functions/board/part-01';
 export {
   parseBoard,
   routePoints,
   runDrc,
-} from './board/part-02';
-export { serializeBoard } from './board/part-03';
+} from '@dockflow/plugin-pcb/functions/board/part-02';
+export { serializeBoard } from '@dockflow/plugin-pcb/functions/board/part-03';
+export { boardFromSchematic, instantiateFootprint, netIdFor, updateBoardFromSchematic };

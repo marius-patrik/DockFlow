@@ -1,21 +1,14 @@
 /**
  * Write SHA256SUMS for a directory of release assets
- * (.agents/notes/requirements/release-assets.md). Usage:
+ * (.agents/requirements/release-assets.md). Usage:
  *   bun .dev/scripts/release-checksums.ts <assets-dir>
  * Lines are `<sha256>  <name>`, sorted by name, so the file verifies
  * with `sha256sum -c SHA256SUMS` / `shasum -a 256 -c SHA256SUMS`.
  */
-import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-
-export function formatChecksumLine(sha256: string, name: string): string {
-  return `${sha256}  ${name}`;
-}
-
-export function sha256OfFile(file: string): string {
-  return createHash('sha256').update(readFileSync(file)).digest('hex');
-}
+import { formatChecksumLine } from './format-checksum-line';
+import { sha256OfFile } from './sha256-of-file';
 
 if (import.meta.main) {
   const dir = process.argv[2];

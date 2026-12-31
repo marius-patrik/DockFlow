@@ -2,23 +2,21 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableColumns, getTableName } from 'drizzle-orm';
-import * as schema from '../../../packages/client/src/db/schema';
 import { collectDbObservability } from '../../../packages/server/src/database/collect-db-observability';
 import {
   APPEND_ONLY_SQL,
   APPEND_ONLY_TABLES,
 } from '../../../packages/server/src/db/append-only-sql';
+import * as schema from '../../../packages/server/src/db/schema';
 import {
   WORKSPACE_BACKFILL_SQL,
   WORKSPACE_BACKFILL_TABLES,
   WORKSPACE_OWNER_BACKFILL_SQL,
   WORKSPACE_PARENT_BACKFILL_TABLES,
 } from '../../../packages/server/src/db/workspace-backfill-sql';
-import {
-  DOC_VERSION_THROTTLE_MS,
-  shouldRecordDocVersion,
-} from '../../../packages/server/src/doc-log';
+import { DOC_VERSION_THROTTLE_MS } from '../../../packages/server/src/doc-log';
 import { settingsCacheKey } from '../../../packages/server/src/settings-cache';
+import { shouldRecordDocVersion } from '../../../packages/server/src/should-record-doc-version';
 
 /**
  * DB rows 21/23/25/27 (database.md §4/§17/§21, slice 5 workspace_id
@@ -95,12 +93,17 @@ describe('workspace_id expand (row 27)', () => {
       [...body.matchAll(/CREATE TABLE "([^"]+)"/g)].map((match) => match[1]),
     );
     expect(created).toEqual(['doc_updates', 'doc_versions']);
-    // db_export_schedules (0032) postdates this migration; scope the
-    // verbatim builder to the tables existing here.
+    // db_export_schedules (0032) and the HLS segment storage term
+    // (row 28) postdate this migration; scope the verbatim builder
+    // to the shape existing here.
     const preExport = (sql: string) =>
       sql
+        .replace(
+          /\n {2}\+ coalesce\(\(select sum\(b\.size_bytes\) from media_derivatives md\n {4}cross join lateral jsonb_array_elements\(coalesce\(md\.metadata->'segments', '\[\]'::jsonb\)\) seg\n {4}join blobs b on b\.sha256 = seg->>'sha256' where md\.workspace_id = w\.id\), 0\)/,
+          '',
+        )
         .split('\n')
-        .filter((line) => !line.includes('db_export_schedules'))
+        .filter((line) => !line.includes('db_export_schedules') && !line.includes('media_assets'))
         .join('\n');
     expect(segments.at(-2)).toBe(preExport(WORKSPACE_OWNER_BACKFILL_SQL).trim());
     // 0016 carries the guards for the tables that existed then; the

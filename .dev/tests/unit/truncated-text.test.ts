@@ -11,8 +11,14 @@ describe('truncation + hyphenation (UX §5)', () => {
     expect(sheet.declaration('[data-prose]', 'overflow-wrap')).toBe('break-word');
     expect(sheet.declaration('[data-heading]', 'text-wrap')).toBe('balance');
     const entry = read('packages/client/src/index.tsx');
-    expect(entry.indexOf("import './text-flow.css'")).toBeGreaterThan(
-      entry.indexOf("import './index.css'"),
+    // Parsed import statements in order (tsStructure imports are sorted).
+    const importLines = entry
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith('import '));
+    expect(importLines.indexOf("import './index.css';")).toBeGreaterThanOrEqual(0);
+    expect(importLines.indexOf("import './text-flow.css';")).toBeGreaterThan(
+      importLines.indexOf("import './index.css';"),
     );
   });
 });

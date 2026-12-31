@@ -8,6 +8,7 @@ export {
   pointRefInput,
   sketchHostInput,
   threadSpecInput,
+  vec3,
 } from './cad-input/part-01';
 export {
   camGeometryInput,

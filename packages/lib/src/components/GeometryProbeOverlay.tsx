@@ -3,7 +3,7 @@
  * rendered shell against the spacing contract and draws every junction
  * with its measured px, coloured by status. Lazy-loaded with the shell
  * edit panel; rendered only while the probe toggle is on in edit mode.
- * Contract: .agents/notes/requirements/styling-geometry-probe.md.
+ * Contract: .agents/requirements/styling-geometry-probe.md.
  */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';

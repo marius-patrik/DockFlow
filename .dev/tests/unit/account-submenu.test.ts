@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { tsStructure } from '../../scripts/ts-structure';
 import { readSourceWithParts } from './read-source-with-parts';
 
 /**
@@ -9,32 +10,38 @@ import { readSourceWithParts } from './read-source-with-parts';
  * the items render there unconditionally; signed out keeps the rows
  * beside Sign in because there is no account menu yet.
  */
-const auth = readSourceWithParts('packages/client/src/components/AuthControls.tsx');
+const auth = readSourceWithParts('packages/client/src/components/AuthControls/account-menu.tsx');
+const usages = tsStructure(auth).jsxUsages;
 
-function occurrences(needle: string): number {
-  return auth.split(needle).length - 1;
+function occurrences(tag: string): number {
+  return usages.filter((usage) => usage === tag).length;
 }
 
 describe('account submenu', () => {
   test('Settings, Language and Edit shell layout are account-dropdown items', () => {
-    expect(occurrences('<AccountSettingsItem />')).toBe(1);
-    expect(occurrences('<AccountLanguageMenu />')).toBe(1);
+    expect(occurrences('AccountSettingsItem')).toBe(1);
+    expect(occurrences('AccountLanguageMenu')).toBe(1);
     // Not gated on placement: the sidebar dropdown gets them too.
-    const menuStart = auth.indexOf('const menuContent');
-    const settings = auth.indexOf('<AccountSettingsItem />');
-    const language = auth.indexOf('<AccountLanguageMenu />');
-    const editLayout = auth.indexOf('Edit shell layout', settings);
-    expect(menuStart).toBeGreaterThanOrEqual(0);
-    expect(settings).toBeGreaterThan(menuStart);
+    // Parsed JSX usage order: settings, then language, in the menu.
+    expect(tsStructure(auth).identifiers).toContain('menuContent');
+    const settings = usages.indexOf('AccountSettingsItem');
+    const language = usages.indexOf('AccountLanguageMenu');
+    expect(settings).toBeGreaterThanOrEqual(0);
     expect(language).toBeGreaterThan(settings);
-    expect(editLayout).toBeGreaterThan(language);
+    const lines = auth.split('\n').map((line) => line.trim());
+    const settingsLine = lines.findIndex((line) => line === '<AccountSettingsItem />');
+    const editLayout = lines.findIndex(
+      (line, index) => index > settingsLine && line.includes('Edit shell layout'),
+    );
+    expect(editLayout).toBeGreaterThan(settingsLine);
   });
 
   test('signed-in sidebar shows the account row only, no rows above it', () => {
     // Signed-out bar + signed-out sidebar are the only row placements.
-    expect(occurrences('<SignedOutSettingsButton />')).toBe(2);
-    expect(occurrences('<SignedOutLanguageMenu />')).toBe(2);
-    const sidebarAccount = auth.indexOf('data-account-variant="sidebar"');
-    expect(sidebarAccount).toBeGreaterThanOrEqual(0);
+    expect(occurrences('SignedOutSettingsButton')).toBe(2);
+    expect(occurrences('SignedOutLanguageMenu')).toBe(2);
+    expect(usages.filter((usage) => usage.includes('data-account-variant="sidebar"'))).toHaveLength(
+      1,
+    );
   });
 });

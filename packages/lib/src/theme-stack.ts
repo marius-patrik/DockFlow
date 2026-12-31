@@ -2,9 +2,9 @@
  * Stacking themes + profiles.
  *
  * A profile is a FOLDER of YAML documents. Built-ins ship as resource
- * packs under .data/resourcepacks/<pack>/profiles/; user profiles use the same names:
- * A built-in profile is a RESOURCE PACK: YAML documents under
- * .data/resourcepacks/<pack>/profiles/. A user profile folder is YAML documents:
+ * packs under .data/resourcepacks/<pack>/profiles/ (one canonical
+ * YAML document per layer, no JSON copies — #1730); a user profile
+ * folder is the same YAML document shape:
  *   profile.yaml    manifest {id,label,description,stack}
  *   layout.yaml     {kind:'layout',  label, settings:{…}}
  *   color.yaml      {kind:'color',   label, settings:{…}}
@@ -13,31 +13,8 @@
  *   context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
  *   keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
  *   video.yaml      {kind:'video', label, settings:{'video.*':…}}
- * A built-in profile is a RESOURCE PACK: a folder of YAML documents
- * under .data/resourcepacks/<pack>/profiles/; a user profile folder is the same
- * YAML document shape:
- *   profile.yaml      manifest {id,label,description,stack}
- *   layout.yaml       {kind:'layout',  label, settings:{…}}
- *   color.yaml        {kind:'color',   label, settings:{…}}
- *   ui-icons.yaml     {kind:'ui-icons',label, settings:{…}}
- *   file-icons.yaml   {kind:'file-icons',label,settings:{…}}
- *   context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
- *   keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
- *   video.yaml        {kind:'video', label, settings:{'video.*':…}}
- * A built-in profile is a RESOURCE PACK: a folder of documents under
- * .data/resourcepacks/<pack>/ (manifest in profiles/, layers in
- * layouts/ themes/ icons/ profiles/). The profile documents are YAML:
- *   profiles/profile.yaml    manifest {id,label,description,stack}
- *   profiles/layout.yaml     {kind:'layout',  label, settings:{…}}
- *   profiles/color.yaml      {kind:'color',   label, settings:{…}}
- *   profiles/ui-icons.yaml   {kind:'ui-icons',label, settings:{…}}
- *   profiles/file-icons.yaml {kind:'file-icons',label,settings:{…}}
- *   profiles/context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
- *   profiles/keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
- *   profiles/video.yaml      {kind:'video', label, settings:{'video.*':…}}
- * A user profile folder is the same YAML documents.
  * A manifest may `extends` another profile: activation stacks the
- * parent's layers first, then the child's (.agents/notes/plans/
+ * parent's layers first, then the child's (.agents/plans/
  * styling-profile-inheritance.md).
  * Built-ins ship as folders in the repo (imported below); user profiles
  * are the same folder shape stored in the settings record (localStorage +
@@ -50,11 +27,11 @@
  * stored values and the last resolved stack snapshot (`base` in the
  * profile state), so built-ins are never mutated.
  *
- * Settings are per profile (.agents/notes/plans/settings-per-profile.md): the
+ * Settings are per profile (.agents/plans/settings-per-profile.md): the
  * profile state carries a settings snapshot per profile bucket, a
  * switch captures the outgoing profile's live values and restores the
  * incoming profile's, and tweaks never leak across profiles.
- * See .agents/notes/decisions/0024-stacking-themes-profiles.md.
+ * See .agents/decisions/0024-stacking-themes-profiles.md.
  */
 
 export type {

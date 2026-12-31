@@ -1,26 +1,24 @@
 import { describe, expect, test } from 'bun:test';
+import { arrowAdjustShape } from '@dockflow/plugin-vector/functions/illustrator/arrow-adjust-shape';
+import { constrainAngle } from '@dockflow/plugin-vector/functions/illustrator/constrain-angle';
+import { createShapeNode } from '@dockflow/plugin-vector/functions/illustrator/create-shape-node';
+import { dragShapeBounds } from '@dockflow/plugin-vector/functions/illustrator/drag-shape-bounds';
+import { expandShape } from '@dockflow/plugin-vector/functions/illustrator/expand-shape';
 import {
   createDocument,
   defaultAppearance,
   flattenSubpath,
   nodeSubpaths,
   normalizeDocument,
-} from '../../../packages/client/src/lib/illustrator/model';
-import {
-  arrowAdjustShape,
-  constrainAngle,
-  createShapeNode,
-  dragShapeBounds,
-  expandShape,
-  type ShapeNode,
-  shapeBounds,
-  shapeProperties,
-  shapeSvgElement,
-  tildeDuplicateOffsets,
-  transformLiveShape,
-  updateLiveShape,
-} from '../../../packages/client/src/lib/illustrator/shapes';
-import { exportSvg } from '../../../packages/client/src/lib/illustrator/svg';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { shapeBounds } from '@dockflow/plugin-vector/functions/illustrator/shape-bounds';
+import { shapeProperties } from '@dockflow/plugin-vector/functions/illustrator/shape-properties';
+import { shapeSvgElement } from '@dockflow/plugin-vector/functions/illustrator/shape-svg-element';
+import type { ShapeNode } from '@dockflow/plugin-vector/functions/illustrator/shapes';
+import { exportSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+import { tildeDuplicateOffsets } from '@dockflow/plugin-vector/functions/illustrator/tilde-duplicate-offsets';
+import { transformLiveShape } from '@dockflow/plugin-vector/functions/illustrator/transform-live-shape';
+import { updateLiveShape } from '@dockflow/plugin-vector/functions/illustrator/update-live-shape';
 
 let seq = 0;
 const makeId = () => `shape-${++seq}`;

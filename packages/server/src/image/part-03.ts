@@ -1,5 +1,5 @@
-import { clampHistoryOptions } from '@dockflow/client/lib/image-analysis';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { clampHistoryOptions } from '@dockflow/plugin-image/functions/image-analysis';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {

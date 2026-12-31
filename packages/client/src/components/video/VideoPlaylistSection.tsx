@@ -1,3 +1,5 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bookmark,
@@ -13,30 +15,34 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { RequiredMark } from '@/components/required-mark';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { chapterIndexAt } from '@/lib/chapter-index-at';
+import { ctxAttrs } from '@/lib/ctx-attrs';
+import { filterPlaylistRows } from '@/lib/filter-playlist-rows';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { movePlaylistItem } from '@/lib/move-playlist-item';
 import { virtualWindow } from '@/lib/perf/virtual-window';
+import { playlistTotals } from '@/lib/playlist-totals';
 import { promptText } from '@/lib/prompt/prompt-text';
-import { useTRPC } from '@/lib/trpc';
+import { sortPlaylistRows } from '@/lib/sort-playlist-rows';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useContextActions } from '@/lib/use-context-actions';
 import type { QueueItem } from '@/lib/video-open';
 import {
-  chapterIndexAt,
-  chapterStepTarget,
-  filterPlaylistRows,
-  movePlaylistItem,
   PLAYLIST_SORT_KEYS,
   type PlaylistRow,
   type PlaylistSortKey,
-  playlistTotals,
   type RepeatMode,
-  sortPlaylistRows,
 } from '@/lib/video-playlist';
+import { chapterStepTarget } from '@/lib/video-playlist-chapter-step-target';
+import { fetchAllKeysetPages } from '../../lib/fetch-all-keyset-pages';
 
 /** Video slice 13 (parity §11 + §14): playlist table (virtualised,
  * column sort, filter, drag-reorder, duplicates, dead-entry clean,
@@ -82,6 +88,7 @@ export function VideoPlaylistSection(props: {
 }) {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const invalidate = () => void queryClient.invalidateQueries({ queryKey: [['video']] });
   const [playlistId, setPlaylistId] = useState<number | null>(null);
@@ -99,7 +106,13 @@ export function VideoPlaylistSection(props: {
   const importRef = useRef<HTMLInputElement>(null);
   const bookmarkImportRef = useRef<HTMLInputElement>(null);
 
-  const playlists = useQuery(trpc.video.playlists.queryOptions());
+  const playlists = useQuery({
+    queryKey: trpc.video.playlists.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.video.playlists.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const activeId = playlistId ?? playlists.data?.[0]?.id ?? null;
   const table = useQuery(
     trpc.video.playlistTable.queryOptions(
@@ -107,12 +120,18 @@ export function VideoPlaylistSection(props: {
       { enabled: activeId !== null },
     ),
   );
-  const bookmarks = useQuery(
-    trpc.video.bookmarks.queryOptions(
-      { path: props.currentPath },
-      { enabled: props.currentPath.length > 0 },
-    ),
-  );
+  const bookmarks = useQuery({
+    queryKey: trpc.video.bookmarks.queryKey({ path: props.currentPath }),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.video.bookmarks.query({
+          path: props.currentPath,
+          limit: 50,
+          ...(cursor ? { cursor } : {}),
+        }),
+      ),
+    enabled: props.currentPath.length > 0,
+  });
   const reorder = useMutation(
     trpc.video.playlistReorder.mutationOptions({ onSuccess: invalidate }),
   );
@@ -294,10 +313,9 @@ export function VideoPlaylistSection(props: {
           <Shuffle /> Shuffle {props.shuffle ? 'on' : 'off'}
         </Button>
         <label className="flex items-center gap-1 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={props.skipWatched}
-            onChange={(event) => props.onSkipWatchedChange(event.target.checked)}
+            onCheckedChange={(event) => props.onSkipWatchedChange(event)}
           />
           Skip watched
         </label>
@@ -433,18 +451,18 @@ export function VideoPlaylistSection(props: {
         <ListMusic className="size-4" /> Playlist table
       </div>
       <div className="flex gap-1">
-        <select
+        <ChoiceSelect
           aria-label="Playlist"
           className="min-w-0 flex-1 rounded border bg-transparent px-1 text-sm"
           value={activeId ?? ''}
-          onChange={(event) => setPlaylistId(Number(event.target.value))}
+          onValueChange={(event) => setPlaylistId(Number(event))}
         >
           {(playlists.data ?? []).map((list) => (
             <option key={list.id} value={list.id}>
               {list.name} ({list.items.length})
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -651,12 +669,12 @@ export function VideoPlaylistSection(props: {
               placeholder="Album"
               aria-label="Album"
             />
-            <select
+            <ChoiceSelect
               aria-label="Rating"
               className="rounded border bg-transparent text-sm"
               value={selectedRow.rating}
-              onChange={(event) =>
-                metadata.mutate({ itemId: selectedRow.id, rating: Number(event.target.value) })
+              onValueChange={(event) =>
+                metadata.mutate({ itemId: selectedRow.id, rating: Number(event) })
               }
             >
               {[0, 1, 2, 3, 4, 5].map((n) => (
@@ -664,7 +682,7 @@ export function VideoPlaylistSection(props: {
                   {n}★
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </div>
           <div className="flex gap-1">
             <Button

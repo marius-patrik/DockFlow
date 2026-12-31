@@ -6,14 +6,18 @@ import type {
   HistoryOptions,
   MeasurementEntry,
   MeasurementScale,
-} from '@dockflow/client/lib/image-analysis';
-import type { AutomationState } from '@dockflow/client/lib/image-automation';
+} from '@dockflow/plugin-image/functions/image-analysis';
+import type { AutomationState } from '@dockflow/plugin-image/functions/image-automation';
 import {
   extractPsdIcc,
   parseIccProfile,
   recognisedIccSpaceId,
-} from '@dockflow/client/lib/image-colour';
-import type { DataSet, ImageTimeline, ImageVariable } from '@dockflow/client/lib/image-timeline';
+} from '@dockflow/plugin-image/functions/image-colour';
+import type {
+  DataSet,
+  ImageTimeline,
+  ImageVariable,
+} from '@dockflow/plugin-image/functions/image-timeline';
 import { type Layer as PsdLayer, readPsd } from 'ag-psd';
 import sharp from 'sharp';
 import { ensureAgPsdCanvas } from '../ensure-ag-psd-canvas';

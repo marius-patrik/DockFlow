@@ -9,7 +9,7 @@
  * `coverTemplate` attrs, so it stays machine-identifiable (properties
  * read-back, update, removal, Typst marker round-trip) without a
  * locked building-block region. Contract:
- * .agents/notes/requirements/document-insert-pages.md.
+ * .agents/requirements/document-insert-pages.md.
  */
 
 export type CoverTemplateId = 'classic' | 'modern' | 'minimal' | 'report' | 'proposal' | 'academic';

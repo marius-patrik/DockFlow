@@ -1,3 +1,4 @@
+import type { CadFormFeature } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   analyzeForm,
   bridgeForm,
@@ -22,15 +23,14 @@ import {
   thickenForm,
   validateForm,
   weldFormVertices,
-} from '@dockflow/client/lib/cad/form';
-import type { CadFormFeature } from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/form';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 
 /**
  * Form / T-spline sculpting procedures (Fusion parity §6, slice 33;
- * contract .agents/notes/plans/cad-form.md): catalogue, primitives
+ * contract .agents/plans/cad-form.md): catalogue, primitives
  * (body and primitive-net shapes), feature resolution, edit-form
  * transforms, topology operations, symmetry, thicken/pull, analysis,
  * interpolation (body and feature shapes), B-rep face conversion,

@@ -1,34 +1,67 @@
-import { userSettings } from '@dockflow/client/db/schema';
+import { launchPickerEntries } from '@dockflow/client/lib/launch-picker-entries';
+import { parseLaunchFile } from '@dockflow/client/lib/parse-launch-file';
+import { resolveLaunch } from '@dockflow/client/lib/resolve-launch';
+import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
 import {
-  assertReadableSchemaVersion,
-  CURRENT_PAYLOAD_SCHEMA_VERSION,
-} from '@dockflow/client/db/schema-version';
-import {
-  launchPickerEntries,
-  parseLaunchFile,
-  resolveLaunch,
-} from '@dockflow/client/lib/debug-launch';
-import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
+  clearIgnoredExtensionUpdate,
+  ignoreExtensionUpdate,
+  planExtensionUpdates,
+} from '@dockflow/client/lib/vscode-extension-updates';
+import { resolveTokenStyle } from '@dockflow/client/lib/vscode-textmate-scopes';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { auditLightModernSurfaces } from '@dockflow/plugin-code/functions/vscode-light-modern-suite';
 import { TRPCError } from '@trpc/server';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { assertRecordVersionCurrent } from './assert-record-version-current';
-import { assertWriteBaseCurrent } from './assert-write-base-current';
-import { isMachineOwner } from './assistant';
-import { jsonObjectInput, jsonObjectWithinBytes } from './bounded-json';
-import { readValidatedPayload } from './db/read-validated-payload';
+import { workspaceMembers } from './db/workspace-schema';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
+import { isMachineOwner } from './machine-owner';
 import { notifyPayload } from './notify-payload';
 import { ensurePersonalWorkspaceId } from './personal-workspace';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 import { settingsCache, settingsCacheKey } from './settings-cache';
+import { readUserSettings } from './settings-rows/read-user-settings';
+import { readWorkspaceSettings } from './settings-rows/read-workspace-settings';
+import { writeUserSettings } from './settings-rows/write-user-settings';
+import { writeWorkspaceSettings } from './settings-rows/write-workspace-settings';
 
 const MAX_SETTINGS_BYTES = 256 * 1024;
 
 /**
- * Per-user settings values. The client renders the form dynamically from
- * `settings.yaml` (project root) and stores flat key/value JSON here; the
- * server treats it as an opaque object, like layouts.
+ * Per-account settings values, stored as per-key rows
+ * (`user_settings(user_id, key, value, version)`, database.md §1)
+ * plus shared-workspace defaults in `workspace_settings`. The client
+ * renders the form dynamically from `settings.yaml` (project root)
+ * and speaks the flat key/value object; assembly/diff live in
+ * `settings-rows/`. A member's own key wins over the workspace
+ * default in `resolve`.
  */
+
+type Db = ReturnType<typeof requireDb>;
+
+async function requireWorkspaceRole(
+  db: Db,
+  workspaceId: string,
+  userId: string,
+  roles: string[],
+): Promise<void> {
+  const [member] = await db
+    .select({ role: workspaceMembers.role })
+    .from(workspaceMembers)
+    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)))
+    .limit(1);
+  if (!member || !roles.includes(member.role)) {
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'Workspace access required' });
+  }
+}
+
+const workspaceSettingsInput = z.object({
+  workspaceId: z.string().uuid(),
+  data: jsonObjectWithinBytes(MAX_SETTINGS_BYTES),
+  baseUpdatedAt: z.string().max(64).optional(),
+  baseVersion: z.number().int().min(1).optional(),
+});
 export const settingsRouter = t.router({
   get: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
@@ -38,16 +71,12 @@ export const settingsRouter = t.router({
     // invalidation reaches it and no key crosses a workspace boundary.
     const workspaceId = await ensurePersonalWorkspaceId(db, ctx.session.user.id);
     return settingsCache.get(settingsCacheKey(ctx.session.user.id, workspaceId), async () => {
-      const [row] = await db
-        .select()
-        .from(userSettings)
-        .where(eq(userSettings.userId, ctx.session.user.id))
-        .limit(1);
-      if (!row) return { data: null, updatedAt: null, version: null };
+      const assembled = await readUserSettings(db, ctx.session.user.id);
+      if (!assembled) return { data: null, updatedAt: null, version: null };
       return {
-        data: readValidatedPayload('user_settings', row.schemaVersion, row.data, jsonObjectInput),
-        updatedAt: row.updatedAt.toISOString(),
-        version: row.version,
+        data: assembled.data,
+        updatedAt: assembled.updatedAt.toISOString(),
+        version: assembled.version,
       };
     });
   }),
@@ -68,22 +97,6 @@ export const settingsRouter = t.router({
         });
       }
       const db = requireDb();
-      const [stored] = await db
-        .select({
-          schemaVersion: userSettings.schemaVersion,
-          updatedAt: userSettings.updatedAt,
-          version: userSettings.version,
-        })
-        .from(userSettings)
-        .where(eq(userSettings.userId, ctx.session.user.id))
-        .limit(1);
-      if (input.baseUpdatedAt) {
-        assertWriteBaseCurrent(input.baseUpdatedAt, stored?.updatedAt);
-      }
-      assertRecordVersionCurrent(input.baseVersion, stored?.version);
-      // Settings written by a newer build are never overwritten by
-      // this one (schema_version read contract, #295).
-      if (stored) assertReadableSchemaVersion('user_settings', stored.schemaVersion);
       // Server-protected key: revealing app-internal DB tables is an
       // owner-only capability (see database.ts). Non-owner saves have
       // the key stripped so the stored value can never claim otherwise.
@@ -94,41 +107,14 @@ export const settingsRouter = t.router({
       ) {
         delete data['database.showInternalTables'];
       }
-      const updatedAt = new Date();
-      // §10: version increments atomically with the write; a named
-      // baseVersion also gates the upsert itself (setWhere), so a
-      // save landing after the pre-check still conflicts instead of
+      // Per-key diff write under the account lock (§1/§10): the
+      // baseVersion/baseUpdatedAt check and the row writes are one
+      // transaction, so a concurrent save conflicts instead of
       // being clobbered.
-      const [saved] = await db
-        .insert(userSettings)
-        .values({
-          userId: ctx.session.user.id,
-          data,
-          schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
-          updatedAt,
-        })
-        .onConflictDoUpdate({
-          target: userSettings.userId,
-          set: {
-            data,
-            schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
-            updatedAt,
-            version: sql`${userSettings.version} + 1`,
-          },
-          ...(input.baseVersion !== undefined
-            ? { setWhere: eq(userSettings.version, input.baseVersion) }
-            : {}),
-        })
-        .returning({ version: userSettings.version });
-      if (!saved) {
-        const [current] = await db
-          .select({ version: userSettings.version })
-          .from(userSettings)
-          .where(eq(userSettings.userId, ctx.session.user.id))
-          .limit(1);
-        assertRecordVersionCurrent(input.baseVersion, current?.version);
-        throw new TRPCError({ code: 'CONFLICT', message: 'Settings changed concurrently' });
-      }
+      const saved = await writeUserSettings(db, ctx.session.user.id, data, {
+        baseVersion: input.baseVersion,
+        baseUpdatedAt: input.baseUpdatedAt,
+      });
       const workspaceId = await ensurePersonalWorkspaceId(db, ctx.session.user.id);
       const key = settingsCacheKey(ctx.session.user.id, workspaceId);
       settingsCache.invalidate(key);
@@ -139,7 +125,107 @@ export const settingsRouter = t.router({
         .catch((error: unknown) => {
           console.error('[cache] invalidation notify failed:', error);
         });
-      return { updatedAt: updatedAt.toISOString(), version: saved.version };
+      return { updatedAt: saved.updatedAt.toISOString(), version: saved.version };
+    }),
+  /** Shared-workspace setting defaults: members read, owner/admin write. */
+  workspaceGet: protectedProcedure
+    .input(z.object({ workspaceId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      await requireWorkspaceRole(db, input.workspaceId, ctx.session.user.id, [
+        'owner',
+        'admin',
+        'member',
+      ]);
+      const assembled = await readWorkspaceSettings(db, input.workspaceId);
+      if (!assembled) return { data: null, updatedAt: null, version: null };
+      return {
+        data: assembled.data,
+        updatedAt: assembled.updatedAt.toISOString(),
+        version: assembled.version,
+      };
+    }),
+  workspaceSave: protectedProcedure
+    .input(workspaceSettingsInput)
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      await requireWorkspaceRole(db, input.workspaceId, ctx.session.user.id, ['owner', 'admin']);
+      const saved = await writeWorkspaceSettings(
+        db,
+        input.workspaceId,
+        ctx.session.user.id,
+        Object.fromEntries(Object.entries(input.data)),
+        { baseVersion: input.baseVersion, baseUpdatedAt: input.baseUpdatedAt },
+      );
+      return { updatedAt: saved.updatedAt.toISOString(), version: saved.version };
+    }),
+  /**
+   * Effective settings for one workspace: workspace defaults under
+   * the member's own per-key rows (own key wins).
+   */
+  resolve: protectedProcedure
+    .input(z.object({ workspaceId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      await requireWorkspaceRole(db, input.workspaceId, ctx.session.user.id, [
+        'owner',
+        'admin',
+        'member',
+      ]);
+      const [workspace, own] = await Promise.all([
+        readWorkspaceSettings(db, input.workspaceId),
+        readUserSettings(db, ctx.session.user.id),
+      ]);
+      return { data: { ...(workspace?.data ?? {}), ...(own?.data ?? {}) } };
+    }),
+  /**
+   * VS Code extension updates (parity §14, PLAN row 49): plan
+   * auto-update / Update All / ignored updates from installed and
+   * latest version data, optionally recording or clearing an
+   * ignored version first. Pure computation; no extension host,
+   * nothing downloads or installs.
+   */
+  extensionsUpdatePlan: protectedProcedure
+    .input(
+      z.object({
+        candidates: z
+          .array(
+            z.object({
+              id: z.string().max(200),
+              installedVersion: z.string().max(100),
+              latestStableVersion: z.string().max(100).optional(),
+              latestPrereleaseVersion: z.string().max(100).optional(),
+              prereleaseOptIn: z.boolean().optional(),
+              enabled: z.boolean().optional(),
+              builtin: z.boolean().optional(),
+            }),
+          )
+          .max(1000),
+        autoUpdate: z.union([z.string().max(50), z.boolean()]).optional(),
+        ignoredVersions: z.record(z.string().max(200), z.string().max(100)).optional(),
+        ignore: z.object({ id: z.string().max(200), version: z.string().max(100) }).optional(),
+        clearIgnore: z.string().max(200).optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      let ignoredVersions = input.ignoredVersions ?? {};
+      let issues: ReturnType<typeof ignoreExtensionUpdate>['issues'] = [];
+      if (input.ignore) {
+        const next = ignoreExtensionUpdate(ignoredVersions, input.ignore.id, input.ignore.version);
+        ignoredVersions = next.ignoredVersions;
+        issues = next.issues;
+      }
+      if (input.clearIgnore) {
+        ignoredVersions = clearIgnoredExtensionUpdate(ignoredVersions, input.clearIgnore);
+      }
+      return {
+        issues,
+        ignoredVersions,
+        plan: planExtensionUpdates(input.candidates, {
+          autoUpdate: input.autoUpdate,
+          ignoredVersions,
+        }),
+      };
     }),
   /**
    * Debug launch configurations (VS Code parity §12, PLAN 80):
@@ -184,4 +270,66 @@ export const settingsRouter = t.router({
   lightModernAudit: protectedProcedure
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
+  /**
+   * TextMate token colours (VS Code parity §17): resolve a theme's
+   * `tokenColors` rules against one token's scope stack —
+   * descendant/exclusion selectors, TextMate ranking, independent
+   * foreground/background/fontStyle cascade, named refusals.
+   */
+  tokenStyle: protectedProcedure
+    .input(
+      z.object({
+        rules: z
+          .array(
+            z.object({
+              name: z.string().max(200).optional(),
+              scope: z
+                .union([z.string().max(2000), z.array(z.string().max(2000)).max(64)])
+                .optional(),
+              settings: z.object({
+                foreground: z.string().max(64).optional(),
+                background: z.string().max(64).optional(),
+                fontStyle: z.string().max(200).optional(),
+              }),
+            }),
+          )
+          .max(1024),
+        scopeStack: z.array(z.string().max(500)).max(64),
+      }),
+    )
+    .mutation(({ input }) => resolveTokenStyle(input.rules, input.scopeStack)),
+  /**
+   * VS Code extension colour contributions (parity §14, PLAN row 46):
+   * build the `contributes.colors` registry from extension manifests
+   * and resolve it for a theme kind plus user
+   * `workbench.colorCustomizations`. Pure computation; nothing is
+   * registered, painted or persisted.
+   */
+  extensionsColors: protectedProcedure
+    .input(
+      z.object({
+        extensions: z
+          .array(
+            z.object({
+              extensionId: z.string().max(300),
+              colors: z.array(z.unknown()).max(1000).optional(),
+            }),
+          )
+          .max(1000)
+          .optional(),
+        kind: z.enum(['dark', 'light', 'highContrast', 'highContrastLight']).optional(),
+        themeName: z.string().max(200).optional(),
+        customizations: z.record(z.string().max(300), z.unknown()).optional(),
+      }),
+    )
+    .mutation(({ input }) =>
+      planExtensionColors(
+        omitUndefined({
+          extensions: input.extensions?.map((extension) => omitUndefined(extension)),
+          kind: input.kind,
+          themeName: input.themeName,
+          customizations: input.customizations,
+        }),
+      ),
+    ),
 });

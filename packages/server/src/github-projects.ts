@@ -1,25 +1,22 @@
 import { z } from 'zod';
+import { degradedGithubProjectsResult } from './degraded-github-projects-result';
 import { githubClient, ownerRepoInput, runGithub } from './github';
-import {
-  degradedGithubProjectsResult,
-  GithubProjectsFailureCache,
-  type GithubProjectsResult,
-} from './github-projects-errors';
+import { GithubProjectsFailureCache, type GithubProjectsResult } from './github-projects-errors';
 import {
   PROJECT_FIELD_FRAGMENT as FIELD_FRAGMENT,
-  mapField,
-  mapItem,
-  mapSummary,
   type RawField,
   type RawItem,
   type RawSummary,
   PROJECT_SUMMARY_FRAGMENT as SUMMARY_FRAGMENT,
 } from './github-projects-graphql';
+import { mapField } from './map-field';
+import { mapItem } from './map-item';
+import { mapSummary } from './map-summary';
 import { protectedProcedure } from './procedure';
 
 /**
  * GitHub Projects (ProjectV2) procedures (parity slice 11,
- * .agents/notes/requirements/github.md §13; contract .agents/notes/plans/github-client.md).
+ * .agents/requirements/github.md §13; contract .agents/plans/github-client.md).
  * GraphQL server-side with the signed-in user's token; auto-MCP via the
  * integrations router spread in packages/server/src/trpc.ts. Views and workflows
  * are read-only in GitHub's GraphQL API (workflow delete excepted);

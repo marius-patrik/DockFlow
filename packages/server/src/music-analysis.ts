@@ -1,18 +1,16 @@
-import { musicTracks } from '@dockflow/client/db/schema';
-import {
-  analyzePcm,
-  type LoudnessResult,
-  parseLoudnormJson,
-  type TrackAnalysis,
-} from '@dockflow/client/lib/music-analysis';
+import { analyzePcm } from '@dockflow/client/lib/analyze-pcm';
+import type { LoudnessResult, TrackAnalysis } from '@dockflow/client/lib/music-analysis';
+import { parseLoudnormJson } from '@dockflow/client/lib/parse-loudnorm-json';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { musicTracks } from './db/schema';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
- * Music slice 11: server audio analysis (.agents/notes/plans/music-app.md).
+ * Music slice 11: server audio analysis (.agents/plans/music-app.md).
  * Loudness (ffmpeg loudnorm: integrated LUFS + true peak), BPM, musical
  * key + Camelot, energy/danceability/valence estimation, and
  * silence/segment detection over server-resident tracks. Results are
@@ -179,7 +177,7 @@ async function runAnalysisQueue(userId: string, trackIds: number[], job: Analysi
       .from(musicTracks)
       .where(and(eq(musicTracks.id, trackId), eq(musicTracks.userId, userId)))
       .limit(1);
-    if (!track || track.residency !== 'server' || !track.location) {
+    if (track?.residency !== 'server' || !track.location) {
       job.skipped++;
       job.done++;
       continue;

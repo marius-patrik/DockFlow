@@ -1,10 +1,10 @@
 /**
- * Video server (.agents/notes/plans/video-player.md): ffprobe probing, pipeline
+ * Video server (.agents/plans/video-player.md): ffprobe probing, pipeline
  * decision, ffmpeg HLS segment cache, snapshots/storyboard, tRPC router
  * and the plain-HTTP streaming surface. Implementation is split one
  * function per file under ./video/; this barrel keeps the public API.
  *
- * Video slice 1 (.agents/notes/plans/video-player.md): server probes with ffprobe,
+ * Video slice 1 (.agents/plans/video-player.md): server probes with ffprobe,
  * decides direct / remux / audio-transcode / transcode from the client's
  * decode capabilities, and prepares every byte the client decodes —
  * Range-served file for direct play, ffmpeg HLS (fMP4) segment cache for
@@ -22,12 +22,16 @@
 
 export { audioDelayFilter } from './video/audio-delay-filter';
 export { decidePipeline } from './video/decide-pipeline';
-export { filterChain, videoFilterGraph } from './video/filter-chain';
+export { extractFrames } from './video/extract-frames';
+export { filterChain } from './video/filter-chain';
 export { handleVideoRequest } from './video/http-handler';
 export { isBitmapSubtitle } from './video/is-bitmap-subtitle';
 export { ladderFor } from './video/ladder-for';
 export { probeFile } from './video/probe-file';
 export { videoRouter } from './video/router';
 export { ensureSegments } from './video/segments';
-export { extractFrames, snapshotFrame, storyboard, takeSnapshot } from './video/snapshot';
+export { snapshotFrame } from './video/snapshot-frame';
+export { storyboard } from './video/storyboard';
+export { takeSnapshot } from './video/take-snapshot';
+export { videoFilterGraph } from './video/video-filter-graph';
 export { DEFAULT_VIDEO_OPTIONS } from './video/video-types';

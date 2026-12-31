@@ -11,14 +11,21 @@ import { parseWindowsTerminalScheme } from '../theme-import/parse-windows-termin
 import { parseWindowsTheme } from '../theme-import/parse-windows-theme';
 import { parseZedTheme } from '../theme-import/parse-zed-theme';
 import { VSCODE_COLOR_MAP } from '../vscode-color-map';
-import type {
-  ProfileFolder,
-  ProfileSettingsSnapshot,
-  ProfileState,
-  StackLayerRef,
-  ThemeLayerDoc,
+import {
+  normaliseVscodeThemePath,
+  parseVscodeThemeJsonc,
+  resolveVscodeThemeInclude,
+  vscodeThemeIncludeTargets,
+} from '../vscode-theme-include';
+import {
+  dockflowLayout,
+  type ProfileFolder,
+  type ProfileSettingsSnapshot,
+  type ProfileState,
+  type StackLayerRef,
+  THEME_LAYER_KINDS,
+  type ThemeLayerDoc,
 } from './part-01';
-import { dockflowLayout, THEME_LAYER_KINDS } from './part-01';
 import {
   allProfiles,
   baseCoversResolved,
@@ -254,7 +261,7 @@ export function profileActivationPatch(
  * on top of the new stack. Changed active profile: a settings switch —
  * capture the outgoing bucket's live values, reset to defaults, inherit
  * non-managed values on first visit, apply the stack, then restore the
- * incoming bucket's snapshot. See .agents/notes/plans/settings-per-profile.md.
+ * incoming bucket's snapshot. See .agents/plans/settings-per-profile.md.
  */
 export function stackPatch(
   values: Record<string, unknown>,
@@ -373,16 +380,29 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
     }
   };
   // Foreign theme files import as colour-only profiles, recognised by
-  // content (.agents/notes/plans/styling-theme-import.md): VS Code colour theme
+  // content (.agents/plans/styling-theme-import.md): VS Code colour theme
   // JSON, Zed theme family JSON, Windows Terminal scheme JSON, Windows
   // `.theme` INI, iTerm2 `.itermcolors` plist.
   const manifest = parse('profile');
   if (!manifest) {
+    // A file another theme `include`s is a base, not an entry: the
+    // including child imports (merged over the base) whichever
+    // order the bundle lists them in.
+    const includeTargets = vscodeThemeIncludeTargets(files);
     for (const [name, text] of Object.entries(files)) {
       try {
-        const doc: unknown = JSON.parse(text);
-        if (isRecord(doc) && isRecord(doc.colors)) {
-          const vscode = vscodeThemeProfile(doc);
+        // Theme documents are JSONC; the other JSON formats accept
+        // the same tolerant parse.
+        const doc: unknown = parseVscodeThemeJsonc(text);
+        if (doc === null) throw new Error('not JSONC');
+        const normalised = normaliseVscodeThemePath(name);
+        if (
+          isRecord(doc) &&
+          (isRecord(doc.colors) || typeof doc.include === 'string') &&
+          !(normalised && includeTargets.has(normalised))
+        ) {
+          const resolved = resolveVscodeThemeInclude(name, files).doc;
+          const vscode = resolved ? vscodeThemeProfile(resolved) : null;
           // A colours document with no mapped vars must not block a
           // recognisable theme in another file of the same import.
           if (vscode) return vscode;

@@ -1,6 +1,6 @@
 ## Summary
 
-<!-- What changed and why. Link the PLAN row (`.agents/PLAN.md` TODO/BACKLOG/DECISIONS section) or issue.
+<!-- What changed and why. Link the owning GitHub issue.
 
      Landing model: internal slices land through the integrator
      (batch-merged into `dev`, pushed directly — `dev` is the
@@ -9,7 +9,7 @@
      changes needing review. External PRs are never auto-merged
      or batch-landed; the maintainer approves any outside PR. -->
 
-- TODO row / issue:
+- Issue:
 - Base branch: `dev` (promotion PRs: `main`)
 - Risk tier (`bun .dev/scripts/risk-tier.ts`, see `.agents/AGENTS.md`):
 
@@ -29,9 +29,9 @@
 - [ ] UI change: screenshots attached (the PR screenshots workflow
       posts them for same-repo heads; attach manually otherwise),
       or marked not verified live
-- [ ] Owning `.agents/PLAN.md` row updated in this change (status/counts/branch)
+- [ ] Owning GitHub issue updated in this change (plan/acceptance/progress)
 - [ ] Docs updated in this change (`README.md` / `.agents/AGENTS.md` /
-      `.agents/notes/requirements/`, `.agents/notes/plans/`, `.agents/notes/requirements/`) where behaviour, architecture, or conventions changed
+      `.agents/requirements/`, `.agents/plans/`, `.agents/requirements/`) where behaviour, architecture, or conventions changed
 - [ ] No secrets, tokens, or `.env` values in the diff
 - [ ] Licence: my contribution is licensed under AGPL-3.0-only, the
       same licence as Dockflow itself (see `LICENSE`; inbound =

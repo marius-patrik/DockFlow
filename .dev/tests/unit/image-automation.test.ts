@@ -14,7 +14,7 @@ import {
   playbackPlan,
   sampleActionSets,
   validatePluginManifest,
-} from '../../../packages/client/src/lib/image-automation';
+} from '@dockflow/plugin-image/functions/image-automation';
 
 const summary = {
   width: 800,

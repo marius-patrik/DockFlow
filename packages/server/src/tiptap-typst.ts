@@ -3,7 +3,7 @@
  * WYSIWYG (Tiptap JSON) <-> Typst conversion, written for the node/mark
  * set the Document editor produces. No tiptap imports: operates on the
  * plain JSON document; runs on the server behind the
- * `document.typst.*` tRPC procedures (.agents/notes/requirements/server-processing-phase-1.md).
+ * `document.typst.*` tRPC procedures (.agents/requirements/server-processing-phase-1.md).
  *
  * Supported nodes: doc, paragraph, heading (1-6), blockquote, bulletList,
  * orderedList, taskList/taskItem, listItem, codeBlock, horizontalRule,

@@ -57,7 +57,9 @@ export function diagramCursorSocketData(
 ): DiagramCursorSocketData {
   return {
     kind: 'diagram-cursors',
-    documentKey: documentKey.slice(0, 512),
+    // Never truncate: a shortened key is a different room and every
+    // frame would drop on mismatch. Length is validated at upgrade.
+    documentKey,
     userId,
     displayName: (displayName || 'Editor').slice(0, 80),
   };

@@ -2,7 +2,7 @@
  * Image slice 35 (§50): server adjustments & tone engine — live
  * document adjustment report, split test-chart preview,
  * deterministic verification probes per catalogue case.
- * Pure rules live in packages/client/src/lib/image-adjustments.ts.
+ * Pure rules live in plugins/image/functions/image-adjustments.ts.
  */
 
 import {
@@ -48,7 +48,7 @@ import {
   thresholdValue,
   variationsStep,
   vibrance,
-} from '@dockflow/client/lib/image-adjustments';
+} from '@dockflow/plugin-image/functions/image-adjustments';
 import sharp from 'sharp';
 import type { ImageDocument } from './image-core';
 

@@ -11,7 +11,7 @@ import {
   type PlaybackMode,
   picturePackageLayout,
   playbackPlan,
-} from '@dockflow/client/lib/image-automation';
+} from '@dockflow/plugin-image/functions/image-automation';
 import { PDFDocument } from 'pdf-lib';
 import sharp, { type OverlayOptions } from 'sharp';
 import { convertToProfile, runAction } from './image-color';

@@ -2,11 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseCss } from '../../scripts/css-rules';
+import { tsStructure } from '../../scripts/ts-structure';
 
 const root = join(import.meta.dir, '..', '..', '..');
 const sheet = parseCss(readFileSync(join(root, 'packages/client/src/index.css'), 'utf8'));
 const bar = readFileSync(
-  join(root, 'packages/client/src/components/PinnedApps/part-02.tsx'),
+  join(root, 'packages/client/src/components/PinnedApps/pinned-activity-bar-horizontal.tsx'),
   'utf8',
 );
 
@@ -41,10 +42,12 @@ describe('activity-bar omnibar stacking', () => {
   });
 
   test('command (start) button sits left of the omnibar', () => {
-    const horizontal = bar.slice(bar.indexOf('PinnedActivityBarHorizontal'));
-    const start = horizontal.indexOf('activitybar-start-button');
-    const omni = horizontal.indexOf('<ActivityBarOmnibar />');
-    expect(start).toBeGreaterThan(-1);
+    const usages = tsStructure(bar).jsxUsages;
+    const start = usages.findIndex((usage) => usage.includes('activitybar-start-button'));
+    const omni = usages.findIndex(
+      (usage, index) => index > start && usage === 'ActivityBarOmnibar',
+    );
+    expect(start).toBeGreaterThanOrEqual(0);
     expect(omni).toBeGreaterThan(start);
   });
 });

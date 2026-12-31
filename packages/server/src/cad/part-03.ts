@@ -1,6 +1,13 @@
 /** cad router procedures, part 3 of 4 — merged by ../cad.ts. */
 
 import {
+  drawingSheetToSvg,
+  drawingToDxf,
+  drawingToPdf,
+} from '@dockflow/client/lib/cad/drawing-export';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import {
   accessibleCadTree,
   CAD_COLOUR_MAPS,
   CAD_KEYBOARD_HELP,
@@ -11,12 +18,18 @@ import {
   HIGH_CONTRAST_VIEWPORT,
   normalizeCadAccessibility,
   normalizeCadLocale,
-} from '@dockflow/client/lib/cad/accessibility';
+} from '@dockflow/plugin-cad/functions/accessibility';
 import {
   captureJointAction,
   explodeOffsets,
   sampleStoryboard,
-} from '@dockflow/client/lib/cad/animation';
+} from '@dockflow/plugin-cad/functions/animation';
+import type {
+  CadDesign,
+  CadDrawing,
+  CadRenderScene,
+  CadStoryboard,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import {
   batchPlan,
   CAD_COMMANDS,
@@ -29,17 +42,13 @@ import {
   normalizeCustomisation,
   parseAddInManifest,
   runCadScript,
-} from '@dockflow/client/lib/cad/customisation';
-import {
-  drawingSheetToSvg,
-  drawingToDxf,
-  drawingToPdf,
-} from '@dockflow/client/lib/cad/drawing-export';
+} from '@dockflow/plugin-cad/functions/customisation';
+import { cutAcrossBend } from '@dockflow/plugin-cad/functions/cut-across-bend';
 import {
   generateDrawing,
   renumberBalloons,
   verifyPrintScale,
-} from '@dockflow/client/lib/cad/drawings';
+} from '@dockflow/plugin-cad/functions/drawings';
 import {
   coolingStudy,
   ELECTRONICS_SCOPE,
@@ -51,26 +60,19 @@ import {
   outlineFromBodyFace,
   outlineFromSketch,
   pullOutlineToBoard,
-} from '@dockflow/client/lib/cad/electronics';
+} from '@dockflow/plugin-cad/functions/electronics';
 import {
   defaultRenderScene,
   focalLengthToFovDeg,
   RENDER_ENVIRONMENTS,
   RENDER_RESOLUTION_PRESETS,
-} from '@dockflow/client/lib/cad/render';
+} from '@dockflow/plugin-cad/functions/render';
 import {
   nestFlatPattern,
   SHEET_METAL_RULE_LIBRARY,
   sheetMetalFlatPattern,
-} from '@dockflow/client/lib/cad/sheet-metal';
-import type {
-  CadDesign,
-  CadDrawing,
-  CadRenderScene,
-  CadStoryboard,
-} from '@dockflow/client/lib/cad-types';
-import { parseBoard } from '@dockflow/client/lib/kicad/board';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+} from '@dockflow/plugin-cad/functions/sheet-metal';
+import { parseBoard } from '@dockflow/plugin-pcb/functions/board';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
@@ -470,6 +472,52 @@ export const cadProceduresPart03 = {
         throw new TRPCError({
           code: 'BAD_REQUEST',
           message: error instanceof Error ? error.message : 'flat pattern failed',
+        });
+      }
+    }),
+
+  /**
+   * Cut across bend (§7): a cut drawn in the flat state propagates
+   * to the folded sheet — boundary subdivided at tangent lines and
+   * bend arc steps, mapped onto the neutral surface with normals,
+   * crossed bends named, distortion risks warned. Auto-MCP
+   * (dockflow_cad_sheetMetalCutAcrossBend). Viewport cut-tool
+   * wiring remains panel work.
+   */
+  sheetMetalCutAcrossBend: protectedProcedure
+    .input(
+      z.object({
+        elements: z
+          .array(
+            z.discriminatedUnion('kind', [
+              z.object({ kind: z.literal('leg'), length: num.positive().max(1e6) }),
+              z.object({
+                kind: z.literal('bend'),
+                angleDeg: num.positive().max(180),
+                bendRadius: num.positive().max(1e6),
+                thickness: num.positive().max(1e6),
+                kFactor: num.min(0).max(1),
+                direction: z.enum(['up', 'down']),
+              }),
+            ]),
+          )
+          .min(1)
+          .max(256),
+        polygon: z
+          .array(z.tuple([num, num]))
+          .min(3)
+          .max(4096),
+        axisLength: num.positive().max(1e6).optional(),
+        maxArcStepDeg: num.positive().max(90).optional(),
+      }),
+    )
+    .query(({ input }) => {
+      try {
+        return cutAcrossBend(omitUndefined(input));
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'cut across bend failed',
         });
       }
     }),

@@ -1,5 +1,5 @@
 /**
- * Worktree-by-default dispatch (.agents/notes/plans/autonomy.md phase 2): the
+ * Worktree-by-default dispatch (.agents/plans/autonomy.md phase 2): the
  * one entry point a coordinator uses to start an implementation
  * agent. Claims a slot, creates its worktree/branch (always — there
  * is no shared-checkout mode), writes the slot env file into the
@@ -31,9 +31,13 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { admissionDecision, classifyBranches, refillDecision } from './branch-hygiene-classify';
-import { wipDecision } from './efficiency';
-import { evaluateLoad, parseLoadThresholds, readLoadSample } from './load-aware';
+import { admissionDecision } from './admission-decision';
+import { classifyBranches } from './classify-branches';
+import { wipDecision } from './efficiency-wip-decision';
+import { evaluateLoad } from './evaluate-load';
+import { parseLoadThresholds } from './parse-load-thresholds';
+import { readLoadSample } from './read-load-sample';
+import { refillDecision } from './refill-decision';
 
 const root = path.resolve(import.meta.dir, '../..');
 /** Unlanded tips + dirty worktrees cap for new production slices.

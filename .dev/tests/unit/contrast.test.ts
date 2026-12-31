@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { accentInk } from '../../../packages/client/src/lib/contrast/accent-ink';
-import { checkContrast } from '../../../packages/client/src/lib/contrast/check-contrast';
-import { contrastPairs } from '../../../packages/client/src/lib/contrast/contrast-pairs';
 import { contrastRatio } from '../../../packages/client/src/lib/contrast/contrast-ratio';
-import { fixContrast } from '../../../packages/client/src/lib/contrast/fix-contrast';
-import { resolveVarColor } from '../../../packages/client/src/lib/contrast/resolve-var-color';
+import { checkContrast } from '../../../packages/lib/src/contrast/check-contrast';
+import { contrastPairs } from '../../../packages/lib/src/contrast/contrast-pairs';
+import { fixContrast } from '../../../packages/lib/src/contrast/fix-contrast';
+import { resolveVarColor } from '../../../packages/lib/src/contrast/resolve-var-color';
 
 const vars = (entries: Record<string, string>) => new Map(Object.entries(entries));
 
@@ -85,6 +85,37 @@ describe('contrastPairs', () => {
     });
     expect(pairs.some((pair) => pair.foreground.includes('-glyph-'))).toBe(false);
   });
+  test('non-text graphical vars meet 3:1, decorative separators are exempt', () => {
+    const pairs = contrastPairs([
+      '--background',
+      '--symbol-icon-class-foreground',
+      '--chat-working-progress-stable-icon-foreground',
+      '--diff-editor-overview-removed-foreground',
+      '--text-separator-foreground',
+      '--activitybar-background',
+      '--activitybar-inactive-foreground',
+      '--chat-lines-added-foreground',
+    ]);
+    for (const foreground of [
+      '--symbol-icon-class-foreground',
+      '--chat-working-progress-stable-icon-foreground',
+      '--diff-editor-overview-removed-foreground',
+    ]) {
+      expect(pairs).toContainEqual({ foreground, background: '--background', threshold: 3 });
+    }
+    expect(pairs.some((pair) => pair.foreground === '--text-separator-foreground')).toBe(false);
+    expect(pairs).toContainEqual({
+      foreground: '--activitybar-inactive-foreground',
+      background: '--activitybar-background',
+      threshold: 3,
+    });
+    // Text stays at the 1.4.3 threshold.
+    expect(pairs).toContainEqual({
+      foreground: '--chat-lines-added-foreground',
+      background: '--background',
+      threshold: 4.5,
+    });
+  });
   test('-background surface wins over the base var', () => {
     const pairs = contrastPairs([
       '--background',
@@ -117,6 +148,22 @@ describe('checkContrast', () => {
     expect(results[0]!.foreground).toBe('--card-foreground');
     expect(results.find((result) => result.foreground === '--foreground')?.pass).toBe(true);
     expect(results.some((result) => result.foreground === '--broken-foreground')).toBe(false);
+  });
+  test('translucent surface composites over the app background', () => {
+    const results = checkContrast(
+      vars({
+        '--background': '#ffffff',
+        '--peek-view-result-selection-background': '#3399ff33',
+        '--peek-view-result-selection-foreground': '#1a1a1a',
+      }),
+    );
+    const selection = results.find(
+      (result) => result.foreground === '--peek-view-result-selection-foreground',
+    );
+    // Dark text on the pale composited tint passes; measured against the
+    // opaque blue hue it would fail.
+    expect(selection?.pass).toBe(true);
+    expect(selection?.ratio).toBeGreaterThan(4.5);
   });
   test('transparent button background falls back to the base surface', () => {
     const results = checkContrast(

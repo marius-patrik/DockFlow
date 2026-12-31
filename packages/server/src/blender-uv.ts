@@ -7,10 +7,9 @@ import {
   uvLayoutSvg,
   uvStatistics,
   uvTestGridSvg,
-} from '@dockflow/client/lib/blender/uv-unwrap';
+} from '@dockflow/plugin-3d/functions/uv-unwrap';
 import { z } from 'zod';
-import { loadObject } from './blender-scene-store';
-import { editableMesh, mutateMesh, objectRef } from './blender-sculpt';
+import { objectRef } from './blender-sculpt';
 import {
   uvEditOperatorInput,
   uvEditOptionsInput,
@@ -19,6 +18,9 @@ import {
   uvUnwrapMethodInput,
   uvUnwrapOptionsInput,
 } from './blender-uv-input';
+import { editableMesh } from './editable-mesh';
+import { loadObject } from './load-object';
+import { mutateMesh } from './mutate-mesh';
 import { protectedProcedure } from './procedure';
 
 /** UV procedures (slice 20), spread into the blender router so they

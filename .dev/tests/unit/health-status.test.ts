@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { handshakeRemoteServer } from '../../../packages/client/src/lib/remote-servers/handshake-remote-server';
-import { normalizeRemoteServerEntry } from '../../../packages/client/src/lib/remote-servers/normalize-remote-server-entry';
-import { parseHealthDatabase } from '../../../packages/client/src/lib/remote-servers/parse-health-database';
-import { probeRemoteServer } from '../../../packages/client/src/lib/remote-servers/probe-remote-server';
 import { resolveHealth } from '../../../packages/server/src/resolve-health';
-import { isHealthyHealth } from '../../scripts/health-check';
+import { handshakeRemoteServer } from '../../../plugins/remote/functions/remote-servers/handshake-remote-server';
+import { normalizeRemoteServerEntry } from '../../../plugins/remote/functions/remote-servers/normalize-remote-server-entry';
+import { parseHealthDatabase } from '../../../plugins/remote/functions/remote-servers/parse-health-database';
+import { probeRemoteServer } from '../../../plugins/remote/functions/remote-servers/probe-remote-server';
+import { entryScriptUrls, isHealthyHealth, isParseableBundle } from '../../scripts/health-check';
 
 describe('resolveHealth (/api/health contract)', () => {
   test('connected database is ok with HTTP 200', () => {
@@ -54,6 +54,36 @@ describe('isHealthyHealth (supervisor probe, rollback-compatible)', () => {
     expect(isHealthyHealth(200, { ok: true })).toBe(false);
     expect(isHealthyHealth(200, { ok: false, database: 'connected' })).toBe(false);
     expect(isHealthyHealth(502, { ok: true, database: 'connected' })).toBe(false);
+  });
+});
+
+describe('client bundle health (blank-page SyntaxError guard)', () => {
+  test('a valid entry bundle parses', () => {
+    expect(isParseableBundle('const labels = host.split("."); render(labels);')).toBe(true);
+  });
+
+  test('a duplicate declaration bundle is unhealthy', () => {
+    const bundle = 'const labels = host.split(".");\nconst labels = host.split(".");';
+    expect(isParseableBundle(bundle)).toBe(false);
+  });
+
+  test('entry discovery picks the index script, not vendor chunks', () => {
+    const html =
+      '<script defer src="/static/js/lib-react.js"></script>' +
+      '<script defer src="/static/js/vendors-node_modules_x.js"></script>' +
+      '<script defer src="/static/js/index.js"></script>';
+    expect(entryScriptUrls(html, 'http://127.0.0.1:5173')).toEqual([
+      'http://127.0.0.1:5173/static/js/index.js',
+    ]);
+  });
+
+  test('entry discovery accepts a hashed production index and refuses cross-origin', () => {
+    const html =
+      '<script src="https://cdn.example.com/index-abc.js"></script>' +
+      '<script src="/assets/index-def123.js"></script>';
+    expect(entryScriptUrls(html, 'http://127.0.0.1:5173')).toEqual([
+      'http://127.0.0.1:5173/assets/index-def123.js',
+    ]);
   });
 });
 

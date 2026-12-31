@@ -50,6 +50,7 @@ import { setNotificationPreferences } from './notification-preferences/notificat
 import { resolveNotificationPreferences } from './notification-preferences/resolve-notification-preferences';
 import { setOsNotificationPreferences } from './os-notifications/os-notification-gate';
 import { resolveOsNotificationPreferences } from './os-notifications/resolve-os-notification-preferences';
+import { resolveCommandPalettePlacement } from './palette/resolve-command-palette-placement';
 import { resolveOmnibarBackdrop } from './palette/resolve-omnibar-backdrop';
 import { recordSettingsHistory } from './settings-history/settings-history-store';
 import { getShellHost } from './shell-host/get-shell-host';
@@ -117,7 +118,7 @@ import { resolveWorkbenchOptions } from './workbench-options/resolve-workbench-o
  * (`user_settings` table via the `settings` tRPC router). Settings are
  * scoped per profile: the record holds the active profile's live values
  * plus every profile's snapshot inside `appearance.profileState`
- * (.agents/notes/plans/settings-per-profile.md).
+ * (.agents/plans/settings-per-profile.md).
  */
 
 // --- reactive current values -------------------------------------------------
@@ -193,6 +194,8 @@ function validAccent(values: SettingsValues): string | null {
 const WALLPAPER_KEYS = [
   'appearance.wallpaper',
   'appearance.wallpaperCustom',
+  'appearance.wallpaperColor',
+  'appearance.wallpaperOnEmptyArea',
   'appearance.wallpaperFit',
   'appearance.wallpaperPosition',
   'appearance.wallpaperOpacity',
@@ -226,6 +229,8 @@ function applyWallpaper(
     }
   }
   document.documentElement.dataset.wallpaper = active ? 'on' : 'off';
+  document.documentElement.dataset.wallpaperEmptyArea =
+    effective['appearance.wallpaperOnEmptyArea'] === false ? 'off' : 'on';
 }
 
 let hotExitGuardInstalled = false;
@@ -764,6 +769,9 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   });
   document.documentElement.style.setProperty('--omnibar-backdrop', backdrop.background);
   document.documentElement.style.setProperty('--omnibar-backdrop-filter', backdrop.filter);
+  document.documentElement.dataset.commandPalettePlacement = resolveCommandPalettePlacement(
+    values['general.commandPalettePlacement'],
+  );
 
   // Parametric theme overrides apply last (win over accent colour).
   const themeOverrides = parseThemeOverrides(values['appearance.themeVars']);
@@ -864,4 +872,13 @@ export function updateSettingsValues(patch: SettingsValues): SettingsValues {
 /** Whether destructive actions must ask first (general.confirmDestructive). */
 export function confirmDestructiveEnabled(): boolean {
   return currentValues['general.confirmDestructive'] !== false;
+}
+
+/**
+ * Whether extension custom editors may open matching files
+ * (extensions.customEditors, PLAN 49); off falls back to the
+ * default editor in vscode-extension-custom-editors resolution.
+ */
+export function extensionCustomEditorsEnabled(): boolean {
+  return currentValues['extensions.customEditors'] !== false;
 }

@@ -1,11 +1,12 @@
-import { isCopilotLogin, normaliseViewedState } from '@dockflow/client/lib/github-diff';
+import { isCopilotLogin } from '@dockflow/client/lib/is-copilot-login';
+import { normaliseViewedState } from '@dockflow/client/lib/normalise-viewed-state';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
 /**
  * PR detail completion procedures (Repository parity slice 20,
- * .agents/notes/requirements/github.md §5/§6): viewed-file state through the same
+ * .agents/requirements/github.md §5/§6): viewed-file state through the same
  * GraphQL mutations github.com uses (markFileAsViewed /
  * unmarkFileAsViewed, viewerViewedState on the files connection),
  * assignable actors including Copilot (suggestedActors +

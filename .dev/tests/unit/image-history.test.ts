@@ -29,7 +29,7 @@ import {
   stepHistory,
   toggleUndoRedo,
   undoEdit,
-} from '../../../packages/client/src/lib/image-history';
+} from '@dockflow/plugin-image/functions/image-history';
 
 const seeded = (options = {}) => {
   let machine = createHistoryMachine('open', 'Open', { autoFirstSnapshot: false, ...options });

@@ -7,6 +7,7 @@ import {
   addVersionEntry,
   commentSummary,
   contentChecksum,
+  deliverMentionNotifications,
   documentFonts,
   effectiveRole,
   emptyCollaborationState,
@@ -16,6 +17,9 @@ import {
   inviteExpired,
   licenseStockAsset,
   lockStatus,
+  markMentionNotificationsRead,
+  mentionInbox,
+  mentionRecipients,
   normalizeCollaborationState,
   queueOfflineOp,
   redeemableLink,
@@ -32,7 +36,7 @@ import {
   teamWorkspaceSummary,
   upsertInvite,
   upsertPresence,
-} from '../../../packages/client/src/lib/image-collaboration';
+} from '@dockflow/plugin-image/functions/image-collaboration';
 
 const now = new Date('2026-12-27T12:00:00.000Z');
 const base = () =>
@@ -390,5 +394,133 @@ describe('co-edit hardening (row 96)', () => {
     });
     expect(activePresence(state, now)).toHaveLength(0);
     expect(activePresence(state, now, Number.NaN)).toHaveLength(0);
+  });
+});
+
+describe('@mention notification delivery (row 64)', () => {
+  const withParticipants = () => {
+    let state = base();
+    state = upsertInvite(state, { id: 'inv-ana', email: 'ana@example.com', role: 'editor', now });
+    state = setInviteStatus(state, 'inv-ana', 'accepted', { id: 'ana-1', name: 'Ana Novak' }, now);
+    state = upsertInvite(state, { id: 'inv-ben', email: 'ben@example.com', role: 'viewer', now });
+    return state;
+  };
+
+  test('mentions resolve by email, local-part and name slug, once per person', () => {
+    const state = withParticipants();
+    expect(
+      mentionRecipients(state, ['ana@example.com', 'ana', 'ana.novak', 'owner'], 'ben-1'),
+    ).toEqual([
+      { recipientId: 'owner-1', recipientEmail: 'owner@example.com' },
+      { recipientId: 'ana-1', recipientEmail: 'ana@example.com' },
+    ]);
+    // Pending invitee Ben and the author are not reachable.
+    expect(mentionRecipients(state, ['ben', 'ana'], 'ana-1')).toEqual([]);
+  });
+
+  test('comment + reply delivery lands in only the recipient inbox, idempotently', () => {
+    let state = withParticipants();
+    const first = deliverMentionNotifications(state, {
+      commentId: 'c-1',
+      authorId: 'ana-1',
+      authorName: 'Ana Novak',
+      body: 'Crop check please @owner',
+      now,
+    });
+    expect(first.delivered).toHaveLength(1);
+    expect(first.delivered[0]).toMatchObject({
+      recipientId: 'owner-1',
+      commentId: 'c-1',
+      replyId: null,
+      readAt: null,
+    });
+    state = first.state;
+    const replay = deliverMentionNotifications(state, {
+      commentId: 'c-1',
+      authorId: 'ana-1',
+      authorName: 'Ana Novak',
+      body: 'Crop check please @owner',
+      now,
+    });
+    expect(replay.delivered).toHaveLength(0);
+    expect(replay.state.notifications).toHaveLength(1);
+
+    const reply = deliverMentionNotifications(state, {
+      commentId: 'c-1',
+      replyId: 'r-1',
+      authorId: 'owner-1',
+      authorName: 'Owner',
+      body: 'Done @ana.novak',
+      now: new Date(now.getTime() + 60_000),
+    });
+    state = reply.state;
+    expect(mentionInbox(state, { id: 'ana-1', email: 'ana@example.com' })).toMatchObject({
+      unread: 1,
+    });
+    expect(mentionInbox(state, { id: 'ana-1' }).notifications[0]).toMatchObject({
+      replyId: 'r-1',
+      authorName: 'Owner',
+      excerpt: 'Done @ana.novak',
+    });
+    expect(mentionInbox(state, { id: 'owner-1' }).unread).toBe(1);
+    expect(mentionInbox(state, { id: 'ben-1', email: 'ben@example.com' }).notifications).toEqual(
+      [],
+    );
+  });
+
+  test('mark-read touches only own notifications and keeps first readAt', () => {
+    let state = withParticipants();
+    state = deliverMentionNotifications(state, {
+      commentId: 'c-1',
+      authorId: 'ana-1',
+      authorName: 'Ana Novak',
+      body: '@owner and @ana',
+      now,
+    }).state;
+    // Ana mentioning herself delivers only to the owner.
+    expect(state.notifications.map((n) => n.recipientId)).toEqual(['owner-1']);
+    const readAt = new Date(now.getTime() + 120_000);
+    const marked = markMentionNotificationsRead(state, { id: 'owner-1' }, undefined, readAt);
+    expect(marked.marked).toBe(1);
+    expect(mentionInbox(marked.state, { id: 'owner-1' }).unread).toBe(0);
+    const again = markMentionNotificationsRead(
+      marked.state,
+      { id: 'owner-1' },
+      undefined,
+      new Date(readAt.getTime() + 60_000),
+    );
+    expect(again.marked).toBe(0);
+    expect(again.state.notifications[0]?.readAt).toBe(readAt.toISOString());
+  });
+
+  test('legacy persisted state without notifications normalises to an empty inbox', () => {
+    const legacy = { ...base(), notifications: undefined };
+    const state = normalizeCollaborationState(JSON.parse(JSON.stringify(legacy)), {
+      documentId: 'doc-1',
+      ownerId: 'owner-1',
+    });
+    expect(state.notifications).toEqual([]);
+    const junk = normalizeCollaborationState(
+      {
+        notifications: [
+          { id: 'n-1' },
+          null,
+          {
+            id: 'n-2',
+            recipientId: 'ana-1',
+            commentId: 'c-1',
+            recipientEmail: 'ANA@example.com',
+            excerpt: 'hi @ana',
+          },
+        ],
+      },
+      { documentId: 'doc-1', ownerId: 'owner-1' },
+    );
+    expect(junk.notifications).toHaveLength(1);
+    expect(junk.notifications[0]).toMatchObject({
+      id: 'n-2',
+      recipientEmail: 'ana@example.com',
+      readAt: null,
+    });
   });
 });

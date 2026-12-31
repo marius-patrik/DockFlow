@@ -1,3 +1,6 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { endpointFetch, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { useEndpointEpoch } from '@dockflow/plugin-remote/functions/remote-servers/use-active-remote-server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { DockviewReact, themeDark, themeLight } from 'dockview-react';
@@ -14,7 +17,6 @@ import { DeclarativeShell } from '@/components/declarative-layout/DeclarativeShe
 import { EmptyWorkspace } from '@/components/EmptyWorkspace';
 import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
-import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
 import { NativeUpdateCheck } from '@/components/NativeUpdateCheck';
 import { FloatingOmnibar } from '@/components/Omnibar';
@@ -36,31 +38,34 @@ import { registerShellViewCommands, type ShellHelpSection } from '@/hooks/shell-
 import { registerShellWindowCommands } from '@/hooks/shell-window-commands';
 import { useLayoutSync } from '@/hooks/use-layout-sync';
 import { useWhatsNewPrompt } from '@/hooks/use-whats-new-prompt';
-import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
+import { currentAccountEpoch } from '@/lib/current-account-epoch';
 import { resolveDeclarativeShell } from '@/lib/declarative-layout/resolve-declarative-shell';
 import { wholeShellLayoutDocument } from '@/lib/declarative-layout/whole-shell-layout-document';
+import { isCurrentAccount } from '@/lib/is-current-account';
 import { resolveEditModeRegion } from '@/lib/layout-edit-forms';
 import { installMotionOriginCapture } from '@/lib/motion-origin/install-motion-origin-capture';
-import { endpointFetch, endpointUrl } from '@/lib/remote-servers/active-endpoint';
-import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
+import { setCurrentAccount } from '@/lib/set-current-account';
 
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
 // the shell chunk that is not visible at first paint).
 const RemoteServerStartupGate = lazy(() =>
-  import('@/components/RemoteServerSwitcher').then((m) => ({
-    default: m.RemoteServerStartupGate,
-  })),
+  import('@/store/register-remote-host')
+    .then(() => import('@dockflow/plugin-remote/components/RemoteServerSwitcher'))
+    .then((m) => ({
+      default: m.RemoteServerStartupGate,
+    })),
 );
 const RemoteSessionDialogs = lazy(() =>
-  import('@/components/RemoteServerSwitcher').then((m) => ({
-    default: m.RemoteSessionDialogs,
-  })),
+  import('@/store/register-remote-host')
+    .then(() => import('@dockflow/plugin-remote/components/RemoteServerSwitcher'))
+    .then((m) => ({
+      default: m.RemoteSessionDialogs,
+    })),
 );
 const AuthDialog = lazy(() =>
   import('@/components/AuthControls').then((m) => ({ default: m.AuthDialog })),
@@ -69,7 +74,9 @@ const InviteAcceptDialog = lazy(() =>
   import('@/components/InviteAcceptDialog').then((m) => ({ default: m.InviteAcceptDialog })),
 );
 const ManageHostsHost = lazy(() =>
-  import('@/components/HostSwitcher').then((m) => ({ default: m.ManageHostsHost })),
+  import('@/store/register-remote-host')
+    .then(() => import('@dockflow/plugin-remote/components/HostSwitcher'))
+    .then((m) => ({ default: m.ManageHostsHost })),
 );
 const ClipboardManagerDialog = lazy(() =>
   import('@/components/ClipboardManager').then((m) => ({ default: m.ClipboardManagerDialog })),
@@ -86,17 +93,32 @@ const HelpCenterDialog = lazy(() =>
 // Keychain bridge host: owns every page→vault request; lazy so vault
 // crypto stays out of the shell chunk.
 const KeychainBridgeHost = lazy(() =>
-  import('@/components/keychain/KeychainBridgeHost').then((m) => ({
-    default: m.KeychainBridgeHost,
-  })),
+  import('@/store/register-keychain-host')
+    .then(() => import('@dockflow/plugin-keychain/components/KeychainBridgeHost'))
+    .then((m) => ({
+      default: m.KeychainBridgeHost,
+    })),
+);
+// MCP UI-command host: executes agent-queued UI intents; lazy so the
+// agent plugin stays out of the shell chunk until first paint settles.
+const McpUiCommandHost = lazy(() =>
+  import('@/store/register-agent-host')
+    .then(() => import('@dockflow/plugin-agent/components/McpUiCommandHost'))
+    .then((m) => ({
+      default: m.McpUiCommandHost,
+    })),
 );
 // Keychain share recipient: `#keychain-share=…` links open signed out.
 const KeychainShareRedeemHost = lazy(() =>
-  import('@/components/keychain/keychain-share-redeem-host').then((m) => ({
-    default: m.KeychainShareRedeemHost,
-  })),
+  import('@/store/register-keychain-host')
+    .then(() => import('@dockflow/plugin-keychain/components/keychain-share-redeem-host'))
+    .then((m) => ({
+      default: m.KeychainShareRedeemHost,
+    })),
 );
 
+import { preferredProfileForScheme } from '@dockflow/plugin-preferences/functions/preferred-profile-for-scheme';
+import { resolveSecondarySidebarDefaultVisibility } from '@dockflow/plugin-preferences/functions/resolve-secondary-sidebar-default-visibility';
 import type { AppRouter } from '@dockflow/server/trpc';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
 import { handleKeybindingEvent } from '@/lib/keybindings';
@@ -149,8 +171,6 @@ import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import { TRPCProvider, useTRPCClient } from '@/lib/trpc';
 import { useFileWatch } from '@/lib/watch';
 import { useWindowTitle } from '@/lib/window-title/use-window-title';
-import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
-import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import { useAppStore } from '@/store/app-store';
 
 function DockflowShell() {
@@ -299,7 +319,7 @@ function DockflowShell() {
 
   // Preferred colour themes: while Theme is System,
   // the profile named for the resolved OS scheme is activated through
-  // the same path as the profile picker (.agents/notes/plans/
+  // the same path as the profile picker (.agents/plans/
   // vscode-panel-preferred-themes.md). Guarded so a manual profile
   // pick is only overridden when the target actually changes.
   const preferredSwitchRef = useRef<string | null>(null);
@@ -403,7 +423,7 @@ function DockflowShell() {
   // (pinned panels, keybindings) — debounced, merged record, sequenced
   // through the shared settings save queue. The last-synced snapshot
   // decides what is a change, so the first real change after sign-in
-  // syncs like every other (.agents/notes/requirements/async-ownership.md).
+  // syncs like every other (.agents/requirements/async-ownership.md).
   useEffect(() => {
     if (!shellUserId) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -819,7 +839,9 @@ function DockflowShell() {
       <MruSwitcher />
       <WindowOverview />
       <WindowModeIndicator />
-      <McpUiCommandHost />
+      <Suspense fallback={null}>
+        <McpUiCommandHost />
+      </Suspense>
       <ContextProducers />
       <Suspense fallback={null}>
         <KeychainBridgeHost />

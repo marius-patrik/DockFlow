@@ -11,7 +11,7 @@ import {
   stackMoments,
   toLogical,
   unitsPerPixel,
-} from '../../../packages/client/src/lib/image-analysis';
+} from '@dockflow/plugin-image/functions/image-analysis';
 
 describe('image analysis geometry', () => {
   test('distance, angle, area, perimeter', () => {

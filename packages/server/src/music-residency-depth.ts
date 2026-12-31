@@ -1,28 +1,25 @@
-import { musicTracks } from '@dockflow/client/db/schema';
-import { validateClientRelPath } from '@dockflow/client/lib/music-privacy';
-import {
-  CLIENT_STATE_REF_PROVIDER,
-  clientStateRef,
-  locationsForTrack,
-  resolvePlaybackLocation,
-  withClientStateRef,
-} from '@dockflow/client/lib/music-residency';
-import {
-  clientSourceCapability,
-  copyMovePlan,
-  deleteCopyPlan,
-  deviceRegistryFromTracks,
-  planClientManifestSync,
-  recoveryActionsFor,
-} from '@dockflow/client/lib/music-residency-depth';
+import { clientSourceCapability } from '@dockflow/client/lib/client-source-capability';
+import { clientStateRef } from '@dockflow/client/lib/client-state-ref';
+import { copyMovePlan } from '@dockflow/client/lib/copy-move-plan';
+import { deleteCopyPlan } from '@dockflow/client/lib/delete-copy-plan';
+import { deviceRegistryFromTracks } from '@dockflow/client/lib/device-registry-from-tracks';
+import { locationsForTrack } from '@dockflow/client/lib/locations-for-track';
+import { CLIENT_STATE_REF_PROVIDER } from '@dockflow/client/lib/music-residency';
+import { planClientManifestSync } from '@dockflow/client/lib/plan-client-manifest-sync';
+import { recoveryActionsFor } from '@dockflow/client/lib/recovery-actions-for';
+import { resolvePlaybackLocation } from '@dockflow/client/lib/resolve-playback-location';
+import { validateClientRelPath } from '@dockflow/client/lib/validate-client-rel-path';
+import { withClientStateRef } from '@dockflow/client/lib/with-client-state-ref';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { musicTracks } from './db/schema';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Music library residency depth (slice 44, contract
- * .agents/notes/plans/music-residency-depth.md): client-device folder
+ * .agents/plans/music-residency-depth.md): client-device folder
  * manifest sync, per-device source registry, recovery actions and
  * copy/move + delete-copy plans. Owner-scoped; absolute client
  * paths are refused, removed files are marked missing, never

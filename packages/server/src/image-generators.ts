@@ -5,7 +5,7 @@
  * workspace-path guard (custom folders) or beside the account's
  * documents (default `<doc>-assets`), remembers Quick Export
  * settings + per-document generator state, and runs batches on the
- * slice-15 background job queue. Pure rules: packages/client/src/lib/image-generators.ts.
+ * slice-15 background job queue. Pure rules: plugins/image/functions/image-generators.ts.
  */
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -19,7 +19,7 @@ import {
   stripJpegIcc,
   stripPngIcc,
   workingSpace,
-} from '@dockflow/client/lib/image-colour';
+} from '@dockflow/plugin-image/functions/image-colour';
 import {
   applyGeneratorHooks,
   assetRelativePath,
@@ -33,20 +33,21 @@ import {
   planGeneratorAssets,
   sanitizeExportBase,
   staleAssets,
-} from '@dockflow/client/lib/image-generators';
+} from '@dockflow/plugin-image/functions/image-generators';
 import {
   applyMetadataPolicy,
   embedJpegMetadata,
   embedPngMetadata,
   stripJpegMetadata,
   stripPngMetadata,
-} from '@dockflow/client/lib/image-metadata';
+} from '@dockflow/plugin-image/functions/image-metadata';
 import { PDFDocument } from 'pdf-lib';
 import sharp from 'sharp';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { compositeRaw, type ImageDocument } from './image-core';
 import { queueBackgroundTask } from './image-engine';
 import { documentFileInfo } from './image-metadata';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 // ------------------------------------------------------------- account state
 

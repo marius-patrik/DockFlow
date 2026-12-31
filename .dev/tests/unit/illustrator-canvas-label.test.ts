@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { truncateCanvasLabel } from '../../../packages/client/src/lib/illustrator/truncate-canvas-label';
+import { truncateCanvasLabel } from '@dockflow/plugin-vector/functions/illustrator/truncate-canvas-label';
 
 describe('truncateCanvasLabel', () => {
   test('keeps a label that fits its artboard width', () => {

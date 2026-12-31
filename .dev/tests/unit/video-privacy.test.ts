@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  metadataFetchAllowed,
-  normaliseRating,
-  ratingLocked,
-  redactStreamUrl,
-  redactText,
-  streamUrlHasCredentials,
-  VIDEO_PRIVACY_CATALOGUE,
-} from '../../../packages/client/src/lib/video-privacy';
+import { metadataFetchAllowed } from '../../../packages/client/src/lib/metadata-fetch-allowed';
+import { normaliseRating } from '../../../packages/client/src/lib/normalise-rating';
+import { ratingLocked } from '../../../packages/client/src/lib/rating-locked';
+import { redactStreamUrl } from '../../../packages/client/src/lib/redact-stream-url';
+import { redactText } from '../../../packages/client/src/lib/redact-text';
+import { streamUrlHasCredentials } from '../../../packages/client/src/lib/stream-url-has-credentials';
+import { VIDEO_PRIVACY_CATALOGUE } from '../../../packages/client/src/lib/video-privacy';
 
 describe('video privacy (§28)', () => {
   test('redacts userinfo password, keeps user/host/path', () => {
@@ -76,7 +74,7 @@ describe('video privacy (§28)', () => {
     ).toEqual([
       [163, 74],
       [206, 44],
-      [236, 77],
+      [333, 77],
       [141, 69],
       [141, 69],
       [117, 66],
@@ -88,7 +86,9 @@ describe('video privacy (§28)', () => {
 
 describe('video privacy redaction hardening (row 94)', () => {
   test('signed-URL and hyphenated keys are sensitive, lookalikes are not', async () => {
-    const { isSensitiveQueryKey } = await import('../../../packages/client/src/lib/video-privacy');
+    const { isSensitiveQueryKey } = await import(
+      '../../../packages/client/src/lib/is-sensitive-query-key'
+    );
     for (const key of [
       'X-Amz-Signature',
       'X-Amz-Credential',
@@ -130,5 +130,74 @@ describe('video privacy redaction hardening (row 94)', () => {
       'GET https://cdn.example/v?X-Amz-Signature=•••&quality=hd Authorization: Bearer •••',
     );
     expect(redactText('Authorization: Basic dXNlcjpwYXNz')).toBe('Authorization: Basic •••');
+  });
+});
+
+describe('video privacy redaction hardening (row 62)', () => {
+  test('dotted, compound-key and signed-URL identifier keys are sensitive', async () => {
+    const { isSensitiveQueryKey } = await import('../../../packages/client/src/lib/video-privacy');
+    for (const key of [
+      'api.key',
+      'secretKey',
+      'streamKey',
+      'signing_key',
+      'AWSAccessKeyId',
+      'GoogleAccessId',
+      'Key-Pair-Id',
+      'Policy',
+    ]) {
+      expect(isSensitiveQueryKey(key)).toBe(true);
+    }
+    for (const key of ['quality', 'monkey', 'keyboard', 'expires', 'channel']) {
+      expect(isSensitiveQueryKey(key)).toBe(false);
+    }
+  });
+
+  test('compound-key and signed-URL identifier values are masked, plain params kept', () => {
+    const mask = '%E2%80%A2'.repeat(3);
+    expect(
+      redactStreamUrl(
+        'https://cdn.example/v?secretKey=s1&streamKey=s2&api.key=s3&monkey=banana&quality=hd',
+      ),
+    ).toBe(
+      `https://cdn.example/v?secretKey=${mask}&streamKey=${mask}&api.key=${mask}&monkey=banana&quality=hd`,
+    );
+    expect(
+      redactStreamUrl('https://s3.example/v?AWSAccessKeyId=AKID&Signature=sig&Expires=123'),
+    ).toBe(`https://s3.example/v?AWSAccessKeyId=${mask}&Signature=${mask}&Expires=123`);
+    expect(streamUrlHasCredentials('https://cdn.example/v?secretKey=s1')).toBe(true);
+    expect(streamUrlHasCredentials('https://cdn.example/v?monkey=banana')).toBe(false);
+  });
+
+  test('semicolon-joined segments cannot hide a credential', () => {
+    const out = redactStreamUrl('https://cdn.example/v?a=1;token=sekret&quality=hd');
+    expect(out).toBe('https://cdn.example/v?a=1%3Btoken%3D%E2%80%A2%E2%80%A2%E2%80%A2&quality=hd');
+    expect(streamUrlHasCredentials('https://cdn.example/v?a=1;token=sekret')).toBe(true);
+    expect(streamUrlHasCredentials('https://cdn.example/cb#a=1;access_token=sekret')).toBe(true);
+    expect(streamUrlHasCredentials('https://cdn.example/v?a=1;quality=hd')).toBe(false);
+    expect(redactText('GET /v?a=1;token=sekret failed')).toBe(
+      'GET /v?a=1;token=\u2022\u2022\u2022 failed',
+    );
+  });
+
+  test('log text: headers, JSON and form credentials masked, plain fields kept', () => {
+    const mask = '\u2022\u2022\u2022';
+    expect(redactText('x-api-key: sekret next')).toBe(`x-api-key: ${mask} next`);
+    expect(redactText('Authorization: Token sekret')).toBe(`Authorization: ${mask}`);
+    expect(redactText('Cookie: session=sekret; theme=dark')).toBe(
+      `Cookie: session=${mask}; theme=${mask}`,
+    );
+    expect(redactText('{"access_token":"sekret","quality":"hd","otp":123456}')).toBe(
+      `{"access_token":"${mask}","quality":"hd","otp":${mask}}`,
+    );
+    expect(redactText('POST /login password=sekret&user=pat')).toBe(
+      `POST /login password=${mask}&user=pat`,
+    );
+    expect(redactText('token: sekret channel: 1 quality: hd')).toBe(
+      `token: ${mask} channel: 1 quality: hd`,
+    );
+    expect(redactText('GET https://cdn.example/v?redirect=/cb?token=sekret&quality=hd')).toBe(
+      `GET https://cdn.example/v?redirect=/cb?token=${mask}&quality=hd`,
+    );
   });
 });

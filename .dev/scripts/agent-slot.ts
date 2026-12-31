@@ -1,5 +1,5 @@
 /**
- * Agent slot allocator (.agents/notes/plans/autonomy.md): one agent = one slot =
+ * Agent slot allocator (.agents/plans/autonomy.md): one agent = one slot =
  * one worktree/branch/port-block/DB-schema/scratch-dir. Worktrees isolate
  * files only; slots isolate the rest. State: data/agent-slots.json
  * (DOCKFLOW_SLOT_STATE overrides, for tests; DOCKFLOW_SLOT_REPO
@@ -33,12 +33,10 @@
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import {
-  evaluateLoad,
-  type LoadEvaluation,
-  parseLoadThresholds,
-  readLoadSample,
-} from './load-aware';
+import { evaluateLoad } from './evaluate-load';
+import type { LoadEvaluation } from './load-aware';
+import { parseLoadThresholds } from './parse-load-thresholds';
+import { readLoadSample } from './read-load-sample';
 
 const root = process.env.DOCKFLOW_SLOT_REPO ?? path.resolve(import.meta.dir, '../..');
 const statePath = process.env.DOCKFLOW_SLOT_STATE ?? path.join(root, 'data', 'agent-slots.json');

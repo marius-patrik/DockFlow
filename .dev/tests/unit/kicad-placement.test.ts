@@ -1,18 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, instantiateFootprint } from '../../../packages/client/src/lib/kicad/board';
+import { alignFootprints } from '@dockflow/plugin-pcb/functions/align-footprints';
+import { emptyBoard, instantiateFootprint } from '@dockflow/plugin-pcb/functions/board';
+import { distributeFootprints } from '@dockflow/plugin-pcb/functions/distribute-footprints';
+import { dragFootprintWithConnectedTracks } from '@dockflow/plugin-pcb/functions/drag-footprint-with-connected-tracks';
 import {
-  alignFootprints,
   arrangeCircle,
   arrangeGrid,
   arrayFootprint,
-  distributeFootprints,
-  dragFootprintWithConnectedTracks,
+  dragFootprintTo,
   duplicateFootprint,
-  footprintBounds,
   nextReference,
   setFootprintPosition,
   setFootprintsLocked,
-} from '../../../packages/client/src/lib/kicad/placement';
+} from '@dockflow/plugin-pcb/functions/placement';
+import { footprintBounds } from '@dockflow/plugin-pcb/functions/placement-footprint-bounds';
 
 function boardWith(refs: Array<[string, number, number]>) {
   const board = emptyBoard();
@@ -194,6 +195,53 @@ describe('kicad placement', () => {
     const locked = setFootprintsLocked(board, [fp.uuid], true);
     expect(() => dragFootprintWithConnectedTracks(locked.board, fp.uuid, 1, 0)).toThrow(/locked/);
     expect(() => dragFootprintWithConnectedTracks(board, fp.uuid, Number.NaN, 0)).toThrow(/finite/);
+  });
+
+  test('canvas drag steps compose: endpoints keep following across pointer moves', () => {
+    const board = boardWith([['R1', 10, 10]]);
+    const fp = board.footprints[0]!;
+    fp.pads[0]!.netId = 1;
+    fp.pads[1]!.netId = 2;
+    board.tracks = [
+      { uuid: 't-follow', start: [9.2, 10], end: [0, 10], width: 0.25, layer: 'F.Cu', netId: 1 },
+      {
+        uuid: 't-locked',
+        start: [10.8, 10],
+        end: [20, 10],
+        width: 0.25,
+        layer: 'F.Cu',
+        netId: 2,
+        locked: true,
+      },
+    ];
+    // Three pointer-move steps to an absolute target, as BoardEditor drives it.
+    let current = board;
+    let stepIndex = 0;
+    for (const [x, y] of [
+      [11, 9],
+      [12.5, 8],
+      [14, 8],
+    ] as const) {
+      const step = dragFootprintTo(current, fp.uuid, x, y);
+      expect(step.movedTrackEndpoints).toEqual([{ trackUuid: 't-follow', end: 'start' }]);
+      // The locked track is reported on the step that leaves it behind;
+      // afterwards its endpoint is no longer coincident, so it drops out.
+      expect(step.skippedLockedTracks).toEqual(stepIndex === 0 ? ['t-locked'] : []);
+      stepIndex++;
+      current = step.board;
+    }
+    expect(byRef(current, 'R1')).toMatchObject({ x: 14, y: 8 });
+    const track = (id: string) => current.tracks.find((t) => t.uuid === id)!;
+    // Pad 1 centre is now (13.2, 8); the followed endpoint stayed coincident.
+    expect(track('t-follow').start).toEqual([13.2, 8]);
+    expect(track('t-follow').end).toEqual([0, 10]);
+    expect(track('t-locked').start).toEqual([10.8, 10]);
+    // A step onto the current position moves nothing.
+    const still = dragFootprintTo(current, fp.uuid, 14, 8);
+    expect(still.movedTrackEndpoints).toEqual([]);
+    expect(byRef(still.board, 'R1')).toMatchObject({ x: 14, y: 8 });
+    expect(() => dragFootprintTo(current, fp.uuid, Number.NaN, 0)).toThrow(/finite/);
+    expect(() => dragFootprintTo(current, 'missing', 0, 0)).toThrow(/not found/);
   });
 
   test('exact position, any angle, lock guard', () => {

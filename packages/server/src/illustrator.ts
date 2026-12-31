@@ -1,22 +1,22 @@
-import { illustratorDocuments } from '@dockflow/client/db/schema';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   addUsedColorsToSwatches,
   deleteUnusedSwatches,
   recolorDocument,
   remapDocumentColors,
   usedColors,
-} from '@dockflow/client/lib/illustrator/appearance';
-import { harmonyColors } from '@dockflow/client/lib/illustrator/colour';
+} from '@dockflow/plugin-vector/functions/illustrator/appearance';
+import { harmonyColors } from '@dockflow/plugin-vector/functions/illustrator/colour';
 import {
   nodeSubpaths,
   normalizeDocument,
   type Subpath,
   type VectorNode,
-} from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applyPathfinderOptions,
   normalizePathfinderOptions,
-} from '@dockflow/client/lib/illustrator/path-operations';
+} from '@dockflow/plugin-vector/functions/illustrator/path-operations';
 import {
   type AlignMode,
   addAnchorPoints,
@@ -33,14 +33,14 @@ import {
   selectionCentre,
   simplifySubpaths,
   transformNode,
-} from '@dockflow/client/lib/illustrator/path-ops';
+} from '@dockflow/plugin-vector/functions/illustrator/path-ops';
 import {
   fromClipperPaths,
   pathfinder,
   type Ring,
   toClipperPaths,
-} from '@dockflow/client/lib/illustrator/pathfinder';
-import { exportSvg, importSvg } from '@dockflow/client/lib/illustrator/svg';
+} from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
+import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
 import {
   changeCase,
   createOutlines,
@@ -49,13 +49,16 @@ import {
   smartPunctuation,
   threadChain,
   transformDocumentText,
-} from '@dockflow/client/lib/illustrator/text';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/text';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, lt, or } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
-import { decodeKeysetCursor } from './decode-keyset-cursor';
+import { creatorKeysetPage } from './creator-keyset-page';
+import { CREATOR_PAGE_DEFAULT, creatorListInput } from './creator-list-input';
+import { creatorListWhere } from './creator-list-where';
+import { illustratorDocuments } from './db/schema';
+import { decodeCreatorCursor } from './decode-creator-cursor';
 import { illustratorAccessibilityProcedures } from './illustrator-accessibility';
 import { illustratorAppearanceProcedures } from './illustrator-appearance';
 import { illustratorAutomationProcedures } from './illustrator-automation';
@@ -68,7 +71,6 @@ import { illustratorFormatsProcedures } from './illustrator-formats';
 import { illustratorGradientProcedures } from './illustrator-gradients';
 import { illustratorI18nProcedures } from './illustrator-i18n';
 import { documentInput, nameInput, ringsInput } from './illustrator-inputs';
-import { illustratorKeysetPage } from './illustrator-keyset-page';
 import { illustratorLifecycleProcedures } from './illustrator-lifecycle';
 import { illustratorLivePaintProcedures } from './illustrator-live-paint';
 import { illustratorObjectProcedures } from './illustrator-object-procedures';
@@ -80,18 +82,22 @@ import { illustratorSelectionProcedures } from './illustrator-selection';
 import { illustratorShapeProcedures } from './illustrator-shapes';
 import { illustratorStrokeProcedures } from './illustrator-stroke';
 import { illustratorStructureProcedures } from './illustrator-structure';
-import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { illustratorTransformProcedures } from './illustrator-transforms';
 import { illustratorTypeProcedures } from './illustrator-type';
 import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorViewProcedures } from './illustrator-view';
 import { illustratorWebProcedures } from './illustrator-web';
 import { illustratorWebDepthProcedures } from './illustrator-web-depth';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { layoutTextNode } from './layout-text-node';
+import { listFonts } from './list-fonts';
+import { listGlyphs } from './list-glyphs';
+import { syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
+import { shapeTextSimple } from './shape-text-simple';
 
 /**
- * Illustrator editor server (.agents/notes/plans/illustrator-editor.md): document
+ * Illustrator editor server (.agents/plans/illustrator-editor.md): document
  * persistence, Clipper2 WASM booleans/offset, HarfBuzz WASM text shaping,
  * SVG import/export. Every procedure is auto-exposed as an MCP tool
  * (dockflow_illustrator_*) by the MCP registry introspection.
@@ -152,53 +158,30 @@ const ringsToSubpaths = (rings: Ring[]): Subpath[] =>
   rings.map((ring) => ({ closed: true, anchors: ring.map(([x, y]) => ({ point: { x, y } })) }));
 
 export const illustratorRouter = t.router({
-  list: protectedProcedure
-    .input(
-      z
-        .object({
-          cursor: z.string().min(1).max(512).optional(),
-          limit: z.number().int().min(1).max(100).optional(),
-        })
-        .optional(),
-    )
-    .query(async ({ ctx, input }) => {
-      // Keyset pagination on (updated_at, id) desc (database.md
-      // §22): no OFFSET, so concurrent saves cannot shift a page.
-      // Documents carry their full JSON, so the page cap is 100.
-      const limit = input?.limit ?? 50;
-      const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
-      const cursorId = cursor ? Number(cursor.id) : null;
-      if (cursor && (!Number.isInteger(cursorId) || (cursorId as number) < 1)) {
-        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
-      }
-      const db = requireDb();
-      const rows = await db
-        .select()
-        .from(illustratorDocuments)
-        .where(
-          and(
-            eq(illustratorDocuments.userId, ctx.session.user.id),
-            cursor
-              ? or(
-                  lt(illustratorDocuments.updatedAt, new Date(cursor.createdAt)),
-                  and(
-                    eq(illustratorDocuments.updatedAt, new Date(cursor.createdAt)),
-                    lt(illustratorDocuments.id, cursorId as number),
-                  ),
-                )
-              : undefined,
-          ),
-        )
-        .orderBy(desc(illustratorDocuments.updatedAt), desc(illustratorDocuments.id))
-        .limit(limit + 1);
-      const trashed = await trashedNodeSourceIds(db, {
-        ownerId: ctx.session.user.id,
-        kind: 'vector',
-        sourceIds: rows.map((row) => row.id),
-      });
-      const page = illustratorKeysetPage(rows, limit, trashed);
-      return { items: page.items.map(toClient), nextCursor: page.nextCursor };
-    }),
+  // Keyset page (§22): (updated_at, id) desc, trashed
+  // identity rows anti-joined in SQL before paging,
+  // { items, nextCursor }; the panel walks every page.
+  list: protectedProcedure.input(creatorListInput).query(async ({ ctx, input }) => {
+    const db = requireDb();
+    const limit = input?.limit ?? CREATOR_PAGE_DEFAULT;
+    const rows = await db
+      .select()
+      .from(illustratorDocuments)
+      .where(
+        creatorListWhere({
+          userId: illustratorDocuments.userId,
+          updatedAt: illustratorDocuments.updatedAt,
+          id: illustratorDocuments.id,
+          ownerId: ctx.session.user.id,
+          kind: 'vector',
+          cursor: decodeCreatorCursor(input?.cursor),
+        }),
+      )
+      .orderBy(desc(illustratorDocuments.updatedAt), desc(illustratorDocuments.id))
+      .limit(limit + 1);
+    const page = creatorKeysetPage(rows, limit);
+    return { items: page.items.map(toClient), nextCursor: page.nextCursor };
+  }),
   create: protectedProcedure
     .input(z.object({ name: nameInput, document: documentInput }))
     .mutation(async ({ ctx, input }) => {
@@ -211,13 +194,14 @@ export const illustratorRouter = t.router({
           document: normalizeDocument(input.document),
         })
         .returning();
+      if (!row) throw new Error('row write returned no row');
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'vector',
-        sourceId: row!.id,
-        name: row!.name,
+        sourceId: row.id,
+        name: row.name,
       });
-      return toClient(row!);
+      return toClient(row);
     }),
   update: protectedProcedure
     .input(
@@ -577,7 +561,7 @@ export const illustratorRouter = t.router({
     .mutation(async ({ input }) => {
       const doc = normalizeDocument(input.document);
       const node = doc.nodes.find((n) => n.id === input.nodeId);
-      if (!node || node.kind !== 'text')
+      if (node?.kind !== 'text')
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Text node not found' });
       const layout = await layoutTextNode(doc, node);
       return {

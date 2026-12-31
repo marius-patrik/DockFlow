@@ -1,26 +1,27 @@
-import { musicHistory, musicStations } from '@dockflow/client/db/schema';
-import {
-  dedupeRadioStations,
-  isHlsStream,
-  isPlaylistUrl,
-  normalizeRadioStation,
-  parseIcyStreamTitle,
-  parseRadioBrowserStation,
-  radioBrowserSearchParams,
-  sortSavedStations,
-  splitIcyTitle,
-  streamUrlFromPlaylist,
-} from '@dockflow/client/lib/music-radio';
+import { dedupeRadioStations } from '@dockflow/client/lib/dedupe-radio-stations';
+import { isHlsStream } from '@dockflow/client/lib/is-hls-stream';
+import { isPlaylistUrl } from '@dockflow/client/lib/is-playlist-url';
+import { normalizeRadioStation } from '@dockflow/client/lib/normalize-radio-station';
+import { parseIcyStreamTitle } from '@dockflow/client/lib/parse-icy-stream-title';
+import { parseRadioBrowserStation } from '@dockflow/client/lib/parse-radio-browser-station';
+import { radioBrowserSearchParams } from '@dockflow/client/lib/radio-browser-search-params';
+import { sortSavedStations } from '@dockflow/client/lib/sort-saved-stations';
+import { splitIcyTitle } from '@dockflow/client/lib/split-icy-title';
+import { streamUrlFromPlaylist } from '@dockflow/client/lib/stream-url-from-playlist';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { getAuth } from './auth';
+import { musicHistory, musicStations } from './db/schema';
 import { fetchUpstream, fetchUpstreamStream } from './fetch-upstream';
-import { protectedProcedure, requireDb } from './procedure';
+import { getAuth } from './get-auth';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
+import { requireTupleCursor } from './require-keyset-cursor';
+import { sortedKeysetPage } from './sorted-keyset-page';
 
 /**
- * Music slice 8: internet radio (.agents/notes/plans/music-app.md). Radio Browser
+ * Music slice 8: internet radio (.agents/plans/music-app.md). Radio Browser
  * directory search/browse (name/country/genre/language), custom station
  * URLs (PLS/M3U playlists resolved server-side), favourites + recently
  * played, ICY now-playing metadata, and a same-origin stream proxy so
@@ -118,19 +119,40 @@ async function ownedStation(userId: string, id: number) {
 }
 
 export const musicRadioProcedures = {
-  radioStations: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(musicStations)
-      .where(eq(musicStations.userId, ctx.session.user.id))
-      .orderBy(desc(musicStations.createdAt), desc(musicStations.id))
-      .limit(500);
-    return sortSavedStations(rows).map((station) => ({
-      ...station,
-      hls: isHlsStream(station.streamUrl),
-    }));
-  }),
+  radioStations: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(musicStations)
+        .where(eq(musicStations.userId, ctx.session.user.id))
+        .orderBy(desc(musicStations.createdAt), desc(musicStations.id));
+      const stations = sortSavedStations([...rows].sort((a, b) => a.id - b.id)).map((station) => ({
+        ...station,
+        hls: isHlsStream(station.streamUrl),
+      }));
+      return sortedKeysetPage(stations, {
+        cursor: requireTupleCursor(input?.cursor),
+        limit: input?.limit ?? 50,
+        direction: 'asc',
+        // Composite of the saved-station sort: favourites first,
+        // then most recently played, then name.
+        keyOf: (station) => ({
+          key: `${station.favourite ? '0' : '1'}:${String(
+            9_999_999_999_999 - (station.lastPlayedAt?.getTime() ?? 0),
+          ).padStart(13, '0')}:${station.name}`,
+          id: String(station.id).padStart(20, '0'),
+        }),
+      });
+    }),
   radioSearch: protectedProcedure
     .input(
       z.object({

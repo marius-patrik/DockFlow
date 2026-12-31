@@ -11,8 +11,9 @@ import {
 import { toast } from '@/components/ui/toast';
 import { listSessions, revokeSession, useSession } from '@/lib/auth-client';
 import { describeSessionDevice } from '@/lib/auth-form/describe-session-device';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
+import { orderSessions } from '@/lib/session/order-sessions';
 
 interface SessionRow {
   id: string;
@@ -74,6 +75,8 @@ export function SessionsDialog({
     await load();
   };
 
+  const orderedRows = rows === null ? null : orderSessions(rows, session?.session.id);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
@@ -90,17 +93,17 @@ export function SessionsDialog({
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
-        ) : rows === null ? (
+        ) : orderedRows === null ? (
           <p role="status" className="text-sm text-muted-foreground">
             {t('sessions.loading', { defaultValue: 'Loading sessions…' })}
           </p>
-        ) : rows.length === 0 ? (
+        ) : orderedRows.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t('sessions.empty', { defaultValue: 'No active sessions.' })}
           </p>
         ) : (
           <ul className="grid max-h-[50vh] gap-2 overflow-y-auto">
-            {rows.map((row) => {
+            {orderedRows.map((row) => {
               const current = session?.session.id === row.id;
               return (
                 <li

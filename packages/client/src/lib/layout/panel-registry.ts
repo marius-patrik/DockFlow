@@ -4,6 +4,18 @@
  * layout engine in layout.ts re-exports this module so existing
  * `@/lib/layout` imports keep working.
  */
+
+import { terminalSessionNumber } from '@dockflow/lib/terminal-sessions/terminal-session-number';
+import {
+  DOCUMENT_FILE_COMPONENT,
+  documentPathFromPanelId,
+  LEGACY_PDF_FILE_COMPONENT,
+} from '@dockflow/plugin-document/functions/document';
+import {
+  isTerminalPanelId,
+  TERMINAL_SESSION_COMPONENT,
+  TERMINAL_SESSION_PREFIX,
+} from '@dockflow/plugin-terminal/functions/terminal-sessions/is-terminal-panel-id';
 import type { IDockviewPanelProps } from 'dockview-react';
 import { type ComponentType, createElement, type FunctionComponent, lazy, Suspense } from 'react';
 import { DockviewTab } from '@/components/DockviewTab';
@@ -12,22 +24,25 @@ import { PanelErrorBoundary } from '@/components/PanelStates';
 import i18n from '@/i18n';
 import { createPrefetchScheduler } from '@/lib/create-prefetch-scheduler';
 import {
-  DOCUMENT_FILE_COMPONENT,
-  documentPathFromPanelId,
-  LEGACY_PDF_FILE_COMPONENT,
-} from '@/lib/document';
-import { PANEL_IDS, type PanelId } from '@/lib/layout/panel-ids';
+  BROWSER_PAGE_COMPONENT,
+  BROWSER_PAGE_PREFIX,
+  EDITOR_FILE_COMPONENT,
+  PANEL_IDS,
+  type PanelId,
+  SEARCH_EDITOR_PREFIX,
+} from '@/lib/layout/panel-ids';
 import { animatePanelOrigin } from '@/lib/motion-origin/animate-panel-origin';
 import { takeMotionOrigin } from '@/lib/motion-origin/take-motion-origin';
 import { HEAVY_PANELS, type PrefetchStrategy, panelIdsForPrefetch } from '@/lib/prefetch-policy';
-import {
-  isTerminalPanelId,
-  TERMINAL_SESSION_COMPONENT,
-  TERMINAL_SESSION_PREFIX,
-  terminalSessionNumber,
-} from '@/lib/terminal-sessions/is-terminal-panel-id';
 
-export { PANEL_IDS, type PanelId };
+export {
+  BROWSER_PAGE_COMPONENT,
+  BROWSER_PAGE_PREFIX,
+  EDITOR_FILE_COMPONENT,
+  PANEL_IDS,
+  type PanelId,
+  SEARCH_EDITOR_PREFIX,
+};
 
 /** Loads a panel chunk; resolves to the panel component as `default`. */
 export type PanelLoader = () => Promise<{ default: unknown }>;
@@ -38,7 +53,7 @@ export interface PanelSource {
   loadingLabel: string;
 }
 
-const lazyComponentCache = new Map<PanelLoader, ComponentType<Record<string, unknown>>>();
+export const lazyComponentCache = new Map<PanelLoader, ComponentType<Record<string, unknown>>>();
 
 /** The React.lazy component for a loader, created once per loader so its
  * identity (and loaded chunk) is stable across renders and panels. */
@@ -53,7 +68,6 @@ function lazyComponent(loader: PanelLoader): ComponentType<Record<string, unknow
 
 /** Editor files are real Dockview tabs: one panel per file, id `editor:<path>`. */
 export const EDITOR_FILE_PREFIX = 'editor:';
-export const EDITOR_FILE_COMPONENT = 'editor-file';
 export const EDITOR_FILE_TAB = 'editor-file-tab';
 
 export function editorPanelId(path: string): string {
@@ -64,10 +78,7 @@ export function pathFromPanelId(id: string | null | undefined): string | null {
   return id?.startsWith(EDITOR_FILE_PREFIX) ? id.slice(EDITOR_FILE_PREFIX.length) : null;
 }
 
-export const BROWSER_PAGE_PREFIX = 'browser:';
-export const BROWSER_PAGE_COMPONENT = 'browser-page';
 /** Search editors are dynamic tabs: id `search:<id>`, spec in params. */
-export const SEARCH_EDITOR_PREFIX = 'search:';
 export const SEARCH_EDITOR_COMPONENT = 'search-editor';
 /** Extra terminal sessions: id `terminal:<n>`, one PTY per tab/split. */
 export { TERMINAL_SESSION_COMPONENT, TERMINAL_SESSION_PREFIX };
@@ -82,19 +93,27 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'files',
     titleKey: 'files',
     loader: () =>
-      import('@/panels/FileExplorerPanel').then((m) => ({ default: m.FileExplorerPanel })),
+      import('@dockflow/plugin-explorer/components/FileExplorerPanel').then((m) => ({
+        default: m.FileExplorerPanel,
+      })),
     loadingLabel: 'Loading Explorer…',
   },
   git: {
     id: 'git',
     titleKey: 'git',
-    loader: () => import('@/panels/GitPanel').then((module) => ({ default: module.GitPanel })),
+    loader: () =>
+      import('@dockflow/plugin-git/components/GitPanel').then((module) => ({
+        default: module.GitPanel,
+      })),
     loadingLabel: 'Loading Source Control…',
   },
   github: {
     id: 'github',
     titleKey: 'github',
-    loader: () => import('@/panels/GitHubPanel').then((m) => ({ default: m.GitHubPanel })),
+    loader: () =>
+      import('@dockflow/plugin-forge/components/GitHubPanel').then((m) => ({
+        default: m.GitHubPanel,
+      })),
     loadingLabel: 'Loading Repository…',
   },
   flow: {
@@ -118,19 +137,28 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   agent: {
     id: 'agent',
     titleKey: 'agent',
-    loader: () => import('@/panels/AgentPanel').then((module) => ({ default: module.AgentPanel })),
+    loader: () =>
+      import('@dockflow/plugin-agent/components/AgentPanel').then((module) => ({
+        default: module.AgentPanel,
+      })),
     loadingLabel: 'Loading agent…',
   },
   browser: {
     id: 'browser',
     titleKey: 'browser.title',
-    loader: () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPanel })),
+    loader: () =>
+      import('@/store/register-browser-host')
+        .then(() => import('@dockflow/plugin-browser/components/BrowserPanel'))
+        .then((m) => ({ default: m.BrowserPanel })),
     loadingLabel: 'Loading browser…',
   },
   keychain: {
     id: 'keychain',
     titleKey: 'keychain.title',
-    loader: () => import('@/panels/KeychainPanel').then((m) => ({ default: m.KeychainPanel })),
+    loader: () =>
+      import('@dockflow/plugin-keychain/components/KeychainPanel').then((m) => ({
+        default: m.KeychainPanel,
+      })),
     loadingLabel: 'Loading keychain…',
   },
   document: {
@@ -138,20 +166,26 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     titleKey: 'document.title',
     loader: () =>
       import('@/store/register-document-host')
-        .then(() => import('@/panels/DocumentPanel'))
+        .then(() => import('@dockflow/plugin-document/components/DocumentPanel'))
         .then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
   },
   image: {
     id: 'image',
     titleKey: 'image.title',
-    loader: () => import('@/panels/ImagePanel').then((m) => ({ default: m.ImagePanel })),
+    loader: () =>
+      import('@/store/register-image-host')
+        .then(() => import('@dockflow/plugin-image/components/ImagePanel'))
+        .then((m) => ({ default: m.ImagePanel })),
     loadingLabel: 'Loading Image…',
   },
   slide: {
     id: 'slide',
     titleKey: 'slide.title',
-    loader: () => import('@/panels/SlidePanel').then((m) => ({ default: m.SlidePanel })),
+    loader: () =>
+      import('@dockflow/plugin-slide/components/SlidePanel').then((m) => ({
+        default: m.SlidePanel,
+      })),
     loadingLabel: 'Loading Slide…',
   },
   sheet: {
@@ -167,49 +201,70 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'illustrator',
     titleKey: 'illustrator',
     loader: () =>
-      import('@/panels/IllustratorPanel').then((m) => ({ default: m.IllustratorPanel })),
+      import('@/store/register-vector-host')
+        .then(() => import('@dockflow/plugin-vector/components/IllustratorPanel'))
+        .then((m) => ({ default: m.IllustratorPanel })),
     loadingLabel: 'Loading Vector…',
   },
   terminal: {
     id: 'terminal',
     titleKey: 'terminal',
-    loader: () => import('@/panels/TerminalPanel').then((m) => ({ default: m.TerminalPanel })),
+    loader: () =>
+      import('@/store/register-terminal-host')
+        .then(() => import('@dockflow/plugin-terminal/components/TerminalPanel'))
+        .then((m) => ({ default: m.TerminalPanel })),
     loadingLabel: 'Loading terminal…',
   },
   problems: {
     id: 'problems',
     titleKey: 'problems.title',
-    loader: () => import('@/panels/ProblemsPanel').then((m) => ({ default: m.ProblemsPanel })),
+    loader: () =>
+      import('@/store/register-code-host')
+        .then(() => import('@dockflow/plugin-code/components/ProblemsPanel'))
+        .then((m) => ({ default: m.ProblemsPanel })),
     loadingLabel: 'Loading Problems…',
   },
   remote: {
     id: 'remote',
     titleKey: 'remote.title',
-    loader: () => import('@/panels/RemotePanel').then((m) => ({ default: m.RemotePanel })),
+    loader: () =>
+      import('@dockflow/plugin-remote/components/RemotePanel').then((m) => ({
+        default: m.RemotePanel,
+      })),
     loadingLabel: 'Loading Remote…',
   },
   blender: {
     id: 'blender',
     titleKey: 'blender',
-    loader: () => import('@/panels/BlenderPanel').then((m) => ({ default: m.BlenderPanel })),
+    loader: () =>
+      import('@dockflow/plugin-3d/components/BlenderPanel').then((m) => ({
+        default: m.BlenderPanel,
+      })),
     loadingLabel: 'Loading 3D Model…',
   },
   kicad: {
     id: 'kicad',
     titleKey: 'kicad',
-    loader: () => import('@/panels/KicadPanel').then((m) => ({ default: m.KicadPanel })),
+    loader: () =>
+      import('@/store/register-pcb-host')
+        .then(() => import('@dockflow/plugin-pcb/components/KicadPanel'))
+        .then((m) => ({ default: m.KicadPanel })),
     loadingLabel: 'Loading PCB…',
   },
   cad: {
     id: 'cad',
     titleKey: 'cad',
-    loader: () => import('@/panels/CadPanel').then((m) => ({ default: m.CadPanel })),
+    loader: () =>
+      import('@dockflow/plugin-cad/components/CadPanel').then((m) => ({ default: m.CadPanel })),
     loadingLabel: 'Loading CAD…',
   },
   music: {
     id: 'music',
     titleKey: 'music.title',
-    loader: () => import('@/panels/MusicPanel').then((m) => ({ default: m.MusicPanel })),
+    loader: () =>
+      import('@/store/register-music-host')
+        .then(() => import('@dockflow/plugin-music/components/MusicPanel'))
+        .then((m) => ({ default: m.MusicPanel })),
     loadingLabel: 'Loading Music…',
   },
   video: {
@@ -222,16 +277,18 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'settings',
     titleKey: 'settings',
     loader: () =>
-      import('@/panels/SettingsPanel').then((module) => ({ default: module.SettingsPanel })),
+      import('@/store/register-preferences-host')
+        .then(() => import('@dockflow/plugin-preferences/components/SettingsPanel'))
+        .then((module) => ({ default: module.SettingsPanel })),
     loadingLabel: 'Loading preferences…',
   },
   appearance: {
     id: 'appearance',
     titleKey: 'appearance',
     loader: () =>
-      import('@/panels/AppearancePanel').then((module) => ({
-        default: module.AppearancePanel,
-      })),
+      import('@/store/register-appearance-host')
+        .then(() => import('@dockflow/plugin-appearance/components/AppearancePanel'))
+        .then((module) => ({ default: module.AppearancePanel })),
     loadingLabel: 'Loading appearance…',
   },
   layout: {
@@ -247,38 +304,48 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
 
 /** Dynamic panel sources, keyed by the id pattern that selects them.
  * Legacy Code/PDF panels (saved layouts) restore as the unified Document
- * app in code mode (see .agents/notes/requirements/document-code-merge.md). */
-const DYNAMIC_PANEL_SOURCES = {
+ * app in code mode (see .agents/requirements/document-code-merge.md). */
+export const DYNAMIC_PANEL_SOURCES = {
   browserPage: {
-    loader: () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPagePanel })),
+    loader: () =>
+      import('@/store/register-browser-host')
+        .then(() => import('@dockflow/plugin-browser/components/BrowserPanel'))
+        .then((m) => ({ default: m.BrowserPagePanel })),
     loadingLabel: 'Loading browser…',
   },
   documentFile: {
     loader: () =>
       import('@/store/register-document-host')
-        .then(() => import('@/panels/DocumentPanel'))
+        .then(() => import('@dockflow/plugin-document/components/DocumentPanel'))
         .then((m) => ({ default: m.DocumentFilePanel })),
     loadingLabel: 'Loading document…',
   },
   legacyDocument: {
     loader: () =>
       import('@/store/register-document-host')
-        .then(() => import('@/panels/DocumentPanel'))
+        .then(() => import('@dockflow/plugin-document/components/DocumentPanel'))
         .then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
   },
   searchEditor: {
     loader: () =>
-      import('@/panels/SearchEditorPanel').then((m) => ({ default: m.SearchEditorPanel })),
+      import('@dockflow/plugin-explorer/components/SearchEditorPanel').then((m) => ({
+        default: m.SearchEditorPanel,
+      })),
     loadingLabel: 'Loading search editor…',
   },
   editorFile: {
     loader: () =>
-      import('@/panels/EditorPanel').then((module) => ({ default: module.EditorFilePanel })),
+      import('@/store/register-code-host')
+        .then(() => import('@dockflow/plugin-code/components/EditorPanel'))
+        .then((module) => ({ default: module.EditorFilePanel })),
     loadingLabel: 'Loading Monaco…',
   },
   terminalSession: {
-    loader: () => import('@/panels/TerminalPanel').then((m) => ({ default: m.TerminalPanel })),
+    loader: () =>
+      import('@/store/register-terminal-host')
+        .then(() => import('@dockflow/plugin-terminal/components/TerminalPanel'))
+        .then((m) => ({ default: m.TerminalPanel })),
     loadingLabel: 'Loading terminal…',
   },
 } satisfies Record<string, PanelSource>;
@@ -390,22 +457,29 @@ function RegistryPanel(props: IDockviewPanelProps) {
  * dynamic per-file editor component; saved layouts restore editor:<path>
  * panels through it, with the path in params). Every key renders through
  * RegistryPanel, which resolves the panel source from the instance id. */
+/**
+ * Every Dockview content-component name that exists: the panel
+ * catalogue plus the dynamic/legacy components. This is the one
+ * definition both the Dockview component map and saved-layout
+ * pruning (layout/blob.ts) derive from (#1730) — a component added
+ * here restores from saved layouts in the same change.
+ */
+export const DOCKVIEW_COMPONENT_NAMES: readonly string[] = [
+  ...PANEL_IDS,
+  BROWSER_PAGE_COMPONENT,
+  DOCUMENT_FILE_COMPONENT,
+  LEGACY_PDF_FILE_COMPONENT,
+  'editor',
+  'pdf',
+  SEARCH_EDITOR_COMPONENT,
+  EDITOR_FILE_COMPONENT,
+  TERMINAL_SESSION_COMPONENT,
+];
+
 export const dockviewComponents: Record<
   string,
   FunctionComponent<IDockviewPanelProps>
-> = Object.fromEntries(
-  [
-    ...PANEL_IDS,
-    BROWSER_PAGE_COMPONENT,
-    DOCUMENT_FILE_COMPONENT,
-    LEGACY_PDF_FILE_COMPONENT,
-    'editor',
-    'pdf',
-    SEARCH_EDITOR_COMPONENT,
-    EDITOR_FILE_COMPONENT,
-    TERMINAL_SESSION_COMPONENT,
-  ].map((key) => [key, RegistryPanel]),
-);
+> = Object.fromEntries(DOCKVIEW_COMPONENT_NAMES.map((key) => [key, RegistryPanel]));
 
 export const dockviewTabComponents = {
   [EDITOR_FILE_TAB]: DockviewTab,
@@ -423,48 +497,14 @@ export const dockviewTabComponents = {
  */
 export type { PrefetchStrategy };
 
-const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
-  files: () => import('@/panels/FileExplorerPanel'),
-  settings: () => import('@/panels/SettingsPanel'),
-  appearance: () => import('@/panels/AppearancePanel'),
-  git: () => import('@/panels/GitPanel'),
-  terminal: () => import('@/panels/TerminalPanel'),
-  problems: () => import('@/panels/ProblemsPanel'),
-  remote: () => import('@/panels/RemotePanel'),
-  data: () => import('@/panels/DatabasePanel'),
-  agent: () => import('@/panels/AgentPanel'),
-  flow: () =>
-    import('@/store/register-diagram-host').then(
-      () => import('@dockflow/plugin-diagram/components/FlowPanel'),
-    ),
-  document: () => import('@/panels/DocumentPanel'),
-  browser: () => import('@/panels/BrowserPanel'),
-  keychain: () => import('@/panels/KeychainPanel'),
-  github: () => import('@/panels/GitHubPanel'),
-  illustrator: () => import('@/panels/IllustratorPanel'),
-  image: () => import('@/panels/ImagePanel'),
-  kicad: () => import('@/panels/KicadPanel'),
-  cad: () => import('@/panels/CadPanel'),
-  blender: () => import('@/panels/BlenderPanel'),
-  sheet: () =>
-    import('@/store/register-sheet-host').then(
-      () => import('@dockflow/plugin-sheet/components/SheetPanel'),
-    ),
-  slide: () => import('@/panels/SlidePanel'),
-  music: () => import('@/panels/MusicPanel'),
-  video: () => import('@/panels/VideoPanel'),
-  layout: () =>
-    import('@/store/register-shell-host').then(
-      () => import('@dockflow/plugin-layout/components/LayoutEditorPanel'),
-    ),
-};
-
-const prefetchedPanels = new Set<PanelId>();
+export const prefetchedPanels = new Set<PanelId>();
 
 /** Hover/focus intent prefetch: load one panel chunk right now.
  * Resolves when the chunk settles so idle warming can stay sequential. */
 export function prefetchPanel(id: string): Promise<void> {
-  const loader = PANEL_PREFETCH[id as PanelId];
+  // Derived from the registry (#1730): prefetch runs the exact loader
+  // opening the panel runs, host registration included.
+  const loader = PANEL_REGISTRY[id as PanelId]?.loader;
   if (!loader || prefetchedPanels.has(id as PanelId)) return Promise.resolve();
   prefetchedPanels.add(id as PanelId);
   return loader()

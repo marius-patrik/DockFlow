@@ -10,7 +10,7 @@ import {
   blenderStudioLightIntensity,
   blenderToneExposure,
   blenderZoomToMouse,
-} from '../../../packages/client/src/lib/blender/workspaces';
+} from '@dockflow/plugin-3d/functions/workspaces';
 import {
   cadNewDesignDefaults,
   cadPixelRatio,
@@ -19,7 +19,20 @@ import {
   cadViewportEdgeColour,
   DEFAULT_CAD_PREFERENCES,
   formatCadLength,
-} from '../../../packages/client/src/lib/cad/customisation';
+} from '@dockflow/plugin-cad/functions/customisation';
+import {
+  imageCanvasCursor,
+  imageChecker,
+  imageClampPan,
+  imageShowTooltips,
+  imageUiFontScale,
+  imageZoomFactor,
+} from '@dockflow/plugin-image/functions/image-workspace';
+import {
+  DEFAULT_PCB_PREFERENCES,
+  pcbGridPositions,
+} from '@dockflow/plugin-pcb/functions/customisation';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
 import {
   vectorBrightnessFilter,
   vectorConstrainAngle,
@@ -30,20 +43,7 @@ import {
   vectorGuideDash,
   vectorSmartGuideColor,
   vectorSmartGuidesEnabled,
-} from '../../../packages/client/src/lib/illustrator/preferences';
-import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/workspace';
-import {
-  imageCanvasCursor,
-  imageChecker,
-  imageClampPan,
-  imageShowTooltips,
-  imageUiFontScale,
-  imageZoomFactor,
-} from '../../../packages/client/src/lib/image-workspace';
-import {
-  DEFAULT_PCB_PREFERENCES,
-  pcbGridPositions,
-} from '../../../packages/client/src/lib/kicad/customisation';
+} from '@dockflow/plugin-vector/functions/illustrator/preferences';
 
 describe('settings dead keys group B batch 2', () => {
   test('cad units/precision/graphicsQuality/colours/defaults/thread', () => {

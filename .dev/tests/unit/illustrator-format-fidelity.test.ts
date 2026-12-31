@@ -1,19 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  auditSvg,
-  bestClipboardFormat,
-  canonicalSerialize,
-  contentHash,
-  detectFormat,
-  FORMAT_MATRIX,
-  formatEntry,
-  legacyStatus,
-  placedFileMatrix,
-  roundTripDiff,
-  summariseImportReport,
-} from '../../../packages/client/src/lib/illustrator/format-fidelity';
-import { createDocument } from '../../../packages/client/src/lib/illustrator/model';
-import { exportSvg, importSvg } from '../../../packages/client/src/lib/illustrator/svg';
+import { auditSvg } from '@dockflow/plugin-vector/functions/illustrator/audit-svg';
+import { bestClipboardFormat } from '@dockflow/plugin-vector/functions/illustrator/best-clipboard-format';
+import { canonicalSerialize } from '@dockflow/plugin-vector/functions/illustrator/canonical-serialize';
+import { contentHash } from '@dockflow/plugin-vector/functions/illustrator/content-hash';
+import { detectFormat } from '@dockflow/plugin-vector/functions/illustrator/detect-format';
+import { formatEntry } from '@dockflow/plugin-vector/functions/illustrator/format-entry';
+import { FORMAT_MATRIX } from '@dockflow/plugin-vector/functions/illustrator/format-fidelity';
+import { legacyStatus } from '@dockflow/plugin-vector/functions/illustrator/legacy-status';
+import { createDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { placedFileMatrix } from '@dockflow/plugin-vector/functions/illustrator/placed-file-matrix';
+import { roundTripDiff } from '@dockflow/plugin-vector/functions/illustrator/round-trip-diff';
+import { summariseImportReport } from '@dockflow/plugin-vector/functions/illustrator/summarise-import-report';
+import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
 
 describe('vector formats §26', () => {
   test('matrix covers every §26 format with honest status', () => {

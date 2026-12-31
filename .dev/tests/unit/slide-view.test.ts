@@ -1,42 +1,40 @@
 import { describe, expect, test } from 'bun:test';
+import { normalizeViewSettings } from '@dockflow/plugin-slide/functions/normalize-view-settings';
+import { viewCatalogue } from '@dockflow/plugin-slide/functions/view-catalogue';
+import { addGuide } from '../../../packages/client/src/lib/add-guide';
+import { addSection } from '../../../packages/client/src/lib/add-section';
+import { clampZoom } from '../../../packages/client/src/lib/clamp-zoom';
+import { collapseAllOutline } from '../../../packages/client/src/lib/collapse-all-outline';
+import { collapseAllSections } from '../../../packages/client/src/lib/collapse-all-sections';
+import { deleteGuide } from '../../../packages/client/src/lib/delete-guide';
+import { fitZoomPercent } from '../../../packages/client/src/lib/fit-zoom-percent';
+import { grayscaleFilter } from '../../../packages/client/src/lib/grayscale-filter';
+import { moveGuide } from '../../../packages/client/src/lib/move-guide';
+import { moveSection } from '../../../packages/client/src/lib/move-section';
+import { moveSlide } from '../../../packages/client/src/lib/move-slide';
+import { notesPageModel } from '../../../packages/client/src/lib/notes-page-model';
+import { outlineDemote } from '../../../packages/client/src/lib/outline-demote';
+import { outlineLines } from '../../../packages/client/src/lib/outline-lines';
+import { outlinePromote } from '../../../packages/client/src/lib/outline-promote';
+import { readingViewModel } from '../../../packages/client/src/lib/reading-view-model';
+import { recolourGuide } from '../../../packages/client/src/lib/recolour-guide';
+import { removeSection } from '../../../packages/client/src/lib/remove-section';
+import { renameSection } from '../../../packages/client/src/lib/rename-section';
+import { sectionList } from '../../../packages/client/src/lib/section-list';
+import { setSectionCollapsed } from '../../../packages/client/src/lib/set-section-collapsed';
+import { setShapeGrayscale } from '../../../packages/client/src/lib/set-shape-grayscale';
+import { snapPoint } from '../../../packages/client/src/lib/snap-point';
+import { sorterCells } from '../../../packages/client/src/lib/sorter-cells';
+import { statusBarModel } from '../../../packages/client/src/lib/status-bar-model';
+import { viewSummary } from '../../../packages/client/src/lib/view-summary';
+import { zoomLinks } from '../../../packages/client/src/lib/zoom-links';
+import { zoomToSelectionPercent } from '../../../packages/client/src/lib/zoom-to-selection-percent';
 import {
   blankDeck,
   blankSlide,
   makeSlideShape,
   slideDeckSchema,
-} from '../../../packages/client/src/lib/slide-model';
-import {
-  addGuide,
-  addSection,
-  clampZoom,
-  collapseAllOutline,
-  collapseAllSections,
-  deleteGuide,
-  fitZoomPercent,
-  grayscaleFilter,
-  moveGuide,
-  moveSection,
-  moveSlide,
-  normalizeViewSettings,
-  notesPageModel,
-  outlineDemote,
-  outlineLines,
-  outlinePromote,
-  readingViewModel,
-  recolourGuide,
-  removeSection,
-  renameSection,
-  sectionList,
-  setSectionCollapsed,
-  setShapeGrayscale,
-  snapPoint,
-  sorterCells,
-  statusBarModel,
-  viewCatalogue,
-  viewSummary,
-  zoomLinks,
-  zoomToSelectionPercent,
-} from '../../../packages/client/src/lib/slide-view';
+} from '../../../plugins/slide/functions/slide-model';
 
 function deck() {
   const d = blankDeck();

@@ -1,18 +1,16 @@
-import {
-  alignLyricsTranslation,
-  extractEmbeddedLyrics,
-  lyricsAvailability,
-  parseEnhancedLyrics,
-  parseSidecarLyrics,
-  planLyricsSave,
-  romaniseLyrics,
-  shareLyricSnippet,
-} from '@dockflow/client/lib/music-lyrics-depth';
+import { alignLyricsTranslation } from '@dockflow/client/lib/align-lyrics-translation';
+import { extractEmbeddedLyrics } from '@dockflow/client/lib/extract-embedded-lyrics';
+import { lyricsAvailability } from '@dockflow/client/lib/lyrics-availability';
+import { parseEnhancedLyrics } from '@dockflow/client/lib/parse-enhanced-lyrics';
+import { parseSidecarLyrics } from '@dockflow/client/lib/parse-sidecar-lyrics';
+import { planLyricsSave } from '@dockflow/client/lib/plan-lyrics-save';
+import { romaniseLyrics } from '@dockflow/client/lib/romanise-lyrics';
+import { shareLyricSnippet } from '@dockflow/client/lib/share-lyric-snippet';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 
 /**
- * Lyrics depth (slice 40, .agents/notes/plans/music-lyrics-depth.md).
+ * Lyrics depth (slice 40, .agents/plans/music-lyrics-depth.md).
  * All auto-projected as MCP tools.
  */
 

@@ -1,5 +1,5 @@
 /**
- * Types for the revisioned save queue (.agents/notes/requirements/async-ownership.md).
+ * Types for the revisioned save queue (.agents/requirements/async-ownership.md).
  * Type-only file: the implementation lives in
  * `create-revisioned-save-queue.ts`.
  */

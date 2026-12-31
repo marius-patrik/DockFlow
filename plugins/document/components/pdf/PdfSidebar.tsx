@@ -1,6 +1,13 @@
 import { handleRovingKeyDown } from '@dockflow/lib/accessibility/handle-roving-key-down';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { highlightColorCss } from '@dockflow/lib/highlight-color-css';
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/hover-animated-icon';
+import type { PdfAnnotation } from '@dockflow/plugin-document/functions/pdf';
+import type {
+  PDFDocumentProxy,
+  PdfOutlineItem,
+} from '@dockflow/plugin-document/functions/pdf-engine';
 import {
   BookTextIcon,
   ChevronDownIcon,
@@ -11,9 +18,6 @@ import {
 import { Trash2 } from 'lucide-react';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { highlightColorCss, type PdfAnnotation } from '../../functions/pdf';
-import type { PDFDocumentProxy, PdfOutlineItem } from '../../functions/pdf-engine';
-import { HoverAnimatedIcon } from './animated-icon';
 
 export type PdfSidebarTab = 'thumbnails' | 'outline' | 'annotations';
 
@@ -135,7 +139,7 @@ function OutlineTree({
         <div key={`${depth}-${item.title}-${item.page ?? item.url ?? index}`}>
           <div
             className="group flex h-7 items-center gap-0.5 rounded-md pe-1 hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
-            style={{ paddingLeft: 4 + depth * 14 }}
+            style={{ paddingInlineStart: 4 + depth * 14 }}
           >
             {item.items.length > 0 ? (
               <Button

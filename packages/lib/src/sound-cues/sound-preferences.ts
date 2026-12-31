@@ -1,6 +1,6 @@
 /**
  * Sound cue preference types and stock defaults (UX phase 24,
- * .agents/notes/plans/ux-phase24.md). Events are the phase-23 toast
+ * .agents/plans/ux-phase24.md). Events are the phase-23 toast
  * categories with `info` named `message`, the word the §14 box
  * uses. Defaults reproduce stock behaviour: silence.
  */

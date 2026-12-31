@@ -1,6 +1,6 @@
 /**
  * Customisation, keyboard, accessibility and i18n engine for the PCB
- * designer (.agents/notes/plans/kicad-editor.md, parity §13). Pure data +
+ * designer (.agents/plans/kicad-editor.md, parity §13). Pure data +
  * functions: the command catalogue with Dockflow and KiCad-default
  * keymaps, per-editor conflict detection, schematic/board colour
  * themes (including high-contrast and colour-blind-safe palettes with
@@ -14,18 +14,18 @@
  */
 
 /** Split into declaration parts under ./customisation/ so no single file is a god-file. */
-export { PCB_EDITORS } from './customisation/part-01';
+export { PCB_EDITORS } from '@dockflow/plugin-pcb/functions/customisation/part-01';
 
 export {
   PCB_COMMANDS,
   validateBinding,
-} from './customisation/part-02';
+} from '@dockflow/plugin-pcb/functions/customisation/part-02';
 export type {
   CursorStyle,
   MeasurementUnit,
   PcbPreferences,
   WheelAction,
-} from './customisation/part-03';
+} from '@dockflow/plugin-pcb/functions/customisation/part-03';
 export {
   assignLayerColours,
   COLOURBLIND_PALETTE,
@@ -40,8 +40,8 @@ export {
   snapValue,
   themeById,
   themeContrastReport,
-} from './customisation/part-03';
-export type { PlaceableItem } from './customisation/part-04';
+} from '@dockflow/plugin-pcb/functions/customisation/part-03';
+export type { PlaceableItem } from '@dockflow/plugin-pcb/functions/customisation/part-04';
 export {
   contextCommandIdsFor,
   cycleSelection,
@@ -59,4 +59,4 @@ export {
   searchPcbHelp,
   searchPcbOmnibar,
   selectionAnnouncement,
-} from './customisation/part-04';
+} from '@dockflow/plugin-pcb/functions/customisation/part-04';

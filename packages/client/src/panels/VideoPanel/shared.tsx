@@ -9,7 +9,7 @@ import {
 } from '@/lib/video-display';
 
 /**
- * Video panel (VLC parity, .agents/notes/plans/video-player.md): Shaka Player is
+ * Video panel (VLC parity, .agents/plans/video-player.md): Shaka Player is
  * the one playback engine (HLS + DASH + DRM + offline; hls.js is
  * HLS-only), JASSUB (libass WASM) renders ASS subtitles at full
  * fidelity, WebVTT tracks ride native <track>. The server probes and

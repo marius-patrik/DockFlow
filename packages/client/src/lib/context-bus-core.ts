@@ -1,5 +1,5 @@
 /**
- * Context bus contract (.agents/notes/plans/context-bus.md §1): the unit that
+ * Context bus contract (.agents/plans/context-bus.md §1): the unit that
  * travels from any panel to an agent, canonical rendering, caps and
  * sensitive-source exclusion. Pure module — shared by client and server.
  */
@@ -41,7 +41,7 @@ export interface ContextItem {
 export const CONTEXT_ITEM_CAP_BYTES = 64 * 1024;
 export const CONTEXT_SEND_CAP_BYTES = 256 * 1024;
 
-const encoder = new TextEncoder();
+export const encoder = new TextEncoder();
 
 export function contextBodyBytes(body: string): number {
   return encoder.encode(body).length;

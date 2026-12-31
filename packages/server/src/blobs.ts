@@ -1,13 +1,22 @@
-import { blobs, fileVersions } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, gt } from 'drizzle-orm';
 import { z } from 'zod';
-import { type BlobStore, isSha256 } from './blob-store';
-import { BlobUploadError, uploadBlob } from './blob-upload';
+import { abortMultipartBlobUpload } from './abort-multipart-blob-upload';
+import type { BlobStore } from './blob-store';
+import { BlobUploadError, MULTIPART_MAX_BYTES } from './blob-upload';
+import { completeMultipartBlobUpload } from './complete-multipart-blob-upload';
+import { blobs, fileVersions } from './db/schema';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
-import { requireNodeReadAccess } from './node-read-access';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { encodeTupleCursor } from './encode-tuple-cursor';
+import { initiateMultipartBlobUpload } from './initiate-multipart-blob-upload';
+import { isSha256 } from './is-sha256';
+import { keysetPage } from './keyset-page';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
+import { requireTupleCursor } from './require-keyset-cursor';
+import { requireNodeReadAccess } from './require-node-read-access';
 import { resolveBlobStore } from './s3-blob-store';
+import { uploadBlob } from './upload-blob';
 
 /**
  * Blob upload/download procedures (DB-8, issue #323): workspace
@@ -26,6 +35,12 @@ let store: BlobStore | undefined;
 function blobStore(): BlobStore {
   store ??= resolveBlobStore();
   return store;
+}
+
+function multipartMaxBytes(): number {
+  const raw = process.env.DOCKFLOW_BLOB_MULTIPART_MAX_BYTES;
+  const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : MULTIPART_MAX_BYTES;
 }
 
 function workspaceQuotaBytes(): number | null {
@@ -80,8 +95,129 @@ export const blobsRouter = t.router({
       }
     }),
 
+  /**
+   * Presigned multipart direct-to-bucket upload for large files
+   * (row 27): initiate mints part URLs after membership/node/quota
+   * gates, the client PUTs parts to the bucket, complete verifies
+   * hash/size server-side and commits version + outbox event.
+   */
+  multipartInitiate: protectedProcedure
+    .input(
+      z.object({
+        workspaceId: z.string().uuid(),
+        nodeId: z.string().uuid().optional(),
+        name: z.string().min(1).max(255).optional(),
+        versionName: z.string().trim().min(1).max(255).optional(),
+        contentType: z.string().min(1).max(255).nullish(),
+        sha256: z.string().refine(isSha256, 'sha256 must be lowercase sha256 hex'),
+        sizeBytes: z.number().int().min(1),
+        partSizeBytes: z.number().int().min(1).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await initiateMultipartBlobUpload(requireDb(), blobStore(), {
+          userId: ctx.session.user.id,
+          workspaceId: input.workspaceId,
+          nodeId: input.nodeId,
+          name: input.name,
+          versionName: input.versionName,
+          contentType: input.contentType ?? null,
+          sha256: input.sha256,
+          sizeBytes: input.sizeBytes,
+          partSizeBytes: input.partSizeBytes,
+          maxBytes: multipartMaxBytes(),
+          quotaBytes: workspaceQuotaBytes(),
+          requestId: ctx.requestId ?? null,
+        });
+      } catch (error) {
+        if (error instanceof BlobUploadError) {
+          throw new TRPCError({ code: error.code, message: error.message });
+        }
+        throw error;
+      }
+    }),
+
+  multipartComplete: protectedProcedure
+    .input(
+      z.object({
+        workspaceId: z.string().uuid(),
+        nodeId: z.string().uuid().optional(),
+        name: z.string().min(1).max(255).optional(),
+        versionName: z.string().trim().min(1).max(255).optional(),
+        contentType: z.string().min(1).max(255).nullish(),
+        sha256: z.string().refine(isSha256, 'sha256 must be lowercase sha256 hex'),
+        sizeBytes: z.number().int().min(1),
+        uploadId: z.string().min(1).max(1024).nullish(),
+        parts: z
+          .array(
+            z.object({
+              partNumber: z.number().int().min(1).max(10_000),
+              etag: z.string().min(1).max(512),
+            }),
+          )
+          .max(10_000)
+          .optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await completeMultipartBlobUpload(requireDb(), blobStore(), {
+          userId: ctx.session.user.id,
+          workspaceId: input.workspaceId,
+          nodeId: input.nodeId,
+          name: input.name,
+          versionName: input.versionName,
+          contentType: input.contentType ?? null,
+          sha256: input.sha256,
+          sizeBytes: input.sizeBytes,
+          maxBytes: multipartMaxBytes(),
+          quotaBytes: workspaceQuotaBytes(),
+          requestId: ctx.requestId ?? null,
+          uploadId: input.uploadId ?? null,
+          parts: input.parts,
+        });
+      } catch (error) {
+        if (error instanceof BlobUploadError) {
+          throw new TRPCError({ code: error.code, message: error.message });
+        }
+        throw error;
+      }
+    }),
+
+  multipartAbort: protectedProcedure
+    .input(
+      z.object({
+        workspaceId: z.string().uuid(),
+        sha256: z.string().refine(isSha256, 'sha256 must be lowercase sha256 hex'),
+        uploadId: z.string().min(1).max(1024),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await abortMultipartBlobUpload(requireDb(), blobStore(), {
+          userId: ctx.session.user.id,
+          workspaceId: input.workspaceId,
+          sha256: input.sha256,
+          uploadId: input.uploadId,
+        });
+      } catch (error) {
+        if (error instanceof BlobUploadError) {
+          throw new TRPCError({ code: error.code, message: error.message });
+        }
+        throw error;
+      }
+    }),
+
   versions: protectedProcedure
-    .input(z.object({ workspaceId: z.string().uuid(), nodeId: z.string().uuid() }))
+    .input(
+      z.object({
+        workspaceId: z.string().uuid(),
+        nodeId: z.string().uuid(),
+        cursor: z.string().min(1).max(512).optional(),
+        limit: z.number().int().min(1).max(200).optional(),
+      }),
+    )
     .query(async ({ ctx, input }) => {
       const db = requireDb();
       await requireNodeReadAccess(db, {
@@ -89,7 +225,10 @@ export const blobsRouter = t.router({
         nodeId: input.nodeId,
         userId: ctx.session.user.id,
       });
-      return db
+      // Keyset pagination on version_no asc (database.md §22).
+      const limit = input.limit ?? 50;
+      const cursor = requireTupleCursor(input.cursor);
+      const rows = await db
         .select({
           versionNo: fileVersions.versionNo,
           name: fileVersions.name,
@@ -105,9 +244,17 @@ export const blobsRouter = t.router({
           and(
             eq(fileVersions.workspaceId, input.workspaceId),
             eq(fileVersions.nodeId, input.nodeId),
+            cursor ? gt(fileVersions.versionNo, Number(cursor.key)) : undefined,
           ),
         )
-        .orderBy(asc(fileVersions.versionNo));
+        .orderBy(asc(fileVersions.versionNo))
+        .limit(limit + 1);
+      return keysetPage(
+        rows,
+        limit,
+        (row) => ({ key: String(row.versionNo), id: String(row.versionNo) }),
+        encodeTupleCursor,
+      );
     }),
 
   download: protectedProcedure

@@ -1,5 +1,6 @@
+import { noteSettingsServerVersion } from '@dockflow/lib/settings-save-queue';
 /**
- * sync-status shell element (.agents/notes/requirements/setup-state.md): saved /
+ * sync-status shell element (.agents/requirements/setup-state.md): saved /
  * syncing / offline / conflict for account sync (layout + settings).
  * A pending settings conflict turns the element into a button opening
  * the diff/choice dialog: every disagreeing key with its local and
@@ -19,16 +20,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { applySettings } from '@/lib/apply-settings';
 import { loadLayout } from '@/lib/layout';
-import { applySettings, saveLocalSettings } from '@/lib/settings';
-import { noteSettingsServerUpdatedAt, noteSettingsServerVersion } from '@/lib/settings-save-queue';
-import {
-  clearPendingSyncConflict,
-  usePendingSyncConflict,
-} from '@/lib/sync-conflict/pending-sync-conflict';
+import { reportSyncSuccess } from '@/lib/report-sync-success';
+import { saveLocalSettings } from '@/lib/settings';
+import { noteSettingsServerUpdatedAt } from '@/lib/settings-save-queue';
+import { clearPendingSyncConflict } from '@/lib/sync-conflict/clear-pending-sync-conflict';
 import { summariseSettingValue } from '@/lib/sync-conflict/summarise-setting-value';
-import { reportSyncSuccess, type SyncState, useSyncState } from '@/lib/sync-status';
+import { usePendingSyncConflict } from '@/lib/sync-conflict/use-pending-sync-conflict';
+import type { SyncState } from '@/lib/sync-status';
 import { useTRPCClient } from '@/lib/trpc';
+import { useSyncState } from '@/lib/use-sync-state';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
 
 const PRESENTATION: Record<SyncState, { labelKey: string; icon: typeof Cloud }> = {

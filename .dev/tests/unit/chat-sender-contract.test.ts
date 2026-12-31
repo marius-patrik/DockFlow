@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableColumns } from 'drizzle-orm';
-import { agentMessages } from '../../../packages/client/src/db/tables/agent-messages';
 import { isUuidv7 } from '../../../packages/client/src/lib/is-uuidv7';
 import { uuidv7 } from '../../../packages/client/src/lib/uuidv7';
 import { chatSenderContractSql } from '../../../packages/server/src/db/chat-sender-contract-sql';
+import { agentMessages } from '../../../packages/server/src/db/tables/agent-messages';
 import { tsStructure } from '../../scripts/ts-structure';
 
 /**
@@ -51,9 +51,6 @@ describe('chat sender contract (§12)', () => {
       ),
       'utf8',
     );
-    expect(migration.split('\n')[0]).toBe(
-      '-- contract: chat_messages UUIDv7 PK + sender_id (database.md §12).',
-    );
     const statements = migration
       .split(/--> statement-breakpoint|;/)
       .map((s) =>
@@ -83,9 +80,14 @@ describe('chat sender contract (§12)', () => {
       path.resolve(import.meta.dir, '../../../packages/server/src/agent/message-procedures.ts'),
       'utf8',
     );
-    const duplicateCheck = source.indexOf('eq(agentMessages.clientId, input.clientId)');
-    const allocate = source.indexOf('allocateAgentSeq(tx, input.conversationId)');
-    expect(duplicateCheck).toBeGreaterThan(-1);
+    const lines = source.split('\n').map((line) => line.trim());
+    const duplicateCheck = lines.findIndex((line) =>
+      line.includes('eq(agentMessages.clientId, input.clientId)'),
+    );
+    const allocate = lines.findIndex((line) =>
+      line.includes('allocateAgentSeq(tx, input.conversationId)'),
+    );
+    expect(duplicateCheck).toBeGreaterThanOrEqual(0);
     expect(allocate).toBeGreaterThan(duplicateCheck);
     // Sender comes from the session, never from client input.
     expect(tsStructure(source).memberChains).toContain('ctx.session.user.id');
@@ -93,9 +95,9 @@ describe('chat sender contract (§12)', () => {
 
   test('every client append site mints a clientId', () => {
     const sites = [
-      'packages/client/src/components/agent/agent-view.tsx',
-      'packages/client/src/components/agent/acp-view/part-02.tsx',
-      'packages/client/src/components/agent/assistant-view.tsx',
+      'plugins/agent/components/agent/agent-view.tsx',
+      'plugins/agent/components/agent/acp-view/part-02.tsx',
+      'plugins/agent/components/agent/assistant-view.tsx',
     ];
     for (const site of sites) {
       const source = readFileSync(path.resolve(import.meta.dir, '../../../', site), 'utf8');

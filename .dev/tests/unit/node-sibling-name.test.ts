@@ -2,9 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { nodes } from '../../../packages/client/src/db/nodes-schema';
 import { NODE_SIBLING_DEDUPE_SQL } from '../../../packages/server/src/db/node-sibling-dedupe-sql';
+import { nodes } from '../../../packages/server/src/db/nodes-schema';
 import { allocateNodeSiblingName } from '../../../packages/server/src/node-sibling-name';
+import { normalizeSql, parseSqlStatements, statementIndex } from './sql-statements';
 
 /**
  * Unique live sibling names (database.md §1/§11, migration 0051):
@@ -66,21 +67,25 @@ describe('migration 0051 carries dedupe before the unique index', () => {
     'utf8',
   );
 
-  test('dedupe text is verbatim the shared db:push SQL', () => {
-    expect(sql).toContain(NODE_SIBLING_DEDUPE_SQL);
+  test('dedupe statement is verbatim the shared db:push SQL', () => {
+    const statements = parseSqlStatements(sql);
+    expect(statements[0]).toBe(normalizeSql(NODE_SIBLING_DEDUPE_SQL));
   });
 
   test('statement order: dedupe, drop lookup index, create partial unique', () => {
-    const dedupeAt = sql.indexOf('row_number() OVER');
-    const dropAt = sql.indexOf('DROP INDEX IF EXISTS "nodes_live_parent_lower_name_idx"');
-    const createAt = sql.indexOf('CREATE UNIQUE INDEX "nodes_live_parent_lower_name_idx"');
-    expect(dedupeAt).toBeGreaterThan(-1);
-    expect(dropAt).toBeGreaterThan(dedupeAt);
-    expect(createAt).toBeGreaterThan(dropAt);
-    expect(sql).toContain(
+    const statements = parseSqlStatements(sql);
+    expect(statements.map((s) => s.split(' ').slice(0, 2).join(' '))).toEqual([
+      'DO $$',
+      'DROP INDEX',
+      'CREATE UNIQUE',
+    ]);
+    expect(
+      statementIndex(statements, 'DROP INDEX IF EXISTS "nodes_live_parent_lower_name_idx"'),
+    ).toBe(1);
+    expect(statements[2]).toContain(
       `coalesce("parent_id", '00000000-0000-0000-0000-000000000000'::uuid), lower("name")`,
     );
-    expect(sql).toContain('WHERE "nodes"."deleted_at" is null');
+    expect(statements[2]).toContain('WHERE "nodes"."deleted_at" is null');
   });
 
   test('journal registers 0051 after 0050', () => {

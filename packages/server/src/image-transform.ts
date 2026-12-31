@@ -2,10 +2,10 @@
  * Image slice 32 (§47): server transform engine — live document
  * transform report, warp preview over the real composite,
  * deterministic verification probes per catalogue case.
- * Pure rules live in packages/client/src/lib/image-transform.ts.
+ * Pure rules live in plugins/image/functions/image-transform.ts.
  */
 
-import { makeRgba, type RgbaImage, rgbaStats } from '@dockflow/client/lib/image-layers';
+import { makeRgba, type RgbaImage, rgbaStats } from '@dockflow/plugin-image/functions/image-layers';
 import {
   applyHomography,
   applyMatrix,
@@ -31,7 +31,7 @@ import {
   type WarpPreset,
   warpImage,
   warpSourcePoint,
-} from '@dockflow/client/lib/image-transform';
+} from '@dockflow/plugin-image/functions/image-transform';
 import sharp from 'sharp';
 import { compositeRaw, type ImageDocument } from './image-core';
 

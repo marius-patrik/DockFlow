@@ -1,6 +1,6 @@
 /**
  * Language-pack types (PLAN rows 75/77): VS Code-shaped pack container
- * (.agents/notes/plans/language-pack-format.md §1.1/§3) with the Dockflow
+ * (.agents/plans/language-pack-format.md §1.1/§3) with the Dockflow
  * extension block. `messageFormat: 'icu'` packs carry ICU MessageFormat
  * strings in `translations/dockflow.icu.json`; `'vscode'` packs carry
  * `{name}`-placeholder strings in `*.i18n.json` contents modules.

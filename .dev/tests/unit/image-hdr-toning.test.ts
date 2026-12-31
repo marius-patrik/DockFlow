@@ -3,7 +3,7 @@ import {
   hdrToning,
   luminance,
   shadowsHighlights,
-} from '../../../packages/client/src/lib/image-adjustments';
+} from '@dockflow/plugin-image/functions/image-adjustments';
 import {
   adjustmentSpatialRadius,
   applyAdjustmentPixel,

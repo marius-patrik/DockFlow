@@ -3,7 +3,7 @@
  *
  * A cancelled or timed-out WebAuthn ceremony is the user changing
  * their mind, not an error state: enrol and sign-in return silently
- * to the form (`.agents/notes/requirements/passkeys.md`). Real failures
+ * to the form (`.agents/requirements/passkeys.md`). Real failures
  * (server rejection, duplicate credential, network) surface honest
  * copy. Pure over the Better Auth error shape so it is unit-testable
  * without a browser or an authenticator.

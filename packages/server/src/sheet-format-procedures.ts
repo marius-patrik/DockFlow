@@ -1,10 +1,8 @@
-import {
-  applyCellFormat,
-  formatCatalogue,
-  mergeCells,
-  previewNumberFormat,
-  unmergeCells,
-} from '@dockflow/plugin-sheet/functions/sheet-format';
+import { applyCellFormat } from '@dockflow/client/lib/apply-cell-format';
+import { formatCatalogue } from '@dockflow/client/lib/format-catalogue';
+import { mergeCells } from '@dockflow/client/lib/merge-cells';
+import { previewNumberFormat } from '@dockflow/client/lib/preview-number-format';
+import { unmergeCells } from '@dockflow/client/lib/unmerge-cells';
 import {
   sheetFormatPatchSchema,
   sheetWorkbookSchema,
@@ -17,7 +15,7 @@ export { sheetFormatPatchSchema } from '@dockflow/plugin-sheet/functions/sheet-m
 
 /**
  * Home Font/Alignment/Number formatting procedures (slice 11,
- * .agents/notes/requirements/sheet-format.md), spread into the sheet router;
+ * .agents/requirements/sheet-format.md), spread into the sheet router;
  * auto-project as MCP tools.
  */
 

@@ -9,15 +9,16 @@
  */
 
 import { createHash, randomUUID } from 'node:crypto';
-import { keychainItems, keychainShares } from '@dockflow/client/db/keychain-schema';
-import {
-  keychainShareStatus,
-  resolveShareLimits,
-} from '@dockflow/client/lib/keychain-sharing/keychain-share';
+import { keychainShareStatus } from '@dockflow/plugin-keychain/functions/keychain-sharing/keychain-share-status';
+import { resolveShareLimits } from '@dockflow/plugin-keychain/functions/keychain-sharing/resolve-share-limits';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, lt, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, publicProcedure, requireDb, t } from '../procedure';
+import { keychainItems, keychainShares } from '../db/keychain-schema';
+import { keysetPage } from '../keyset-page';
+import { protectedProcedure, publicProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
+import { requireKeysetCursor } from '../require-keyset-cursor';
 import { base64Input, idInput, itemTypeInput } from './keychain-inputs';
 
 function hashToken(token: string): string {
@@ -92,23 +93,55 @@ export const shareProcedures = t.router({
       if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Share failed' });
       return shareToClient(row);
     }),
+  /**
+   * Keyset-paged in `(created_at, id)` desc (database.md
+   * §22) — the order this list already used. Owner and
+   * optional item filters plus the tuple resume are in the
+   * SQL WHERE before the `limit + 1` probe; expired/revoked
+   * shares stay listed with their computed status, as before.
+   * `shareToClient` redaction is unchanged: no token hash, no
+   * ciphertext in list rows.
+   */
   list: protectedProcedure
-    .input(z.object({ itemId: idInput.optional() }).optional())
+    .input(
+      z
+        .object({
+          itemId: idInput.optional(),
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
     .query(async ({ ctx, input }) => {
+      // Keyset pagination on (created_at, id) desc (database.md §22).
+      const limit = input?.limit ?? 50;
+      const cursor = requireKeysetCursor(input?.cursor);
       const db = requireDb();
       const rows = await db
         .select()
         .from(keychainShares)
         .where(
-          input?.itemId
-            ? and(
-                eq(keychainShares.userId, ctx.session.user.id),
-                eq(keychainShares.itemId, input.itemId),
-              )
-            : eq(keychainShares.userId, ctx.session.user.id),
+          and(
+            eq(keychainShares.userId, ctx.session.user.id),
+            input?.itemId ? eq(keychainShares.itemId, input.itemId) : undefined,
+            cursor
+              ? or(
+                  lt(keychainShares.createdAt, new Date(cursor.createdAt)),
+                  and(
+                    eq(keychainShares.createdAt, new Date(cursor.createdAt)),
+                    lt(keychainShares.id, cursor.id),
+                  ),
+                )
+              : undefined,
+          ),
         )
-        .orderBy(desc(keychainShares.createdAt), desc(keychainShares.id));
-      return rows.map(shareToClient);
+        .orderBy(desc(keychainShares.createdAt), desc(keychainShares.id))
+        .limit(limit + 1);
+      const page = keysetPage(rows, limit, (row) => ({
+        createdAt: row.createdAt.toISOString(),
+        id: row.id,
+      }));
+      return { items: page.items.map(shareToClient), nextCursor: page.nextCursor };
     }),
   revoke: protectedProcedure.input(z.object({ id: idInput })).mutation(async ({ ctx, input }) => {
     const db = requireDb();

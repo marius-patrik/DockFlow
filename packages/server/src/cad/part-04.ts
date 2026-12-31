@@ -6,7 +6,12 @@ import {
   formatCadNumber,
   normalizeCadLocale,
   viewportContrastCheck,
-} from '@dockflow/client/lib/cad/accessibility';
+} from '@dockflow/plugin-cad/functions/accessibility';
+import type {
+  CadDesign,
+  CadMassProperties,
+  CadRecomputeResult,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
@@ -18,29 +23,32 @@ import {
   runPureVerification,
   verificationCatalogue,
   verificationReport,
-} from '@dockflow/client/lib/cad/verification';
-import type {
-  CadDesign,
-  CadMassProperties,
-  CadRecomputeResult,
-} from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/verification';
 import { z } from 'zod';
-import { assemblyRequest } from '../cad-assembly';
+import { assemblyRequest } from '../assembly-request';
 import { cadBodiesRouter } from '../cad-bodies';
 import { cadCollaborationRouter } from '../cad-collaboration';
+import { cadContactSetsRouter } from '../cad-contact-sets';
+import { cadCornerSeamRouter } from '../cad-corner-seam';
 import { cadDocumentsRouter } from '../cad-documents';
 import { cadDressUpRouter } from '../cad-dress-up';
+import { cadEmbossRouter } from '../cad-emboss';
 import { createCadExportRouter } from '../cad-export';
 import { cadFormRouter } from '../cad-form';
 import { cadHistoryRouter } from '../cad-history';
 import { cadHoleThreadRouter } from '../cad-hole-thread';
 import { cadImportRouter } from '../cad-import';
 import { num } from '../cad-input';
+import { cadJointOriginRouter } from '../cad-joint-origin';
 import { cadKernelInstalled } from '../cad-kernel';
+import { cadLoftRouter } from '../cad-loft';
 import { cadModifyRouter } from '../cad-modify';
 import { cadPatternRouter } from '../cad-pattern';
 import { cadSketchRouter } from '../cad-sketch';
+import { cadSolidRouter } from '../cad-solid';
+import { cadSplineHandlesRouter } from '../cad-spline-handles';
 import { cadSurfaceRouter } from '../cad-surface';
+import { cadTangentPlaneRouter } from '../cad-tangent-plane';
 import { cadVersioningRouter } from '../cad-versioning';
 import { cadViewportRouter } from '../cad-viewport';
 import { protectedProcedure } from '../procedure';
@@ -250,12 +258,24 @@ export const cadProceduresPart04 = {
   viewport: cadViewportRouter,
   /** Sketch geometry (§3): builders, transforms, health, snaps. */
   sketch: cadSketchRouter,
+  /** Spline tangent handles (§3): magnitude/direction drag, modes. */
+  splineHandles: cadSplineHandlesRouter,
   /** Hole + thread depth (§4): catalogue, resolution, hole plans. */
   holeThread: cadHoleThreadRouter,
   /** Fillet + chamfer dress-up depth (§4): catalogue, resolution. */
   dressUp: cadDressUpRouter,
   /** Patterns & mirror depth (§4): catalogue, resolution. */
   pattern: cadPatternRouter,
+  /** Emboss / deboss (§4): catalogue, cylindrical-face resolution. */
+  emboss: cadEmbossRouter,
+  /** Solid sweep (§4): orientation/twist/scale catalogue, stations. */
+  solid: cadSolidRouter,
+  /** Loft (§4): guide rails, centreline, end conditions, sections. */
+  loft: cadLoftRouter,
+  /** Joint origin placement (§8): snap to face/edge/vertex/hole. */
+  jointOrigin: cadJointOriginRouter,
+  /** Contact sets (§8): collide-and-push solving for drag/motion. */
+  contactSets: cadContactSetsRouter,
   /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,
    * parameters, sketch/flat DXF, CAM/simulation/drawing reports. */
   export: createCadExportRouter({
@@ -272,6 +292,8 @@ export const cadProceduresPart04 = {
       ),
   }),
   modify: cadModifyRouter,
+  /** Tangent construction plane (§4): catalogue, frame resolution. */
+  tangentPlane: cadTangentPlaneRouter,
   /** Surface depth (§5): catalogue, resolution, continuity analysis. */
 
   /** Surface depth (§5): catalogue, resolution, continuity analysis. */
@@ -288,4 +310,6 @@ export const cadProceduresPart04 = {
 
   /** History depth (§9): reorder/edit/repair/timeline/capture/sync. */
   history: cadHistoryRouter,
+  /** Sheet-metal corner seam / rip (§7): catalogue, resolve, plan. */
+  cornerSeam: cadCornerSeamRouter,
 };

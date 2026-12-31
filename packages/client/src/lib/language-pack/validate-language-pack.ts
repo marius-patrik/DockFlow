@@ -104,7 +104,8 @@ export function validateLanguagePack(
       // a renamed/dropped placeholder renders broken text, so it is
       // an error for that string, not a warning. Suffix keys check
       // against their base key.
-      const sourceMessage = catalogueMessages[key] ?? catalogueMessages[key.split('#')[0] as string];
+      const sourceMessage =
+        catalogueMessages[key] ?? catalogueMessages[key.split('#')[0] as string];
       if (sourceMessage !== undefined) {
         const expected = [...new Set(placeholders(sourceMessage))].sort();
         const actual = [...new Set(used)].sort();

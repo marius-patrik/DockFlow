@@ -1,18 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  filterSettingSections,
-  generatedFieldControlKind,
-  groupThemeVariables,
-  isTabSettingField,
-  isTabThemeVariable,
-  resolveEditModeRegion,
-  SHELL_STYLE_DESCRIPTORS,
-  tabBarPositionFromDrag,
-  tabSettingFields,
-} from '@/lib/layout-edit-forms';
+import { filterSettingSections } from '@/lib/filter-setting-sections';
+import { generatedFieldControlKind } from '@/lib/generated-field-control-kind';
+import { groupThemeVariables } from '@/lib/group-theme-variables';
+import { isTabSettingField } from '@/lib/is-tab-setting-field';
+import { isTabThemeVariable } from '@/lib/is-tab-theme-variable';
+import { SHELL_STYLE_DESCRIPTORS } from '@/lib/layout-edit-forms';
+import { resolveEditModeRegion } from '@/lib/resolve-edit-mode-region';
 import type { SettingSection } from '@/lib/settings';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { parseShellLayout } from '@/lib/shell-layout';
+import { tabBarPositionFromDrag } from '@/lib/tab-bar-position-from-drag';
+import { tabSettingFields } from '@/lib/tab-setting-fields';
 import type { ThemeVariable } from '@/lib/theme';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
@@ -135,8 +133,8 @@ describe('layout edit guarantees', () => {
 
   test('generated forms cover every real schema field and theme variable', () => {
     const fields = SETTINGS_SCHEMA.sections.flatMap((section) => section.fields);
-    expect(fields.length).toBe(473);
-    expect(new Set(fields.map((field) => field.key)).size).toBe(473);
+    expect(fields.length).toBe(479);
+    expect(new Set(fields.map((field) => field.key)).size).toBe(479);
     const kinds = new Set(fields.map((field) => generatedFieldControlKind(field)));
     expect([...kinds].sort()).toEqual([
       'boolean',

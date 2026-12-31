@@ -29,7 +29,7 @@ import {
   smudgeStep,
   sponge,
   unsharpGrid,
-} from '../../../packages/client/src/lib/image-retouch';
+} from '@dockflow/plugin-image/functions/image-retouch';
 
 const ring = [
   { r: 180, g: 140, b: 110 },

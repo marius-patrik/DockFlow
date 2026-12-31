@@ -24,8 +24,14 @@ describe('scrollbars never shift layout (UX §6, row 42)', () => {
 
   test('scrollbars.css loads after index.css so overrides win', () => {
     const entry = read('packages/client/src/index.tsx');
-    expect(entry.indexOf("import './scrollbars.css'")).toBeGreaterThan(
-      entry.indexOf("import './index.css'"),
+    // Parsed import statements in order (tsStructure imports are sorted).
+    const importLines = entry
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith('import '));
+    expect(importLines.indexOf("import './index.css';")).toBeGreaterThanOrEqual(0);
+    expect(importLines.indexOf("import './scrollbars.css';")).toBeGreaterThan(
+      importLines.indexOf("import './index.css';"),
     );
   });
 

@@ -1,4 +1,7 @@
+import { base64ToBytes } from '@dockflow/lib/base64-to-bytes';
+import { bytesToBase64 } from '@dockflow/lib/bytes-to-base64';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
@@ -7,6 +10,7 @@ import {
 import { PanelSidebar } from '@dockflow/lib/components/PanelSidebar';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Label } from '@dockflow/lib/components/ui/label';
 import { toast } from '@dockflow/lib/components/ui/toast';
@@ -14,6 +18,8 @@ import type { PdfFormField, RedactRect } from '@dockflow/lib/document-types';
 import { downloadBytes } from '@dockflow/lib/download';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/hover-animated-icon';
+import type { PDFDocumentProxy } from '@dockflow/plugin-document/functions/pdf-engine';
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -26,16 +32,13 @@ import {
 import { Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { base64ToBytes, bytesToBase64 } from '../functions/pdf';
-import type { PDFDocumentProxy } from '../functions/pdf-engine';
-import { getDocumentHost } from './document-host/get-document-host';
-import { HoverAnimatedIcon } from './pdf/animated-icon';
 
+import { getDocumentHost } from './document-host/get-document-host';
 /**
  * PDF tools drawer for the Document panel: page management
  * (reorder/delete/rotate/split/merge), AcroForm fill, redaction and
  * text extraction. Operations run server-side (document.pdf.* tRPC,
- * .agents/notes/requirements/server-processing-phase-1.md): the client sends the
+ * .agents/requirements/server-processing-phase-1.md): the client sends the
  * current bytes + edits and receives result bytes, which replace the
  * viewer bytes (panel keeps an undo stack). Redaction defaults to
  * rasterising affected pages (canvas, client rendering) so text is
@@ -504,27 +507,26 @@ export function PdfTools({
               </Tip>
               {field.type === 'checkbox' ? (
                 <label className="flex items-center gap-2 text-xs">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={values[field.name] === 'true'}
                     disabled={field.readOnly}
-                    onChange={(event) =>
+                    onCheckedChange={(event) =>
                       setValues((current) => ({
                         ...current,
-                        [field.name]: event.target.checked ? 'true' : 'false',
+                        [field.name]: event ? 'true' : 'false',
                       }))
                     }
                   />
                   {t('document.checked', 'Checked')}
                 </label>
               ) : field.options ? (
-                <select
+                <ChoiceSelect
                   aria-label={field.name}
                   className="h-7 rounded-md border border-input bg-transparent px-1 text-xs"
                   value={values[field.name] ?? ''}
                   disabled={field.readOnly}
-                  onChange={(event) =>
-                    setValues((current) => ({ ...current, [field.name]: event.target.value }))
+                  onValueChange={(event) =>
+                    setValues((current) => ({ ...current, [field.name]: event }))
                   }
                 >
                   <option value="" />
@@ -533,7 +535,7 @@ export function PdfTools({
                       {option}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               ) : (
                 <Input
                   aria-label={field.name}

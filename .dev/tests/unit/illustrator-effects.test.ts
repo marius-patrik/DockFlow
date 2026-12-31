@@ -1,32 +1,21 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  blendIntermediate,
-  blendStepCount,
-  defaultBlend,
-  defaultEnvelope,
-  defaultRepeat,
-  envelopeMapPoint,
-  makeBlend,
-  makeEnvelope,
-  makeRepeat,
-  releaseEnvelope,
-  repeatTransforms,
-  reverseBlend,
-  updateRepeat,
-} from '../../../packages/client/src/lib/illustrator/containers';
-import { defaultEffect } from '../../../packages/client/src/lib/illustrator/effect-catalog';
-import {
-  applyEffectToSelection,
-  applyGeometryEffect,
-  moveEffect,
-  removeEffect,
-  subpathsBounds,
-  updateEffect,
-} from '../../../packages/client/src/lib/illustrator/effects';
+import { applyEffectToSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-effect-to-selection';
+import { applyGeometryEffect } from '@dockflow/plugin-vector/functions/illustrator/apply-geometry-effect';
+import { applyWarpBrush } from '@dockflow/plugin-vector/functions/illustrator/apply-warp-brush';
+import { blendIntermediate } from '@dockflow/plugin-vector/functions/illustrator/blend-intermediate';
+import { blendStepCount } from '@dockflow/plugin-vector/functions/illustrator/blend-step-count';
+import { defaultBlend } from '@dockflow/plugin-vector/functions/illustrator/default-blend';
+import { defaultEnvelope } from '@dockflow/plugin-vector/functions/illustrator/default-envelope';
+import { defaultRepeat } from '@dockflow/plugin-vector/functions/illustrator/default-repeat';
+import { defaultEffect } from '@dockflow/plugin-vector/functions/illustrator/effect-catalog';
+import { envelopeMapPoint } from '@dockflow/plugin-vector/functions/illustrator/envelope-map-point';
 import {
   evaluateDocument,
   expandAppearance,
-} from '../../../packages/client/src/lib/illustrator/evaluate';
+} from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import { makeBlend } from '@dockflow/plugin-vector/functions/illustrator/make-blend';
+import { makeEnvelope } from '@dockflow/plugin-vector/functions/illustrator/make-envelope';
+import { makeRepeat } from '@dockflow/plugin-vector/functions/illustrator/make-repeat';
 import {
   createDocument,
   fillItem,
@@ -36,10 +25,17 @@ import {
   type VectorDocument,
   type VectorNode,
   WARP_STYLES,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { exportSvg } from '../../../packages/client/src/lib/illustrator/svg';
-import { applyWarpBrush } from '../../../packages/client/src/lib/illustrator/warp-brush';
-import { warpPoint } from '../../../packages/client/src/lib/illustrator/warp-effect';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { moveEffect } from '@dockflow/plugin-vector/functions/illustrator/move-effect';
+import { releaseEnvelope } from '@dockflow/plugin-vector/functions/illustrator/release-envelope';
+import { removeEffect } from '@dockflow/plugin-vector/functions/illustrator/remove-effect';
+import { repeatTransforms } from '@dockflow/plugin-vector/functions/illustrator/repeat-transforms';
+import { reverseBlend } from '@dockflow/plugin-vector/functions/illustrator/reverse-blend';
+import { subpathsBounds } from '@dockflow/plugin-vector/functions/illustrator/subpaths-bounds';
+import { exportSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+import { updateEffect } from '@dockflow/plugin-vector/functions/illustrator/update-effect';
+import { updateRepeat } from '@dockflow/plugin-vector/functions/illustrator/update-repeat';
+import { warpPoint } from '@dockflow/plugin-vector/functions/illustrator/warp-effect';
 
 const rect = (id: string, x: number, y: number, color = '#e03131'): VectorNode => ({
   kind: 'shape',
@@ -70,6 +66,17 @@ describe('warp mapping', () => {
     expect(warpPoint(0.5, 0, 'arc', 100).y).toBeLessThan(0);
     expect(warpPoint(0, 0.5, 'arc', 100).y).toBeCloseTo(0.5);
     expect(warpPoint(0.5, 0.5, 'bulge', 100).x).toBeCloseTo(0.5);
+  });
+
+  test('non-finite warp inputs fall back to centre / no distortion', () => {
+    expect(warpPoint(Number.NaN, Number.POSITIVE_INFINITY, 'arc', 100)).toEqual(
+      warpPoint(0.5, 0.5, 'arc', 100),
+    );
+    expect(warpPoint(0.25, 0.75, 'flag', Number.NaN, Number.POSITIVE_INFINITY, Number.NaN)).toEqual(
+      { x: 0.25, y: 0.75 },
+    );
+    const mapped = warpPoint(0.5, 0, 'arc', Number.POSITIVE_INFINITY);
+    expect(mapped).toEqual({ x: 0.5, y: 0 });
   });
 });
 
@@ -298,6 +305,29 @@ describe('warp brush family', () => {
     }
     const outside = applyWarpBrush(subpaths, { x: 1000, y: 1000 }, 10, 'warp', 1, { x: 50, y: 0 });
     expect(subpathsBounds(outside).x).toBeCloseTo(0);
+  });
+
+  test('non-finite or zero-radius warp brush leaves geometry untouched', () => {
+    const subpaths = nodeSubpaths(rect('a', 0, 0));
+    const centre = { x: 50, y: 40 };
+    expect(applyWarpBrush(subpaths, centre, 0, 'warp', 1, { x: 30, y: 0 })).toBe(subpaths);
+    expect(
+      applyWarpBrush(subpaths, { x: Number.NaN, y: 40 }, 80, 'twirl', 1, { x: 30, y: 0 }),
+    ).toBe(subpaths);
+    expect(applyWarpBrush(subpaths, centre, 80, 'warp', Number.NaN, { x: 30, y: 0 })).toBe(
+      subpaths,
+    );
+    expect(
+      applyWarpBrush(subpaths, centre, Number.POSITIVE_INFINITY, 'bloat', 1, {
+        x: Number.POSITIVE_INFINITY,
+        y: 0,
+      }),
+    ).toBe(subpaths);
+    const bounds = subpathsBounds(
+      applyWarpBrush(subpaths, centre, -5, 'pucker', 1, { x: 30, y: 0 }),
+    );
+    expect(bounds).toEqual(subpathsBounds(subpaths));
+    expect(Number.isFinite(bounds.x + bounds.y + bounds.width + bounds.height)).toBe(true);
   });
 });
 

@@ -2,10 +2,10 @@
  * Image slice 27 (§42): server interactive-surfaces engine — mixer
  * stroke + sampling mask simulated over real composite pixels,
  * announcement samples, deterministic verification probes. Pure
- * rules live in packages/client/src/lib/image-interactive.ts.
+ * rules live in plugins/image/functions/image-interactive.ts.
  */
 
-import type { Rgb } from '@dockflow/client/lib/image-detail';
+import type { Rgb } from '@dockflow/plugin-image/functions/image-detail';
 import {
   adaptationMatrix,
   announce,
@@ -34,7 +34,7 @@ import {
   validateKeyboardScript,
   variationSettings,
   versionRestorePlan,
-} from '@dockflow/client/lib/image-interactive';
+} from '@dockflow/plugin-image/functions/image-interactive';
 import sharp from 'sharp';
 import { compositeRaw, type ImageDocument } from './image-core';
 

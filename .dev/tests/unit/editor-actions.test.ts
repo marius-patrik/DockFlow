@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  dispatchEditorAction,
   EDITOR_ACTION_COMMANDS,
   hasEditorActions,
   registerEditorActions,
   runEditorAction,
-} from '@/lib/editor-actions';
+} from '@dockflow/plugin-code/functions/editor-actions';
 
 describe('editor-action bus', () => {
   test('register, run on the named panel only, dispose', () => {
@@ -41,13 +42,41 @@ describe('editor-action bus', () => {
   test('command table: unique VS Code editor ids with labels', () => {
     const ids = EDITOR_ACTION_COMMANDS.map(([id]) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(23);
+    expect(ids.length).toBe(163);
     for (const [id, label] of EDITOR_ACTION_COMMANDS) {
-      // Monaco's find action id is actions.find, not editor.action.*.
-      expect(id.startsWith('editor.action.') || id === 'actions.find').toBe(true);
+      // Monaco ids: editor.* / actions.* plus core editor command
+      // ids (cursor*, delete*, toggleFind*, undo/redo, tab, …).
+      expect(id.startsWith('workbench.')).toBe(false);
       expect(label.length).toBeGreaterThan(0);
     }
     expect(ids).toContain('editor.action.formatDocument');
     expect(ids).toContain('editor.action.marker.next');
+  });
+
+  test('dispatch: actions run directly, core commands go through trigger, unknown declines', () => {
+    const calls: string[] = [];
+    const editor = {
+      focus: () => calls.push('focus'),
+      getAction: (id: string) =>
+        id === 'editor.action.formatDocument' ? { run: () => calls.push(`run:${id}`) } : null,
+      trigger: (_source: string, id: string) => calls.push(`trigger:${id}`),
+    };
+    expect(dispatchEditorAction(editor, 'editor.action.formatDocument')).toBe(true);
+    // toggleFind* / undo / goTo*Reference are Monaco editor commands /
+    // command-registry entries, not getAction actions.
+    expect(dispatchEditorAction(editor, 'toggleFindRegex')).toBe(true);
+    expect(dispatchEditorAction(editor, 'undo')).toBe(true);
+    expect(dispatchEditorAction(editor, 'goToNextReference')).toBe(true);
+    expect(dispatchEditorAction(editor, 'editor.action.unknown')).toBe(false);
+    expect(calls).toEqual([
+      'focus',
+      'run:editor.action.formatDocument',
+      'focus',
+      'trigger:toggleFindRegex',
+      'focus',
+      'trigger:undo',
+      'focus',
+      'trigger:goToNextReference',
+    ]);
   });
 });

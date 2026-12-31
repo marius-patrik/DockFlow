@@ -30,7 +30,7 @@ export interface DbWriterAuditResult {
   writersByClass: Record<WriterClass, number>;
   /** Distinct legacy tables that still have writers, sorted. */
   legacyWriterTables: string[];
-  /** Dynamic-table write sites expanded through a same-file table map. */
+  /** Dynamic-table write sites expanded through a table map (same-file or imported). */
   dynamicWriters: string[];
   joinCount: number;
   /** Joins onto legacy/exempt tables: the named cross-shard surface. */
@@ -49,9 +49,13 @@ interface TableInfo {
 function parseSchemaTables(sources: readonly DbSource[]): Map<string, TableInfo> {
   const byExport = new Map<string, TableInfo>();
   for (const { file, src } of sources) {
-    const blocks = src.split(/(?=export const \w+ = pgTable\()/);
+    const blocks = src.split(
+      /(?=export const \w+ = (?:pgTable|(?:app|auth|system)Schema\s*\.\s*table)\()/,
+    );
     for (const block of blocks) {
-      const head = block.match(/export const (\w+) = pgTable\(\s*'([^']+)'/);
+      const head = block.match(
+        /export const (\w+) = (?:pgTable|(?:app|auth|system)Schema\s*\.\s*table)\(\s*'([^']+)'/,
+      );
       if (!head) continue;
       const [, exportName, table] = head as unknown as [string, string, string];
       const scoped =
@@ -70,13 +74,41 @@ function parseSchemaTables(sources: readonly DbSource[]): Map<string, TableInfo>
   return byExport;
 }
 
-/** Same-file dynamic-table expansion: `const table = MAP[...]` or a
+/** Table maps defined anywhere in the audited sources:
+ * `const MAP = { kind: concreteTable, ... }` where every value is a
+ * schema table. A name defined with conflicting tables is dropped
+ * (fail closed: the writer stays unresolved). */
+function parseTableMaps(
+  sources: readonly DbSource[],
+  byExport: Map<string, TableInfo>,
+): Map<string, string[]> {
+  const maps = new Map<string, string[]>();
+  const conflicts = new Set<string>();
+  for (const { src } of sources) {
+    for (const m of src.matchAll(/(?:export\s+)?const (\w+) = \{([^}]*)\}/g)) {
+      const name = m[1] as string;
+      const entries = [...(m[2] ?? '').matchAll(/(\w+)\s*:\s*(\w+)/g)];
+      if (entries.length === 0) continue;
+      const tables = entries.map((e) => e[2] as string);
+      if (!tables.every((t) => byExport.has(t))) continue;
+      const existing = maps.get(name);
+      if (existing && existing.join(',') !== tables.join(',')) conflicts.add(name);
+      else maps.set(name, tables);
+    }
+  }
+  for (const name of conflicts) maps.delete(name);
+  return maps;
+}
+
+/** Dynamic-table expansion: `const table = MAP[...]` (map defined in
+ * the same file or imported from another audited source) or a
  * ternary between concrete tables (`kind === 'doc' ? docVersions :
  * fileVersions`) expands to every concrete table it can name. */
 function dynamicMapTables(
   src: string,
   ident: string,
   byExport: Map<string, TableInfo>,
+  tableMaps: Map<string, string[]>,
 ): string[] | null {
   const ternary = src.match(new RegExp(`const ${ident} = [^;?]*\\?\\s*(\\w+)\\s*:\\s*(\\w+)\\s*;`));
   if (ternary) {
@@ -87,6 +119,8 @@ function dynamicMapTables(
   }
   const assign = src.match(new RegExp(`const ${ident} = (\\w+)\\[`));
   if (!assign) return null;
+  const imported = tableMaps.get(assign[1] as string);
+  if (imported) return imported;
   const map = src.match(new RegExp(`const ${assign[1]} = \\{([^}]*)\\}`));
   if (!map) return null;
   const tables = [...(map[1] ?? '').matchAll(/:\s*(\w+)/g)]
@@ -97,6 +131,7 @@ function dynamicMapTables(
 
 interface AuditState {
   byExport: Map<string, TableInfo>;
+  tableMaps: Map<string, string[]>;
   byTable: Map<string, TableInfo>;
   errors: string[];
   writersByClass: Record<WriterClass, number>;
@@ -135,7 +170,7 @@ function scanDrizzleWriters(state: AuditState, file: string, src: string): void 
     } else if (isBatchedInsertDef && ident === 'table') {
       state.dynamicWriters.push(`${file}: batchedInsert definition (callers inventoried)`);
     } else {
-      const expanded = dynamicMapTables(src, ident, state.byExport);
+      const expanded = dynamicMapTables(src, ident, state.byExport, state.tableMaps);
       if (expanded) {
         state.dynamicWriters.push(
           `${file}: dynamic ${ident} expands to ${expanded
@@ -192,6 +227,7 @@ function scanRawSqlWriters(state: AuditState, file: string, src: string): void {
     )) {
       const name = (m[1] as string).toLowerCase();
       if (name === 'skip') continue; // FOR UPDATE SKIP LOCKED
+      if (name === 'set') continue; // ON CONFLICT DO UPDATE SET ...
       if (name === 'drizzle.__drizzle_migrations') {
         state.writersByClass.exempt++;
         state.writerCount++;
@@ -255,6 +291,7 @@ export function auditDbWriters(
   const byExport = parseSchemaTables(schemaSources);
   const state: AuditState = {
     byExport,
+    tableMaps: parseTableMaps(serverSources, byExport),
     byTable: new Map([...byExport.values()].map((info) => [info.table, info])),
     errors: [],
     writersByClass: { scoped: 0, legacy: 0, exempt: 0 },
@@ -299,7 +336,7 @@ export function loadDbWriterSources(root: string): {
   schemaSources: DbSource[];
   serverSources: DbSource[];
 } {
-  const dbDir = join(root, 'packages', 'client', 'src', 'db');
+  const dbDir = join(root, 'packages', 'server', 'src', 'db');
   const schemaSources = [
     ...readdirSync(dbDir)
       .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))
@@ -315,8 +352,15 @@ export function loadDbWriterSources(root: string): {
   const serverSources: DbSource[] = [];
   const walk = (dir: string, prefix: string): void => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (entry.isDirectory()) walk(join(dir, entry.name), `${prefix}${entry.name}/`);
-      else if (entry.name.endsWith('.ts')) {
+      if (entry.isDirectory()) {
+        // Schema sources load separately above; walking them again as
+        // server writers double-counts (row 73: schema lives in db/).
+        if (prefix === 'db/' && entry.name === 'tables') continue;
+        walk(join(dir, entry.name), `${prefix}${entry.name}/`);
+      } else if (
+        entry.name.endsWith('.ts') &&
+        !(prefix === 'db/' && (entry.name === 'schema.ts' || entry.name.endsWith('-schema.ts')))
+      ) {
         serverSources.push({
           file: `${prefix}${entry.name}`,
           src: readFileSync(join(dir, entry.name), 'utf8'),

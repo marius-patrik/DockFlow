@@ -1,17 +1,24 @@
-/** Part 2 of 2 — split from ../sheet-styles-section.tsx; entry re-exports all parts. */
-
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import type { CellStyleEntry } from '@dockflow/plugin-sheet/functions/sheet-styles';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { SheetWorkbook } from '../../../functions/sheet-model';
-import type { CellStyleEntry } from '../../../functions/sheet-styles';
-import type { CatalogueStyle, Props } from './part-01';
-import { btnCls, CATEGORIES, DENSITY_KEY, headCls, inputCls, previewStyle } from './part-01';
-
+import {
+  btnCls,
+  CATEGORIES,
+  type CatalogueStyle,
+  DENSITY_KEY,
+  headCls,
+  inputCls,
+  type Props,
+} from './part-01';
+import { previewStyle } from './preview-style';
 export interface MergeControlsProps {
   onConflict: 'skip' | 'overwrite' | 'rename';
   setOnConflict: (value: 'skip' | 'overwrite' | 'rename') => void;
@@ -19,106 +26,6 @@ export interface MergeControlsProps {
   loadSaved?: ((id: number) => Promise<SheetWorkbook>) | undefined;
   mergeFrom: (source: SheetWorkbook) => void;
   mergeResult: string;
-}
-
-/** Merge cell styles from a saved workbook or pasted workbook JSON. */
-export function MergeControls({
-  onConflict,
-  setOnConflict,
-  savedWorkbooks,
-  loadSaved,
-  mergeFrom,
-  mergeResult,
-}: MergeControlsProps) {
-  const { t } = useTranslation();
-  const [mergeJson, setMergeJson] = useState('');
-  const [mergeSourceId, setMergeSourceId] = useState('');
-  return (
-    <>
-      <p className={headCls}>
-        {t('sheet.styles.mergeTitle', { defaultValue: 'Merge styles from workbook' })}
-      </p>
-      <select
-        className={inputCls}
-        value={onConflict}
-        onChange={(e) => setOnConflict(e.target.value as 'skip' | 'overwrite' | 'rename')}
-        aria-label={t('sheet.styles.onConflict', { defaultValue: 'On name conflict' })}
-      >
-        <option value="skip">{t('sheet.styles.conflictSkip', { defaultValue: 'Skip' })}</option>
-        <option value="overwrite">
-          {t('sheet.styles.conflictOverwrite', { defaultValue: 'Overwrite' })}
-        </option>
-        <option value="rename">
-          {t('sheet.styles.conflictRename', { defaultValue: 'Rename' })}
-        </option>
-      </select>
-      {savedWorkbooks && loadSaved ? (
-        <div className="flex gap-1.5">
-          <select
-            className={inputCls}
-            value={mergeSourceId}
-            onChange={(e) => setMergeSourceId(e.target.value)}
-            aria-label={t('sheet.styles.mergeSource', { defaultValue: 'Source workbook' })}
-          >
-            <option value="">
-              {t('sheet.styles.mergeSource', { defaultValue: 'Source workbook' })}
-            </option>
-            {savedWorkbooks.map((saved) => (
-              <option key={saved.id} value={saved.id}>
-                {saved.name}
-              </option>
-            ))}
-          </select>
-          <Button
-            variant="ghost"
-            size="default"
-            type="button"
-            className={btnCls}
-            onClick={() => {
-              if (!mergeSourceId) return;
-              void loadSaved(Number(mergeSourceId))
-                .then((sourceWorkbook) => mergeFrom(sourceWorkbook))
-                .catch((error: unknown) =>
-                  toast.add({
-                    type: 'error',
-                    title: error instanceof Error ? error.message : 'Failed',
-                  }),
-                );
-            }}
-          >
-            {t('sheet.styles.merge', { defaultValue: 'Merge' })}
-          </Button>
-        </div>
-      ) : null}
-      <textarea
-        className={inputCls}
-        value={mergeJson}
-        onChange={(e) => setMergeJson(e.target.value)}
-        aria-label={t('sheet.styles.mergeJson')}
-        placeholder={t('sheet.styles.mergeJson')}
-        rows={2}
-      />
-      <Button
-        variant="ghost"
-        size="default"
-        type="button"
-        className={btnCls}
-        onClick={() => {
-          try {
-            mergeFrom(JSON.parse(mergeJson) as SheetWorkbook);
-          } catch (error) {
-            toast.add({
-              type: 'error',
-              title: error instanceof Error ? error.message : 'Failed',
-            });
-          }
-        }}
-      >
-        {t('sheet.styles.mergeStyles')}
-      </Button>
-      {mergeResult ? <p className="px-1 text-xs">{mergeResult}</p> : null}
-    </>
-  );
 }
 
 export interface StyleGalleryProps {
@@ -171,7 +78,7 @@ export function StyleGallery({ categories, cellStyles, styleName, onPick }: Styl
 
 /**
  * Home Styles cell-style gallery for the Sheet sidebar
- * (.agents/notes/requirements/sheet-cell-styles.md). All style processing runs
+ * (.agents/requirements/sheet-cell-styles.md). All style processing runs
  * server-side; this renders the gallery and sends commands. Preview
  * swatches are display formatting of catalogue data only.
  */
@@ -242,7 +149,7 @@ export function NamedStyleGallery({
     <div className="flex flex-col gap-1.5 px-1">
       <p className={headCls}>{t('sheet.styles.title')}</p>
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={range}
           onChange={(e) => setRange(e.target.value)}
@@ -317,7 +224,7 @@ export function NamedStyleGallery({
           </div>
         );
       })}
-      <input
+      <Input
         className={inputCls}
         value={newName}
         onChange={(e) => setNewName(e.target.value)}
@@ -369,14 +276,14 @@ export function NamedStyleGallery({
         </Button>
       </div>
       <div className="flex gap-1.5">
-        <input
+        <Input
           className={inputCls}
           value={fontColor}
           onChange={(e) => setFontColor(e.target.value)}
           aria-label={t('sheet.format.fontColor')}
           placeholder={t('sheet.format.fontColor')}
         />
-        <input
+        <Input
           className={inputCls}
           value={fillColor}
           onChange={(e) => setFillColor(e.target.value)}
@@ -415,10 +322,10 @@ export function NamedStyleGallery({
       </div>
       <p className={headCls}>{t('sheet.styles.mergeTitle')}</p>
       <div className="flex gap-1.5">
-        <select
+        <ChoiceSelect
           className={inputCls}
           value={sourceId}
-          onChange={(e) => setSourceId(e.target.value)}
+          onValueChange={(e) => setSourceId(e)}
           aria-label={t('sheet.styles.mergeSource')}
         >
           <option value="">{t('sheet.styles.mergeSource')}</option>
@@ -427,17 +334,17 @@ export function NamedStyleGallery({
               {source.name}
             </option>
           ))}
-        </select>
-        <select
+        </ChoiceSelect>
+        <ChoiceSelect
           className={inputCls}
           value={onConflict}
-          onChange={(e) => setOnConflict(e.target.value as typeof onConflict)}
+          onValueChange={(e) => setOnConflict(e as typeof onConflict)}
           aria-label={t('sheet.styles.onConflict')}
         >
           <option value="skip">{t('sheet.styles.skip')}</option>
           <option value="overwrite">{t('sheet.styles.overwrite')}</option>
           <option value="rename">{t('sheet.styles.rename')}</option>
-        </select>
+        </ChoiceSelect>
         <Button
           variant="ghost"
           size="default"

@@ -59,9 +59,7 @@ export function packResourceBundle(
   for (const [key, message] of Object.entries(pack.messages[languageId] ?? {})) {
     if (!message.trim()) continue; // empty counts as missing (plan §5)
     const converted =
-      pack.messageFormat === 'icu'
-        ? message
-        : message.replace(/\{([A-Za-z0-9_]+)\}/g, '{{$1}}');
+      pack.messageFormat === 'icu' ? message : message.replace(/\{([A-Za-z0-9_]+)\}/g, '{{$1}}');
     const hash = key.lastIndexOf('#');
     const dotted = hash > 0 ? `${key.slice(0, hash)}_${key.slice(hash + 1)}` : key;
     const parts = dotted.split('.');

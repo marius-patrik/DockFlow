@@ -1,0 +1,215 @@
+{
+  "name": "@dockflow/plugin-image",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
+    },
+    "./components/image/*": {
+      "types": "./components/image/*.tsx",
+      "default": "./components/image/*.tsx"
+    },
+    "./components/image-host/get-image-host": {
+      "types": "./components/image-host/get-image-host.ts",
+      "default": "./components/image-host/get-image-host.ts"
+    },
+    "./components/image-host/image-host-state": {
+      "types": "./components/image-host/image-host-state.ts",
+      "default": "./components/image-host/image-host-state.ts"
+    },
+    "./components/image-host/image-host-types": {
+      "types": "./components/image-host/image-host-types.ts",
+      "default": "./components/image-host/image-host-types.ts"
+    },
+    "./components/image-host/image-procedure-types-part-01": {
+      "types": "./components/image-host/image-procedure-types-part-01.ts",
+      "default": "./components/image-host/image-procedure-types-part-01.ts"
+    },
+    "./components/image-host/image-procedure-types-part-02": {
+      "types": "./components/image-host/image-procedure-types-part-02.ts",
+      "default": "./components/image-host/image-procedure-types-part-02.ts"
+    },
+    "./components/image-host/image-procedure-types-part-03": {
+      "types": "./components/image-host/image-procedure-types-part-03.ts",
+      "default": "./components/image-host/image-procedure-types-part-03.ts"
+    },
+    "./components/image-host/image-procedure-types-part-04": {
+      "types": "./components/image-host/image-procedure-types-part-04.ts",
+      "default": "./components/image-host/image-procedure-types-part-04.ts"
+    },
+    "./components/image-host/image-procedure-types-part-05": {
+      "types": "./components/image-host/image-procedure-types-part-05.ts",
+      "default": "./components/image-host/image-procedure-types-part-05.ts"
+    },
+    "./components/image-host/image-procedure-types-part-06": {
+      "types": "./components/image-host/image-procedure-types-part-06.ts",
+      "default": "./components/image-host/image-procedure-types-part-06.ts"
+    },
+    "./components/image-host/image-procedure-types-part-07": {
+      "types": "./components/image-host/image-procedure-types-part-07.ts",
+      "default": "./components/image-host/image-procedure-types-part-07.ts"
+    },
+    "./components/image-host/image-procedure-types-part-08": {
+      "types": "./components/image-host/image-procedure-types-part-08.ts",
+      "default": "./components/image-host/image-procedure-types-part-08.ts"
+    },
+    "./components/image-host/image-procedure-types-part-09": {
+      "types": "./components/image-host/image-procedure-types-part-09.ts",
+      "default": "./components/image-host/image-procedure-types-part-09.ts"
+    },
+    "./components/image-host/image-procedure-types-part-10": {
+      "types": "./components/image-host/image-procedure-types-part-10.ts",
+      "default": "./components/image-host/image-procedure-types-part-10.ts"
+    },
+    "./components/image-host/image-procedure-types-part-11": {
+      "types": "./components/image-host/image-procedure-types-part-11.ts",
+      "default": "./components/image-host/image-procedure-types-part-11.ts"
+    },
+    "./components/image-host/image-server-types": {
+      "types": "./components/image-host/image-server-types.ts",
+      "default": "./components/image-host/image-server-types.ts"
+    },
+    "./components/image-host/register-image-host": {
+      "types": "./components/image-host/register-image-host.ts",
+      "default": "./components/image-host/register-image-host.ts"
+    },
+    "./components/image-panel-webgpu": {
+      "types": "./components/image-panel-webgpu.ts",
+      "default": "./components/image-panel-webgpu.ts"
+    },
+    "./components/plugin-entry": {
+      "types": "./components/plugin-entry.ts",
+      "default": "./components/plugin-entry.ts"
+    },
+    "./components/use-image-panel": {
+      "types": "./components/use-image-panel.ts",
+      "default": "./components/use-image-panel.ts"
+    },
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./functions/image-access-formats/*": {
+      "types": "./functions/image-access-formats/*.ts",
+      "default": "./functions/image-access-formats/*.ts"
+    },
+    "./functions/image-adjustment-defaults/*": {
+      "types": "./functions/image-adjustment-defaults/*.ts",
+      "default": "./functions/image-adjustment-defaults/*.ts"
+    },
+    "./functions/image-adjustments/*": {
+      "types": "./functions/image-adjustments/*.ts",
+      "default": "./functions/image-adjustments/*.ts"
+    },
+    "./functions/image-adjustments/tone-maths/*": {
+      "types": "./functions/image-adjustments/tone-maths/*.ts",
+      "default": "./functions/image-adjustments/tone-maths/*.ts"
+    },
+    "./functions/image-collaboration/*": {
+      "types": "./functions/image-collaboration/*.ts",
+      "default": "./functions/image-collaboration/*.ts"
+    },
+    "./functions/image-colour/*": {
+      "types": "./functions/image-colour/*.ts",
+      "default": "./functions/image-colour/*.ts"
+    },
+    "./functions/image-detail/*": {
+      "types": "./functions/image-detail/*.ts",
+      "default": "./functions/image-detail/*.ts"
+    },
+    "./functions/image-edge-states/*": {
+      "types": "./functions/image-edge-states/*.ts",
+      "default": "./functions/image-edge-states/*.ts"
+    },
+    "./functions/image-engine/*": {
+      "types": "./functions/image-engine/*.ts",
+      "default": "./functions/image-engine/*.ts"
+    },
+    "./functions/image-filters/*": {
+      "types": "./functions/image-filters/*.ts",
+      "default": "./functions/image-filters/*.ts"
+    },
+    "./functions/image-filters/filter-maths/*": {
+      "types": "./functions/image-filters/filter-maths/*.ts",
+      "default": "./functions/image-filters/filter-maths/*.ts"
+    },
+    "./functions/image-history/*": {
+      "types": "./functions/image-history/*.ts",
+      "default": "./functions/image-history/*.ts"
+    },
+    "./functions/image-interactive/*": {
+      "types": "./functions/image-interactive/*.ts",
+      "default": "./functions/image-interactive/*.ts"
+    },
+    "./functions/image-layers/*": {
+      "types": "./functions/image-layers/*.ts",
+      "default": "./functions/image-layers/*.ts"
+    },
+    "./functions/image-metadata/*": {
+      "types": "./functions/image-metadata/*.ts",
+      "default": "./functions/image-metadata/*.ts"
+    },
+    "./functions/image-options/*": {
+      "types": "./functions/image-options/*.ts",
+      "default": "./functions/image-options/*.ts"
+    },
+    "./functions/image-painting/*": {
+      "types": "./functions/image-painting/*.ts",
+      "default": "./functions/image-painting/*.ts"
+    },
+    "./functions/image-presets/*": {
+      "types": "./functions/image-presets/*.ts",
+      "default": "./functions/image-presets/*.ts"
+    },
+    "./functions/image-retouch/*": {
+      "types": "./functions/image-retouch/*.ts",
+      "default": "./functions/image-retouch/*.ts"
+    },
+    "./functions/image-selection/*": {
+      "types": "./functions/image-selection/*.ts",
+      "default": "./functions/image-selection/*.ts"
+    },
+    "./functions/image-tools/*": {
+      "types": "./functions/image-tools/*.ts",
+      "default": "./functions/image-tools/*.ts"
+    },
+    "./functions/image-transform/*": {
+      "types": "./functions/image-transform/*.ts",
+      "default": "./functions/image-transform/*.ts"
+    },
+    "./functions/image-typeshape/*": {
+      "types": "./functions/image-typeshape/*.ts",
+      "default": "./functions/image-typeshape/*.ts"
+    },
+    "./functions/image-workspace/*": {
+      "types": "./functions/image-workspace/*.ts",
+      "default": "./functions/image-workspace/*.ts"
+    },
+    "./manifest.json": {
+      "types": "./manifest.json",
+      "default": "./manifest.json"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "components",
+    "functions",
+    "manifest.json"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5"
+  }
+}

@@ -1,38 +1,40 @@
-import { serviceKeys } from '@dockflow/client/db/tables/service-keys';
-import { aiProviderConfigRecord } from '@dockflow/client/lib/service-keys/ai-provider-config-record';
-import { decodeOpenSubtitlesCredential } from '@dockflow/client/lib/service-keys/decode-opensubtitles-credential';
-import { decodeScrobbleCredential } from '@dockflow/client/lib/service-keys/decode-scrobble-credential';
-import { encodeOpenSubtitlesCredential } from '@dockflow/client/lib/service-keys/encode-opensubtitles-credential';
-import { encodeScrobbleCredential } from '@dockflow/client/lib/service-keys/encode-scrobble-credential';
-import { normalizeServiceKeyValue } from '@dockflow/client/lib/service-keys/normalize-service-key-value';
-import { openSubtitlesConfigRecord } from '@dockflow/client/lib/service-keys/opensubtitles-config-record';
-import { resolveAiProviderConfig } from '@dockflow/client/lib/service-keys/resolve-ai-provider-config';
-import { resolveOpenSubtitlesConfig } from '@dockflow/client/lib/service-keys/resolve-opensubtitles-config';
-import { resolveScrobbleConfig } from '@dockflow/client/lib/service-keys/resolve-scrobble-config';
-import { scrobbleConfigRecord } from '@dockflow/client/lib/service-keys/scrobble-config-record';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { aiProviderConfigRecord } from '@dockflow/plugin-keychain/functions/service-keys/ai-provider-config-record';
+import { decodeOpenSubtitlesCredential } from '@dockflow/plugin-keychain/functions/service-keys/decode-opensubtitles-credential';
+import { decodeScrobbleCredential } from '@dockflow/plugin-keychain/functions/service-keys/decode-scrobble-credential';
+import { encodeOpenSubtitlesCredential } from '@dockflow/plugin-keychain/functions/service-keys/encode-opensubtitles-credential';
+import { encodeScrobbleCredential } from '@dockflow/plugin-keychain/functions/service-keys/encode-scrobble-credential';
+import { normalizeServiceKeyValue } from '@dockflow/plugin-keychain/functions/service-keys/normalize-service-key-value';
+import { openSubtitlesConfigRecord } from '@dockflow/plugin-keychain/functions/service-keys/opensubtitles-config-record';
+import { resolveAiProviderConfig } from '@dockflow/plugin-keychain/functions/service-keys/resolve-ai-provider-config';
+import { resolveOpenSubtitlesConfig } from '@dockflow/plugin-keychain/functions/service-keys/resolve-opensubtitles-config';
+import { resolveScrobbleConfig } from '@dockflow/plugin-keychain/functions/service-keys/resolve-scrobble-config';
+import { scrobbleConfigRecord } from '@dockflow/plugin-keychain/functions/service-keys/scrobble-config-record';
 import {
   isScrobbleService,
   SCROBBLE_SERVICE_INFO,
-} from '@dockflow/client/lib/service-keys/scrobble-service';
-import { serviceKeyHint } from '@dockflow/client/lib/service-keys/service-key-hint';
+} from '@dockflow/plugin-keychain/functions/service-keys/scrobble-service';
+import { serviceKeyHint } from '@dockflow/plugin-keychain/functions/service-keys/service-key-hint';
 import {
   SERVICE_KEY_SERVICES,
   type ServiceKeyService,
-} from '@dockflow/client/lib/service-keys/service-key-types';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-keychain/functions/service-keys/service-key-types';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { serviceKeys } from '../db/tables/service-keys';
 import { decryptPassword, encryptPassword } from '../db-drivers';
 import { removeLegacyOpenSubtitlesFile } from '../opensubtitles/remove-legacy-opensubtitles-file';
 import { resolveOpenSubtitlesCredentials } from '../opensubtitles/resolve-opensubtitles-credentials';
 import { testOpenSubtitlesConnection } from '../opensubtitles/test-opensubtitles-connection';
-import { protectedProcedure, requireDb, t } from '../procedure';
-import { audioscrobblerAuthFinish, audioscrobblerAuthStart } from '../scrobble/audioscrobbler-auth';
+import { protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
+import { audioscrobblerAuthFinish } from '../scrobble/audioscrobbler-auth-finish';
+import { audioscrobblerAuthStart } from '../scrobble/audioscrobbler-auth-start';
 import { getServiceKey } from './get-service-key';
 
 /**
- * Per-user service keys (.agents/notes/requirements/service-keys.md), under
+ * Per-user service keys (.agents/requirements/service-keys.md), under
  * the keychain router so MCP projection gates every procedure
  * (secret-touching, two-step confirmation). Status only ever leaves
  * the server: configured, hint, non-secret config, updated-at.

@@ -14,12 +14,60 @@
  */
 import sharp from 'sharp';
 
+/** Headroom facts of linear float RGBA: how far past SDR white/black. */
+export function floatHeadroom(rgba: Float32Array): {
+  min: number;
+  max: number;
+  /** Pixels with any RGB channel above 1 (HDR highlight headroom). */
+  aboveWhite: number;
+  /** Pixels with any RGB channel below 0. */
+  belowBlack: number;
+  finite: boolean;
+} {
+  let min = Number.POSITIVE_INFINITY;
+  let max = Number.NEGATIVE_INFINITY;
+  let aboveWhite = 0;
+  let belowBlack = 0;
+  let finite = true;
+  for (let at = 0; at + 3 < rgba.length; at += 4) {
+    let above = false;
+    let below = false;
+    for (let channel = 0; channel < 3; channel++) {
+      const value = rgba[at + channel] ?? 0;
+      if (!Number.isFinite(value)) finite = false;
+      else {
+        min = Math.min(min, value);
+        max = Math.max(max, value);
+        if (value > 1) above = true;
+        if (value < 0) below = true;
+      }
+    }
+    if (above) aboveWhite++;
+    if (below) belowBlack++;
+  }
+  return {
+    min: min === Number.POSITIVE_INFINITY ? 0 : min,
+    max: max === Number.NEGATIVE_INFINITY ? 0 : max,
+    aboveWhite,
+    belowBlack,
+    finite,
+  };
+}
+
 /** Encode linear RGBA float pixels (values may exceed 0..1) as TIFF. */
 export function floatTiff(width: number, height: number, rgba: Float32Array): Buffer {
   if (width < 1 || height < 1 || rgba.length !== width * height * 4)
     throw new Error(
       `float TIFF needs width*height*4 samples, got ${rgba.length} for ${width}x${height}.`,
     );
+  // A non-finite sample poisons every composite, preview and export
+  // downstream; refuse at the one writer every float master passes.
+  for (let i = 0; i < rgba.length; i++)
+    if (!Number.isFinite(rgba[i]))
+      throw new Error(
+        'float master holds a non-finite sample (NaN/Infinity) — refusing ' +
+          'rather than poisoning the document and its preview.',
+      );
   const pixelBytes = rgba.length * 4;
   const dataOffset = 8;
   const ifdOffset = dataOffset + pixelBytes;
@@ -69,14 +117,32 @@ export interface FloatTiffInfo {
   width: number;
   height: number;
   bitsPerSample: number;
-  /** TIFF SampleFormat of the first sample; 3 = IEEE float. */
+  /** TIFF SampleFormat of the first sample; 3 = IEEE float, 1 = uint. */
   sampleFormat: number;
-  /** Byte offset of the single pixel strip. */
+  /** Byte offset of the first pixel strip. */
   stripOffset: number;
   stripByteCounts: number;
+  /** Samples per pixel (1 gray, 2 gray+alpha, 3 RGB, 4 RGBA, ...). */
+  samplesPerPixel: number;
+  /** 1 = chunky (interleaved), 2 = planar (per-channel strips). */
+  planarConfiguration: number;
+  /** TIFF compression; 1 = none. */
+  compression: number;
+  rowsPerStrip: number;
+  stripOffsets: number[];
+  stripByteCountList: number[];
+  littleEndian: boolean;
+  /** True for BigTIFF (magic 43, 64-bit offsets). */
+  bigTiff: boolean;
 }
 
-/** Parse the first IFD of TIFF bytes; null when not a readable TIFF. */
+/**
+ * Parse the first IFD of classic or BigTIFF bytes; null when not a
+ * readable TIFF. Tag defaults follow the TIFF specification
+ * (SampleFormat 1, SamplesPerPixel 1, PlanarConfiguration 1,
+ * Compression 1, RowsPerStrip = height), so an integer TIFF that
+ * omits SampleFormat still reports its depth instead of vanishing.
+ */
 export function floatTiffInfo(bytes: Uint8Array): FloatTiffInfo | null {
   const view = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (view.length < 8) return null;
@@ -84,39 +150,87 @@ export function floatTiffInfo(bytes: Uint8Array): FloatTiffInfo | null {
   if (!little && view.toString('ascii', 0, 2) !== 'MM') return null;
   const u16 = (at: number) => (little ? view.readUInt16LE(at) : view.readUInt16BE(at));
   const u32 = (at: number) => (little ? view.readUInt32LE(at) : view.readUInt32BE(at));
-  if (u16(2) !== 42) return null;
-  const ifd = u32(4);
-  if (ifd + 2 > view.length) return null;
-  const count = u16(ifd);
+  const u64 = (at: number) => Number(little ? view.readBigUInt64LE(at) : view.readBigUInt64BE(at));
+  const magic = u16(2);
+  if (magic !== 42 && magic !== 43) return null;
+  const big = magic === 43;
+  if (big && (view.length < 16 || u16(4) !== 8 || u16(6) !== 0)) return null;
+  const ifd = big ? u64(8) : u32(4);
+  const entrySize = big ? 20 : 12;
+  const countBytes = big ? 8 : 2;
+  if (ifd + countBytes > view.length) return null;
+  const count = big ? u64(ifd) : u16(ifd);
+  if (count > 512) return null;
   const tags = new Map<number, { type: number; count: number; valueAt: number }>();
   for (let i = 0; i < count; i++) {
-    const at = ifd + 2 + i * 12;
-    if (at + 12 > view.length) return null;
-    tags.set(u16(at), { type: u16(at + 2), count: u32(at + 4), valueAt: at + 8 });
+    const at = ifd + countBytes + i * entrySize;
+    if (at + entrySize > view.length) return null;
+    tags.set(u16(at), {
+      type: u16(at + 2),
+      count: big ? u64(at + 4) : u32(at + 4),
+      valueAt: at + (big ? 12 : 8),
+    });
   }
-  const scalar = (tag: number): number | null => {
+  // Inline capacity: 4 bytes classic, 8 BigTIFF. A SHORT pair fits
+  // inline classic — reading it as an offset was a real misread.
+  const inlineBytes = big ? 8 : 4;
+  const typeBytes = (type: number) =>
+    type === 3 ? 2 : type === 4 ? 4 : type === 16 || type === 17 || type === 18 ? 8 : 1;
+  const values = (tag: number): number[] | null => {
     const entry = tags.get(tag);
-    if (!entry) return null;
-    if (entry.type === 3) return u16(entry.count === 1 ? entry.valueAt : u32(entry.valueAt));
-    if (entry.type === 4) return u32(entry.count === 1 ? entry.valueAt : u32(entry.valueAt));
-    return null;
+    if (!entry || entry.count < 1 || entry.count > 1_000_000) return null;
+    const size = typeBytes(entry.type);
+    const total = size * entry.count;
+    const base =
+      total <= inlineBytes ? entry.valueAt : big ? u64(entry.valueAt) : u32(entry.valueAt);
+    if (base + total > view.length) return null;
+    const out: number[] = [];
+    for (let i = 0; i < entry.count; i++) {
+      const at = base + i * size;
+      out.push(
+        entry.type === 3
+          ? u16(at)
+          : entry.type === 4
+            ? u32(at)
+            : size === 8
+              ? u64(at)
+              : (view[at] ?? 0),
+      );
+    }
+    return out;
   };
+  const scalar = (tag: number): number | null => values(tag)?.[0] ?? null;
   const width = scalar(256);
   const height = scalar(257);
   const bitsPerSample = scalar(258);
-  const sampleFormat = scalar(339);
-  const stripOffset = scalar(273);
-  const stripByteCounts = scalar(279);
+  const stripOffsets = values(273);
+  const stripByteCountList = values(279);
   if (
     width === null ||
     height === null ||
     bitsPerSample === null ||
-    sampleFormat === null ||
-    stripOffset === null ||
-    stripByteCounts === null
+    !stripOffsets?.length ||
+    !stripByteCountList?.length ||
+    width < 1 ||
+    height < 1
   )
     return null;
-  return { width, height, bitsPerSample, sampleFormat, stripOffset, stripByteCounts };
+  return {
+    width,
+    height,
+    bitsPerSample,
+    sampleFormat: scalar(339) ?? 1,
+    stripOffset: stripOffsets[0] ?? 0,
+    stripByteCounts: stripByteCountList[0] ?? 0,
+    samplesPerPixel: scalar(277) ?? 1,
+    planarConfiguration: scalar(284) ?? 1,
+    compression: scalar(259) ?? 1,
+    rowsPerStrip: scalar(278) ?? height,
+    stripOffsets,
+    stripByteCountList,
+    littleEndian: little,
+    bigTiff: big,
+  };
 }
 
 /**
@@ -470,6 +584,85 @@ export function heifBrands(bytes: Uint8Array): string[] {
   for (let at = ftyp.payload; at + 4 <= ftyp.end; at += 4)
     brands.push(view.toString('ascii', at, at + 4));
   return brands;
+}
+
+/** HEIF `colr`/`nclx` colour coding (ITU-T H.273 code points). */
+export interface HeifNclx {
+  primaries: number;
+  transfer: number;
+  matrix: number;
+  fullRange: boolean;
+}
+
+const HEIF_CONTAINERS = new Set(['meta', 'iprp', 'ipco', 'iinf', 'iloc', 'iref', 'grpl']);
+
+/** First box of `type` under the HEIF container tree; never scans mdat. */
+function findHeifBox(bytes: Uint8Array, type: string): HeifBox | null {
+  const view = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const walk = (start: number, end: number): HeifBox | null => {
+    for (const box of heifBoxes(view, start, end)) {
+      if (box.type === type) return box;
+      if (HEIF_CONTAINERS.has(box.type)) {
+        const found = walk(box.payload + (box.type === 'meta' ? 4 : 0), box.end);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+  return walk(0, view.length);
+}
+
+/** The `nclx` coding of the first HEIF `colr` box; null when absent/ICC. */
+export function heifNclx(bytes: Uint8Array): HeifNclx | null {
+  const view = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const colr = findHeifBox(bytes, 'colr');
+  if (!colr || colr.payload + 11 > colr.end) return null;
+  if (view.toString('ascii', colr.payload, colr.payload + 4) !== 'nclx') return null;
+  return {
+    primaries: view.readUInt16BE(colr.payload + 4),
+    transfer: view.readUInt16BE(colr.payload + 6),
+    matrix: view.readUInt16BE(colr.payload + 8),
+    fullRange: ((view[colr.payload + 10] ?? 0) & 0x80) !== 0,
+  };
+}
+
+/**
+ * Source luma bit depth from the `hvcC` HEVC decoder configuration
+ * (bitDepthLumaMinus8); null when the box is absent or truncated.
+ */
+export function heifSourceBitDepth(bytes: Uint8Array): number | null {
+  const view = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const hvcC = findHeifBox(bytes, 'hvcC');
+  if (!hvcC || hvcC.payload + 21 > hvcC.end) return null;
+  return 8 + ((view[hvcC.payload + 19] ?? 0) & 0x07);
+}
+
+/**
+ * Fail-closed guard for a HEIC base that decodes without gain-map
+ * composition (PLAN row 15): a PQ (transfer 16) / HLG (18) base
+ * returned as a plain PNG would linearise as sRGB downstream and
+ * crush its HDR headroom to SDR, and a >8-bit source the libheif
+ * PNG writer emitted at 8 bits has already lost its depth — both
+ * refuse by name instead of landing silently degraded. A composed
+ * gain map and an SDR base at preserved depth pass.
+ */
+export function assertHeicBasePreserved(source: Uint8Array, basePngBitDepth: number | null): void {
+  const nclx = heifNclx(source);
+  if (nclx && (nclx.transfer === 16 || nclx.transfer === 18))
+    throw new Error(
+      `HEIC ${nclx.transfer === 16 ? 'PQ' : 'HLG'} HDR base without a composable ` +
+        'gain map is not opened yet: the decoded PNG carries no HDR transfer ' +
+        'signalling Dockflow can honour, so its values would linearise as sRGB ' +
+        'and crush the HDR headroom to SDR — refusing rather than silently ' +
+        'degrading it. Gain-map HEIC (ISO 21496-1 / Apple) opens as a float master.',
+    );
+  const sourceDepth = heifSourceBitDepth(source);
+  if (sourceDepth !== null && sourceDepth > 8 && basePngBitDepth !== null && basePngBitDepth < 16)
+    throw new Error(
+      `HEIC ${sourceDepth}-bit source decoded to a ${basePngBitDepth}-bit PNG by ` +
+        'the libheif writer — refusing the silently downconverted image instead ' +
+        'of landing it at lost depth.',
+    );
 }
 
 /**
@@ -826,20 +1019,95 @@ export function convertPrimariesToSrgb(rgba: Float32Array, chrom: Chromaticities
   }
 }
 
-/** Linear RGBA float pixels of a float TIFF this module wrote. */
+/** IEEE 754 binary16 bits to a number (exact). */
+export function halfToFloat(half: number): number {
+  const sign = half & 0x8000 ? -1 : 1;
+  const exponent = (half >> 10) & 0x1f;
+  const fraction = half & 0x3ff;
+  if (exponent === 0) return sign * fraction * 2 ** -24;
+  if (exponent === 31) return fraction ? Number.NaN : sign * Number.POSITIVE_INFINITY;
+  return sign * (1 + fraction / 1024) * 2 ** (exponent - 15);
+}
+
+/**
+ * Linear RGBA float pixels of an uncompressed IEEE-float TIFF —
+ * 32-bit float or 16-bit half, gray / gray+alpha / RGB / RGBA,
+ * chunky or planar, one or many strips, either byte order, classic
+ * or BigTIFF. Values outside 0..1 survive untouched. Null when the
+ * bytes are not such a TIFF (compressed/tiled float TIFFs are the
+ * caller's named refusal, never a clamped 8-bit guess).
+ */
 export function floatTiffPixels(bytes: Uint8Array): {
   width: number;
   height: number;
   rgba: Float32Array;
 } | null {
   const info = floatTiffInfo(bytes);
-  if (!info || info.bitsPerSample !== 32 || info.sampleFormat !== 3) return null;
-  const count = info.width * info.height * 4;
-  if (info.stripOffset + count * 4 > bytes.byteLength) return null;
+  if (!info || info.sampleFormat !== 3 || info.compression !== 1) return null;
+  if (info.bitsPerSample !== 32 && info.bitsPerSample !== 16) return null;
+  const spp = info.samplesPerPixel;
+  if (spp < 1 || spp > 4) return null;
+  if (info.planarConfiguration !== 1 && info.planarConfiguration !== 2) return null;
+  const { width, height } = info;
+  if (width * height > 512 * 1024 * 1024) return null;
   const view = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const rgba = new Float32Array(count);
-  for (let i = 0; i < count; i++) rgba[i] = view.readFloatLE(info.stripOffset + i * 4);
-  return { width: info.width, height: info.height, rgba };
+  const sampleBytes = info.bitsPerSample / 8;
+  const rowsPerStrip = Math.max(1, Math.min(info.rowsPerStrip || height, height));
+  const stripsPerPlane = Math.ceil(height / rowsPerStrip);
+  const planes = info.planarConfiguration === 2 ? spp : 1;
+  if (info.stripOffsets.length < stripsPerPlane * planes) return null;
+  const readSample = (at: number): number => {
+    if (info.bitsPerSample === 16)
+      return halfToFloat(info.littleEndian ? view.readUInt16LE(at) : view.readUInt16BE(at));
+    return info.littleEndian ? view.readFloatLE(at) : view.readFloatBE(at);
+  };
+  const rgba = new Float32Array(width * height * 4);
+  for (let plane = 0; plane < planes; plane++) {
+    for (let strip = 0; strip < stripsPerPlane; strip++) {
+      const stripIndex = plane * stripsPerPlane + strip;
+      const offset = info.stripOffsets[stripIndex] ?? 0;
+      const byteCount = info.stripByteCountList[stripIndex] ?? 0;
+      const firstRow = strip * rowsPerStrip;
+      const rows = Math.min(rowsPerStrip, height - firstRow);
+      const samplesPerRow = width * (info.planarConfiguration === 2 ? 1 : spp);
+      if (offset + rows * samplesPerRow * sampleBytes > view.length) return null;
+      if (byteCount < rows * samplesPerRow * sampleBytes) return null;
+      for (let row = 0; row < rows; row++) {
+        for (let x = 0; x < width; x++) {
+          const pixel = (firstRow + row) * width + x;
+          if (info.planarConfiguration === 2) {
+            const value = readSample(offset + (row * width + x) * sampleBytes);
+            if (spp === 1) {
+              rgba[pixel * 4] = value;
+              rgba[pixel * 4 + 1] = value;
+              rgba[pixel * 4 + 2] = value;
+              rgba[pixel * 4 + 3] = 1;
+            } else if (spp === 2) {
+              if (plane === 0) {
+                rgba[pixel * 4] = value;
+                rgba[pixel * 4 + 1] = value;
+                rgba[pixel * 4 + 2] = value;
+              } else rgba[pixel * 4 + 3] = value;
+            } else rgba[pixel * 4 + plane] = value;
+            if (spp === 3) rgba[pixel * 4 + 3] = 1;
+          } else {
+            const at = offset + (row * width + x) * spp * sampleBytes;
+            const first = readSample(at);
+            rgba[pixel * 4] = first;
+            rgba[pixel * 4 + 1] = spp >= 3 ? readSample(at + sampleBytes) : first;
+            rgba[pixel * 4 + 2] = spp >= 3 ? readSample(at + 2 * sampleBytes) : first;
+            rgba[pixel * 4 + 3] =
+              spp === 2
+                ? readSample(at + sampleBytes)
+                : spp === 4
+                  ? readSample(at + 3 * sampleBytes)
+                  : 1;
+          }
+        }
+      }
+    }
+  }
+  return { width, height, rgba };
 }
 
 /**

@@ -1,5 +1,5 @@
 /**
- * PCB calculators (.agents/notes/requirements/kicad.md §8, slice 4). Pure functions:
+ * PCB calculators (.agents/requirements/kicad.md §8, slice 4). Pure functions:
  * the server exposes them as `kicad.calculator.*` (auto-MCP) and the
  * panel echoes them locally for latency. All inputs SI-ish with units
  * in the field names; invalid inputs throw RangeError.

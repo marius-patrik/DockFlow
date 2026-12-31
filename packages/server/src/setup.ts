@@ -1,5 +1,5 @@
 /**
- * Setup state (.agents/notes/requirements/setup-state.md): one query reporting every
+ * Setup state (.agents/requirements/setup-state.md): one query reporting every
  * first-run blocker with a one-click fix, so the empty workspace and
  * the setup-status shell element share a single source of truth.
  * Signed-out callers receive only the account item (slice 2B): gateway,
@@ -8,13 +8,13 @@
  */
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { githubConnections } from '@dockflow/client/db/github-auth-schema';
-import { getDb } from '@dockflow/client/db/index';
-import { keychainVaults } from '@dockflow/client/db/keychain-schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';
 import { fetchGatewayModels } from './agent';
 import { configuredProviders } from './auth';
+import { githubConnections } from './db/github-auth-schema';
+import { getDb } from './db/index';
+import { keychainVaults } from './db/keychain-schema';
 import { publicProcedure, t } from './procedure';
 
 export type SetupItemState = 'ok' | 'attention' | 'unknown';

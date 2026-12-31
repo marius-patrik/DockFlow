@@ -1,6 +1,6 @@
 /**
  * Music slice 28: formats & codecs server procedures
- * (.agents/notes/plans/music-formats.md). Real ffprobe reads for
+ * (.agents/plans/music-formats.md). Real ffprobe reads for
  * server-resident tracks, profile transcodes rendered once into
  * the shared transcode cache and served by the stream endpoint
  * (`?profile=`), CUE virtual-track plans, adaptive-quality
@@ -9,26 +9,24 @@
 import { createHash } from 'node:crypto';
 import { mkdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicTracks } from '@dockflow/client/db/schema';
-import {
-  AUDIO_FORMATS,
-  adaptiveProfile,
-  channelLayout,
-  classifyAudioFormat,
-  normaliseChapters,
-  parseCueSheet,
-  qualityBadge,
-  TRANSCODE_PROFILES,
-  transcodePlan,
-  transcodeProfile,
-} from '@dockflow/client/lib/music-formats';
+import { adaptiveProfile } from '@dockflow/client/lib/adaptive-profile';
+import { channelLayout } from '@dockflow/client/lib/channel-layout';
+import { classifyAudioFormat } from '@dockflow/client/lib/classify-audio-format';
+import { AUDIO_FORMATS, TRANSCODE_PROFILES } from '@dockflow/client/lib/music-formats';
+import { parseCueSheet } from '@dockflow/client/lib/music-formats-parse-cue-sheet';
+import { normaliseChapters } from '@dockflow/client/lib/normalise-chapters';
+import { qualityBadge } from '@dockflow/client/lib/quality-badge';
+import { transcodePlan } from '@dockflow/client/lib/transcode-plan';
+import { transcodeProfile } from '@dockflow/client/lib/transcode-profile';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { runCommand } from './music/run-command';
 import { TRANSCODE_CACHE_DIR } from './music-offline';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 interface ProbeInfo {
   codec: string | null;

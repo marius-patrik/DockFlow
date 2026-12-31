@@ -1,20 +1,19 @@
-import { getDb } from '@dockflow/client/db/index';
-import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import { initTRPC, TRPCError } from '@trpc/server';
-import { getAuth, type Session } from './auth';
-import { fetchUpstream } from './fetch-upstream';
-import { requireHostAccess } from './host-access';
+import type { Session } from './auth';
+import { createIdempotencyStore } from './create-idempotency-store';
+import { runWithRlsContext } from './db/run-with-rls-context';
+import { hashIdempotentProcedureRequest } from './hash-idempotent-procedure-request';
 import {
-  createIdempotencyStore,
-  hashIdempotentProcedureRequest,
   IdempotencyConflictError,
   IdempotencyInProgressError,
   IdempotencyReplayUnavailableError,
-  idempotencyRefusalReason,
-  runIdempotent,
 } from './idempotency';
+import { idempotencyRefusalReason } from './idempotency-refusal-reason';
 import { mapDbError } from './map-db-error';
 import { ensurePersonalWorkspaceId } from './personal-workspace';
+import { requireDb } from './require-db';
+import { requireHostAccess } from './require-host-access';
+import { runIdempotent } from './run-idempotent';
 
 export interface Context {
   session: Session | null;
@@ -166,7 +165,7 @@ export const protectedProcedure = t.procedure
   });
 
 /**
- * Signed-in + host access (.agents/notes/plans/host-access.md): terminal,
+ * Signed-in + host access (.agents/plans/host-access.md): terminal,
  * files, git, database writes, ACP and destructive MCP tools sit
  * behind this. The flag is read fresh from Postgres per call.
  */
@@ -176,62 +175,3 @@ export const hostProcedure = protectedProcedure
     await requireHostAccess(ctx.session.user.id);
     return next({ ctx });
   });
-
-export function requireDb() {
-  const db = getDb();
-  if (!db) {
-    throw new TRPCError({
-      code: 'SERVICE_UNAVAILABLE',
-      message: 'DATABASE_URL is not configured',
-    });
-  }
-  return db;
-}
-
-/**
- * Resolve a fresh OAuth access token for a linked provider account.
- * Better Auth stores the tokens from sign-in/link and refreshes them
- * (Google/GitHub refresh tokens) when they have expired.
- */
-export async function providerAccessToken(headers: Headers, providerId: string): Promise<string> {
-  const accounts = await getAuth().api.listUserAccounts({ headers });
-  const account = accounts.find((entry) => entry.providerId === providerId);
-  if (!account) {
-    throw new TRPCError({
-      code: 'PRECONDITION_FAILED',
-      message: `${providerId} is not linked to your account`,
-    });
-  }
-  const token = await getAuth().api.getAccessToken({
-    body: { accountId: account.id },
-    headers,
-  });
-  if (!token.accessToken) {
-    throw new TRPCError({
-      code: 'PRECONDITION_FAILED',
-      message: `No ${providerId} access token available; re-link the account`,
-    });
-  }
-  return token.accessToken;
-}
-
-export async function providerFetch<T>(url: string, accessToken: string): Promise<T> {
-  // Shared fetcher: SSRF-checked hops, Authorization stripped if a
-  // redirect leaves the provider origin, body capped while streaming.
-  const result = await fetchUpstream(url, {
-    headers: [
-      ['authorization', `Bearer ${accessToken}`],
-      ['accept', 'application/json'],
-      ['user-agent', 'Dockflow'],
-    ],
-    maxBytes: 16 * 1024 * 1024,
-    timeoutMs: 30_000,
-  });
-  if (result.status < 200 || result.status >= 300) {
-    throw new TRPCError({
-      code: 'BAD_GATEWAY',
-      message: `Provider API returned ${result.status}`,
-    });
-  }
-  return JSON.parse(Buffer.from(result.body).toString('utf8')) as T;
-}

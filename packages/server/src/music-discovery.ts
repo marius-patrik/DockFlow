@@ -1,21 +1,22 @@
-import { musicHistory, musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
-import {
-  artistTopTracks,
-  audioFeatureNeighbours,
-  buildHomeSections,
-  type DiscoveryPlay,
-  type DiscoveryPlaylist,
-  type DiscoveryTrack,
-  recommendTracks,
-  searchMusicLibrary,
-  similarArtists,
+import { artistTopTracks } from '@dockflow/client/lib/artist-top-tracks';
+import { audioFeatureNeighbours } from '@dockflow/client/lib/audio-feature-neighbours';
+import { buildHomeSections } from '@dockflow/client/lib/build-home-sections';
+import type {
+  DiscoveryPlay,
+  DiscoveryPlaylist,
+  DiscoveryTrack,
 } from '@dockflow/client/lib/music-discovery';
+import { recommendTracks } from '@dockflow/client/lib/recommend-tracks';
+import { searchMusicLibrary } from '@dockflow/client/lib/search-music-library';
+import { similarArtists } from '@dockflow/client/lib/similar-artists';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { musicHistory, musicPlaylists, musicTracks } from './db/schema';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
- * Music slice 15: global search + discovery (.agents/notes/plans/music-app.md).
+ * Music slice 15: global search + discovery (.agents/plans/music-app.md).
  * Typo-tolerant ranked search across the owned library (tracks, albums,
  * artists, playlists) with genre/year/lossless/source filters, browse
  * home sections, a local recommendation engine with explanations,

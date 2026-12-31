@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableColumns } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { auditEvents, outboxEvents } from '../../../packages/client/src/db/audit-schema';
-import { fileVersions } from '../../../packages/client/src/db/blob-schema';
-import { docUpdates } from '../../../packages/client/src/db/doc-log-schema';
+import { auditEvents, outboxEvents } from '../../../packages/server/src/db/audit-schema';
+import { fileVersions } from '../../../packages/server/src/db/blob-schema';
+import { docUpdates } from '../../../packages/server/src/db/doc-log-schema';
 import { appRouter } from '../../../packages/server/src/trpc';
 import { selectPrunableVersions } from '../../../packages/server/src/version-history/select-prunable-versions';
 import { versionHistoryProcedures } from '../../../packages/server/src/version-history/version-history-procedures';
@@ -20,7 +20,7 @@ import { tsStructure } from '../../scripts/ts-structure';
 const root = path.join(import.meta.dir, '..', '..', '..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 const migration = read('packages/server/src/db/migrations/0048_file-version-names-brin.sql');
-const databaseMd = read('.agents/notes/requirements/database.md');
+const databaseMd = read('.agents/requirements/database.md');
 
 describe('prune policy (§10)', () => {
   const versions = [

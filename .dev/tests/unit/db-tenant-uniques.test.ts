@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableName } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import * as authSchema from '../../../packages/client/src/db/auth-schema';
-import * as schema from '../../../packages/client/src/db/schema';
+import * as authSchema from '../../../packages/server/src/db/auth-schema';
+import * as schema from '../../../packages/server/src/db/schema';
 import {
   TENANT_FK_INVENTORY,
   TENANT_FK_PARENTS,
@@ -29,9 +29,12 @@ import {
  * creates before it drops, and replays as a no-op. The parent-derived
  * children gained `workspace_id` in the row 9 expand phase and
  * `outbox_deliveries` in migration 0033 (ADR-0039) and the
- * participants/sharing tables (migration 0052) were born carrying it,
- * so no candidate is blocked: 17 composite-ready, 1 composite-ready-system-nullable,
- * 4 missing-fk.
+ * participants/sharing tables (migration 0052), node comments/tags
+ * tables (migration 0067) and CAD/git metadata (migration 0071) were
+ * born carrying it, so no candidate is blocked: 31 composite-ready,
+ * tables (migration 0067) and node subtypes (rows 12-13) were born
+ * carrying it, so no candidate is blocked: 41 composite-ready,
+ * 2 composite-ready-system-nullable, 2 missing-fk.
  */
 
 interface TableInfo {
@@ -51,6 +54,7 @@ interface TableInfo {
 const EXPR_COLUMNS = new Map([
   ['user_email_lower_idx', 'lower(email)'],
   ['nodes_live_parent_lower_name_idx', 'lower(name)'],
+  ['layouts_user_name_lower_idx', 'lower(name)'],
 ]);
 
 function tableInfos(): Map<string, TableInfo> {
@@ -119,9 +123,9 @@ const workspaceTables = new Set(
 );
 
 describe('tenant uniques inventory completeness (row 9)', () => {
-  test('measured schema shape: 75 tables, 46 workspace-carrying', () => {
-    expect(tables.size).toBe(75);
-    expect(workspaceTables.size).toBe(46);
+  test('measured schema shape: 91 tables, 62 workspace-carrying', () => {
+    expect(tables.size).toBe(91);
+    expect(workspaceTables.size).toBe(62);
   });
 
   test('every unique and owner/composite PK is classified exactly once', () => {
@@ -134,7 +138,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       }
     }
     expect(UNIQUE_INVENTORY.map((entry) => entry.name).sort()).toEqual(derived.sort());
-    expect(UNIQUE_INVENTORY).toHaveLength(84);
+    expect(UNIQUE_INVENTORY).toHaveLength(107);
   });
 
   test('inventory columns and partial predicates match the schema', () => {
@@ -170,12 +174,12 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       counts.set(entry.disposition, (counts.get(entry.disposition) ?? 0) + 1);
     }
     expect(Object.fromEntries([...counts].sort())).toEqual({
-      'composite-pk': 6,
-      'global-identity': 44,
-      'owner-pk': 7,
-      'parent-scoped': 12,
+      'composite-pk': 11,
+      'global-identity': 48,
+      'owner-pk': 5,
+      'parent-scoped': 26,
       'promote-to-unique': 1,
-      'rekey-workspace': 4,
+      'rekey-workspace': 6,
       'tenant-defining': 2,
       'user-scoped': 8,
     });
@@ -201,7 +205,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       (entry) => `${entry.child}.${entry.column}`,
     );
     expect(classified.sort()).toEqual(derived.sort());
-    expect(TENANT_FK_INVENTORY).toHaveLength(22);
+    expect(TENANT_FK_INVENTORY).toHaveLength(45);
   });
 
   test('FK inventory matches schema reality per disposition', () => {
@@ -221,19 +225,31 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       if (entry.disposition !== 'missing-fk') expect(child?.hasWorkspace).toBe(true);
     }
     expect(TENANT_FK_PARENTS).toEqual([
+      'cad_designs',
       'conversations',
       'db_connections',
+      'document_states',
+      'git_repos',
+      'media_assets',
       'music_playlists',
       'music_podcast_episodes',
       'music_podcasts',
       'music_tracks',
+      'node_comments',
       'nodes',
+      'oauth_grants',
       'outbox_events',
+      'sheet_tabs',
+      'sheet_workbooks',
+      'sheets',
       'ssh_hosts',
+      'tags',
       'video_library_items',
       'video_playlists',
     ]);
     expect(TENANT_FLIP_TABLES).toEqual([
+      'cad_designs',
+      'cad_projects',
       'chat_messages',
       'conversation_participants',
       'conversations',
@@ -243,7 +259,12 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       'doc_updates',
       'doc_versions',
       'document_states',
+      'documents',
       'file_versions',
+      'git_refs',
+      'git_repos',
+      'layouts',
+      'media_assets',
       'media_derivatives',
       'music_acquisitions',
       'music_history',
@@ -254,11 +275,21 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       'music_podcasts',
       'music_stations',
       'music_tracks',
+      'node_comments',
       'node_shares',
+      'node_tags',
       'nodes',
+      'oauth_grants',
+      'oauth_refresh_tokens',
+      'pdf_annotations',
       'search_chunks',
       'share_links',
+      'sheet_cells',
+      'sheet_tabs',
+      'sheet_workbooks',
+      'sheets',
       'ssh_hosts',
+      'tags',
       'user_active_host',
       'video_library_items',
       'video_playlist_items',
@@ -274,11 +305,11 @@ describe('tenant uniques dedupe audit (row 9)', () => {
       kinds.set(check.kind, (kinds.get(check.kind) ?? 0) + 1);
     }
     expect(Object.fromEntries([...kinds].sort())).toEqual({
-      'cross-tenant': 22,
-      'null-workspace': 29,
-      'orphan-reference': 4,
+      'cross-tenant': 45,
+      'null-workspace': 46,
+      'orphan-reference': 2,
       'parent-mismatch': 2,
-      'unique-collision': 5,
+      'unique-collision': 7,
     });
     const ids = TENANT_AUDIT_CHECKS.map((check) => check.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -338,12 +369,14 @@ describe('prepared tenant uniques flip SQL (row 9)', () => {
     expect(sql).toContain('PostgreSQL 15+ required');
   });
 
-  test('parent UNIQUE(workspace_id, id) indexes cover every FK parent', () => {
-    for (const parent of TENANT_FK_PARENTS) {
+  test('parent UNIQUE(workspace_id, key) indexes cover every FK parent', () => {
+    for (const entry of TENANT_FK_INVENTORY) {
+      const column = entry.parentColumn ?? 'id';
       expect(sql).toContain(
-        `CREATE UNIQUE INDEX IF NOT EXISTS "${parent}_workspace_id_id_idx" ON "${parent}" ("workspace_id", "id")`,
+        `CREATE UNIQUE INDEX IF NOT EXISTS "${entry.parent}_workspace_id_${column}_idx" ON "${entry.parent}" ("workspace_id", "${column}")`,
       );
     }
+    expect(TENANT_FK_PARENTS.length).toBeGreaterThan(0);
   });
 
   test('composite FKs add NOT VALID, validate, then drop the old FK', () => {
@@ -353,7 +386,7 @@ describe('prepared tenant uniques flip SQL (row 9)', () => {
       const validate = sql.indexOf(`VALIDATE CONSTRAINT "${name}"`);
       expect(add, name).toBeGreaterThan(0);
       expect(sql.slice(add, add + 400)).toContain(
-        `FOREIGN KEY ("workspace_id", "${entry.column}") REFERENCES "${entry.parent}" ("workspace_id", "id")`,
+        `FOREIGN KEY ("workspace_id", "${entry.column}") REFERENCES "${entry.parent}" ("workspace_id", "${entry.parentColumn ?? 'id'}")`,
       );
       expect(validate, name).toBeGreaterThan(add);
       if (entry.disposition === 'composite-ready-system-nullable') {
@@ -362,7 +395,6 @@ describe('prepared tenant uniques flip SQL (row 9)', () => {
         expect(sql.slice(add, add + 400)).toContain(
           'MATCH SIMPLE ON DELETE CASCADE ON UPDATE CASCADE',
         );
-        expect(sql.split(`DROP CONSTRAINT IF EXISTS "${entry.currentFkName}"`).length - 1).toBe(0);
       } else if (entry.currentFkName) {
         const drop = sql.indexOf(`DROP CONSTRAINT IF EXISTS "${entry.currentFkName}"`);
         expect(drop, entry.currentFkName).toBeGreaterThan(validate);
@@ -373,13 +405,28 @@ describe('prepared tenant uniques flip SQL (row 9)', () => {
       dispositions.set(entry.disposition, (dispositions.get(entry.disposition) ?? 0) + 1);
     }
     expect(Object.fromEntries([...dispositions].sort())).toEqual({
-      'composite-ready': 17,
-      'composite-ready-system-nullable': 1,
-      'missing-fk': 4,
+      'composite-ready': 41,
+      'composite-ready-system-nullable': 2,
+      'missing-fk': 2,
     });
+    // Exact dropped set: every non-system-nullable FK with a current
+    // name drops; the retained MATCH SIMPLE FK is not in the set.
+    const dropped = [...sql.matchAll(/DROP CONSTRAINT IF EXISTS "([^"]+)"/g)]
+      .map((match) => match[1])
+      .filter((name): name is string => name !== undefined)
+      .sort();
+    const expectedDropped = TENANT_FK_INVENTORY.filter(
+      (entry) => entry.disposition !== 'composite-ready-system-nullable' && entry.currentFkName,
+    )
+      .map((entry) => entry.currentFkName)
+      .filter((name): name is string => name !== undefined)
+      .sort();
+    expect(dropped).toEqual(expectedDropped);
     expect(sql).toContain('ON DELETE SET NULL ("track_id")');
-    expect(sql).toContain('"file_versions_workspace_id_workspaces_id_fk"');
-    expect(sql).toContain('"media_derivatives_workspace_id_workspaces_id_fk"');
+    // file_versions/media_derivatives workspace FKs landed in
+    // migration 0057; the flip only swaps their node FK composite.
+    expect(sql).toContain('"file_versions_workspace_node_id_fk"');
+    expect(sql).toContain('"media_derivatives_workspace_node_id_fk"');
   });
 
   test('re-keyed uniques create before the owner-scoped index drops', () => {

@@ -1,11 +1,12 @@
-import { formatA1Range } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
+import { formatA1Range } from '@dockflow/client/lib/format-a1-range';
+import { paperSizeCode } from '@dockflow/client/lib/paper-size-code';
+import { printTitlesRefs } from '@dockflow/client/lib/print-titles-refs';
+import { themeToXml } from '@dockflow/client/lib/theme-to-xml';
 import {
   columnLetters,
   defaultCalculation,
   type SheetWorkbook,
 } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { paperSizeCode, printTitlesRefs } from '@dockflow/plugin-sheet/functions/sheet-page-setup';
-import { themeToXml } from '@dockflow/plugin-sheet/functions/sheet-theme-xml';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import { withComputedValues } from '../sheet-calc';
@@ -427,6 +428,86 @@ async function postProcessPageSetup(workbook: SheetWorkbook, buffer: Buffer): Pr
         /<sheetView\b[^>]*\bview="/.test(xml)
           ? xml.replace(/(<sheetView\b[^>]*\bview=")[^"]*(")/, `$1${viewMode}$2`)
           : xml.replace(/<sheetView\b/, `<sheetView view="${viewMode}"`),
+      );
+    }
+  }
+  // Background pictures (Page Layout > Background, screen only):
+  // ExcelJS has no worksheet <picture> writer, so each picture is
+  // added as an xl/media part + image relationship + <picture r:id>
+  // (CT_Worksheet order: after drawing, before oleObjects/tableParts).
+  const pictures = workbook.sheetOrder.map(
+    (id) => workbook.sheets[id]?.pageSetup?.backgroundPicture,
+  );
+  if (pictures.some(Boolean)) {
+    const extensions = {
+      'image/png': 'png',
+      'image/jpeg': 'jpg',
+      'image/gif': 'gif',
+      'image/bmp': 'bmp',
+    } as const;
+    const mediaByData = new Map<string, string>();
+    let mediaCounter = 0;
+    const usedMedia = new Set(Object.keys(zip.files));
+    for (const [index, picture] of pictures.entries()) {
+      if (!picture) continue;
+      const target = sheetTargets[index] ?? '';
+      const sheetPath = target.startsWith('/')
+        ? target.slice(1)
+        : `xl/${target.replace(/^\.\//, '')}`;
+      const sheetXml = await zip.file(sheetPath)?.async('string');
+      if (!sheetXml || sheetXml.includes('<picture')) continue;
+      const ext = extensions[picture.mediaType];
+      let mediaName = mediaByData.get(picture.dataBase64);
+      if (!mediaName) {
+        do {
+          mediaCounter++;
+          mediaName = `background${mediaCounter}.${ext}`;
+        } while (usedMedia.has(`xl/media/${mediaName}`));
+        usedMedia.add(`xl/media/${mediaName}`);
+        mediaByData.set(picture.dataBase64, mediaName);
+        zip.file(`xl/media/${mediaName}`, Buffer.from(picture.dataBase64, 'base64'));
+        const contentTypes = await zip.file('[Content_Types].xml')?.async('string');
+        if (contentTypes && !contentTypes.includes(`Extension="${ext}"`))
+          zip.file(
+            '[Content_Types].xml',
+            contentTypes.replace(
+              '</Types>',
+              `<Default Extension="${ext}" ContentType="${picture.mediaType}"/></Types>`,
+            ),
+          );
+      }
+      const slash = sheetPath.lastIndexOf('/');
+      const relsPath = `${sheetPath.slice(0, slash)}/_rels/${sheetPath.slice(slash + 1)}.rels`;
+      const existingRels = await zip.file(relsPath)?.async('string');
+      let relId = 'rIdBackground';
+      for (let n = 1; existingRels?.includes(`Id="${relId}"`); n++) relId = `rIdBackground${n}`;
+      const relationship =
+        `<Relationship Id="${relId}" ` +
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" ' +
+        `Target="../media/${mediaName}"/>`;
+      zip.file(
+        relsPath,
+        existingRels
+          ? existingRels.replace('</Relationships>', `${relationship}</Relationships>`)
+          : '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+              `${relationship}</Relationships>`,
+      );
+      const anchor = [
+        '<oleObjects',
+        '<controls',
+        '<webPublishItems',
+        '<tableParts',
+        '<extLst',
+        '</worksheet>',
+      ]
+        .map((tag) => sheetXml.indexOf(tag))
+        .filter((at) => at !== -1)
+        .sort((a, b) => a - b)[0];
+      if (anchor === undefined) continue;
+      zip.file(
+        sheetPath,
+        `${sheetXml.slice(0, anchor)}<picture r:id="${relId}"/>${sheetXml.slice(anchor)}`,
       );
     }
   }

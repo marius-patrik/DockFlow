@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  DEFAULT_SNAPSHOT_OPTIONS,
-  describeSnapshot,
-  normalizeSnapshotOptions,
-  planFrameExtraction,
-  sequentialSnapshotName,
-  snapshotDimensions,
-} from '../../../packages/client/src/lib/video-snapshot';
+import { describeSnapshot } from '../../../packages/client/src/lib/describe-snapshot';
+import { normalizeSnapshotOptions } from '../../../packages/client/src/lib/normalize-snapshot-options';
+import { planFrameExtraction } from '../../../packages/client/src/lib/plan-frame-extraction';
+import { sequentialSnapshotName } from '../../../packages/client/src/lib/sequential-snapshot-name';
+import { snapshotDimensions } from '../../../packages/client/src/lib/snapshot-dimensions';
+import { DEFAULT_SNAPSHOT_OPTIONS } from '../../../packages/client/src/lib/video-snapshot';
 
 describe('snapshot options', () => {
   test('defaults are a clean original-resolution jpeg with adjustments+crop', () => {

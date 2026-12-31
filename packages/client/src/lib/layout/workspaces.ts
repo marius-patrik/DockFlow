@@ -2,43 +2,13 @@
  * Workspaces, minimize/restore, scratchpad, window rules, layout presets, display zones. Split from layout.ts.
  */
 
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { DOCUMENT_APP_MODE_KEY } from '@dockflow/plugin-document/functions/document';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { PANEL_IDS, type PanelId, pathFromPanelId } from '@/lib/layout/panel-registry';
 import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
 import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
-import { omitUndefined } from '@/lib/omit-undefined';
-import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
-import { getSettingsValues } from '@/lib/settings';
-import {
-  duplicateWorkspaceSlot,
-  floatingGridRects,
-  showDesktopPlan,
-  stickyPanelsToCarry,
-  toggleStickyPanel,
-} from '@/lib/window-manager/desktop-ops';
-import {
-  adjacentDisplayZoneIndex,
-  cycleDisplayZoneLayout,
-  type DisplayZoneLayoutId,
-  displayZoneIndexForRect,
-  displayZoneRects,
-  moveRectToDisplayZone,
-} from '@/lib/window-manager/display-zones';
-import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
-import {
-  nextPresetName,
-  removeLayoutPreset,
-  renameLayoutPreset,
-  upsertLayoutPreset,
-} from '@/lib/window-manager/layout-presets';
-import {
-  removeFromScratchpad,
-  scratchpadRect,
-  scratchpadTogglePlan,
-  sendToScratchpad,
-  setScratchpadShown,
-} from '@/lib/window-manager/scratchpad';
-import { clampWindowRect } from '@/lib/window-manager/snap-rect';
+import type { DisplayZoneLayoutId } from '@/lib/window-manager/display-zones';
 import {
   matchWindowRule,
   moveWindowRule,
@@ -47,36 +17,61 @@ import {
   type WindowRule,
 } from '@/lib/window-manager/window-rules';
 import type { WindowRect } from '@/lib/window-manager/window-types';
-import { nextWorkspace } from '@/lib/window-manager/workspace-model';
-import {
-  adjacentWorkspaceId,
-  canDeleteWorkspace,
-  moveWorkspaceSlot,
-  renameWorkspaceSlot,
-} from '@/lib/window-manager/workspace-ops';
 import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
 import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
 import type { LayoutBlob } from '@/store/app-store';
+import { getSettingsValues } from '../get-settings-values';
+import { adjacentDisplayZoneIndex } from '../window-manager/adjacent-display-zone-index';
+import { adjacentWorkspaceId } from '../window-manager/adjacent-workspace-id';
+import { canDeleteWorkspace } from '../window-manager/can-delete-workspace';
+import { cascadeRects } from '../window-manager/cascade-rects';
+import { centreRect } from '../window-manager/centre-rect';
+import { clampWindowRect } from '../window-manager/clamp-window-rect';
+import { cycleDisplayZoneLayout } from '../window-manager/cycle-display-zone-layout';
+import { cycleIndex } from '../window-manager/cycle-index';
+import { displayZoneIndexForRect } from '../window-manager/display-zone-index-for-rect';
+import { displayZoneRects } from '../window-manager/display-zone-rects';
+import { duplicateWorkspaceSlot } from '../window-manager/duplicate-workspace-slot';
+import { floatingGridRects } from '../window-manager/floating-grid-rects';
+import { moveRectToDisplayZone } from '../window-manager/move-rect-to-display-zone';
+import { moveWorkspaceSlot } from '../window-manager/move-workspace-slot';
+import { nextPresetName } from '../window-manager/next-preset-name';
+import { nextWorkspace } from '../window-manager/next-workspace';
+import { removeFromScratchpad } from '../window-manager/remove-from-scratchpad';
+import { removeLayoutPreset } from '../window-manager/remove-layout-preset';
+import { renameLayoutPreset } from '../window-manager/rename-layout-preset';
+import { renameWorkspaceSlot } from '../window-manager/rename-workspace-slot';
+import { scratchpadRect } from '../window-manager/scratchpad-rect';
+import { scratchpadTogglePlan } from '../window-manager/scratchpad-toggle-plan';
+import { sendToScratchpad } from '../window-manager/send-to-scratchpad';
+import { setScratchpadShown } from '../window-manager/set-scratchpad-shown';
+import { showDesktopPlan } from '../window-manager/show-desktop-plan';
+import { stickyPanelsToCarry } from '../window-manager/sticky-panels-to-carry';
+import { toggleStickyPanel } from '../window-manager/toggle-sticky-panel';
+import { upsertLayoutPreset } from '../window-manager/upsert-layout-preset';
+import { applyStackingOrder } from './apply-stacking-order';
 import { isValidBlob, loadLayout, resetLayout } from './blob';
-import { api, type DockGroup, setPreservingWindowsMeta, setWindowsMeta, windowsMeta } from './core';
+import type { DockGroup } from './core';
+import { currentBlob } from './current-blob';
+import { floatingElements } from './floating-elements';
+import { groupRect } from './group-rect';
+import { listWindows } from './list-windows';
 import { floatGroup, openFileInEditor, openPanel } from './panels';
-import { currentBlob, saveLayout, syncStore } from './sync';
-import {
-  applyStackingOrder,
-  floatingElements,
-  groupRect,
-  listWindows,
-  raiseFloatingWindow,
-  rememberFloatGeometry,
-  snapPanelById,
-  toggleAlwaysOnTopById,
-  toggleFloatPanelById,
-  viewportRect,
-  windowGap,
-} from './windows';
+import { raiseFloatingWindow } from './raise-floating-window';
+import { rememberFloatGeometry } from './remember-float-geometry';
+import { saveLayout } from './save-layout';
+import { api } from './set-api';
+import { setPreservingWindowsMeta } from './set-preserving-windows-meta';
+import { setWindowsMeta, windowsMeta } from './set-windows-meta';
+import { snapPanelById } from './snap-panel-by-id';
+import { syncStore } from './sync-store';
+import { toggleAlwaysOnTopById } from './toggle-always-on-top-by-id';
+import { toggleFloatPanelById } from './toggle-float-panel-by-id';
+import { viewportRect } from './viewport-rect';
+import { windowGap } from './window-gap';
 
 /** Running minimize/restore animations, by panel id (cancel on reverse). */
-const windowMinimizeAnimations = new Map<string, Animation>();
+export const windowMinimizeAnimations = new Map<string, Animation>();
 
 /** Minimize motion choice from settings; reduced motion always wins. */
 function windowMinimizeMotion() {
@@ -101,7 +96,7 @@ function floatingElementForPanel(id: string): HTMLElement | undefined {
  * Minimize: float (if tiled), play the minimize effect into the
  * pinned icon, then hide; restore returns mode+geometry with the
  * effect in reverse. State changes immediately; only the element
- * hide/show waits for the animation (.agents/notes/requirements/styling-minimize-effect.md).
+ * hide/show waits for the animation (.agents/requirements/styling-minimize-effect.md).
  */
 export function minimizePanelById(id: string): boolean {
   const panel = api?.getPanel(id);

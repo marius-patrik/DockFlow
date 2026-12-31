@@ -1,25 +1,24 @@
+import { applyMarginPreset } from '@dockflow/client/lib/apply-margin-preset';
+import { copyPageSetup } from '@dockflow/client/lib/copy-page-setup';
+import { pageSetupInfo } from '@dockflow/client/lib/page-setup-info';
+import { renderHeaderFooter } from '@dockflow/client/lib/render-header-footer';
+import { resetPageBreaks } from '@dockflow/client/lib/reset-page-breaks';
+import { setBackgroundPicture } from '@dockflow/client/lib/set-background-picture';
+import { setHeaderFooter } from '@dockflow/client/lib/set-header-footer';
+import { setPageBreak } from '@dockflow/client/lib/set-page-break';
+import { setPageSetup } from '@dockflow/client/lib/set-page-setup';
+import { setPrintArea } from '@dockflow/client/lib/set-print-area';
+import { setPrintTitles } from '@dockflow/client/lib/set-print-titles';
 import {
   sheetPaperSizeSchema,
   sheetWorkbookSchema,
 } from '@dockflow/plugin-sheet/functions/sheet-model';
-import {
-  applyMarginPreset,
-  copyPageSetup,
-  pageSetupInfo,
-  renderHeaderFooter,
-  resetPageBreaks,
-  setHeaderFooter,
-  setPageBreak,
-  setPageSetup,
-  setPrintArea,
-  setPrintTitles,
-} from '@dockflow/plugin-sheet/functions/sheet-page-setup';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 
 /**
  * Page Layout > Page Setup & Scale to Fit procedures (slice 16,
- * .agents/notes/requirements/sheet-page-setup.md), spread into the sheet router;
+ * .agents/requirements/sheet-page-setup.md), spread into the sheet router;
  * auto-project as MCP tools.
  */
 const workbookInput = { workbook: sheetWorkbookSchema };
@@ -131,6 +130,20 @@ export const sheetPageSetupProcedures = {
       }),
     )
     .query(({ input }) => renderHeaderFooter(input.workbook, input)),
+  setBackgroundPicture: protectedProcedure
+    .input(
+      z.object({
+        ...sheetInput,
+        picture: z
+          .object({
+            name: z.string().min(1).max(255),
+            mediaType: z.enum(['image/png', 'image/jpeg', 'image/gif', 'image/bmp']),
+            dataBase64: z.string().min(1).max(12_000_000),
+          })
+          .nullable(),
+      }),
+    )
+    .mutation(({ input }) => setBackgroundPicture(input.workbook, input)),
   copyPageSetup: protectedProcedure
     .input(
       z.object({

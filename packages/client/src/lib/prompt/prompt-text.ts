@@ -1,12 +1,5 @@
-import { enqueuePrompt, type PromptOptions } from './prompt-store';
-
-export type { PromptOptions };
-
-/**
- * Ask for one line of text in the shared themed dialog. Resolves the
- * entered string on confirm (empty string included, like the native
- * prompt it replaces) and `null` on cancel/Escape/backdrop.
- */
-export function promptText(options: PromptOptions): Promise<string | null> {
-  return enqueuePrompt(options);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (vector plugin extraction closure, issue #319). Import from
+ * (shell closure enabling forge/GitHub extraction). Import from
+ * '@dockflow/lib/prompt/prompt-text' in new code. */
+export * from '@dockflow/lib/prompt/prompt-text';

@@ -1,11 +1,11 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   convertedDiscussionBody,
   normaliseLinkedPullRequests,
   planIssueToDiscussionConversion,
   subIssueProgress,
-} from '@dockflow/client/lib/github-issue-relations';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-forge/functions/github-issue-relations';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { bodyInput, githubClient, mapUser, ownerRepoInput, runGithub } from './github';
@@ -13,7 +13,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub issue relationships + development (parity slice 16,
- * .agents/notes/requirements/github.md §5; contract .agents/notes/plans/github-client.md):
+ * .agents/requirements/github.md §5; contract .agents/plans/github-client.md):
  * sub-issues + parent (REST), issue types (GraphQL
  * updateIssueIssueType; types are organisation-defined, so a user
  * repository answers an empty type list), transfer issue (GraphQL

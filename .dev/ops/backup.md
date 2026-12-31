@@ -155,11 +155,45 @@ bun .dev/scripts/pitr-drill.ts   # throwaway cluster: base backup ->
                                  # WAL archive -> restore to target time
 ```
 
+## Recovery promise, monitoring, drills, object storage (§18)
+
+`bun .dev/scripts/pitr.ts policy` renders the RPO/RTO/retention
+promise from the live configuration (RPO = `archive_timeout`, PITR
+window = retention days, monthly fulls, RTO target, drill cadence).
+Set `DOCKFLOW_PITR_OFFSITE_DIR` (absolute, different from the base/WAL
+dirs — the off-site immutable copy destination) and
+`DOCKFLOW_PITR_ENCRYPTION` (`age`/`s3-sse-kms`/`filesystem`); until
+both are set the rendered promise names them as open gaps.
+
+Archive monitoring: `db.observability` reads `pg_stat_archiver`
+(failures, archived count, last-success age) and alerts on failures
+and on a last success over an hour old — an `archive_command` that
+stopped succeeding is silent data loss.
+
+Restore drills run monthly via `dockflow-restore-drill.timer`
+(rendered and enabled by ensure-stack; a timer that fails to enable
+fails setup). Both drills use throwaway isolated clusters and record
+the last successful drill in `$DOCKFLOW_PITR_DIR/restore-drill-status.json`;
+`bun .dev/scripts/pitr.ts drill-status` exits non-zero when the
+record is missing, failed, or stale past
+`DOCKFLOW_RESTORE_DRILL_CADENCE_DAYS` (default 30). Before cutover a
+restored database answers the read-only acceptance queries in
+`.dev/scripts/recovery-core.ts` (`RESTORE_ACCEPTANCE_QUERIES`).
+
+Object storage: apply the bucket configuration rendered by
+`packages/server/src/blob-recovery.ts` — versioning enabled,
+lifecycle noncurrent-version expiry never shorter than the blob GC
+grace (7 days), cross-region replication with delete markers not
+replicated — so a database restored to any point in the PITR window
+still finds its blobs; `reconcileBlobRecovery` checks catalogue
+against store contents (referenced-but-missing is broken, orphans
+inside grace are kept).
+
 ## Limits (honest scope)
 
 - Logical backup restore point = backup time; PITR covers the window
-  between base backups as long as WAL archiving keeps up — monitor
-  archive failures (`pg_stat_archiver`) in production.
+  between base backups as long as WAL archiving keeps up — archive
+  failures and stale last-success alert via `db.observability`.
 - One database per backup; roles/grants are not dumped (`--no-owner
   --no-acl`), so the target role must already exist.
 - Backups are unencrypted files containing full database contents; store

@@ -1,0 +1,10 @@
+{
+  "id": "image",
+  "title": "Image",
+  "version": "0.1.0",
+  "clientEntry": "components/plugin-entry.ts",
+  "serverEntry": "functions/plugin-entry.ts",
+  "inject": [],
+  "provides": [],
+  "permissions": ["db:image"]
+}

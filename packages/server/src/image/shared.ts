@@ -1,13 +1,16 @@
 /** Shared store/helpers/inputs for the image router parts (split from ../image.ts). */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { clampHistoryOptions, DEFAULT_HISTORY_OPTIONS } from '@dockflow/client/lib/image-analysis';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  clampHistoryOptions,
+  DEFAULT_HISTORY_OPTIONS,
+} from '@dockflow/plugin-image/functions/image-analysis';
 import {
   type CollaborationState,
   effectiveRole,
   rolePermissions,
-} from '@dockflow/client/lib/image-collaboration';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-image/functions/image-collaboration';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
@@ -656,6 +659,9 @@ export const rawMaskInput = z.object({
 export const publicCollaborationState = (state: CollaborationState) => ({
   ...state,
   links: state.links.map(({ tokenHash: _tokenHash, ...link }) => link),
+  // Mention notifications are per-recipient: the public state never
+  // carries them; each caller gets only their own inbox separately.
+  notifications: [],
 });
 export async function collabFor(
   user: { id: string; email?: string | null | undefined },

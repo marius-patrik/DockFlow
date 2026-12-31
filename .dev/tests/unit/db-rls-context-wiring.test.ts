@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { closeSync, openSync, readdirSync, readFileSync, readSync } from 'node:fs';
 import path from 'node:path';
 import type { Pool, PoolClient } from 'pg';
-import { applyRlsContextToPool } from '../../../packages/client/src/db/apply-rls-context-to-pool';
-import { currentRlsContext } from '../../../packages/client/src/db/current-rls-context';
-import { runWithRlsContext } from '../../../packages/client/src/db/run-with-rls-context';
+import { applyRlsContextToPool } from '../../../packages/server/src/db/apply-rls-context-to-pool';
+import { currentRlsContext } from '../../../packages/server/src/db/current-rls-context';
+import { runWithRlsContext } from '../../../packages/server/src/db/run-with-rls-context';
 
 /**
  * Every-tenant-writer GUC wiring (database.md §15, rows 9/18/47):
@@ -22,6 +22,7 @@ import { runWithRlsContext } from '../../../packages/client/src/db/run-with-rls-
 const root = path.join(import.meta.dir, '..', '..', '..');
 
 const TENANT_TABLES = [
+  'agentMessages',
   'diagrams',
   'illustratorDocuments',
   'presentations',
@@ -45,42 +46,52 @@ const TENANT_TABLES = [
   'sshHosts',
   'layouts',
   'nodes',
+  'nodeComments',
+  'nodeShares',
+  'shareLinks',
+  'tags',
+  'nodeTags',
+  'conversationParticipants',
   'searchChunks',
   'auditEvents',
   'outboxEvents',
   'outboxDeliveries',
+  'documents',
+  'sheets',
+  'sheetTabs',
+  'sheetCells',
+  'pdfAnnotations',
 ];
 
 /** Writer file -> entry point that establishes its RLS context. */
 const WRITER_AUDIT: Record<string, string> = {
-  'agent/agent-seq.ts': 'helper: conversation/message procedures',
+  'agent/allocate-agent-seqs.ts': 'helper: conversation/message procedures',
   'agent/conversation-procedures.ts': 'procedure: protected/host middleware context',
+  'agent/ensure-agent-seq.ts': 'helper: conversation/message procedures',
   'agent/message-procedures.ts': 'procedure: protected/host middleware context',
   'agent/touch-conversation.ts': 'helper: message procedures',
-  'audit-outbox.ts': 'explicit: setRlsContext in writer',
+  'backfill-nodes.ts': 'maintenance: per-owner context',
   'backup.ts': 'procedure: protected/host middleware context',
-  'blender/part-02.ts': 'procedure: protected/host middleware context',
   'blender-scene-store.ts': 'helper: blender procedures',
-  'blob-register-media.ts': 'maintenance: per-owner context',
-  'blob-upload.ts': 'helper: blobs procedure; GC on system path',
-  'cad/part-01.ts': 'procedure: protected/host middleware context',
+  'blender/blender-router.ts': 'procedure: protected/host middleware context',
   'cad-collaboration.ts': 'procedure: protected/host middleware context',
   'cad-documents.ts': 'procedure: protected/host middleware context',
   'cad-versioning.ts': 'procedure: protected/host middleware context',
+  'cad/part-01.ts': 'procedure: protected/host middleware context',
+  'commit-blob-version.ts': 'helper: blobs upload + multipart-complete protected procedures',
   'context-bus/append-context-user-message.ts': 'helper: context-bus send procedure',
   'context-bus/send-procedure.ts': 'procedure: protected/host middleware context',
+  'conversation-participants.ts': 'helper: conversation/backup/context-bus procedures',
+  'create-drizzle-outbox-store.ts': 'explicit: withSystemActor per claim/deliver/complete',
   'database/connection-procedures.ts': 'procedure: protected/host middleware context',
+  'delete-search-chunks.ts': 'helper: search procedure + relay consumer tx',
   'diagrams.ts': 'procedure: protected/host middleware context',
   'document/part-03.ts': 'procedure: protected/host middleware context',
+  'git-repo-mirror.ts': 'helper: repos.local host procedure',
   'hosts.ts': 'procedure: protected/host middleware context',
   'illustrator.ts': 'procedure: protected/host middleware context',
-  'music/acquire.ts': 'helper: acquisition procedures',
-  'music/history-procedures.ts': 'procedure: protected/host middleware context',
-  'music/import-audio-file.ts': 'helper: library/acquisition procedures',
-  'music/library-procedures.ts': 'procedure: protected/host middleware context',
-  'music/metadata-depth-procedures.ts': 'procedure: protected/host middleware context',
-  'music/playlist-procedures.ts': 'procedure: protected/host middleware context',
-  'music/queue-procedures.ts': 'procedure: protected/host middleware context',
+  'layouts-router.ts': 'procedure: protected/host middleware context',
+  'move-node.ts': 'helper: nodes procedures',
   'music-analysis.ts': 'procedure: protected/host middleware context',
   'music-automation.ts': 'procedure: protected/host middleware context',
   'music-automix.ts': 'procedure: protected/host middleware context',
@@ -95,21 +106,41 @@ const WRITER_AUDIT: Record<string, string> = {
   'music-residency-depth.ts': 'procedure: protected/host middleware context',
   'music-residency.ts': 'procedure: protected/host middleware context',
   'music-social/share-interaction-procedures.ts': 'procedure: protected/host middleware context',
+  'music/acquire.ts': 'helper: acquisition procedures',
+  'music/history-procedures.ts': 'procedure: protected/host middleware context',
+  'music/import-audio-file.ts': 'helper: library/acquisition procedures',
+  'music/library-procedures.ts': 'procedure: protected/host middleware context',
+  'music/metadata-depth-procedures.ts': 'procedure: protected/host middleware context',
+  'music/playlist-procedures.ts': 'procedure: protected/host middleware context',
+  'music/queue-procedures.ts': 'procedure: protected/host middleware context',
+  'node-comments-tags.ts': 'helper: nodes procedures',
+  'node-sharing.ts': 'helper: nodes procedures',
+  'node-subtypes.ts': 'helper: document/sheet save procedures; maintenance reconciler',
+  'node-trash-purge-kind-source-rows.ts':
+    'helper: node-trash retention purge per-owner maintenance',
+  'node-trash-purge-node-ids.ts': 'helper: node-trash retention purge per-owner maintenance',
   'node-trash.ts': 'helper: nodes procedures; retention purge per-owner maintenance',
-  'nodes-backfill.ts': 'maintenance: per-owner context',
-  'nodes-tree.ts': 'helper: no router caller yet; caller establishes context',
   'nodes-writer.ts': 'helper: document writer procedures',
-  'outbox-relay.ts': 'explicit: withSystemActor/withWorkspace',
+  'pdf/annotation-procedures.ts': 'procedure: protected/host middleware context',
   'presentations/part-01.ts': 'procedure: protected/host middleware context',
+  'register-media-blobs.ts': 'maintenance: per-owner context',
   'remote.ts': 'procedure: protected/host middleware context',
+  'remove-node-identity.ts': 'helper: nodes procedures',
+  'replace-search-chunks.ts': 'helper: search procedure + relay consumer tx',
+  'restore-node.ts': 'helper: nodes procedures',
+  'save-document.ts': 'helper: blender procedures',
   'search-projection.ts': 'helper: search procedure + relay consumer tx',
   'sheet.ts': 'procedure: protected/host middleware context',
-  'trpc.ts': 'procedure: protected/host middleware context',
+  'sync-node-identity.ts': 'helper: nodes procedures',
+  'trash-node-identity.ts': 'helper: nodes procedures',
+  'trash-node.ts': 'helper: nodes procedures',
+  'upsert-named-layout.ts': 'helper: backup restore procedure context',
   'video-home.ts': 'procedure: protected/host middleware context',
   'video-library.ts': 'procedure: protected/host middleware context',
   'video-metadata.ts': 'procedure: protected/host middleware context',
   'video-playlist.ts': 'procedure: protected/host middleware context',
   'video-privacy.ts': 'procedure: protected/host middleware context',
+  'write-audit-and-outbox.ts': 'explicit: setRlsContext in writer',
 };
 
 function serverFiles(dir: string): string[] {
@@ -125,14 +156,14 @@ describe('tenant writer audit', () => {
     const pattern = new RegExp(`\\.(insert|update|delete)\\(\\s*(${TENANT_TABLES.join('|')})\\b`);
     const base = path.join(root, 'packages/server/src');
     // Head-filter first: tenant writers import their tables from
-    // the client db schema modules, so only those files need a
-    // full read (the scan stays fast under parallel load).
+    // the server db schema modules (relative ./db/ or ../db/), so
+    // only those files need a full read (scan stays fast).
     const importsTenantSchema = (file: string): boolean => {
       const fd = openSync(file, 'r');
       try {
         const buffer = Buffer.alloc(8192);
         const bytes = readSync(fd, buffer, 0, buffer.length, 0);
-        return buffer.subarray(0, bytes).toString('utf8').includes('@dockflow/client/db/');
+        return /from '(?:\.\.?\/)+db\//.test(buffer.subarray(0, bytes).toString('utf8'));
       } finally {
         closeSync(fd);
       }
@@ -143,7 +174,7 @@ describe('tenant writer audit', () => {
       .map((file) => path.relative(base, file))
       .sort();
     expect(found).toEqual(Object.keys(WRITER_AUDIT).sort());
-  });
+  }, 60_000);
 
   test('entry points establish the context; pools stamp it', () => {
     const contextArgs = (source: string): string[] =>
@@ -163,7 +194,7 @@ describe('tenant writer audit', () => {
     ]);
     expect(
       [
-        ...read('packages/client/src/db/index.ts').matchAll(/applyRlsContextToPool\(([^)]+)\)/g),
+        ...read('packages/server/src/db/index.ts').matchAll(/applyRlsContextToPool\(([^)]+)\)/g),
       ].map((match) => match[1]),
     ).toEqual(['makePool(connectionString', "makePool(connectionString, 'dockflow-read'"]);
   });

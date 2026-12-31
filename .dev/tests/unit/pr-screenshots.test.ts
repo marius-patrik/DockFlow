@@ -3,24 +3,20 @@ import {
   COACH_MARK_IDS,
   COACH_MARK_STORAGE_KEY,
 } from '../../../packages/client/src/lib/coach-marks/coach-mark-registry';
-import { coachMarkSeedEntries } from '../../scripts/coach-mark-seed';
-import {
-  COMMENT_MARKER,
-  devScreenshotPrefix,
-  MAX_SURFACES,
-  planScreenshots,
-  resolveDiffBase,
-  SIGN_IN_BUTTON_TEXT,
-  screenshotComment,
-  screenshotSummary,
-} from '../../scripts/pr-screenshots';
+import { coachMarkSeedEntries } from '../../scripts/coach-mark-seed-entries';
+import { devScreenshotPrefix } from '../../scripts/dev-screenshot-prefix';
+import { planScreenshots } from '../../scripts/plan-screenshots';
+import { COMMENT_MARKER, MAX_SURFACES, SIGN_IN_BUTTON_TEXT } from '../../scripts/pr-screenshots';
+import { resolveDiffBase } from '../../scripts/resolve-diff-base';
+import { screenshotComment } from '../../scripts/screenshot-comment';
+import { screenshotSummary } from '../../scripts/screenshot-summary';
 
 describe('PR screenshot surface planning', () => {
   test('panel and component changes map to their surfaces, shell first', () => {
     const plan = planScreenshots([
-      'packages/client/src/components/music/music-playlist-io-view.tsx',
+      'plugins/music/components/music/music-playlist-io-view.tsx',
       'packages/client/src/components/Omnibar.tsx',
-      'packages/client/src/panels/DocumentPanel.tsx',
+      'plugins/document/components/DocumentPanel.tsx',
       'packages/server/src/index.ts',
       '.agents/TODO.md',
     ]);
@@ -32,7 +28,7 @@ describe('PR screenshot surface planning', () => {
   test('theme and settings changes capture shell, Appearance and Preferences', () => {
     const plan = planScreenshots([
       'packages/client/src/index.css',
-      'packages/client/src/components/settings/ThemeSection.tsx',
+      'plugins/preferences/components/ThemeSection.tsx',
     ]);
     expect(plan.surfaces.map((s) => s.id)).toEqual(['shell', 'preferences', 'appearance']);
   });
@@ -58,13 +54,13 @@ describe('PR screenshot surface planning', () => {
 
   test('surfaces cap at the maximum and omitted surfaces are named', () => {
     const plan = planScreenshots([
-      'packages/client/src/panels/FileExplorerPanel.tsx',
-      'packages/client/src/panels/GitPanel.tsx',
-      'packages/client/src/panels/GitHubPanel.tsx',
+      'plugins/explorer/components/FileExplorerPanel.tsx',
+      'plugins/git/components/GitPanel.tsx',
+      'plugins/forge/components/GitHubPanel.tsx',
       'plugins/diagram/components/FlowPanel.tsx',
       'packages/client/src/panels/DatabasePanel.tsx',
       'packages/client/src/panels/ChatPanel.tsx',
-      'packages/client/src/panels/BrowserPanel.tsx',
+      'plugins/browser/components/BrowserPanel.tsx',
       'packages/client/src/panels/MusicPanel.tsx',
     ]);
     expect(plan.surfaces).toHaveLength(MAX_SURFACES);
@@ -99,7 +95,7 @@ describe('PR screenshot comment', () => {
 describe('PR screenshot tour handling', () => {
   test('keychain component changes capture the keychain surface', () => {
     const plan = planScreenshots([
-      'packages/client/src/components/keychain/item-editor.tsx',
+      'plugins/keychain/components/item-editor.tsx',
       'packages/client/src/components/GlobalToolbar.tsx',
     ]);
     expect(plan.surfaces.map((surface) => surface.id)).toEqual(['shell', 'keychain']);
@@ -111,7 +107,7 @@ describe('PR screenshot tour handling', () => {
     expect(
       planScreenshots(['packages/client/src/lib/coach-marks/place-coach-mark.ts']).keepTour,
     ).toBe(true);
-    expect(planScreenshots(['packages/client/src/panels/DocumentPanel.tsx']).keepTour).toBe(false);
+    expect(planScreenshots(['plugins/document/components/DocumentPanel.tsx']).keepTour).toBe(false);
   });
 
   test('seed entries mark every coach mark seen under the anonymous scoped mirror key', () => {

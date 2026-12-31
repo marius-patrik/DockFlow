@@ -1,15 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultAppearance, nodeBounds, solidPaint, strokeItem } from '@/lib/illustrator/model';
+import { applyShapeWidgetDrag } from '@dockflow/plugin-vector/functions/illustrator/apply-shape-widget-drag';
+import { boundsOf } from '@dockflow/plugin-vector/functions/illustrator/bounds-of';
+import { createShapeNode } from '@dockflow/plugin-vector/functions/illustrator/create-shape-node';
+import { cycleShapeCornerType } from '@dockflow/plugin-vector/functions/illustrator/cycle-shape-corner-type';
+import { hitShapeWidget } from '@dockflow/plugin-vector/functions/illustrator/hit-shape-widget';
 import {
-  applyShapeWidgetDrag,
-  cycleShapeCornerType,
-  hitShapeWidget,
-  shapeWidgets,
-  starCreationRatio,
-  starStraightSideRatio,
-} from '@/lib/illustrator/shape-widgets';
-import { createShapeNode, type ShapeNode } from '@/lib/illustrator/shapes';
-import { boundsOf } from '@/lib/illustrator/structure';
+  defaultAppearance,
+  nodeBounds,
+  solidPaint,
+  strokeItem,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { shapeWidgets } from '@dockflow/plugin-vector/functions/illustrator/shape-widgets';
+import type { ShapeNode } from '@dockflow/plugin-vector/functions/illustrator/shapes';
+import { starCreationRatio } from '@dockflow/plugin-vector/functions/illustrator/star-creation-ratio';
+import { starStraightSideRatio } from '@dockflow/plugin-vector/functions/illustrator/star-straight-side-ratio';
 
 let seq = 0;
 const make = (spec: Parameters<typeof createShapeNode>[0]): ShapeNode =>

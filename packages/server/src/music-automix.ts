@@ -1,12 +1,15 @@
-import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
-import { type AutomixTrack, harmonicNext, planAutomix } from '@dockflow/client/lib/music-automix';
+import { harmonicNext } from '@dockflow/client/lib/harmonic-next';
+import type { AutomixTrack } from '@dockflow/client/lib/music-automix';
+import { planAutomix } from '@dockflow/client/lib/plan-automix';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { protectedProcedure, requireDb } from './procedure';
+import { musicPlaylists, musicTracks } from './db/schema';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
- * Music slice 12: automix / harmonic mixing (.agents/notes/plans/music-app.md).
+ * Music slice 12: automix / harmonic mixing (.agents/plans/music-app.md).
  * Orders analysed library tracks into a DJ-style set (Camelot key,
  * folded BPM, energy arc, loudness) with a crossfade plan per
  * transition, ranks harmonic next-track candidates, and saves a plan

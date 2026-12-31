@@ -10,6 +10,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
+import { contrastPairs } from '../../packages/lib/src/contrast/contrast-pairs';
 
 const root = path.join(import.meta.dir, '../..');
 type Rgba = [number, number, number, number];
@@ -87,7 +88,7 @@ function parseColor(raw: string, vars: Map<string, string>, depth = 0): Rgba | n
     const first = parseColor(mix[1] ?? '', vars, depth + 1);
     const second = parseColor(mix[3] ?? '', vars, depth + 1);
     if (!first || !second) return null;
-    // Premultiplied sRGB blend, mirroring packages/client/src/lib/contrast/resolve-var-color
+    // Premultiplied sRGB blend, mirroring packages/lib/src/contrast/resolve-var-color
     // (approximation of the oklch mix, close enough for the audit).
     const firstPct = Number.parseFloat(mix[2] ?? '');
     const secondPct = mix[4] ? Number.parseFloat(mix[4]) : 100 - firstPct;
@@ -158,12 +159,21 @@ function auditProfile(
   const vars = baseVars(mode);
   for (const [k, v] of Object.entries(overrides)) vars.set(k, v);
   const failures: Failure[] = [];
-  const check = (fgVar: string, bgVar: string, threshold: number) => {
+  const check = (fgVar: string, bgName: string, threshold: number) => {
     const fgRaw = vars.get(fgVar);
-    const bgRaw = vars.get(bgVar);
+    let bgVar = bgName;
+    let bgRaw = vars.get(bgVar);
     if (!fgRaw || !bgRaw) return;
     const fg = parseColor(fgRaw, vars);
     let bg = parseColor(bgRaw, vars);
+    // A fully transparent button background is not the surface text sits
+    // on; fall back to the base var (or --background), as checkContrast.
+    if (bg && bg[3] === 0 && bgVar.endsWith('-button-background')) {
+      const base = bgVar.slice(0, -'-button-background'.length);
+      bgVar = vars.has(base) ? base : '--background';
+      bgRaw = vars.get(bgVar);
+      bg = bgRaw ? parseColor(bgRaw, vars) : null;
+    }
     if (!fg || !bg || bg[3] === 0) return;
     // A translucent surface (e.g. search-match highlight #ea5c0055) is
     // seen composited over the app background, not as its opaque hue.
@@ -188,41 +198,18 @@ function auditProfile(
         threshold,
       });
   };
-  for (const fgVar of vars.keys()) {
-    if (!fgVar.endsWith('-foreground') && fgVar !== '--foreground') continue;
-    const rawBase =
-      fgVar === '--foreground' ? '--background' : fgVar.slice(0, -'-foreground'.length);
-    // An inactive foreground sits on its surface's background
-    // (--activitybar-inactive-foreground on --activitybar-background).
-    const base = rawBase.replace(/-inactive$/, '');
-    if (fgVar.includes('-glyph-')) continue; // glyph sits on coloured disc, close-hover pair covers it
-    // Inactive activity-bar icons sit on the activity-bar surface, not
-    // the app background (a profile may paint that bar a saturated
-    // colour/gradient while the app background stays light).
-    const bgVar =
-      fgVar === '--activitybar-inactive-foreground'
-        ? '--activitybar-background'
-        : vars.has(`${base}-background`)
-          ? `${base}-background`
-          : vars.has(`${base}-button-background`) &&
-              parseColor(vars.get(`${base}-button-background`) ?? '', vars)?.[3]
-            ? `${base}-button-background`
-            : vars.has(base)
-              ? base
-              : '--background';
-    const soft = /inactive|muted|placeholder|disabled/.test(fgVar);
-    check(fgVar, bgVar, soft ? 3 : 4.5);
-    if (fgVar === '--muted-foreground') check(fgVar, '--background', 4.5);
+  // Pair declaration (surfaces + WCAG thresholds by var kind) is shared
+  // with the theme editor: lib/contrast/contrast-pairs.
+  for (const pair of contrastPairs(vars.keys())) {
+    check(pair.foreground, pair.background, pair.threshold);
   }
-  check('--ring', '--background', 3);
   return failures;
 }
 
 const all: Failure[] = [];
 for (const mode of ['dark', 'light'] as const) all.push(...auditProfile('defaults', mode, {}));
 // Profile colour layers the app actually loads (theme-stack imports
-// profiles/color.yaml) plus the selectable themes/<pack>.json copies:
-// both audited so the copies cannot diverge into a contrast failure.
+// profiles/color.yaml; the one canonical copy per pack, #1730).
 const profilesDir = path.join(root, '.data', 'resourcepacks');
 if (existsSync(profilesDir)) {
   for (const name of readdirSync(profilesDir).sort()) {
@@ -234,20 +221,6 @@ if (existsSync(profilesDir)) {
     const themeVars = doc?.settings?.['appearance.themeVars'] ?? {};
     for (const mode of ['dark', 'light'] as const) {
       if (themeVars[mode]) all.push(...auditProfile(`${name}-profile`, mode, themeVars[mode]));
-    }
-  }
-}
-const packsDir = path.join(root, '.data', 'resourcepacks');
-if (existsSync(packsDir)) {
-  for (const name of readdirSync(packsDir).sort()) {
-    const file = path.join(packsDir, name, 'themes', `${name}.json`);
-    if (!existsSync(file)) continue;
-    const doc = JSON.parse(readFileSync(file, 'utf8')) as {
-      settings?: Record<string, Record<string, Record<string, string>>>;
-    };
-    const themeVars = doc?.settings?.['appearance.themeVars'] ?? {};
-    for (const mode of ['dark', 'light'] as const) {
-      if (themeVars[mode]) all.push(...auditProfile(name, mode, themeVars[mode]));
     }
   }
 }

@@ -1,9 +1,18 @@
 import { describe, expect, test } from 'bun:test';
+import type { TiptapNode } from '@dockflow/lib/document-types';
+import {
+  applyAutoCaptions,
+  autoCaptionForObject,
+  normalizeAutoCaptionSettings,
+} from '@dockflow/plugin-document/functions/auto-caption';
+import { crossReferenceDisplay } from '@dockflow/plugin-document/functions/links';
 import {
   analyseReferences,
   bibliographyEntries,
   buildAuthorities,
   buildIndex,
+  captionCrossReferenceTargets,
+  collectAllCrossReferenceTargets,
   collectCaptions,
   collectNotes,
   concordanceMarks,
@@ -17,8 +26,7 @@ import {
   swapNotes,
   tableOfFigures,
   tocEntries,
-} from '../../../packages/client/src/lib/document/references';
-import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
+} from '@dockflow/plugin-document/functions/references';
 
 const heading = (level: number, text: string): TiptapNode => ({
   type: 'heading',
@@ -147,5 +155,145 @@ describe('document references', () => {
     expect(analysis.sources).toHaveLength(1);
     expect(analysis.index[0]?.main).toBe('Žluťoučký');
     expect(analysis.authorities).toHaveLength(1);
+  });
+
+  test('autocaption settings: opt-in per type, Word positions, junk dropped', () => {
+    const defaults = normalizeAutoCaptionSettings(undefined);
+    expect(Object.values(defaults).every((rule) => !rule.enabled)).toBe(true);
+    expect(defaults.table).toMatchObject({ label: 'Table', position: 'above' });
+    expect(defaults.picture).toMatchObject({ label: 'Figure', position: 'below' });
+    expect(defaults.equation.label).toBe('Equation');
+    const fromRows = normalizeAutoCaptionSettings([
+      { type: 'table', enabled: true, label: 'Tabulka', position: 'sideways' },
+      { type: 'bogus', enabled: true },
+      'junk',
+    ]);
+    expect(fromRows.table).toMatchObject({
+      enabled: true,
+      label: 'Tabulka',
+      position: 'above',
+    });
+    expect(fromRows.picture.enabled).toBe(false);
+    expect(autoCaptionForObject({ type: 'paragraph' }).reason).toBe('unknown-object');
+    expect(autoCaptionForObject({ type: 'table' }).reason).toBe('disabled');
+    const plan = autoCaptionForObject(
+      { type: 'image', attrs: { name: 'cell-growth_chart.png' } },
+      { picture: { enabled: true, numberFormat: 'roman-upper', includeChapter: true } },
+    );
+    expect(plan.caption).toMatchObject({
+      label: 'Figure',
+      text: 'cell growth chart',
+      position: 'below',
+      numberFormat: 'roman-upper',
+      includeChapter: true,
+    });
+  });
+
+  test('autocaption apply: per type, idempotent, existing and inline skipped', () => {
+    const settings = {
+      table: { enabled: true },
+      picture: { enabled: true },
+      equation: { enabled: true },
+    };
+    const source: TiptapNode = {
+      type: 'doc',
+      content: [
+        heading(1, 'Results'),
+        { type: 'table', content: [] },
+        para({ type: 'image', attrs: { altText: 'Growth curve' } }),
+        { type: 'equation', attrs: { latex: 'x^2' } },
+        { type: 'documentCaption', attrs: { label: 'Figure', text: 'Hand placed' } },
+        { type: 'image', attrs: { title: 'Covered by the caption above it' } },
+        para(text('Inline '), { type: 'equation', attrs: { latex: 'y' } }, text(' here')),
+        { type: 'documentChart', attrs: { title: 'Chart stays uncaptioned' } },
+      ],
+    };
+    const once = applyAutoCaptions(source, settings);
+    expect(once.added).toEqual([
+      { objectType: 'table', label: 'Table', position: 'above', text: '' },
+      { objectType: 'picture', label: 'Figure', position: 'below', text: 'Growth curve' },
+      { objectType: 'equation', label: 'Equation', position: 'below', text: '' },
+    ]);
+    expect(once.skippedExisting).toBe(1);
+    expect(once.skippedInline).toBe(1);
+    expect(once.doc.content?.map((node: TiptapNode) => node.type)).toEqual([
+      'heading',
+      'documentCaption',
+      'table',
+      'paragraph',
+      'documentCaption',
+      'equation',
+      'documentCaption',
+      'documentCaption',
+      'image',
+      'paragraph',
+      'documentChart',
+    ]);
+    // Numbering derives from the inserted captions in document order.
+    expect(collectCaptions(once.doc).map((caption) => caption.display)).toEqual([
+      'Table 1',
+      'Figure 1: Growth curve',
+      'Equation 1',
+      'Figure 2: Hand placed',
+    ]);
+    const twice = applyAutoCaptions(once.doc, settings);
+    expect(twice.added).toEqual([]);
+    expect(twice.doc).toEqual(once.doc);
+    // The input document is not mutated.
+    expect(source.content).toHaveLength(8);
+  });
+});
+
+describe('cross-reference to caption (§7)', () => {
+  const captionDoc: TiptapNode = {
+    type: 'doc',
+    content: [
+      heading(1, 'Chapter one'),
+      {
+        type: 'documentCaption',
+        attrs: { label: 'Figure', text: 'Diagram', includeChapter: true },
+      },
+      para(text('See it above.')),
+      { type: 'documentCaption', attrs: { label: 'Figure', text: 'Second', includeChapter: true } },
+      {
+        type: 'documentCaption',
+        attrs: { label: 'Listing', text: 'Code', numberFormat: 'roman-upper' },
+      },
+      { type: 'documentCaption', attrs: { label: 'Table', text: 'Data', excludeLabel: true } },
+      { type: 'documentCaption', attrs: { label: 'Figure', text: '' } },
+    ],
+  };
+
+  test('caption targets carry derived label+number (chapter, custom, roman, exclude-label)', () => {
+    const targets = captionCrossReferenceTargets(captionDoc);
+    expect(targets.map((t) => [t.id, t.type, t.label, t.text, t.number])).toEqual([
+      ['caption-1', 'caption', 'Figure 1-1', 'Diagram', 1],
+      ['caption-2', 'caption', 'Figure 1-2', 'Second', 2],
+      ['caption-3', 'caption', 'Listing I', 'Code', 1],
+      ['caption-4', 'caption', '1', 'Data', 1],
+      ['caption-5', 'caption', 'Figure 3', '', 3],
+    ]);
+    const orders = targets.map((t) => t.order);
+    expect(orders).toEqual([...orders].sort((a, b) => a - b));
+  });
+
+  test('insert-as display modes work for caption targets', () => {
+    const [first] = captionCrossReferenceTargets(captionDoc);
+    expect(crossReferenceDisplay(first!, 'full')).toBe('Figure 1-1 Diagram');
+    expect(crossReferenceDisplay(first!, 'label-number')).toBe('Figure 1-1');
+    expect(crossReferenceDisplay(first!, 'text-only')).toBe('Diagram');
+    expect(crossReferenceDisplay(first!, 'above-below', first!.order + 10)).toBe(
+      'Figure 1-1 above',
+    );
+    expect(crossReferenceDisplay(first!, 'above-below', 0)).toBe('Figure 1-1 below');
+  });
+
+  test('merged collector interleaves captions with other targets in document order', () => {
+    const all = collectAllCrossReferenceTargets(captionDoc);
+    expect(all.filter((t) => t.type === 'caption')).toHaveLength(5);
+    expect(all[0]?.type).toBe('heading');
+    const orders = all.map((t) => t.order);
+    expect(orders).toEqual([...orders].sort((a, b) => a - b));
+    expect(collectAllCrossReferenceTargets({ type: 'doc', content: [] })).toEqual([]);
   });
 });

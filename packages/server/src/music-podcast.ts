@@ -1,28 +1,29 @@
+import { buildOpml } from '@dockflow/client/lib/build-opml';
+import { episodeProgressState } from '@dockflow/client/lib/episode-progress-state';
+import type { PodcastFeed } from '@dockflow/client/lib/music-podcast';
+import { parsePodcastFeed } from '@dockflow/client/lib/music-podcast-parse-podcast-feed';
+import { normalizeFeedUrl } from '@dockflow/client/lib/normalize-feed-url';
+import { parseOpml } from '@dockflow/client/lib/parse-opml';
+import { parsePodcastDirectoryResult } from '@dockflow/client/lib/parse-podcast-directory-result';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { TRPCError } from '@trpc/server';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { z } from 'zod';
 import {
   musicHistory,
   musicPodcastBookmarks,
   musicPodcastEpisodes,
   musicPodcasts,
-} from '@dockflow/client/db/schema';
-import {
-  buildOpml,
-  episodeProgressState,
-  normalizeFeedUrl,
-  type PodcastFeed,
-  parseOpml,
-  parsePodcastDirectoryResult,
-  parsePodcastFeed,
-} from '@dockflow/client/lib/music-podcast';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { TRPCError } from '@trpc/server';
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
-import { z } from 'zod';
-import { getAuth } from './auth';
+} from './db/schema';
 import { fetchUpstream, fetchUpstreamStream } from './fetch-upstream';
-import { protectedProcedure, requireDb } from './procedure';
+import { getAuth } from './get-auth';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
+import { requireTupleCursor } from './require-keyset-cursor';
+import { sortedKeysetPage } from './sorted-keyset-page';
 
 /**
- * Music slice 9: podcasts (.agents/notes/plans/music-app.md). Subscribe by RSS/Atom
+ * Music slice 9: podcasts (.agents/plans/music-app.md). Subscribe by RSS/Atom
  * feed URL or Apple directory search, episode sync on refresh, resume
  * position + played state, timestamped bookmarks, OPML import/export.
  * Episode audio streams through a same-origin proxy with Range forwarding
@@ -151,45 +152,59 @@ async function ownedEpisode(userId: string, id: number) {
 }
 
 export const musicPodcastProcedures = {
-  podcastSubscriptions: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const podcasts = await db
-      .select()
-      .from(musicPodcasts)
-      .where(eq(musicPodcasts.userId, ctx.session.user.id))
-      .orderBy(asc(musicPodcasts.title))
-      .limit(500);
-    if (!podcasts.length) return [];
-    const episodes = await db
-      .select({
-        podcastId: musicPodcastEpisodes.podcastId,
-        positionSec: musicPodcastEpisodes.positionSec,
-        durationSec: musicPodcastEpisodes.durationSec,
-        played: musicPodcastEpisodes.played,
-        publishedAt: musicPodcastEpisodes.publishedAt,
-      })
-      .from(musicPodcastEpisodes)
-      .where(
-        inArray(
-          musicPodcastEpisodes.podcastId,
-          podcasts.map((podcast) => podcast.id),
-        ),
-      );
-    return podcasts.map((podcast) => {
-      const own = episodes.filter((episode) => episode.podcastId === podcast.id);
-      const unplayed = own.filter(
-        (episode) =>
-          episodeProgressState(episode.positionSec, episode.durationSec, episode.played) !==
-          'played',
-      ).length;
-      const latest = own.reduce<Date | null>(
-        (max, episode) =>
-          episode.publishedAt && (!max || episode.publishedAt > max) ? episode.publishedAt : max,
-        null,
-      );
-      return { ...podcast, episodeCount: own.length, unplayedCount: unplayed, latestAt: latest };
-    });
-  }),
+  podcastSubscriptions: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const podcasts = await db
+        .select()
+        .from(musicPodcasts)
+        .where(eq(musicPodcasts.userId, ctx.session.user.id))
+        .orderBy(asc(musicPodcasts.title), asc(musicPodcasts.id));
+      if (!podcasts.length) return { items: [], nextCursor: null };
+      const episodes = await db
+        .select({
+          podcastId: musicPodcastEpisodes.podcastId,
+          positionSec: musicPodcastEpisodes.positionSec,
+          durationSec: musicPodcastEpisodes.durationSec,
+          played: musicPodcastEpisodes.played,
+          publishedAt: musicPodcastEpisodes.publishedAt,
+        })
+        .from(musicPodcastEpisodes)
+        .where(
+          inArray(
+            musicPodcastEpisodes.podcastId,
+            podcasts.map((podcast) => podcast.id),
+          ),
+        );
+      const subscriptions = podcasts.map((podcast) => {
+        const own = episodes.filter((episode) => episode.podcastId === podcast.id);
+        const unplayed = own.filter(
+          (episode) =>
+            episodeProgressState(episode.positionSec, episode.durationSec, episode.played) !==
+            'played',
+        ).length;
+        const latest = own.reduce<Date | null>(
+          (max, episode) =>
+            episode.publishedAt && (!max || episode.publishedAt > max) ? episode.publishedAt : max,
+          null,
+        );
+        return { ...podcast, episodeCount: own.length, unplayedCount: unplayed, latestAt: latest };
+      });
+      return sortedKeysetPage(subscriptions, {
+        cursor: requireTupleCursor(input?.cursor),
+        limit: input?.limit ?? 50,
+        direction: 'asc',
+        keyOf: (podcast) => ({ key: podcast.title, id: String(podcast.id).padStart(20, '0') }),
+      });
+    }),
   /** Apple podcast directory search (no key; metadata + feed URL only). */
   podcastSearch: protectedProcedure
     .input(
@@ -268,6 +283,7 @@ export const musicPodcastProcedures = {
       z.object({
         podcastId: z.number().int(),
         filter: z.enum(['all', 'unplayed', 'in-progress']).default('all'),
+        cursor: z.string().min(1).max(512).optional(),
         limit: z.number().int().min(1).max(500).default(200),
       }),
     )
@@ -278,14 +294,22 @@ export const musicPodcastProcedures = {
         .select()
         .from(musicPodcastEpisodes)
         .where(eq(musicPodcastEpisodes.podcastId, input.podcastId))
-        .orderBy(desc(musicPodcastEpisodes.publishedAt), desc(musicPodcastEpisodes.id))
-        .limit(input.limit);
-      return rows
+        .orderBy(desc(musicPodcastEpisodes.publishedAt), desc(musicPodcastEpisodes.id));
+      const filtered = rows
         .map((episode) => ({
           ...episode,
           state: episodeProgressState(episode.positionSec, episode.durationSec, episode.played),
         }))
         .filter((episode) => input.filter === 'all' || episode.state === input.filter);
+      return sortedKeysetPage(filtered, {
+        cursor: requireTupleCursor(input.cursor),
+        limit: input.limit,
+        direction: 'desc',
+        keyOf: (episode) => ({
+          key: episode.publishedAt?.toISOString() ?? '',
+          id: String(episode.id).padStart(20, '0'),
+        }),
+      });
     }),
   podcastUpdateProgress: protectedProcedure
     .input(
@@ -347,7 +371,15 @@ export const musicPodcastProcedures = {
       return row;
     }),
   podcastBookmarks: protectedProcedure
-    .input(z.object({ episodeId: z.number().int().optional() }).default({}))
+    .input(
+      z
+        .object({
+          episodeId: z.number().int().optional(),
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .default({}),
+    )
     .query(async ({ ctx, input }) => {
       const db = requireDb();
       const rows = await db
@@ -369,13 +401,21 @@ export const musicPodcastProcedures = {
               )
             : eq(musicPodcastBookmarks.userId, ctx.session.user.id),
         )
-        .orderBy(desc(musicPodcastBookmarks.createdAt), desc(musicPodcastBookmarks.id))
-        .limit(500);
-      return rows.map((row) => ({
+        .orderBy(desc(musicPodcastBookmarks.createdAt), desc(musicPodcastBookmarks.id));
+      const bookmarks = rows.map((row) => ({
         ...row.bookmark,
         episodeTitle: row.episodeTitle,
         podcastId: row.podcastId,
       }));
+      return sortedKeysetPage(bookmarks, {
+        cursor: requireTupleCursor(input.cursor),
+        limit: input.limit ?? 50,
+        direction: 'desc',
+        keyOf: (bookmark) => ({
+          key: bookmark.createdAt.toISOString(),
+          id: String(bookmark.id).padStart(20, '0'),
+        }),
+      });
     }),
   podcastAddBookmark: protectedProcedure
     .input(

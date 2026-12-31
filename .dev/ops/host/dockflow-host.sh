@@ -54,18 +54,29 @@ start_one() { # name args...
   nohup "$BUN" "$@" >"$LOGDIR/$name.out.log" 2>"$LOGDIR/$name.err.log" &
   echo $! > "$LOGDIR/$name.pid"; log "started $name pid $!"
 }
-stop_one() { [ -f "$LOGDIR/$1.pid" ] && kill "$(cat "$LOGDIR/$1.pid")" 2>/dev/null; rm -f "$LOGDIR/$1.pid"; }
+stop_one() { # kill children first: bun run dev spawns rsbuild/node holding 5173
+  if [ -f "$LOGDIR/$1.pid" ]; then pid=$(cat "$LOGDIR/$1.pid"); pkill -TERM -P "$pid" 2>/dev/null; kill "$pid" 2>/dev/null; fi
+  rm -f "$LOGDIR/$1.pid"
+}
+clear_bundler_cache() { rm -rf "$ROOT/node_modules/.cache/rspack"; }
 start_stack() { ensure_env; ensure_tools; start_one db run .dev/scripts/db-embedded.ts; sleep 5; start_one api run packages/server/src/index.ts; start_one dev run dev; }
 stop_stack() { stop_one dev; stop_one api; stop_one db; }
 case "${1:-status}" in
   install) ensure_env; ensure_tools; "$BUN" install; start_one db run .dev/scripts/db-embedded.ts; sleep 8; "$BUN" run db:push; stop_one db; log "install done (not running)" ;;
   start) start_stack ;;
   stop) stop_stack ;;
-  restart) stop_stack; sleep 2; start_stack ;;
-  # health-check.ts requires 2xx + ok:true + database connected, so a
+  restart) stop_stack; clear_bundler_cache; sleep 2; start_stack ;;
+  # health-check.ts requires 2xx + ok:true + database connected and a
+  # parseable client entry bundle, so a
   # rolled-back server (200/ok:true, database unreachable) restarts too;
   # the current server's 503/ok:false fails the same probe.
-  supervise) while :; do start_stack; sleep 20; health=$("$BUN" run .dev/scripts/health-check.ts http://127.0.0.1:5173/api/health) || { log "health failed: $health; restarting"; stop_stack; sleep 5; }; done ;;
+  # Three consecutive failures before restarting: a fresh dev compile
+  # outlasts one 20s probe and must not restart-loop.
+  supervise) failures=0; while :; do start_stack; sleep 20
+    if health=$("$BUN" run .dev/scripts/health-check.ts http://127.0.0.1:5173/api/health); then failures=0
+    else failures=$((failures+1)); log "health failed ($failures/3): $health"
+      if [ "$failures" -ge 3 ]; then log restarting; stop_stack; clear_bundler_cache; sleep 5; failures=0; fi
+    fi; done ;;
   update)
     # Restart only what changed (.dev/scripts/classify-update.ts): client-only
     # merges ff under the running Rsbuild dev server and apply via HMR —

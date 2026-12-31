@@ -1,16 +1,20 @@
-import { user } from '@dockflow/client/db/auth-schema';
+import { parseSocialPrivacy } from '@dockflow/client/lib/parse-social-privacy';
+import { topArtists } from '@dockflow/client/lib/top-artists';
+import { TRPCError } from '@trpc/server';
+import { and, desc, eq, or } from 'drizzle-orm';
+import { z } from 'zod';
+import { user } from '../db/auth-schema';
 import {
   musicBlocks,
   musicFollows,
   musicHistory,
   musicShares,
   musicSocialProfiles,
-} from '@dockflow/client/db/schema';
-import { parseSocialPrivacy, topArtists } from '@dockflow/client/lib/music-social';
-import { TRPCError } from '@trpc/server';
-import { and, desc, eq, or } from 'drizzle-orm';
-import { z } from 'zod';
-import { protectedProcedure, requireDb } from '../procedure';
+} from '../db/schema';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
+import { requireTupleCursor } from '../require-keyset-cursor';
+import { sortedKeysetPage } from '../sorted-keyset-page';
 import { blockedPair } from './blocked-pair';
 import { privacyOf } from './privacy-of';
 import { publicShare } from './public-share';
@@ -54,28 +58,45 @@ export const musicSocialProfileProcedures = {
 
   /** Other accounts on this Dockflow, with follow/block state. Names
    *  and avatars only — profile contents stay behind privacy flags. */
-  socialDirectory: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const me = ctx.session.user.id;
-    const [accounts, following, blocked, profiles] = await Promise.all([
-      db.select({ id: user.id, name: user.name, image: user.image }).from(user).limit(200),
-      db.select().from(musicFollows).where(eq(musicFollows.followerId, me)),
-      db.select().from(musicBlocks).where(eq(musicBlocks.userId, me)),
-      db.select().from(musicSocialProfiles),
-    ]);
-    const followingIds = new Set(following.map((row) => row.followeeId));
-    const blockedIds = new Set(blocked.map((row) => row.blockedUserId));
-    const publicIds = new Set(profiles.filter((row) => row.profilePublic).map((row) => row.userId));
-    return accounts
-      .filter((account) => account.id !== me)
-      .map((account) => ({
-        ...account,
-        following: followingIds.has(account.id),
-        blocked: blockedIds.has(account.id),
-        profilePublic: publicIds.has(account.id),
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }),
+  socialDirectory: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const me = ctx.session.user.id;
+      const [accounts, following, blocked, profiles] = await Promise.all([
+        db.select({ id: user.id, name: user.name, image: user.image }).from(user),
+        db.select().from(musicFollows).where(eq(musicFollows.followerId, me)),
+        db.select().from(musicBlocks).where(eq(musicBlocks.userId, me)),
+        db.select().from(musicSocialProfiles),
+      ]);
+      const followingIds = new Set(following.map((row) => row.followeeId));
+      const blockedIds = new Set(blocked.map((row) => row.blockedUserId));
+      const publicIds = new Set(
+        profiles.filter((row) => row.profilePublic).map((row) => row.userId),
+      );
+      const directory = accounts
+        .filter((account) => account.id !== me)
+        .map((account) => ({
+          ...account,
+          following: followingIds.has(account.id),
+          blocked: blockedIds.has(account.id),
+          profilePublic: publicIds.has(account.id),
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+      return sortedKeysetPage(directory, {
+        cursor: requireTupleCursor(input?.cursor),
+        limit: input?.limit ?? 50,
+        direction: 'asc',
+        keyOf: (account) => ({ key: account.name, id: account.id }),
+      });
+    }),
 
   socialProfilePage: protectedProcedure
     .input(z.object({ userId: z.string().min(1).max(200) }))

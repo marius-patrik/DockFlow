@@ -2,7 +2,7 @@ import type { SheetCellStyle } from './sheet-model';
 import { SHEET_STYLE_FONT_SIZE } from './sheet-styles';
 
 /**
- * Built-in Excel cell-style catalogue (.agents/notes/requirements/sheet-cell-styles.md).
+ * Built-in Excel cell-style catalogue (.agents/requirements/sheet-cell-styles.md).
  * Data only: definitions materialise into `workbook.cellStyles` on
  * first use so modify/duplicate/delete work uniformly.
  */

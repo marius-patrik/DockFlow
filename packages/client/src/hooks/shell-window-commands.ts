@@ -5,7 +5,6 @@
 import type React from 'react';
 import { toast } from '@/components/ui/toast';
 import { openClipboardManager } from '@/lib/clipboard';
-import { registerCommand } from '@/lib/keybindings';
 import {
   applyLayoutPresetByIndex,
   applyTilingLayout,
@@ -52,7 +51,8 @@ import {
   toggleStickyPanelById,
   toggleWindowMode,
 } from '@/lib/layout';
-import { runActiveToolbarAction } from '@/lib/toolbar';
+import { registerCommand } from '@/lib/register-command';
+import { runActiveToolbarAction } from '@/lib/run-active-toolbar-action';
 import { useAppStore } from '@/store/app-store';
 
 export function registerShellWindowCommands(deps: {
@@ -155,7 +155,7 @@ export function registerShellWindowCommands(deps: {
       defaultBinding: 'mod+shift+m',
       handler: maximizeActivePanel,
     }),
-    // Desktop window manager (.agents/notes/plans/desktop-tiling.md): tiled and
+    // Desktop window manager (.agents/plans/desktop-tiling.md): tiled and
     // floating windows are peers; all commands rebindable.
     ...TILING_LAYOUTS.map((layout) =>
       registerCommand({

@@ -1,30 +1,31 @@
-import { sshHosts, userActiveHost } from '@dockflow/client/db/schema';
 import { type HostInfo, LOCAL_HOST } from '@dockflow/client/lib/host-types';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { sshHosts } from './db/tables/ssh-hosts';
+import { userActiveHost } from './db/tables/user-active-host';
 import { decodeKeysetCursor } from './decode-keyset-cursor';
-import { activeHost, hostInfo } from './hosts/active-host';
-import {
-  clearHostCredential,
-  getHostCredential,
-  setHostCredential,
-} from './hosts/credential-session';
+import { activeHost } from './hosts/active-host';
+import { clearHostCredential } from './hosts/clear-host-credential';
+import { deleteSshKey } from './hosts/delete-ssh-key';
+import { generateSshKey } from './hosts/generate-ssh-key';
+import { getHostCredential } from './hosts/get-host-credential';
+import { hostInfo } from './hosts/host-info';
+import { listPortForwards } from './hosts/list-port-forwards';
+import { listSshKeys } from './hosts/list-ssh-keys';
 import { parseSshConfig } from './hosts/parse-ssh-config';
-import { listPortForwards, startPortForward, stopPortForward } from './hosts/port-forwards';
+import { readUserSshConfig } from './hosts/read-user-ssh-config';
+import { resolveIdentityFile } from './hosts/resolve-identity-file';
 import { runOnHost } from './hosts/run-on-host';
-import { shellQuote } from './hosts/ssh-args';
-import {
-  deleteSshKey,
-  generateSshKey,
-  listSshKeys,
-  readUserSshConfig,
-  resolveIdentityFile,
-  SSH_CONFIG_MAX_BYTES,
-  writeUserSshConfig,
-} from './hosts/user-ssh-dir';
+import { setHostCredential } from './hosts/set-host-credential';
+import { shellQuote } from './hosts/shell-quote';
+import { startPortForward } from './hosts/start-port-forward';
+import { stopPortForward } from './hosts/stop-port-forward';
+import { SSH_CONFIG_MAX_BYTES } from './hosts/user-ssh-dir';
+import { writeUserSshConfig } from './hosts/write-user-ssh-config';
 import { hostsKeysetPage } from './hosts-keyset-page';
-import { hostProcedure, requireDb, t } from './procedure';
+import { hostProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 
 // Host values land in ssh argv: never option-shaped, never whitespace.
 const hostToken = (max: number) =>
@@ -84,7 +85,7 @@ function validateIdentityFile(userId: string, identityFile: string | null | unde
   }
 }
 
-/** SSH host registry + transport (.agents/notes/plans/ssh-hosts.md). */
+/** SSH host registry + transport (.agents/plans/ssh-hosts.md). */
 export const hostsRouter = t.router({
   /**
    * One keyset page of registered hosts (database.md §22),
@@ -239,7 +240,7 @@ export const hostsRouter = t.router({
           set: { hostId, updatedAt: new Date() },
         });
       // LSP sessions belong to a host; switching tears the old ones down.
-      const { stopSessionsForUserExcept } = await import('./lsp/host');
+      const { stopSessionsForUserExcept } = await import('./lsp/stop-sessions-for-user-except');
       await stopSessionsForUserExcept(ctx.session.user.id, input.hostId);
       return { activeId: input.hostId };
     }),

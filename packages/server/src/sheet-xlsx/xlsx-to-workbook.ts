@@ -1,3 +1,5 @@
+import { paperSizeFromCode } from '@dockflow/client/lib/paper-size-from-code';
+import { themeFromXml } from '@dockflow/client/lib/theme-from-xml';
 import {
   blankPageSetup,
   columnLetters,
@@ -10,14 +12,12 @@ import {
   type SheetWorkbook,
   type SheetWorksheet,
 } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { paperSizeFromCode } from '@dockflow/plugin-sheet/functions/sheet-page-setup';
-import { themeFromXml } from '@dockflow/plugin-sheet/functions/sheet-theme-xml';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
-import { readCellStylesFromXlsx } from './cell-styles-xml';
 import { excelCellToSheetCell } from './excel-cell-to-sheet-cell';
 import { parseCellRange } from './parse-cell-range';
 import { parseCellStylesFromXlsx } from './parse-cell-styles-from-xlsx';
+import { readCellStylesFromXlsx } from './read-cell-styles-from-xlsx';
 
 /**
  * ExcelJS drops rowBreaks in its worksheet model setter on import,
@@ -36,6 +36,59 @@ interface SheetXmlExtras {
   theme?: SheetWorkbook['theme'] | undefined;
   /** calcPr + workbookPr date1904 (slice 19). */
   calculation?: SheetWorkbook['calculation'] | undefined;
+  /** Per-sheet background picture from <picture r:id> + media part. */
+  backgroundPictures: (SheetPageSetup['backgroundPicture'] | undefined)[];
+}
+
+/**
+ * Worksheet background picture (Page Layout > Background): the
+ * <picture r:id> element resolves through the sheet relationships
+ * to an xl/media image part. Unsupported types and pictures over
+ * the model's 8 MiB cap are skipped, not fatal.
+ */
+async function backgroundPictureFromSheet(
+  zip: JSZip,
+  sheetPath: string,
+  sheetXml: string,
+): Promise<SheetPageSetup['backgroundPicture'] | undefined> {
+  const relId = /<picture\b[^>]*\br:id="([^"]+)"/.exec(sheetXml)?.[1];
+  if (!relId) return undefined;
+  const slash = sheetPath.lastIndexOf('/');
+  const relsPath = `${sheetPath.slice(0, slash)}/_rels/${sheetPath.slice(slash + 1)}.rels`;
+  const relsXml = await zip.file(relsPath)?.async('string');
+  if (!relsXml) return undefined;
+  let target: string | undefined;
+  for (const match of relsXml.matchAll(/<Relationship\b[^>]*>/g)) {
+    const tag = match[0];
+    if (tag.includes(`Id="${relId}"`)) target = /\bTarget="([^"]+)"/.exec(tag)?.[1];
+  }
+  if (!target) return undefined;
+  const parts = target.startsWith('/')
+    ? target.slice(1).split('/')
+    : [...sheetPath.slice(0, slash).split('/'), ...target.split('/')];
+  const resolved: string[] = [];
+  for (const part of parts) {
+    if (part === '..') resolved.pop();
+    else if (part && part !== '.') resolved.push(part);
+  }
+  const mediaPath = resolved.join('/');
+  const mediaTypes = {
+    png: 'image/png',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    gif: 'image/gif',
+    bmp: 'image/bmp',
+  } as const;
+  const ext = mediaPath.split('.').pop()?.toLowerCase() ?? '';
+  const mediaType = mediaTypes[ext as keyof typeof mediaTypes];
+  if (!mediaType) return undefined;
+  const bytes = await zip.file(mediaPath)?.async('nodebuffer');
+  if (!bytes || bytes.length === 0 || bytes.length > 8 * 1024 * 1024) return undefined;
+  return {
+    name: mediaPath.split('/').pop() ?? `background.${ext}`,
+    mediaType,
+    dataBase64: bytes.toString('base64'),
+  };
 }
 
 async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
@@ -44,7 +97,13 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
     const workbookXml = await zip.file('xl/workbook.xml')?.async('string');
     const relsXml = await zip.file('xl/_rels/workbook.xml.rels')?.async('string');
     if (!workbookXml || !relsXml)
-      return { rowBreaks: [], colBreaks: [], printAreas: new Map(), hyperlinkAttrs: [] };
+      return {
+        rowBreaks: [],
+        colBreaks: [],
+        printAreas: new Map(),
+        hyperlinkAttrs: [],
+        backgroundPictures: [],
+      };
     const targets = new Map<string, string>();
     for (const match of relsXml.matchAll(/Id="([^"]+)"[^>]*Target="([^"]+)"/g)) {
       targets.set(match[1] as string, match[2] as string);
@@ -52,6 +111,7 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
     const breaks: number[][] = [];
     const colBreaks: number[][] = [];
     const hyperlinkAttrs: SheetXmlExtras['hyperlinkAttrs'] = [];
+    const backgroundPictures: SheetXmlExtras['backgroundPictures'] = [];
     for (const match of workbookXml.matchAll(/<sheet[^>]*r:id="([^"]+)"/g)) {
       const target = targets.get(match[1] as string) ?? '';
       const path = target.startsWith('/') ? target.slice(1) : `xl/${target.replace(/^\.\//, '')}`;
@@ -82,6 +142,7 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
         if (Object.keys(entry).length) attrs.set(ref, entry);
       }
       hyperlinkAttrs.push(attrs);
+      backgroundPictures.push(await backgroundPictureFromSheet(zip, path, xml ?? ''));
     }
     const themeXml = await zip.file('xl/theme/theme1.xml')?.async('string');
     const printAreas = new Map<number, string>();
@@ -113,9 +174,16 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
       hyperlinkAttrs,
       theme: themeXml ? themeFromXml(themeXml) : undefined,
       calculation,
+      backgroundPictures,
     };
   } catch {
-    return { rowBreaks: [], colBreaks: [], printAreas: new Map(), hyperlinkAttrs: [] };
+    return {
+      rowBreaks: [],
+      colBreaks: [],
+      printAreas: new Map(),
+      hyperlinkAttrs: [],
+      backgroundPictures: [],
+    };
   }
 }
 
@@ -150,6 +218,7 @@ function pageSetupFromExcel(
   ws: ExcelJS.Worksheet,
   columnBreaks: number[],
   printAreaXml?: string,
+  backgroundPicture?: SheetPageSetup['backgroundPicture'],
 ): SheetPageSetup {
   const setup = blankPageSetup();
   const raw = (ws.pageSetup ?? {}) as unknown as Record<string, unknown>;
@@ -196,6 +265,7 @@ function pageSetupFromExcel(
   setup.printTitles = printTitlesFromExcel(raw);
   setup.columnBreaks = [...new Set(columnBreaks.filter((c) => c > 0))].sort((a, b) => a - b);
   setup.headerFooter = headerFooterFromExcel(ws, setup.headerFooter);
+  if (backgroundPicture) setup.backgroundPicture = backgroundPicture;
   const view = ws.views?.[0] as unknown as Record<string, unknown> | undefined;
   if (view) {
     if (typeof view.showGridLines === 'boolean') setup.showGridLines = view.showGridLines;
@@ -347,6 +417,7 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
         ws,
         xmlExtras.colBreaks[index - 1] ?? [],
         xmlExtras.printAreas.get(index - 1),
+        xmlExtras.backgroundPictures[index - 1],
       ),
       outline: {
         summaryBelow: outlineProperties?.summaryBelow !== false,

@@ -11,12 +11,12 @@ Form follows function.
   `languages/` — same categories as a pack's subfolders, for data
   that is not bundled into a pack.
 - A built-in profile is a resource pack: `.data/resourcepacks/<pack>/`
-  with subfolders `languages/`, `layouts/`, `profiles/`,
-  `icons/file/`, `icons/ui/`, `themes/`. Files are named per pack:
-  `<pack>.json` is the default option in each subfolder,
-  `<pack>-<option>.json` adds another option (multiple options each).
-  `profiles/<pack>.json` is the manifest; context-menu/keybindings/
-  video layers sit beside it as `profiles/<pack>-<layer>.json`.
+  whose `profiles/` folder holds the one canonical YAML document per
+  layer (`profile.yaml` manifest, `layout.yaml`, `color.yaml`,
+  `ui-icons.yaml`, `file-icons.yaml`, `context-menu.yaml`,
+  `keybindings.yaml`, `video.yaml`); `languages/` holds translations.
+  No JSON copies: a second hand-maintained copy of a layer is a second
+  definition (#1730).
   Data only, no profile special-case components or
   `if (profile === …)` branches anywhere in `packages/client/src/`.
 - Resolution: defaults -> stack layers -> user tweaks (diff vs stack
@@ -31,4 +31,4 @@ Form follows function.
   upstream product's own customisation options ship as variants.
 - Non-default profile layers lazy-load; keep them out of the initial
   bundle (perf budget). New pack = register in `BUILTIN_PROFILES`
-  + theme-stack tests. Contract: `.agents/notes/plans/data-folder.md`.
+  + theme-stack tests. Contract: `.agents/plans/data-folder.md`.

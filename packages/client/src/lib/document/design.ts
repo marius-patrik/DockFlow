@@ -1,5 +1,5 @@
 /**
- * Document Design tab engine (Word §5, .agents/notes/requirements/document-design.md):
+ * Document Design tab engine (Word §5, .agents/requirements/document-design.md):
  * theme / colour / font / effects / style-set / spacing catalogues as
  * data, junk-repair normalisation, apply operations, derived style
  * overrides, .thmx (OOXML theme) XML round-trip, saved-theme library
@@ -26,8 +26,8 @@ export {
   SPACING_SETS,
   STYLE_SETS,
   WATERMARK_GALLERY,
-} from './design/part-01';
-export type { SavedTheme } from './design/part-02';
+} from '@dockflow/plugin-document/functions/design/part-01';
+export type { SavedTheme } from '@dockflow/plugin-document/functions/design/part-02';
 export {
   borderArtGlyph,
   DEFAULT_DESIGN_STORAGE_KEY,
@@ -41,4 +41,4 @@ export {
   SAVED_THEMES_STORAGE_KEY,
   saveThemeToLibrary,
   themeToThmxXml,
-} from './design/part-02';
+} from '@dockflow/plugin-document/functions/design/part-02';

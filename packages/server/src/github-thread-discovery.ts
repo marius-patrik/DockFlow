@@ -1,18 +1,18 @@
-import {
-  buildThreadSearchQuery,
-  type GitHubTemplate,
-  parseIssueForm,
-  parseMarkdownTemplate,
-  parseTemplateConfig,
-  type TemplateConfig,
-} from '@dockflow/client/lib/github-thread-discovery';
+import { buildThreadSearchQuery } from '@dockflow/client/lib/build-thread-search-query';
+import { parseIssueForm } from '@dockflow/client/lib/parse-issue-form';
+import { parseMarkdownTemplate } from '@dockflow/client/lib/parse-markdown-template';
+import { parseTemplateConfig } from '@dockflow/client/lib/parse-template-config';
+import type {
+  GitHubTemplate,
+  TemplateConfig,
+} from '@dockflow/plugin-forge/functions/github-thread-discovery';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
 /**
  * GitHub issue/PR filtering + templates (parity slice 14,
- * .agents/notes/requirements/github.md §5/§6; contract .agents/notes/plans/github-client.md).
+ * .agents/requirements/github.md §5/§6; contract .agents/plans/github-client.md).
  * Filtering runs through the search API so structured filters and raw
  * search syntax share one path; templates are read from the
  * repository's documented locations (.github/ISSUE_TEMPLATE/*,

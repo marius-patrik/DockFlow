@@ -1,5 +1,9 @@
+import { MusicStatusElement } from '@dockflow/plugin-music/components/MusicStatusElement';
+import { ShellSettingsButton } from '@dockflow/plugin-preferences/components/SettingsButton';
+import { HostSwitcher } from '@dockflow/plugin-remote/components/HostSwitcher';
+import { RemoteServerSwitcher } from '@dockflow/plugin-remote/components/RemoteServerSwitcher';
 import { PanelBottom, PanelLeft, PanelRight, PanelTop } from 'lucide-react';
-import { type ComponentType, useEffect, useState } from 'react';
+import { type ComponentType, lazy, Suspense, useEffect, useState } from 'react';
 import {
   ChevronDown,
   ChevronLeft,
@@ -10,15 +14,13 @@ import {
 } from '@/components/AnimatedIcon';
 import { AccountMenu } from '@/components/AuthControls';
 import { ClipboardButton } from '@/components/ClipboardButton';
-import { HostSwitcher } from '@/components/HostSwitcher';
 import { ShellLanguageMenu } from '@/components/LanguageMenu';
 import { LayoutControls } from '@/components/LayoutControls';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
-import { MusicStatusElement } from '@/components/MusicStatusElement';
 import { CommandCentre, ShellOmnibar } from '@/components/Omnibar';
-import { RemoteServerSwitcher } from '@/components/RemoteServerSwitcher';
-import { RepoSelector } from '@/components/RepoSelector';
-import { ShellSettingsButton } from '@/components/SettingsButton';
+import '@/store/register-preferences-host';
+import '@/store/register-remote-host';
+
 import { SetupStatusElement } from '@/components/SetupStatusElement';
 import { SyncStatusElement } from '@/components/SyncStatusElement';
 import {
@@ -44,16 +46,24 @@ import { useSetting } from '@/lib/settings';
 import type { ShellRegionId } from '@/lib/shell-layout';
 import { resolveChevronAction } from '@/lib/shell-sidebar/resolve-chevron-action';
 import { useAppStore } from '@/store/app-store';
-import type { ShellElementProps } from './part-01';
 import {
   ActivePanelElement,
   DbHealthElement,
   FileTreeElement,
   MenubarElement,
   PinnedListElement,
+  type ShellElementProps,
   ToolbarActionsElement,
   WindowTitleElement,
 } from './part-01';
+
+// Repo selector loads with the forge plugin (host registration first),
+// keeping the Repository tree out of the shell's initial bundle.
+const RepoSelector = lazy(() =>
+  import('@/store/register-forge-host')
+    .then(() => import('@dockflow/plugin-forge/components/RepoSelector'))
+    .then((m) => ({ default: m.RepoSelector })),
+);
 
 /** Standalone entry point into shell layout edit mode, placeable anywhere. */
 export function EditLayoutButtonElement({ region }: ShellElementProps) {
@@ -92,7 +102,7 @@ export function EditLayoutButtonElement({ region }: ShellElementProps) {
   );
 }
 
-/** App version readout (.agents/notes/plans/app-version-display.md): Dockflow
+/** App version readout (.agents/plans/app-version-display.md): Dockflow
  *  title bar + VS Code status bar by default (layer data), format from
  *  general.appVersionFormat, click opens Settings where the version
  *  always shows. */
@@ -346,7 +356,11 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   menubar: () => <MenubarElement />,
   'host-switcher': () => <HostSwitcher />,
   'remote-server-switcher': () => <RemoteServerSwitcher />,
-  'repo-selector': ({ region }) => <RepoSelector region={region} />,
+  'repo-selector': ({ region }) => (
+    <Suspense fallback={null}>
+      <RepoSelector region={region} />
+    </Suspense>
+  ),
   'location-switcher': () => <LocationSwitcher />,
   omnibar: ({ region }) => <ShellOmnibar region={region} />,
   'command-centre': () => <CommandCentre />,
@@ -368,7 +382,11 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'db-health': DbHealthElement,
   'panel-status': PanelStatusElement,
   'notifications-status': NotificationsStatusElement,
-  'music-status': () => <MusicStatusElement />,
+  'music-status': () => (
+    <Suspense fallback={null}>
+      <MusicStatusElement />
+    </Suspense>
+  ),
   'active-panel': ActivePanelElement,
   'app-version': AppVersionElement,
   clock: ClockElement,

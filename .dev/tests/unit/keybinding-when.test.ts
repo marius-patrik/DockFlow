@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  clearContextKeys,
-  getContextKeys,
-  setContextKey,
-} from '@/lib/keybinding-when/context-keys';
+import { clearContextKeys } from '@/lib/keybinding-when/clear-context-keys';
 import { whenClauseMatches } from '@/lib/keybinding-when/evaluate-when-clause';
+import { getContextKeys } from '@/lib/keybinding-when/get-context-keys';
 import { parseWhenClause } from '@/lib/keybinding-when/parse-when-clause';
+import { setContextKey } from '@/lib/keybinding-when/set-context-key';
 import { whenClausesAreDisjoint } from '@/lib/keybinding-when/when-clauses-are-disjoint';
 
 describe('when-clause evaluation', () => {
@@ -121,10 +119,13 @@ describe('context-key registry', () => {
 
 describe('when-clause keybinding dispatch', () => {
   test('same key dispatches by clause; settings override and clear', async () => {
-    const { conflictsFor, handleBinding, registerCommand, setWhenClauseOverrides, whenClauseFor } =
-      await import('@/lib/keybindings');
+    const { conflictsFor } = await import('@/lib/conflicts-for');
+    const { handleBinding } = await import('@/lib/handle-binding');
+    const { registerCommand } = await import('@/lib/register-command');
+    const { setWhenClauseOverrides } = await import('@/lib/set-when-clause-overrides');
+    const { whenClauseFor } = await import('@/lib/when-clause-for');
     const { findDuplicateBindings } = await import(
-      '@/lib/keybinding-conflict/find-duplicate-bindings'
+      '@dockflow/plugin-preferences/functions/keybinding-conflict/find-duplicate-bindings'
     );
     const ran: string[] = [];
     const disposers = [

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseWorkflowDispatchInputs } from '../../../packages/client/src/lib/github-workflow-inputs';
+import { parseWorkflowDispatchInputs } from '../../../plugins/forge/functions/github-workflow-inputs';
 
 describe('parseWorkflowDispatchInputs', () => {
   test('parses inputs with types, defaults and options', () => {

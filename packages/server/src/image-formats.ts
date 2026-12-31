@@ -17,7 +17,7 @@ import {
   formatByExtension,
   normalizeAccessibility,
   type RawImage,
-} from '@dockflow/client/lib/image-access-formats';
+} from '@dockflow/plugin-image/functions/image-access-formats';
 import sharp from 'sharp';
 import {
   compositeFloatLayers,
@@ -31,7 +31,7 @@ import {
   savePsd,
 } from './image-core';
 import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from './image-decoders';
-import { depth16MasterTiff, previewPngBase64 } from './image-depth';
+import { depth16MasterTiff, floatMasterFromTiff, previewPngBase64 } from './image-depth';
 import { decodeRadianceHdr } from './image-exr-hdr';
 import { floatTiff, floatTiffInfo, floatTiffPixels } from './image-hdr';
 import {
@@ -61,7 +61,7 @@ import {
  * from the document list) and the §26 format engine — export/import for
  * the formats sharp/ag-psd do not cover (BMP/TGA/PNM/ICO/WBMP via the
  * pure codecs) plus routing for the ones they do. All shaping lives in
- * `packages/client/src/lib/image-access-formats.ts`; this file is I/O + rendering.
+ * `plugins/image/functions/image-access-formats.ts`; this file is I/O + rendering.
  */
 
 const root = join(process.cwd(), 'data', 'image-docs');
@@ -421,6 +421,61 @@ async function importDocumentFormatInner(
         ],
       },
     };
+  }
+  // Depth-carrying TIFF/PNG (16-bit integer, 16-bit half or 32-bit
+  // float) opens at its depth: float master on the layer, clamped
+  // preview cache beside it, document bitDepth following — never
+  // spent to an 8-bit document by the generic sharp decode below.
+  if (!isLegacyFormat(format)) {
+    const floatMaster = floatMasterFromTiff(buffer);
+    const depth16 = floatMaster ? null : await depth16MasterTiff(buffer);
+    const master = floatMaster?.master ?? depth16;
+    if (master) {
+      const pixels = floatTiffPixels(master);
+      if (!pixels) throw new Error(`${name}: depth decode produced no master.`);
+      const masterBitDepth = floatMaster ? (32 as const) : (16 as const);
+      const blank = await sharp({
+        create: {
+          width: pixels.width,
+          height: pixels.height,
+          channels: 4,
+          background: { r: 0, g: 0, b: 0, alpha: 0 },
+        },
+      })
+        .png()
+        .toBuffer();
+      return {
+        format,
+        doc: {
+          id: newId(),
+          name,
+          width: pixels.width,
+          height: pixels.height,
+          updatedAt: new Date().toISOString(),
+          bitDepth: masterBitDepth,
+          layers: [
+            {
+              id: newId(),
+              name: 'Background',
+              visible: true,
+              opacity: 1,
+              blendMode: 'normal',
+              pngBase64: await previewPngBase64(pixels.rgba, pixels.width, pixels.height),
+              floatTiffBase64: master.toString('base64'),
+              floatMasterBitDepth: masterBitDepth,
+            },
+            {
+              id: newId(),
+              name: 'Layer 1',
+              visible: true,
+              opacity: 1,
+              blendMode: 'normal',
+              pngBase64: blank.toString('base64'),
+            },
+          ],
+        },
+      };
+    }
   }
   let img: RawImage | null = null;
   const bytes = new Uint8Array(buffer);

@@ -1,14 +1,17 @@
 import { createHash, createHmac } from 'node:crypto';
+import { blobStorageKey } from './blob-storage-key';
 import {
   type BlobHead,
+  type BlobMultipartListing,
+  type BlobMultipartPart,
+  type BlobMultipartUpload,
   type BlobPresignedGet,
   type BlobPutResult,
   type BlobStore,
-  blobStorageKey,
-  isSha256,
   LocalBlobStore,
-  sha256Hex,
 } from './blob-store';
+import { isSha256 } from './is-sha256';
+import { sha256Hex } from './sha256-hex';
 
 /**
  * S3-compatible BlobStore (database.md §9): private bucket on
@@ -145,6 +148,28 @@ function amzDate(now: Date): { date: string; stamp: string } {
 
 const EMPTY_SHA256 = sha256Hex(new Uint8Array());
 
+function xmlDecode(value: string): string {
+  return value
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&apos;', "'")
+    .replaceAll('&amp;', '&');
+}
+
+function xmlEscape(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function xmlTag(xml: string, tag: string): string | null {
+  const match = new RegExp(`<${tag}>([^<]*)</${tag}>`).exec(xml);
+  return match?.[1] === undefined ? null : xmlDecode(match[1]);
+}
+
 export class S3BlobStore implements BlobStore {
   readonly #config: S3BlobConfig;
   readonly #fetch: typeof fetch;
@@ -179,19 +204,38 @@ export class S3BlobStore implements BlobStore {
     return `${date}/${this.#config.region}/s3/aws4_request`;
   }
 
-  /** Header-signed request (put/get/head/delete against the bucket). */
+  #bucketUrl(): URL {
+    const endpoint = new URL(this.#config.endpoint);
+    if (this.#config.forcePathStyle) {
+      endpoint.pathname = `/${this.#config.bucket}`;
+    } else {
+      endpoint.hostname = `${this.#config.bucket}.${endpoint.hostname}`;
+      endpoint.pathname = '/';
+    }
+    return endpoint;
+  }
+
+  /** Header-signed request (put/get/head/delete/multipart). */
   async #request(
     method: string,
-    storageKey: string,
-    body: Uint8Array | Blob | null,
+    storageKey: string | null,
+    body: Uint8Array | Blob | string | null,
     payloadSha256: string,
+    query: Record<string, string> = {},
+    extraHeaders: Record<string, string> = {},
   ): Promise<Response> {
-    const url = this.#objectUrl(storageKey);
+    const url = storageKey === null ? this.#bucketUrl() : this.#objectUrl(storageKey);
+    const canonicalQuery = Object.keys(query)
+      .sort()
+      .map((name) => `${uriEncode(name)}=${uriEncode(query[name] ?? '')}`)
+      .join('&');
+    if (canonicalQuery) url.search = canonicalQuery;
     const { date, stamp } = amzDate(this.#now());
     const headers: Record<string, string> = {
       host: url.host,
       'x-amz-content-sha256': payloadSha256,
       'x-amz-date': stamp,
+      ...extraHeaders,
     };
     if (this.#config.sessionToken) headers['x-amz-security-token'] = this.#config.sessionToken;
     const signedNames = Object.keys(headers).sort();
@@ -199,7 +243,7 @@ export class S3BlobStore implements BlobStore {
     const canonicalRequest = [
       method,
       url.pathname,
-      '',
+      canonicalQuery,
       canonicalHeaders,
       signedNames.join(';'),
       payloadSha256,
@@ -300,18 +344,24 @@ export class S3BlobStore implements BlobStore {
   }
 
   /**
-   * Query-signed GET URL (SigV4 presign): the browser/client
-   * transfers directly from the private bucket until expiry.
-   * UNSIGNED-PAYLOAD per the presign spec; only `host` is signed so
-   * the URL works from any client.
+   * Query-signed URL (SigV4 presign): the browser/client transfers
+   * directly with the private bucket until expiry. UNSIGNED-PAYLOAD
+   * per the presign spec; only `host` is signed so the URL works
+   * from any client. Extra query parameters (multipart part number,
+   * upload id) are part of the signed canonical query.
    */
-  async presignGet(sha256: string): Promise<BlobPresignedGet> {
+  async #presign(
+    method: string,
+    sha256: string,
+    extraQuery: Record<string, string> = {},
+  ): Promise<BlobPresignedGet> {
     if (!isSha256(sha256)) throw new Error(`invalid blob sha256: ${sha256}`);
     const url = this.#objectUrl(blobStorageKey(sha256));
     const now = this.#now();
     const { date, stamp } = amzDate(now);
     const expires = this.#config.presignExpirySeconds;
     const query: Record<string, string> = {
+      ...extraQuery,
       'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
       'X-Amz-Credential': `${this.#config.accessKeyId}/${this.#scope(date)}`,
       'X-Amz-Date': stamp,
@@ -324,7 +374,7 @@ export class S3BlobStore implements BlobStore {
       .map((name) => `${uriEncode(name)}=${uriEncode(query[name] ?? '')}`)
       .join('&');
     const canonicalRequest = [
-      'GET',
+      method,
       url.pathname,
       canonicalQuery,
       `host:${url.host}\n`,
@@ -345,5 +395,144 @@ export class S3BlobStore implements BlobStore {
       url: url.toString(),
       expiresAt: new Date(now.getTime() + expires * 1000).toISOString(),
     };
+  }
+
+  async presignGet(sha256: string): Promise<BlobPresignedGet> {
+    return this.#presign('GET', sha256);
+  }
+
+  /**
+   * Presigned multipart upload (database.md §9, row 27): initiate
+   * server-side, browser PUTs each part directly to the bucket via
+   * `presignUploadPart`, server completes with the part ETags and
+   * verifies hash/size before cataloguing. Incomplete uploads are
+   * listed/aborted by the maintenance lifecycle sweep.
+   */
+  async createMultipartUpload(
+    sha256: string,
+    contentType?: string | null,
+  ): Promise<BlobMultipartUpload> {
+    const storageKey = blobStorageKey(sha256);
+    const response = await this.#request(
+      'POST',
+      storageKey,
+      null,
+      EMPTY_SHA256,
+      { uploads: '' },
+      contentType ? { 'content-type': contentType } : {},
+    );
+    await this.#expectOk(response, 'multipart create', sha256);
+    const uploadId = xmlTag(await response.text(), 'UploadId');
+    if (!uploadId) throw new Error(`S3 multipart create ${sha256}: no UploadId in response`);
+    return { uploadId, sha256, storageKey };
+  }
+
+  async presignUploadPart(
+    sha256: string,
+    uploadId: string,
+    partNumber: number,
+  ): Promise<BlobPresignedGet> {
+    if (!uploadId.trim()) throw new Error('multipart uploadId must not be empty');
+    if (!Number.isSafeInteger(partNumber) || partNumber < 1 || partNumber > 10_000) {
+      throw new Error(`multipart partNumber must be 1..10000, got ${partNumber}`);
+    }
+    return this.#presign('PUT', sha256, {
+      partNumber: String(partNumber),
+      uploadId,
+    });
+  }
+
+  async completeMultipartUpload(
+    sha256: string,
+    uploadId: string,
+    parts: readonly BlobMultipartPart[],
+  ): Promise<void> {
+    if (!uploadId.trim()) throw new Error('multipart uploadId must not be empty');
+    if (parts.length === 0) throw new Error('multipart complete needs at least one part');
+    const sorted = [...parts].sort((a, b) => a.partNumber - b.partNumber);
+    const body =
+      '<CompleteMultipartUpload>' +
+      sorted
+        .map(
+          (part) =>
+            `<Part><PartNumber>${part.partNumber}</PartNumber>` +
+            `<ETag>${xmlEscape(part.etag)}</ETag></Part>`,
+        )
+        .join('') +
+      '</CompleteMultipartUpload>';
+    const response = await this.#request(
+      'POST',
+      blobStorageKey(sha256),
+      body,
+      sha256Hex(new TextEncoder().encode(body)),
+      { uploadId },
+      { 'content-type': 'application/xml' },
+    );
+    await this.#expectOk(response, 'multipart complete', sha256);
+    // S3 can report completion errors in a 200 XML body.
+    const text = await response.text();
+    const errorCode = xmlTag(text, 'Code');
+    if (text.includes('<Error>') && errorCode) {
+      throw new Error(`S3 multipart complete ${sha256} failed: ${errorCode}`);
+    }
+  }
+
+  async abortMultipartUpload(sha256: string, uploadId: string): Promise<void> {
+    if (!uploadId.trim()) throw new Error('multipart uploadId must not be empty');
+    const response = await this.#request('DELETE', blobStorageKey(sha256), null, EMPTY_SHA256, {
+      uploadId,
+    });
+    if (response.status === 404) return;
+    await this.#expectOk(response, 'multipart abort', sha256);
+  }
+
+  async listMultipartUploads(): Promise<BlobMultipartListing[]> {
+    const listings: BlobMultipartListing[] = [];
+    let keyMarker: string | null = null;
+    let uploadIdMarker: string | null = null;
+    for (let page = 0; page < 100; page += 1) {
+      const query: Record<string, string> = { uploads: '' };
+      if (this.#config.keyPrefix) query.prefix = this.#config.keyPrefix;
+      if (keyMarker) query['key-marker'] = keyMarker;
+      if (uploadIdMarker) query['upload-id-marker'] = uploadIdMarker;
+      const response = await this.#request('GET', null, null, EMPTY_SHA256, query);
+      await this.#expectOk(response, 'multipart list', 'bucket');
+      const xml = await response.text();
+      for (const match of xml.matchAll(/<Upload>([\s\S]*?)<\/Upload>/g)) {
+        const block = match[1] ?? '';
+        const key = xmlTag(block, 'Key');
+        const uploadId = xmlTag(block, 'UploadId');
+        if (!key || !uploadId) continue;
+        const storageKey = this.#config.keyPrefix ? key.slice(this.#config.keyPrefix.length) : key;
+        const basename = storageKey.split('/').pop() ?? '';
+        const initiated = xmlTag(block, 'Initiated');
+        const initiatedAt = initiated ? new Date(initiated) : null;
+        listings.push({
+          uploadId,
+          sha256: isSha256(basename) ? basename : null,
+          storageKey,
+          initiatedAt: initiatedAt && !Number.isNaN(initiatedAt.getTime()) ? initiatedAt : null,
+        });
+      }
+      if (xmlTag(xml, 'IsTruncated') !== 'true') break;
+      keyMarker = xmlTag(xml, 'NextKeyMarker');
+      uploadIdMarker = xmlTag(xml, 'NextUploadIdMarker');
+      if (!keyMarker && !uploadIdMarker) break;
+    }
+    return listings;
+  }
+
+  async hashObject(sha256: string): Promise<{ sha256: string; sizeBytes: number } | null> {
+    const response = await this.#request('GET', blobStorageKey(sha256), null, EMPTY_SHA256);
+    if (response.status === 404) return null;
+    await this.#expectOk(response, 'hash', sha256);
+    if (!response.body) throw new Error(`S3 blob hash ${sha256}: empty response body`);
+    const hash = createHash('sha256');
+    let sizeBytes = 0;
+    for await (const chunk of response.body as AsyncIterable<Uint8Array>) {
+      hash.update(chunk);
+      sizeBytes += chunk.byteLength;
+    }
+    return { sha256: hash.digest('hex'), sizeBytes };
   }
 }

@@ -12,7 +12,7 @@ import {
   quotaCheck,
   resolveImportTarget,
   scoreYoutubeCandidates,
-} from '../../../packages/client/src/lib/music-acquisition';
+} from '@dockflow/plugin-music/functions/music-acquisition';
 
 describe('classify', () => {
   test('magnet, youtube, playlist, provider, direct, junk', () => {
@@ -32,12 +32,38 @@ describe('classify', () => {
 });
 
 describe('gate + safety', () => {
-  test('attestation required except free providers', () => {
+  test('attestation required unless the free-provider licence permits download', () => {
     const yt = classifyAcquisitionLink('https://youtu.be/abc');
     expect(acquisitionGate(yt, { attested: false, basis: null }).allowed).toBe(false);
     expect(acquisitionGate(yt, { attested: true, basis: 'purchased' }).allowed).toBe(true);
     const free = classifyAcquisitionLink('https://archive.org/details/x');
-    expect(acquisitionGate(free, { attested: false, basis: null }).allowed).toBe(true);
+    // The provider host alone proves nothing about this track's rights.
+    const unstated = acquisitionGate(free, { attested: false, basis: null });
+    expect(unstated.allowed).toBe(false);
+    expect(unstated.reason).toContain('licence not stated by provider');
+    const cc = acquisitionGate(
+      free,
+      { attested: false, basis: null },
+      { licence: 'https://creativecommons.org/licenses/by-nc-sa/4.0/' },
+    );
+    expect(cc).toEqual({
+      allowed: true,
+      reason: 'licensed CC BY-NC-SA 4.0; display the licence with the track',
+    });
+    const reserved = acquisitionGate(
+      free,
+      { attested: false, basis: null },
+      { licence: 'All rights reserved', sourceDownloadable: true },
+    );
+    expect(reserved.allowed).toBe(false);
+    expect(reserved.reason).toContain('licence restricts download');
+    expect(
+      acquisitionGate(
+        free,
+        { attested: true, basis: 'purchased' },
+        { licence: 'All rights reserved' },
+      ),
+    ).toEqual({ allowed: true, reason: 'attested: purchased' });
   });
   test('archive traversal, exec, zip-bomb, quota', () => {
     const bad = archiveSafety([
@@ -130,7 +156,73 @@ describe('matching', () => {
     );
     expect(scored[0]?.candidate.videoId).toBe('a');
     expect(scored[0]?.confidence).toBe('high');
-    expect(freeProviderLicence({ provider: 'jamendo', licence: 'CC BY' }).downloadable).toBe(true);
-    expect(freeProviderLicence({ provider: 'audius', licence: null }).downloadable).toBe(false);
+  });
+});
+
+describe('free-provider licence eligibility', () => {
+  test('CC and public-domain licences permit download with obligations and deed', () => {
+    expect(freeProviderLicence({ provider: 'jamendo', licence: 'CC BY' })).toMatchObject({
+      downloadable: true,
+      badge: 'CC BY 4.0',
+      licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+      obligations: ['attribution'],
+    });
+    expect(
+      freeProviderLicence({
+        provider: 'jamendo',
+        licence: 'Creative Commons Attribution-NonCommercial-ShareAlike 3.0',
+      }),
+    ).toMatchObject({
+      downloadable: true,
+      badge: 'CC BY-NC-SA 3.0',
+      licenceUrl: 'https://creativecommons.org/licenses/by-nc-sa/3.0/',
+      obligations: ['attribution', 'noncommercial use only', 'share-alike'],
+    });
+    expect(
+      freeProviderLicence({ provider: 'internet-archive', licence: 'Public domain' }),
+    ).toMatchObject({ downloadable: true, badge: 'Public domain', obligations: [] });
+    expect(freeProviderLicence({ provider: 'audius', licence: 'CC0' })).toMatchObject({
+      downloadable: true,
+      badge: 'CC0 1.0',
+      obligations: [],
+    });
+  });
+
+  test('unstated, restrictive and unrecognised licences refuse download', () => {
+    expect(freeProviderLicence({ provider: 'audius', licence: null })).toMatchObject({
+      downloadable: false,
+      licence: 'licence not stated by provider',
+      reason: 'licence not stated by provider',
+    });
+    for (const licence of [
+      'All rights reserved',
+      'Streaming only',
+      'Download not allowed',
+      'Not CC BY — all rights reserved',
+    ]) {
+      expect(
+        freeProviderLicence({ provider: 'jamendo', licence, sourceDownloadable: true }),
+      ).toMatchObject({
+        downloadable: false,
+        badge: null,
+        reason: 'licence restricts download (all rights reserved / stream-only)',
+      });
+    }
+    expect(
+      freeProviderLicence({ provider: 'audius', licence: 'Some custom label terms' }),
+    ).toMatchObject({
+      downloadable: false,
+      reason: 'licence does not clearly permit download',
+    });
+  });
+
+  test("the source's own downloadable flag permits download without a CC licence", () => {
+    expect(
+      freeProviderLicence({ provider: 'audius', licence: null, sourceDownloadable: true }),
+    ).toMatchObject({
+      downloadable: true,
+      badge: null,
+      reason: 'source marks this track downloadable',
+    });
   });
 });

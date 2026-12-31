@@ -1,5 +1,4 @@
-import { agentMessages, conversations } from '@dockflow/client/db/schema';
-import { branchTitle } from '@dockflow/client/lib/panel-ux/branch-title';
+import { branchTitle } from '@dockflow/lib/panel-ux/branch-title';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, isNotNull, isNull, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
@@ -8,11 +7,15 @@ import {
   listConversationParticipants,
   setParticipantMuted,
 } from '../conversation-participants';
+import { agentMessages, conversations } from '../db/schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { trashRetentionDaysForUser } from '../file-trash/trash-retention-days-for-user';
-import { protectedProcedure, requireDb, t } from '../procedure';
-import { ensureAgentSeq } from './agent-seq';
+import { keysetPage } from '../keyset-page';
+import { protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
+import { requireKeysetCursor } from '../require-keyset-cursor';
 import { conversationsKeysetPage } from './conversations-keyset-page';
+import { ensureAgentSeq } from './ensure-agent-seq';
 import { ownedConversation } from './owned-conversation';
 import { serializeConversation } from './serialize-conversation';
 
@@ -235,26 +238,57 @@ export const conversationsRouter = t.router({
     }),
 
   /** Trashed conversations, purging any past the retention setting. */
-  trash: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const retentionDays = await trashRetentionDaysForUser(ctx.session.user.id);
-    const cutoff = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
-    await db
-      .delete(conversations)
-      .where(
-        and(
-          eq(conversations.userId, ctx.session.user.id),
-          isNotNull(conversations.deletedAt),
-          lt(conversations.deletedAt, cutoff),
-        ),
-      );
-    const rows = await db
-      .select()
-      .from(conversations)
-      .where(and(eq(conversations.userId, ctx.session.user.id), isNotNull(conversations.deletedAt)))
-      .orderBy(desc(conversations.deletedAt), desc(conversations.id));
-    return rows.map(serializeConversation);
-  }),
+  trash: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const retentionDays = await trashRetentionDaysForUser(ctx.session.user.id);
+      const cutoff = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
+      await db
+        .delete(conversations)
+        .where(
+          and(
+            eq(conversations.userId, ctx.session.user.id),
+            isNotNull(conversations.deletedAt),
+            lt(conversations.deletedAt, cutoff),
+          ),
+        );
+      // Keyset pagination on (deleted_at, id) desc (database.md §22).
+      const limit = input?.limit ?? 50;
+      const cursor = requireKeysetCursor(input?.cursor);
+      const rows = await db
+        .select()
+        .from(conversations)
+        .where(
+          and(
+            eq(conversations.userId, ctx.session.user.id),
+            isNotNull(conversations.deletedAt),
+            cursor
+              ? or(
+                  lt(conversations.deletedAt, new Date(cursor.createdAt)),
+                  and(
+                    eq(conversations.deletedAt, new Date(cursor.createdAt)),
+                    lt(conversations.id, Number(cursor.id)),
+                  ),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(conversations.deletedAt), desc(conversations.id))
+        .limit(limit + 1);
+      const page = keysetPage(rows, limit, (row) => ({
+        createdAt: (row.deletedAt as Date).toISOString(),
+        id: String(row.id),
+      }));
+      return { items: page.items.map(serializeConversation), nextCursor: page.nextCursor };
+    }),
 
   restore: protectedProcedure
     .input(z.object({ id: z.number().int() }))

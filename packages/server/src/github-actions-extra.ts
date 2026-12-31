@@ -1,12 +1,10 @@
-import {
-  aggregateActionsUsage,
-  isWorkflowPath,
-  STARTER_WORKFLOWS,
-  summariseWorkflowYaml,
-  validateWorkflowYaml,
-} from '@dockflow/client/lib/github-actions';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { aggregateActionsUsage } from '@dockflow/client/lib/aggregate-actions-usage';
+import { isWorkflowPath } from '@dockflow/client/lib/is-workflow-path';
+import { summariseWorkflowYaml } from '@dockflow/client/lib/summarise-workflow-yaml';
+import { validateWorkflowYaml } from '@dockflow/client/lib/validate-workflow-yaml';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { STARTER_WORKFLOWS } from '@dockflow/plugin-forge/functions/github-actions';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, runGithub } from './github';
@@ -14,7 +12,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub Actions completion procedures (parity slice 19,
- * .agents/notes/requirements/github.md §7): workflow file view/edit with shape
+ * .agents/requirements/github.md §7): workflow file view/edit with shape
  * validation, starter-workflow catalogue, and usage/billing minutes
  * aggregated server-side from job durations (the per-run timing
  * endpoint is closing down; job started/completed timestamps plus

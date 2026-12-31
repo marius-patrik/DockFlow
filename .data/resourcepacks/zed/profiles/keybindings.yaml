@@ -18,14 +18,14 @@ settings:
     workbench.action.closeActiveEditor: mod+w
     workbench.action.reopenClosedEditor: mod+shift+t
     workbench.action.splitEditor: mod+\
-    workbench.action.terminal.toggleTerminal: ctrl+`
+    workbench.action.terminal.toggleTerminal: mod+`
     workbench.action.openSettings: mod+,
     workbench.action.openKeybindings: mod+k mod+s
     workbench.action.selectTheme: mod+k mod+t
     workbench.action.toggleFullScreen: f11
     workbench.view.search: mod+shift+f
     workbench.action.files.openFile: mod+o
-    editor.action.formatDocument: shift+alt+f
+    editor.action.formatDocument: alt+shift+f
     editor.action.rename: f2
     editor.action.revealDefinition: f12
     editor.action.peekDefinition: alt+f12
@@ -36,7 +36,7 @@ settings:
     editor.action.selectHighlights: mod+shift+l
     editor.action.insertCursorAbove: mod+alt+arrowup
     editor.action.insertCursorBelow: mod+alt+arrowdown
-    editor.action.copyLinesDownAction: shift+alt+arrowdown
+    editor.action.copyLinesDownAction: alt+shift+arrowdown
     editor.action.moveLinesDownAction: alt+arrowdown
     editor.action.deleteLines: mod+shift+k
     editor.action.triggerSuggest: mod+space
@@ -49,11 +49,13 @@ settings:
     workbench.action.replaceInFiles: mod+shift+h
     workbench.action.terminal.new: mod+shift+`
     workbench.action.focusFirstEditorGroup: mod+1
-    workbench.action.navigateBack: ctrl+-
-    workbench.action.navigateForward: ctrl+shift+-
+    workbench.action.navigateBack: mod+-
+    workbench.action.navigateForward: mod+shift+-
     workbench.action.openRecent: mod+r
     workbench.action.newWindow: mod+shift+n
     workbench.view.extensions: mod+shift+x
     workbench.action.files.openFolder: mod+k mod+o
     workbench.action.tasks.runTask: mod+shift+b
     workbench.action.showAllSymbols: mod+t
+  keybindings.whenClauses:
+    workbench.action.navigateBack: editorTextFocus

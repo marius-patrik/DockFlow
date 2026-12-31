@@ -1,19 +1,17 @@
-import {
-  audiobookPlan,
-  autoDownloadPlan,
-  episodeQueuePlan,
-  parsePodcastChapters,
-  parseTranscript,
-  retentionPlan,
-  searchTranscript,
-  speechPlaybackPlan,
-} from '@dockflow/client/lib/music-podcast-depth';
+import { audiobookPlan } from '@dockflow/client/lib/audiobook-plan';
+import { autoDownloadPlan } from '@dockflow/client/lib/auto-download-plan';
+import { episodeQueuePlan } from '@dockflow/client/lib/episode-queue-plan';
+import { searchTranscript } from '@dockflow/client/lib/music-podcast-depth-search-transcript';
+import { parsePodcastChapters } from '@dockflow/client/lib/parse-podcast-chapters';
+import { parseTranscript } from '@dockflow/client/lib/parse-transcript';
+import { retentionPlan } from '@dockflow/client/lib/retention-plan';
+import { speechPlaybackPlan } from '@dockflow/client/lib/speech-playback-plan';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 
 /**
  * Podcast & audiobook depth (slice 41,
- * .agents/notes/plans/music-podcast-depth.md). All auto-projected as MCP tools.
+ * .agents/plans/music-podcast-depth.md). All auto-projected as MCP tools.
  */
 
 const retentionEpisode = z.object({

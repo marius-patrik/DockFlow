@@ -36,7 +36,7 @@ describe('audit/outbox RLS policies (rows 9/18/47)', () => {
     expect(AUDIT_OUTBOX_RLS_TABLES).toEqual(['audit_events', 'outbox_events', 'outbox_deliveries']);
     for (const table of AUDIT_OUTBOX_RLS_TABLES) {
       expect(AUDIT_OUTBOX_RLS_SQL).toContain(
-        `alter table public.${table} enable row level security`,
+        `alter table system.${table} enable row level security`,
       );
       expect(AUDIT_OUTBOX_RLS_SQL).toContain(auditOutboxRlsPolicyName(table));
     }
@@ -60,7 +60,7 @@ describe('audit/outbox RLS policies (rows 9/18/47)', () => {
     );
     // Delivery ledger scopes through the parent event.
     expect(AUDIT_OUTBOX_RLS_SQL).toContain(
-      'exists (select 1 from public.outbox_events e where e.id = outbox_deliveries.event_id',
+      'exists (select 1 from system.outbox_events e where e.id = outbox_deliveries.event_id',
     );
     // Expand phase is ENABLE-only (owner bypass remains until the
     // host role flip); the smoke proves the non-owner role is bound
@@ -68,7 +68,15 @@ describe('audit/outbox RLS policies (rows 9/18/47)', () => {
   });
 
   test('migration 0040 carries the builder SQL verbatim and journals cleanly', () => {
-    expect(migration.split(AUDIT_OUTBOX_RLS_SQL.trim())).toHaveLength(2);
+    // Namespaces (0064) moved these tables to system; historical
+    // 0041 carries the public-qualified form.
+    expect(
+      migration.split(
+        AUDIT_OUTBOX_RLS_SQL.trim()
+          .replaceAll('system.', 'public.')
+          .replaceAll("schemaname = 'system'", "schemaname = 'public'"),
+      ),
+    ).toHaveLength(2);
     const journal = parseMigrationJournal(
       readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     );
@@ -82,20 +90,33 @@ describe('audit/outbox RLS policies (rows 9/18/47)', () => {
     expect(poolQueryConstants(push)).toEqual([
       'RLS_HELPERS_SQL',
       'DB_PUSH_PRE_PUSH_EXTENSION_SQL',
-      'WORKSPACE_OWNER_STAMP_SQL',
-      'WORKSPACE_OWNER_BACKFILL_SQL',
       'DB_PUSH_CHAT_SEQ_BACKFILL_SQL',
+      'NODE_SIBLING_DEDUPE_SQL',
+      'PLAYLIST_ORDER_CONTRACT_SQL',
       'WORKSPACE_STAMP_SQL',
       'WORKSPACE_BACKFILL_SQL',
       'APPEND_ONLY_SQL',
+      'LEGACY_NODE_ID_SQL',
       'TENANT_RLS_SQL',
       'AUDIT_OUTBOX_RLS_SQL',
       'SHARE_RLS_SQL',
+      'CONVERSATION_PARTICIPANT_BACKFILL_SQL',
+      'NODE_SHARING_RLS_SQL',
+      'METADATA_RLS_SQL',
+      'NODE_SUBTYPES_RLS_SQL',
+      'WORKSPACE_SETTINGS_RLS_SQL',
+      'SEARCH_EMBEDDING_HNSW_SQL',
+      'NODE_COMMENTS_TAGS_RLS_SQL',
+      'MEDIA_ASSET_SQL',
+      'MEDIA_ASSET_BACKFILL_SQL',
     ]);
   });
 
   test('writer and relay stamp the RLS context their rows need', () => {
-    const writer = readFileSync(path.join(root, 'packages/server/src/audit-outbox.ts'), 'utf8');
+    const writer = readFileSync(
+      path.join(root, 'packages/server/src/write-audit-and-outbox.ts'),
+      'utf8',
+    );
     expect(
       [...writer.matchAll(/setRlsContext\(tx, \{([\s\S]*?)\}\);/g)].map((match) =>
         match[1]!
@@ -110,7 +131,12 @@ describe('audit/outbox RLS policies (rows 9/18/47)', () => {
         "systemActor: input.actorType === 'system' || !input.userId,",
       ],
     ]);
-    const relay = readFileSync(path.join(root, 'packages/server/src/outbox-relay.ts'), 'utf8');
+    const relay = [
+      'packages/server/src/create-drizzle-outbox-store.ts',
+      'packages/server/src/list-outbox-after.ts',
+    ]
+      .map((file) => readFileSync(path.join(root, file), 'utf8'))
+      .join('\n');
     expect(contextArgs(relay, 'withWorkspace')).toEqual(['userId: input.userId']);
     expect([...relay.matchAll(/withSystemActor\(\s*db,/g)]).toHaveLength(5);
     expect([...relay.matchAll(/\{ userId: ([^}]+) \}/g)].map((match) => match[1])).toEqual([

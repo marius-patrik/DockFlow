@@ -1,5 +1,5 @@
 /**
- * Static database-design audit (.agents/notes/plans/database-design.md).
+ * Static database-design audit (.agents/plans/database-design.md).
  * Checks every Drizzle table in packages/client/src/db/*-schema.ts + schema.ts +
  * packages/client/src/db/tables/*.ts (one-table files, TODO 28) for:
  *  - owner scoping (user_id / workspace_id / parent FK / auth table)
@@ -10,7 +10,7 @@
  *  - UUIDv7 PKs on new user-visible tables (issue #305): serial-family
  *    PKs are allowed only on the legacy allowlist below — a ratchet
  *    that only shrinks. New tables use `uuidv7PrimaryKey()` from
- *    `packages/client/src/db/uuidv7.ts`; bare `uuid('id')` (e.g. `.defaultRandom()`,
+ *    `packages/server/src/db/uuidv7.ts`; bare `uuid('id')` (e.g. `.defaultRandom()`,
  *    which is UUIDv4) is rejected, whatever the PK column is named,
  *    as is an integer PK (bigint identity is the internal
  *    append-only key). Existing serial tables migrate
@@ -82,16 +82,25 @@ export const LEGACY_SERIAL_TABLES: readonly string[] = [
  * ownership is enforced through the referencing rows. `blobs` is
  * content-addressed (DB-8) — identical bytes are one object whoever
  * uploaded them; `file_versions`/`media_derivatives` carry the
- * workspace scoping. Entries need the same justification; this is
+ * workspace scoping. `oauth_clients` is the dynamic-registration
+ * registry of public clients (database.md §22): a client exists
+ * before any grant and is shared across workspaces; the tenant
+ * rows are the grants/codes/refresh tokens referencing it.
+ * Entries need the same justification; this is
  * not a way to skip scoping on tenant data.
  */
-export const GLOBAL_TABLES: readonly string[] = ['blobs'];
+export const GLOBAL_TABLES: readonly string[] = [
+  'blobs',
+  // Dynamically registered OAuth public clients: no owner, no
+  // workspace; grants/codes carry the tenant binding (§22).
+  'oauth_clients',
+];
 
 /** Tables global by design or the shard root: no workspace_id. */
 export const NON_WORKSPACE_EXEMPT_TABLES: readonly string[] = [...GLOBAL_TABLES, 'workspaces'];
 
 /**
- * The 21 app tables that still have no `workspace_id` since the
+ * The 20 app tables that still have no `workspace_id` since the
  * shard-readiness ratchet landed (2026-12-29, PLAN row 18). Ratchet:
  * entries are only ever removed (as the workspace_id backfill,
  * PLAN row 50, reaches them), never added — a new table without
@@ -115,7 +124,6 @@ export const LEGACY_NON_WORKSPACE_TABLES: readonly string[] = [
   'music_share_likes',
   'music_shares',
   'music_social_profiles',
-  'pdf_annotations',
   'plugin_scope_state',
   'service_keys',
   'user_settings',
@@ -143,16 +151,16 @@ function checkIdColumn(
   // (database.md §12: no sequential ids in URLs/API/MCP surfaces).
   const pkDefs = [
     ...block.matchAll(
-      /(\w+): (smallserial|serial|bigserial|integer|uuid)\('([^']+)'\)(?:(?!\n {4}\w+:)[\s\S])*?\.primaryKey\(\)/g,
+      /(\w+): (smallserial|serial|bigserial|integer|uuid)\('([^']+)'\)(?:(?!\n {4}\w+:)[\s\S])*?\.primaryKey\(\)(?:(?!\n {4}\w+:)[\s\S])*?(?=\n {4}\w+:|$)/g,
     ),
   ];
-  for (const [, , kind, column] of pkDefs) {
+  for (const [definition, , kind, column] of pkDefs) {
     if (kind === 'smallserial' || kind === 'serial' || kind === 'bigserial') {
       serialTables.add(table);
       if (!legacy.has(table)) {
         errors.push(
           `${table}: new serial PK forbidden — new user-visible tables use ` +
-            `uuidv7PrimaryKey() from packages/client/src/db/uuidv7.ts (legacy serial ratchet ` +
+            `uuidv7PrimaryKey() from packages/server/src/db/uuidv7.ts (legacy serial ratchet ` +
             `${legacy.size}, only shrinks; do not add to the allowlist)`,
         );
       }
@@ -162,13 +170,21 @@ function checkIdColumn(
       // on a new table is a sequential user-visible id.
       errors.push(
         `${table}: integer PK '${column}' forbidden — new user-visible tables use ` +
-          `uuidv7PrimaryKey() from packages/client/src/db/uuidv7.ts; internal ` +
+          `uuidv7PrimaryKey() from packages/server/src/db/uuidv7.ts; internal ` +
           `append-only tables use bigint identity`,
       );
-    } else if (kind === 'uuid' && !block.includes('uuidv7')) {
+    } else if (
+      kind === 'uuid' &&
+      !block.includes('uuidv7') &&
+      // A uuid PK that is also an FK (subtype node_id -> nodes.id,
+      // documents/sheets/media_assets) inherits the parent UUIDv7
+      // identity; nothing is minted here.
+      !definition.includes('.references(') &&
+      !/\.primaryKey\(\)\s*\.references\(\(\) => nodes\.id/.test(block)
+    ) {
       errors.push(
         `${table}: uuid('${column}') PK must be UUIDv7 via uuidv7PrimaryKey() ` +
-          `from packages/client/src/db/uuidv7.ts (defaultRandom() is UUIDv4)`,
+          `from packages/server/src/db/uuidv7.ts (defaultRandom() is UUIDv4)`,
       );
     }
   }
@@ -310,9 +326,13 @@ export function auditDbSources(
       );
     }
     // Split into pgTable blocks by export const.
-    const blocks = src.split(/(?=export const \w+ = pgTable\()/);
+    const blocks = src.split(
+      /(?=export const \w+ = (?:pgTable|(?:app|auth|system)Schema\s*\.\s*table)\()/,
+    );
     for (const block of blocks) {
-      const head = block.match(/export const (\w+) = pgTable\(\s*'([^']+)'/);
+      const head = block.match(
+        /export const (\w+) = (?:pgTable|(?:app|auth|system)Schema\s*\.\s*table)\(\s*'([^']+)'/,
+      );
       const table = head?.[2];
       if (!table) continue;
       tableCount++;
@@ -360,7 +380,7 @@ export function auditDbSources(
 
 if (import.meta.main) {
   const root = join(import.meta.dir, '..', '..');
-  const dir = join(root, 'packages', 'client', 'src', 'db');
+  const dir = join(root, 'packages', 'server', 'src', 'db');
   const sources = [
     ...readdirSync(dir)
       .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))

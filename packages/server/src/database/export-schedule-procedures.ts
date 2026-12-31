@@ -1,10 +1,13 @@
-import { type DbExportSchedule, dbExportSchedules } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { LocalBlobStore } from '../blob-store';
+import { type DbExportSchedule, dbExportSchedules } from '../db/schema';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
-import { hostProcedure, requireDb } from '../procedure';
+import { hostProcedure } from '../procedure';
+import { requireDb } from '../require-db';
+import { requireTupleCursor } from '../require-keyset-cursor';
+import { sortedKeysetPage } from '../sorted-keyset-page';
 import { assertTableAccessible } from './assert-table-accessible';
 import { schemaTable } from './database-inputs';
 import { ownedConnection } from './owned-connection';
@@ -52,14 +55,37 @@ function targetWhere(userId: string, input: z.infer<typeof scheduleTarget>) {
 }
 
 export const databaseExportScheduleProcedures = {
-  exportSchedules: hostProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(dbExportSchedules)
-      .where(eq(dbExportSchedules.userId, ctx.session.user.id));
-    return rows.map(publicSchedule);
-  }),
+  exportSchedules: hostProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(dbExportSchedules)
+        .where(eq(dbExportSchedules.userId, ctx.session.user.id))
+        .orderBy(desc(dbExportSchedules.createdAt), desc(dbExportSchedules.id));
+      const schedules = rows.map((row) => ({
+        ...publicSchedule(row),
+        createdAtDate: row.createdAt,
+      }));
+      const page = sortedKeysetPage(schedules, {
+        cursor: requireTupleCursor(input?.cursor),
+        limit: input?.limit ?? 50,
+        direction: 'desc',
+        keyOf: (row) => ({ key: row.createdAtDate.toISOString(), id: row.id }),
+      });
+      return {
+        items: page.items.map(({ createdAtDate: _createdAtDate, ...schedule }) => schedule),
+        nextCursor: page.nextCursor,
+      };
+    }),
 
   setExportSchedule: hostProcedure
     .input(

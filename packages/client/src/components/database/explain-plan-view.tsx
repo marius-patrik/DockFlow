@@ -1,5 +1,5 @@
+import type { ExplainPlanNode } from '@dockflow/lib/panel-ux/parse-explain-plan';
 import { useTranslation } from 'react-i18next';
-import type { ExplainPlanNode } from '@/lib/panel-ux/parse-explain-plan';
 
 function PlanNode({ node, depth }: { node: ExplainPlanNode; depth: number }) {
   const { t } = useTranslation();
@@ -7,7 +7,7 @@ function PlanNode({ node, depth }: { node: ExplainPlanNode; depth: number }) {
     <li>
       <div
         className="flex flex-wrap items-baseline gap-x-2 px-3 py-1"
-        style={{ paddingLeft: `${0.75 + depth * 1.25}rem` }}
+        style={{ paddingInlineStart: `${0.75 + depth * 1.25}rem` }}
       >
         <span className="font-mono text-xs font-medium">{node.label}</span>
         {node.detail ? (

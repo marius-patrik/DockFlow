@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { applyIllustratorProfileLayers } from '@/lib/illustrator/apply-illustrator-profile-layers';
-import { exportIllustratorProfile } from '@/lib/illustrator/export-illustrator-profile';
-import { illustratorProfileLayerFromSettings } from '@/lib/illustrator/illustrator-profile-layer-from-settings';
-import { mergeIllustratorProfileLayers } from '@/lib/illustrator/merge-illustrator-profile-layers';
-import { moveIllustratorProfileLayer } from '@/lib/illustrator/move-illustrator-profile-layer';
-import { parseIllustratorProfile } from '@/lib/illustrator/parse-illustrator-profile';
+import { applyIllustratorProfileLayers } from '@dockflow/plugin-vector/functions/illustrator/apply-illustrator-profile-layers';
+import { exportIllustratorProfile } from '@dockflow/plugin-vector/functions/illustrator/export-illustrator-profile';
+import { illustratorProfileLayerFromSettings } from '@dockflow/plugin-vector/functions/illustrator/illustrator-profile-layer-from-settings';
+import { mergeIllustratorProfileLayers } from '@dockflow/plugin-vector/functions/illustrator/merge-illustrator-profile-layers';
+import { moveIllustratorProfileLayer } from '@dockflow/plugin-vector/functions/illustrator/move-illustrator-profile-layer';
+import { parseIllustratorProfile } from '@dockflow/plugin-vector/functions/illustrator/parse-illustrator-profile';
 import {
   defaultIllustratorWorkspaceSettings,
   parseIllustratorWorkspaceSettings,
-} from '@/lib/illustrator/workspace-settings';
-import type { IllustratorProfileLayer } from '@/lib/illustrator/workspace-settings-types';
+} from '@dockflow/plugin-vector/functions/illustrator/workspace-settings';
+import type { IllustratorProfileLayer } from '@dockflow/plugin-vector/functions/illustrator/workspace-settings-types';
 
 const layer = (
   id: string,

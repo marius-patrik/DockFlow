@@ -1,5 +1,5 @@
 /**
- * VS Code settings batch 3 (.agents/notes/plans/vscode-settings-batch3.md):
+ * VS Code settings batch 3 (.agents/plans/vscode-settings-batch3.md):
  * panel alignment, preferred colour themes, editor actions location,
  * terminal tabs, hot exit. Pure resolvers; junk resolves to the stock
  * Dockflow default, never throws.

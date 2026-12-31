@@ -1,12 +1,10 @@
-import {
-  applyCellStyle,
-  cellStyleCatalogue,
-  cellStyleFromSelection,
-  deleteCellStyle,
-  duplicateCellStyle,
-  mergeCellStyles,
-  upsertCellStyle,
-} from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
+import { cellStyleFromSelection } from '@dockflow/client/lib/cell-style-from-selection';
+import { applyCellStyle } from '@dockflow/client/lib/sheet-cell-styles-apply-cell-style';
+import { cellStyleCatalogue } from '@dockflow/client/lib/sheet-cell-styles-cell-style-catalogue';
+import { deleteCellStyle } from '@dockflow/client/lib/sheet-cell-styles-delete-cell-style';
+import { duplicateCellStyle } from '@dockflow/client/lib/sheet-cell-styles-duplicate-cell-style';
+import { mergeCellStyles } from '@dockflow/client/lib/sheet-cell-styles-merge-cell-styles';
+import { upsertCellStyle } from '@dockflow/client/lib/sheet-cell-styles-upsert-cell-style';
 import {
   sheetCellStyleFormatSchema,
   sheetFormatPatchSchema,
@@ -16,7 +14,7 @@ import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 
 /**
- * Home Styles cell-style procedures (.agents/notes/requirements/sheet-cell-styles.md),
+ * Home Styles cell-style procedures (.agents/requirements/sheet-cell-styles.md),
  * spread into the sheet router; auto-project as MCP tools. The plain
  * apply/upsert/duplicate/delete/merge names (slice 15) sit alongside
  * the named-style variants, which additionally record cell->style

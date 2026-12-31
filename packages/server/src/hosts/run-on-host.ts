@@ -1,7 +1,8 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
-import { type HostCredential, materialiseCredential } from './credential-session';
+import type { HostCredential } from './credential-session';
+import { materialiseCredential } from './materialise-credential';
 import { sshArgs } from './ssh-args';
-import { sshSpawnEnv } from './user-ssh-dir';
+import { sshSpawnEnv } from './ssh-spawn-env';
 
 export interface RunResult {
   exitCode: number;
@@ -14,7 +15,7 @@ const MAX_OUTPUT = 4 * 1024 * 1024;
 /**
  * Run a command on the selected host: local spawn for Local, system
  * OpenSSH for remote. Same result shape either way — the one transport
- * every host-bound feature routes through (.agents/notes/plans/ssh-hosts.md).
+ * every host-bound feature routes through (.agents/plans/ssh-hosts.md).
  */
 export async function runOnHost(
   host: HostInfo,

@@ -23,12 +23,23 @@ const EXCLUDED = new Set(['catalogue-floor-budget.test.ts', 'catalogue-floor-aud
 
 describe('catalogue floor budget (PLAN 35)', () => {
   test('floor count and file count stay at or below the burn-down budget', () => {
-    const files = readdirSync(unitDir)
-      .filter((name) => name.endsWith('.test.ts') && !EXCLUDED.has(name))
-      .sort()
-      .map((name) => ({ path: name, text: readFileSync(path.join(unitDir, name), 'utf8') }));
+    const acceptanceDir = path.join(unitDir, '..', 'acceptance');
+    const files = [
+      ...readdirSync(unitDir)
+        .filter((name) => name.endsWith('.test.ts') && !EXCLUDED.has(name))
+        .sort()
+        .map((name) => ({ path: name, text: readFileSync(path.join(unitDir, name), 'utf8') })),
+      // Row 4: acceptance tests are frozen, not exempt.
+      ...readdirSync(acceptanceDir)
+        .filter((name) => name.endsWith('.test.ts'))
+        .sort()
+        .map((name) => ({
+          path: `acceptance/${name}`,
+          text: readFileSync(path.join(acceptanceDir, name), 'utf8'),
+        })),
+    ];
     const audit = auditCatalogueFloors(files);
     expect(audit.totals.floors).toBe(FLOOR_BUDGET);
     expect(audit.totals.filesWithFloors).toBe(FILE_BUDGET);
-  });
+  }, 60_000);
 });

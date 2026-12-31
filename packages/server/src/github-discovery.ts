@@ -4,31 +4,39 @@ import { lookup } from 'node:dns/promises';
 import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  isPrivateHostname,
-  marketplaceQuery,
-  normaliseTopic,
-  parseImportSource,
-  planPinnedItemsChange,
-  socialPreviewUploadPlan,
-  socialPreviewUrl,
-  trendingQuery,
-} from '@dockflow/client/lib/github-discovery';
-import { githubCloneUrl } from '@dockflow/client/lib/github-enterprise';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { githubCloneUrl } from '@dockflow/client/lib/github-clone-url';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import {
+  assemblePinnedItemsState,
+  isPrivateHostname,
+  marketplaceQuery,
+  nextPinnableCursor,
+  normaliseTopic,
+  type PinnedItemNode,
+  parseImportSource,
+  pinnedItemsProfileUrl,
+  planPinnedItemsChange,
+  readSocialPreviewImageBytes,
+  resolveSocialPreviewImageUrl,
+  sniffSocialPreviewFormat,
+  socialPreviewContentType,
+  socialPreviewUploadPlan,
+  trendingQuery,
+} from '@dockflow/plugin-forge/functions/github-discovery';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { fetchUpstream } from './fetch-upstream';
+import { fetchUpstreamStream } from './fetch-upstream';
 import { githubClient, ownerRepoInput, pageInput, runGithub } from './github';
 import { getStoredGitHubConnection } from './github-auth';
-import { hostProcedure, protectedProcedure, providerAccessToken } from './procedure';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { providerAccessToken } from './provider-access-token';
 import { WORKSPACE_ROOT } from './workspace-path';
 
 /**
  * GitHub discovery procedures (Repository parity slice 23,
- * .agents/notes/requirements/github.md §2): Explore (trending approximation +
+ * .agents/requirements/github.md §2): Explore (trending approximation +
  * featured topics), topics browse, Marketplace (Actions/apps via
  * repository search — GitHub has no Marketplace API), repository
  * import (the Source Imports API is retired, so the server
@@ -158,70 +166,88 @@ async function assertPublicHost(hostname: string): Promise<void> {
     });
 }
 
-type PinnedNode = {
-  __typename: string;
-  id: string;
-  nameWithOwner?: string;
-  name?: string | undefined;
-  description: string | null;
-  stargazerCount?: number;
-  isPrivate?: boolean;
+type PinnedProfile = {
+  viewerCanChangePinnedItems: boolean;
+  pinnedItemsRemaining: number;
+  pinnedItems: { nodes: Array<PinnedItemNode | null> };
+  pinnableItems: {
+    totalCount: number;
+    pageInfo: { hasNextPage: boolean; endCursor: string | null };
+    nodes: Array<PinnedItemNode | null>;
+  };
 };
 
-/** Live pinned/pinnable state for a user/org profile (GraphQL read). */
+/**
+ * Live pinned/pinnable state for a user/org profile (GraphQL read).
+ * `pinnableItems` pages by cursor until exhausted — a desired item
+ * past the first 100 is found, not refused as unknown — and a missing
+ * profile fails closed by name instead of dereferencing null.
+ */
 async function fetchPinnedItems(
   octokit: Awaited<ReturnType<typeof githubClient>>,
   login: string,
   org: boolean,
 ) {
   const root = org ? 'organization' : 'user';
-  const data = await runGithub(() =>
-    octokit.graphql<Record<string, unknown>>(
-      `query($login: String!) {
-        ${root}(login: $login) {
-          viewerCanChangePinnedItems
-          pinnedItemsRemaining
-          pinnedItems(first: 6) {
-            nodes {
-              __typename
-              ... on Repository { id nameWithOwner description stargazerCount isPrivate }
-              ... on Gist { id name description }
+  const nodeFields = `
+    __typename
+    ... on Repository { id nameWithOwner description stargazerCount isPrivate }
+    ... on Gist { id name description isPublic }`;
+  const pinnableNodes: Array<PinnedItemNode | null> = [];
+  let cursor: string | null = null;
+  let profile: PinnedProfile | null = null;
+  do {
+    const data = await runGithub(() =>
+      octokit.graphql<Record<string, unknown>>(
+        `query($login: String!, $cursor: String) {
+          ${root}(login: $login) {
+            viewerCanChangePinnedItems
+            pinnedItemsRemaining
+            pinnedItems(first: 6) { nodes { ${nodeFields} } }
+            pinnableItems(first: 100, after: $cursor) {
+              totalCount
+              pageInfo { hasNextPage endCursor }
+              nodes { ${nodeFields} }
             }
           }
-          pinnableItems(first: 100) {
-            nodes {
-              __typename
-              ... on Repository { id nameWithOwner description stargazerCount isPrivate }
-              ... on Gist { id name description }
-            }
-          }
-        }
-      }`,
-      { login },
-    ),
-  );
-  const profile = data[root] as {
-    viewerCanChangePinnedItems: boolean;
-    pinnedItemsRemaining: number;
-    pinnedItems: { nodes: PinnedNode[] };
-    pinnableItems: { nodes: PinnedNode[] };
-  };
-  const mapNode = (node: PinnedNode) => ({
-    id: node.id,
-    kind: node.__typename === 'Gist' ? ('gist' as const) : ('repository' as const),
-    label: node.nameWithOwner ?? node.name ?? node.id,
-    description: node.description,
-    stars: node.stargazerCount ?? null,
-    private: node.isPrivate ?? false,
-  });
-  const pinned = profile.pinnedItems.nodes.map(mapNode);
-  const pinnedIds = new Set(pinned.map((item) => item.id));
-  return {
+        }`,
+        { login, cursor },
+      ),
+    );
+    profile = data[root] as PinnedProfile | null;
+    if (!profile)
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: `No GitHub ${org ? 'organisation' : 'user'} named ${login}.`,
+      });
+    pinnableNodes.push(...profile.pinnableItems.nodes);
+    cursor = nextPinnableCursor(profile.pinnableItems.pageInfo, cursor);
+  } while (cursor);
+  return assemblePinnedItemsState({
     viewerCanChange: profile.viewerCanChangePinnedItems,
     remaining: profile.pinnedItemsRemaining,
-    pinned,
-    pinnable: profile.pinnableItems.nodes.map(mapNode).filter((item) => !pinnedIds.has(item.id)),
-  };
+    pinnedNodes: profile.pinnedItems.nodes,
+    pinnableNodes,
+  });
+}
+
+/**
+ * Connected GitHub host for profile handoffs, mirroring githubClient:
+ * a linked provider token is github.com; the stored device-flow/PAT
+ * connection carries its own (possibly GHES) hostname.
+ */
+async function githubHostname(headers: Headers, userId: string): Promise<string> {
+  try {
+    await providerAccessToken(headers, 'github');
+    return 'github.com';
+  } catch (error) {
+    ignoreCaughtError(
+      'github hostname for pinned items',
+      error,
+      'no linked provider token means the stored connection carries the host',
+    );
+    return (await getStoredGitHubConnection(userId))?.hostname ?? 'github.com';
+  }
 }
 
 export const githubDiscoveryProcedures = {
@@ -446,10 +472,21 @@ export const githubDiscoveryProcedures = {
    * there is no REST/GraphQL upload call, so the response carries
    * the prepared web-settings handoff (`uploadPlan`) instead of
    * pretending an upload endpoint exists. GraphQL failure leaves
-   * `usesCustomImage` null (unknown), never guessed.
+   * `usesCustomImage` null (unknown), never guessed. The connected
+   * host (github.com or GHES) drives both the settings handoff and
+   * the image URL: an enterprise repo never falls back to the
+   * github.com generated-image endpoint.
    */
   githubSocialPreview: protectedProcedure.input(ownerRepoInput).query(async ({ ctx, input }) => {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+    // Mirror githubClient's host choice: a linked provider token is
+    // github.com; the stored device-flow connection carries its host.
+    let hostname = 'github.com';
+    try {
+      await providerAccessToken(ctx.headers, 'github');
+    } catch {
+      hostname = (await getStoredGitHubConnection(ctx.session.user.id))?.hostname ?? hostname;
+    }
     let canonicalUrl: string | null = null;
     let usesCustomImage: boolean | null = null;
     try {
@@ -477,16 +514,38 @@ export const githubDiscoveryProcedures = {
       canonicalUrl = null;
       usesCustomImage = null;
     }
-    const url = canonicalUrl ?? socialPreviewUrl(input.owner, input.repo);
+    const url = resolveSocialPreviewImageUrl({
+      canonicalUrl,
+      owner: input.owner,
+      repo: input.repo,
+      hostname,
+    });
     let image: { contentType: string; dataBase64: string } | null = null;
     try {
-      const response = await fetchUpstream(url, { maxBytes: 2 * 1024 * 1024 });
-      if (response.status >= 200 && response.status < 300) {
-        image = {
-          contentType:
-            response.headers.find(([name]) => name === 'content-type')?.[1] ?? 'image/png',
-          dataBase64: Buffer.from(response.body).toString('base64'),
-        };
+      if (!url) throw new Error('No fetchable social-preview image URL for this host.');
+      const response = await fetchUpstreamStream(url, {
+        timeoutMs: 10_000,
+        // A connected GHES host is user-configured and may live on
+        // the LAN/tailnet; github.com stays public-only.
+        policy: hostname === 'github.com' ? undefined : { allowPrivateNetwork: true },
+      });
+      const declaredLength = Number(
+        response.headers.find(([name]) => name.toLowerCase() === 'content-length')?.[1],
+      );
+      if (response.status >= 200 && response.status < 300 && !(declaredLength > 2 * 1024 * 1024)) {
+        // Bounded streaming read: content-length can lie or be absent,
+        // so never buffer the whole body before checking its size.
+        const bytes = await readSocialPreviewImageBytes(response.body);
+        // Never trust the response MIME type: only a sniffed PNG/JPEG/GIF
+        // is served back, labelled with its canonical content type.
+        const format = bytes ? sniffSocialPreviewFormat(bytes) : null;
+        if (bytes && format)
+          image = {
+            contentType: socialPreviewContentType(format),
+            dataBase64: Buffer.from(bytes).toString('base64'),
+          };
+      } else {
+        await response.body?.cancel();
       }
     } catch (error) {
       ignoreCaughtError(
@@ -496,9 +555,10 @@ export const githubDiscoveryProcedures = {
       );
       image = null;
     }
-    const uploadPlan = socialPreviewUploadPlan(input.owner, input.repo);
+    const uploadPlan = socialPreviewUploadPlan(input.owner, input.repo, undefined, hostname);
     return {
       url,
+      hostname,
       image,
       usesCustomImage,
       uploadSupportedViaApi: uploadPlan.uploadSupportedViaApi,
@@ -513,9 +573,14 @@ export const githubDiscoveryProcedures = {
     .input(z.object({ login: loginInput, org: z.boolean().default(false) }))
     .query(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      const state = await fetchPinnedItems(octokit, input.login, input.org);
+      const [state, hostname] = await Promise.all([
+        fetchPinnedItems(octokit, input.login, input.org),
+        githubHostname(ctx.headers, ctx.session.user.id),
+      ]);
       return {
         ...state,
+        hostname,
+        profileUrl: pinnedItemsProfileUrl(input.login, hostname),
         changeSupportedViaApi: false as const,
         note: 'GitHub GraphQL exposes pinned/pinnable items but no mutation to change pins; pinning is web-only.',
       };
@@ -538,9 +603,13 @@ export const githubDiscoveryProcedures = {
     )
     .query(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      const state = await fetchPinnedItems(octokit, input.login, input.org);
+      const [state, hostname] = await Promise.all([
+        fetchPinnedItems(octokit, input.login, input.org),
+        githubHostname(ctx.headers, ctx.session.user.id),
+      ]);
       const plan = planPinnedItemsChange({
         login: input.login,
+        hostname,
         viewerCanChange: state.viewerCanChange,
         pinned: state.pinned,
         pinnable: state.pinnable,

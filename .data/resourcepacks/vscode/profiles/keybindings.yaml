@@ -2,19 +2,12 @@ kind: keybindings
 label: VS Code keybindings
 settings:
   keybindings.overrides:
-    workbench.action.showCommands: mod+shift+p
     workbench.action.quickOpen: mod+p
+    workbench.action.showCommands: mod+shift+p
     workbench.action.toggleSidebarVisibility: mod+b
     workbench.action.togglePanel: mod+j
     workbench.action.toggleAuxiliaryBar: mod+alt+b
-    workbench.action.zoomIn: mod+=
-    workbench.action.zoomOut: mod+-
-    workbench.action.zoomReset: mod+0
     workbench.view.explorer: mod+shift+e
-    workbench.view.extensions: mod+shift+x
-    workbench.action.files.openFolder: mod+k mod+o
-    workbench.action.tasks.runTask: mod+shift+b
-    workbench.action.showAllSymbols: mod+t
     workbench.view.scm: mod+shift+g
     workbench.action.files.newUntitledFile: mod+n
     workbench.action.files.save: mod+s
@@ -26,10 +19,13 @@ settings:
     workbench.action.openSettings: mod+,
     workbench.action.openKeybindings: mod+k mod+s
     workbench.action.selectTheme: mod+k mod+t
+    workbench.action.zoomIn: mod+=
+    workbench.action.zoomOut: mod+-
+    workbench.action.zoomReset: mod+0
     workbench.action.toggleFullScreen: f11
     workbench.view.search: mod+shift+f
     workbench.action.files.openFile: mod+o
-    editor.action.formatDocument: shift+alt+f
+    editor.action.formatDocument: alt+shift+f
     editor.action.rename: f2
     editor.action.revealDefinition: f12
     editor.action.peekDefinition: alt+f12
@@ -40,7 +36,7 @@ settings:
     editor.action.selectHighlights: mod+shift+l
     editor.action.insertCursorAbove: mod+alt+arrowup
     editor.action.insertCursorBelow: mod+alt+arrowdown
-    editor.action.copyLinesDownAction: shift+alt+arrowdown
+    editor.action.copyLinesDownAction: alt+shift+arrowdown
     editor.action.moveLinesDownAction: alt+arrowdown
     editor.action.deleteLines: mod+shift+k
     editor.action.triggerSuggest: mod+space
@@ -53,10 +49,14 @@ settings:
     workbench.action.replaceInFiles: mod+shift+h
     workbench.action.terminal.new: mod+shift+`
     workbench.action.focusFirstEditorGroup: mod+1
-    workbench.action.navigateBack: alt+left
-    workbench.action.navigateForward: alt+right
+    workbench.action.navigateBack: alt+arrowleft
+    workbench.action.navigateForward: alt+arrowright
     workbench.action.openRecent: mod+r
     workbench.action.newWindow: mod+shift+n
+    workbench.view.extensions: mod+shift+x
+    workbench.action.files.openFolder: mod+k mod+o
+    workbench.action.tasks.runTask: mod+shift+b
+    workbench.action.showAllSymbols: mod+t
     workbench.action.toggleZenMode: mod+k z
     git.create-pull-request: ""
     browser.new-private-tab: ""
@@ -80,3 +80,258 @@ settings:
     workbench.action.previousEditor: mod+pageup
     window.next-editor: mod+tab
     window.previous-editor: mod+shift+tab
+    editor.action.copyLinesUpAction: alt+shift+arrowup
+    editor.action.moveLinesUpAction: alt+arrowup
+    editor.action.blockComment: alt+shift+a
+    editor.action.insertLineAfter: mod+enter
+    editor.action.insertLineBefore: mod+shift+enter
+    editor.fold: mod+shift+[
+    editor.unfold: mod+shift+]
+    editor.action.indentLines: mod+]
+    editor.action.outdentLines: mod+[
+    editor.action.trimTrailingWhitespace: mod+k mod+x
+    editor.action.formatSelection: mod+k mod+f
+    actions.find: mod+f
+    editor.action.startFindReplaceAction: mod+h
+    editor.action.toggleWordWrap: alt+z
+    editor.action.jumpToBracket: mod+shift+\
+    editor.action.addCommentLine: mod+k mod+c
+    editor.action.removeCommentLine: mod+k mod+u
+    editor.foldAll: mod+k mod+0
+    editor.unfoldAll: mod+k mod+j
+    editor.toggleFold: mod+k mod+l
+    editor.foldRecursively: mod+k mod+[
+    editor.unfoldRecursively: mod+k mod+]
+    editor.action.insertCursorAtEndOfEachLineSelected: alt+shift+i
+    editor.action.changeAll: mod+f2
+    editor.action.moveSelectionToNextFindMatch: mod+k mod+d
+    editor.action.revealDefinitionAside: mod+k f12
+    editor.action.goToImplementation: mod+f12
+    editor.action.marker.nextInFiles: alt+f8
+    editor.action.marker.prevInFiles: alt+shift+f8
+    editor.action.smartSelect.expand: alt+shift+arrowright
+    editor.action.smartSelect.shrink: alt+shift+arrowleft
+    expandLineSelection: mod+l
+    cursorUndo: mod+u
+    editor.action.nextMatchFindAction: f3
+    editor.action.previousMatchFindAction: shift+f3
+    editor.action.nextSelectionMatchFindAction: mod+f3
+    editor.action.previousSelectionMatchFindAction: mod+shift+f3
+    editor.action.refactor: mod+shift+r
+    editor.action.toggleTabFocusMode: mod+m
+    editor.action.inlineSuggest.trigger: alt+\
+    editor.foldAllBlockComments: mod+k mod+/
+    editor.foldAllMarkerRegions: mod+k mod+8
+    editor.unfoldAllMarkerRegions: mod+k mod+9
+    scrollLineUp: mod+arrowup
+    scrollLineDown: mod+arrowdown
+    scrollPageUp: alt+pageup
+    scrollPageDown: alt+pagedown
+    editor.foldAllExcept: mod+k mod+-
+    editor.unfoldAllExcept: mod+k mod+=
+    editor.createFoldingRangeFromSelection: mod+k mod+,
+    editor.removeManualFoldingRanges: mod+k mod+.
+    cursorHome: home
+    cursorEnd: end
+    cursorTop: mod+home
+    cursorBottom: mod+end
+    cursorPageUp: pageup
+    cursorPageDown: pagedown
+    cursorWordLeft: mod+arrowleft
+    cursorWordEndRight: mod+arrowright
+    deleteWordLeft: mod+backspace
+    deleteWordRight: mod+delete
+    editor.action.selectAll: mod+a
+    cursorLeftSelect: shift+arrowleft
+    cursorRightSelect: shift+arrowright
+    cursorUpSelect: shift+arrowup
+    cursorDownSelect: shift+arrowdown
+    cursorHomeSelect: shift+home
+    cursorEndSelect: shift+end
+    cursorTopSelect: mod+shift+home
+    cursorBottomSelect: mod+shift+end
+    cursorPageUpSelect: shift+pageup
+    cursorPageDownSelect: shift+pagedown
+    cursorWordLeftSelect: mod+shift+arrowleft
+    cursorWordEndRightSelect: mod+shift+arrowright
+    editor.action.setSelectionAnchor: mod+k mod+b
+    editor.action.selectFromAnchorToCursor: mod+k mod+k
+    editor.action.showContextMenu: shift+f10
+    editor.action.removeBrackets: mod+alt+backspace
+    editor.toggleFoldRecursively: mod+k mod+shift+l
+    editor.action.linkedEditing: mod+shift+f2
+    cursorLeft: arrowleft
+    cursorRight: arrowright
+    cursorUp: arrowup
+    cursorDown: arrowdown
+    deleteLeft: backspace
+    deleteRight: delete
+    undo: mod+z
+    redo: mod+shift+z
+    cursorColumnSelectPageUp: mod+alt+shift+pageup
+    cursorColumnSelectPageDown: mod+alt+shift+pagedown
+    toggleFindCaseSensitive: alt+c
+    toggleFindWholeWord: alt+w
+    toggleFindRegex: alt+r
+    toggleFindInSelection: alt+l
+    togglePreserveCase: alt+p
+    editor.action.replaceOne: mod+shift+1
+    editor.action.replaceAll: mod+alt+enter
+    editor.action.selectAllMatches: alt+enter
+    goToNextReference: f4
+    goToPreviousReference: shift+f4
+    cursorColumnSelectUp: mod+alt+shift+arrowup
+    cursorColumnSelectDown: mod+alt+shift+arrowdown
+    cursorColumnSelectLeft: mod+alt+shift+arrowleft
+    cursorColumnSelectRight: mod+alt+shift+arrowright
+    editor.action.inPlaceReplace.up: mod+shift+,
+    editor.action.inPlaceReplace.down: mod+shift+.
+    editor.action.wordHighlight.next: f7
+    editor.action.wordHighlight.prev: shift+f7
+    editor.action.clipboardCopyAction: mod+c
+    editor.action.clipboardCutAction: mod+x
+    editor.action.clipboardPasteAction: mod+v
+    editor.foldLevel1: mod+k mod+1
+    editor.foldLevel2: mod+k mod+2
+    editor.foldLevel3: mod+k mod+3
+    editor.foldLevel4: mod+k mod+4
+    editor.foldLevel5: mod+k mod+5
+    editor.foldLevel6: mod+k mod+6
+    editor.foldLevel7: mod+k mod+7
+    editor.action.peekImplementation: mod+shift+f12
+    editor.action.inlineSuggest.showNext: alt+]
+    editor.action.inlineSuggest.showPrevious: alt+[
+    cursorWordPartLeft: mod+alt+arrowleft
+    cursorWordPartRight: mod+alt+arrowright
+    cursorWordPartLeftSelect: ""
+    cursorWordPartRightSelect: ""
+    deleteWordPartRight: mod+alt+delete
+    editor.action.organizeImports: alt+shift+o
+    editor.action.autoFix: alt+shift+.
+    toggleSuggestionFocus: mod+alt+space
+    actions.findWithSelection: mod+e
+    togglePeekWidgetFocus: mod+k f2
+    tab: tab
+    outdent: shift+tab
+    cancelSelection: escape
+    removeSecondaryCursors: shift+escape
+    acceptSelectedSuggestion: enter
+    acceptAlternativeSelectedSuggestion: shift+enter
+    cursorLineStartSelect: mod+shift+a
+    editor.action.quickCommand: f1
+    cursorLineEndSelect: mod+shift+e
+    lineBreakInsert: mod+o
+    editor.action.joinLines: mod+j
+    editor.action.transposeLetters: mod+t
+    editor.action.gotoLine: mod+g
+    editor.action.quickOutline: mod+shift+o
+  keybindings.whenClauses:
+    editor.action.insertLineAfter: editorTextFocus
+    actions.find: editorTextFocus
+    editor.action.startFindReplaceAction: editorTextFocus
+    editor.action.smartSelect.expand: editorTextFocus
+    editor.action.smartSelect.shrink: editorTextFocus
+    expandLineSelection: editorTextFocus
+    cursorUndo: editorTextFocus
+    editor.action.nextMatchFindAction: editorTextFocus
+    editor.action.previousMatchFindAction: editorTextFocus
+    editor.action.refactor: editorTextFocus
+    editor.action.toggleTabFocusMode: editorTextFocus
+    scrollLineUp: editorTextFocus
+    scrollLineDown: editorTextFocus
+    scrollPageUp: editorTextFocus
+    scrollPageDown: editorTextFocus
+    cursorHome: editorTextFocus
+    cursorEnd: editorTextFocus
+    cursorTop: editorTextFocus
+    cursorBottom: editorTextFocus
+    cursorPageUp: editorTextFocus
+    cursorPageDown: editorTextFocus
+    cursorWordLeft: editorTextFocus
+    cursorWordEndRight: editorTextFocus
+    deleteWordLeft: editorTextFocus
+    deleteWordRight: editorTextFocus
+    editor.action.selectAll: editorTextFocus
+    cursorLeftSelect: editorTextFocus
+    cursorRightSelect: editorTextFocus
+    cursorUpSelect: editorTextFocus
+    cursorDownSelect: editorTextFocus
+    cursorHomeSelect: editorTextFocus
+    cursorEndSelect: editorTextFocus
+    cursorTopSelect: editorTextFocus
+    cursorBottomSelect: editorTextFocus
+    cursorPageUpSelect: editorTextFocus
+    cursorPageDownSelect: editorTextFocus
+    cursorWordLeftSelect: editorTextFocus
+    cursorWordEndRightSelect: editorTextFocus
+    editor.action.setSelectionAnchor: editorTextFocus
+    editor.action.selectFromAnchorToCursor: editorTextFocus
+    editor.action.showContextMenu: editorTextFocus
+    editor.action.removeBrackets: editorTextFocus
+    editor.toggleFoldRecursively: editorTextFocus
+    editor.action.linkedEditing: editorTextFocus
+    cursorLeft: editorTextFocus
+    cursorRight: editorTextFocus
+    cursorUp: editorTextFocus
+    cursorDown: editorTextFocus
+    deleteLeft: editorTextFocus
+    deleteRight: editorTextFocus
+    undo: editorTextFocus
+    redo: editorTextFocus
+    cursorColumnSelectPageUp: editorTextFocus
+    cursorColumnSelectPageDown: editorTextFocus
+    toggleFindCaseSensitive: editorTextFocus
+    toggleFindWholeWord: editorTextFocus
+    toggleFindRegex: editorTextFocus
+    toggleFindInSelection: editorTextFocus
+    togglePreserveCase: editorTextFocus
+    editor.action.replaceOne: editorTextFocus
+    editor.action.replaceAll: editorTextFocus
+    editor.action.selectAllMatches: editorTextFocus
+    goToNextReference: editorTextFocus
+    goToPreviousReference: editorTextFocus
+    cursorColumnSelectUp: editorTextFocus
+    cursorColumnSelectDown: editorTextFocus
+    cursorColumnSelectLeft: editorTextFocus
+    cursorColumnSelectRight: editorTextFocus
+    editor.action.inPlaceReplace.up: editorTextFocus
+    editor.action.inPlaceReplace.down: editorTextFocus
+    editor.action.wordHighlight.next: editorTextFocus
+    editor.action.wordHighlight.prev: editorTextFocus
+    editor.action.clipboardCopyAction: editorTextFocus
+    editor.action.clipboardCutAction: editorTextFocus
+    editor.action.clipboardPasteAction: editorTextFocus
+    editor.foldLevel1: editorTextFocus
+    editor.foldLevel2: editorTextFocus
+    editor.foldLevel3: editorTextFocus
+    editor.foldLevel4: editorTextFocus
+    editor.foldLevel5: editorTextFocus
+    editor.foldLevel6: editorTextFocus
+    editor.foldLevel7: editorTextFocus
+    editor.action.peekImplementation: editorTextFocus
+    editor.action.inlineSuggest.showNext: editorTextFocus
+    editor.action.inlineSuggest.showPrevious: editorTextFocus
+    cursorWordPartLeft: editorTextFocus
+    cursorWordPartRight: editorTextFocus
+    cursorWordPartLeftSelect: editorTextFocus
+    cursorWordPartRightSelect: editorTextFocus
+    deleteWordPartRight: editorTextFocus
+    editor.action.organizeImports: editorTextFocus
+    editor.action.autoFix: editorTextFocus
+    toggleSuggestionFocus: editorTextFocus
+    actions.findWithSelection: editorTextFocus
+    togglePeekWidgetFocus: editorTextFocus
+    tab: editorTextFocus
+    outdent: editorTextFocus
+    cancelSelection: editorTextFocus
+    removeSecondaryCursors: editorTextFocus
+    acceptSelectedSuggestion: editorTextFocus
+    acceptAlternativeSelectedSuggestion: editorTextFocus
+    cursorLineStartSelect: editorTextFocus
+    editor.action.quickCommand: editorTextFocus
+    cursorLineEndSelect: editorTextFocus
+    lineBreakInsert: editorTextFocus
+    editor.action.joinLines: editorTextFocus
+    editor.action.transposeLetters: editorTextFocus
+    editor.action.gotoLine: editorTextFocus
+    editor.action.quickOutline: editorTextFocus

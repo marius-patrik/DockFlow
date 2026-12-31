@@ -1,32 +1,32 @@
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { videoLibraryItems } from '@dockflow/client/db/schema';
-import {
-  buildClipArgs,
-  detectSkipSegments,
-  dialogueEnhanceFilter,
-  findDuplicates,
-  formatTranscript,
-  loudnessGainDb,
-  parseCues,
-  parseLoudnorm,
-  parseSceneTimestamps,
-  planPrune,
-  playbackAnalytics,
-  type StorageEntry,
-  sceneChapters,
-  searchTranscript,
-  validateClip,
-} from '@dockflow/client/lib/video-more';
+import { buildClipArgs } from '@dockflow/client/lib/build-clip-args';
+import { detectSkipSegments } from '@dockflow/client/lib/detect-skip-segments';
+import { dialogueEnhanceFilter } from '@dockflow/client/lib/dialogue-enhance-filter';
+import { formatTranscript } from '@dockflow/client/lib/format-transcript';
+import { loudnessGainDb } from '@dockflow/client/lib/loudness-gain-db';
+import { parseCues } from '@dockflow/client/lib/parse-cues';
+import { parseLoudnorm } from '@dockflow/client/lib/parse-loudnorm';
+import { parseSceneTimestamps } from '@dockflow/client/lib/parse-scene-timestamps';
+import { planPrune } from '@dockflow/client/lib/plan-prune';
+import { playbackAnalytics } from '@dockflow/client/lib/playback-analytics';
+import { sceneChapters } from '@dockflow/client/lib/scene-chapters';
+import { searchTranscript } from '@dockflow/client/lib/search-transcript';
+import { validateClip } from '@dockflow/client/lib/validate-clip';
+import type { StorageEntry } from '@dockflow/client/lib/video-more';
+import { findDuplicates } from '@dockflow/client/lib/video-more-find-duplicates';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { hostProcedure, requireDb } from './procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
+import { videoLibraryItems } from './db/schema';
+import { hostProcedure } from './procedure';
+import { requireDb } from './require-db';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 /**
- * Video slice 7 (.agents/notes/plans/video-player.md §9.7, parity §32): the
+ * Video slice 7 (.agents/plans/video-player.md §9.7, parity §32): the
  * "and more" set — transcript + spoken-word search from text subtitle
  * tracks (AI speech-to-text stays a stated future: no model ships in
  * the stack yet, and inventing one would be a dependency decision),

@@ -1,14 +1,4 @@
 import {
-  autoDimension,
-  constraintGlyphs,
-  dimensionFromExpression,
-  dimensionPlacement,
-  inferConstraints,
-  measureDimensions,
-  ordinateDimensions,
-  toggleRadiusDiameter,
-} from '@dockflow/client/lib/cad/sketch-dimensions';
-import {
   breakEntity,
   buildArc,
   buildCircle,
@@ -35,7 +25,26 @@ import {
   snapCandidates,
   trimExtendLine,
 } from '@dockflow/client/lib/cad/sketch-geometry';
-import { inferenceGuides } from '@dockflow/client/lib/cad/sketch-inference';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { resolveRevolveExtent } from '@dockflow/plugin-cad/functions/resolve-revolve-extent';
+import { sketchContinuity } from '@dockflow/plugin-cad/functions/sketch-continuity';
+import { curvatureJoinReport } from '@dockflow/plugin-cad/functions/sketch-curvature';
+import {
+  autoDimension,
+  constraintGlyphs,
+  dimensionFromExpression,
+  dimensionPlacement,
+  inferConstraints,
+  measureDimensions,
+  ordinateDimensions,
+  toggleRadiusDiameter,
+} from '@dockflow/plugin-cad/functions/sketch-dimensions';
+import {
+  type SketchHistoryAction,
+  type SketchHistoryState,
+  sketchEditHistory,
+} from '@dockflow/plugin-cad/functions/sketch-history';
+import { inferenceGuides } from '@dockflow/plugin-cad/functions/sketch-inference';
 import {
   centrelineAxes,
   explodeSketchText,
@@ -46,20 +55,20 @@ import {
   setEntityRole,
   sketchesByComponent,
   sketchLifecycle,
-} from '@dockflow/client/lib/cad/sketch-planes';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-cad/functions/sketch-planes';
 import { z } from 'zod';
 import { constraintInput, designInput, entityInput, num, sketchHostInput } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 
 /**
  * Sketch geometry procedures (Fusion parity §3, slice 25; contract
- * .agents/notes/requirements/cad-sketch-geometry.md): builders, editing transforms,
+ * .agents/requirements/cad-sketch-geometry.md): builders, editing transforms,
  * health analysis and snap candidates over line/arc/circle entities.
  * Auto-MCP (dockflow_cad_sketch_*). Slice 26 adds hosts/lifecycle,
  * entity roles, sketch text, projection/section and DXF/SVG curve
- * import (.agents/notes/requirements/cad-sketch-planes.md); 3D sketch mode and
- * tangent/smooth/curvature constraints stay status-only.
+ * import (.agents/requirements/cad-sketch-planes.md); smooth/curvature
+ * join engine (`curvatureJoin`); 3D sketch mode and the tangent
+ * constraint stay status-only.
  */
 
 const pt = z.tuple([num, num]);
@@ -70,6 +79,27 @@ const cleanEntities = (list: z.infer<typeof entities>) =>
   list.map((entity) => omitUndefined(entity));
 const cleanConstraints = (list: Array<z.infer<typeof constraintInput>>) =>
   list.map((constraint) => omitUndefined(constraint));
+
+/** Sketch-session undo/redo state (cad.sketch.history); the engine
+ * JSON-clones entries, dropping zod's explicit `undefined` optionals. */
+const historySnapshot = z.object({
+  entities,
+  constraints: z.array(constraintInput).max(10000),
+});
+const historyEntry = historySnapshot.extend({
+  label: z.string().max(128),
+  coalesceKey: z.string().max(128).optional(),
+  atMs: num.optional(),
+});
+const cleanHistoryState = (state: {
+  past: Array<z.infer<typeof historyEntry>>;
+  present: z.infer<typeof historyEntry>;
+  future: Array<z.infer<typeof historyEntry>>;
+}) => ({
+  past: state.past.map((entry) => omitUndefined(entry)),
+  present: omitUndefined(state.present),
+  future: state.future.map((entry) => omitUndefined(entry)),
+});
 
 export const cadSketchRouter = t.router({
   catalogue: protectedProcedure.query(() => ({
@@ -86,7 +116,7 @@ export const cadSketchRouter = t.router({
       },
       {
         feature: 'Tangent / smooth / curvature constraints',
-        note: 'Solver follow-up; tangent arc builder ships in this slice.',
+        note: 'Continuity engine ships (cad.sketch.continuity: endpoint G0/G1/G2, signed curvature, curve-curve external/internal tangency residuals); solver constraint kinds for smooth/curvature remain.',
       },
     ],
   })),
@@ -530,4 +560,110 @@ export const cadSketchRouter = t.router({
       }),
     )
     .mutation(({ input }) => ({ guides: inferenceGuides(input) })),
+
+  continuity: protectedProcedure
+    .input(
+      z.object({
+        a: entityInput,
+        b: entityInput,
+        gapTolerance: num.positive().max(100).optional(),
+        tangentToleranceDeg: num.positive().max(45).optional(),
+        curvatureTolerance: num.positive().max(10).optional(),
+      }),
+    )
+    .mutation(({ input }) => ({
+      continuity: sketchContinuity({
+        a: omitUndefined(input.a),
+        b: omitUndefined(input.b),
+        gapTolerance: input.gapTolerance,
+        tangentToleranceDeg: input.tangentToleranceDeg,
+        curvatureTolerance: input.curvatureTolerance,
+      }),
+    })),
+
+  // Revolve extent resolution incl. to-object (fusion360.md §4):
+  // profile in axis-local radius/axial coordinates, target sectors
+  // around the same axis; kernel wiring + target picking remain.
+  revolveExtent: protectedProcedure
+    .input(
+      z.object({
+        profile: z
+          .array(z.object({ radius: num, axial: num }))
+          .min(3)
+          .max(10000),
+        mode: z.enum(['angle', 'full', 'to-object']),
+        angleDeg: num.optional(),
+        angle2Deg: num.optional(),
+        direction: z.enum(['one-side', 'two-sides', 'symmetric']).optional(),
+        flip: z.boolean().optional(),
+        targets: z
+          .array(
+            z.object({
+              id: z.string().max(128),
+              startAngleDeg: num,
+              endAngleDeg: num,
+              minRadius: num,
+              maxRadius: num,
+              minAxial: num,
+              maxAxial: num,
+            }),
+          )
+          .max(1000)
+          .optional(),
+        offsetDeg: num.optional(),
+        maxAngleDeg: num.optional(),
+      }),
+    )
+    .query(({ input }) => resolveRevolveExtent(input)),
+
+  curvatureJoin: protectedProcedure
+    .input(
+      z.object({
+        left: z.object({ point: pt, derivative: pt, secondDerivative: pt }),
+        right: z.object({ point: pt, derivative: pt, secondDerivative: pt }),
+        positionTolerance: num.nonnegative().max(1000).optional(),
+        angleToleranceDeg: num.nonnegative().max(180).optional(),
+        curvatureTolerance: num.nonnegative().max(1000).optional(),
+        curvatureRelativeTolerance: num.nonnegative().max(1).optional(),
+      }),
+    )
+    .mutation(({ input }) => ({ report: curvatureJoinReport(input) })),
+
+  history: protectedProcedure
+    .input(
+      z.object({
+        state: z
+          .object({
+            past: z.array(historyEntry).max(500),
+            present: historyEntry,
+            future: z.array(historyEntry).max(500),
+          })
+          .nullable(),
+        action: z.discriminatedUnion('kind', [
+          z.object({
+            kind: z.literal('push'),
+            label: z.string().max(128),
+            snapshot: historySnapshot,
+            coalesceKey: z.string().max(128).optional(),
+            atMs: num.optional(),
+            coalesceWindowMs: num.positive().max(60000).optional(),
+          }),
+          z.object({ kind: z.literal('undo') }),
+          z.object({ kind: z.literal('redo') }),
+          z.object({
+            kind: z.literal('reset'),
+            label: z.string().max(128),
+            snapshot: historySnapshot,
+          }),
+        ]),
+        limit: z.number().int().min(1).max(500).optional(),
+      }),
+    )
+    .mutation(({ input }) =>
+      sketchEditHistory(
+        input.state === null ? null : (cleanHistoryState(input.state) as SketchHistoryState),
+        omitUndefined(input.action) as SketchHistoryAction,
+        { limit: input.limit },
+      ),
+    ),
 });

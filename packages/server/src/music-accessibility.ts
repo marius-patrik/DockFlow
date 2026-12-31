@@ -1,20 +1,21 @@
-import { musicPodcastEpisodes } from '@dockflow/client/db/schema';
 import {
   COLOURBLIND_PALETTES,
   DEFAULT_ACCESSIBILITY_PREFS,
   MUSIC_KEYBOARD_MAP,
-  parseCaptions,
-  parseVoiceCommand,
   VOICE_COMMAND_EXAMPLES,
 } from '@dockflow/client/lib/music-accessibility';
+import { parseCaptions } from '@dockflow/client/lib/parse-captions';
+import { parseVoiceCommand } from '@dockflow/client/lib/parse-voice-command';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPodcastEpisodes } from './db/schema';
 import { fetchUpstream } from './fetch-upstream';
-import { protectedProcedure, requireDb } from './procedure';
+import { protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 
 /**
- * Music slice 24: accessibility & input (.agents/notes/requirements/music-accessibility.md).
+ * Music slice 24: accessibility & input (.agents/requirements/music-accessibility.md).
  * Caption fetching/parsing and the voice-command parser run server-side
  * through the same pure engine the panel uses; every procedure
  * auto-projects as an MCP tool. Transcript fetches go through the

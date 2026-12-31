@@ -1,16 +1,15 @@
 # Automatic branch cleanup / sync. Remote half of
 # .dev/scripts/branch-hygiene.ts; the VM timer runs the local half.
-# Every 30 min + on dev/main push + PR close: delete merged /
-# ancestor / duplicate branches and report unmerged tips awaiting
-# the land-queue daemon. Hygiene never creates, arms or closes PRs;
-# landing is serial direct-push to dev. See script header.
+# Every 30 min + on PR close: delete merged / ancestor /
+# duplicate branches and report unmerged tips. Hygiene never
+# creates, arms or closes PRs; landing is PR merge into protected
+# dev/main. No push trigger: dev/main only move by PR merge, which
+# already fires PR close. See script header.
 name: Branch hygiene
 
 "on":
   schedule:
     - cron: "7,37 * * * *"
-  push:
-    branches: [dev, main]
   pull_request:
     types: [closed]
   workflow_dispatch:
@@ -29,7 +28,7 @@ permissions:
 
 concurrency:
   # Superseded runs cancel: every operation is idempotent and the
-  # next trigger (30-min schedule, dev push, PR close) redoes it,
+  # next trigger (30-min schedule, PR close) redoes it,
   # so a queued stale run only wastes a runner slot.
   group: branch-hygiene
   cancel-in-progress: true

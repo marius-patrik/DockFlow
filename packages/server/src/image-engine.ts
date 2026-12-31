@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import {
   appendJournal,
   COMPOSITE_ORDER,
@@ -17,8 +18,7 @@ import {
   tileRect,
   tilesForRect,
   validateCanvasSize,
-} from '@dockflow/client/lib/image-engine';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+} from '@dockflow/plugin-image/functions/image-engine';
 import sharp from 'sharp';
 import { compositeRaw, exportImage, type ImageDocument } from './image-core';
 
@@ -29,7 +29,7 @@ import { compositeRaw, exportImage, type ImageDocument } from './image-core';
  * progress + cancel, and multi-document isolation (jobs and journals
  * are keyed per document; one document's failure never blocks
  * another's). Menu (§28) and shortcut (§29) catalogues are pure data
- * in `packages/client/src/lib/image-engine.ts`, projected through the router.
+ * in `plugins/image/functions/image-engine.ts`, projected through the router.
  */
 
 export function engineReport(doc: ImageDocument) {

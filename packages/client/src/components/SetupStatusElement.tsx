@@ -1,15 +1,12 @@
 /**
- * setup-status shell element (.agents/notes/requirements/setup-state.md): badges the
+ * setup-status shell element (.agents/requirements/setup-state.md): badges the
  * number of setup items needing attention; click opens the checklist.
  */
 import { ListChecks } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import {
-  loadSetupChecklistDone,
-  SETUP_CHECKLIST_CHANGED_EVENT,
-  SetupChecklist,
-  useSetupStatus,
-} from '@/components/SetupChecklist';
+import { loadSetupChecklistDone } from '@/components/load-setup-checklist-done';
+import { SETUP_CHECKLIST_CHANGED_EVENT } from '@/components/SetupChecklist';
+import { SetupChecklist } from '@/components/setup-checklist';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,6 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useSetupStatus } from '@/components/use-setup-status';
 import { setupChecklistRemaining } from '@/lib/setup-checklist-remaining';
 
 export function SetupStatusElement() {

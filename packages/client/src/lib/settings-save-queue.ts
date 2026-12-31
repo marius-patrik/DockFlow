@@ -7,7 +7,7 @@ import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-sa
  * server `updatedAt` + record `version` used as the
  * optimistic-concurrency preconditions (`baseUpdatedAt` /
  * `baseVersion`, database.md §10). See
- * .agents/notes/requirements/async-ownership.md.
+ * .agents/requirements/async-ownership.md.
  */
 export const settingsSaveQueue = createRevisionedSaveQueue();
 

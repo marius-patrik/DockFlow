@@ -1,11 +1,12 @@
 /**
  * Dockflow verification system:
  * `bun run verify [--quick] [--no-headless] [--require-headless]
- *   [--shard=docs|static-tests|build|headless]`
+ *   [--shard=docs|static|tests|build|headless]`
  *
- * Runs, in order: docs presence, parity checkbox counts,
- * format check, lint, typecheck, unit tests (.dev/tests/unit, bun test),
- * build, smoke tests (.dev/scripts/*-smoke.ts), and headless screenshot/DOM
+ * Runs, in order: version manifests, secret scan, merge artefacts,
+ * generated doc index drift, checklist duplicates, format check, lint, typecheck,
+ * unit tests (.dev/tests/unit, bun test), build, smoke tests (smoke lane of
+ * .dev/scripts/smoke-registry.ts), and headless screenshot/DOM
  * + flow checks (.dev/scripts/e2e-flow.ts) when Chrome + the dev server are
  * available. Prints a pass/fail/skip summary; exit 1 if anything failed.
  * --quick skips build + headless. --require-headless (CI) turns a
@@ -19,16 +20,16 @@
  * not repeat it on the runner.
  * Nothing here
  * writes to the repo except build output (dist/) and a temp
- * screenshot. See .agents/notes/requirements/test-floor.md.
+ * screenshot. See .agents/requirements/test-floor.md.
  */
-import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { resolveChromeBin } from './chrome-bin';
-import { collectParityCounts, totalParityCounts } from './parity-count';
+import { checkVersionManifests } from './check-version-manifests';
+import { resolveChromeBin } from './resolve-chrome-bin';
+import { smokesInLane } from './smoke-registry';
 import { sectionsForShard, type VerifySection } from './verify-shards';
-import { checkVersionManifests } from './version-manifests';
 
 const root = path.resolve(import.meta.dir, '../..');
 const quick = process.argv.includes('--quick');
@@ -38,7 +39,7 @@ const shardArg =
   process.argv.find((a) => a.startsWith('--shard='))?.slice('--shard='.length) ?? null;
 const sections = sectionsForShard(shardArg);
 if (!sections) {
-  console.error(`unknown --shard=${shardArg} (docs|static-tests|build|headless|all)`);
+  console.error(`unknown --shard=${shardArg} (docs|static|tests|build|headless|all)`);
   process.exit(2);
 }
 const inSection = (section: VerifySection) => sections.has(section);
@@ -88,7 +89,8 @@ async function run(
     // their named zero/baseline condition) record warn, not fail,
     // and still echo their measured lines.
     record(name, opts.allowFail ? 'warn' : 'fail', `exit ${code}, ${secs}s`);
-    const lines = `${out}\n${err}`.trim().split('\n');
+    const ansi = new RegExp(String.fromCharCode(27) + '\\[[0-9;]*m', 'g');
+    const lines = `${out}\n${err}`.replace(ansi, '').trim().split('\n');
     if (opts.allowFail && opts.echo) {
       for (const line of lines) {
         if (opts.echo.test(line)) console.log(`    ${line}`);
@@ -97,7 +99,11 @@ async function run(
     }
     // Failure lines first (smoke FAILs / tsc errors sit far above the
     // tail), then the tail for context.
-    const failures = lines.filter((l) => /^(FAIL|.*\(fail\))|error TS\d+/.test(l)).slice(0, 40);
+    const failureIdx = lines
+      .map((l, i) => (/FAIL|\(fail\)|error TS\d+|error[: ]|Unhandled/.test(l) ? i : -1))
+      .filter((i) => i >= 0)
+      .slice(0, 40);
+    const failures = failureIdx.flatMap((i) => lines.slice(Math.max(0, i - 3), i + 4));
     const shown = [...failures, ...lines.slice(-15)];
     console.log(shown.map((l) => `    ${l}`).join('\n'));
     return false;
@@ -105,34 +111,6 @@ async function run(
     record(name, 'fail', String(e));
     return false;
   }
-}
-
-// --- Docs presence (no freshness gate: arbitrary commit count, 2026-12-29) -------------------------------------------
-// Artefacts live under .agents/ (decisions, plans, requirements, templates).
-const docFiles = [
-  '.agents/AGENTS.md',
-  '.agents/PRD.md',
-  '.agents/PLAN.md',
-  'PLAN.md',
-  '.agents/notes/decisions/README.md',
-];
-for (const f of inSection('docs') ? docFiles : []) {
-  record(`docs present: ${f}`, existsSync(path.join(root, f)) ? 'pass' : 'fail');
-}
-const adrCount = globSync('.agents/notes/decisions/[0-9]*.md', { cwd: root }).length;
-if (inSection('docs')) record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
-
-// --- Parity counts (informational; parity itself is not a gate yet) -----
-// Every .agents/notes/requirements/*.md discovered by listing, plus the styling/UX
-// checklists (.dev/scripts/parity-count.ts, §Y).
-if (inSection('docs')) {
-  const counts = collectParityCounts(root);
-  if (counts.length === 0) record('parity counts', 'fail', 'no parity files found');
-  for (const c of counts) {
-    record(`parity: ${c.file.replace(/^docs\//, '')}`, 'pass', `${c.done}/${c.total} checked`);
-  }
-  const total = totalParityCounts(counts);
-  record('parity: total', 'pass', `${total.done}/${total.total} checked (${total.open} open)`);
 }
 
 // --- Version manifest drift: one scheme, every manifest in
@@ -171,9 +149,7 @@ if (inSection('tests'))
     timeoutMs: 300_000,
   });
 
-// --- Quality zero gates + docs drift -------------------------------------
-// Defect counts must be zero; no ratchet baselines (2026-12-29).
-if (inSection('docs')) await run('quality zero gates', ['bun', '.dev/scripts/ratchets.ts']);
+// --- Static audits --------------------------------------------------------
 if (inSection('static'))
   await run('theme registry/CSS drift', ['bun', '.dev/scripts/theme-drift.ts']);
 // Generated plugin index drift (Cordis plan D4): the checked-in
@@ -182,6 +158,15 @@ if (inSection('static'))
   await run('generated plugin index drift', [
     'bun',
     '.dev/scripts/generate-plugin-index.ts',
+    '--check',
+  ]);
+// Generated settings defaults drift: the checked-in literal matches
+// settings.yaml (build/dev regenerate it; this gate catches a stale
+// copy landing without regeneration).
+if (inSection('static'))
+  await run('generated settings defaults drift', [
+    'bun',
+    '.dev/scripts/generate-settings-defaults.ts',
     '--check',
   ]);
 if (inSection('static'))
@@ -194,7 +179,6 @@ if (inSection('static'))
 // UUIDv7 — 32 legacy serial PKs allowlisted by name in db-audit.ts,
 // new user-visible tables must use uuidv7PrimaryKey() (issue #305).
 if (inSection('static')) await run('db audit', ['bun', '.dev/scripts/db-audit.ts']);
-if (inSection('docs')) await run('docs drift', ['bun', '.dev/scripts/docs-drift.ts']);
 // Import boundaries (autonomy item 4): client/server/db/lib zones;
 // runtime server/db/node imports stay out of client + shared lib.
 if (inSection('static'))
@@ -208,9 +192,26 @@ if (inSection('static')) await run('flaky quarantine', ['bun', '.dev/scripts/fla
 // Merge-artefact gate (autonomy item 17): no conflict markers, fused
 // whats-new entries, or duplicate/invalid JSON from parallel merges.
 if (inSection('docs')) await run('merge artefacts', ['bun', '.dev/scripts/merge-artefacts.ts']);
+// Generated doc indexes (issue #1730): the .agents/plans,
+// requirements, decisions, skills and agents README index blocks
+// match their directories + frontmatter; a hand-synced index drifts
+// (plans said 126, directory held 127). Dependency-free, so it
+// belongs to the docs shard; `bun run docs:index` regenerates.
+if (inSection('docs'))
+  await run('generated doc indexes drift', [
+    'bun',
+    '.dev/scripts/generate-doc-indexes.ts',
+    '--check',
+  ]);
 // Styling zero gate: hardcoded typography/spacing/icon values that
 // bypass the shared tokens must be zero; no baseline.
 if (inSection('static')) await run('styling zero gate', ['bun', '.dev/scripts/styling-ratchet.ts']);
+// No native components gate (issue #1719, refs #1001): app code uses
+// DockFlow components, never native select/textarea/dialog/button or
+// checkbox/text inputs; file/range/hidden inputs and vendor component
+// implementations are allowlisted with reasons in the script.
+if (inSection('static'))
+  await run('no native components', ['bun', '.dev/scripts/no-native-components.ts']);
 // Strict-plus flags (PLAN row 46): all adopted in tsconfig.json, so
 // this is instant and fails if a flag is dropped while its error
 // count is nonzero (then it measures via tsc, heavy-gate locally).
@@ -227,10 +228,10 @@ if (inSection('static'))
 // catch / fire-and-forget (silent-catch.ts GATED_SCOPES).
 if (inSection('static'))
   await run('silent-catch gate', ['bun', '.dev/scripts/silent-catch.ts', '--gate']);
-// Highlight-surfaces gate (PLAN row 39): migrated scopes paint
-// selected/active only through data-highlight-active; each tranche
-// adds its scope in highlight-surfaces.ts GATED_SCOPES. Bare scanner
-// run measures the remainder.
+// Highlight-surfaces gate (PLAN rows 2/39): every surface tree is
+// scanned for conditional bg-accent/bg-muted selected paint; the
+// measured set must equal the exact KNOWN_FINDINGS debt map in
+// highlight-surfaces.ts (new paint and stale entries both fail).
 if (inSection('static'))
   await run('highlight-surfaces gate', ['bun', '.dev/scripts/highlight-surfaces.ts', '--gate']);
 // Checklist duplicates: one item per title in every requirements
@@ -238,6 +239,23 @@ if (inSection('static'))
 // overclaim remaining work. Zero duplicates, dependency-free.
 if (inSection('docs'))
   await run('checklist duplicates', ['bun', '.dev/scripts/checklist-duplicate-titles.ts']);
+// Requirements state: checkbox state matches row text — no remainder
+// clause in a checked row, every implemented subset in an open row
+// names what remains (issue #1815).
+if (inSection('docs'))
+  await run('requirements state', ['bun', '.dev/scripts/requirements-state.ts']);
+// Requirements detail: rows state behaviour, not slice/date/branch/
+// count/path history; counts derive, never restate (issue #1816).
+if (inSection('docs'))
+  await run('requirements detail', ['bun', '.dev/scripts/requirements-detail.ts']);
+// Generated inventories: native commands, settings sections, and tRPC
+// namespaces defined exactly from their registries (issue #1817).
+if (inSection('docs'))
+  await run('requirements inventories', ['bun', '.dev/scripts/requirements-inventories.ts']);
+// Live work + plans coverage: every open issue has a row, every plan
+// maps to its requirements contract (issue #1821).
+if (inSection('docs'))
+  await run('requirements live work', ['bun', '.dev/scripts/requirements-live-work.ts']);
 // Panel density: fixed-height bypasses density CSS cannot reach must
 // be zero (--strict is the zero condition, not a threshold).
 if (inSection('static'))
@@ -306,22 +324,17 @@ if (inSection('build') && quick) {
 }
 
 // --- Smoke tests ----------------------------------------------------------
-// client-smoke drives the signed-in app in a real browser
-// (playwright-core + dev server): it belongs to the headless section
-// below, which installs that tooling in CI. Globbing it into the
-// build shard made that job fail with playwright not found.
-// Host smokes run in a full local verify (no shard / --shard=all).
-// A CI shard run leaves them to the smoke-container job, which runs
-// the identical glob inside the app image and gates via the Verify
-// aggregator (.dev/scripts/verify-aggregator.ts) — the suite runs
-// exactly once per CI run, in the container the app ships as.
+// Membership and lanes come from the smoke registry
+// (.dev/scripts/smoke-registry.ts): the smoke lane runs here, the
+// headless lane in the headless section below, manual never
+// automatically. Host smokes run in a full local verify (no shard /
+// --shard=all). A CI shard run leaves them to the smoke-container
+// job, which runs the same derived lane inside the app image and
+// gates via the Verify aggregator (.dev/scripts/verify-aggregator.ts)
+// — the suite runs exactly once per CI run, in the container the
+// app ships as.
 const hostSmokes = shardArg === null || shardArg === 'all';
-const smokes =
-  inSection('build') && hostSmokes
-    ? globSync('.dev/scripts/*-smoke.ts', { cwd: root })
-        .filter((s) => path.basename(s) !== 'client-smoke.ts')
-        .sort()
-    : [];
+const smokes = inSection('build') && hostSmokes ? smokesInLane('smoke', root) : [];
 if (inSection('build') && !hostSmokes)
   record(
     'smoke tests (app container)',
@@ -329,9 +342,9 @@ if (inSection('build') && !hostSmokes)
     'CI smoke-container job runs the suite in the app image; Verify requires it',
   );
 if (inSection('build') && hostSmokes && smokes.length === 0)
-  record('smoke tests', 'warn', 'none found');
+  record('smoke tests', 'fail', 'none found — empty smoke suite fails closed, never a green 0/0');
 for (const s of smokes) {
-  await run(`smoke: ${path.basename(s)}`, ['bun', 'run', s], { timeoutMs: 300_000 });
+  await run(`smoke: ${s.name}`, ['bun', 'run', s.path], { timeoutMs: s.timeoutMs });
 }
 
 // --- Headless screenshot/DOM check ---------------------------------------
@@ -365,93 +378,105 @@ if (inSection('headless') && noHeadless) {
     record('headless', requireHeadless ? 'fail' : 'skip', `dev server not reachable at ${url}`);
   else {
     const exe = chrome;
+    // CI shards the headless section across parallel jobs
+    // (DOCKFLOW_HEADLESS_PART); unset/all runs every part locally.
+    const headlessPart = process.env.DOCKFLOW_HEADLESS_PART ?? 'all';
+    const inPart = (...parts: string[]) => headlessPart === 'all' || parts.includes(headlessPart);
     const shot = path.join(tmpdir(), 'dockflow-verify.png');
-    const okShot = await run('headless screenshot', [
-      exe,
-      '--headless',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--window-size=1600,1000',
-      '--virtual-time-budget=15000',
-      `--screenshot=${shot}`,
-      url,
-    ]);
+    const okShot =
+      inPart('shell') &&
+      (await run('headless screenshot', [
+        exe,
+        '--headless',
+        '--no-sandbox',
+        '--disable-gpu',
+        '--window-size=1600,1000',
+        '--virtual-time-budget=15000',
+        `--screenshot=${shot}`,
+        url,
+      ]));
     if (okShot) {
       const size = existsSync(shot) ? statSync(shot).size : 0;
       record('headless screenshot non-empty', size > 5000 ? 'pass' : 'fail', `${size} bytes`);
     }
     // DOM contains the app shell (signed-out state is fine).
-    const proc = Bun.spawn(
-      [
-        exe,
-        '--headless',
-        '--no-sandbox',
-        '--disable-gpu',
-        '--virtual-time-budget=15000',
-        '--dump-dom',
-        url,
-      ],
-      { stdout: 'pipe', stderr: 'pipe' },
-    );
-    const [dom] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-    record(
-      'headless DOM renders shell',
-      dom.includes('Dockflow') && dom.length > 2000 ? 'pass' : 'fail',
-      `${dom.length} chars`,
-    );
+    if (inPart('shell')) {
+      const proc = Bun.spawn(
+        [
+          exe,
+          '--headless',
+          '--no-sandbox',
+          '--disable-gpu',
+          '--virtual-time-budget=15000',
+          '--dump-dom',
+          url,
+        ],
+        { stdout: 'pipe', stderr: 'pipe' },
+      );
+      const [dom] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
+      record(
+        'headless DOM renders shell',
+        dom.includes('Dockflow') && dom.length > 2000 ? 'pass' : 'fail',
+        `${dom.length} chars`,
+      );
+    }
     // Flow tests: sign in, open panels, settings change, terminal echo.
-    await run('headless flow tests (e2e)', ['bun', 'run', '.dev/scripts/e2e-flow.ts'], {
-      timeoutMs: 600_000,
-    });
+    if (inPart('flow'))
+      await run('headless flow tests (e2e)', ['bun', 'run', '.dev/scripts/e2e-flow.ts'], {
+        timeoutMs: 600_000,
+      });
     // Passkey enrol + sign-in ceremony with a virtual authenticator
     // against a spawned localhost API server (PLAN row 63): proves
     // RP ID/origin derivation and the Better Auth ceremony end to end.
-    await run(
-      'headless passkey ceremony (virtual authenticator)',
-      ['bun', 'run', '.dev/scripts/passkey-ceremony-e2e.ts'],
-      { timeoutMs: 300_000 },
-    );
-    // Automated client smoke: every menu, every panel, safe-click
-    // every labelled button; console/network blockers fail. The owner
-    // hand-tests only what needs their judgement.
-    await run(
-      'headless client smoke (menus/panels/buttons)',
-      ['bun', 'run', '.dev/scripts/client-smoke.ts'],
-      {
-        timeoutMs: 1_200_000,
-      },
-    );
+    if (inPart('flow'))
+      await run(
+        'headless passkey ceremony (virtual authenticator)',
+        ['bun', 'run', '.dev/scripts/passkey-ceremony-e2e.ts'],
+        { timeoutMs: 300_000 },
+      );
+    // Headless-lane smokes from the registry (client-smoke: every
+    // menu, every panel, safe-click every labelled button;
+    // console/network blockers fail). The owner hand-tests only
+    // what needs their judgement.
+    if (inPart('smoke'))
+      for (const s of smokesInLane('headless', root))
+        await run(`headless smoke: ${s.name}`, ['bun', 'run', s.path], {
+          timeoutMs: s.timeoutMs,
+        });
     // Interaction latency measurement (report only, no budget;
     // missing targets still fail).
-    await run('headless latency check', ['bun', 'run', '.dev/scripts/latency-check.ts'], {
-      timeoutMs: 300_000,
-      echo: /^(ok\s|FAIL|load shell|latency-check:)/,
-    });
+    if (inPart('shell'))
+      await run('headless latency check', ['bun', 'run', '.dev/scripts/latency-check.ts'], {
+        timeoutMs: 300_000,
+        echo: /^(ok\s|FAIL|load shell|latency-check:)/,
+      });
     // Geometry assertions (STYLING-ENGINE \u00a7Y) per built-in profile plus
     // the signed-in shell: junction spacing, region insets, dock
     // offset = setting, rail pitch = button + surface gap, min target.
-    await run(
-      'headless geometry probe',
-      ['bun', 'run', '.dev/scripts/geometry-probe-headless.ts'],
-      {
-        timeoutMs: 300_000,
-      },
-    );
+    if (inPart('geometry'))
+      await run(
+        'headless geometry probe',
+        ['bun', 'run', '.dev/scripts/geometry-probe-headless.ts'],
+        {
+          timeoutMs: 300_000,
+        },
+      );
     // Visual regression measurement (report only, no pixel budget:
     // drift numbers per profile surface echo into the log; missing
     // baselines, blank frames and capture failures still fail).
     // Baselines change only via --update --reviewed. Captures go to
     // a temp dir so verify never dirties the tree.
-    await run(
-      'headless visual regression',
-      [
-        'bun',
-        '.dev/scripts/visual-regression.ts',
-        '--out-dir',
-        path.join(tmpdir(), 'dockflow-visual'),
-      ],
-      { timeoutMs: 600_000, echo: /^visual-regression:/ },
-    );
+    if (inPart('geometry'))
+      await run(
+        'headless visual regression',
+        [
+          'bun',
+          '.dev/scripts/visual-regression.ts',
+          '--out-dir',
+          path.join(tmpdir(), 'dockflow-visual'),
+        ],
+        { timeoutMs: 600_000, echo: /^visual-regression:/ },
+      );
   }
 }
 

@@ -1,5 +1,5 @@
+import { computedThemeVar } from '@/lib/computed-theme-var';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
-import { computedThemeVar } from '@/lib/theme';
 import { findMinimizeTarget } from './find-minimize-target';
 import { minimizeKeyframes } from './minimize-keyframes';
 import { parseMotionDurationMs } from './parse-motion-duration-ms';
@@ -20,7 +20,7 @@ export interface AnimateWindowMinimizeOptions {
 
 /**
  * Play the minimize/restore effect on a floating window element
- * (contract .agents/notes/requirements/styling-minimize-effect.md). Duration, final
+ * (contract .agents/requirements/styling-minimize-effect.md). Duration, final
  * scale, genie skew and easing come from Motion theme vars. Returns
  * the running animation so a reverse action can cancel it; the
  * completion callback fires on finish, cancel and error alike, so

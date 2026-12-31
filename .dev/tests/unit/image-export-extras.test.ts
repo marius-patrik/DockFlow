@@ -11,7 +11,7 @@ import {
   planPackage,
   searchExportExtrasCases,
   workPathToSvgData,
-} from '../../../packages/client/src/lib/image-export-extras';
+} from '@dockflow/plugin-image/functions/image-export-extras';
 
 describe('image export extras catalogue', () => {
   test('summary counts handled/partial', () => {

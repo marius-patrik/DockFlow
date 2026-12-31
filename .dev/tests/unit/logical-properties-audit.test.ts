@@ -17,14 +17,14 @@ import path from 'node:path';
  * not mirror when the document direction flips.
  */
 const CONVERTED_SURFACES = [
-  'packages/client/src/components/AppSearchInput.tsx',
-  'packages/client/src/components/EditorBreadcrumbs.tsx',
+  'packages/lib/src/components/AppSearchInput.tsx',
+  'plugins/code/components/EditorBreadcrumbs.tsx',
   'packages/lib/src/components/FormErrorSummary.tsx',
-  'packages/client/src/components/GitHubBrowser.tsx',
+  'plugins/forge/components/GitHubBrowser.tsx',
   'packages/lib/src/components/NumericInput.tsx',
   'packages/lib/src/components/PanelSidebar.tsx',
   'plugins/layout/components/ShellEditPanel.tsx',
-  'packages/client/src/components/ThemeEditor.tsx',
+  'plugins/appearance/components/ThemeEditor.tsx',
   'packages/client/src/components/WindowOverview.tsx',
   'packages/client/src/components/WorkspaceInvites.tsx',
   'plugins/layout/components/shell-edit-generated-forms.tsx',
@@ -34,16 +34,16 @@ const CONVERTED_SURFACES = [
   'packages/lib/src/components/ui/badge.tsx',
   'packages/lib/src/components/ui/button.tsx',
   'packages/client/src/components/ui/command.tsx',
-  'packages/client/src/components/ui/dropdown-menu.tsx',
-  'packages/client/src/components/ui/field.tsx',
+  'packages/lib/src/components/ui/dropdown-menu.tsx',
+  'packages/lib/src/components/ui/field.tsx',
   'packages/client/src/components/ui/input-group.tsx',
   'packages/client/src/components/ui/menubar.tsx',
   'packages/lib/src/components/ui/popover.tsx',
   'packages/client/src/components/ui/preview-card.tsx',
-  'packages/client/src/components/ui/progress.tsx',
-  'packages/client/src/components/ui/scroll-area.tsx',
+  'packages/lib/src/components/ui/progress.tsx',
+  'packages/lib/src/components/ui/scroll-area.tsx',
   'packages/lib/src/components/ui/select.tsx',
-  'packages/client/src/components/ui/switch.tsx',
+  'packages/lib/src/components/ui/switch.tsx',
   'packages/client/src/components/ui/table.tsx',
   'packages/client/src/components/ui/tabs.tsx',
   'packages/lib/src/components/ui/toast.tsx',
@@ -331,7 +331,7 @@ const CLUSTER_POSITIONING_ALLOWANCE: Record<string, number> = {
 };
 
 /**
- * GitHub cluster (components/github, recursive) converts cluster-wide:
+ * GitHub cluster (forge plugin github, recursive) converts cluster-wide:
  * trailing actions `ml-auto` -> `ms-auto`, row labels `text-left` ->
  * `text-start`, reply/indent rails `ml-6 border-l pl-3` ->
  * `ms-6 border-s ps-3`, search icons `left-*` paired with input
@@ -343,13 +343,13 @@ const CLUSTER_POSITIONING_ALLOWANCE: Record<string, number> = {
  * twice by the classifier; the file-tree depth indent stays an
  * inline `paddingLeft` style keyed to JS tree geometry.
  */
-const GITHUB_CLUSTER_DIR = 'packages/client/src/components/github';
+const GITHUB_CLUSTER_DIR = 'plugins/forge/components/github';
 const GITHUB_ALLOWANCE: Record<string, number> = {
-  'packages/client/src/components/github/pr-files.tsx': 2,
+  'plugins/forge/components/github/pr-files.tsx': 2,
 };
 
 /**
- * Document/music/slide clusters (components/{document,music,slide},
+ * Document/music/slide clusters (plugin document/music/slide trees,
  * recursive) convert cluster-wide: trailing actions `ml-auto` ->
  * `ms-auto`, row/table labels `text-left`/`pr-*` -> `text-start`/
  * `pe-*`, indent rails `border-l-2 pl-2` -> `border-s-2 ps-2`,
@@ -372,18 +372,18 @@ const GITHUB_ALLOWANCE: Record<string, number> = {
  * (SlideShapeView).
  */
 const CHROME_CLUSTER_DIRS = [
-  'packages/client/src/components/document',
-  'packages/client/src/components/music',
-  'packages/client/src/components/slide',
+  'plugins/document/components/document',
+  'plugins/music/components/music',
+  'plugins/slide/components/slide',
 ];
 const CHROME_CLUSTER_ALLOWANCE: Record<string, number> = {
-  'packages/client/src/components/document/DocumentDrawBar.tsx': 1,
-  'packages/client/src/components/document/DocumentSymbolsBar.tsx': 2,
-  'packages/client/src/components/document/WysiwygEditorPage.tsx': 2,
-  'packages/client/src/components/music/music-now-playing.tsx': 1,
-  'packages/client/src/components/slide/SlideCanvas.tsx': 4,
-  'packages/client/src/components/slide/SlideParagraphSection.tsx': 1,
-  'packages/client/src/components/slide/SlideShapeView/part-02.tsx': 2,
+  'plugins/document/components/document/DocumentDrawBar.tsx': 1,
+  'plugins/document/components/document/DocumentSymbolsBar.tsx': 2,
+  'plugins/document/components/document/WysiwygEditorPage.tsx': 2,
+  'plugins/music/components/music/music-now-playing.tsx': 1,
+  'plugins/slide/components/slide/SlideCanvas.tsx': 4,
+  'plugins/slide/components/slide/SlideParagraphSection.tsx': 1,
+  'plugins/slide/components/slide/SlideShapeView/part-02.tsx': 2,
 };
 
 /**
@@ -399,8 +399,7 @@ const CHROME_CLUSTER_ALLOWANCE: Record<string, number> = {
  * The root exact allowance is keyed to mechanisms: `left-1/2`
  * centring paired with `-translate-x-1/2` (MruSwitcher,
  * WindowModeIndicator), prose the classifier counts (`right-click`
- * and friends in FileTree, GlobalContextMenu{,Host}, ShellLayout,
- * status-elements). The formerly deferred root chrome files
+ * and friends in GlobalContextMenu{,Host}, shell-region). The formerly deferred root chrome files
  * (AppSearchInput, EditorBreadcrumbs, FormErrorSummary,
  * GitHubBrowser, NumericInput, PanelSidebar, ShellEditPanel,
  * ThemeEditor, WindowOverview, WorkspaceInvites,
@@ -412,18 +411,13 @@ const CHROME_CLUSTER_ALLOWANCE: Record<string, number> = {
  */
 const ROOT_CLUSTER_DIR = 'packages/client/src/components';
 const ROOT_CLUSTER_ALLOWANCE: Record<string, number> = {
-  'packages/client/src/components/FileTree.tsx': 1,
   'packages/client/src/components/GlobalContextMenu.tsx': 3,
   'packages/client/src/components/GlobalContextMenuHost.tsx': 2,
   'packages/client/src/components/MruSwitcher.tsx': 1,
-  'packages/client/src/components/ShellLayout.tsx': 1,
   'packages/client/src/components/WindowModeIndicator.tsx': 1,
-  'packages/client/src/components/status-elements.tsx': 1,
+  'packages/client/src/components/shell-region.tsx': 1,
 };
-const ZERO_CLUSTER_DIRS = [
-  'packages/client/src/components/kicad',
-  'packages/client/src/components/video',
-];
+const ZERO_CLUSTER_DIRS = ['plugins/pcb/components/kicad', 'packages/client/src/components/video'];
 
 /**
  * Illustrator/source-control/settings/agent/blender/cad clusters
@@ -448,19 +442,22 @@ const ZERO_CLUSTER_DIRS = [
  * ColourPanel.
  */
 const PANEL_CLUSTER_DIRS = [
-  'packages/client/src/components/illustrator',
-  'packages/client/src/components/source-control',
-  'packages/client/src/components/settings',
-  'packages/client/src/components/agent',
-  'packages/client/src/components/blender',
-  'packages/client/src/components/cad',
+  'plugins/vector/components/illustrator',
+  'plugins/git/components/source-control',
+  'plugins/preferences/components',
+  'plugins/agent/components/agent',
+  'plugins/3d/components/blender',
+  'plugins/cad/components/cad',
 ];
 const PANEL_CLUSTER_ALLOWANCE: Record<string, number> = {
-  'packages/client/src/components/agent/markdown.tsx': 2,
-  'packages/client/src/components/illustrator/BrushesPanel.tsx': 2,
-  'packages/client/src/components/illustrator/ColourPanel.tsx': 1,
-  'packages/client/src/components/settings/SettingsForm.tsx': 2,
-  'packages/client/src/components/source-control/GitHubSection.tsx': 20,
+  'plugins/agent/components/agent/markdown.tsx': 2,
+  'plugins/preferences/components/SettingsForm.tsx': 2,
+  'plugins/preferences/components/SettingsPanel.tsx': 1,
+  'plugins/preferences/components/settings/SettingsForm.tsx': 2,
+  'plugins/git/components/source-control/GitHubSection.tsx': 20,
+  'plugins/vector/components/illustrator/AppearancePanel/swatches-panel.tsx': 1,
+  'plugins/vector/components/illustrator/BrushesPanel.tsx': 2,
+  'plugins/vector/components/illustrator/ColourPanel.tsx': 1,
 };
 
 /**
@@ -493,23 +490,29 @@ const SURFACE_CLUSTER_DIRS = [
   'packages/client/src/panels',
   'packages/client/src/components/ui',
   'packages/client/src/components/database',
-  'packages/client/src/components/browser',
-  'packages/client/src/components/image',
+  'plugins/browser/components/browser',
+  'plugins/image/components',
   'plugins/sheet/components',
   'plugins/diagram/components',
+  'plugins/vector/components',
+  'plugins/terminal/components',
+  'plugins/3d/components',
+  'plugins/pcb/components',
 ];
 const SURFACE_CLUSTER_ALLOWANCE: Record<string, number> = {
-  'packages/client/src/components/ui/alert-dialog.tsx': 1,
-  'packages/client/src/components/ui/sheet.tsx': 4,
-  'packages/client/src/components/ui/sidebar.tsx': 9,
-  'packages/client/src/panels/BlenderPanel.tsx': 2,
+  'plugins/3d/components/BlenderPanel.tsx': 2,
   'plugins/diagram/components/DiagramVisualEditor.tsx': 2,
   'plugins/diagram/components/diagram/DiagramCursorLayer.tsx': 1,
-  'packages/client/src/panels/KicadSchematicSection.tsx': 1,
-  'packages/client/src/panels/SettingsPanel.tsx': 1,
-  'packages/client/src/panels/illustrator-canvas.tsx': 3,
-  'packages/client/src/panels/illustrator-view.tsx': 2,
-  'packages/client/src/panels/terminal-panel/CommandHistoryOverlay.tsx': 1,
+  'plugins/pcb/components/KicadSchematicSection.tsx': 1,
+  'plugins/vector/components/illustrator-canvas.tsx': 3,
+  'plugins/vector/components/illustrator-view.tsx': 2,
+  // Illustrator panels sit in both the panel cluster and, via the
+  // vector plugin tree, this surface cluster; same allowance.
+  'plugins/vector/components/illustrator/AppearancePanel/swatches-panel.tsx': 1,
+  'plugins/vector/components/illustrator/BrushesPanel.tsx': 2,
+  'plugins/vector/components/illustrator/ColourPanel.tsx': 1,
+  'plugins/terminal/components/CommandHistoryOverlay.tsx': 1,
+  'plugins/terminal/components/terminal-panel/CommandHistoryOverlay.tsx': 1,
 };
 
 /**
@@ -540,27 +543,39 @@ const SURFACE_CLUSTER_ALLOWANCE: Record<string, number> = {
  */
 const FINAL_CLUSTER_DIRS = [
   'packages/client/src/components/AuthControls',
-  'packages/client/src/components/GitHubBrowser',
+  'plugins/forge/components/GitHubBrowser',
   'packages/client/src/components/PinnedApps',
   'packages/client/src/components/ProfileStackEditor',
   'packages/client/src/components/context-menu',
   'packages/client/src/components/declarative-layout',
-  'packages/client/src/components/keychain',
-  'packages/client/src/components/node-trash',
+  'plugins/keychain/components',
+  'plugins/explorer/components',
   'packages/client/src/components/panel-states',
   'plugins/document/components',
   'plugins/layout/components',
   'packages/lib/src/components',
   'packages/client/src/components/shell-elements',
-  'packages/client/src/components/vscode',
+  'plugins/code/components/vscode',
   'packages/client/src/lib',
 ];
 const FINAL_CLUSTER_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/PinnedApps/dock-geometry.tsx': 3,
   'packages/client/src/components/PinnedApps/part-01.tsx': 1,
-  'packages/client/src/components/PinnedApps/part-02.tsx': 3,
+  'packages/client/src/components/PinnedApps/pinned-app-button.tsx': 1,
+  'packages/lib/src/components/all-settings-form.tsx': 1,
+  'packages/lib/src/components/theme-variables-form.tsx': 2,
+  'packages/lib/src/components/ui/alert-dialog.tsx': 1,
   'packages/lib/src/components/ui/dialog.tsx': 1,
   'packages/lib/src/components/ui/resizable.tsx': 1,
+  'packages/lib/src/components/ui/sheet.tsx': 4,
+  'packages/lib/src/components/ui/sidebar.tsx': 9,
   'packages/lib/src/components/ui/tooltip.tsx': 2,
+  // The document plugin tree sits in both the chrome cluster and,
+  // via the whole plugin tree, this final cluster; same allowance.
+  'plugins/document/components/document/DocumentDrawBar.tsx': 1,
+  'plugins/document/components/document/DocumentSymbolsBar.tsx': 2,
+  'plugins/document/components/document/WysiwygEditorPage.tsx': 2,
+  'plugins/explorer/components/FileTree.tsx': 1,
 };
 
 function countPhysicalUtilities(source: string, pattern: RegExp = PHYSICAL): number {
@@ -788,7 +803,12 @@ describe('logical properties audit (PLAN 54)', () => {
       ...SURFACE_CLUSTER_DIRS,
       ...FINAL_CLUSTER_DIRS,
     ];
-    const directDirs = [...CLUSTER_DIRS, ROOT_CLUSTER_DIR, 'packages/client/src'];
+    const directDirs = [
+      ...CLUSTER_DIRS,
+      ROOT_CLUSTER_DIR,
+      'packages/client/src',
+      'packages/client/src/store',
+    ];
     const entries = readdirSync(path.join(root, 'packages/client/src'), {
       recursive: true,
     }) as string[];
@@ -811,13 +831,13 @@ describe('logical properties audit (PLAN 54)', () => {
     // Parsed class-token sets: exact utility tokens, not substrings.
     const tokens = (surface: string) =>
       new Set(readFileSync(path.join(root, surface), 'utf8').split(/[\s"'`]+/));
-    expect(tokens('packages/client/src/components/ui/switch.tsx')).toContain(
+    expect(tokens('packages/lib/src/components/ui/switch.tsx')).toContain(
       'rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)]',
     );
     const toast = tokens('packages/lib/src/components/ui/toast.tsx');
     expect(toast).toContain('sm:end-(--toast-offset)');
     expect(toast).toContain('sm:start-auto');
-    expect(tokens('packages/client/src/components/ui/dropdown-menu.tsx')).toContain(
+    expect(tokens('packages/lib/src/components/ui/dropdown-menu.tsx')).toContain(
       'rtl:data-[side=inline-end]:slide-in-from-right-2',
     );
     expect(tokens('packages/lib/src/components/ui/tooltip.tsx')).toContain(
@@ -855,17 +875,75 @@ describe('logical properties audit (PLAN 54)', () => {
     expect(actual).toEqual(allowances);
   }, 30_000);
 
+  test('panel/dialog/form inline styles use logical spacing keys (rows 83/84)', () => {
+    // Inline style objects bypass the Tailwind classifier: depth
+    // indents in panel/sidebar chrome use paddingInlineStart /
+    // marginInlineStart so trees mirror under rtl, and disclosure /
+    // pagination chevrons carry rtl:-scale-x-100. The exact
+    // allowance is keyed to mechanisms: the document editor's
+    // physical ruler offset (WysiwygEditorPage), authored slide
+    // text indents/bullet spacing (SlideShapeView), and the pinned
+    // dock's physical side placement (PinnedApps). Shell chrome
+    // (components root, shell-elements) is row 82 and out of scope.
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const InlinePhysical =
+      /\b(?:marginLeft|marginRight|paddingLeft|paddingRight)\s*:|textAlign\s*:\s*['"](?:left|right)['"]/g;
+    const dirs = [
+      ...new Set([
+        GITHUB_CLUSTER_DIR,
+        ...CHROME_CLUSTER_DIRS,
+        ...ZERO_CLUSTER_DIRS,
+        ...PANEL_CLUSTER_DIRS,
+        ...SURFACE_CLUSTER_DIRS,
+        ...FINAL_CLUSTER_DIRS.filter(
+          (dir) => dir !== 'packages/client/src/components/shell-elements',
+        ),
+      ]),
+    ];
+    const actual: Record<string, number> = {};
+    for (const dir of dirs) {
+      const entries = readdirSync(path.join(root, dir), {
+        recursive: true,
+      }) as string[];
+      for (const file of entries.sort()) {
+        if (!file.endsWith('.tsx')) continue;
+        const surface = `${dir}/${file}`;
+        const count = (readFileSync(path.join(root, surface), 'utf8').match(InlinePhysical) ?? [])
+          .length;
+        if (count > 0) actual[surface] = count;
+      }
+    }
+    expect(actual).toEqual({
+      'packages/client/src/components/PinnedApps/pinned-activity-bar.tsx': 2,
+      'plugins/document/components/document/WysiwygEditorPage.tsx': 1,
+      'plugins/explorer/components/FileTree.tsx': 1,
+      'plugins/explorer/components/FileTreeNodes.tsx': 2,
+      'plugins/slide/components/slide/SlideShapeView/paragraph-text.tsx': 4,
+      'plugins/slide/components/slide/SlideShapeView/part-01.tsx': 4,
+    });
+    const tokens = (surface: string) =>
+      new Set(readFileSync(path.join(root, surface), 'utf8').split(/[\s"'`]+/));
+    expect(
+      readFileSync(path.join(root, 'plugins/forge/components/github/pr-files.tsx'), 'utf8'),
+    ).toContain('paddingInlineStart:');
+    expect(
+      readFileSync(path.join(root, 'plugins/document/components/pdf/PdfSidebar.tsx'), 'utf8'),
+    ).toContain('paddingInlineStart:');
+    expect(tokens('plugins/agent/components/agent/message-view.tsx')).toContain('rtl:-scale-x-100');
+    expect(tokens('packages/lib/src/components/DatePicker.tsx')).toContain('rtl:-scale-x-100');
+  }, 30_000);
+
   test('root chrome surfaces mirror under rtl: search icon, unit suffix, aside and sidebar handles', () => {
     const root = path.join(import.meta.dir, '..', '..', '..');
     const tokens = (surface: string) =>
       new Set(readFileSync(path.join(root, surface), 'utf8').split(/[\s"'`]+/));
-    const search = tokens('packages/client/src/components/AppSearchInput.tsx');
+    const search = tokens('packages/lib/src/components/AppSearchInput.tsx');
     expect(search).toContain('start-2');
     expect(search).toContain('ps-7');
     const numeric = tokens('packages/lib/src/components/NumericInput.tsx');
     expect(numeric).toContain('end-2.5');
     expect(numeric).toContain('pe-10');
-    const github = tokens('packages/client/src/components/GitHubBrowser.tsx');
+    const github = tokens('plugins/forge/components/GitHubBrowser.tsx');
     expect(github).toContain('border-e');
     expect(github).toContain('ms-auto');
     const sidebar = tokens('packages/lib/src/components/PanelSidebar.tsx');

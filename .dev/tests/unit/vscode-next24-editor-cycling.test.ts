@@ -1,17 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { editorInTabOrder } from '@dockflow/plugin-code/functions/editor-tab-cycle';
+import { VSCODE_COMMAND_ALIASES } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 import { parse as parseYaml } from 'yaml';
-import { editorInTabOrder } from '@/lib/editor-tab-cycle';
-import { VSCODE_COMMAND_ALIASES } from '@/lib/vscode-command-aliases';
 
 function overrides(path: string): Record<string, string> {
-  const doc = path.endsWith('.yaml')
-    ? (parseYaml(readFileSync(path, 'utf8')) as {
-        settings: Record<string, Record<string, string>>;
-      })
-    : (JSON.parse(readFileSync(path, 'utf8')) as {
-        settings: Record<string, Record<string, string>>;
-      });
+  const doc = parseYaml(readFileSync(path, 'utf8')) as {
+    settings: Record<string, Record<string, string>>;
+  };
   return doc.settings['keybindings.overrides'] ?? {};
 }
 
@@ -42,16 +38,29 @@ describe('vscode next24 editor cycling (§16/§18)', () => {
     );
   });
 
-  test('VS Code keymap binds pagedown/pageup + explicit MRU tab, yaml=json', () => {
+  test('VS Code keymap binds pagedown/pageup + explicit MRU tab', () => {
     const yamlMap = overrides('.data/resourcepacks/vscode/profiles/keybindings.yaml');
-    const jsonMap = overrides('.data/resourcepacks/vscode/profiles/vscode-keybindings.json');
-    for (const map of [yamlMap, jsonMap]) {
+    for (const map of [yamlMap]) {
       expect(map['workbench.action.nextEditor']).toBe('mod+pagedown');
       expect(map['workbench.action.previousEditor']).toBe('mod+pageup');
       expect(map['window.next-editor']).toBe('mod+tab');
       expect(map['window.previous-editor']).toBe('mod+shift+tab');
     }
-    const bindings = Object.values(yamlMap).filter(Boolean);
-    expect(new Set(bindings).size).toBe(bindings.length);
+    // A binding may repeat only across disjoint scopes (one
+    // claimant gated on editorTextFocus, the other ungated).
+    const doc = parseYaml(
+      readFileSync('.data/resourcepacks/vscode/profiles/keybindings.yaml', 'utf8'),
+    ) as { settings: Record<string, Record<string, string>> };
+    const whenClauses = doc.settings['keybindings.whenClauses'] ?? {};
+    const claims = new Map<string, string[]>();
+    for (const [id, binding] of Object.entries(yamlMap)) {
+      if (!binding) continue;
+      claims.set(binding, [...(claims.get(binding) ?? []), id]);
+    }
+    for (const claimants of claims.values()) {
+      if (claimants.length === 1) continue;
+      expect(claimants).toHaveLength(2);
+      expect(claimants.map((id) => whenClauses[id] ?? '').sort()).toEqual(['', 'editorTextFocus']);
+    }
   });
 });

@@ -3,7 +3,7 @@ import {
   FILTER_GROUPS,
   filterById,
   filterCatalogueSummary,
-} from '@dockflow/client/lib/image-filter-catalogue';
+} from '@dockflow/plugin-image/functions/image-filter-catalogue';
 import { applyFilterRaw, type FilterId } from './image-filters';
 
 /**
@@ -12,7 +12,7 @@ import { applyFilterRaw, type FilterId } from './image-filters';
  * destructive, smart (50% opacity, must attenuate), and masked (left-half
  * selection, right half must stay byte-identical) — plus a determinism
  * re-run and alpha preservation. Contract:
- * .agents/notes/plans/image-filter-verification.md.
+ * .agents/plans/image-filter-verification.md.
  */
 
 export { filterCatalogueSummary };
