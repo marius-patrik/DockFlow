@@ -12,6 +12,15 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
   inside a `<p>` is a hydration error — icon+text rows are `<div>`.
   Gate: `.dev/tests/unit/p-nesting.test.ts` (also covers p-rendering
   description primitives).
+- A measured row's width basis is a function of its content only, <!-- req:gotchas-0032 -->
+  never of the overflow partition outcome: adding the "More"
+  button's width once something overflowed fed the global toolbar's
+  ResizeObserver a larger allocation, which un-overflowed the row,
+  which shrank it again — the titlebar jiggled 30px side to side
+  forever (#1831). The partition reserves the More button inside
+  the allocation; `available` is the fractional `contentRect`
+  width, matching the fractional rect-measured button widths
+  (integer `clientWidth` overflows a fractional row by an epsilon).
 - Base UI trigger wrappers overwrite `data-slot` — target <!-- req:gotchas-0004 -->
   `[data-sidebar="menu-button"]` etc., not `data-slot`, for sidebar CSS.
 - Floating windows float over the whole UI: Dockview clamps drag/resize <!-- req:gotchas-0005 -->

@@ -421,6 +421,7 @@ export const LIB_SEGMENTS = new Set([
   'toolbar-button-label.ts',
   'toolbar-customisation',
   'toolbar-focus.ts',
+  'toolbar-row-total-px.ts',
   'toolbar.ts',
   'transient-motion.ts',
   'trash-retention',
