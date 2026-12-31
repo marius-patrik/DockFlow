@@ -1,4 +1,6 @@
-# Dockflow desktop supervisor: keeps db+api+dev running, auto-updates to latest origin/dev.
+# Dockflow desktop supervisor: keeps db+api running, auto-updates to latest origin/dev.
+# The web client is not served on this host (Patrik, 2026-12-31: "stop serving
+# the web client"); the native Tauri app is the client, API+DB stay up.
 # Dedicated checkout only - local package.json/bun.lock trust edits are reset on update.
 $ErrorActionPreference = 'Continue'
 $Repo = 'C:\Users\patrik\dockflow'
@@ -6,6 +8,10 @@ $Ops = 'C:\Users\patrik\dockflow-ops'
 $Logs = Join-Path $Ops 'logs'
 $Bun = 'C:\Users\patrik\.bun\bin\bun.exe'
 $Git = 'C:\Program Files\Git\cmd\git.exe'
+# Web-client serving is off and stays off across restarts and updates:
+# Ensure-Stack stops a running dev client instead of starting one, and
+# health is read from the API directly, never through the dev proxy.
+$ServeWebClient = $false
 New-Item -ItemType Directory -Force -Path $Logs | Out-Null
 
 # single instance
@@ -57,7 +63,7 @@ function Ensure-Env {
       'DATABASE_URL=postgres://dockflow:dockflow@127.0.0.1:5432/dockflow'
       'API_PORT=3001'
       "BETTER_AUTH_SECRET=$secret"
-      'BETTER_AUTH_URL=http://127.0.0.1:5173'
+      'BETTER_AUTH_URL=http://127.0.0.1:3001'
     ) | Set-Content -Path $envFile -Encoding ascii
     Log 'created .env'
   }
@@ -88,7 +94,7 @@ function Db-Push {
 }
 function Health {
   try {
-    $r = Invoke-WebRequest -Uri 'http://127.0.0.1:5173/api/health' -TimeoutSec 6 -UseBasicParsing
+    $r = Invoke-WebRequest -Uri 'http://127.0.0.1:3001/api/health' -TimeoutSec 6 -UseBasicParsing
     return ($r.StatusCode -eq 200 -and $r.Content -match '"ok":true')
   } catch { return $false }
 }
@@ -105,9 +111,16 @@ function Ensure-Stack($pushDb) {
     Start-Svc 'api' @('run','server') | Out-Null
     if (-not (Wait-Port 3001 60)) { Log 'api did not come up' }
   }
-  if (-not (Test-Port 5173)) {
-    Start-Svc 'dev' @('run','dev') | Out-Null
-    if (-not (Wait-Port 5173 90)) { Log 'dev did not come up' }
+  if ($ServeWebClient) {
+    if (-not (Test-Port 5173)) {
+      Start-Svc 'dev' @('run','dev') | Out-Null
+      if (-not (Wait-Port 5173 90)) { Log 'dev did not come up' }
+    }
+  } elseif (Test-Port 5173) {
+    Log 'web client serving disabled, stopping dev client on 5173'
+    Stop-Svc 'dev'
+    Start-Sleep 2
+    if (Test-Port 5173) { Log 'dev client still listening on 5173 after stop' }
   }
   for ($i = 0; $i -lt 30; $i++) { if (Health) { Log 'health ok'; return $true }; Start-Sleep 2 }
   Log 'health FAILED'
@@ -123,8 +136,8 @@ function Clear-StaleGitLock {
   }
 }
 function Update-Dev {
-  # Restart only what changed: client-only merges ff under the running
-  # Rsbuild dev server and apply via HMR (page/session untouched). API
+  # Restart only what changed. The web client is not served, so
+  # client-only merges need no restart at all. API
   # restarts only for server/db/deps, batched max 1 per 10 min;
   # db:push only for schema; install only for lockfile/package.
   Clear-StaleGitLock
@@ -194,8 +207,10 @@ while ($true) {
   try {
     if (-not (Health)) {
       Log 'health check failed, ensuring stack'
-      # restart whichever layer is down; if ports up but unhealthy, restart api+dev
-      if ((Test-Port 3001) -and (Test-Port 5173)) { Log 'ports up but unhealthy: restarting db+api+dev (db may refuse new connections while listening)'; Stop-Svc 'dev'; Stop-Svc 'api'; Stop-Svc 'db'; Start-Sleep 2 }
+      # restart whichever layer is down; if the API port is up but
+      # unhealthy, restart db+api (db may refuse new connections while
+      # listening). Stop-Svc 'dev' enforces web-client serving off.
+      if (Test-Port 3001) { Log 'api port up but unhealthy: restarting db+api'; Stop-Svc 'dev'; Stop-Svc 'api'; Stop-Svc 'db'; Start-Sleep 2 }
       Ensure-Stack $false | Out-Null
     }
   } catch { Log "ensure error: $_" }

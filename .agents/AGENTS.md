@@ -18,9 +18,10 @@ Dockflow: desktop-style web app for anyone (Tauri native shell in
 `apps/native/`, never Electron; Rust CLI bootstrap in `apps/cli/` with
 clap, Rust TUI bootstrap in `apps/tui/` with ratatui), AGPL-3.0-only
 (`LICENSE`; dual licence later), public repo. Agents/dev run on a
-development VM; the live client is served from the configured serving
-host (`.dev/ops/host/`, tailnet-only via Tailscale Serve where
-configured), auto-updating to `origin/dev`. Landing rules: § Landing.
+development VM; the desktop host supervisor (`.dev/ops/desktop/`)
+keeps API+DB auto-updating to `origin/dev` and does not serve the web
+client — the native Tauri app is the client (Patrik, 2026-12-31).
+Landing rules: § Landing.
 
 ## Stack
 
