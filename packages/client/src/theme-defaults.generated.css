@@ -409,6 +409,8 @@
   --secondary-panel-default-width: 320px;
   --secondary-sidebar-default-width: 280px;
   --secondary-panel-min-size: 96px;
+  --panel-min-width: 240px;
+  --panel-min-height: 160px;
   --secondary-panel-max-size: 0px;
   --sash-line-width: 2px;
   --sash-hit-extent: 12px;

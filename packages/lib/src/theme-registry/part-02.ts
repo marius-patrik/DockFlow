@@ -274,6 +274,11 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     4,
   ),
   length('Shell', 'secondary-panel-min-size', 'Secondary area min size', '96px', 48, 400, 4),
+  // Panel minimum size (#1842): Dockview constraints for grid/floating
+  // panels, read live in the panel registry; 0 opts out. Edge areas
+  // keep the secondary min size on their resized axis.
+  length('Shell', 'panel-min-width', 'Panel min width (0 = none)', '240px', 0, 640, 4),
+  length('Shell', 'panel-min-height', 'Panel min height (0 = none)', '160px', 0, 480, 4),
   length(
     'Shell',
     'secondary-panel-max-size',

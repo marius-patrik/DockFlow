@@ -22,6 +22,7 @@ describe('reserved space (CLS, UX §10)', () => {
       '.overflow-scroll',
       '.overflow-y-scroll',
       '.overflow-x-scroll',
+      '.xterm .xterm-viewport',
     ]);
   });
 
