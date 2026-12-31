@@ -258,7 +258,7 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
         <DropdownMenuContent
           side={region === 'statusbar' ? 'top' : 'bottom'}
           align="end"
-          className="max-h-[70vh] overflow-y-auto"
+          className="max-h-[min(70vh,var(--available-height))] overflow-y-auto"
         >
           {item.menu.map((entry) => (
             <div key={entry.id}>
@@ -414,7 +414,7 @@ export function NotificationsStatusElement({ region }: StatusElementProps) {
       <DropdownMenuContent
         side={region === 'statusbar' ? 'top' : 'bottom'}
         align="end"
-        className="max-h-[70vh] w-80 overflow-y-auto"
+        className="max-h-[min(70vh,var(--available-height))] w-80 overflow-y-auto"
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel data-notification-center-header>Notifications</DropdownMenuLabel>

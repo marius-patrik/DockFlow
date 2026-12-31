@@ -65,7 +65,7 @@ export function ToolbarMenubarItems({ items }: { items: ToolbarAction[] }) {
                 {item.icon ? <item.icon /> : null}
                 <ActionLabel item={item} />
               </MenubarSubTrigger>
-              <MenubarSubContent className="max-h-[70vh] overflow-y-auto">
+              <MenubarSubContent className="max-h-[min(70vh,var(--available-height))] overflow-y-auto">
                 <ToolbarMenubarItems items={item.submenu} />
               </MenubarSubContent>
             </MenubarSub>
@@ -112,7 +112,7 @@ export function ToolbarDropdownItems({ items }: { items: ToolbarAction[] }) {
                 {item.icon ? <item.icon /> : null}
                 <ActionLabel item={item} />
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="max-h-[70vh] overflow-y-auto">
+              <DropdownMenuSubContent className="max-h-[min(70vh,var(--available-height))] overflow-y-auto">
                 <ToolbarDropdownItems items={item.submenu} />
               </DropdownMenuSubContent>
             </DropdownMenuSub>
