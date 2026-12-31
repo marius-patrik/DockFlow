@@ -14091,14 +14091,14 @@
         ["terminal-0015", "heading", "none", 63, "terminal-0013", 2],
         ["terminal-0016", "bullet", "none", 65, "terminal-0015", null],
         ["terminal-0017", "bullet", "none", 67, "terminal-0015", null],
-        ["terminal-0018", "bullet", "none", 71, "terminal-0015", null],
-        ["terminal-0019", "heading", "none", 75, "terminal-0015", 2],
-        ["terminal-0020", "prose", "none", 77, "terminal-0019", null],
-        ["terminal-0021", "heading", "none", 83, "terminal-0019", 2],
-        ["terminal-0022", "bullet", "none", 85, "terminal-0021", null],
-        ["terminal-0023", "bullet", "none", 87, "terminal-0021", null],
-        ["terminal-0024", "bullet", "none", 90, "terminal-0021", null],
-        ["terminal-0025", "bullet", "none", 94, "terminal-0021", null]
+        ["terminal-0018", "bullet", "none", 81, "terminal-0015", null],
+        ["terminal-0019", "heading", "none", 85, "terminal-0015", 2],
+        ["terminal-0020", "prose", "none", 87, "terminal-0019", null],
+        ["terminal-0021", "heading", "none", 93, "terminal-0019", 2],
+        ["terminal-0022", "bullet", "none", 95, "terminal-0021", null],
+        ["terminal-0023", "bullet", "none", 97, "terminal-0021", null],
+        ["terminal-0024", "bullet", "none", 100, "terminal-0021", null],
+        ["terminal-0025", "bullet", "none", 104, "terminal-0021", null]
       ]
     },
     {
