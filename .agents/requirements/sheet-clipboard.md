@@ -34,7 +34,7 @@ double-click lock, Flash Fill, fill-handle drag options.
 
 ## Contract <!-- req:sheet-clipboard-0013 -->
 
-Pure engine `packages/client/src/lib/sheet-clipboard.ts` over `SheetWorkbook` <!-- req:sheet-clipboard-0014 -->
+Pure engine `plugins/sheet/functions/sheet-clipboard.ts` over `SheetWorkbook` <!-- req:sheet-clipboard-0014 -->
 (server-side processing rule: procedures run it; the panel renders
 options, holds the copy payload, and applies the returned workbook):
 

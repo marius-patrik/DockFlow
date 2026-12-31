@@ -29,7 +29,7 @@ through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract <!-- req:sheet-audit-0010 -->
 
-Model (`packages/client/src/lib/sheet-model.ts`), defaulted so old saves stay valid: <!-- req:sheet-audit-0011 -->
+Model (`plugins/sheet/functions/sheet-model.ts`), defaulted so old saves stay valid: <!-- req:sheet-audit-0011 -->
 
 <!-- req:sheet-audit-0012 -->
 
