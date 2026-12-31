@@ -766,6 +766,7 @@ export function typecheckShards(
   }
   shards.scripts = ['.dev/scripts'];
   shards.tests = ['.dev/tests', 'rsbuild.config.ts', 'drizzle.config.ts'];
+  shards.explorer = ['.dev/explorer'];
   return shards;
 }
 

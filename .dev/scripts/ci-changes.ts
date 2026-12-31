@@ -17,6 +17,7 @@
  * $GITHUB_OUTPUT.
  */
 import { appendFileSync } from 'node:fs';
+import { explorerShardCount } from '../explorer/space';
 import { poolRunner } from './ci-runner-allocator';
 
 if (import.meta.main) {
@@ -35,10 +36,23 @@ if (import.meta.main) {
     ...Array.from({ length: smokeShards }, (_, i) => ({
       part: 'smoke',
       smoke_shard: `${i}/${smokeShards}`,
+      explorer_shard: '',
     })),
-    { part: 'flow', smoke_shard: '' },
-    { part: 'geometry', smoke_shard: '' },
-    { part: 'shell', smoke_shard: '' },
+    { part: 'flow', smoke_shard: '', explorer_shard: '' },
+    { part: 'geometry', smoke_shard: '', explorer_shard: '' },
+    { part: 'shell', smoke_shard: '', explorer_shard: '' },
+    // Explorer (issue #1735): one frontier-empty cell gates today.
+    // EXPLORER_FULL=1 expands to the full panel x profile x data
+    // space, sharded by the computed count; matrix jobs are the
+    // work-stealing queue. Smoke is replaced only once a full run
+    // is proven, so full stays opt-in until then.
+    ...(process.env.EXPLORER_FULL === '1'
+      ? Array.from({ length: explorerShardCount() }, (_, i) => ({
+          part: 'explorer',
+          smoke_shard: '',
+          explorer_shard: `${i}/${explorerShardCount()}`,
+        }))
+      : [{ part: 'explorer', smoke_shard: '', explorer_shard: '' }]),
   ];
   console.log(`portable_runner=${JSON.stringify(runner)}`);
   if (GITHUB_OUTPUT)

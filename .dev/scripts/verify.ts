@@ -454,6 +454,13 @@ if (inSection('headless') && noHeadless) {
         await run(`headless smoke: ${s.name}`, ['bun', 'run', s.path], {
           timeoutMs: s.timeoutMs,
         });
+    // Exhaustive explorer cell (issue #1735): frontier-empty
+    // certificate or named remainder; findings fail. Full space
+    // via EXPLORER_FULL=1 + EXPLORER_SHARD from the CI matrix.
+    if (inPart('explorer'))
+      await run('headless explorer (frontier-empty cell)', ['bun', 'run', '.dev/explorer/run.ts'], {
+        timeoutMs: 1_200_000,
+      });
     // Interaction latency measurement (report only, no budget;
     // missing targets still fail).
     if (inPart('shell'))
