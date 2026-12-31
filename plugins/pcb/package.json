@@ -143,7 +143,6 @@
   },
   "dependencies": {
     "@dockflow/lib": "workspace:*",
-    "@dockflow/plugin-browser": "workspace:*",
     "@dockflow/plugin-vector": "workspace:*",
     "@tanstack/react-query": "^5.108.10",
     "cn": "^0.5.2",

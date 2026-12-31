@@ -1,4 +1,3 @@
-import { ignoreCaughtError } from '../../../../packages/lib/src/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';

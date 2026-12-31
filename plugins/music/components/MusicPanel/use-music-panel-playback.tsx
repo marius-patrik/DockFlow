@@ -1,4 +1,3 @@
-import { fireAndForget } from '../../../../packages/lib/src/caught-error/fire-and-forget';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { toast } from '@dockflow/lib/components/ui/toast';

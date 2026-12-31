@@ -1,4 +1,3 @@
-import { ImagePanelNavigator } from '../../../packages/client/src/panels/ImagePanelNavigator';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { TeachEmptyState } from '@dockflow/lib/components/panel-states/TeachEmptyState';
 import { Tip } from '@dockflow/lib/components/Tip';
