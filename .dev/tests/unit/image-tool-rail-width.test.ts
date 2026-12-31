@@ -1,19 +1,31 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { THEME_VARIABLES as CLIENT_THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
 import { THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
 import { renderThemeDefaultsCss } from '../../scripts/generate-theme-css';
+import { tsStructure } from '../../scripts/ts-structure';
 
 const root = path.resolve(import.meta.dir, '../../..');
-const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 
 describe('image tool rail width token (#1837, rail icons clipped)', () => {
-  test('rail width is an adjustable theme variable rendered into the CSS defaults', () => {
-    const variable = THEME_VARIABLES.find((entry) => entry.name === '--image-tool-rail-width');
-    expect(variable?.group).toBe('Image');
-    expect(variable?.type).toBe('length');
-    expect(variable?.dark).toBe('4rem');
-    expect(variable?.light).toBe('4rem');
+  test('rail width is an adjustable theme variable in both registries, rendered into the CSS defaults', () => {
+    const expected = {
+      group: 'Image',
+      name: '--image-tool-rail-width',
+      label: 'Tool rail width',
+      type: 'length',
+      dark: '4rem',
+      light: '4rem',
+      min: 3,
+      max: 8,
+      step: 0.25,
+      unit: 'rem',
+    };
+    // The client registry drives the ThemeEditor; the lib registry
+    // renders the generated CSS defaults. Both carry the token.
+    expect(CLIENT_THEME_VARIABLES.find((entry) => entry.name === expected.name)).toEqual(expected);
+    expect(THEME_VARIABLES.find((entry) => entry.name === expected.name)).toEqual(expected);
 
     const rendered = renderThemeDefaultsCss(THEME_VARIABLES);
     const rootBlock = rendered.slice(
@@ -29,27 +41,32 @@ describe('image tool rail width token (#1837, rail icons clipped)', () => {
     expect(declarations.get('--image-tool-rail-width')).toBe('4rem');
   });
 
-  test('default geometry: content box fits the icon button, old w-12 did not', () => {
+  test('default geometry: content box fits the icon button exactly', () => {
     // Default 14px root: rail - p-1 padding - border-e - scrollbar
-    // gutters (--scrollbar-width 10px). Old rail: 42 - 7 - 1 - 10 =
-    // 24px for a 28px (size-8) button, clipped both sides. New rail
-    // reserves both gutters symmetrically: 56 - 7 - 1 - 20 = 28px.
+    // gutters (--scrollbar-width 10px, reserved on both edges so the
+    // items stay centred): 56 - 7 - 1 - 20 = 28px, exactly the
+    // size-8 icon button. Children fill the content box, so narrower
+    // token values shrink the targets instead of clipping them.
     const rootPx = 14;
-    const buttonPx = 2 * rootPx;
-    const oldContentPx = 3 * rootPx - 0.5 * rootPx - 1 - 10;
-    const newContentPx = 4 * rootPx - 0.5 * rootPx - 1 - 2 * 10;
-    expect(oldContentPx).toBeLessThan(buttonPx);
-    expect(newContentPx).toBeGreaterThanOrEqual(buttonPx);
+    const railRem = Number.parseFloat(
+      THEME_VARIABLES.find((entry) => entry.name === '--image-tool-rail-width')?.dark ?? '',
+    );
+    const contentPx = railRem * rootPx - 0.5 * rootPx - 1 - 2 * 10;
+    expect(contentPx).toBe(2 * rootPx);
   });
 
-  test('rail children derive from the content box and pickers are compact', () => {
-    const source = read('plugins/image/components/ImagePanelCanvasSection.tsx');
-    expect(source).toContain('w-(--image-tool-rail-width)');
-    expect(source).toContain('[scrollbar-gutter:stable_both-edges]');
-    expect(source).toContain('min-h-0 shrink-0');
-    expect(source).toContain('overflow-x-hidden overflow-y-auto');
-    // No fixed-width rail and no full (hex-input) colour picker in it.
-    expect(source).not.toContain('flex w-12 flex-col');
-    expect(source.match(/<ColorPicker\s+compact/g)).toHaveLength(2);
+  test('rail derives its width from the token and pickers are compact', () => {
+    const structure = tsStructure(
+      readFileSync(path.join(root, 'plugins/image/components/ImagePanelCanvasSection.tsx'), 'utf8'),
+    );
+    expect(structure.jsxUsages.filter((usage) => usage.startsWith('div role="toolbar"'))).toEqual([
+      'div role="toolbar" aria-label="Image tools" className="flex w-(--image-tool-rail-width) min-h-0 shrink-0 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto border-e p-1 [scrollbar-gutter:stable_both-edges]"',
+    ]);
+    // Compact swatch-only pickers filling the rail content box: the
+    // full picker carries a hex text input far wider than the rail.
+    expect(structure.jsxUsages.filter((usage) => usage.startsWith('ColorPicker'))).toEqual([
+      'ColorPicker compact value={color} onChange={setColor} label="Foreground colour" className="w-full shrink-0 [&>button]:w-full"',
+      'ColorPicker compact value={bgColor} onChange={setBgColor} label="Background colour" className="w-full shrink-0 [&>button]:w-full"',
+    ]);
   });
 });
