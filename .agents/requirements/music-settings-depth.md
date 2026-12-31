@@ -24,7 +24,7 @@ Per-account `music.*` settings keys: <!-- req:music-settings-depth-0004 -->
 
 ## Engine <!-- req:music-settings-depth-0007 -->
 
-Pure engine `packages/client/src/lib/music-settings-depth.ts`: <!-- req:music-settings-depth-0008 -->
+Pure engine : <!-- req:music-settings-depth-0008 -->
 
 - `parseLibraryRoots(value)` / `addLibraryRoot` / `removeLibraryRoot` <!-- req:music-settings-depth-0009 -->
   / `toggleLibraryRoot` — junk-tolerant, validation reasons plain.

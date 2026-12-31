@@ -38,7 +38,7 @@ contract not stated there.
   gates require zero defects — ratchets/baselines are not the
   mechanism for new defects.
 - [x] Docs drift gate: ADR index completeness + status, broken links <!-- req:autonomy-0010 -->
-  in loaded docs (`.dev/scripts/docs-drift.ts`, in verify).
+  in loaded docs (, in verify).
 - [x] Frozen acceptance tests, hash-pinned, spec-derived <!-- req:autonomy-0011 -->
   (`.dev/tests/acceptance/` + manifest, in verify). Implementer edits
   to frozen tests are tier 3.

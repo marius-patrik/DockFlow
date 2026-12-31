@@ -49,7 +49,7 @@ Deterministic (seeded), selection-aware via the existing mask blend in <!-- req:
 Honest scope: artistic/sketch/texture filters are deterministic <!-- req:image-filter-verification-0018 -->
 approximations of Adobe's proprietary algorithms, verified by behaviour
 (changes the reference, deterministic, smart = attenuated, mask-respecting),
-not pixel-identical output. Compound §35 boxes stay unchecked.
+not pixel-identical output. Compound § stay unchecked.
 
 ## Verification <!-- req:image-filter-verification-0019 -->
 

@@ -56,7 +56,6 @@ Watch Window add/remove + rows), EN/CS/SK i18n (`sheet.audit.*`).
 Workbook extras preserve `watches`; per-sheet extras preserve
 `showFormulas` across Univer snapshots.
 
-
 ## Verification <!-- req:sheet-audit-0016 -->
 
 Unit tests `.dev/tests/unit/sheet-audit.test.ts` (trace levels + defined <!-- req:sheet-audit-0017 -->

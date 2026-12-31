@@ -182,7 +182,7 @@ SSH identity belongs to the account.
   probe/open materialise once into `data/video-cache/remote` keyed
   by host+path+size+mtime. Binary transport is
   `packages/server/src/hosts/remote-source.ts`; DB forwarding is
-  `packages/server/src/hosts/db-forward.ts`.
+  .
 - [x] Host-access gate on every procedure including list (hostnames <!-- req:remote-0034 -->
   are infrastructure data). Remote paths are data, quoted; `.env`
   read refusal applies on remote reads too.
@@ -206,7 +206,7 @@ SSH identity belongs to the account.
 
 A remote server is a whole Dockflow environment, distinct from an SSH <!-- req:remote-0038 -->
 host a server can reach. The client owns the registry
-(`packages/client/src/lib/remote-servers/`).
+().
 
 - [x] Registry model: `RemoteServerEntry { id, name, origin, <!-- req:remote-0039 -->
   authMethod, transport, ssh, color, icon }`;
@@ -297,7 +297,7 @@ host a server can reach. The client owns the registry
   CLI against that socket. Go `tsnet` sidecar, system-only, and JS
   FFI over `libtailscale` are rejected alternatives; the tRPC
   contract is transport-agnostic.
-- [ ] Live login/serve verification on a real tailnet (#212): <!-- req:remote-0049 -->
+- [ ] Live login/serve verification on a real tailnet: <!-- req:remote-0049 -->
   connect this Dockflow, open it from another Tailscale device at
   the MagicDNS HTTPS URL, serve/funnel behaviour as stated in the
   panel.
