@@ -339,6 +339,7 @@ jobs:
       API_PORT: "3001"
       DOCKFLOW_HEADLESS_PART: ${{ matrix.part }}
       DOCKFLOW_SMOKE_SHARD: ${{ matrix.smoke_shard }}
+      EXPLORER_SHARD: ${{ matrix.explorer_shard }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
