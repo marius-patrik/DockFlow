@@ -1,15 +1,3 @@
-import { bindingFor } from './binding-for';
-import { commandEnabled } from './keybindings-command-enabled';
-import { listCommands } from './list-commands';
-
-/** Binding strings currently bound to a handler (for iframe key forwarding). */
-export function listActiveBindings(): string[] {
-  const bindings = new Set<string>();
-  for (const command of listCommands()) {
-    if (!command.handler) continue;
-    if (!commandEnabled(command)) continue;
-    const binding = bindingFor(command.id);
-    if (binding) bindings.add(binding);
-  }
-  return [...bindings];
-}
+/** Strangler shim: the single canonical keybinding registry lives in
+ * @dockflow/lib/keybindings (#1730). Import from there in new code. */
+export { listActiveBindings } from '@dockflow/lib/keybindings';

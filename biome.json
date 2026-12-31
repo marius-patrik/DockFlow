@@ -78,7 +78,10 @@
       }
     },
     {
-      "includes": ["packages/client/src/theme-defaults.generated.css"],
+      "includes": [
+        "packages/client/src/theme-defaults.generated.css",
+        "packages/lib/src/settings-defaults.generated.ts"
+      ],
       "formatter": {
         "enabled": false
       }

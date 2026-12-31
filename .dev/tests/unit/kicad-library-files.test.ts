@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   defaultWorksheet,
+  PAPER_SIZES,
   paperDimensions,
   parseDesignRules,
   parseFootprint,
@@ -15,6 +16,7 @@ import {
   serializeTitleBlock,
   serializeWorksheet,
 } from '@dockflow/plugin-pcb/functions/library-files';
+import { PAPER_SIZES_MM } from '@dockflow/plugin-pcb/functions/schematic-graphics';
 import { BUILTIN_SYMBOLS } from '@dockflow/plugin-pcb/functions/symbol-library';
 import { validateDesignRules } from '@dockflow/plugin-pcb/functions/validate-design-rules';
 
@@ -113,5 +115,18 @@ describe('kicad library files', () => {
     expect(parsed).toEqual(block);
     expect(paperDimensions('A4')).toEqual([297, 210]);
     expect(paperDimensions('A4', true)).toEqual([210, 297]);
+    // One canonical table: graphics sizes are the library sizes plus Ledger.
+    expect(PAPER_SIZES_MM).toEqual({ ...PAPER_SIZES, Ledger: [431.8, 279.4] });
+    expect(Object.keys(PAPER_SIZES)).toEqual([
+      'A5',
+      'A4',
+      'A3',
+      'A2',
+      'A1',
+      'A0',
+      'Letter',
+      'Legal',
+      'Tabloid',
+    ]);
   });
 });

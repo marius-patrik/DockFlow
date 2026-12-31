@@ -6,6 +6,7 @@
  * No I/O here — the server fetches, the panel renders.
  */
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { NATIVE_AUDIO_PATTERN } from '@dockflow/lib/music-formats';
 import { ccLicenceBadge } from '@dockflow/plugin-music/functions/music-privacy';
 
 export type RemoteSourceId =
@@ -272,7 +273,8 @@ export function parseArchiveSearch(payload: unknown): RemoteTrack[] {
   return out;
 }
 
-export const ARCHIVE_AUDIO_EXT = /\.(mp3|flac|ogg|opus|m4a|wav|aiff?)$/i;
+// Browser-native formats, derived from the audio catalogue (#1730).
+export const ARCHIVE_AUDIO_EXT = NATIVE_AUDIO_PATTERN;
 
 /** Expand an Archive item's metadata into playable file-level tracks. */
 export function parseArchiveItem(payload: unknown, identifier: string): RemoteTrack[] {

@@ -3,6 +3,7 @@ import { rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { BridgeUser } from './assistant';
 import { ensureBridgeDirs } from './ensure-bridge-dirs';
+import { resolveServerPort } from './resolve-server-config';
 /** Write inbox/<uuid>.json atomically (tmp file + rename in the same dir). */
 export async function sendAssistantMessage(
   sender: BridgeUser,
@@ -22,7 +23,7 @@ export async function sendAssistantMessage(
     // Dockflow directly with the bearer token from Dockflow's .env
     // (DOCKFLOW_MCP_TOKEN); the token itself never enters the payload.
     mcp: {
-      url: `http://127.0.0.1:${Number(process.env.API_PORT ?? 3001)}/api/mcp`,
+      url: `http://127.0.0.1:${resolveServerPort(process.env)}/api/mcp`,
       auth: 'Bearer DOCKFLOW_MCP_TOKEN',
       bearerConfigured: Boolean(process.env.DOCKFLOW_MCP_TOKEN),
     },
