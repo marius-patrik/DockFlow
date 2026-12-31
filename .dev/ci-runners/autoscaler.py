@@ -389,7 +389,10 @@ def main():
                 # retry next poll. Killing or spawning blind is how
                 # busy runners died on PR #1576.
                 print("runner list unavailable; skipping poll", flush=True)
-                time.sleep(POLL)
+                # Back off hard on API failure/rate limit instead
+                # of hammering every poll (2026-12-31 secondary
+                # rate limit from shared-token polling).
+                time.sleep(max(POLL, 120))
                 continue
             reap(all_runners)
             retry_pending_deletes()
