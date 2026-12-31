@@ -24,7 +24,8 @@ html,
 .overflow-x-auto,
 .overflow-scroll,
 .overflow-y-scroll,
-.overflow-x-scroll {
+.overflow-x-scroll,
+.xterm .xterm-viewport {
   scrollbar-gutter: stable;
 }
 
@@ -51,7 +52,6 @@ html,
   background-color: var(--terminal-background);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-width: thin;
-  scrollbar-gutter: stable;
 }
 .xterm .xterm-viewport::-webkit-scrollbar {
   width: var(--scrollbar-width);
