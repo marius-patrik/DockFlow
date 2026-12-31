@@ -1,20 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { EDITOR_ACTION_COMMANDS } from '@/lib/editor-actions';
-import {
-  bindingFor,
-  conflictsFor,
-  handleBinding,
-  listCommands,
-  registerCommand,
-  registerCommandAlias,
-  resolveCommandId,
-  runCommandById,
-  setBindingOverrides,
-} from '@/lib/keybindings';
+import { EDITOR_ACTION_COMMANDS } from '@dockflow/plugin-code/functions/editor-actions';
+import { VSCODE_COMMAND_ALIASES } from '@dockflow/plugin-code/functions/vscode-command-aliases';
+import { bindingFor } from '@/lib/binding-for';
+import { conflictsFor } from '@/lib/conflicts-for';
+import { handleBinding } from '@/lib/handle-binding';
+import { listCommands } from '@/lib/list-commands';
 import { parseYaml } from '@/lib/parse-yaml';
+import { registerCommand } from '@/lib/register-command';
+import { registerCommandAlias } from '@/lib/register-command-alias';
+import { resolveCommandId } from '@/lib/resolve-command-id';
+import { runCommandById } from '@/lib/run-command-by-id';
+import { setBindingOverrides } from '@/lib/set-binding-overrides';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import { VSCODE_COMMAND_ALIASES } from '@/lib/vscode-command-aliases';
 
 describe('command aliases', () => {
   test('alias runs target, resolves ids, appears in listCommands', () => {

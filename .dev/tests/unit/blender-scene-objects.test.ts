@@ -1,21 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  cameraFieldOfView,
-  cameraFrustumCorners,
-  defaultCamera,
-  defaultEmpty,
-  defaultLight,
-  defaultSpeaker,
-  emptyHelperSegments,
-  lightHelperSegments,
-  lightIlluminanceAt,
-  normalizeCamera,
-  normalizeEmpty,
-  normalizeLight,
-  normalizeSpeaker,
-  speakerGainAt,
-  spotConeFactor,
-} from '../../../packages/client/src/lib/blender/scene-objects';
+import { cameraFieldOfView } from '@dockflow/plugin-3d/functions/camera-field-of-view';
+import { cameraFrustumCorners } from '@dockflow/plugin-3d/functions/camera-frustum-corners';
+import { defaultCamera } from '@dockflow/plugin-3d/functions/default-camera';
+import { defaultEmpty } from '@dockflow/plugin-3d/functions/default-empty';
+import { defaultLight } from '@dockflow/plugin-3d/functions/default-light';
+import { defaultSpeaker } from '@dockflow/plugin-3d/functions/default-speaker';
+import { emptyHelperSegments } from '@dockflow/plugin-3d/functions/empty-helper-segments';
+import { lightHelperSegments } from '@dockflow/plugin-3d/functions/light-helper-segments';
+import { lightIlluminanceAt } from '@dockflow/plugin-3d/functions/light-illuminance-at';
+import { normalizeCamera } from '@dockflow/plugin-3d/functions/normalize-camera';
+import { normalizeEmpty } from '@dockflow/plugin-3d/functions/normalize-empty';
+import { normalizeLight } from '@dockflow/plugin-3d/functions/normalize-light';
+import { normalizeSpeaker } from '@dockflow/plugin-3d/functions/normalize-speaker';
+import { speakerGainAt } from '@dockflow/plugin-3d/functions/speaker-gain-at';
+import { spotConeFactor } from '@dockflow/plugin-3d/functions/spot-cone-factor';
 
 const degrees = (radians: number) => (radians * 180) / Math.PI;
 

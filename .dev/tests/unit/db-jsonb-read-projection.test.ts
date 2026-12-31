@@ -147,7 +147,7 @@ function fakePlaylistDb(existingIds: number[]) {
 }
 
 describe('playlist membership promotion', () => {
-  test('music: dedupes, drops missing tracks, positions from 0', async () => {
+  test('music: dedupes, drops missing tracks, fractional order keys', async () => {
     const { db, calls } = fakePlaylistDb([7, 9]);
     const count = await syncMusicPlaylistItems(db, 3, [7, 7, 404, 9]);
     expect(count).toBe(2);
@@ -156,8 +156,8 @@ describe('playlist membership promotion', () => {
       {
         op: 'insert',
         rows: [
-          { playlistId: 3, trackId: 7, position: 0 },
-          { playlistId: 3, trackId: 9, position: 1 },
+          { playlistId: 3, trackId: 7, orderKey: 'c' },
+          { playlistId: 3, trackId: 9, orderKey: 'o' },
         ],
       },
     ]);
@@ -175,8 +175,8 @@ describe('playlist membership promotion', () => {
     expect(calls[1]).toEqual({
       op: 'insert',
       rows: [
-        { playlistId: 5, itemId: 4, position: 0 },
-        { playlistId: 5, itemId: 2, position: 1 },
+        { playlistId: 5, itemId: 4, orderKey: 'c' },
+        { playlistId: 5, itemId: 2, orderKey: 'o' },
       ],
     });
   });

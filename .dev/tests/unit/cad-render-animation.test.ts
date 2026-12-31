@@ -8,16 +8,16 @@ import {
   sampleStoryboard,
   storyboardFrameTimes,
   trailSegments,
-} from '../../../packages/client/src/lib/cad/animation';
+} from '@dockflow/plugin-cad/functions/animation';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import { defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   defaultRenderScene,
   focalLengthToFovDeg,
   normalizeRenderScene,
   renderCadScene,
   turntableAzimuths,
-} from '../../../packages/client/src/lib/cad/render';
-import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
-import { defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/render';
 
 /** Unit cube mesh centred at origin, 20 mm. */
 function cubeMesh(size = 20) {

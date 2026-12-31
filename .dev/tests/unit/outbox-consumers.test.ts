@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import type { OutboxEvent } from '../../../packages/client/src/db/audit-schema';
+import { claimableTopics } from '../../../packages/server/src/claimable-topics';
+import type { OutboxEvent } from '../../../packages/server/src/db/audit-schema';
 import {
   blobUploadedConsumer,
   builtInOutboxConsumers,
   mcpTokenChangedConsumer,
   mcpWriteConsumer,
 } from '../../../packages/server/src/outbox-consumers';
-import {
-  claimableTopics,
-  type OutboxConsumer,
-  type OutboxRelayConfig,
-  type OutboxStore,
-  runOutboxRelayOnce,
+import type {
+  OutboxConsumer,
+  OutboxRelayConfig,
+  OutboxStore,
 } from '../../../packages/server/src/outbox-relay';
+import { runOutboxRelayOnce } from '../../../packages/server/src/run-outbox-relay-once';
 import { settingsCache, settingsCacheKey } from '../../../packages/server/src/settings-cache';
 
 const T0 = new Date('2026-12-30T00:00:00Z');
@@ -204,8 +204,7 @@ describe('blob.uploaded consumer', () => {
     expect(fake.inserted).toEqual([
       expect.objectContaining({
         userId: 'u1',
-        entityType: 'node',
-        entityId: NODE_ID,
+        nodeId: NODE_ID,
         title: 'report.pdf',
         body: 'report.pdf file application/pdf version 2',
       }),

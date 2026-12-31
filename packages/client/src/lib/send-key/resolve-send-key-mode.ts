@@ -1,6 +1,4 @@
-import type { SendKeyMode } from './send-key-types';
-
-/** Junk-tolerant: anything but the deliberate mode is stock Enter. */
-export function resolveSendKeyMode(value: unknown): SendKeyMode {
-  return value === 'mod-enter' ? 'mod-enter' : 'enter';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell closure enabling agent components/panel extraction).
+ * Import from '@dockflow/lib/send-key/resolve-send-key-mode' in new code. */
+export * from '@dockflow/lib/send-key/resolve-send-key-mode';

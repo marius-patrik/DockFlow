@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { judgeBiomeIgnores, parseBiomeIgnores } from '../../scripts/ratchets';
+import { judgeBiomeIgnores } from '../../scripts/judge-biome-ignores';
+import { parseBiomeIgnores } from '../../scripts/parse-biome-ignores';
 
 const entry = {
   file: 'packages/client/src/a.tsx',

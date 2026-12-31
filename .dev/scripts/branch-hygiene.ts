@@ -35,15 +35,13 @@
  */
 import { existsSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import {
-  type BranchInfo,
-  classifyBranches,
-  PROTECTED_BRANCHES,
-  staleTips,
-  syncExclusions,
-  wipDecision,
-} from './branch-hygiene-classify';
-import { restPrToPr, withRateLimitBackoff } from './landing-automation';
+import { type BranchInfo, PROTECTED_BRANCHES } from './branch-hygiene-classify';
+import { classifyBranches } from './classify-branches';
+import { restPrToPr } from './rest-pr-to-pr';
+import { staleTips } from './stale-tips';
+import { syncExclusions } from './sync-exclusions';
+import { wipDecision } from './wip-decision';
+import { withRateLimitBackoff } from './with-rate-limit-backoff';
 
 const root = path.resolve(import.meta.dir, '../..');
 const args = process.argv.slice(2);

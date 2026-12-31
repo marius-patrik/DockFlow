@@ -1,20 +1,22 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import { useState } from 'react';
+
+import { breakSymbolLink } from '../../functions/illustrator/break-symbol-link';
+import { createSymbolFromSelection } from '../../functions/illustrator/create-symbol-from-selection';
+import { deleteUnusedSymbols } from '../../functions/illustrator/delete-unused-symbols';
+import { duplicateSymbol } from '../../functions/illustrator/duplicate-symbol';
 import { expandSymbolInstance } from '../../functions/illustrator/evaluate';
+import { expandSymbolSet } from '../../functions/illustrator/expand-symbol-set';
 import type { VectorDocument, VectorNode } from '../../functions/illustrator/model';
-import {
-  breakSymbolLink,
-  createSymbolFromSelection,
-  deleteUnusedSymbols,
-  duplicateSymbol,
-  expandSymbolSet,
-  redefineSymbol,
-  replaceSymbolInstances,
-  type SymbolismTool,
-  symbolInstanceCount,
-} from '../../functions/illustrator/symbols';
-import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { redefineSymbol } from '../../functions/illustrator/redefine-symbol';
+import { replaceSymbolInstances } from '../../functions/illustrator/replace-symbol-instances';
+import { symbolInstanceCount } from '../../functions/illustrator/symbol-instance-count';
+import type { SymbolismTool } from '../../functions/illustrator/symbols';
+
+import { panelHeading, panelSection } from './panel-controls';
+import { Num } from './panel-controls-num';
+import { Sel } from './panel-controls-sel';
 
 /** Symbols panel (parity §12). */
 export function SymbolsPanel({

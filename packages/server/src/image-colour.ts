@@ -5,6 +5,9 @@
  * via ffmpeg/libjxl), profile sniffing incl. HEIC/JXL, per-account
  * colour policy, deterministic verification probes.
  * Pure rules live in packages/client/src/lib/image-colour.ts.
+ * from a real document, JPEG/PNG export with binary ICC embedded,
+ * profile sniffing, deterministic verification probes.
+ * Pure rules live in plugins/image/functions/image-colour.ts.
  */
 import { deflateSync, inflateSync } from 'node:zlib';
 import {

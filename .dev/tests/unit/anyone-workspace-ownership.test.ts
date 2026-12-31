@@ -4,18 +4,14 @@ import { mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { hostCapabilityGrants } from '../../../packages/client/src/db/tables/host-capability-grants';
-import {
-  planAccountOwnershipTransfer,
-  planWorkspaceOwnershipTransfer,
-} from '../../../packages/server/src/ownership-transfer';
-import {
-  capabilityAllows,
-  ensureUserWorkspace,
-  userWorkspaceDirName,
-  userWorkspaceRoot,
-  validateCapabilityGrant,
-} from '../../../packages/server/src/user-workspace-data';
+import { capabilityAllows } from '../../../packages/server/src/capability-allows';
+import { hostCapabilityGrants } from '../../../packages/server/src/db/tables/host-capability-grants';
+import { ensureUserWorkspace } from '../../../packages/server/src/ensure-user-workspace';
+import { planAccountOwnershipTransfer } from '../../../packages/server/src/plan-account-ownership-transfer';
+import { planWorkspaceOwnershipTransfer } from '../../../packages/server/src/plan-workspace-ownership-transfer';
+import { userWorkspaceDirName } from '../../../packages/server/src/user-workspace-dir-name';
+import { userWorkspaceRoot } from '../../../packages/server/src/user-workspace-root';
+import { validateCapabilityGrant } from '../../../packages/server/src/validate-capability-grant';
 
 describe('per-user workspace data (TODO row 43)', () => {
   test('roots are per-account, deterministic and traversal-proof', () => {

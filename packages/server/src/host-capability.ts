@@ -1,20 +1,18 @@
-import { getDb } from '@dockflow/client/db/index';
+import { TRPCError } from '@trpc/server';
+import { and, asc, eq, gt, or } from 'drizzle-orm';
+import { capabilityAllows } from './capability-allows';
+import { getDb } from './db';
 import {
   type HostCapabilityAccess,
   hostCapabilityGrants,
-} from '@dockflow/client/db/tables/host-capability-grants';
-import { TRPCError } from '@trpc/server';
-import { and, asc, eq, gt, or } from 'drizzle-orm';
-import { writeAuditAndOutbox } from './audit-outbox';
+} from './db/tables/host-capability-grants';
 import { encodeTupleCursor, type TupleCursor } from './encode-tuple-cursor';
-import { hasHostAccess } from './host-access';
+import { hasHostAccess } from './has-host-access';
 import { keysetPage } from './keyset-page';
-import {
-  type CapabilityGrant,
-  capabilityAllows,
-  userWorkspaceRoot,
-  validateCapabilityGrant,
-} from './user-workspace-data';
+import type { CapabilityGrant } from './user-workspace-data';
+import { userWorkspaceRoot } from './user-workspace-root';
+import { validateCapabilityGrant } from './validate-capability-grant';
+import { writeAuditAndOutbox } from './write-audit-and-outbox';
 
 /**
  * Host capability resolution (TODO row 43): scoped per-host/path

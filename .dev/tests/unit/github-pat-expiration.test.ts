@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   assessGithubPatExpiration,
   GITHUB_PAT_EXPIRING_SOON_DAYS,
-} from '../../../packages/client/src/lib/github-pat/github-pat-expiration';
+} from '../../../packages/lib/src/github-pat/github-pat-expiration';
 
 const NOW = new Date('2026-12-30T10:00:00.000Z');
 

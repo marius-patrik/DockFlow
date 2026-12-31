@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import path from 'node:path';
-import {
-  checkableFiles,
-  planEditAllowed,
-  resolveBiome,
-  shouldPreflight,
-} from '../../scripts/preflight';
+import { checkableFiles } from '../../scripts/checkable-files';
+import { planEditAllowed } from '../../scripts/plan-edit-allowed';
+import { resolveBiome } from '../../scripts/resolve-biome';
+import { shouldPreflight } from '../../scripts/should-preflight';
 
 describe('preflight', () => {
   test('checkable files are biome-checkable extensions only', () => {

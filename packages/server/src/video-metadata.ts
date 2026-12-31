@@ -1,64 +1,35 @@
-import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
 import { mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { videoBookmarks, videoLibraryItems, videoPlaylists } from '@dockflow/client/db/schema';
-import {
-  browseLibrary,
-  describeStream,
-  findDuplicates,
-  formatBitrate,
-  formatBytes,
-  formatDuration,
-  groupCollections,
-  groupShows,
-  type LibraryViewItem,
-  libraryFacets,
-  normalizeTagPatch,
-  normalizeTags,
-  parseLibraryImport,
-  playbackStatistics,
-  rankPosterCandidates,
-  serializeLibraryExport,
-  verifyChecksum,
-} from '@dockflow/client/lib/video-metadata';
+import { browseLibrary } from '@dockflow/client/lib/browse-library';
+import { describeStream } from '@dockflow/client/lib/describe-stream';
+import { formatBitrate } from '@dockflow/client/lib/format-bitrate';
+import { formatBytes } from '@dockflow/client/lib/format-bytes';
+import { formatDuration } from '@dockflow/client/lib/format-duration';
+import { groupCollections } from '@dockflow/client/lib/group-collections';
+import { groupShows } from '@dockflow/client/lib/group-shows';
+import { libraryFacets } from '@dockflow/client/lib/library-facets';
+import { normalizeTagPatch } from '@dockflow/client/lib/normalize-tag-patch';
+import { normalizeTags } from '@dockflow/client/lib/normalize-tags';
+import { parseLibraryImport } from '@dockflow/client/lib/parse-library-import';
+import { playbackStatistics } from '@dockflow/client/lib/playback-statistics';
+import { rankPosterCandidates } from '@dockflow/client/lib/rank-poster-candidates';
+import { serializeLibraryExport } from '@dockflow/client/lib/serialize-library-export';
+import { verifyChecksum } from '@dockflow/client/lib/verify-checksum';
+import type { LibraryViewItem } from '@dockflow/client/lib/video-metadata';
+import { findDuplicates } from '@dockflow/client/lib/video-metadata-find-duplicates';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
+import { videoBookmarks, videoLibraryItems, videoPlaylists } from './db/schema';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
+import { resolveWorkspacePath } from './resolve-workspace-path';
+import { sha256File } from './sha256-file';
+import { thumbnailFor } from './thumbnail-for';
 import { scanVideoLibraryFolder } from './video-library';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
-
-/** Video slice 14 (parity §12 remainder + §13): library views
- * (movies/shows/music-videos/other, season grouping, collections,
- * duplicates), browse filter/sort + facets, poster art (embedded /
- * folder), cached thumbnails, media-information dialog data, tag
- * write-back, cover/attachment extraction, SHA-256 checksum, library
- * export/import/rebuild, playback statistics. Auto-MCP via video.*.
- * File reads/writes are host-gated and workspace-path-guarded. */
-
-const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
-const THUMB_DIR = path.join(process.cwd(), 'data', 'video-cache', 'thumbs');
-const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-const MAX_ATTACHMENT_BYTES = 16 * 1024 * 1024;
-
-async function run(
-  command: string[],
-  timeoutMs: number,
-): Promise<{ code: number; stdout: string; stderr: string }> {
-  const proc = Bun.spawn(command, { stdout: 'pipe', stderr: 'pipe' });
-  const timer = setTimeout(() => proc.kill(), timeoutMs);
-  const [stdout, stderr, code] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ]);
-  clearTimeout(timer);
-  return { code, stdout, stderr };
-}
-
-type LibraryRow = typeof videoLibraryItems.$inferSelect;
+import { run } from './video-metadata-run';
 
 function toViewItem(row: LibraryRow): LibraryViewItem {
   return {
@@ -102,66 +73,20 @@ async function guardedFile(relPath: string): Promise<string> {
   return abs;
 }
 
-export async function sha256File(absPath: string): Promise<string> {
-  const hash = createHash('sha256');
-  for await (const chunk of createReadStream(absPath)) hash.update(chunk as Buffer);
-  return hash.digest('hex');
-}
-
-/** Generate (or reuse) a cached JPEG thumbnail at 10% into the file. */
-export async function thumbnailFor(
-  absPath: string,
-  durationSec: number | null,
-): Promise<{ cachePath: string; cached: boolean }> {
-  await mkdir(THUMB_DIR, { recursive: true });
-  const info = await stat(absPath);
-  const key = createHash('sha256')
-    .update(`${absPath}:${info.size}:${Math.round(info.mtimeMs)}`)
-    .digest('hex')
-    .slice(0, 32);
-  const cachePath = path.join(THUMB_DIR, `${key}.jpg`);
-  const existing = await stat(cachePath).catch((error: unknown) => {
-    ignoreCaughtError(
-      'thumbnail for in video metadata',
-      error,
-      'absent or unreadable path is the expected probe outcome',
-    );
-    return null;
-  });
-  if (existing && existing.size > 0) return { cachePath, cached: true };
-  const atSec = durationSec && durationSec > 2 ? Math.min(durationSec * 0.1, durationSec - 1) : 0;
-  const result = await run(
-    [
-      FFMPEG,
-      '-v',
-      'error',
-      '-y',
-      '-ss',
-      String(atSec),
-      '-i',
-      absPath,
-      '-frames:v',
-      '1',
-      '-vf',
-      'scale=320:-2',
-      '-q:v',
-      '4',
-      cachePath,
-    ],
-    60_000,
-  );
-  if (result.code !== 0)
-    throw new TRPCError({
-      code: 'BAD_REQUEST',
-      message: `Thumbnail failed: ${result.stderr.slice(0, 300)}`,
-    });
-  return { cachePath, cached: false };
-}
-
 async function probeMedia(absPath: string) {
   const { probeFile } = await import('./video');
   return probeFile(absPath);
 }
+
+export const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
+
+export const THUMB_DIR = path.join(process.cwd(), 'data', 'video-cache', 'thumbs');
+
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
+const MAX_ATTACHMENT_BYTES = 16 * 1024 * 1024;
+
+type LibraryRow = typeof videoLibraryItems.$inferSelect;
 
 const pathInput = z.object({ path: z.string().min(1).max(1024) });
 

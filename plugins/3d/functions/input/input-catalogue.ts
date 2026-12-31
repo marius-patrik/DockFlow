@@ -1,0 +1,252 @@
+import type { BlenderModalKeymap } from '../scene-types';
+
+export const INPUT_CATALOGUE = {
+  operators: [
+    'setPreset',
+    'rebindBinding',
+    'addBinding',
+    'removeBinding',
+    'toggleBinding',
+    'restoreDefaults',
+    'exportKeymap',
+    'importKeymap',
+    'setModalChord',
+    'updatePreference',
+    'addPaletteColor',
+    'removePaletteColor',
+    'eyedropperSample',
+    'resetInput',
+  ] as const,
+  presets: ['blender', 'industryCompatible'] as const,
+  contexts: [
+    'global',
+    'viewport',
+    'object',
+    'mesh',
+    'sculpt',
+    'paint',
+    'curve',
+    'uv',
+    'shader',
+    'animation',
+    'sequencer',
+    'tracking',
+    'scripting',
+    'greasePencil',
+    'node',
+  ] as const,
+  spacebarActions: ['play', 'tools', 'search'] as const,
+  shortcutOs: ['auto', 'mac', 'windows'] as const,
+  /** Dockflow shell bindings the scene keymap must not shadow. */
+  shellBindings: [
+    { chord: 'Cmd+K', owner: 'Dockflow omnibar' },
+    { chord: 'Cmd+S', owner: 'Dockflow save' },
+    { chord: 'Cmd+W', owner: 'Dockflow close tab' },
+    { chord: 'Cmd+T', owner: 'Dockflow new tab' },
+    { chord: 'Cmd+P', owner: 'Dockflow quick open' },
+    { chord: 'Cmd+,', owner: 'Dockflow settings' },
+    { chord: 'Ctrl+`', owner: 'Dockflow terminal' },
+  ] as const,
+};
+
+export type Seed = [operator: string, label: string, context: string, chord: string];
+
+/** Blender preset catalogue across §2–§19. */
+export const BLENDER_SEED: Seed[] = [
+  ['view3d.orbit', 'Orbit view', 'viewport', 'MMB'],
+  ['view3d.pan', 'Pan view', 'viewport', 'Shift+MMB'],
+  ['view3d.dolly', 'Dolly / zoom view', 'viewport', 'Wheel'],
+  ['view3d.viewAll', 'View all', 'viewport', 'Home'],
+  ['view3d.viewSelected', 'View selected', 'viewport', 'Numpad.'],
+  ['view3d.viewCamera', 'View active camera', 'viewport', 'Numpad0'],
+  ['view3d.viewFront', 'Front view', 'viewport', 'Numpad1'],
+  ['view3d.viewRight', 'Right view', 'viewport', 'Numpad3'],
+  ['view3d.viewTop', 'Top view', 'viewport', 'Numpad7'],
+  ['view3d.togglePerspective', 'Perspective / orthographic', 'viewport', 'Numpad5'],
+  ['view3d.localView', 'Local view', 'viewport', '/'],
+  ['view3d.flyWalk', 'Fly / walk navigation', 'viewport', 'Shift+`'],
+  ['view3d.zoomBorder', 'Zoom border', 'viewport', 'Shift+B'],
+  ['object.add', 'Add object', 'object', 'Shift+A'],
+  ['object.delete', 'Delete object', 'object', 'X'],
+  ['object.duplicate', 'Duplicate object', 'object', 'Shift+D'],
+  ['object.duplicateLinked', 'Duplicate linked', 'object', 'Alt+D'],
+  ['transform.translate', 'Move', 'global', 'G'],
+  ['transform.rotate', 'Rotate', 'global', 'R'],
+  ['transform.resize', 'Scale', 'global', 'S'],
+  ['transform.snapMenu', 'Snap menu', 'global', 'Shift+S'],
+  ['object.modeMenu', 'Mode pie menu', 'global', 'Ctrl+Tab'],
+  ['view3d.shadingPie', 'Shading pie menu', 'viewport', 'Z'],
+  ['view3d.pivotPie', 'Pivot pie menu', 'viewport', '.'],
+  ['view3d.orientationPie', 'Orientation pie menu', 'viewport', ','],
+  ['transform.proportional', 'Proportional editing', 'global', 'O'],
+  ['transform.orientation', 'Transform orientation', 'global', 'Alt+Space'],
+  ['object.parent', 'Parent', 'object', 'Ctrl+P'],
+  ['object.clearParent', 'Clear parent', 'object', 'Alt+P'],
+  ['object.join', 'Join objects', 'object', 'Ctrl+J'],
+  ['object.applyTransform', 'Apply transform', 'object', 'Ctrl+A'],
+  ['object.selectAll', 'Select all', 'global', 'A'],
+  ['object.selectNone', 'Select none', 'global', 'Alt+A'],
+  ['object.selectInvert', 'Invert selection', 'global', 'Ctrl+I'],
+  ['object.hide', 'Hide selected', 'object', 'H'],
+  ['object.hideUnselected', 'Hide unselected', 'object', 'Shift+H'],
+  ['object.reveal', 'Reveal hidden', 'object', 'Alt+H'],
+  ['mesh.extrude', 'Extrude', 'mesh', 'E'],
+  ['mesh.inset', 'Inset faces', 'mesh', 'I'],
+  ['mesh.bevel', 'Bevel', 'mesh', 'Ctrl+B'],
+  ['mesh.loopCut', 'Loop cut', 'mesh', 'Ctrl+R'],
+  ['mesh.knife', 'Knife tool', 'mesh', 'K'],
+  ['mesh.fill', 'Fill / make face', 'mesh', 'F'],
+  ['mesh.merge', 'Merge vertices', 'mesh', 'M'],
+  ['mesh.split', 'Split', 'mesh', 'Y'],
+  ['mesh.separate', 'Separate', 'mesh', 'P'],
+  ['mesh.selectModeVertex', 'Vertex select mode', 'mesh', '1'],
+  ['mesh.selectModeEdge', 'Edge select mode', 'mesh', '2'],
+  ['mesh.selectModeFace', 'Face select mode', 'mesh', '3'],
+  ['mesh.loopSelect', 'Edge loop select', 'mesh', 'Alt+LMB'],
+  ['sculpt.brushSize', 'Brush size', 'sculpt', 'F'],
+  ['sculpt.brushStrength', 'Brush strength', 'sculpt', 'Shift+F'],
+  ['sculpt.mask', 'Mask brush', 'sculpt', 'M'],
+  ['sculpt.smooth', 'Smooth brush', 'sculpt', 'Shift+LMB'],
+  ['paint.sampleColor', 'Sample colour', 'paint', 'S'],
+  ['paint.fill', 'Fill colour', 'paint', 'Shift+K'],
+  ['curve.extrude', 'Extrude curve', 'curve', 'E'],
+  ['curve.makeSegment', 'Make segment', 'curve', 'F'],
+  ['uv.unwrap', 'Unwrap UV', 'uv', 'U'],
+  ['uv.pin', 'Pin UV', 'uv', 'P'],
+  ['shader.addNode', 'Add shader node', 'shader', 'Shift+A'],
+  ['node.duplicate', 'Duplicate node', 'node', 'Shift+D'],
+  ['node.mute', 'Mute node', 'node', 'M'],
+  ['anim.insertKeyframe', 'Insert keyframe', 'animation', 'I'],
+  ['anim.deleteKeyframe', 'Delete keyframe', 'animation', 'Alt+I'],
+  ['anim.play', 'Play / pause animation', 'animation', 'Space'],
+  ['anim.jumpStart', 'Jump to start frame', 'animation', 'Shift+Left'],
+  ['anim.jumpEnd', 'Jump to end frame', 'animation', 'Shift+Right'],
+  ['sequencer.cut', 'Cut strip', 'sequencer', 'K'],
+  ['sequencer.split', 'Split strip', 'sequencer', 'Shift+K'],
+  ['tracking.trackForward', 'Track forward', 'tracking', 'Ctrl+T'],
+  ['tracking.clearPath', 'Clear track path', 'tracking', 'Alt+T'],
+  ['scripting.run', 'Run script', 'scripting', 'Alt+P'],
+  ['greasePencil.draw', 'Draw stroke', 'greasePencil', 'D'],
+  ['greasePencil.erase', 'Erase stroke', 'greasePencil', 'Ctrl+D'],
+  ['wm.searchMenu', 'Operator search', 'global', 'F3'],
+  ['wm.quickFavourites', 'Quick favourites', 'global', 'Q'],
+  ['wm.undo', 'Undo', 'global', 'Ctrl+Z'],
+  ['wm.redo', 'Redo', 'global', 'Shift+Ctrl+Z'],
+  ['wm.save', 'Save file', 'global', 'Ctrl+S'],
+  ['wm.open', 'Open file', 'global', 'Ctrl+O'],
+  ['wm.new', 'New file', 'global', 'Ctrl+N'],
+  ['wm.render', 'Render image', 'global', 'F12'],
+  ['wm.renderAnimation', 'Render animation', 'global', 'Ctrl+F12'],
+  ['wm.screenshot', 'Screenshot', 'global', 'Ctrl+F3'],
+  ['workspace.next', 'Next workspace', 'global', 'Ctrl+PageDown'],
+  ['workspace.previous', 'Previous workspace', 'global', 'Ctrl+PageUp'],
+];
+
+/** Industry-compatible overrides: selection/transform on WASD-style
+ * chords, Ctrl chords for file ops, Alt navigation. */
+export const INDUSTRY_OVERRIDES: Record<string, string> = {
+  'transform.translate': 'W',
+  'transform.rotate': 'E',
+  'transform.resize': 'R',
+  'object.delete': 'Delete',
+  'object.selectAll': 'Ctrl+A',
+  'object.selectNone': 'Ctrl+Shift+A',
+  'view3d.orbit': 'Alt+LMB',
+  'view3d.pan': 'Alt+MMB',
+  'view3d.dolly': 'Alt+RMB',
+  'wm.searchMenu': 'Ctrl+Shift+P',
+  'mesh.extrude': 'Ctrl+E',
+  'anim.play': 'Space',
+  'object.modeMenu': 'Tab',
+};
+
+export const MODAL_SEED: BlenderModalKeymap[] = [
+  'transform.translate',
+  'transform.rotate',
+  'transform.resize',
+  'mesh.knife',
+  'mesh.bevel',
+  'mesh.loopCut',
+  'sculpt.stroke',
+].map((operator) => ({
+  operator,
+  confirm: 'LMB',
+  cancel: 'Esc',
+  axisX: 'X',
+  axisY: 'Y',
+  axisZ: 'Z',
+  numericEntry: true,
+}));
+
+export const MODIFIER_ORDER = ['Ctrl', 'Alt', 'Shift', 'Cmd'];
+
+export const MODIFIER_ALIASES: Record<string, string> = {
+  ctrl: 'Ctrl',
+  control: 'Ctrl',
+  alt: 'Alt',
+  option: 'Alt',
+  shift: 'Shift',
+  cmd: 'Cmd',
+  command: 'Cmd',
+  meta: 'Cmd',
+  super: 'Cmd',
+  win: 'Cmd',
+};
+
+export const KEY_ALIASES: Record<string, string> = {
+  esc: 'Esc',
+  escape: 'Esc',
+  space: 'Space',
+  spacebar: 'Space',
+  del: 'Delete',
+  return: 'Enter',
+  wheelup: 'Wheel',
+  wheeldown: 'Wheel',
+  lmb: 'LMB',
+  rmb: 'RMB',
+  mmb: 'MMB',
+  home: 'Home',
+  tab: 'Tab',
+  left: 'Left',
+  right: 'Right',
+  up: 'Up',
+  down: 'Down',
+  pagedown: 'PageDown',
+  pageup: 'PageUp',
+};
+
+export interface InputConflict {
+  chord: string;
+  kind: 'duplicate' | 'shell';
+  detail: string;
+}
+
+export const UNIT_FACTORS: Record<string, number> = {
+  mm: 0.001,
+  cm: 0.01,
+  m: 1,
+  km: 1000,
+  in: 0.0254,
+  ft: 0.3048,
+  deg: Math.PI / 180,
+  rad: 1,
+};
+
+export const FUNCTIONS: Record<string, (...args: number[]) => number> = {
+  sqrt: Math.sqrt,
+  abs: Math.abs,
+  floor: Math.floor,
+  ceil: Math.ceil,
+  round: Math.round,
+  sin: Math.sin,
+  cos: Math.cos,
+  tan: Math.tan,
+  min: Math.min,
+  max: Math.max,
+};
+
+export interface NumericExpressionResult {
+  value: number;
+  isDriver: boolean;
+  unit: string;
+}

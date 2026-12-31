@@ -1,22 +1,23 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  ILLUSTRATOR_ARTBOARD_GUIDE_STROKE_WIDTH,
-  ILLUSTRATOR_HOVER_ANCHOR_STROKE_WIDTH,
-  ILLUSTRATOR_OVERLAY_STROKE_WIDTH,
-  ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH,
-} from '@dockflow/plugin-vector/functions/illustrator/overlay-stroke-widths';
-import {
   CAD_FLAT_PATTERN_STROKE_WIDTH_MM,
   CAD_SKETCH_ENTITY_STROKE_WIDTH_MM,
   CAD_TOOLPATH_PREVIEW_STROKE_WIDTH_MM,
-} from '../../../packages/client/src/lib/cad/canvas-stroke-widths';
+} from '@dockflow/plugin-cad/functions/canvas-stroke-widths';
 import {
   KICAD_FOOTPRINT_GRID_STROKE_WIDTH_MM,
   KICAD_SCHEMATIC_SYMBOL_PREVIEW_STROKE_WIDTH_MM,
   KICAD_SYMBOL_EDITOR_GRID_STROKE_WIDTH_MM,
   KICAD_SYMBOL_GRAPHIC_STROKE_WIDTH_MM,
   KICAD_SYMBOL_PIN_STROKE_WIDTH_MM,
-} from '../../../packages/client/src/lib/kicad/canvas-stroke-widths';
+} from '@dockflow/plugin-pcb/functions/canvas-stroke-widths';
+import {
+  ILLUSTRATOR_ARTBOARD_GUIDE_STROKE_WIDTH,
+  ILLUSTRATOR_HOVER_ANCHOR_STROKE_WIDTH,
+  ILLUSTRATOR_OVERLAY_STROKE_WIDTH,
+  ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH,
+} from '@dockflow/plugin-vector/functions/illustrator/overlay-stroke-widths';
+
 import {
   DIAGRAM_PALETTE_GLYPH_STROKE_WIDTH,
   DOCUMENT_INK_STROKE_WIDTH,

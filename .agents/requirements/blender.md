@@ -3,7 +3,7 @@
 ## Implemented requirements <!-- req:blender-0002 -->
 
 Status: partial (PRD §5.18). Panel id `blender`, component <!-- req:blender-0003 -->
-`packages/client/src/panels/BlenderPanel.tsx`. Blender parity checklist
+`plugins/3d/components/BlenderPanel.tsx`. Blender parity checklist
 [`blender.md`](blender.md) carries 731
 compound boxes, flipping only when every clause in a box verifies;
 parity work is deferred behind the client-working freeze.

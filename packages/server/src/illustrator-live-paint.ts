@@ -15,7 +15,7 @@ import {
 import { normalizeDocument, type Paint } from '@dockflow/plugin-vector/functions/illustrator/model';
 import type { ClipperLike } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

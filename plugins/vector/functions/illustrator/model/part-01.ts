@@ -1,4 +1,4 @@
-import type { VectorNode } from './part-02';
+import type { VectorNode } from './model-entities';
 
 export interface Vec {
   x: number;
@@ -359,6 +359,17 @@ export interface BlendSpec {
   /** Custom spine path (canvas coords); absent = straight centre line. */
   spine?: Subpath[] | undefined;
   reverseSpine?: boolean | undefined;
+  /**
+   * Blend-tool anchor correspondence: the anchor clicked on each source
+   * (subpath + anchor index) becomes the start point intermediates morph
+   * from. Absent = both sources start at their first anchor.
+   */
+  anchorStart?:
+    | {
+        first: { subpath: number; anchor: number };
+        second: { subpath: number; anchor: number };
+      }
+    | undefined;
 }
 /** Repeat spec on a group holding the source artwork (parity §14). */
 export interface RepeatSpec {

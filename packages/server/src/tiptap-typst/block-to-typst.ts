@@ -1,14 +1,19 @@
+import type { TiptapNode } from '@dockflow/lib/document-types';
+import { arrangeTypst } from '@dockflow/plugin-document/functions/arrange-typst';
+import { chartToText } from '@dockflow/plugin-document/functions/chart-to-text';
+import { coverTemplate } from '@dockflow/plugin-document/functions/cover-template';
+import { drawingTypst } from '@dockflow/plugin-document/functions/drawing-typst';
 import {
-  arrangeTypst,
-  isDefaultArrange,
-  normalizeObjectArrange,
-} from '@dockflow/client/lib/document/arrange';
-import { chartToText, normalizeChart } from '@dockflow/client/lib/document/chart';
-import { drawingTypst, normalizeDocumentDrawing } from '@dockflow/client/lib/document/draw';
-import { coverTemplate } from '@dockflow/client/lib/document/insert-pages';
-import { normalizeTextObject, textObjectToText } from '@dockflow/client/lib/document/insert-text';
-import { documentNodeText } from '@dockflow/client/lib/document/links';
-import { normalizeParagraphFormat } from '@dockflow/client/lib/document/paragraph-format';
+  normalizeTextObject,
+  textObjectToText,
+} from '@dockflow/plugin-document/functions/insert-text';
+import { isDefaultArrange } from '@dockflow/plugin-document/functions/is-default-arrange';
+import { documentNodeText } from '@dockflow/plugin-document/functions/links';
+import { normalizeChart } from '@dockflow/plugin-document/functions/normalize-chart';
+import { normalizeDocumentDrawing } from '@dockflow/plugin-document/functions/normalize-document-drawing';
+import { normalizeDocumentShape } from '@dockflow/plugin-document/functions/normalize-document-shape';
+import { normalizeObjectArrange } from '@dockflow/plugin-document/functions/normalize-object-arrange';
+import { normalizeParagraphFormat } from '@dockflow/plugin-document/functions/normalize-paragraph-format';
 import {
   bibliographyEntries,
   buildAuthorities,
@@ -17,19 +22,17 @@ import {
   collectCaptions,
   collectIndexMarks,
   normalizeTocOptions,
-} from '@dockflow/client/lib/document/references';
-import { normalizeDocumentShape } from '@dockflow/client/lib/document/shapes';
-import { normalizeSmartArt, smartArtToText } from '@dockflow/client/lib/document/smartart';
-import { normalizeStyleId, typstStyleFunction } from '@dockflow/client/lib/document/styles';
-import type { TiptapNode } from '@dockflow/lib/document-types';
-import { getActiveCatalogue } from './active-catalogue';
-import { nextHeadingLabel } from './active-heading-labels';
-import { getActiveDocument } from './active-references';
+} from '@dockflow/plugin-document/functions/references';
+import { normalizeSmartArt, smartArtToText } from '@dockflow/plugin-document/functions/smartart';
+import { normalizeStyleId, typstStyleFunction } from '@dockflow/plugin-document/functions/styles';
 import { coverMarker } from './cover-marker';
 import { escapeTypst } from './escape-typst';
+import { getActiveCatalogue } from './get-active-catalogue';
+import { getActiveDocument } from './get-active-document';
 import { inlineToTypst } from './inline-to-typst';
 import { inlinesToTypst } from './inlines-to-typst';
 import { listToTypst } from './list-to-typst';
+import { nextHeadingLabel } from './next-heading-label';
 import { paragraphFormatted } from './paragraph-formatted';
 import { tableToTypst } from './table-to-typst';
 

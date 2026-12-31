@@ -1,6 +1,6 @@
-import type { musicTracks } from '@dockflow/client/db/schema';
-import { normalizeExtendedMetadata } from '@dockflow/client/lib/music-metadata-depth/index';
+import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/index';
 import { z } from 'zod';
+import type { musicTracks } from '../db/schema';
 
 type TrackRow = typeof musicTracks.$inferSelect;
 

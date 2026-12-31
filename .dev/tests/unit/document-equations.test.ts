@@ -1,28 +1,28 @@
 import { describe, expect, test } from 'bun:test';
+import { applyMathAutoCorrect } from '@dockflow/plugin-document/functions/apply-math-auto-correct';
+import { applyOperatorSpacing } from '@dockflow/plugin-document/functions/apply-operator-spacing';
+import { convertEquationFormat } from '@dockflow/plugin-document/functions/convert-equation-format';
+import { equationAllowedIn } from '@dockflow/plugin-document/functions/equation-allowed-in';
+import { equationGalleryWithUser } from '@dockflow/plugin-document/functions/equation-gallery-with-user';
+import { equationNumberLabel } from '@dockflow/plugin-document/functions/equation-number-label';
+import { equationToMathMl } from '@dockflow/plugin-document/functions/equation-to-math-ml';
+import { equationToNormalText } from '@dockflow/plugin-document/functions/equation-to-normal-text';
+import { equationToOmml } from '@dockflow/plugin-document/functions/equation-to-omml';
 import {
-  applyMathAutoCorrect,
-  applyOperatorSpacing,
-  convertEquationFormat,
   EQUATION_STRUCTURES,
-  equationAllowedIn,
-  equationGalleryWithUser,
-  equationNumberLabel,
-  equationToMathMl,
-  equationToNormalText,
-  equationToOmml,
-  expandChemicalNotation,
-  latexToEquation,
   MATH_SYMBOL_GALLERIES,
-  mathMlToEquation,
   NOTATION_PRESETS,
-  normalizeEquationOptions,
-  normalTextToEquation,
-  numberEquations,
-  ommlToEquation,
-  removeEquationFromGallery,
-  saveEquationToGallery,
-  validateEquation,
-} from '../../../packages/client/src/lib/document/equations';
+} from '@dockflow/plugin-document/functions/equations';
+import { expandChemicalNotation } from '@dockflow/plugin-document/functions/expand-chemical-notation';
+import { latexToEquation } from '@dockflow/plugin-document/functions/latex-to-equation';
+import { mathMlToEquation } from '@dockflow/plugin-document/functions/math-ml-to-equation';
+import { normalTextToEquation } from '@dockflow/plugin-document/functions/normal-text-to-equation';
+import { normalizeEquationOptions } from '@dockflow/plugin-document/functions/normalize-equation-options';
+import { numberEquations } from '@dockflow/plugin-document/functions/number-equations';
+import { ommlToEquation } from '@dockflow/plugin-document/functions/omml-to-equation';
+import { removeEquationFromGallery } from '@dockflow/plugin-document/functions/remove-equation-from-gallery';
+import { saveEquationToGallery } from '@dockflow/plugin-document/functions/save-equation-to-gallery';
+import { validateEquation } from '@dockflow/plugin-document/functions/validate-equation';
 
 describe('document equations (§16)', () => {
   test('structures cover every Word kind with placeholders', () => {

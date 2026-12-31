@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
+import { EDITOR_ACTION_COMMANDS } from '@dockflow/plugin-code/functions/editor-actions';
+import { VSCODE_COMMAND_ALIASES } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 import { parse as parseYaml } from 'yaml';
-import { EDITOR_ACTION_COMMANDS } from '@/lib/editor-actions';
-import { VSCODE_COMMAND_ALIASES } from '@/lib/vscode-command-aliases';
 
 const YAML_PATH = '.data/resourcepacks/vscode/profiles/keybindings.yaml';
 const JSON_PATH = '.data/resourcepacks/vscode/profiles/vscode-keybindings.json';

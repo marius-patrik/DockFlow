@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { chunk, pool, selectDeletable } from '../../scripts/cleanup-branches';
+import { chunk } from '../../scripts/chunk';
+import { pool } from '../../scripts/pool';
+import { selectDeletable } from '../../scripts/select-deletable';
 
 describe('cleanup-branches', () => {
   test('selectDeletable keeps protected, current and open-PR heads', () => {

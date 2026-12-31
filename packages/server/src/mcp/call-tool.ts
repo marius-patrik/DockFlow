@@ -1,23 +1,21 @@
-import { getDb } from '@dockflow/client/db/index';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { writeAuditAndOutbox } from '../audit-outbox';
+import { createIdempotencyStore } from '../create-idempotency-store';
 import { createRateLimiter } from '../create-rate-limiter';
-import { hasHostAccess } from '../host-access';
-import {
-  createIdempotencyStore,
-  hashIdempotentProcedureRequest,
-  idempotencyRefusalReason,
-  runIdempotent,
-} from '../idempotency';
+import { getDb } from '../db';
+import { hasHostAccess } from '../has-host-access';
+import { hashIdempotentProcedureRequest } from '../hash-idempotent-procedure-request';
+import { idempotencyRefusalReason } from '../idempotency-refusal-reason';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import type { Context } from '../procedure';
 import { resolveRequestId } from '../request-id';
+import { runIdempotent } from '../run-idempotent';
+import { writeAuditAndOutbox } from '../write-audit-and-outbox';
 import { confirmationGate } from './confirmation-gate';
+import { findTool } from './find-tool';
 import { liveWorkspaceRole } from './live-workspace-role';
 import { mcpActor } from './mcp-actor';
 import { mcpScopeDenial } from './mcp-scope-denial';
 import { type McpWorkspaceSession, mcpWorkspaceDenial } from './mcp-workspace-denial';
-import { findTool } from './registry';
 import type { McpCallResult, McpToolDefinition } from './types';
 
 const MAX_RESULT_BYTES = 256 * 1024;
