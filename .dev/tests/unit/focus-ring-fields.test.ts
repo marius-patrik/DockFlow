@@ -37,10 +37,7 @@ describe('field focus ring (UX §8, TODO row 42)', () => {
     const outlineRules = sheet.rules.filter(
       (rule) => rule.declarations.outline === 'var(--ring-width) solid var(--ring)',
     );
-    expect(outlineRules.map((rule) => rule.declarations['outline-offset'])).toEqual([
-      '1px',
-      '1px',
-    ]);
+    expect(outlineRules.map((rule) => rule.declarations['outline-offset'])).toEqual(['1px', '1px']);
     expect(outlineRules[0]?.selector).toContain('[role="menuitem"]');
     expect(outlineRules[1]?.selector).toContain(
       ':is(button, a, summary, [role="button"], [role="tab"], [tabindex]):focus-visible',
