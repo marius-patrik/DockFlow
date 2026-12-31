@@ -696,6 +696,7 @@ export default {
     startAgent: 'Začať agent',
     newDocument: 'Nový dokument',
     search: 'Hľadať…',
+    recent: 'Nedávne',
     recentFiles: 'Nedávne súbory',
     recentConversations: 'Nedávne konverzácie',
     pinnedApps: 'Pripnuté aplikácie',

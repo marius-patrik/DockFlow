@@ -105,6 +105,13 @@ export function wholeShellLayoutDocument(
   const centreColumn: LayoutNode[] = [];
   if (regionVisible('titlebar') && seeds.titlebarPlacement !== 'full')
     centreColumn.push(shellRegionNode(config, 'titlebar'));
+  // Generic toolbar bar (#1897): second top bar below the titlebar.
+  if (
+    regionVisible('toolbar') &&
+    config.regions.toolbar.length > 0 &&
+    seeds.titlebarPlacement !== 'full'
+  )
+    centreColumn.push(shellRegionNode(config, 'toolbar'));
   centreColumn.push(center);
   if (regionVisible('statusbar') && seeds.statusbarPlacement !== 'full')
     centreColumn.push(shellRegionNode(config, 'statusbar'));
@@ -178,6 +185,12 @@ export function wholeShellLayoutDocument(
         };
   if (regionVisible('titlebar') && seeds.titlebarPlacement === 'full')
     shellColumn.push(shellRegionNode(config, 'titlebar'));
+  if (
+    regionVisible('toolbar') &&
+    config.regions.toolbar.length > 0 &&
+    seeds.titlebarPlacement === 'full'
+  )
+    shellColumn.push(shellRegionNode(config, 'toolbar'));
   if (pinned === 'activity-bar-top')
     shellColumn.push({
       element: 'pinned-list',

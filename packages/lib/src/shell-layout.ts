@@ -20,6 +20,7 @@ export {
   defaultShellLayout,
   isShellElementVisible,
   isShellRegionHidden,
+  SHELL_BARS,
   SHELL_ELEMENT_MAP,
   SHELL_ELEMENTS,
   SHELL_REGION_VISIBILITY_KEYS,

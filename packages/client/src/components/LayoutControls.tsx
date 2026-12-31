@@ -64,7 +64,7 @@ export function LayoutControls({ region }: { region: ShellRegionId }) {
       <DropdownMenuRadioItem value="right">{t('layoutControls.right')}</DropdownMenuRadioItem>
     </>
   );
-  const barItem = (bar: 'titlebar' | 'statusbar', label: string) => (
+  const barItem = (bar: 'titlebar' | 'toolbar' | 'statusbar', label: string) => (
     <DropdownMenuCheckboxItem
       checked={!isShellRegionHidden(shellLayout, bar)}
       onCheckedChange={(checked) =>
@@ -160,6 +160,7 @@ export function LayoutControls({ region }: { region: ShellRegionId }) {
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         {barItem('titlebar', t('layoutControls.titleBar'))}
+        {barItem('toolbar', 'Toolbar bar')}
         {barItem('statusbar', t('layoutControls.statusBar'))}
       </DropdownMenuGroup>
       <DropdownMenuSeparator />

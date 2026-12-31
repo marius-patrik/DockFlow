@@ -2,7 +2,7 @@ kind: layout
 label: Dockflow layout
 settings:
   general.shellLayout:
-    version: 9
+    version: 10
     regions:
       titlebar:
         - instanceId: menubar@titlebar
@@ -29,12 +29,6 @@ settings:
           flexShrink: 1
           flexBasis: auto
           align: auto
-        - instanceId: toolbar-actions@titlebar
-          elementId: toolbar-actions
-          flexGrow: 0
-          flexShrink: 1
-          flexBasis: auto
-          align: auto
         - instanceId: app-version@titlebar
           elementId: app-version
           flexGrow: 0
@@ -43,6 +37,13 @@ settings:
           align: auto
         - instanceId: layout-controls@titlebar
           elementId: layout-controls
+          flexGrow: 0
+          flexShrink: 1
+          flexBasis: auto
+          align: auto
+      toolbar:
+        - instanceId: toolbar-actions@toolbar
+          elementId: toolbar-actions
           flexGrow: 0
           flexShrink: 1
           flexBasis: auto
@@ -168,15 +169,6 @@ root:
                         style: {}
                         extra:
                           align: auto
-                      - element: toolbar-actions
-                        id: toolbar-actions@titlebar
-                        size:
-                          basis: auto
-                          grow: 0
-                          shrink: 1
-                        style: {}
-                        extra:
-                          align: auto
                       - element: app-version
                         id: app-version@titlebar
                         size:
@@ -188,6 +180,18 @@ root:
                           align: auto
                       - element: layout-controls
                         id: layout-controls@titlebar
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                  - container: row
+                    id: toolbar
+                    children:
+                      - element: toolbar-actions
+                        id: toolbar-actions@toolbar
                         size:
                           basis: auto
                           grow: 0

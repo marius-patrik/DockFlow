@@ -19,12 +19,14 @@ export { isShellRegionHidden } from './shell-layout/is-shell-region-hidden';
 export { parseShellLayout } from './shell-layout/parse-shell-layout';
 export { removeShellInstance } from './shell-layout/remove-shell-instance';
 export type {
+  ShellBarDef,
   ShellElementInstance,
   ShellElementStyle,
   ShellLayoutConfig,
   ShellRegionId,
 } from './shell-layout/shell-element-catalogue';
 export {
+  SHELL_BARS,
   SHELL_ELEMENT_MAP,
   SHELL_ELEMENTS,
   SHELL_REGION_VISIBILITY_KEYS,
