@@ -70,4 +70,38 @@ describe('ci autoscaler capacity', () => {
     expect(reap("10000, {'status': 'offline', 'busy': False}")).toBe(false);
     expect(reap("10000, {'status': 'online'}")).toBe(false);
   });
+
+  test('orphan sweep only takes old, untracked, not-online dirs', () => {
+    // Regression (2026-12-31): 109 stale instance dirs on desktop,
+    // 25 on the VM. One rmtree(ignore_errors=True) aborted partway
+    // and the dir record was dropped, so nothing retried; dirs
+    // from crashed/restarted autoscalers were never swept at all.
+    const sweep = (args: string) => evaluate(`mod.should_sweep(${args})`);
+    const old = 'mod.ORPHAN_AGE + 1';
+    expect(sweep(`${old}, None, False`)).toBe(true);
+    expect(sweep(`${old}, {'status': 'offline'}, False`)).toBe(true);
+    // Young, tracked, or still registered online: never swept.
+    expect(sweep('10, None, False')).toBe(false);
+    expect(sweep(`${old}, None, True`)).toBe(false);
+    expect(sweep(`${old}, {'status': 'online', 'busy': True}, False`)).toBe(false);
+    expect(sweep(`${old}, {'status': 'online', 'busy': False}, False`)).toBe(false);
+  });
+
+  test('delete_instance removes read-only trees and verifies gone', () => {
+    const program = [
+      'import importlib.util, json, os, pathlib, stat, tempfile',
+      `spec = importlib.util.spec_from_file_location("autoscaler", ${JSON.stringify(autoscaler)})`,
+      'mod = importlib.util.module_from_spec(spec)',
+      'spec.loader.exec_module(mod)',
+      "d = tempfile.mkdtemp(prefix='eph-del-')",
+      "p = pathlib.Path(d) / 'obj'",
+      "p.write_text('x')",
+      'p.chmod(stat.S_IRUSR)',
+      'ok = mod.delete_instance(d, attempts=3, delay=0)',
+      'print(json.dumps([ok, os.path.exists(d)]))',
+    ].join('\n');
+    const proc = Bun.spawnSync(['python3', '-c', program]);
+    expect(proc.exitCode).toBe(0);
+    expect(JSON.parse(proc.stdout.toString())).toEqual([true, false]);
+  });
 });

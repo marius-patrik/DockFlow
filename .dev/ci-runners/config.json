@@ -23,5 +23,7 @@
   "pool": {
     "design": "GitHub-hosted + VM dynamic + desktop dynamic when on. Desktop is NOT always on; nothing depends on desktop reachable. Routing by job requirements, not host availability assumptions: queued portable jobs fall back to hosted when self-hosted pool offline rather than stall (existing DOCKFLOW_CI_POOL / ci-changes allocation).",
     "hosted": "ubuntu-24.04 for hosted-by-design shards and fallback"
-  }
+  },
+  "orphanAgeSeconds": 3600,
+  "instanceCleanup": "Instance dir deleted after its one job, verified gone, retried every poll until gone (pending_deletes). Orphan dirs older than orphanAgeSeconds with no online runner registration are swept. Idle kill terminates the whole process tree first so no child holds files locked."
 }
