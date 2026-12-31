@@ -5,7 +5,9 @@
  * overclaims. An item's identity is its title: the text before the
  * ` — ` status-annotation separator, with trailing parenthetical
  * status annotations (`(slice …)`, `(partial …)`, `(see …)`) stripped.
- * Titles therefore never contain ` — ` themselves (use `:`), and two
+ * The stable req id carrier (`.dev/scripts/requirements-rows.ts`) is
+ * stripped first, so unique ids never mask a duplicate title. Titles
+ * therefore never contain ` — ` themselves (use `:`), and two
  * items in one file sharing a title are duplicates to merge, or
  * underspecified titles to disambiguate. Zero duplicates is the gate.
  *
@@ -15,7 +17,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 export function checklistItemTitle(text: string): string {
-  let title = (text.split(' — ')[0] ?? '').replace(/^\*\*P\d\*\* /, '').trim();
+  let title = (text.replace(/\s*<!-- req:[a-z0-9-]+ -->/g, '').split(' — ')[0] ?? '')
+    .replace(/^\*\*P\d\*\* /, '')
+    .trim();
   let previous: string;
   do {
     previous = title;

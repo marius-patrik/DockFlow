@@ -16,6 +16,14 @@ describe('checklistDuplicateTitles', () => {
     expect(checklistDuplicateTitles(text)).toEqual(['first-use coach marks for omnibar']);
   });
 
+  test('unique req ids do not mask a duplicate title', () => {
+    const text = [
+      '- [ ] Same item <!-- req:demo-0001 -->',
+      '- [x] Same item <!-- req:demo-0002 -->',
+    ].join('\n');
+    expect(checklistDuplicateTitles(text)).toEqual(['same item']);
+  });
+
   test('distinct items sharing a prefix are not duplicates', () => {
     const text = '- [ ] **P0** Empty states teach\n- [x] **P0** Empty states recover\n';
     expect(checklistDuplicateTitles(text)).toEqual([]);

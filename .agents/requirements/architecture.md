@@ -1,26 +1,26 @@
-# Architecture notes (moved from AGENTS.md, autonomy phase 2 split)
+# Architecture notes (moved from AGENTS.md, autonomy phase 2 split) <!-- req:architecture-0001 -->
 
-Reference, not rules: binding rules stay in `.agents/AGENTS.md`.
+Reference, not rules: binding rules stay in `.agents/AGENTS.md`. <!-- req:architecture-0002 -->
 Load this when touching shell/panels/server architecture. Keep
 current same-change.
 
-## Architecture notes
+## Architecture notes <!-- req:architecture-0003 -->
 
-- Serving: live client from the serving host, tailnet-only
+- Serving: live client from the serving host, tailnet-only <!-- req:architecture-0004 -->
   `https://host.example.ts.net:8443` (Tailscale Serve to desktop
   `127.0.0.1:5173`), auto-updating to `origin/dev`; agents stay on the
   VM and the VM serving stack is stopped/disabled. Self-hosting is the
   target and the server runs anywhere. Desktop verified signed-in
   24/24 panels, console clean (2026-12-29); CI green; `dev` is
   direct-push, `main` promotion-only.
-- Titlebar layout: host selector in the account menu; location
+- Titlebar layout: host selector in the account menu; location <!-- req:architecture-0005 -->
   selector + chevron are part of the omnibar in the titlebar after the
   separator, then the global toolbar. Apps use the global toolbar
   (configurable; when it is not placed, apps get their own). Omnibar
   placement and app search inputs are separate preferences and can
   both be used. Everything configurable; no profile/person special
   cases.
-- Panels: Files, Git (Source Control), GitHub, Code, Diagram (ex-Mermaid),
+- Panels: Files, Git (Source Control), GitHub, Code, Diagram (ex-Mermaid), <!-- req:architecture-0006 -->
   Database, Terminal, Preferences/Appearance, Agent, Browser (+`browser:<id>`), Keychain,
   Document (+`document:<path>`, legacy `pdf:` aliases). Two secondary tab
   areas, both native Dockview edge groups with tabs draggable to/from main
@@ -31,7 +31,7 @@ current same-change.
   it and the other flips to the opposite side (setting updated). Shared
   machinery in `packages/client/src/lib/layout.ts` (`EdgeArea`); shell-layout config is
   version 2 (v1→v2 migration appends the secondary-sidebar toggle).
-- Diagram: interactive-first React Flow visual editor (lazy chunk
+- Diagram: interactive-first React Flow visual editor (lazy chunk <!-- req:architecture-0007 -->
   `DiagramVisualEditor.tsx`) + Monaco code view; bidirectional sync in
   `packages/client/src/lib/diagram-model.ts` (flowchart subset parse/generate). Persisted
   source of truth stays Mermaid `code` (localStorage + Postgres `diagrams`,
@@ -39,7 +39,7 @@ current same-change.
   in a trailing `%% dockflow:visual {json}` comment. Non-flowchart types stay
   code+preview with a notice; unparsed lines are preserved verbatim
   (`extraLines`) and warned about, never silently dropped.
-- Preferences/Appearance: schema repo-root `settings.yaml` (canonical;
+- Preferences/Appearance: schema repo-root `settings.yaml` (canonical; <!-- req:architecture-0008 -->
   `settings.json` is a stale duplicate) (sections General/Layout/
   Appearance/per-app; every field described; cleanup contract
   `.agents/plans/settings-cleanup.md`), custom renderer, shadcn field +
@@ -55,7 +55,7 @@ current same-change.
   (font/density/motion) is the one options source for all Monaco surfaces,
   widget radius/shadow/font CSS in index.css. Re-derives on theme-stack,
   accent, density, highlight and <html> attribute changes.
-- Shell layout edit mode: element registry `packages/client/src/lib/shell-layout.ts`,
+- Shell layout edit mode: element registry `packages/client/src/lib/shell-layout.ts`, <!-- req:architecture-0009 -->
   config persisted `general.shellLayout`; seeded from location settings
   until first edit. Right-clicking any shell element (instance wrapper
   `data-shell-instance`, or a pinned-apps surface) offers Configure…
@@ -63,7 +63,7 @@ current same-change.
   plus every global setting the element owns via `settingsKeys` on its
   registry def) and Remove element (pinned surfaces hide via
   `general.pinnedPlacement: hidden`); re-add from the edit palette.
-- Pinned apps placement (`general.pinnedPlacement`, ADR-0025): sidebar |
+- Pinned apps placement (`general.pinnedPlacement`, ADR-0025): sidebar | <!-- req:architecture-0010 -->
   activity-bar (left/right/top/bottom/hidden, independent of main
   sidebar) | dock-floating (macOS, bottom/left/right, magnification
   setting). The Windows taskbar is the bottom activity bar with
@@ -79,7 +79,7 @@ current same-change.
   placement selects). Profile defaults: VS Code activity bar, macOS
   floating dock, Windows bottom activity bar (titlebar+statusbar hidden
   via `hiddenRegions`), Dockflow/Claude/ChatGPT sidebar.
-- Sidebar lower section (element id `file-tree`): header dropdown
+- Sidebar lower section (element id `file-tree`): header dropdown <!-- req:architecture-0011 -->
   switches Files / Source Control / GitHub / Outline / Search
   (`general.sidebarSection`, `packages/client/src/components/SidebarSection.tsx`).
   Unified components, density variant only: `FileTree`,
@@ -89,17 +89,17 @@ current same-change.
   (`requestGitDiff`) and opens the Git tab; Outline/Search line jumps
   park a reveal request (`packages/client/src/lib/outline.ts`, editor consumes it).
   `git.discard` endpoint: worktree/staged/untracked modes.
-- Agent: AI SDK → LiteLLM; ACP agents stdio, fs/terminal restricted to project
+- Agent: AI SDK → LiteLLM; ACP agents stdio, fs/terminal restricted to project <!-- req:architecture-0012 -->
   root; Assistant bridge via `~/workspace/assistant-bridge/{inbox,outbox,processed}`
   (protocol `.dev/ops/assistant-bridge.md`) — inbox messages are the owner's own
   authenticated messages.
-- Browser: Scramjet rewriting proxy, native iframes, SW scope `/scramjet/`,
+- Browser: Scramjet rewriting proxy, native iframes, SW scope `/scramjet/`, <!-- req:architecture-0013 -->
   server-mediated transport, auth-gated wisp endpoint. Hard limits accepted:
   Widevine DRM origin-binding, antibot (VM IP/TLS fingerprint). Companion
   extension deferred (build later). Iframe permissions default-deny:
   sandbox `allow-scripts allow-same-origin allow-forms allow-popups
   allow-downloads`, `allow="autoplay; fullscreen"` only.
-- Keychain: client-side envelope crypto (Argon2id KEK → wrapped vault key →
+- Keychain: client-side envelope crypto (Argon2id KEK → wrapped vault key → <!-- req:architecture-0014 -->
   per-item XChaCha20-Poly1305), virtual passkey authenticator (ES256,
   fmt-none). Metadata plaintext for search (documented trade-off).
   Page→vault requests go through the one shell-mounted
@@ -109,7 +109,7 @@ current same-change.
   (`packages/client/src/lib/keychain-bridge-validation.ts`), user confirms every secret
   release, responses are origin-pinned. Contract:
   `.agents/requirements/browser-keychain-trust-boundary.md`.
-- Document: one editor any file type; Tiptap WYSIWYG + Typst source +
+- Document: one editor any file type; Tiptap WYSIWYG + Typst source + <!-- req:architecture-0015 -->
   LaTeX/Markdown; pandoc `--sandbox` conversions. Processing is
   server-side (`document.pdf.*` pdf-lib ops + pdf.js text extraction,
   `document.typst.*` Tiptap↔Typst serialization; contract
@@ -118,9 +118,9 @@ current same-change.
   outline/plain-text UI derivation. Shared contract types:
   `packages/client/src/lib/document-types.ts` (import-free, server-safe).
   Full Word parity is not achievable custom — gaps documented to the maintainer.
-- Database: Postgres/MySQL/SQLite, saved connections, AES-256-GCM encrypted
+- Database: Postgres/MySQL/SQLite, saved connections, AES-256-GCM encrypted <!-- req:architecture-0016 -->
   passwords, SQL console read-only toggle default ON (engine-enforced).
-- Auth: Better Auth email/password live. GitHub via `gh` CLI device flow
+- Auth: Better Auth email/password live. GitHub via `gh` CLI device flow <!-- req:architecture-0017 -->
   (no OAuth app): per-user `GH_CONFIG_DIR=data/gh/<user>/` (0700,
   `--insecure-storage` for isolation), token encrypted in
   `github_connections` (db-connection encryption), Octokit falls back to
@@ -132,7 +132,7 @@ current same-change.
   gated MCP tools require it (`hostProcedure`,
   `packages/server/src/host-access.ts`, contract `.agents/plans/host-access.md`).
   Owner grants per account in Preferences → Host access.
-- Clipboard: one API `packages/client/src/lib/clipboard.ts` (migration barrel;
+- Clipboard: one API `packages/client/src/lib/clipboard.ts` (migration barrel; <!-- req:architecture-0018 -->
   implementations one function per file in `packages/client/src/lib/clipboard/`, shared
   state in named `*-state.ts` modules; same pattern for
   `packages/client/src/lib/keychain-crypto/` and `packages/server/src/db-drivers/` — god-file
@@ -145,7 +145,7 @@ current same-change.
   clipboard section everywhere; per-surface providers (Monaco, xterm,
   DB grid, file tree, browser iframe via inject bridge).
 
-- Async ownership (ADR-0027, contract `.agents/requirements/async-ownership.md`):
+- Async ownership (ADR-0027, contract `.agents/requirements/async-ownership.md`): <!-- req:architecture-0019 -->
   every save sequences through `createRevisionedSaveQueue`
   (`packages/client/src/lib/save-queue/`, single-flight + coalescing + revisions +
   generation tombstone) — Document per document, Diagram per diagram
@@ -158,9 +158,9 @@ current same-change.
   only in one epoch of one vault. Shell-layout instance ids are
   deterministic; applySettings reuses an unchanged layout object.
 
-## Remote server host shell (2026-12-28)
+## Remote server host shell (2026-12-28) <!-- req:architecture-0020 -->
 
-Client-owned registry (`packages/client/src/lib/remote-servers/`), no hardcoded
+Client-owned registry (`packages/client/src/lib/remote-servers/`), no hardcoded <!-- req:architecture-0021 -->
 server. ssh-forward entries: Tauri runner (`apps/native/src/ssh_runner.rs`,
 probe/tunnel/stop, native argv allowlist, stdin closed, no passwords)
 → probe `id -un` → TOFU fingerprint persisted per server
@@ -171,9 +171,9 @@ shell level (`RemoteSessionDialogs`). Web client has no runner and
 reports `ssh-bootstrap-unavailable`. Contract:
 `.agents/plans/remote-server-login.md`.
 
-## Data-loss safety (UX §12, 2026-12-28)
+## Data-loss safety (UX §12, 2026-12-28) <!-- req:architecture-0022 -->
 
-File delete moves the payload to the per-account trash store
+File delete moves the payload to the per-account trash store <!-- req:architecture-0023 -->
 (`data/file-trash/<userId>/<id>/`, `packages/server/src/file-trash/`, 30-day
 retention purged opportunistically); git discard snapshots first.
 `files.trashList`/`files.trashRestore` (overwrite only for discard

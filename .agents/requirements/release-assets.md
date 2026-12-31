@@ -1,15 +1,15 @@
-# Release assets — requirements
+# Release assets — requirements <!-- req:release-assets-0001 -->
 
-Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Releases publish from `main` promotion via `.github/workflows/release.yml`; unsigned releases are fine, signing secrets are deferred pending a maintainer decision. This file ships in the server package as `RELEASE.md` (`.dev/scripts/package-server.ts`).
+Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Releases publish from `main` promotion via `.github/workflows/release.yml`; unsigned releases are fine, signing secrets are deferred pending a maintainer decision. This file ships in the server package as `RELEASE.md` (`.dev/scripts/package-server.ts`). <!-- req:release-assets-0002 -->
 
-## Version contract
+## Version contract <!-- req:release-assets-0003 -->
 
-- **Semver parts sum to the total git commit count, never resetting**: commit 6347 can be `3.6340.4`. Major
+- **Semver parts sum to the total git commit count, never resetting**: commit 6347 can be `3.6340.4`. Major <!-- req:release-assets-0004 -->
   increments on `main` promotion; dev merges increment minor or
   patch by PR tag. Contract: `commit-count-versioning.md`.
-- Human/tag form: `v<count>`, naming the same count the version's
+- Human/tag form: `v<count>`, naming the same count the version's <!-- req:release-assets-0005 -->
   parts sum to. Release title: `Dockflow v<count>`.
-- `.dev/scripts/release-version.ts` is the single source for release
+- `.dev/scripts/release-version.ts` is the single source for release <!-- req:release-assets-0006 -->
   count/version/tag/sha and validates a pushed tag against the
   count; `--stamp` stamps that version into every manifest
   (`.dev/scripts/version-manifests.ts`: root + `packages/*`
@@ -18,20 +18,22 @@ Status: implemented. This file is the module contract code links to; parity stat
   bundle, updater `latest.json` and host manifest all carry the one
   scheme and compare in commit order.
 
-## Trigger contract
+## Trigger contract <!-- req:release-assets-0007 -->
 
-- `workflow_dispatch` (inputs: `prerelease`, default true; `draft`,
+- `workflow_dispatch` (inputs: `prerelease`, default true; `draft`, <!-- req:release-assets-0008 -->
   default false) — creates tag `v<count>` at the dispatched commit
   and publishes the release. Dispatch from `main` for real releases.
-- Push of a tag matching `v[0-9]+` — the tag must equal the commit
+- Push of a tag matching `v[0-9]+` — the tag must equal the commit <!-- req:release-assets-0009 -->
   count at that commit or the workflow fails before building.
-- Ordinary pushes/PRs never release. `ci.yml` remains the verify gate.
-- Re-running for the same count re-uploads assets with `--clobber`
+- Ordinary pushes/PRs never release. `ci.yml` remains the verify gate. <!-- req:release-assets-0010 -->
+- Re-running for the same count re-uploads assets with `--clobber` <!-- req:release-assets-0011 -->
   and refreshes the notes; it never moves the tag.
 
-## Asset matrix
+## Asset matrix <!-- req:release-assets-0012 -->
 
-Client (Tauri, `bun run tauri build`, frontend = Rsbuild `dist/`):
+Client (Tauri, `bun run tauri build`, frontend = Rsbuild `dist/`): <!-- req:release-assets-0013 -->
+
+<!-- req:release-assets-0014 -->
 
 | Platform | Runner | Target | Assets |
 | --- | --- | --- | --- |
@@ -42,8 +44,10 @@ Client (Tauri, `bun run tauri build`, frontend = Rsbuild `dist/`):
 | Linux x64 | ubuntu-24.04 | x86_64-unknown-linux-gnu | `.deb`, `.rpm`, `.AppImage` |
 | Linux arm64 | ubuntu-24.04-arm | aarch64-unknown-linux-gnu | `.deb`, `.rpm`, `.AppImage` |
 
-Server (Bun runtime binary + bundled `server.js`; see below for why
+Server (Bun runtime binary + bundled `server.js`; see below for why <!-- req:release-assets-0015 -->
 not `bun build --compile`):
+
+<!-- req:release-assets-0016 -->
 
 | Platform | Runner | Asset |
 | --- | --- | --- |
@@ -54,13 +58,13 @@ not `bun build --compile`):
 | Windows x64 | windows-2025 | `.zip` |
 | Windows arm64 | windows-11-arm | `.zip` |
 
-Plus `dockflow-web-v<count>.tar.gz` (the static web client on its own)
+Plus `dockflow-web-v<count>.tar.gz` (the static web client on its own) <!-- req:release-assets-0017 -->
 and `SHA256SUMS` covering every asset. Names:
 `dockflow-{client,server,web}-v<count>-<platform>-<arch>[.-<kind>].<ext>`.
 
-### Server archive contents
+### Server archive contents <!-- req:release-assets-0018 -->
 
-`.dev/scripts/package-server.ts` stages: the platform Bun binary
+`.dev/scripts/package-server.ts` stages: the platform Bun binary <!-- req:release-assets-0019 -->
 (`bun`/`bun.exe`), the bundled `server.js`, `dockflow-server` and
 `dockflow-migrate` launchers (`.cmd` on Windows) that run from the
 archive directory, `dist/` (web client — the server serves it
@@ -99,9 +103,9 @@ degrade until installed. Provisioning a packaged host: set
 as a separate role), run `./dockflow-migrate`, then
 `./dockflow-server`.
 
-### Same-origin web serving
+### Same-origin web serving <!-- req:release-assets-0020 -->
 
-The client calls relative `/api/...`, so a standalone server must
+The client calls relative `/api/...`, so a standalone server must <!-- req:release-assets-0021 -->
 serve the web client itself: `packages/server/src/serve-web-client.ts`
 serves `dist/` (path-traversal guarded, SPA fallback for non-asset
 GETs) when it exists beside the working directory. In dev, Rsbuild
@@ -111,24 +115,24 @@ webview origin has no `/api` backend yet — pairing the desktop
 client with a server (configurable API base) is a follow-up, stated
 in the release notes, not hidden.
 
-## Release job contract
+## Release job contract <!-- req:release-assets-0022 -->
 
-- Build jobs are read-only; only the release job gets
+- Build jobs are read-only; only the release job gets <!-- req:release-assets-0023 -->
   `contents: write` (+ `id-token`/`attestations` for provenance).
-- `.dev/scripts/release-checksums.ts` writes sorted `SHA256SUMS`.
-- `.dev/scripts/release-notes.ts` generates notes from the commit
+- `.dev/scripts/release-checksums.ts` writes sorted `SHA256SUMS`. <!-- req:release-assets-0024 -->
+- `.dev/scripts/release-notes.ts` generates notes from the commit <!-- req:release-assets-0025 -->
   subjects since the previous `v<count>` tag (capped, with count),
   the asset table with sizes, install/run instructions for server
   and client, checksum verification, and the signing status below.
-- Assets get a GitHub build-provenance attestation
+- Assets get a GitHub build-provenance attestation <!-- req:release-assets-0026 -->
   (`actions/attest-build-provenance`, public repo).
-- Publishing uses the preinstalled `gh` CLI; no new dependencies
+- Publishing uses the preinstalled `gh` CLI; no new dependencies <!-- req:release-assets-0027 -->
   anywhere in this pipeline (Tauri CLI and Bun are already in the
   tree; Rust comes from the runner's rustup).
 
-## Signing and auto-update
+## Signing and auto-update <!-- req:release-assets-0028 -->
 
-- **Tauri updater (signed, live mechanism)**: `tauri-plugin-updater`
+- **Tauri updater (signed, live mechanism)**: `tauri-plugin-updater` <!-- req:release-assets-0029 -->
   in the native shell, pubkey + endpoint in
   `apps/native/tauri.conf.json` (`plugins.updater`). The private key
   lives only in the `TAURI_SIGNING_PRIVATE_KEY` repo secret.
@@ -142,26 +146,26 @@ in the release notes, not hidden.
   prerelease builds still update. The app checks once per launch
   and offers Install, then Restart; signatures verify natively
   against the pubkey before install.
-- **macOS**: hardened runtime + `minimumSystemVersion` 11.0 in the
+- **macOS**: hardened runtime + `minimumSystemVersion` 11.0 in the <!-- req:release-assets-0030 -->
   bundle config. Developer ID signing + notarisation activate when
   `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`,
   `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`,
   `APPLE_TEAM_ID` secrets exist (paid Apple Developer account, same
   blocker as Apple sign-in); until then Gatekeeper warns on first
   launch (right-click -> Open).
-- **Windows**: Authenticode activates when `WINDOWS_CERTIFICATE` +
+- **Windows**: Authenticode activates when `WINDOWS_CERTIFICATE` + <!-- req:release-assets-0031 -->
   `WINDOWS_CERTIFICATE_PASSWORD` exist; the workflow imports the
   cert and `.dev/scripts/tauri-release-config.ts` composes thumbprint +
   sha256 + RFC 3161 timestamp URL. Until then SmartScreen warns.
-- **Linux**: `.deb`/`.rpm` unsigned; AppImage updates through the
+- **Linux**: `.deb`/`.rpm` unsigned; AppImage updates through the <!-- req:release-assets-0032 -->
   signed updater. No repo (apt/dnf) publishing.
-- **Server binaries**: unsigned on every platform; verify with
+- **Server binaries**: unsigned on every platform; verify with <!-- req:release-assets-0033 -->
   `SHA256SUMS` + provenance attestation.
 
-## Follow-ups (queued as GitHub issues)
+## Follow-ups (queued as GitHub issues) <!-- req:release-assets-0034 -->
 
-1. Signing certs: Apple Developer ID + notarisation, Windows
+1. Signing certs: Apple Developer ID + notarisation, Windows <!-- req:release-assets-0035 -->
    Authenticode (deferred pending a maintainer decision; unsigned
    releases are fine).
-2. Production serving setup and hosted
+2. Production serving setup and hosted <!-- req:release-assets-0036 -->
    instance as future work only; self-hosting is primary.
