@@ -1672,6 +1672,12 @@ sections:
             value: bloom
           - label: Grid
             value: grid
+          - label: Windows bloom
+            value: windows-bloom
+          - label: macOS horizon
+            value: macos-horizon
+          - label: Solid colour
+            value: color
           - label: Custom image
             value: custom
       - key: appearance.wallpaperCustom
@@ -1679,6 +1685,16 @@ sections:
         description: "Upload an image (stored on the server, synced to your account as a reference) or paste an image URL. Used when Wallpaper is Custom image."
         type: wallpaper
         default: ""
+      - key: appearance.wallpaperColor
+        label: Wallpaper colour
+        description: Solid colour used when Wallpaper is Solid colour. Applies immediately.
+        type: color
+        default: "#1e3a5f"
+      - key: appearance.wallpaperOnEmptyArea
+        label: Wallpaper on welcome / empty area
+        description: Show the wallpaper in the welcome and empty main area as well as behind the shell chrome. Turn off to keep the empty area on the stock main background. Applies immediately.
+        type: boolean
+        default: true
       - key: appearance.wallpaperFit
         label: Wallpaper fit
         description: "How the wallpaper fills the window: cover crops to fill, contain letterboxes, fill stretches, tile repeats at natural size. Applies immediately."

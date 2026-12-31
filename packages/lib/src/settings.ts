@@ -193,6 +193,8 @@ function validAccent(values: SettingsValues): string | null {
 const WALLPAPER_KEYS = [
   'appearance.wallpaper',
   'appearance.wallpaperCustom',
+  'appearance.wallpaperColor',
+  'appearance.wallpaperOnEmptyArea',
   'appearance.wallpaperFit',
   'appearance.wallpaperPosition',
   'appearance.wallpaperOpacity',
@@ -226,6 +228,8 @@ function applyWallpaper(
     }
   }
   document.documentElement.dataset.wallpaper = active ? 'on' : 'off';
+  document.documentElement.dataset.wallpaperEmptyArea =
+    effective['appearance.wallpaperOnEmptyArea'] === false ? 'off' : 'on';
 }
 
 let hotExitGuardInstalled = false;

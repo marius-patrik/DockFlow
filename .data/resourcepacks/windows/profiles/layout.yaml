@@ -112,6 +112,7 @@ settings:
       - statusbar
       - sidebar
   appearance.material: mica
+  appearance.wallpaper: windows-bloom
 root:
   container: stack
   id: root
