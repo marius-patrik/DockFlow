@@ -108,6 +108,7 @@ const X264_PRESETS = [
   'veryslow',
   'placebo',
 ];
+
 const X264_TUNES = [
   'film',
   'animation',
@@ -223,10 +224,6 @@ export const VIDEO_ENCODERS: EncoderEntry[] = [
   },
 ];
 
-export function encoderByFfmpeg(name: string | null): EncoderEntry | null {
-  return VIDEO_ENCODERS.find((e) => e.ffmpeg === name) ?? null;
-}
-
 export interface EncodingOptions {
   rateControl?: RateControl | null;
   maxrateKbps?: number | null;
@@ -237,97 +234,4 @@ export interface EncodingOptions {
   encoderProfile?: string | null;
   encoderLevel?: string | null;
   fragmentedMp4?: boolean;
-}
-
-export function validateEncodingOptions(input: {
-  videoCodec: string | null;
-  container: string;
-  crf: number | null;
-  videoBitrateKbps: number | null;
-  preset: string | null;
-  options: EncodingOptions;
-}): { ok: boolean; errors: string[]; warnings: string[] } {
-  const errors: string[] = [];
-  const warnings: string[] = [];
-  const o = input.options;
-  const enc = encoderByFfmpeg(input.videoCodec);
-  if (input.videoCodec && input.videoCodec !== 'copy' && input.videoCodec !== 'gif' && !enc)
-    errors.push(`Unknown video encoder: ${input.videoCodec}`);
-  if (enc && input.preset && enc.presets.length && !enc.presets.includes(input.preset))
-    errors.push(
-      `Preset ${input.preset} not valid for ${enc.label} (allowed: ${enc.presets.join(', ')})`,
-    );
-  if (enc && o.tune && !enc.tunes.includes(o.tune))
-    errors.push(
-      enc.tunes.length
-        ? `Tune ${o.tune} not valid for ${enc.label} (allowed: ${enc.tunes.join(', ')})`
-        : `${enc.label} has no tune option`,
-    );
-  if (enc && o.encoderProfile && !enc.profiles.includes(o.encoderProfile))
-    errors.push(
-      enc.profiles.length
-        ? `Profile ${o.encoderProfile} not valid for ${enc.label} (allowed: ${enc.profiles.join(', ')})`
-        : `${enc.label} has no profile option`,
-    );
-  if (o.encoderLevel && !/^\d+(\.\d+)?$/.test(o.encoderLevel))
-    errors.push(`Encoder level must look like 4.1, got ${o.encoderLevel}`);
-  const mode = o.rateControl ?? (input.crf !== null ? 'crf' : 'abr');
-  if (enc && o.rateControl && !enc.rateControls.includes(o.rateControl))
-    errors.push(`${enc.label} does not support ${o.rateControl.toUpperCase()} rate control`);
-  if ((mode === 'abr' || mode === 'cbr') && enc && !input.videoBitrateKbps)
-    errors.push(`${mode.toUpperCase()} rate control needs a video bitrate`);
-  if (mode === 'crf' && enc && input.crf === null && o.rateControl === 'crf')
-    errors.push('CRF rate control needs a CRF value');
-  if (o.maxrateKbps != null && o.maxrateKbps <= 0) errors.push('Maxrate must be positive');
-  if (o.bufsizeKbps != null && o.bufsizeKbps <= 0) errors.push('Bufsize must be positive');
-  if (o.maxrateKbps != null && !o.bufsizeKbps)
-    warnings.push('Maxrate without bufsize: bufsize defaults to 2× maxrate');
-  if (o.gopFrames != null && (o.gopFrames < 1 || o.gopFrames > 1000))
-    errors.push('GOP keyframe interval must be 1–1000 frames');
-  if (o.bFrames != null) {
-    if (o.bFrames < 0 || o.bFrames > 16) errors.push('B-frames must be 0–16');
-    if (enc && !enc.supportsBFrames && o.bFrames > 0)
-      errors.push(`${enc.label} has no B-frames; set B-frames to 0`);
-  }
-  if (o.fragmentedMp4 && input.container !== 'mp4' && input.container !== 'mov')
-    errors.push('Fragmented MP4 output needs an MP4/MOV container');
-  if (input.container === 'h264' && input.videoCodec !== 'libx264' && input.videoCodec !== 'copy')
-    errors.push('Raw .h264 output needs the x264 encoder (or stream copy)');
-  return { ok: errors.length === 0, errors, warnings };
-}
-
-/** Advanced encoder argv (rate control caps, GOP, B-frames, tune,
- * profile/level). Base -crf/-b:v stay in buildConvertArgs; CBR and
- * maxrate/bufsize shaping lives here. */
-export function buildEncodingArgs(input: {
-  videoCodec: string | null;
-  crf: number | null;
-  videoBitrateKbps: number | null;
-  options: EncodingOptions;
-}): string[] {
-  const o = input.options;
-  const args: string[] = [];
-  if (!input.videoCodec || input.videoCodec === 'copy' || input.videoCodec === 'gif') return args;
-  const mode = o.rateControl ?? (input.crf !== null ? 'crf' : 'abr');
-  const bitrate = input.videoBitrateKbps;
-  if (mode === 'cbr' && bitrate) {
-    args.push('-minrate', `${bitrate}k`, '-maxrate', `${bitrate}k`);
-    args.push('-bufsize', `${o.bufsizeKbps ?? bitrate * 2}k`);
-    if (input.videoCodec === 'libx264') args.push('-x264-params', 'nal-hrd=cbr');
-  } else if (o.maxrateKbps) {
-    args.push(
-      '-maxrate',
-      `${o.maxrateKbps}k`,
-      '-bufsize',
-      `${o.bufsizeKbps ?? o.maxrateKbps * 2}k`,
-    );
-  } else if (o.bufsizeKbps) {
-    args.push('-bufsize', `${o.bufsizeKbps}k`);
-  }
-  if (o.gopFrames != null) args.push('-g', String(o.gopFrames), '-keyint_min', String(o.gopFrames));
-  if (o.bFrames != null) args.push('-bf', String(o.bFrames));
-  if (o.tune) args.push('-tune', o.tune);
-  if (o.encoderProfile) args.push('-profile:v', o.encoderProfile);
-  if (o.encoderLevel) args.push('-level', o.encoderLevel);
-  return args;
 }

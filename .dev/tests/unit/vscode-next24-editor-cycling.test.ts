@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { editorInTabOrder } from '@dockflow/plugin-code/functions/editor-tab-cycle';
+import { VSCODE_COMMAND_ALIASES } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 import { parse as parseYaml } from 'yaml';
-import { editorInTabOrder } from '@/lib/editor-tab-cycle';
-import { VSCODE_COMMAND_ALIASES } from '@/lib/vscode-command-aliases';
 
 function overrides(path: string): Record<string, string> {
   const doc = path.endsWith('.yaml')

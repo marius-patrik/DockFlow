@@ -14,16 +14,10 @@ import {
   type ReactNode
 } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
+import type { StepProps } from './step';
 import { ArrowLeft01Icon, ArrowRight01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
-
-export interface StepProps {
-  children?: ReactNode;
-  title?: ReactNode;
-  description?: ReactNode;
-  icon?: ReactNode;
-}
 
 interface StepIndicatorProps {
   step: number;
@@ -201,10 +195,6 @@ function Check() {
       <HugeiconsIcon icon={Tick02Icon} size={16} strokeWidth={2.4} />
     </span>
   );
-}
-
-export function Step({ children }: StepProps) {
-  return <div className="min-w-0">{children}</div>;
 }
 
 export default function Stepper({

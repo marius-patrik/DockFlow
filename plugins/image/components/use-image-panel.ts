@@ -2,17 +2,17 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { formatPercentPoints } from '@dockflow/lib/number-format/format-percent-points';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
+import { imageChecker } from '@dockflow/plugin-image/functions/image-workspace';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { imageChecker } from '../functions/image-workspace';
 import { getImageHost } from './image-host/get-image-host';
 import { download, hexToRgb, renderWebGpu } from './image-panel-webgpu';
 
 export function useImagePanel() {
   const trpc = getImageHost().useTrpc();
   const client = getImageHost().useClient();
-  const queryClient = useQueryClient();
   const { data: session } = getImageHost().useSession();
+  const queryClient = useQueryClient();
   const [docId, setDocId] = useState<string | null>(null);
   const [activeLayer, setActiveLayer] = useState<string | null>(null);
   type Tool =
@@ -134,7 +134,7 @@ export function useImagePanel() {
         }),
       );
     }
-  }, [queryClient, trpc, docId]);
+  }, [trpc, docId, queryClient]);
   const create = useMutation(
     trpc.image.create.mutationOptions({
       onSuccess: (d) => {

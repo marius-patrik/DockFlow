@@ -190,7 +190,7 @@ only with end-to-end verification.
 - [x] Comment on PR — slice 1 <!-- req:github-0121 -->
 - [x] Edit PR title/body, close/reopen, convert to draft / ready for review — slice 6 <!-- req:github-0122 -->
 - [x] Changed files list with patches — slice 1 <!-- req:github-0123 -->
-- [x] Full diff view (split/unified, whitespace toggle, file tree, viewed checkboxes) — slice 20 (pure diff engine packages/client/src/lib/github-diff.ts, file tree + filter, viewed state synced via markFileAsViewed/viewerViewedState, collapse on viewed, progress) <!-- req:github-0124 -->
+- [x] Full diff view (split/unified, whitespace toggle, file tree, viewed checkboxes) — slice 20 (pure diff engine packages/lib/src/github-diff.ts, file tree + filter, viewed state synced via markFileAsViewed/viewerViewedState, collapse on viewed, progress) <!-- req:github-0124 -->
 - [x] Inline review comments (create via pending review/reply) — slice 2; slice 43 thread resolution state (GraphQL reviewThreads: resolved/outdated badges, resolve/unresolve) and suggested changes (insert template in the inline composer, preview, apply as a commit on the PR head branch — server re-derives the suggestion from the comment and refuses when the head has moved); slice 46 comment edit/delete on own comments (viewer-gated, edited marker) + 8-reaction bar with add/remove <!-- req:github-0125 -->
 - [x] Reviews list (state, author) — slice 1 <!-- req:github-0126 -->
 - [x] Submit review: comment/approve/request changes, pending review batching — slice 2 <!-- req:github-0127 -->

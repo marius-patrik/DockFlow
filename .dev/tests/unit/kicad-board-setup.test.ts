@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, netIdFor } from '../../../packages/client/src/lib/kicad/board';
-import { drcReport, runDrcFull } from '../../../packages/client/src/lib/kicad/board-drc';
+import { emptyBoard, netIdFor } from '@dockflow/plugin-pcb/functions/board';
+
 import {
   applyStackupPreset,
   boardLayersForSetup,
@@ -20,7 +20,9 @@ import {
   serializeStackup,
   stackupThicknessMm,
   validateBoardDesignSetup,
-} from '../../../packages/client/src/lib/kicad/board-setup';
+} from '@dockflow/plugin-pcb/functions/board-setup';
+import { drcReport } from '@dockflow/plugin-pcb/functions/drc-report';
+import { runDrcFull } from '@dockflow/plugin-pcb/functions/run-drc-full';
 
 describe('layers + stackup', () => {
   test('copper layer names/ids 1-32', () => {

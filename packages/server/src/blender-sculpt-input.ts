@@ -1,9 +1,9 @@
-import { SCULPT_BRUSHES, SCULPT_FILTERS } from '@dockflow/client/lib/blender/sculpt';
+import { SCULPT_BRUSHES, SCULPT_FILTERS } from '@dockflow/plugin-3d/functions/sculpt';
 import {
   SCULPT_HIDE_OPERATORS,
   SCULPT_MASK_BY_OPERATORS,
-} from '@dockflow/client/lib/blender/sculpt-advanced';
-import { SCULPT_MULTIRES_OPERATORS } from '@dockflow/client/lib/blender/sculpt-multires';
+} from '@dockflow/plugin-3d/functions/sculpt-advanced';
+import { SCULPT_MULTIRES_OPERATORS } from '@dockflow/plugin-3d/functions/sculpt-multires';
 import { z } from 'zod';
 
 /** Zod inputs for sculpt procedures (slice 14), bounded so a stroke

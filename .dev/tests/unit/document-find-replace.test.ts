@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  DEFAULT_FIND_OPTIONS,
-  expandReplacement,
-  findDocumentMatches,
-  matchSnippet,
-  parseGoTo,
-  replaceDocumentMatches,
-  soundex,
-  wildcardToRegExpSource,
-  wordForms,
-} from '../../../packages/client/src/lib/document/find-replace';
+import { expandReplacement } from '@dockflow/plugin-document/functions/expand-replacement';
+import { findDocumentMatches } from '@dockflow/plugin-document/functions/find-document-matches';
+import { DEFAULT_FIND_OPTIONS } from '@dockflow/plugin-document/functions/find-replace';
+import { matchSnippet } from '@dockflow/plugin-document/functions/match-snippet';
+import { parseGoTo } from '@dockflow/plugin-document/functions/parse-go-to';
+import { replaceDocumentMatches } from '@dockflow/plugin-document/functions/replace-document-matches';
+import { soundex } from '@dockflow/plugin-document/functions/soundex';
+import { wildcardToRegExpSource } from '@dockflow/plugin-document/functions/wildcard-to-reg-exp-source';
+import { wordForms } from '@dockflow/plugin-document/functions/word-forms';
 
 const opts = (partial: Partial<typeof DEFAULT_FIND_OPTIONS>) => ({
   ...DEFAULT_FIND_OPTIONS,

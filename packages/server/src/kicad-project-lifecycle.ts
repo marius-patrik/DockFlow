@@ -28,7 +28,7 @@ import {
   recoveryOffers,
   revisionDiff,
   saveCopyPath,
-} from '@dockflow/client/lib/kicad/project-lifecycle';
+} from '@dockflow/plugin-pcb/functions/project-lifecycle';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

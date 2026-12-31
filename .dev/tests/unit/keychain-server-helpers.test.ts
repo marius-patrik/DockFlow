@@ -1,4 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import type {
+  KdfParams,
+  VaultItemRecord,
+  VaultRecord,
+} from '@dockflow/plugin-keychain/functions/keychain-types';
+import type { RouterInputs, RouterOutputs } from '../../../packages/client/src/lib/trpc';
 import { keychainRouter } from '../../../packages/server/src/keychain';
 import { checkHibpRateLimit } from '../../../packages/server/src/keychain/check-hibp-rate-limit';
 import { itemToClient } from '../../../packages/server/src/keychain/item-to-client';
@@ -8,6 +14,20 @@ import {
   kdfParamsInput,
 } from '../../../packages/server/src/keychain/keychain-inputs';
 import { vaultToClient } from '../../../packages/server/src/keychain/vault-to-client';
+
+/**
+ * The plugin owns the vault/item wire shapes (no client/server
+ * imports); these assertions keep them exact against the inferred
+ * keychain router, so a router shape change fails typecheck here.
+ */
+type Exact<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+type AssertTrue<T extends true> = T;
+export type KeychainWireContract = [
+  AssertTrue<Exact<NonNullable<RouterOutputs['keychain']['vault']['get']>, VaultRecord>>,
+  AssertTrue<Exact<RouterOutputs['keychain']['items']['list']['items'][number], VaultItemRecord>>,
+  AssertTrue<Exact<RouterInputs['keychain']['vault']['create']['kdfParams'], KdfParams>>,
+];
 
 describe('keychain server helpers', () => {
   test('router exposes vault, items, hibp, serviceKeys and shares in order', () => {

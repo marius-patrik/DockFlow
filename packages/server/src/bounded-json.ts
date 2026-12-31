@@ -12,7 +12,7 @@ import { z } from 'zod';
 
 const MAX_DEPTH = 32;
 const MAX_KEY_LENGTH = 512;
-const MAX_STRING_LENGTH = 2_000_000;
+export const MAX_STRING_LENGTH = 2_000_000;
 const MAX_ARRAY_LENGTH = 10_000;
 const MAX_OBJECT_KEYS = 10_000;
 const MAX_NODES = 200_000;
@@ -58,10 +58,6 @@ function isBoundedJsonValue(root: unknown): root is JsonValue {
   return true;
 }
 
-function serializedBytes(value: unknown): number {
-  return Buffer.byteLength(JSON.stringify(value) ?? '', 'utf8');
-}
-
 /** Any bounded JSON value. */
 export const jsonValueInput = z.unknown().refine(isBoundedJsonValue, 'Expected bounded JSON');
 
@@ -69,19 +65,3 @@ export const jsonValueInput = z.unknown().refine(isBoundedJsonValue, 'Expected b
 export const jsonObjectInput = z
   .record(z.string().max(MAX_KEY_LENGTH), z.unknown())
   .refine(isBoundedJsonValue, 'Expected bounded JSON object');
-
-/** Bounded JSON object whose serialized form fits `maxBytes`. */
-export function jsonObjectWithinBytes(maxBytes: number) {
-  return jsonObjectInput.refine(
-    (value) => serializedBytes(value) <= maxBytes,
-    `JSON object exceeds ${maxBytes} bytes`,
-  );
-}
-
-/** Bounded JSON value whose serialized form fits `maxBytes`. */
-export function jsonValueWithinBytes(maxBytes: number) {
-  return jsonValueInput.refine(
-    (value) => serializedBytes(value) <= maxBytes,
-    `JSON value exceeds ${maxBytes} bytes`,
-  );
-}

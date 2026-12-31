@@ -1,19 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, instantiateFootprint } from '../../../packages/client/src/lib/kicad/board';
+import { alignFootprints } from '@dockflow/plugin-pcb/functions/align-footprints';
+import { emptyBoard, instantiateFootprint } from '@dockflow/plugin-pcb/functions/board';
+import { distributeFootprints } from '@dockflow/plugin-pcb/functions/distribute-footprints';
+import { dragFootprintWithConnectedTracks } from '@dockflow/plugin-pcb/functions/drag-footprint-with-connected-tracks';
 import {
-  alignFootprints,
   arrangeCircle,
   arrangeGrid,
   arrayFootprint,
-  distributeFootprints,
   dragFootprintTo,
-  dragFootprintWithConnectedTracks,
   duplicateFootprint,
-  footprintBounds,
   nextReference,
   setFootprintPosition,
   setFootprintsLocked,
-} from '../../../packages/client/src/lib/kicad/placement';
+} from '@dockflow/plugin-pcb/functions/placement';
+import { footprintBounds } from '@dockflow/plugin-pcb/functions/placement-footprint-bounds';
 
 function boardWith(refs: Array<[string, number, number]>) {
   const board = emptyBoard();

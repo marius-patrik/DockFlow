@@ -16,9 +16,9 @@
  * into Appearance remain.
  */
 
+import type { VscodeThemeType } from '@dockflow/plugin-code/functions/vscode-theme-catalogue';
 import { isLightHex } from './theme-import/is-light-hex';
 import { VSCODE_COLOR_MAP } from './vscode-color-map';
-import type { VscodeThemeType } from './vscode-theme-catalogue';
 
 const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 

@@ -1,10 +1,11 @@
 import type { Session } from '../auth';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
 import { PayloadTooLargeError, readBodyWithCap } from '../read-body-with-cap';
-import { ASSET_FILES, resolveAssetPath } from './browser-assets';
+import { ASSET_FILES } from './browser-assets';
 import type { BrowserSocketData } from './browser-socket-data';
 import { fetchErrorStatus } from './fetch-error-status';
 import { frameFetchResult } from './frame-fetch-result';
+import { resolveAssetPath } from './resolve-asset-path';
 import { MAX_FETCH_BODY_BYTES, upstreamFetch } from './upstream-fetch';
 
 export interface BrowserRequestContext {

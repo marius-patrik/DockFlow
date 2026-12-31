@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { consumeInviteSignupGrant } from '../../../packages/server/src/consume-invite-signup-grant';
 import {
-  consumeInviteSignupGrant,
   INVITE_SIGNUP_GRANT_TTL_MS,
-  peekInviteSignupGrant,
-  recordInviteSignupGrant,
   restoreInviteSignupGrant,
 } from '../../../packages/server/src/invite-signup-grant';
+import { peekInviteSignupGrant } from '../../../packages/server/src/peek-invite-signup-grant';
+import { recordInviteSignupGrant } from '../../../packages/server/src/record-invite-signup-grant';
 import { tsStructure } from '../../scripts/ts-structure';
 
 /**

@@ -1,28 +1,23 @@
 import { readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  videoBookmarks,
-  videoLibraryItems,
-  videoPlaylistItems,
-  videoPlaylists,
-} from '@dockflow/client/db/schema';
-import {
-  matchesSmartRules,
-  parseM3u,
-  parseVideoFilename,
-  type SmartRules,
-  serializeM3u,
-  VIDEO_EXTENSIONS,
-} from '@dockflow/client/lib/video-library';
+import { matchesSmartRules } from '@dockflow/client/lib/matches-smart-rules';
+import { parseM3u } from '@dockflow/client/lib/parse-m3u';
+import { parseVideoFilename } from '@dockflow/client/lib/parse-video-filename';
+import { serializeM3u } from '@dockflow/client/lib/serialize-m3u';
+import { type SmartRules, VIDEO_EXTENSIONS } from '@dockflow/client/lib/video-library';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
+import { videoBookmarks, videoLibraryItems, videoPlaylistItems, videoPlaylists } from './db/schema';
+import { planPlaylistMove } from './playlist-order/plan-playlist-move';
+import { hostProcedure, protectedProcedure } from './procedure';
+import { requireDb } from './require-db';
 import { requireTupleCursor } from './require-keyset-cursor';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 import { sortedKeysetPage } from './sorted-keyset-page';
 import { syncVideoPlaylistItems } from './video/sync-video-playlist-items';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /** Video slice 3: library scan, playlists (manual + smart + M3U),
  * watch state, bookmarks. Auto-MCP via video.* (ADR-0028). */
@@ -417,6 +412,61 @@ export const videoLibraryProcedures = {
       await syncVideoPlaylistItems(db as never, row.id, row.itemIds);
       return row;
     }),
+  /**
+   * Move one item within a playlist (database.md §1 fractional
+   * order keys): only the moved join row gets a new midpoint
+   * `order_key`; the JSONB `item_ids` cache refreshes in the same
+   * write. `beforeItemId: null` moves to the end.
+   */
+  playlistMoveItem: protectedProcedure
+    .input(
+      z.object({
+        id: z.number().int(),
+        itemId: z.number().int().positive(),
+        beforeItemId: z.number().int().positive().nullable(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [playlist] = await db
+        .select()
+        .from(videoPlaylists)
+        .where(and(eq(videoPlaylists.id, input.id), eq(videoPlaylists.userId, ctx.session.user.id)))
+        .limit(1);
+      if (!playlist) throw new TRPCError({ code: 'NOT_FOUND', message: 'Unknown playlist' });
+      await syncVideoPlaylistItems(db as never, playlist.id, playlist.itemIds);
+      const loadItems = () =>
+        db
+          .select({ id: videoPlaylistItems.itemId, orderKey: videoPlaylistItems.orderKey })
+          .from(videoPlaylistItems)
+          .where(eq(videoPlaylistItems.playlistId, playlist.id))
+          .orderBy(asc(videoPlaylistItems.orderKey));
+      let plan: ReturnType<typeof planPlaylistMove>;
+      try {
+        plan = planPlaylistMove(await loadItems(), input.itemId, input.beforeItemId);
+      } catch {
+        await syncVideoPlaylistItems(db as never, playlist.id, playlist.itemIds);
+        plan = planPlaylistMove(await loadItems(), input.itemId, input.beforeItemId);
+      }
+      if (!plan) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Item is not movable there' });
+      }
+      await db
+        .update(videoPlaylistItems)
+        .set({ orderKey: plan.orderKey })
+        .where(
+          and(
+            eq(videoPlaylistItems.playlistId, playlist.id),
+            eq(videoPlaylistItems.itemId, input.itemId),
+          ),
+        );
+      const [row] = await db
+        .update(videoPlaylists)
+        .set({ itemIds: plan.orderedIds, updatedAt: new Date() })
+        .where(eq(videoPlaylists.id, playlist.id))
+        .returning();
+      return row;
+    }),
   playlistDelete: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ ctx, input }) => {
@@ -456,7 +506,7 @@ export const videoLibraryProcedures = {
               lists.map((row) => row.id),
             ),
           )
-          .orderBy(asc(videoPlaylistItems.position));
+          .orderBy(asc(videoPlaylistItems.orderKey));
         const projected = new Map<number, number[]>();
         for (const item of items) {
           const list = projected.get(item.playlistId) ?? [];
@@ -476,7 +526,9 @@ export const videoLibraryProcedures = {
       const containing = await db
         .select({
           playlistId: videoPlaylistItems.playlistId,
-          position: videoPlaylistItems.position,
+          position: sql<number>`(select count(*)::int from ${videoPlaylistItems} earlier
+            where earlier.playlist_id = ${videoPlaylistItems.playlistId}
+              and earlier.order_key < ${videoPlaylistItems.orderKey})`,
         })
         .from(videoPlaylistItems)
         .where(eq(videoPlaylistItems.itemId, input.itemId));
@@ -554,6 +606,14 @@ export const videoLibraryProcedures = {
       if (row) await syncVideoPlaylistItems(db as never, row.id, itemIds);
       return row;
     }),
+  /**
+   * Keyset-paged in `(position_sec, id)` asc (database.md
+   * §22): the position order this list already used, id
+   * breaking equal-position ties. Owner + file filters and
+   * the tuple resume are in the SQL WHERE before the
+   * `limit + 1` probe; bookmark rows are hard-deleted, so
+   * no deleted filter applies. Row shape is unchanged.
+   */
   bookmarks: protectedProcedure
     .input(
       z.object({

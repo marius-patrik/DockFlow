@@ -1,10 +1,6 @@
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import { useRef } from 'react';
-import {
-  cloneAppearance,
-  paintBaseColor,
-  proxyPaint,
-} from '../../functions/illustrator/appearance';
+import { cloneAppearance } from '../../functions/illustrator/clone-appearance';
 import {
   defaultAppearance,
   fillItem,
@@ -16,8 +12,11 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../../functions/illustrator/model';
+import { paintBaseColor } from '../../functions/illustrator/paint-base-color';
 import type { PathfinderOptions } from '../../functions/illustrator/path-operations';
-import { type Matrix, transformNode } from '../../functions/illustrator/path-ops';
+import type { Matrix } from '../../functions/illustrator/path-ops';
+import { proxyPaint } from '../../functions/illustrator/proxy-paint';
+import { transformNode } from '../../functions/illustrator/transform-node';
 import type { VectorClient } from '../vector-host/vector-host-types';
 
 export type PathfinderOp =

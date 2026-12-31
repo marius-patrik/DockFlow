@@ -4,8 +4,8 @@ import {
   resolveCombine,
   resolveDraft,
   resolveMove,
-} from '@dockflow/client/lib/cad/modify';
-import { pressPullCatalogue, resolvePressPull } from '@dockflow/client/lib/cad/press-pull';
+} from '@dockflow/plugin-cad/functions/modify';
+import { pressPullCatalogue, resolvePressPull } from '@dockflow/plugin-cad/functions/press-pull';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

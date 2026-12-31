@@ -1,18 +1,18 @@
-import { musicHistory, userSettings } from '@dockflow/client/db/schema';
-import {
-  exportMusicHistory,
-  filterMusicHistory,
-  MUSIC_STATS_PERIODS,
-} from '@dockflow/client/lib/music-stats';
+import { exportMusicHistory } from '@dockflow/client/lib/export-music-history';
+import { filterMusicHistory } from '@dockflow/client/lib/filter-music-history';
+import { MUSIC_STATS_PERIODS } from '@dockflow/plugin-music/functions/music-stats';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicHistory } from '../db/schema';
 import { emitMusicAutomationEvent } from '../music-automation';
 import { musicHistoryKeysetPage } from '../music-history-keyset-page';
 import { musicHistoryWhere } from '../music-history-where';
-import { protectedProcedure, requireDb } from '../procedure';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { requireMusicHistoryCursor } from '../require-music-history-cursor';
 import { submitScrobbles } from '../scrobble/submit-scrobbles';
+import { readUserSettingValues } from '../settings-rows/read-user-setting-values';
 
 /** Play recording, history listing/export/deletion procedures. */
 export const musicHistoryProcedures = {
@@ -46,12 +46,7 @@ export const musicHistoryProcedures = {
       // the account turned it off (music.scrobble, default on).
       // Private listening never reaches recordPlay. Results ride the
       // response; a failed scrobble never fails history recording.
-      const [settingsRow] = await db
-        .select({ data: userSettings.data })
-        .from(userSettings)
-        .where(eq(userSettings.userId, ctx.session.user.id))
-        .limit(1);
-      const settings = (settingsRow?.data ?? {}) as Record<string, unknown>;
+      const settings = await readUserSettingValues(db, ctx.session.user.id, ['music.scrobble']);
       const scrobble =
         settings['music.scrobble'] === false
           ? []

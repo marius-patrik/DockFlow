@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   loadRemoteServerRegistry,
   REMOTE_SERVER_REGISTRY_KEY,
-} from '../../../packages/client/src/lib/remote-servers/remote-server-store';
-import { seedCurrentOriginServer } from '../../../packages/client/src/lib/remote-servers/seed-current-origin-server';
+} from '../../../plugins/remote/functions/remote-servers/remote-server-store';
+import { seedCurrentOriginServer } from '../../../plugins/remote/functions/remote-servers/seed-current-origin-server';
 
 const empty = { servers: [], activeServerId: null };
 
@@ -44,8 +44,8 @@ describe('seedCurrentOriginServer', () => {
   });
 });
 
-import { currentOriginServer } from '../../../packages/client/src/lib/remote-servers/current-origin-server';
-import { shouldAutoOpenServerPicker } from '../../../packages/client/src/lib/remote-servers/should-auto-open-server-picker';
+import { currentOriginServer } from '../../../plugins/remote/functions/remote-servers/current-origin-server';
+import { shouldAutoOpenServerPicker } from '../../../plugins/remote/functions/remote-servers/should-auto-open-server-picker';
 
 describe('startup picker auto-open', () => {
   test('seeded current origin never auto-opens, status entry resolves', () => {

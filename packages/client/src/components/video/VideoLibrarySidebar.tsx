@@ -2,15 +2,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bookmark, Clapperboard, ListVideo, Plus, ScanSearch, Star } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { PanelSidebar } from '@/components/PanelSidebar';
+import { focusFormField } from '@/components/focus-form-field';
+import { FormErrorSummary } from '@/components/form-error-summary';
+import { PanelSidebar } from '@/components/panel-sidebar';
+import { RequiredMark } from '@/components/required-mark';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { VideoAccessSection } from '@/components/video/VideoAccessSection';
 import { VideoAndMoreSection } from '@/components/video/VideoAndMoreSection';
 import { VideoAudioCodecsSection } from '@/components/video/VideoAudioCodecsSection';
-import { VideoCastSection } from '@/components/video/VideoCastSection';
 import { VideoChaptersSection } from '@/components/video/VideoChaptersSection';
 import { VideoCodecsSection } from '@/components/video/VideoCodecsSection';
 import { VideoContainersSection } from '@/components/video/VideoContainersSection';
@@ -32,13 +33,14 @@ import { VideoPlaybackDepthSection } from '@/components/video/VideoPlaybackDepth
 import { VideoPreferencesSection } from '@/components/video/VideoPreferencesSection';
 import { VideoPrivacySection } from '@/components/video/VideoPrivacySection';
 import { VideoSessionSection } from '@/components/video/VideoSessionSection';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { VideoCastSection } from '@/components/video/video-cast-section';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { useSetting } from '@/lib/settings';
+import { parseIdList } from '@/lib/parse-id-list';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useSetting } from '@/lib/use-setting';
 import type { RemoteCommand } from '@/lib/video-extensions';
-import { parseIdList, VIDEO_DOCKED_SECTIONS, type VideoStatusInput } from '@/lib/video-interface';
-
+import { VIDEO_DOCKED_SECTIONS, type VideoStatusInput } from '@/lib/video-interface';
+import { fetchAllKeysetPages } from '../../lib/fetch-all-keyset-pages';
 /** Video library sidebar (slice 3): scan, continue watching, library
  * grid/list, playlists + smart playlists, bookmarks for current file. */
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveLoft, solidLoftCatalogue } from '../../../packages/client/src/lib/cad/solid-loft';
+import { resolveLoft, solidLoftCatalogue } from '@dockflow/plugin-cad/functions/solid-loft';
 
 const sections = [
   { sketchId: 's1', z: 0, scale: 1 },

@@ -1,12 +1,12 @@
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   maskCoverage,
   normalizeTracking,
   solveReadout,
   stabilizationAt,
   TRACKING_CATALOGUE,
-} from '@dockflow/client/lib/blender/tracking';
-import { applyTrackingOperator } from '@dockflow/client/lib/blender/tracking-operators';
+} from '@dockflow/plugin-3d/functions/tracking';
+import { applyTrackingOperator } from '@dockflow/plugin-3d/functions/tracking-operators';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadScene, saveDocument } from './blender-scene-store';

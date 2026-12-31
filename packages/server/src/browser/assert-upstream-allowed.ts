@@ -1,4 +1,4 @@
-import { assertUpstreamUrlAllowed } from '../upstream-url';
+import { assertUpstreamUrlAllowed } from '../assert-upstream-url-allowed';
 
 /**
  * SSRF guard for upstream fetches (shared upstream-url policy):

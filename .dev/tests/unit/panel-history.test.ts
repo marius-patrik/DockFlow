@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  createPanelHistory,
-  navigatePanelHistory,
-  PANEL_HISTORY_CAP,
-  recordPanelActivation,
-} from '@/lib/panel-history';
+import { createPanelHistory } from '@/lib/create-panel-history';
+import { navigatePanelHistory } from '@/lib/navigate-panel-history';
+import { PANEL_HISTORY_CAP } from '@/lib/panel-history';
+import { recordPanelActivation } from '@/lib/record-panel-activation';
 
 describe('panel history', () => {
   test('back/forward walk activations; ends return null', () => {

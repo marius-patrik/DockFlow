@@ -2,16 +2,15 @@ import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useId } from 'react';
+
+import { builtinPatternLibraries } from '../../functions/illustrator/builtin-pattern-libraries';
 import type {
   PatternMotif,
   PatternPaint,
   PatternTileType,
 } from '../../functions/illustrator/model';
-import {
-  builtinPatternLibraries,
-  PATTERN_TILE_TYPES,
-  transformPatternOnly,
-} from '../../functions/illustrator/patterns';
+import { PATTERN_TILE_TYPES } from '../../functions/illustrator/patterns';
+import { transformPatternOnly } from '../../functions/illustrator/transform-pattern-only';
 
 function NumberField({
   label,

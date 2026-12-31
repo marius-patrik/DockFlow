@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  artistTopTracks,
-  audioFeatureNeighbours,
-  buildHomeSections,
-  type DiscoveryTrack,
-  parseRecentSearches,
-  pushRecentSearch,
-  recommendTracks,
-  searchMusicLibrary,
-  similarArtists,
-} from '../../../packages/client/src/lib/music-discovery';
+import { artistTopTracks } from '../../../packages/client/src/lib/artist-top-tracks';
+import { audioFeatureNeighbours } from '../../../packages/client/src/lib/audio-feature-neighbours';
+import { buildHomeSections } from '../../../packages/client/src/lib/build-home-sections';
+import type { DiscoveryTrack } from '../../../packages/client/src/lib/music-discovery';
+import { parseRecentSearches } from '../../../packages/client/src/lib/parse-recent-searches';
+import { pushRecentSearch } from '../../../packages/client/src/lib/push-recent-search';
+import { recommendTracks } from '../../../packages/client/src/lib/recommend-tracks';
+import { searchMusicLibrary } from '../../../packages/client/src/lib/search-music-library';
+import { similarArtists } from '../../../packages/client/src/lib/similar-artists';
 
 const NOW = Date.UTC(2026, 11, 27);
 function track(partial: Partial<DiscoveryTrack> & { id: number }): DiscoveryTrack {

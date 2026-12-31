@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { applyRecipientSourceSelection } from '../../../packages/client/src/lib/document/mailings-select';
+import { applyRecipientSourceSelection } from '@dockflow/plugin-document/functions/mailings-select';
 
 describe('document mailings select recipients', () => {
   test('type a new list gives canonical fields and one blank record', () => {

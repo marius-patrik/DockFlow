@@ -104,7 +104,7 @@ current same-change.
   fmt-none). Metadata plaintext for search (documented trade-off).
   Page→vault requests go through the one shell-mounted
   `KeychainBridgeHost` (lazy chunk): source binds to a registered
-  Browser iframe (`packages/client/src/lib/browser-frame-registry.ts`), page identity is
+  Browser iframe (`plugins/browser/functions/browser-frame-registry.ts`), page identity is
   the panel-read proxied URL, rpId/autofill host validate against it
   (`packages/client/src/lib/keychain-bridge-validation.ts`), user confirms every secret
   release, responses are origin-pinned. Contract:
@@ -159,7 +159,7 @@ current same-change.
 
 ## Remote server host shell (2026-12-28) <!-- req:architecture-0020 -->
 
-Client-owned registry (`packages/client/src/lib/remote-servers/`), no hardcoded <!-- req:architecture-0021 -->
+Client-owned registry (`plugins/remote/functions/remote-servers/`), no hardcoded <!-- req:architecture-0021 -->
 server. ssh-forward entries: Tauri runner (`apps/native/src/ssh_runner.rs`,
 probe/tunnel/stop, native argv allowlist, stdin closed, no passwords)
 → probe `id -un` → TOFU fingerprint persisted per server

@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  encodeWavPcm16,
-  midiRenderSchedule,
-  midiTimeline,
-  parseMidiFile,
-  renderMidiToPcm,
-} from '../../../packages/client/src/lib/music-midi';
+import { encodeWavPcm16 } from '../../../packages/client/src/lib/encode-wav-pcm16';
+import { midiRenderSchedule } from '../../../packages/client/src/lib/midi-render-schedule';
+import { midiTimeline } from '../../../packages/client/src/lib/midi-timeline';
+import { parseMidiFile } from '../../../packages/client/src/lib/parse-midi-file';
+import { renderMidiToPcm } from '../../../packages/client/src/lib/render-midi-to-pcm';
 
 function vlq(value: number): number[] {
   const bytes = [value & 0x7f];

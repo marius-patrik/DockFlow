@@ -21,7 +21,7 @@ lands. Positive contract: this document states what the system does.
   isolation when it lands; until then the bridge contract below is the
   boundary for every secret release.
 
-## Frame registry contract (`packages/client/src/lib/browser-frame-registry.ts`) <!-- req:browser-keychain-trust-boundary-0006 -->
+## Frame registry contract (`plugins/browser/functions/browser-frame-registry.ts`) <!-- req:browser-keychain-trust-boundary-0006 -->
 
 - Each Browser panel registers its iframe with a getter for the panel's <!-- req:browser-keychain-trust-boundary-0007 -->
   current navigated URL (`registerBrowserFrame(tabId, iframe, getUrl)`).
@@ -31,7 +31,7 @@ lands. Positive contract: this document states what the system does.
   `url`/`origin`/`host` fields from the page are advisory and get
   replaced by registry values before any validation or release.
 
-## Bridge contract (`packages/client/src/lib/browser-bridge.ts`, `packages/client/assets/scramjet/inject.js`) <!-- req:browser-keychain-trust-boundary-0010 -->
+## Bridge contract (`plugins/browser/functions/browser-bridge.ts`, `packages/client/assets/scramjet/inject.js`) <!-- req:browser-keychain-trust-boundary-0010 -->
 
 - Command ids are `crypto.randomUUID()` values. <!-- req:browser-keychain-trust-boundary-0011 -->
 - Command results resolve only when `event.origin === location.origin` <!-- req:browser-keychain-trust-boundary-0012 -->
@@ -43,7 +43,7 @@ lands. Positive contract: this document states what the system does.
   travel only through the same-origin document dispatch or an
   origin-pinned `postMessage`.
 
-## Keychain bridge contract (`packages/client/src/components/keychain/KeychainBridgeHost.tsx`) <!-- req:browser-keychain-trust-boundary-0015 -->
+## Keychain bridge contract (`plugins/keychain/components/KeychainBridgeHost.tsx`) <!-- req:browser-keychain-trust-boundary-0015 -->
 
 - The host mounts once in the shell (lazy chunk) and owns every <!-- req:browser-keychain-trust-boundary-0016 -->
   page→vault request: legacy `dockflow-keychain` postMessages and

@@ -2,7 +2,9 @@ import { Film } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
-import { classifyVideoCodec, codecsCatalogue, videoCodecPlan } from '@/lib/video-codecs';
+import { classifyVideoCodec } from '@/lib/classify-video-codec';
+import { codecsCatalogue } from '@/lib/codecs-catalogue';
+import { videoCodecPlan } from '@/lib/video-codec-plan';
 
 /**
  * Video slice 38 sidebar section (parity §3): codec catalogue with

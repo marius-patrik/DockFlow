@@ -6,10 +6,8 @@
  * Requirements evaluate against live pipeline state; a disabled
  * item always carries a plain reason.
  */
-
 export type VideoMenuId =
   'media' | 'playback' | 'audio' | 'video' | 'subtitle' | 'tools' | 'view' | 'help';
-
 export type MenuRequirement =
   | 'media'
   | 'playing'
@@ -19,7 +17,6 @@ export type MenuRequirement =
   | 'queue'
   | 'disc'
   | 'network';
-
 export interface VideoMenuItem {
   id: string;
   menu: VideoMenuId;
@@ -29,7 +26,6 @@ export interface VideoMenuItem {
   mcp: string | null;
   requires: MenuRequirement[];
 }
-
 export interface VideoMenuState {
   hasMedia: boolean;
   playing: boolean;
@@ -40,7 +36,6 @@ export interface VideoMenuState {
   isDisc: boolean;
   isNetwork: boolean;
 }
-
 export const VIDEO_MENUS: Array<{ id: VideoMenuId; label: string }> = [
   { id: 'media', label: 'Media' },
   { id: 'playback', label: 'Playback' },
@@ -51,7 +46,6 @@ export const VIDEO_MENUS: Array<{ id: VideoMenuId; label: string }> = [
   { id: 'view', label: 'View' },
   { id: 'help', label: 'Help' },
 ];
-
 const item = (
   menu: VideoMenuId,
   id: string,
@@ -61,7 +55,6 @@ const item = (
   mcp: string | null,
   requires: MenuRequirement[] = [],
 ): VideoMenuItem => ({ id: `${menu}.${id}`, menu, label, section, commandId, mcp, requires });
-
 export const VIDEO_MENU_ITEMS: VideoMenuItem[] = [
   item('media', 'openFile', 'Open file', 'open', 'video.openFile', 'video.probe'),
   item('media', 'openFolder', 'Open folder', 'library', 'video.openFolder', 'video.libraryScan'),
@@ -222,8 +215,7 @@ export const VIDEO_MENU_ITEMS: VideoMenuItem[] = [
     'video.performanceStatus',
   ),
 ];
-
-const REASON: Record<MenuRequirement, string> = {
+export const REASON: Record<MenuRequirement, string> = {
   media: 'Open media first',
   playing: 'Start playback first',
   audioTrack: 'No audio track in current media',
@@ -233,72 +225,7 @@ const REASON: Record<MenuRequirement, string> = {
   disc: 'Current media is not a disc',
   network: 'Current media is not a network stream',
 };
-
-function met(requirement: MenuRequirement, state: VideoMenuState): boolean {
-  switch (requirement) {
-    case 'media':
-      return state.hasMedia;
-    case 'playing':
-      return state.playing;
-    case 'audioTrack':
-      return state.hasMedia && state.audioTracks > 0;
-    case 'videoTrack':
-      return state.hasMedia && state.videoTracks > 0;
-    case 'subtitleTrack':
-      return state.hasMedia && state.subtitleTracks > 0;
-    case 'queue':
-      return state.queueLength > 0;
-    case 'disc':
-      return state.hasMedia && state.isDisc;
-    case 'network':
-      return state.hasMedia && state.isNetwork;
-  }
-}
-
 export interface EvaluatedMenuItem extends VideoMenuItem {
   enabled: boolean;
   disabledReason: string | null;
-}
-
-export function normaliseMenuState(
-  input: Partial<VideoMenuState> | null | undefined,
-): VideoMenuState {
-  const count = (value: unknown) =>
-    typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
-  return {
-    hasMedia: input?.hasMedia === true,
-    playing: input?.playing === true,
-    audioTracks: count(input?.audioTracks),
-    videoTracks: count(input?.videoTracks),
-    subtitleTracks: count(input?.subtitleTracks),
-    queueLength: count(input?.queueLength),
-    isDisc: input?.isDisc === true,
-    isNetwork: input?.isNetwork === true,
-  };
-}
-
-export function evaluateMenus(
-  state: Partial<VideoMenuState> | null | undefined,
-): EvaluatedMenuItem[] {
-  const normalised = normaliseMenuState(state);
-  return VIDEO_MENU_ITEMS.map((menuItem) => {
-    const unmet = menuItem.requires.find((requirement) => !met(requirement, normalised));
-    return {
-      ...menuItem,
-      enabled: unmet === undefined,
-      disabledReason: unmet === undefined ? null : REASON[unmet],
-    };
-  });
-}
-
-export function searchMenuItems(query: string): VideoMenuItem[] {
-  const folded = query.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-  if (!folded) return VIDEO_MENU_ITEMS;
-  return VIDEO_MENU_ITEMS.filter((menuItem) =>
-    `${menuItem.menu} ${menuItem.label} ${menuItem.commandId}`
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .toLowerCase()
-      .includes(folded),
-  );
 }

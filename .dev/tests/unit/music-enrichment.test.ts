@@ -1,24 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  albumBaseTitle,
-  artistLibrarySummary,
-  commonsImageUrl,
-  discographyCompleteness,
-  type EnrichmentTrack,
-  explicitBadge,
-  groupReleaseVariants,
-  newReleasesSince,
-  parseAlbumCredits,
-  parseCoverArtImages,
-  parseFollowedArtists,
-  parseMusicBrainzArtist,
-  parseReleaseGroups,
-  parseWikidataArtist,
-  pickMusicBrainzArtist,
-  releaseVariantKind,
-  toggleFollowedArtist,
-  trackPopularity,
-} from '../../../packages/client/src/lib/music-enrichment';
+import { albumBaseTitle } from '../../../packages/client/src/lib/album-base-title';
+import { artistLibrarySummary } from '../../../packages/client/src/lib/artist-library-summary';
+import { commonsImageUrl } from '../../../packages/client/src/lib/commons-image-url';
+import { discographyCompleteness } from '../../../packages/client/src/lib/discography-completeness';
+import { explicitBadge } from '../../../packages/client/src/lib/explicit-badge';
+import { groupReleaseVariants } from '../../../packages/client/src/lib/group-release-variants';
+import type { EnrichmentTrack } from '../../../packages/client/src/lib/music-enrichment';
+import { parseMusicBrainzArtist } from '../../../packages/client/src/lib/music-enrichment-parse-music-brainz-artist';
+import { newReleasesSince } from '../../../packages/client/src/lib/new-releases-since';
+import { parseAlbumCredits } from '../../../packages/client/src/lib/parse-album-credits';
+import { parseCoverArtImages } from '../../../packages/client/src/lib/parse-cover-art-images';
+import { parseFollowedArtists } from '../../../packages/client/src/lib/parse-followed-artists';
+import { parseReleaseGroups } from '../../../packages/client/src/lib/parse-release-groups';
+import { parseWikidataArtist } from '../../../packages/client/src/lib/parse-wikidata-artist';
+import { pickMusicBrainzArtist } from '../../../packages/client/src/lib/pick-music-brainz-artist';
+import { releaseVariantKind } from '../../../packages/client/src/lib/release-variant-kind';
+import { toggleFollowedArtist } from '../../../packages/client/src/lib/toggle-followed-artist';
+import { trackPopularity } from '../../../packages/client/src/lib/track-popularity';
 
 function track(partial: Partial<EnrichmentTrack> & { id: number }): EnrichmentTrack {
   return {
