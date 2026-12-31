@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  availablePasteFormats,
-  clearClipboard,
-  collectClipboardItem,
-  emptyClipboard,
-  htmlToText,
-  normalizePasteDefaults,
-  pasteAllClipboard,
-  pasteSpecial,
-  rtfToText,
-  smartPasteSpacing,
-} from '../../../packages/client/src/lib/document/clipboard-paste';
+import { availablePasteFormats } from '@dockflow/plugin-document/functions/available-paste-formats';
+import { clearClipboard } from '@dockflow/plugin-document/functions/clear-clipboard';
+import { collectClipboardItem } from '@dockflow/plugin-document/functions/collect-clipboard-item';
+import { emptyClipboard } from '@dockflow/plugin-document/functions/empty-clipboard';
+import { htmlToText } from '@dockflow/plugin-document/functions/html-to-text';
+import { normalizePasteDefaults } from '@dockflow/plugin-document/functions/normalize-paste-defaults';
+import { pasteAllClipboard } from '@dockflow/plugin-document/functions/paste-all-clipboard';
+import { pasteSpecial } from '@dockflow/plugin-document/functions/paste-special';
+import { rtfToText } from '@dockflow/plugin-document/functions/rtf-to-text';
+import { smartPasteSpacing } from '@dockflow/plugin-document/functions/smart-paste-spacing';
 
 describe('document clipboard paste', () => {
   test('paste special formats follow the payload', () => {

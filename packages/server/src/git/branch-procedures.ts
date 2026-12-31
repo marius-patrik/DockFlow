@@ -1,6 +1,8 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
-import { remoteGit, remoteGitLog, remoteGitStatus } from '../hosts/remote-git';
+import { remoteGit } from '../hosts/remote-git';
+import { remoteGitLog } from '../hosts/remote-git-log';
+import { remoteGitStatus } from '../hosts/remote-git-status';
 import { hostProcedure } from '../procedure';
 import { filterEnvFileDiffSections } from './filter-env-file-diff-sections';
 import { gitForUser } from './git-for-user';

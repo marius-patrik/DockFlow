@@ -6,7 +6,7 @@ its copies are a derived + stored locations list. The primary copy is
 the row itself (`residency` + `location` + `source`); additional
 copies persist in the existing `external_refs` jsonb as
 `{provider:'dockflow-location', id, url, location:{…}}` entries,
-junk-repaired on read. Pure logic in `packages/client/src/lib/music-residency.ts` so
+junk-repaired on read. Pure logic in `plugins/music/functions/music-residency.ts` so
 panel, server procedures (auto-MCP) and tests share one
 implementation.
 

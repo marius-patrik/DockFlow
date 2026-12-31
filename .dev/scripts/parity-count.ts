@@ -1,14 +1,18 @@
 /**
- * Parity checkbox counter (.agents/requirements/styling-engine.md §Y): every
- * .agents/requirements/*.md discovered by directory listing, including
- * the styling and UX checklists. A new requirements file is counted
- * with no code change. Counts are informational — parity volume is
- * not a pass/fail gate.
+ * Parity checkbox counter, derived from the canonical requirements
+ * row enumeration (`.dev/scripts/requirements-rows.ts`, issue #1814):
+ * checkbox rows are counted from the same parse that validates every
+ * row kind in every `.agents/requirements/*.md` file. Counts are
+ * informational — parity volume is not a pass/fail gate.
  *
  * Usage: bun .dev/scripts/parity-count.ts [--json]
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { collectParityCounts } from './collect-parity-counts';
+import { countCheckboxes } from './count-checkboxes';
+import { totalParityCounts } from './total-parity-counts';
+
+export { collectParityCounts, countCheckboxes, totalParityCounts };
 
 export interface ParityCount {
   /** Repo-relative path, e.g. .agents/requirements/vscode.md */
@@ -16,33 +20,6 @@ export interface ParityCount {
   done: number;
   open: number;
   total: number;
-}
-
-export function countCheckboxes(text: string): { done: number; open: number } {
-  const done = text.match(/^[ \t]*- \[x\]/gm)?.length ?? 0;
-  const open = text.match(/^[ \t]*- \[ \]/gm)?.length ?? 0;
-  return { done, open };
-}
-
-export function collectParityCounts(root: string): ParityCount[] {
-  const parityDir = path.join(root, '.agents/requirements');
-  const parityFiles = existsSync(parityDir)
-    ? readdirSync(parityDir)
-        .filter((f) => f.endsWith('.md') && f !== 'README.md')
-        .sort()
-        .map((f) => `.agents/requirements/${f}`)
-    : [];
-  const files = parityFiles;
-  return files.map((file) => {
-    const { done, open } = countCheckboxes(readFileSync(path.join(root, file), 'utf8'));
-    return { file, done, open, total: done + open };
-  });
-}
-
-export function totalParityCounts(counts: ParityCount[]): ParityCount {
-  const done = counts.reduce((n, c) => n + c.done, 0);
-  const open = counts.reduce((n, c) => n + c.open, 0);
-  return { file: 'total', done, open, total: done + open };
 }
 
 if (import.meta.main) {

@@ -1,4 +1,5 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import {
   BaseEdge,
   EdgeLabelRenderer,
@@ -81,7 +82,7 @@ export function DiagramEdgeView(props: EdgeProps<DEdge>) {
             }}
           >
             {editing ? (
-              <input
+              <Input
                 ref={(element) => {
                   if (element && document.activeElement !== element) element.focus();
                 }}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { CAD_IMPORT_FORMATS } from '@/lib/cad/import/part-01';
+import { CAD_IMPORT_FORMATS } from '@dockflow/plugin-cad/functions/import/part-01';
 
 /**
  * TODO row 58, decided 2026-12-28: CAD import is open

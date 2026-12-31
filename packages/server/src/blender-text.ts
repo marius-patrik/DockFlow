@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { sampleSpline } from '@dockflow/client/lib/blender/evaluate-curve';
+import { sampleSpline } from '@dockflow/plugin-3d/functions/evaluate-curve';
 import {
   evaluateTextMesh,
   type ShapedTextGlyph,
@@ -7,19 +7,20 @@ import {
   textStatistics,
   textToCurve,
   wrapGlyphParagraph,
-} from '@dockflow/client/lib/blender/evaluate-text';
+} from '@dockflow/plugin-3d/functions/evaluate-text';
 import type {
   BlenderObject,
   BlenderSceneDocument,
   BlenderText,
   Vec3,
-} from '@dockflow/client/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadObject, saveDocument, uniqueName } from './blender-scene-store';
 import { textInput } from './blender-text-input';
-import { listFonts, shapeRun } from './illustrator-text';
+import { listFonts } from './list-fonts';
 import { protectedProcedure } from './procedure';
+import { shapeRun } from './shape-run';
 
 /** Text procedures (slice 9), spread into the blender router so they
  * auto-project as MCP tools. Shaping is server-side HarfBuzz via the
@@ -32,7 +33,7 @@ const objectRef = z.object({
 });
 
 /** Glyphs are shaped at unit size and scaled by the text object. */
-const UNIT_FONT_SIZE = 1;
+export const UNIT_FONT_SIZE = 1;
 
 async function shapeTextLines(text: BlenderText): Promise<ShapedTextLine[]> {
   const character = {

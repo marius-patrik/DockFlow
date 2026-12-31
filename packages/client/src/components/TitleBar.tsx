@@ -1,9 +1,9 @@
+import { resolveCustomTitleBarVisibility } from '@dockflow/plugin-preferences/functions/resolve-custom-title-bar-visibility';
+import { resolveTitleBarStyle } from '@dockflow/plugin-preferences/functions/resolve-title-bar-style';
 import { useEffect, useState } from 'react';
 import { ShellRegion } from '@/components/ShellLayout';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
-import { resolveCustomTitleBarVisibility } from '@/lib/workbench-options/resolve-custom-title-bar-visibility';
-import { resolveTitleBarStyle } from '@/lib/workbench-options/resolve-title-bar-style';
 import { useAppStore } from '@/store/app-store';
 
 /**

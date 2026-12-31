@@ -39,7 +39,7 @@ describe('heading scale (UX §5, TODO row 41)', () => {
       );
     }
     // Document h6 takes small caps from the scale step.
-    const documentSheet = parseCss(read('packages/client/src/components/document/document.css'));
+    const documentSheet = parseCss(read('plugins/document/components/document/document.css'));
     expect(new Set(documentSheet.values('font-variant-caps'))).toEqual(new Set(['small-caps']));
   });
 });

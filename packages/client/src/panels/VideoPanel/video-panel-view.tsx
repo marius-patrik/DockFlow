@@ -1,7 +1,7 @@
 /** Video panel view (split from ../VideoPanel.tsx). */
 
 import { FolderOpen, Link2 } from 'lucide-react';
-import { PanelEmpty } from '@/components/PanelStates';
+import { PanelEmpty } from '@/components/panel-empty';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
@@ -13,22 +13,24 @@ import { VideoPlaylistSection } from '@/components/video/VideoPlaylistSection';
 import { VideoSnapshotSection } from '@/components/video/VideoSnapshotSection';
 import { VideoSubtitlesSection } from '@/components/video/VideoSubtitlesSection';
 import { VideoTransport } from '@/components/video/VideoTransport';
+import { abLoopAction } from '@/lib/ab-loop-action';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { getSettingsValues } from '@/lib/settings';
-import { fadeInFactor, fadeOutFactor, resolveAudioPrefs } from '@/lib/video-audio';
-import { displayStyle } from '@/lib/video-display';
-import { liveAdjustmentCssFilter } from '@/lib/video-effects';
-import { formatVideoStatus, resolveAccessibility, resolveViewMode } from '@/lib/video-interface';
-import { nextQueueIndex } from '@/lib/video-open';
-import {
-  abLoopAction,
-  clampDelayMs,
-  cycleAbLoop,
-  nextTimeDisplayMode,
-  normalizeBufferedRanges,
-  osdVisible,
-} from '@/lib/video-playback';
+import { clampDelayMs } from '@/lib/clamp-delay-ms';
+import { cycleAbLoop } from '@/lib/cycle-ab-loop';
+import { displayStyle } from '@/lib/display-style';
+import { fadeInFactor } from '@/lib/fade-in-factor';
+import { fadeOutFactor } from '@/lib/fade-out-factor';
+import { formatVideoStatus } from '@/lib/format-video-status';
+import { getSettingsValues } from '@/lib/get-settings-values';
+import { liveAdjustmentCssFilter } from '@/lib/live-adjustment-css-filter';
+import { nextQueueIndex } from '@/lib/next-queue-index';
+import { nextTimeDisplayMode } from '@/lib/next-time-display-mode';
+import { normalizeBufferedRanges } from '@/lib/normalize-buffered-ranges';
+import { osdVisible } from '@/lib/osd-visible';
+import { resolveAccessibility } from '@/lib/resolve-accessibility';
+import { resolveAudioPrefs } from '@/lib/resolve-audio-prefs';
+import { resolveViewMode } from '@/lib/resolve-view-mode';
 import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,

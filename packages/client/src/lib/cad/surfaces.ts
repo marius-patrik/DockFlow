@@ -18,7 +18,7 @@ import type {
   CadTrimKeepSide,
   CadTrimSurfaceFeature,
   CadTrimTool,
-} from '../cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
 
 export type {
   CadExtendEdge,

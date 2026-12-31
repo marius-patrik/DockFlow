@@ -42,7 +42,7 @@ suggestion/policy settings, so the section is org-scoped and says so:
 
 ## Pure engine
 
-`packages/client/src/lib/github-codespaces-copilot.ts`: codespace state label + start/stop
+`packages/lib/src/github-codespaces-copilot.ts`: codespace state label + start/stop
 eligibility, machine label, idle-timeout/retention bounds, secret-name and
 display-name validation, create-input validation, Copilot plan/policy labels
 and seat summary. Unit-tested; shared by panel and server.

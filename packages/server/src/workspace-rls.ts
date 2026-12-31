@@ -1,6 +1,7 @@
-import type { RlsContext } from '@dockflow/client/db/rls-context';
-import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
-import { validateRlsContext } from '@dockflow/client/db/validate-rls-context';
+import { sql } from 'drizzle-orm';
+import type { RlsContext } from './db/rls-context';
+import { runWithRlsContext } from './db/run-with-rls-context';
+import { validateRlsContext } from './db/validate-rls-context';
 import {
   APP_SHARE_TOKEN_HASH_GUC,
   APP_SYSTEM_ACTOR_GUC,
@@ -8,8 +9,7 @@ import {
   APP_WORKSPACE_ID_GUC,
   WORKSPACE_ROLES,
   type WorkspaceRole,
-} from '@dockflow/client/db/workspace-schema';
-import { sql } from 'drizzle-orm';
+} from './db/workspace-schema';
 
 /**
  * Workspace RLS principal + input validation (TODO row 118).

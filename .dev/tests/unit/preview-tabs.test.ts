@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { decidePreviewOpen, keepPreviewOpen } from '../../../packages/client/src/lib/preview-tabs';
+import { decidePreviewOpen } from '../../../packages/client/src/lib/decide-preview-open';
+import { keepPreviewOpen } from '../../../packages/client/src/lib/keep-preview-open';
 
 const base = {
   enabled: true,

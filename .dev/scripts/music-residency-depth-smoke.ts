@@ -1,8 +1,6 @@
-import {
-  clientSourceCapability,
-  copyMovePlan,
-  planClientManifestSync,
-} from '../../packages/client/src/lib/music-residency-depth';
+import { clientSourceCapability } from '../../packages/client/src/lib/client-source-capability';
+import { copyMovePlan } from '../../packages/client/src/lib/copy-move-plan';
+import { planClientManifestSync } from '../../packages/client/src/lib/plan-client-manifest-sync';
 import { musicResidencyDepthProcedures } from '../../packages/server/src/music-residency-depth';
 
 if (

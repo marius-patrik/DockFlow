@@ -8,8 +8,8 @@ import {
   pushRecent,
   stepFontSize,
   substituteFont,
-} from '../../../packages/client/src/lib/slide-font';
-import { blankDeck, makeSlideShape } from '../../../packages/client/src/lib/slide-model';
+} from '../../../plugins/slide/functions/slide-font';
+import { blankDeck, makeSlideShape } from '../../../plugins/slide/functions/slide-model';
 
 describe('slide font', () => {
   test('size ladder steps like PowerPoint', () => {

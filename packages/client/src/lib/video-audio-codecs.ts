@@ -13,6 +13,7 @@
  */
 
 export type AudioCodecStatus = 'playable' | 'partial' | 'status-only';
+
 /** How often a browser client decodes this codec without the server. */
 export type AudioClientDirect = 'common' | 'sometimes' | 'never';
 
@@ -289,37 +290,6 @@ export interface AudioCodecsCatalogue {
   codecs: AudioCodecEntry[];
 }
 
-export function audioCodecsCatalogue(): AudioCodecsCatalogue {
-  return {
-    total: AUDIO_CODECS.length,
-    playable: AUDIO_CODECS.filter((c) => c.status === 'playable').length,
-    partial: AUDIO_CODECS.filter((c) => c.status === 'partial').length,
-    statusOnly: AUDIO_CODECS.filter((c) => c.status === 'status-only').length,
-    clientCommon: AUDIO_CODECS.filter((c) => c.clientDirect === 'common').length,
-    lossless: AUDIO_CODECS.filter((c) => c.lossless).length,
-    codecs: AUDIO_CODECS,
-  };
-}
-
-/** Bit depth / float facts from an ffprobe sample-format name. */
-export function sampleFmtFacts(sampleFmt: string | null | undefined): {
-  bitDepth: number | null;
-  float: boolean;
-  planar: boolean;
-} {
-  if (!sampleFmt) return { bitDepth: null, float: false, planar: false };
-  const fmt = sampleFmt.toLowerCase();
-  const planar = fmt.endsWith('p');
-  if (fmt.startsWith('dbl')) return { bitDepth: 64, float: true, planar };
-  if (fmt.startsWith('flt')) return { bitDepth: 32, float: true, planar };
-  if (fmt.startsWith('s64')) return { bitDepth: 64, float: false, planar };
-  if (fmt.startsWith('s32')) return { bitDepth: 32, float: false, planar };
-  if (fmt.startsWith('s24')) return { bitDepth: 24, float: false, planar };
-  if (fmt.startsWith('s16')) return { bitDepth: 16, float: false, planar };
-  if (fmt.startsWith('u8') || fmt.startsWith('s8')) return { bitDepth: 8, float: false, planar };
-  return { bitDepth: null, float: false, planar };
-}
-
 export interface AudioCodecClassification {
   codec: AudioCodecEntry | null;
   matchedBy: 'probe' | 'none';
@@ -328,35 +298,6 @@ export interface AudioCodecClassification {
   /** HE-AAC SBR/PS profile detected from the ffprobe profile string. */
   heAac: 'v1' | 'v2' | null;
   note: string;
-}
-
-export function classifyAudioCodec(input: {
-  codecName?: string | null | undefined;
-  profile?: string | null | undefined;
-  sampleFmt?: string | null | undefined;
-}): AudioCodecClassification {
-  const name = (input.codecName ?? '').trim().toLowerCase();
-  const codec = AUDIO_CODECS.find((c) => c.probeNames.includes(name)) ?? null;
-  const facts = sampleFmtFacts(input.sampleFmt);
-  const profile = (input.profile ?? '').toLowerCase();
-  const heAac =
-    codec?.id === 'aac' && /he-aac v2|sbr\+ps|parametric/.test(profile)
-      ? 'v2'
-      : codec?.id === 'aac' && /he-aac|sbr/.test(profile)
-        ? 'v1'
-        : null;
-  return {
-    codec,
-    matchedBy: codec ? 'probe' : 'none',
-    bitDepth: facts.bitDepth,
-    float: facts.float,
-    heAac,
-    note: codec
-      ? codec.note
-      : name
-        ? `Unknown audio codec "${name}": the server probes and attempts a transcode; failure states the codec, never a blank panel.`
-        : 'No codec name yet: ffprobe identifies the stream before any playback decision.',
-  };
 }
 
 export interface ChannelLayoutPlan {
@@ -371,7 +312,7 @@ export interface ChannelLayoutPlan {
   note: string;
 }
 
-const LAYOUT_BY_CHANNELS: Record<number, { label: string; layout: string }> = {
+export const LAYOUT_BY_CHANNELS: Record<number, { label: string; layout: string }> = {
   1: { label: 'mono', layout: 'mono' },
   2: { label: 'stereo', layout: 'stereo' },
   3: { label: '2.1', layout: '2.1' },
@@ -381,48 +322,6 @@ const LAYOUT_BY_CHANNELS: Record<number, { label: string; layout: string }> = {
   7: { label: '6.1', layout: '6.1' },
   8: { label: '7.1', layout: '7.1' },
 };
-
-/**
- * Channel layout + downmix decision (§4): mono→7.1 sources, stereo /
- * headphone output. Downmix coefficients follow ITU-R BS.775
- * (centre/surrounds at −3 dB, LFE dropped unless the §10 matrix says
- * otherwise); the server applies them with ffmpeg pan/aresample.
- */
-export function channelLayoutPlan(input: {
-  channels?: number | null | undefined;
-  channelLayout?: string | null | undefined;
-  outputChannels?: number | null | undefined;
-}): ChannelLayoutPlan {
-  const channels = Math.min(32, Math.max(0, Math.round(input.channels ?? 0)));
-  const outputChannels = Math.min(8, Math.max(1, Math.round(input.outputChannels ?? 2)));
-  const known = LAYOUT_BY_CHANNELS[channels];
-  const label = known?.label ?? (channels > 0 ? `${channels} channels` : 'unknown');
-  const layout = (input.channelLayout ?? '').trim() || known?.layout || 'unknown';
-  const downmix = channels > outputChannels;
-  const coefficients = !downmix
-    ? null
-    : outputChannels === 1
-      ? 'mono = 0.5·(L+R) + 0.707·C + 0.5·(Ls+Rs); LFE dropped'
-      : channels >= 6
-        ? 'Lo = L + 0.707·C + 0.707·Ls; Ro = R + 0.707·C + 0.707·Rs; LFE dropped'
-        : 'Lo = L + 0.707·C; Ro = R + 0.707·C (surrounds fold at 0.707 where present)';
-  return {
-    channels,
-    label,
-    layout,
-    outputChannels,
-    downmix,
-    coefficients,
-    note:
-      channels === 0
-        ? 'Channel count unknown until ffprobe reads the stream.'
-        : downmix
-          ? `${label} (${layout}) downmixes to ${outputChannels === 1 ? 'mono' : 'stereo'} server-side; dialogue stays centred, no clipping (normalised).`
-          : channels < outputChannels
-            ? `${label} source plays as-is on ${outputChannels}-channel output (no fake upmix; §10 spatial widening is opt-in).`
-            : `${label} (${layout}) matches the output; no downmix.`,
-  };
-}
 
 export interface AudioTrackFacts {
   index: number;
@@ -434,72 +333,12 @@ export interface AudioTrackFacts {
   isForced?: boolean | undefined;
 }
 
-/** Track label from container metadata: language — title · codec · layout. */
-export function formatAudioTrackLabel(track: AudioTrackFacts): string {
-  const language = (track.language ?? '').trim() || 'und';
-  const title = (track.title ?? '').trim();
-  const codec =
-    classifyAudioCodec({ codecName: track.codec }).codec?.label ?? track.codec ?? 'unknown codec';
-  const layout = track.channels ? channelLayoutPlan({ channels: track.channels }).label : null;
-  const parts = [title, codec, layout].filter(Boolean);
-  return `${language} — ${parts.join(' · ')}`;
-}
-
 export interface AudioTrackSelection {
   /** Chosen stream index, or null for disabled / no tracks. */
   index: number | null;
   disabled: boolean;
   reason: string;
   labels: string[];
-}
-
-/**
- * Default/forced track selection rules (§4): an explicit disable wins,
- * then the viewer's language-preference order (first match, default
- * flag breaks ties inside one language), then the container default
- * flag, then the first track. Forced-flagged audio (rare; usually a
- * subtitle concept) never overrides a language preference.
- */
-export function selectAudioTrack(
-  tracks: AudioTrackFacts[],
-  preferences: { languages?: string[] | undefined; disabled?: boolean | undefined } = {},
-): AudioTrackSelection {
-  const labels = tracks.map(formatAudioTrackLabel);
-  if (preferences.disabled) {
-    return {
-      index: null,
-      disabled: true,
-      reason: 'Audio disabled: video-only playback (no audio stream mapped).',
-      labels,
-    };
-  }
-  if (tracks.length === 0) {
-    return { index: null, disabled: false, reason: 'No audio tracks in this source.', labels };
-  }
-  const languages = (preferences.languages ?? [])
-    .map((l) => l.trim().toLowerCase())
-    .filter(Boolean);
-  for (const language of languages) {
-    const matches = tracks.filter((t) => (t.language ?? '').toLowerCase() === language);
-    if (matches.length > 0) {
-      const chosen = matches.find((t) => t.isDefault) ?? matches[0]!;
-      return {
-        index: chosen.index,
-        disabled: false,
-        reason: `Language preference "${language}" matched ${formatAudioTrackLabel(chosen)}.`,
-        labels,
-      };
-    }
-  }
-  const fallback = tracks.find((t) => t.isDefault) ?? tracks[0]!;
-  return {
-    index: fallback.index,
-    disabled: false,
-    reason: fallback.isDefault
-      ? `No language preference matched; container default ${formatAudioTrackLabel(fallback)} plays.`
-      : `No language preference or default flag; first track ${formatAudioTrackLabel(fallback)} plays.`,
-    labels,
-  };
 }
 
 export interface ExternalAudioPlan {
@@ -510,89 +349,11 @@ export interface ExternalAudioPlan {
   note: string;
 }
 
-/**
- * External audio (dub/commentary) delay plan (§4): delay clamps to
- * ±60 s (the §9 A/V-sync bound); positive delays the external track
- * with adelay, negative trims its head with atrim+asetpts.
- */
-export function externalAudioPlan(input: {
-  delayMs?: number | null | undefined;
-}): ExternalAudioPlan {
-  const requested = Math.round(input.delayMs ?? 0);
-  const delayMs = Math.min(60_000, Math.max(-60_000, requested));
-  const filter =
-    delayMs > 0
-      ? `adelay=${delayMs}:all=1`
-      : delayMs < 0
-        ? `atrim=start=${(-delayMs / 1000).toFixed(3)},asetpts=PTS-STARTPTS`
-        : null;
-  return {
-    delayMs,
-    clamped: delayMs !== requested,
-    filter,
-    note:
-      delayMs === 0
-        ? 'External audio plays in sync as muxed.'
-        : delayMs > 0
-          ? `External audio delayed ${delayMs} ms to line up with the picture.`
-          : `External audio advanced ${-delayMs} ms (head trimmed) to line up with the picture.`,
-  };
-}
-
 export interface ReplayGainPlan {
   mode: 'off' | 'track' | 'album';
   appliedDb: number;
   peakCapped: boolean;
   note: string;
-}
-
-/**
- * ReplayGain application decision (§4, applied by the §10 chain):
- * track vs album gain, capped so gain+peak never exceeds 0 dBFS when
- * clipping prevention is on (EBU R128 loudness lives in §10/§12).
- */
-export function replayGainPlan(input: {
-  mode?: 'off' | 'track' | 'album' | undefined;
-  trackGainDb?: number | null | undefined;
-  albumGainDb?: number | null | undefined;
-  trackPeak?: number | null | undefined;
-  albumPeak?: number | null | undefined;
-  preventClipping?: boolean | undefined;
-}): ReplayGainPlan {
-  const mode = input.mode ?? 'off';
-  if (mode === 'off') {
-    return {
-      mode,
-      appliedDb: 0,
-      peakCapped: false,
-      note: 'ReplayGain off: programme loudness as mastered (§10 loudness normalisation is separate).',
-    };
-  }
-  const gain = mode === 'album' ? input.albumGainDb : input.trackGainDb;
-  const peak = mode === 'album' ? input.albumPeak : input.trackPeak;
-  if (gain == null) {
-    return {
-      mode,
-      appliedDb: 0,
-      peakCapped: false,
-      note: `No ${mode} ReplayGain tag on this source; scan loudness (§12) to write one.`,
-    };
-  }
-  let appliedDb = Math.round(gain * 100) / 100;
-  let peakCapped = false;
-  if (input.preventClipping !== false && peak != null && peak > 0) {
-    const maxDb = Math.round(-20 * Math.log10(peak) * 100) / 100;
-    if (appliedDb > maxDb) {
-      appliedDb = maxDb;
-      peakCapped = true;
-    }
-  }
-  return {
-    mode,
-    appliedDb,
-    peakCapped,
-    note: `${mode === 'album' ? 'Album' : 'Track'} ReplayGain ${appliedDb > 0 ? '+' : ''}${appliedDb} dB applied${peakCapped ? ', capped at the peak so nothing clips' : ''}.`,
-  };
 }
 
 export type AudioCodecAction = 'direct' | 'transcode' | 'status' | 'probe' | 'disabled';
@@ -606,119 +367,4 @@ export interface AudioCodecPlan {
   warnings: string[];
   layout: ChannelLayoutPlan;
   passthrough: string;
-}
-
-/**
- * One playback decision for a probed audio stream (§4): direct only
- * when the client probes decode of this codec; otherwise a transparent
- * server transcode — no user action, never a refusal. Bitstream
- * passthrough is status-stated (browser/Tauri limits, §30): the server
- * decodes and the client receives PCM/AAC, so AV receivers see decoded
- * audio, not the original bitstream.
- */
-export function audioCodecPlan(input: {
-  codecName?: string | null | undefined;
-  profile?: string | null | undefined;
-  sampleFmt?: string | null | undefined;
-  channels?: number | null | undefined;
-  channelLayout?: string | null | undefined;
-  sampleRate?: number | null | undefined;
-  clientDirect?: boolean | undefined;
-  outputChannels?: number | null | undefined;
-  disabled?: boolean | undefined;
-}): AudioCodecPlan {
-  const classification = classifyAudioCodec(input);
-  const layout = channelLayoutPlan(input);
-  const reasons: string[] = [];
-  const warnings: string[] = [];
-  const passthrough =
-    'Bitstream passthrough status: browsers and the Tauri webview expose no HDMI/ARC bitstream path (§30), so AC-3/E-AC-3/DTS/TrueHD are decoded server-side and delivered as AAC/PCM; an AV receiver receives decoded audio, not the original bitstream.';
-  if (input.disabled) {
-    return {
-      action: 'disabled',
-      label: classification.codec?.label ?? input.codecName ?? 'Audio',
-      status: classification.codec?.status ?? 'unknown',
-      transcodeTarget: null,
-      reasons: ['Audio track disabled: video-only playback, no audio stream is mapped or served.'],
-      warnings,
-      layout,
-      passthrough,
-    };
-  }
-  const sampleRate = input.sampleRate ?? 0;
-  if (sampleRate > 0 && sampleRate < 16_000) {
-    reasons.push(
-      `${sampleRate} Hz telephony-rate source: upsampled cleanly server-side, no pitch change.`,
-    );
-  } else if (sampleRate > 48_000) {
-    reasons.push(
-      `${Math.round(sampleRate / 1000)} kHz hi-res source: direct where probed, ladder renditions resample to 48 kHz (§10 resampler quality).`,
-    );
-  }
-  if (classification.bitDepth != null && classification.bitDepth >= 24) {
-    reasons.push(
-      `${classification.bitDepth}-bit${classification.float ? ' float' : ''} samples: preserved through server decode, dithered only at the final AAC/PCM step.`,
-    );
-  }
-  if (classification.heAac) {
-    reasons.push(
-      `HE-AAC ${classification.heAac} (SBR${classification.heAac === 'v2' ? '+parametric stereo' : ''}): decoded at full rate, not the half-rate core.`,
-    );
-  }
-  if (layout.downmix) reasons.push(layout.note);
-  if (!classification.codec) {
-    return {
-      action: input.codecName ? 'transcode' : 'probe',
-      label: input.codecName ?? 'Unknown codec',
-      status: 'unknown',
-      transcodeTarget: input.codecName ? 'AAC-LC stereo' : null,
-      reasons: [classification.note, ...reasons],
-      warnings,
-      layout,
-      passthrough,
-    };
-  }
-  const codec = classification.codec;
-  if (codec.objectBased) {
-    warnings.push(
-      `${codec.label}: object audio (Atmos/DTS:X) is status-stated — the channel bed plays decoded; objects need a licensed renderer (§30).`,
-    );
-  }
-  if (codec.lossless) {
-    reasons.push(
-      `${codec.label} is lossless: the master file is untouched; only the served rendition is encoded.`,
-    );
-  }
-  const direct = Boolean(input.clientDirect) && codec.clientDirect !== 'never' && !layout.downmix;
-  if (direct) {
-    reasons.push(`Client probes ${codec.label} decode: plays direct, server only serves ranges.`);
-    return {
-      action: 'direct',
-      label: codec.label,
-      status: codec.status,
-      transcodeTarget: null,
-      reasons,
-      warnings,
-      layout,
-      passthrough,
-    };
-  }
-  reasons.push(
-    codec.clientDirect === 'never'
-      ? `${codec.label} is not browser-decodable: transparent server transcode to ${codec.transcodeTarget}, no user action.`
-      : layout.downmix
-        ? `${codec.label} decodes server-side so the ${layout.label}→stereo downmix is exact, then serves AAC.`
-        : `${codec.label} not probed as client-decodable here: server transcode to ${codec.transcodeTarget}.`,
-  );
-  if (codec.status === 'partial') warnings.push(codec.note);
-  return {
-    action: 'transcode',
-    label: codec.label,
-    status: codec.status,
-    transcodeTarget: codec.transcodeTarget,
-    reasons,
-    warnings,
-    layout,
-    passthrough,
-  };
 }

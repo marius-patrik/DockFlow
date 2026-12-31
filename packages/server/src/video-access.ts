@@ -1,9 +1,7 @@
-import {
-  accessSummary,
-  classifyAccess,
-  mapAccessError,
-  searchAccessModules,
-} from '@dockflow/client/lib/video-access';
+import { accessSummary } from '@dockflow/client/lib/access-summary';
+import { classifyAccess } from '@dockflow/client/lib/classify-access';
+import { mapAccessError } from '@dockflow/client/lib/map-access-error';
+import { searchAccessModules } from '@dockflow/client/lib/search-access-modules';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

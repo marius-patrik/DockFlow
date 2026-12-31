@@ -1,26 +1,26 @@
 import { describe, expect, test } from 'bun:test';
-import { buildSshLoginTarget } from '../../../packages/client/src/lib/remote-servers/build-ssh-login-target';
-import { normalizeRemoteServerEntry } from '../../../packages/client/src/lib/remote-servers/normalize-remote-server-entry';
-import { normalizeRemoteServerRegistry } from '../../../packages/client/src/lib/remote-servers/normalize-remote-server-registry';
-import { probeRemoteServer } from '../../../packages/client/src/lib/remote-servers/probe-remote-server';
+import { resolveRemoteServerEndpoints } from '../../../packages/lib/src/remote-servers/resolve-remote-server-endpoints';
+import { buildSshLoginTarget } from '../../../plugins/remote/functions/remote-servers/build-ssh-login-target';
+import { normalizeRemoteServerEntry } from '../../../plugins/remote/functions/remote-servers/normalize-remote-server-entry';
+import { normalizeRemoteServerRegistry } from '../../../plugins/remote/functions/remote-servers/normalize-remote-server-registry';
+import { probeRemoteServer } from '../../../plugins/remote/functions/remote-servers/probe-remote-server';
 import {
   activeRemoteServer,
   moveRemoteServer,
   removeRemoteServer,
   selectRemoteServer,
   upsertRemoteServer,
-} from '../../../packages/client/src/lib/remote-servers/remote-server-registry-ops';
+} from '../../../plugins/remote/functions/remote-servers/remote-server-registry-ops';
 import {
   newRemoteServerSession,
   planRemoteServerLogin,
   teardownRemoteServerSession,
   transitionRemoteServerSession,
-} from '../../../packages/client/src/lib/remote-servers/remote-server-session';
+} from '../../../plugins/remote/functions/remote-servers/remote-server-session';
 import {
   loadRemoteServerRegistry,
   saveRemoteServerRegistry,
-} from '../../../packages/client/src/lib/remote-servers/remote-server-store';
-import { resolveRemoteServerEndpoints } from '../../../packages/client/src/lib/remote-servers/resolve-remote-server-endpoints';
+} from '../../../plugins/remote/functions/remote-servers/remote-server-store';
 
 const entry = {
   id: 'mac',

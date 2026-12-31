@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
-import { selectDefaultTask } from '@/lib/tasks/select-default-task';
+import { parseWorkspaceTasks } from '@dockflow/plugin-code/functions/tasks/parse-workspace-tasks';
+import { selectDefaultTask } from '@dockflow/plugin-code/functions/tasks/select-default-task';
 
 const tasksJson = (tasks: unknown[]) => JSON.stringify({ version: '2.0.0', tasks });
 

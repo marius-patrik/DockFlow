@@ -1,10 +1,11 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import type { ImagePanelState } from '@dockflow/plugin-image/components/use-image-panel';
 import { Trash2 } from 'lucide-react';
 import { FILTER_CATALOGUE } from '../functions/image-filter-catalogue';
 import { ImagePanelLayersSection } from './ImagePanelLayersSection';
-import type { ImagePanelState } from './use-image-panel';
-
 export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) {
   const {
     docId,
@@ -90,10 +91,10 @@ export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) 
       <details>
         <summary className="cursor-pointer font-medium">New document</summary>
         <div className="mt-1 flex flex-col gap-1">
-          <select
+          <ChoiceSelect
             aria-label="Preset"
             className="bg-transparent"
-            onChange={(e) => {
+            onValueChange={(e) => {
               const presets: Record<string, [number, number, number]> = {
                 photo: [3000, 2000, 300],
                 web: [1920, 1080, 72],
@@ -101,7 +102,7 @@ export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) 
                 a4: [2480, 3508, 300],
                 square: [2048, 2048, 72],
               };
-              const preset = presets[e.target.value];
+              const preset = presets[e];
               if (preset)
                 setNewDocForm((f) => ({
                   ...f,
@@ -117,7 +118,7 @@ export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) 
             <option value="mobile">Mobile 1170×2532</option>
             <option value="a4">A4 300ppi</option>
             <option value="square">Square 2048</option>
-          </select>
+          </ChoiceSelect>
           <div className="flex gap-1">
             <NumericInput
               id="image-new-doc-width"
@@ -147,19 +148,19 @@ export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) 
               onChange={(resolution) => setNewDocForm((f) => ({ ...f, resolution }))}
             />
           </div>
-          <select
+          <ChoiceSelect
             aria-label="Background"
             className="bg-transparent"
             value={newDocForm.background}
-            onChange={(e) =>
-              setNewDocForm((f) => ({ ...f, background: e.target.value as typeof f.background }))
+            onValueChange={(e) =>
+              setNewDocForm((f) => ({ ...f, background: e as typeof f.background }))
             }
           >
             <option value="white">White</option>
             <option value="black">Black</option>
             <option value="transparent">Transparent</option>
             <option value="color">Foreground colour</option>
-          </select>
+          </ChoiceSelect>
           <Button size="sm" onClick={newDoc}>
             Create
           </Button>
@@ -203,15 +204,15 @@ export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) 
       </div>
       <label>
         Gradient
-        <select
+        <ChoiceSelect
           aria-label="Gradient style"
           className="ms-1 bg-transparent"
           value={gradientStyle}
-          onChange={(e) => setGradientStyle(e.target.value as 'linear' | 'radial')}
+          onValueChange={(e) => setGradientStyle(e as 'linear' | 'radial')}
         >
           <option value="linear">Linear</option>
           <option value="radial">Radial</option>
-        </select>
+        </ChoiceSelect>
       </label>
       <label>
         Selection feather {feather}px
@@ -421,16 +422,16 @@ export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) 
             </label>
             <label>
               Dodge/burn range
-              <select
+              <ChoiceSelect
                 aria-label="Dodge burn range"
                 className="w-full bg-transparent"
                 value={dodgeRange}
-                onChange={(e) => setDodgeRange(e.target.value as typeof dodgeRange)}
+                onValueChange={(e) => setDodgeRange(e as typeof dodgeRange)}
               >
                 <option value="shadows">Shadows</option>
                 <option value="midtones">Midtones</option>
                 <option value="highlights">Highlights</option>
-              </select>
+              </ChoiceSelect>
             </label>
             <p className="text-xs text-muted-foreground">
               {cloneSource
@@ -466,18 +467,18 @@ export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) 
                 Fill to new layer
               </Button>
             </div>
-            <select
+            <ChoiceSelect
               aria-label="Filter"
               className="bg-transparent"
               value={filterForm.filter}
-              onChange={(e) => setFilterForm((f) => ({ ...f, filter: e.target.value }))}
+              onValueChange={(e) => setFilterForm((f) => ({ ...f, filter: e }))}
             >
               {FILTER_CATALOGUE.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.group} — {f.label}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <label>
               Radius {filterForm.radius}px
               <input
@@ -501,10 +502,9 @@ export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) 
               />
             </label>
             <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={filterForm.asSmartFilter}
-                onChange={(e) => setFilterForm((f) => ({ ...f, asSmartFilter: e.target.checked }))}
+                onCheckedChange={(e) => setFilterForm((f) => ({ ...f, asSmartFilter: e }))}
               />
               Smart filter (non-destructive)
             </label>
@@ -531,17 +531,16 @@ export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) 
             </Button>
             {(doc.layers.find((l) => l.id === activeLayer)?.smartFilters ?? []).map((f) => (
               <div key={f.id} className="flex items-center gap-1 text-xs">
-                <input
-                  type="checkbox"
+                <Checkbox
                   aria-label={`Enable ${f.filter}`}
                   checked={f.enabled}
-                  onChange={(e) =>
+                  onCheckedChange={(e) =>
                     docId &&
                     updateSmartFilter.mutate({
                       id: docId,
                       layerId: activeLayer,
                       filterId: f.id,
-                      enabled: e.target.checked,
+                      enabled: e,
                     })
                   }
                 />
@@ -566,20 +565,18 @@ export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) 
         <details>
           <summary className="cursor-pointer font-medium">Export</summary>
           <div className="mt-1 flex flex-col gap-1">
-            <select
+            <ChoiceSelect
               aria-label="Export format"
               className="bg-transparent"
               value={exportForm.format}
-              onChange={(e) =>
-                setExportForm((f) => ({ ...f, format: e.target.value as typeof f.format }))
-              }
+              onValueChange={(e) => setExportForm((f) => ({ ...f, format: e as typeof f.format }))}
             >
               {['png', 'jpeg', 'webp', 'tiff', 'gif', 'avif'].map((f) => (
                 <option key={f} value={f}>
                   {f.toUpperCase()}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             <label>
               Quality {exportForm.quality}
               <input

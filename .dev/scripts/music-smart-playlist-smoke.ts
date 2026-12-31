@@ -1,12 +1,12 @@
 /** Smart-playlist smoke (music slice 5): rule evaluation, limits,
  *  templates, untrusted-rules parsing. Pure, offline. */
+import { evaluateSmartPlaylist } from '../../packages/client/src/lib/evaluate-smart-playlist';
 import {
-  evaluateSmartPlaylist,
-  isLosslessFormat,
-  parseSmartPlaylistRules,
   SMART_PLAYLIST_TEMPLATES,
   type SmartTrackLike,
 } from '../../packages/client/src/lib/music-smart-playlist';
+import { isLosslessFormat } from '../../packages/client/src/lib/music-smart-playlist-is-lossless-format';
+import { parseSmartPlaylistRules } from '../../packages/client/src/lib/parse-smart-playlist-rules';
 
 let failures = 0;
 function check(name: string, condition: boolean) {

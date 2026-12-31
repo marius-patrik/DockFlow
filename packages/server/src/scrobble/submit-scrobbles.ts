@@ -1,16 +1,16 @@
-import { buildAudioscrobblerParams } from '@dockflow/client/lib/service-keys/build-audioscrobbler-params';
-import { buildListenBrainzPayload } from '@dockflow/client/lib/service-keys/build-listenbrainz-payload';
-import { decodeScrobbleCredential } from '@dockflow/client/lib/service-keys/decode-scrobble-credential';
+import { buildAudioscrobblerParams } from '@dockflow/plugin-keychain/functions/service-keys/build-audioscrobbler-params';
+import { buildListenBrainzPayload } from '@dockflow/plugin-keychain/functions/service-keys/build-listenbrainz-payload';
+import { decodeScrobbleCredential } from '@dockflow/plugin-keychain/functions/service-keys/decode-scrobble-credential';
 import {
   resolveScrobbleConfig,
   type ScrobbleConfig,
-} from '@dockflow/client/lib/service-keys/resolve-scrobble-config';
-import type { ScrobbleListen } from '@dockflow/client/lib/service-keys/scrobble-listen';
+} from '@dockflow/plugin-keychain/functions/service-keys/resolve-scrobble-config';
+import type { ScrobbleListen } from '@dockflow/plugin-keychain/functions/service-keys/scrobble-listen';
 import {
   SCROBBLE_SERVICE_INFO,
   SCROBBLE_SERVICES,
   type ScrobbleService,
-} from '@dockflow/client/lib/service-keys/scrobble-service';
+} from '@dockflow/plugin-keychain/functions/service-keys/scrobble-service';
 import { fetchUpstream } from '../fetch-upstream';
 import { getServiceKey } from '../keychain/get-service-key';
 import { signAudioscrobblerParams } from './sign-audioscrobbler-params';

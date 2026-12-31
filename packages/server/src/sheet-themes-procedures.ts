@@ -1,21 +1,20 @@
+import { applyTheme } from '@dockflow/client/lib/apply-theme';
+import { applyThemeToWorkbook } from '@dockflow/client/lib/apply-theme-to-workbook';
+import { deleteCustomTheme } from '@dockflow/client/lib/delete-custom-theme';
+import { saveCustomTheme } from '@dockflow/client/lib/save-custom-theme';
+import { setThemeColors } from '@dockflow/client/lib/set-theme-colors';
+import { setThemeEffects } from '@dockflow/client/lib/set-theme-effects';
+import { setThemeFonts } from '@dockflow/client/lib/set-theme-fonts';
+import { themeInfo } from '@dockflow/client/lib/theme-info';
 import {
   sheetThemeSchema,
   sheetWorkbookSchema,
 } from '@dockflow/plugin-sheet/functions/sheet-model';
-import {
-  applyTheme,
-  applyThemeToWorkbook,
-  deleteCustomTheme,
-  saveCustomTheme,
-  setThemeColors,
-  setThemeEffects,
-  setThemeFonts,
-  themeInfo,
-} from '@dockflow/plugin-sheet/functions/sheet-themes';
 import { z } from 'zod';
+import { buildThemeFile } from './build-theme-file';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
+import { parseThemeFile } from './parse-theme-file';
 import { protectedProcedure } from './procedure';
-import { buildThemeFile, parseThemeFile } from './sheet-theme-file';
 
 /**
  * Page Layout > Themes procedures (slice 17,

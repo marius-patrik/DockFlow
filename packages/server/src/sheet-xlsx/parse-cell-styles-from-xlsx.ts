@@ -5,13 +5,11 @@ import {
   type SheetCellStyleFormat,
 } from '@dockflow/plugin-sheet/functions/sheet-model';
 import JSZip from 'jszip';
-import {
-  attr,
-  BUILT_IN_NUM_FORMATS,
-  sectionInner,
-  splitChildren,
-  worksheetPaths,
-} from './cell-styles-xml';
+import { attr } from './attr';
+import { BUILT_IN_NUM_FORMATS } from './cell-styles-xml';
+import { sectionInner } from './section-inner';
+import { splitChildren } from './split-children';
+import { worksheetPaths } from './worksheet-paths';
 
 export interface ParsedCellStyles {
   cellStyles: SheetCellStyle[];

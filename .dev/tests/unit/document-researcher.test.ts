@@ -17,7 +17,7 @@ import {
   pushLookupHistory,
   rankLookupResults,
   validateLookup,
-} from '@/lib/document/researcher';
+} from '@dockflow/plugin-document/functions/researcher';
 
 describe('researcher query', () => {
   test('normalises text, kind, language and folded terms', () => {

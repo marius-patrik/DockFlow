@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  canEditRestricted,
-  editableRangesFor,
-  normalizeRestrictEditing,
-  restrictEditingSummary,
-  validateRestrictEditing,
-} from '@/lib/document/restrict-editing';
+import { canEditRestricted } from '@dockflow/plugin-document/functions/can-edit-restricted';
+import { editableRangesFor } from '@dockflow/plugin-document/functions/editable-ranges-for';
+import { normalizeRestrictEditing } from '@dockflow/plugin-document/functions/normalize-restrict-editing';
+import { restrictEditingSummary } from '@dockflow/plugin-document/functions/restrict-editing-summary';
+import { validateRestrictEditing } from '@dockflow/plugin-document/functions/validate-restrict-editing';
 
 const settings = (raw: Record<string, unknown>) => normalizeRestrictEditing(raw);
 

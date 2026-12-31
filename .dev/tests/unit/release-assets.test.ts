@@ -1,20 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { serveWebClient } from '../../../packages/server/src/serve-web-client';
+import { assertArchiveComplete } from '../../scripts/assert-archive-complete';
+import { buildReleaseNotes } from '../../scripts/build-release-notes';
 import { clientAssetName } from '../../scripts/collect-client-assets';
+import { collectSidecarClosure } from '../../scripts/collect-sidecar-closure';
+import { formatBytes } from '../../scripts/format-bytes';
+import { formatChecksumLine } from '../../scripts/format-checksum-line';
+import { missingArchivePaths } from '../../scripts/missing-archive-paths';
 import {
   ARCHIVE_FILES,
-  assertArchiveComplete,
-  collectSidecarClosure,
-  missingArchivePaths,
   REQUIRED_ARCHIVE_PATHS,
   SIDECAR_PACKAGES,
 } from '../../scripts/package-server';
-import { formatChecksumLine } from '../../scripts/release-checksums';
-import { buildReleaseNotes, formatBytes } from '../../scripts/release-notes';
-import { parseReleaseTag, releaseVersionFromCommitCount } from '../../scripts/release-version';
+import { parseReleaseTag } from '../../scripts/parse-release-tag';
+import { releaseVersionFromCommitCount } from '../../scripts/release-version-from-commit-count';
 
 describe('release version = commit count', () => {
   test('tag and bundle forms, monotonic, never resets', () => {
@@ -73,22 +75,32 @@ describe('release checksums and notes', () => {
 });
 
 describe('server sidecars', () => {
-  test('closure follows required deps, copies installed optional platform pkgs only', () => {
-    const modules = mkdtempSync(path.join(tmpdir(), 'dockflow-modules-'));
-    const pkg = (name: string, manifest: object) => {
-      mkdirSync(path.join(modules, name), { recursive: true });
-      writeFileSync(path.join(modules, name, 'package.json'), JSON.stringify(manifest));
+  test('closure resolves from the server workspace, copies installed optional platform pkgs only', () => {
+    // Bun isolated workspace layout: the server workspace's
+    // node_modules symlinks into the root .bun store, where a
+    // package's deps are its siblings; root-only deps sit in the
+    // root node_modules and resolve by walking up.
+    const root = mkdtempSync(path.join(tmpdir(), 'dockflow-modules-'));
+    const pkg = (dir: string, manifest: object) => {
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(path.join(dir, 'package.json'), JSON.stringify(manifest));
     };
-    pkg('sharp', {
+    const store = path.join(root, 'node_modules/.bun/sharp@1/node_modules');
+    pkg(path.join(store, 'sharp'), {
       dependencies: { '@img/colour': '1', semver: '7' },
       optionalDependencies: { '@img/sharp-linux-x64': '1', '@img/sharp-darwin-arm64': '1' },
     });
-    pkg('@img/colour', {});
-    pkg('@img/sharp-linux-x64', {});
-    pkg('semver', {});
-    const closure = collectSidecarClosure(modules, ['sharp', 'absent-required']);
+    pkg(path.join(store, '@img/colour'), {});
+    pkg(path.join(store, '@img/sharp-linux-x64'), {});
+    pkg(path.join(root, 'node_modules/semver'), {});
+    const serverDir = path.join(root, 'packages/server');
+    mkdirSync(path.join(serverDir, 'node_modules'), { recursive: true });
+    symlinkSync(path.join(store, 'sharp'), path.join(serverDir, 'node_modules/sharp'), 'junction');
+    const closure = collectSidecarClosure(serverDir, ['sharp', 'absent-required']);
     expect(closure.packages).toEqual(['@img/colour', '@img/sharp-linux-x64', 'semver', 'sharp']);
     expect(closure.missingRequired).toEqual(['absent-required']);
+    expect(closure.resolved.sharp).toBe(realpathSync(path.join(store, 'sharp')));
+    expect(closure.resolved.semver).toBe(realpathSync(path.join(root, 'node_modules/semver')));
   });
 });
 
