@@ -87,7 +87,7 @@ describe('default Dockflow layout', () => {
     });
     const ids = (region: 'titlebar' | 'toolbar' | 'statusbar' | 'sidebar') =>
       migrated?.regions[region].map((instance) => instance.elementId);
-    expect(migrated?.version).toBe(10);
+    expect(migrated?.version).toBe(11);
     expect(ids('titlebar')).toEqual([
       'menubar',
       'repo-selector',

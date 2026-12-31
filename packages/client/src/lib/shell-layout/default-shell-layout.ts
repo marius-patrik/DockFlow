@@ -1,9 +1,10 @@
 import { createShellInstance } from './create-shell-instance';
-import type {
-  ShellElementInstance,
-  ShellLayoutConfig,
-  ShellLayoutSeed,
-  ShellRegionId,
+import {
+  defaultShellBars,
+  type ShellElementInstance,
+  type ShellLayoutConfig,
+  type ShellLayoutSeed,
+  type ShellRegionId,
 } from './shell-element-catalogue';
 
 /** Default shell (fresh users + layout reset, the Dockflow layout). Saved location settings seed omnibar/language/settings placement; 'account' items live inside the account menu, 'floating'/'hidden' omnibar places no element. */
@@ -28,7 +29,8 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
     });
   };
   return {
-    version: 10,
+    version: 11,
+    bars: defaultShellBars(),
     regions: {
       // Dockflow layout (2026-12-29): menubar, repo selector,
       // separator, omnibar (location selector + chevron inside it),
@@ -79,6 +81,10 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
         // lives inside its menu by default.
         inst('account-menu', 'sidebar'),
       ],
+      // Activity bar instance (#1897): empty in the Dockflow layout
+      // (pinned apps live in the sidebar list); drag elements here or
+      // pick an activity-bar pinned placement to use it as a rail.
+      activitybar: [],
     },
   };
 }

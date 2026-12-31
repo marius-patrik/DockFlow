@@ -35,7 +35,9 @@ export function AppSidebar() {
   const shellEditMode = useAppStore((state) => state.shellEditMode);
   const secondarySidebarOpen = useAppStore((state) => state.secondarySidebarOpen);
   const hasAccountElement = useAppStore((state) =>
-    state.shellLayout.regions.sidebar.some((instance) => instance.elementId === 'account-menu'),
+    (state.shellLayout.regions.sidebar ?? []).some(
+      (instance) => instance.elementId === 'account-menu',
+    ),
   );
   // Edit mode guarantee: the sidebar renders expanded and selectable
   // even when hidden/collapsed (badge shows the persisted state).

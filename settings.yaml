@@ -1963,9 +1963,9 @@ sections:
             value: right
       - key: appearance.tabBarVisibility
         label: Tab bar visibility
-        description: Always show each group's tab bar, or hide it while the group has no tabs. Windows and macOS profiles hide the empty tab bar. Applies immediately.
+        description: Always show each group's tab bar, or hide it while the group has no tabs (the Dockflow default). Applies immediately.
         type: select
-        default: always
+        default: auto-hide-empty
         options:
           - label: Always
             value: always

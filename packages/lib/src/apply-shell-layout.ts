@@ -3,7 +3,6 @@ import { getShellHost } from './shell-host/get-shell-host';
 import {
   isShellRegionHidden,
   SHELL_REGION_VISIBILITY_KEYS,
-  SHELL_REGIONS,
   type ShellLayoutConfig,
 } from './shell-layout';
 
@@ -23,8 +22,8 @@ export function applyShellLayout(config: ShellLayoutConfig, persist = true) {
     const live = getShellHost().shellLayoutState()?.config;
     if (live && live !== config) return;
     const visibility = Object.fromEntries(
-      SHELL_REGIONS.map(({ id }) => [
-        SHELL_REGION_VISIBILITY_KEYS[id],
+      Object.entries(SHELL_REGION_VISIBILITY_KEYS).map(([id, key]) => [
+        key,
         !isShellRegionHidden(config, id),
       ]),
     );

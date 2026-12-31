@@ -1,24 +1,29 @@
-export type ShellRegionId = 'titlebar' | 'toolbar' | 'statusbar' | 'sidebar';
+export type BuiltinShellRegionId = 'titlebar' | 'toolbar' | 'statusbar' | 'sidebar' | 'activitybar';
+/** A bar instance id: a builtin id, or a user-added `bar-<n>` id. */
+export type ShellRegionId = string;
+
+/** Where a bar instance sits. `side` (builtin sidebar/activity bar)
+ * follows the profile side settings; user bars pick left/right. */
+export type ShellBarPlacement = 'top' | 'bottom' | 'left' | 'right' | 'side';
 
 /**
  * One canonical generic bar container definition (#1897). Every shell
- * bar — titlebar, the second toolbar bar below it, status bar and the
- * sidebar/activity column — is an instance of this one definition:
- * placement + orientation + order + visibility key are data here, and
+ * bar — titlebar, the second toolbar bar below it, status bar, the
+ * sidebar column and the activity bar — is an instance of this one
+ * definition: placement + order + visibility key are data here, and
  * the region list, element allowed-regions, visibility-key map and
- * chrome rendering all derive from it. Adding another bar instance is
- * a new entry here (plus profile data placing items in it), never a
- * new special-case component. Items are per-instance shell element
- * instances persisted in the layout config.
+ * chrome rendering all derive from it. Users add further instances
+ * of the same container (config.bars, addShellBar) at any placement,
+ * any number of times; items are per-instance shell element instances
+ * persisted in the layout config.
  */
 export interface ShellBarDef {
-  id: ShellRegionId;
+  id: BuiltinShellRegionId;
   label: string;
-  placement: 'top' | 'bottom' | 'side';
-  orientation: 'horizontal' | 'vertical';
+  placement: ShellBarPlacement;
   /** Stack order within the placement (top bars: titlebar, then toolbar). */
   order: number;
-  visibilityKey: string;
+  visibilityKey?: string | undefined;
 }
 
 export const SHELL_BARS: ShellBarDef[] = [
@@ -26,7 +31,6 @@ export const SHELL_BARS: ShellBarDef[] = [
     id: 'titlebar',
     label: 'Titlebar',
     placement: 'top',
-    orientation: 'horizontal',
     order: 0,
     visibilityKey: 'appearance.titlebarVisible',
   },
@@ -34,7 +38,6 @@ export const SHELL_BARS: ShellBarDef[] = [
     id: 'toolbar',
     label: 'Toolbar bar',
     placement: 'top',
-    orientation: 'horizontal',
     order: 1,
     visibilityKey: 'appearance.toolbarVisible',
   },
@@ -42,7 +45,6 @@ export const SHELL_BARS: ShellBarDef[] = [
     id: 'statusbar',
     label: 'Status bar',
     placement: 'bottom',
-    orientation: 'horizontal',
     order: 0,
     visibilityKey: 'appearance.statusbarVisible',
   },
@@ -50,15 +52,40 @@ export const SHELL_BARS: ShellBarDef[] = [
     id: 'sidebar',
     label: 'Sidebar',
     placement: 'side',
-    orientation: 'vertical',
     order: 0,
     visibilityKey: 'appearance.sidebarVisible',
   },
+  {
+    id: 'activitybar',
+    label: 'Activity bar',
+    placement: 'side',
+    order: 1,
+  },
 ];
 
-export const SHELL_REGIONS: { id: ShellRegionId; label: string }[] = SHELL_BARS.map(
+export const SHELL_REGIONS: { id: BuiltinShellRegionId; label: string }[] = SHELL_BARS.map(
   ({ id, label }) => ({ id, label }),
 );
+
+/** One bar instance in a layout config (builtin or user-added). */
+export interface ShellBarInstance {
+  id: string;
+  label: string;
+  placement: ShellBarPlacement;
+  order: number;
+}
+
+export function defaultShellBars(): ShellBarInstance[] {
+  return SHELL_BARS.map(({ id, label, placement, order }) => ({ id, label, placement, order }));
+}
+
+export function isBuiltinShellBar(id: string): id is BuiltinShellRegionId {
+  return SHELL_BARS.some((bar) => bar.id === id);
+}
+
+export function shellBarOrientation(placement: ShellBarPlacement): 'horizontal' | 'vertical' {
+  return placement === 'top' || placement === 'bottom' ? 'horizontal' : 'vertical';
+}
 
 export interface ShellElementStyle {
   background?: string | undefined;
@@ -102,9 +129,11 @@ export interface ShellElementInstance {
 }
 
 export interface ShellLayoutConfig {
-  /** 10 = generic bar container: toolbar bar instance exists (see parseShellLayout). */
-  version: 10;
-  regions: Record<ShellRegionId, ShellElementInstance[]>;
+  /** 11 = bar instances: activity bar + user-added bars (see parseShellLayout). */
+  version: 11;
+  /** Every bar instance (builtin + user-added); absent = builtin set. */
+  bars?: ShellBarInstance[] | undefined;
+  regions: Record<string, ShellElementInstance[]>;
   /**
    * Regions whose chrome bar is not rendered at all (elements stay
    * placed and reappear when the region is unhidden). General
@@ -112,16 +141,16 @@ export interface ShellLayoutConfig {
    * profile hides the status bar. Shell layout edit mode still shows
    * hidden bars so they can be edited/unhidden.
    */
-  hiddenRegions?: ShellRegionId[] | undefined;
+  hiddenRegions?: string[] | undefined;
 }
 
 /** Settings keys mirroring each region's visibility (Settings → Layout
  * "Show titlebar / status bar / sidebar"). One general mechanism: the
  * keys, the Customize Layout menu and shell edit mode all write the
  * same hiddenRegions state. */
-export const SHELL_REGION_VISIBILITY_KEYS: Record<ShellRegionId, string> = Object.fromEntries(
-  SHELL_BARS.map((bar) => [bar.id, bar.visibilityKey]),
-) as Record<ShellRegionId, string>;
+export const SHELL_REGION_VISIBILITY_KEYS: Record<string, string> = Object.fromEntries(
+  SHELL_BARS.flatMap((bar) => (bar.visibilityKey ? [[bar.id, bar.visibilityKey]] : [])),
+);
 
 export interface ShellElementDef {
   id: string;
@@ -139,7 +168,7 @@ export interface ShellElementDef {
 export const ALL: ShellRegionId[] = SHELL_BARS.map((bar) => bar.id);
 
 export const BARS: ShellRegionId[] = SHELL_BARS.filter(
-  (bar) => bar.orientation === 'horizontal',
+  (bar) => shellBarOrientation(bar.placement) === 'horizontal',
 ).map((bar) => bar.id);
 
 export const SHELL_ELEMENTS: ShellElementDef[] = [
@@ -360,7 +389,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     label: 'Sidebar section',
     description:
       'Sidebar lower section: Files / Source Control / GitHub / Outline / Search / Music, switched from its header dropdown.',
-    allowedRegions: ['sidebar'],
+    allowedRegions: ['sidebar', 'activitybar'],
     settingsKeys: [
       'general.sidebarSection',
       'appearance.sidebarPosition',
@@ -475,6 +504,123 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
 ];
 
 export const SHELL_ELEMENT_MAP = new Map(SHELL_ELEMENTS.map((def) => [def.id, def]));
+
+/** All bar instances of a config (builtin set when none persisted). */
+export function resolveShellBars(config: ShellLayoutConfig): ShellBarInstance[] {
+  return config.bars?.length ? config.bars : defaultShellBars();
+}
+
+/** Bars at one placement, in stack order. */
+export function shellBarsAt(
+  config: ShellLayoutConfig,
+  placement: ShellBarPlacement,
+): ShellBarInstance[] {
+  return resolveShellBars(config)
+    .filter((bar) => bar.placement === placement)
+    .sort((a, b) => a.order - b.order);
+}
+
+/** Whether an element may live in a bar: builtin bars use the
+ * element's allowedRegions; a user bar accepts by orientation
+ * (horizontal-only elements stay out of vertical bars and vice versa). */
+export function isElementAllowedInBar(elementId: string, bar: ShellBarInstance): boolean {
+  const def = SHELL_ELEMENT_MAP.get(elementId);
+  if (!def) return false;
+  if (isBuiltinShellBar(bar.id)) return def.allowedRegions.includes(bar.id);
+  const orientation = shellBarOrientation(bar.placement);
+  return orientation === 'horizontal'
+    ? def.allowedRegions.some((id) => id === 'titlebar' || id === 'toolbar' || id === 'statusbar')
+    : def.allowedRegions.some((id) => id === 'sidebar' || id === 'activitybar');
+}
+
+const SHELL_BAR_PLACEMENTS: ShellBarPlacement[] = ['top', 'bottom', 'left', 'right', 'side'];
+
+/** Validate persisted bar instances; junk drops, builtin bars are
+ * always present (appended with their canonical placement/order). */
+export function parseShellBars(raw: unknown): ShellBarInstance[] {
+  const bars: ShellBarInstance[] = [];
+  const seen = new Set<string>();
+  if (Array.isArray(raw)) {
+    for (const entry of raw) {
+      if (typeof entry !== 'object' || entry === null) continue;
+      const record = entry as Record<string, unknown>;
+      const id = typeof record.id === 'string' ? record.id : '';
+      if (!/^[\w-]+$/.test(id) || seen.has(id)) continue;
+      const placement = SHELL_BAR_PLACEMENTS.includes(record.placement as ShellBarPlacement)
+        ? (record.placement as ShellBarPlacement)
+        : null;
+      if (!placement) continue;
+      // Builtin bars keep their canonical placement (activity bar may move).
+      const builtin = SHELL_BARS.find((bar) => bar.id === id);
+      seen.add(id);
+      bars.push({
+        id,
+        label:
+          typeof record.label === 'string' && record.label ? record.label : (builtin?.label ?? id),
+        placement: builtin && id !== 'activitybar' ? builtin.placement : placement,
+        order:
+          typeof record.order === 'number' && Number.isFinite(record.order)
+            ? record.order
+            : (builtin?.order ?? bars.length),
+      });
+    }
+  }
+  for (const bar of defaultShellBars()) if (!seen.has(bar.id)) bars.push(bar);
+  return bars;
+}
+
+/** Config with one more user bar instance at `placement` (pure). */
+export function addShellBar(
+  config: ShellLayoutConfig,
+  placement: ShellBarPlacement,
+): ShellLayoutConfig {
+  const bars = resolveShellBars(config);
+  const used = new Set(bars.map((bar) => bar.id));
+  let n = 1;
+  while (used.has(`bar-${n}`)) n += 1;
+  const order =
+    bars
+      .filter((bar) => bar.placement === placement)
+      .reduce((max, bar) => Math.max(max, bar.order), -1) + 1;
+  const bar: ShellBarInstance = { id: `bar-${n}`, label: `Bar ${n}`, placement, order };
+  return {
+    ...config,
+    bars: [...bars, bar],
+    regions: { ...config.regions, [bar.id]: config.regions[bar.id] ?? [] },
+  };
+}
+
+/** Config without a user bar instance and its items (pure). Builtin
+ * bars are hidden via hiddenRegions, never removed. */
+export function removeShellBar(config: ShellLayoutConfig, id: string): ShellLayoutConfig {
+  if (isBuiltinShellBar(id)) return config;
+  const regions = { ...config.regions };
+  delete regions[id];
+  return {
+    ...config,
+    bars: resolveShellBars(config).filter((bar) => bar.id !== id),
+    regions,
+    hiddenRegions: config.hiddenRegions?.filter((entry) => entry !== id),
+  };
+}
+
+/** Move a user bar (or the activity bar) to another placement (pure). */
+export function withShellBarPlacement(
+  config: ShellLayoutConfig,
+  id: string,
+  placement: ShellBarPlacement,
+): ShellLayoutConfig {
+  if (isBuiltinShellBar(id) && id !== 'activitybar') return config;
+  const bars = resolveShellBars(config);
+  const order =
+    bars
+      .filter((bar) => bar.placement === placement && bar.id !== id)
+      .reduce((max, bar) => Math.max(max, bar.order), -1) + 1;
+  return {
+    ...config,
+    bars: bars.map((bar) => (bar.id === id ? { ...bar, placement, order } : bar)),
+  };
+}
 
 export interface ShellLayoutSeed {
   omnibarLocation?: string | undefined;
