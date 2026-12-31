@@ -47,19 +47,25 @@ export const MAX_FILE_BYTES = 64 * 1024 * 1024;
 export const MAX_UPLOAD_BASE64 = 48 * 1024 * 1024; // ~36 MB decoded
 export const MAX_STATE_BYTES = 4 * 1024 * 1024;
 
+// Mirrors the client's canonical registry (#1818): readable document
+// formats from packages/client/src/lib/file-types.ts. Kept as a literal
+// set server-side; the file-types gate test pins the two equal.
 export const DOCUMENT_EXTENSIONS = new Set([
   'docx',
-  'md',
-  'markdown',
-  'typ',
-  'tex',
+  'docm',
+  'dotx',
+  'dotm',
+  'odt',
   'pdf',
   'html',
   'htm',
   'txt',
-  'odt',
+  'md',
+  'markdown',
+  'tex',
+  'typ',
 ]);
-export const BINARY_EXTENSIONS = new Set(['docx', 'odt', 'pdf']);
+export const BINARY_EXTENSIONS = new Set(['docx', 'docm', 'dotx', 'dotm', 'odt', 'pdf']);
 
 export function extensionOf(rel: string): string {
   const base = path.posix.basename(rel);

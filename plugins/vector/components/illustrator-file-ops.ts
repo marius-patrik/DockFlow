@@ -2,7 +2,12 @@ import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-m
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
+import {
+  ILLUSTRATOR_OPEN_EVENT,
+  takeIllustratorOpenRequest,
+} from '@dockflow/lib/illustrator-open-request';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
+import { useEffect } from 'react';
 import { closeDecision } from '../functions/illustrator/close-decision';
 import type { DocumentSession, SaveOptions } from '../functions/illustrator/lifecycle';
 import { loadVectorPreferences } from '../functions/illustrator/load-vector-preferences';
@@ -217,6 +222,30 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
     };
     input.click();
   };
+  // Explorer routing (#1818): .ai/.ait/.svg/.svgz/.eps/.dxf/.dwg open
+  // here by workspace path; consume the pending request on mount and
+  // follow later requests while mounted.
+  useEffect(() => {
+    const openPath = async (path: string) => {
+      try {
+        const { document } = await client.illustrator.importWorkspaceFile.mutate({ path });
+        commit(normalizeDocument(document));
+        setSavedId(null);
+        setStatus(`Opened ${path}`);
+      } catch {
+        setStatus(`Could not open ${path} (sign-in or unsupported artwork)`);
+      }
+    };
+    const pending = takeIllustratorOpenRequest();
+    if (pending) void openPath(pending);
+    const onOpen = (event: Event) => {
+      const path =
+        takeIllustratorOpenRequest() ?? (event as CustomEvent<{ path?: string }>).detail?.path;
+      if (path) void openPath(path);
+    };
+    window.addEventListener(ILLUSTRATOR_OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(ILLUSTRATOR_OPEN_EVENT, onOpen);
+  }, [client, commit, setSavedId, setStatus]);
   const recolor = async (mode: 'invert' | 'grayscale' | 'saturate' | 'desaturate') => {
     try {
       const result = await client.illustrator.recolor.mutate({ document: doc as never, mode });
