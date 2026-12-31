@@ -1,6 +1,7 @@
 import { TypePanelSectionsA } from './type-panel-sections-a';
 import { TypePanelSectionsB } from './type-panel-sections-b';
-import { type TypePanelProps, useTypePanel } from './type-panel-state';
+import type { TypePanelProps } from './type-panel-state';
+import { useTypePanel } from './use-type-panel';
 
 /** Type sidebar: character/paragraph/OpenType/styles/text-area/composer/
  * story/spellcheck/glyphs sections. State and sections live in the sibling

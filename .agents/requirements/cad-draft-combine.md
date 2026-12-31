@@ -4,12 +4,12 @@ Status: implemented. This file is the module contract code links to; <!-- req:ca
 parity state and open clauses live in the owning requirements
 checklist [`fusion360.md`](fusion360.md) §4. No new dependencies;
 the OCCT kernel (`packages/server/src/cad/kernel.py`) stays geometry
-authority, `packages/client/src/lib/cad/modify.ts` is the pure catalogue/resolution
+authority, `plugins/cad/functions/modify.ts` is the pure catalogue/resolution
 engine shared by panel, `cad.modify.*` procedures (auto-MCP) and
 tests. Basic draft (vertical faces, +Z pull, base parting plane) and
 move (translate/rotate/copy) are the base this depth completes.
 
-## Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid) <!-- req:cad-draft-combine-0003 -->
+## Model (`plugins/cad/functions/cad-types.ts`, all optional — old saves valid) <!-- req:cad-draft-combine-0003 -->
 
 - `CadDraftFeature` gains `pullAxis: x|y|z` (default z), `flip` <!-- req:cad-draft-combine-0004 -->
   (reverse pull direction), `partingOffset` (neutral/parting plane
@@ -32,7 +32,7 @@ move (translate/rotate/copy) are the base this depth completes.
   (face-to-plane / centre alignment; axis alignment via the
   centre mode on two axes).
 
-## Engine (`packages/client/src/lib/cad/modify.ts`) <!-- req:cad-draft-combine-0008 -->
+## Engine (`plugins/cad/functions/modify.ts`) <!-- req:cad-draft-combine-0008 -->
 
 - `modifyCatalogue()`: pull axes, combine operations, tool shapes, <!-- req:cad-draft-combine-0009 -->
   align faces as data.

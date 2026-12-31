@@ -1,5 +1,5 @@
-import { WORKSPACE_ROLES, type WorkspaceRole } from '@dockflow/client/db/workspace-schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { WORKSPACE_ROLES, type WorkspaceRole } from '../db/workspace-schema';
 import { workspaceRoleAtLeast } from '../workspace-rls';
 import { extractWorkspaceIds } from './extract-workspace-ids';
 

@@ -7,16 +7,14 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import {
-  buildLibraryBackup,
-  classifyTrackHealth,
-  duplicateGroups,
-  type HealthTrack,
-  parseLibraryBackup,
-  relinkSuggestions,
-  restorePlan,
-  sourceUsage,
-} from '../../packages/client/src/lib/music-library-health';
+import { buildLibraryBackup } from '../../packages/client/src/lib/build-library-backup';
+import { classifyTrackHealth } from '../../packages/client/src/lib/classify-track-health';
+import { duplicateGroups } from '../../packages/client/src/lib/duplicate-groups';
+import type { HealthTrack } from '../../packages/client/src/lib/music-library-health';
+import { parseLibraryBackup } from '../../packages/client/src/lib/parse-library-backup';
+import { relinkSuggestions } from '../../packages/client/src/lib/relink-suggestions';
+import { restorePlan } from '../../packages/client/src/lib/restore-plan';
+import { sourceUsage } from '../../packages/client/src/lib/source-usage';
 import { probeAudio } from '../../packages/server/src/music/probe-audio';
 
 let failures = 0;
@@ -58,7 +56,7 @@ const suggestions = relinkSuggestions(track({ id: 1, title: 'Blue Sky', artist: 
   { objectName: 'Eva - Blue Sky.flac', sizeBytes: 20_000_000 },
 ]);
 check('relink suggestion ranked', suggestions[0]?.score === 120, `${suggestions[0]?.score}`);
-const usage = sourceUsage([track({ id: 1, sizeBytes: 600 })], 500);
+export const usage = sourceUsage([track({ id: 1, sizeBytes: 600 })], 500);
 check('quota overage flagged', usage.overQuota && usage.serverBytes === 600);
 
 const backup = buildLibraryBackup(

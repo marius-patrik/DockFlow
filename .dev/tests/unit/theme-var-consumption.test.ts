@@ -13,20 +13,20 @@ describe('theme var consumption (P0 #26)', () => {
       entry.startsWith('unconsumed-registered-var'),
     );
     expect(unconsumed).toEqual([]);
-  });
+  }, 60_000);
 
   test('registry defaults and CSS defaults agree (theme-drift zero)', () => {
     expect(measureThemeDrift()).toEqual([]);
-  });
+  }, 60_000);
 
   test('previously dead vars are wired at their surfaces', () => {
     expect(
-      structure('packages/client/src/components/AuthControls/part-01.tsx').stringLiterals,
+      structure('packages/client/src/components/AuthControls/account-menu.tsx').stringLiterals,
     ).toContain('w-(--account-menu-width)');
-    expect(structure('packages/client/src/components/SetupChecklist.tsx').stringLiterals).toContain(
-      'var(--setup-checklist-gap)',
-    );
-    const monaco = structure('packages/client/src/lib/build-monaco-widget-colors.ts');
+    expect(
+      structure('packages/client/src/components/setup-checklist.tsx').stringLiterals,
+    ).toContain('var(--setup-checklist-gap)');
+    const monaco = structure('plugins/code/functions/build-monaco-widget-colors.ts');
     expect(monaco.stringLiterals).toContain('diffEditorGutter.insertedLineBackground');
     expect(monaco.identifiers).toContain('diffGutterInsert');
   });

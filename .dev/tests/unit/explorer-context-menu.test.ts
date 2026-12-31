@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { customizeContextActions, parseContextMenuConfig } from '@/lib/context-menu-config';
+import { explorerActionGroup } from '@dockflow/plugin-explorer/functions/file-tree/explorer-action-group';
+import { customizeContextActions } from '@/lib/customize-context-actions';
 import { dedupeContributionActions } from '@/lib/dedupe-contribution-actions';
-import { explorerActionGroup } from '@/lib/file-tree/explorer-action-group';
-import { groupContextActions, type ToolbarAction } from '@/lib/toolbar';
+import { groupContextActions } from '@/lib/group-context-actions';
+import { parseContextMenuConfig } from '@/lib/parse-context-menu-config';
+import type { ToolbarAction } from '@/lib/toolbar';
 
 /** The Explorer file menu's action ids, in registration order. */
 const FILE_ACTION_IDS = [

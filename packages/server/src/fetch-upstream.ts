@@ -1,6 +1,7 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { assertUpstreamUrlAllowed } from './assert-upstream-url-allowed';
 import { PayloadTooLargeError, readBodyWithCap } from './read-body-with-cap';
-import { assertUpstreamUrlAllowed, type UpstreamPolicy } from './upstream-url';
+import type { UpstreamPolicy } from './upstream-url';
 
 /**
  * The one server-side upstream fetch (code-review High 8–10).

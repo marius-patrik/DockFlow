@@ -1,0 +1,25 @@
+import type { DrawingOptions } from './drawing-types';
+
+export const defaultDrawingOptions = (): DrawingOptions => ({
+  fidelity: 50,
+  smoothness: 50,
+  pencilFillNew: false,
+  pencilKeepSelected: true,
+  pencilEditSelected: true,
+  pencilEditRange: 12,
+  smoothFidelity: 50,
+  smoothPrecision: 50,
+  brushSize: 24,
+  brushAngle: 0,
+  brushRoundness: 100,
+  pressureVariation: 0,
+  rubberBand: true,
+  preciseCursor: false,
+  constrainAngle: 0,
+  snapToPoint: true,
+  snapToGlyph: false,
+  snapToIntersection: true,
+  snapToTangent: true,
+  pencilPressureWidth: true,
+  smartGuides: true,
+});

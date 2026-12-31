@@ -1,9 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { markAllIndexOccurrences } from '../../../packages/client/src/lib/document/mark-all-index-occurrences';
-import {
-  buildIndex,
-  collectIndexMarks,
-} from '../../../packages/client/src/lib/document/references';
+import { markAllIndexOccurrences } from '@dockflow/plugin-document/functions/mark-all-index-occurrences';
+import { buildIndex, collectIndexMarks } from '@dockflow/plugin-document/functions/references';
 import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const text = (t: string, marks?: TiptapNode['marks']): TiptapNode => ({
@@ -30,7 +27,7 @@ describe('index Mark All', () => {
     // Original document untouched; split text keeps its marks.
     expect(collectIndexMarks(input)).toHaveLength(0);
     const firstPara = result.doc.content?.[0]?.content ?? [];
-    expect(firstPara.map((n) => n.text ?? n.type).join('')).toBe(
+    expect(firstPara.map((n: TiptapNode) => n.text ?? n.type).join('')).toBe(
       'CatindexMark and catalogue, catindexMark!',
     );
     expect(firstPara[0]?.marks).toEqual([{ type: 'bold' }]);

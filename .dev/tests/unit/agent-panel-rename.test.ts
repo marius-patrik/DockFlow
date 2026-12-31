@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { PANEL_CATALOGUE } from '../../../packages/server/src/mcp/panel-catalogue';
 import { tsStructure } from '../../scripts/ts-structure';
 
 /**
@@ -20,9 +21,7 @@ describe('agent panel rename', () => {
   });
 
   test('MCP panel catalogue titles it Agent, id unchanged', () => {
-    const catalogue = structure('packages/server/src/mcp/panel-catalogue.ts');
-    expect(catalogue.stringProperties.id).toContain('agent');
-    expect(catalogue.stringProperties.title).toContain('Agent');
+    expect(PANEL_CATALOGUE.find((panel) => panel.id === 'agent')?.title).toBe('Agent');
   });
 
   test('panel registry keeps persisted id and title key', () => {

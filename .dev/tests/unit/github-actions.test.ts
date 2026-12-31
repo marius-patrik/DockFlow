@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  aggregateActionsUsage,
-  defaultCompareTag,
-  isWorkflowPath,
-  runnerOsFromLabels,
-  STARTER_WORKFLOWS,
-  summariseWorkflowYaml,
-  validateWorkflowYaml,
-} from '../../../packages/client/src/lib/github-actions';
+import { aggregateActionsUsage } from '../../../packages/client/src/lib/aggregate-actions-usage';
+import { defaultCompareTag } from '../../../packages/client/src/lib/default-compare-tag';
+import { isWorkflowPath } from '../../../packages/client/src/lib/is-workflow-path';
+import { runnerOsFromLabels } from '../../../packages/client/src/lib/runner-os-from-labels';
+import { summariseWorkflowYaml } from '../../../packages/client/src/lib/summarise-workflow-yaml';
+import { validateWorkflowYaml } from '../../../packages/client/src/lib/validate-workflow-yaml';
+import { STARTER_WORKFLOWS } from '../../../plugins/forge/functions/github-actions';
 
 describe('starter workflows', () => {
   test('every starter is a valid workflow file', () => {

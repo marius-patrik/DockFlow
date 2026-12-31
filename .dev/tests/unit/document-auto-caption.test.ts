@@ -7,8 +7,8 @@ import {
   planAutoCaption,
   resolveAutoCaptionRule,
   setAutoCaptionRule,
-} from '../../../packages/client/src/lib/document/auto-caption';
-import { collectCaptions } from '../../../packages/client/src/lib/document/references';
+} from '@dockflow/plugin-document/functions/auto-caption';
+import { collectCaptions } from '@dockflow/plugin-document/functions/references';
 import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const para = (t: string): TiptapNode => ({
@@ -130,7 +130,7 @@ describe('auto-caption planning and applying', () => {
     if (!result.ok) throw new Error(result.reason);
     expect(result.value.placement).toBe('below');
     expect(result.value.caption.display).toBe('Figure 2: Second');
-    expect(result.value.doc.content?.map((node) => node.type)).toEqual([
+    expect(result.value.doc.content?.map((node: TiptapNode) => node.type)).toEqual([
       'documentCaption',
       'paragraph',
       'image',
@@ -160,7 +160,7 @@ describe('auto-caption planning and applying', () => {
     if (!result.ok) throw new Error(result.reason);
     expect(result.value.placement).toBe('above');
     expect(result.value.caption.display).toBe('Table 1-1: Results');
-    expect(result.value.doc.content?.map((node) => node.type)).toEqual([
+    expect(result.value.doc.content?.map((node: TiptapNode) => node.type)).toEqual([
       'heading',
       'documentCaption',
       'table',
@@ -174,7 +174,7 @@ describe('auto-caption planning and applying', () => {
     };
     const result = applyAutoCaption(doc, enabled('picture'), [0, 1], 'Nested');
     if (!result.ok) throw new Error(result.reason);
-    expect(result.value.doc.content?.[0]?.content?.map((node) => node.type)).toEqual([
+    expect(result.value.doc.content?.[0]?.content?.map((node: TiptapNode) => node.type)).toEqual([
       'paragraph',
       'image',
       'documentCaption',

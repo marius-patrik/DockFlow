@@ -14,7 +14,7 @@ the approved stack (custom engine, s-expression round-trip) covers it.
   power symbols (`#…`), symbols without a footprint, and
   `onBoard: false` symbols stay off the board and are reported.
 
-## Engine (`packages/client/src/lib/kicad/board-sync.ts`, pure)
+## Engine (`plugins/pcb/functions/board-sync.ts`, pure)
 
 - `planForwardAnnotation(board, schematic, options)` → `SyncReport`
   without mutating: `added`, `removed`, `changed[]`

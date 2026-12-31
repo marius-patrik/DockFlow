@@ -33,7 +33,7 @@ state survives document save/load. Junk-tolerant normalisation in the
 pure engine repairs unknown palettes/motion, clamps text scale, trims
 and caps alt text, drops non-string record values.
 
-## Pure engine — `packages/client/src/lib/cad/accessibility.ts` <!-- req:cad-accessibility-i18n-0007 -->
+## Pure engine —  <!-- req:cad-accessibility-i18n-0007 -->
 
 No DOM; panel, server procedures and tests share it. Contrast maths, <!-- req:cad-accessibility-i18n-0008 -->
 colour-blind palettes and the roving-list keyboard model are reused

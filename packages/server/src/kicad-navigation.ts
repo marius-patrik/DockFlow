@@ -19,7 +19,7 @@ import {
   measure,
   normalizeSelectionFilter,
   zoomFit,
-} from '@dockflow/client/lib/kicad/board-navigation';
+} from '@dockflow/plugin-pcb/functions/board-navigation';
 import { z } from 'zod';
 import { boardInput, pointInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';

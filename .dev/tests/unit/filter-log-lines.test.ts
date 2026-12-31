@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { filterLogLines } from '../../../packages/client/src/lib/panel-ux/filter-log-lines';
+import { filterLogLines } from '@dockflow/lib/panel-ux/filter-log-lines';
 
 const LOG = [
   'setup',

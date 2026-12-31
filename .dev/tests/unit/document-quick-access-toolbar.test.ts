@@ -10,7 +10,7 @@ import {
   QUICK_ACCESS_COMMANDS,
   removeQuickAccessCommand,
   toggleQuickAccessCommand,
-} from '../../../packages/client/src/lib/document/quick-access-toolbar';
+} from '@dockflow/plugin-document/functions/quick-access-toolbar';
 
 describe('quick access toolbar defaults', () => {
   test('default strip is Save, Undo, Redo, Print above the ribbon', () => {

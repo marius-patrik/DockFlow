@@ -1,22 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  collate,
-  diacriticsCoverage,
-  formatMeasurement,
-  formatNumber,
-  hyphenate,
-  languageMetadata,
-  localizeName,
-  lookupTerm,
-  missingTranslations,
-  normalizeLocale,
-  parseMeasurement,
-  punctuationSpacing,
-  shortcutDisplay,
-  smartQuotes,
-  spellCheck,
-  textDirection,
-} from '@dockflow/plugin-vector/functions/illustrator/i18n';
+import { collate } from '@dockflow/plugin-vector/functions/illustrator/collate';
+import { diacriticsCoverage } from '@dockflow/plugin-vector/functions/illustrator/diacritics-coverage';
+import { formatMeasurement } from '@dockflow/plugin-vector/functions/illustrator/format-measurement';
+import { formatNumber } from '@dockflow/plugin-vector/functions/illustrator/format-number';
+import { hyphenate } from '@dockflow/plugin-vector/functions/illustrator/hyphenate';
+import { languageMetadata } from '@dockflow/plugin-vector/functions/illustrator/language-metadata';
+import { localizeName } from '@dockflow/plugin-vector/functions/illustrator/localize-name';
+import { lookupTerm } from '@dockflow/plugin-vector/functions/illustrator/lookup-term';
+import { missingTranslations } from '@dockflow/plugin-vector/functions/illustrator/missing-translations';
+import { normalizeLocale } from '@dockflow/plugin-vector/functions/illustrator/normalize-locale';
+import { parseMeasurement } from '@dockflow/plugin-vector/functions/illustrator/parse-measurement';
+import { punctuationSpacing } from '@dockflow/plugin-vector/functions/illustrator/punctuation-spacing';
+import { shortcutDisplay } from '@dockflow/plugin-vector/functions/illustrator/shortcut-display';
+import { smartQuotes } from '@dockflow/plugin-vector/functions/illustrator/smart-quotes';
+import { spellCheck } from '@dockflow/plugin-vector/functions/illustrator/spell-check';
+import { textDirection } from '@dockflow/plugin-vector/functions/illustrator/text-direction';
 
 describe('vector i18n §25', () => {
   test('locale normalisation and terms with fallback', () => {

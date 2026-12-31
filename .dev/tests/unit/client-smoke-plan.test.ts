@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  classifySmokeControl,
-  dedupeBlockers,
-  isSmokeBlockerError,
-  isSmokeBlockerRequestFailure,
-  isSmokeBlockerResponse,
-  orderSmokeControls,
-  smokeControlKey,
-  smokeVerdict,
-} from '../../scripts/client-smoke-plan';
+import { classifySmokeControl } from '../../scripts/classify-smoke-control';
+import { dedupeBlockers } from '../../scripts/dedupe-blockers';
+import { isSmokeBlockerError } from '../../scripts/is-smoke-blocker-error';
+import { isSmokeBlockerRequestFailure } from '../../scripts/is-smoke-blocker-request-failure';
+import { isSmokeBlockerResponse } from '../../scripts/is-smoke-blocker-response';
+import { orderSmokeControls } from '../../scripts/order-smoke-controls';
+import { smokeControlKey } from '../../scripts/smoke-control-key';
+import { smokeVerdict } from '../../scripts/smoke-verdict';
 
 describe('client smoke safe-click classification', () => {
   test('labelled view controls are clicked', () => {

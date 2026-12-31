@@ -6,7 +6,7 @@ import {
   countryCodeFor,
   recipientFixPlan,
   validateRecipientsDeep,
-} from '../../../packages/client/src/lib/document/mailings-validate';
+} from '@dockflow/plugin-document/functions/mailings-validate';
 
 const fields = ['FirstName', 'LastName', 'Address1', 'City', 'PostalCode', 'Country', 'Email'];
 const table = {

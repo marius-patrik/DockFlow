@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import { hostProcedure } from '../../procedure';
-import { fileUriToPath, relativeToRoot } from '../file-uri';
-import { sessionById, sessionForPath } from '../host';
+import { fileUriToPath } from '../file-uri-to-path';
+import { relativeToRoot } from '../relative-to-root';
+import { sessionById } from '../session-by-id';
+import { sessionForPath } from '../session-for-path';
 import { checkedPath } from './checked-path';
 import { pathInput, RESULT_CAP } from './router-inputs';
 

@@ -28,11 +28,3 @@ export function upsertDiagramCursor(
   }
   return [...kept, next].sort((a, b) => a.peerId.localeCompare(b.peerId));
 }
-
-export function pruneDiagramCursors(
-  cursors: readonly DiagramCursor[],
-  now: number,
-  staleMs: number,
-): DiagramCursor[] {
-  return cursors.filter((cursor) => Math.abs(now - cursor.updatedAt) <= staleMs);
-}

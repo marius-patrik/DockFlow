@@ -1,8 +1,8 @@
-import { LOCAL_HOST } from '../../packages/client/src/lib/host-types';
 import { defaultShellLayout, parseShellLayout } from '../../packages/client/src/lib/shell-layout';
 import { parseSshConfig } from '../../packages/server/src/hosts/parse-ssh-config';
 import { runOnHost } from '../../packages/server/src/hosts/run-on-host';
-import { shellQuote, sshArgs } from '../../packages/server/src/hosts/ssh-args';
+import { shellQuote } from '../../packages/server/src/hosts/shell-quote';
+import { sshArgs } from '../../packages/server/src/hosts/ssh-args';
 
 let failures = 0;
 const check = (name: string, ok: boolean) => {
@@ -101,13 +101,12 @@ console.log('hosts smoke all ok');
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  remoteList,
-  remoteRead,
-  remoteSearch,
-  remoteWrite,
-} from '../../packages/server/src/hosts/remote-files';
-import { remoteGit, remoteGitStatus } from '../../packages/server/src/hosts/remote-git';
+import { remoteGit } from '../../packages/server/src/hosts/remote-git';
+import { remoteGitStatus } from '../../packages/server/src/hosts/remote-git-status';
+import { remoteList } from '../../packages/server/src/hosts/remote-list';
+import { remoteRead } from '../../packages/server/src/hosts/remote-read';
+import { remoteSearch } from '../../packages/server/src/hosts/remote-search';
+import { remoteWrite } from '../../packages/server/src/hosts/remote-write';
 
 const ws = mkdtempSync(path.join(tmpdir(), 'dockflow-remote-'));
 writeFileSync(path.join(ws, 'hello.txt'), 'needle here\n');
@@ -150,15 +149,11 @@ console.log('hosts slice2 smoke ok');
 
 // Slice 3: remote repos + watch snapshot/diff (Local transport stand-in).
 import { mkdirSync } from 'node:fs';
-import {
-  listRemoteRepos,
-  remoteRepoExists,
-  remoteRepoRel,
-} from '../../packages/server/src/hosts/remote-repos';
-import {
-  diffWatchSnapshots,
-  remoteWatchSnapshot,
-} from '../../packages/server/src/hosts/remote-watch';
+import { diffWatchSnapshots } from '../../packages/server/src/hosts/diff-watch-snapshots';
+import { listRemoteRepos } from '../../packages/server/src/hosts/list-remote-repos';
+import { remoteRepoExists } from '../../packages/server/src/hosts/remote-repo-exists';
+import { remoteRepoRel } from '../../packages/server/src/hosts/remote-repo-rel';
+import { remoteWatchSnapshot } from '../../packages/server/src/hosts/remote-watch-snapshot';
 
 mkdirSync(path.join(ws, 'proj-a', '.git'), { recursive: true });
 mkdirSync(path.join(ws, '.dockflow', 'repos', 'octo', 'demo'), { recursive: true });
@@ -182,14 +177,13 @@ check(
 );
 console.log('hosts slice3 smoke ok');
 
+import { LOCAL_HOST } from '../../packages/client/src/lib/host-types';
+import { fetchRemoteToCache } from '../../packages/server/src/hosts/fetch-remote-to-cache';
 // Slice 4: Database forward contract + Document/Music/Video sources
 // (Local transport stands in for ssh, same scripts run remotely).
-import { isLoopbackDbHost } from '../../packages/server/src/hosts/db-forward';
-import {
-  fetchRemoteToCache,
-  remoteReadBytes,
-  remoteWriteBytes,
-} from '../../packages/server/src/hosts/remote-source';
+import { isLoopbackDbHost } from '../../packages/server/src/hosts/is-loopback-db-host';
+import { remoteReadBytes } from '../../packages/server/src/hosts/remote-read-bytes';
+import { remoteWriteBytes } from '../../packages/server/src/hosts/remote-write-bytes';
 
 check(
   'loopback db hosts route via forward',

@@ -6,7 +6,7 @@
  * to line/arc segments at an explicit resolution.
  */
 
-export type { SketchPoint } from './sketch-geometry/part-01';
+export type { SketchPoint } from '@dockflow/plugin-cad/functions/sketch-geometry/part-01';
 /** Split into declaration parts under ./sketch-geometry/ so no single file is a god-file. */
 export {
   breakEntity,
@@ -31,11 +31,11 @@ export {
   rotateEntities,
   scaleEntities,
   trimExtendLine,
-} from './sketch-geometry/part-01';
+} from '@dockflow/plugin-cad/functions/sketch-geometry/part-01';
 
 export {
   CAD_SKETCH_BUILDERS,
   CAD_SKETCH_TRANSFORMS,
   sketchHealth,
   snapCandidates,
-} from './sketch-geometry/part-02';
+} from '@dockflow/plugin-cad/functions/sketch-geometry/part-02';

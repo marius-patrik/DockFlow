@@ -1,9 +1,12 @@
+import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import {
   FormErrorSummary,
   focusFormField,
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
@@ -177,24 +180,24 @@ export function RawSection({
       <div className="grid grid-cols-2 gap-1">
         <label className={labelCls}>
           Profile
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={profile}
-            onChange={(e) => setProfile(e.target.value as typeof profile)}
+            onValueChange={(e) => setProfile(e as typeof profile)}
           >
             {['color', 'monochrome', 'landscape', 'portrait', 'vivid', 'flat'].map((p) => (
               <option key={p} value={p}>
                 {p}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className={labelCls}>
           White balance
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={whiteBalance}
-            onChange={(e) => setWhiteBalance(e.target.value as typeof whiteBalance)}
+            onValueChange={(e) => setWhiteBalance(e as typeof whiteBalance)}
           >
             {[
               'as-shot',
@@ -211,7 +214,7 @@ export function RawSection({
                 {p}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label className={labelCls}>
           Temperature {temperature}K
@@ -257,16 +260,16 @@ export function RawSection({
       <div className="grid grid-cols-2 gap-1">
         <label className={labelCls}>
           Local mask
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={maskKind}
-            onChange={(e) => setMaskKind(e.target.value as typeof maskKind)}
+            onValueChange={(e) => setMaskKind(e as typeof maskKind)}
           >
             <option value="none">none</option>
             <option value="radial">radial gradient</option>
             <option value="linear">linear gradient</option>
             <option value="luminance-range">luminance range</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label className={labelCls}>
           Mask exposure {maskExposure}
@@ -354,7 +357,7 @@ export function RawSection({
             Preset name
             <RequiredMark />
           </span>
-          <input
+          <Input
             id="image-raw-preset-name"
             className={inputCls}
             placeholder="Preset name"
@@ -380,19 +383,11 @@ export function RawSection({
       </div>
       <div className="grid grid-cols-2 gap-1">
         <label className={`${labelCls} flex items-center gap-1`}>
-          <input
-            type="checkbox"
-            checked={hdrAlign}
-            onChange={(e) => setHdrAlign(e.target.checked)}
-          />
+          <Checkbox checked={hdrAlign} onCheckedChange={(e) => setHdrAlign(e)} />
           Align HDR brackets
         </label>
         <label className={`${labelCls} flex items-center gap-1`}>
-          <input
-            type="checkbox"
-            checked={hdrDeghost}
-            onChange={(e) => setHdrDeghost(e.target.checked)}
-          />
+          <Checkbox checked={hdrDeghost} onCheckedChange={(e) => setHdrDeghost(e)} />
           Remove ghosts
         </label>
         <label className={labelCls}>
@@ -433,10 +428,10 @@ export function RawSection({
         </label>
         <label className={labelCls}>
           Deghost reference
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={hdrReference}
-            onChange={(e) => setHdrReference(Number(e.target.value))}
+            onValueChange={(e) => setHdrReference(Number(e))}
           >
             <option value={-1}>auto (closest to 0 EV)</option>
             {doc.layers
@@ -446,7 +441,7 @@ export function RawSection({
                   {l.name}
                 </option>
               ))}
-          </select>
+          </ChoiceSelect>
         </label>
       </div>
       <div className="grid grid-cols-2 gap-1">
@@ -476,23 +471,19 @@ export function RawSection({
         ))}
         <label className={labelCls}>
           HDR toning curve
-          <select
+          <ChoiceSelect
             className={inputCls}
             value={hdrCurve}
-            onChange={(e) => setHdrCurve(e.target.value as typeof hdrCurve)}
+            onValueChange={(e) => setHdrCurve(e as typeof hdrCurve)}
           >
             <option value="linear">linear</option>
             <option value="s-curve">S-curve</option>
             <option value="lift">lift shadows</option>
             <option value="compress">compress highlights</option>
-          </select>
+          </ChoiceSelect>
         </label>
         <label className={`${labelCls} flex items-center gap-1`}>
-          <input
-            type="checkbox"
-            checked={hdrCompleteInAcr}
-            onChange={(e) => setHdrCompleteInAcr(e.target.checked)}
-          />
+          <Checkbox checked={hdrCompleteInAcr} onCheckedChange={(e) => setHdrCompleteInAcr(e)} />
           Complete toning in Camera Raw
         </label>
       </div>

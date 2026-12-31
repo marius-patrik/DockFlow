@@ -1,4 +1,4 @@
-import { mruCandidates } from '@/lib/mru-tabs';
+import { mruCandidates } from '@/lib/mru-candidates';
 
 /**
  * Switcher order with favourites (UX §2 recently used + favourites in

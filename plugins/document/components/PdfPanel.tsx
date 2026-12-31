@@ -1,3 +1,6 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/hover-animated-icon';
+import { PdfPage } from '@dockflow/plugin-document/components/pdf/PdfPage';
+import { PdfSidebar } from '@dockflow/plugin-document/components/pdf/PdfSidebar';
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -7,9 +10,6 @@ import {
   XIcon,
 } from 'lucide-animated';
 import type { ReactNode } from 'react';
-import { HoverAnimatedIcon } from './pdf/animated-icon';
-import { PdfPage } from './pdf/PdfPage';
-import { PdfSidebar } from './pdf/PdfSidebar';
 import './pdf/pdf.css';
 import { Button } from '@dockflow/lib/components/ui/button';
 import {

@@ -3,16 +3,14 @@
  * retention, auto-download, queue, speech, audiobook, procedures.
  * Pure — no DB.
  */
-import {
-  audiobookPlan,
-  autoDownloadPlan,
-  episodeQueuePlan,
-  parsePodcastChapters,
-  parseTranscript,
-  retentionPlan,
-  searchTranscript,
-  speechPlaybackPlan,
-} from '../../packages/client/src/lib/music-podcast-depth';
+import { audiobookPlan } from '../../packages/client/src/lib/audiobook-plan';
+import { autoDownloadPlan } from '../../packages/client/src/lib/auto-download-plan';
+import { episodeQueuePlan } from '../../packages/client/src/lib/episode-queue-plan';
+import { searchTranscript } from '../../packages/client/src/lib/music-podcast-depth-search-transcript';
+import { parsePodcastChapters } from '../../packages/client/src/lib/parse-podcast-chapters';
+import { parseTranscript } from '../../packages/client/src/lib/parse-transcript';
+import { retentionPlan } from '../../packages/client/src/lib/retention-plan';
+import { speechPlaybackPlan } from '../../packages/client/src/lib/speech-playback-plan';
 import { musicPodcastDepthProcedures } from '../../packages/server/src/music-podcast-depth';
 
 let failures = 0;
