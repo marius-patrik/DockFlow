@@ -8,7 +8,11 @@ export interface BlameLine {
 }
 
 const MAX_LINES = 20_000;
-const HEADER = /^([0-9a-f]{40}) \d+ (\d+) \d+$/;
+// Porcelain header: `<sha> <original-line> <final-line> [<group-size>]`.
+// The group size appears only on the first line of a commit group, so
+// later lines of the same commit carry three fields; their author
+// fields are also omitted and come from the per-hash cache below.
+const HEADER = /^([0-9a-f]{40}) \d+ (\d+)(?: \d+)?$/;
 
 /** Parse `git blame --porcelain` into one entry per final line. */
 export function parseBlamePorcelain(output: string): BlameLine[] {
