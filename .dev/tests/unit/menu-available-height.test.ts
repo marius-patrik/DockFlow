@@ -1,12 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { tsStructure } from '../../scripts/ts-structure';
 
 /**
  * Verdict group A: menu rows (account menu, Edit > Select all) clipped
  * at the viewport edge. A popup height cap must never exceed the
  * Base UI --available-height: a plain vh cap taller than the space
  * left below/above the anchor pushes bottom rows off-screen instead
- * of scrolling inside the available height.
+ * of scrolling inside the available height. Assertions run over the
+ * parsed module structure (string literals), not source snippets.
  */
 const MENU_FILES = [
   'packages/client/src/components/toolbar-items.tsx',
@@ -21,9 +23,11 @@ describe('menu available height', () => {
   test('every vh menu height cap is also capped by --available-height', () => {
     const caps: string[] = [];
     for (const file of MENU_FILES) {
-      const source = readFileSync(file, 'utf8');
-      for (const match of source.matchAll(/max-h-\[[^\]]*vh[^\]]*\]/g)) {
-        caps.push(match[0]);
+      const { stringLiterals } = tsStructure(readFileSync(file, 'utf8'));
+      for (const literal of stringLiterals) {
+        for (const match of literal.matchAll(/max-h-\[[^\]]*vh[^\]]*\]/g)) {
+          caps.push(match[0]);
+        }
       }
     }
     expect(caps.length).toBeGreaterThan(0);
@@ -31,14 +35,22 @@ describe('menu available height', () => {
   });
 
   test('account identity rows truncate inside the fixed menu width', () => {
-    const source = readFileSync('packages/client/src/components/AuthControls/part-01.tsx', 'utf8');
-    const identity = source.slice(
-      source.indexOf('<DropdownMenuLabel'),
-      source.indexOf('</DropdownMenuLabel>'),
+    const { jsxUsages } = tsStructure(
+      readFileSync('packages/client/src/components/AuthControls/part-01.tsx', 'utf8'),
     );
     // Name, email and sync status each ellipsise instead of clipping
-    // at the --account-menu-width edge (popup hides x-overflow).
-    expect(identity.match(/className="truncate /g)?.length).toBe(3);
-    expect(identity).toContain('grid min-w-0');
+    // at the --account-menu-width edge (popup hides x-overflow):
+    // a truncating name row, two truncating muted rows (email and
+    // the role=status sync row), inside a min-w-0 grid.
+    expect(jsxUsages).toContain('span className="truncate font-medium"');
+    expect(
+      jsxUsages.filter(
+        (usage) => usage === 'span className="truncate text-xs text-muted-foreground"',
+      ).length,
+    ).toBe(1);
+    expect(jsxUsages).toContain(
+      'span className="truncate text-xs text-muted-foreground" role="status"',
+    );
+    expect(jsxUsages.some((usage) => usage.includes('grid min-w-0'))).toBe(true);
   });
 });
