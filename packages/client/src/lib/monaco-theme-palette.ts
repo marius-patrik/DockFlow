@@ -30,6 +30,9 @@ export function monacoThemePalette(dark: boolean) {
   const success = hexVar('--success', '#23d18b');
   const info = hexVar('--info', '#3794ff');
   const scrollbarThumb = hexVar('--scrollbar-thumb', dark ? '#ffffff2e' : '#00000038');
+  const scrollbarThumbHover = hexVar('--scrollbar-thumb-hover', scrollbarThumb);
+  const scrollbarThumbActive = hexVar('--scrollbar-thumb-active', scrollbarThumbHover);
+  const rulerForeground = hexVar('--editor-ruler-foreground', border);
   // Bracket colourisation levels: dedicated vars default (registry) to
   // the token vars below, so stock is unchanged; profiles (VS Code Dark
   // Modern) set exact levels, transparent 4-6 cycling back to 1-3.
@@ -221,6 +224,9 @@ export function monacoThemePalette(dark: boolean) {
     success,
     info,
     scrollbarThumb,
+    scrollbarThumbHover,
+    scrollbarThumbActive,
+    rulerForeground,
     bracket,
     bracketUnexpected,
     diffInsert,

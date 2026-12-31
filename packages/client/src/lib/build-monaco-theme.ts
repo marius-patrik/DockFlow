@@ -39,6 +39,7 @@ export function buildMonacoTheme(dark: boolean): monaco.editor.IStandaloneThemeD
     lineNumber,
     lineNumberActive,
     indentGuide,
+    rulerForeground,
     inactiveSelection,
     wordHighlight,
     whitespace,
@@ -98,7 +99,7 @@ export function buildMonacoTheme(dark: boolean): monaco.editor.IStandaloneThemeD
       'editorIndentGuide.background1': withAlpha(indentGuide, 0.7),
       'editorIndentGuide.activeBackground1': indentGuideActive,
       'editorWhitespace.foreground': whitespace,
-      'editorRuler.foreground': withAlpha(border, 0.8),
+      'editorRuler.foreground': rulerForeground,
       'editorCodeLens.foreground': withAlpha(mutedFg, 0.85),
       'editorLightBulb.foreground': warning,
       'editorBracketMatch.background': bracketMatchBackground,
@@ -107,8 +108,7 @@ export function buildMonacoTheme(dark: boolean): monaco.editor.IStandaloneThemeD
         bracket.flatMap((colour, index) => [
           [`editorBracketHighlight.foreground${index + 1}`, colour],
           // Transparent level (VS Code defaults 4-6): guide stays
-          // transparent so Monaco filters the level and cycles 1-3,
-          // instead of withAlpha resurrecting it as dark grey.
+          // transparent so Monaco filters the level and cycles 1-3.
           [
             `editorBracketPairGuide.background${index + 1}`,
             /^#[0-9a-f]{6}00$/i.test(colour) ? '#00000000' : withAlpha(colour, 0.25),
