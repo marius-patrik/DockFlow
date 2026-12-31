@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { buildSmokeContainerCommands } from '../../scripts/smoke-container/build-smoke-container-commands';
@@ -26,16 +26,29 @@ describe('buildSmokeContainerCommands', () => {
   });
 
   // The in-container runner is executed, not string-pinned (#577):
-  // it must run every *-smoke.ts except client-smoke (headless
-  // shard), report the count, and fail closed on an empty suite
-  // or a failing smoke — never a green 0/0.
+  // it derives the smoke lane from the registry shipped in the
+  // image (copied into the fixture exactly as COPY . . ships it),
+  // so headless/manual members never run here; it reports the
+  // count and fails closed on an empty lane or a failing smoke —
+  // never a green 0/0.
   const runner = (commands[1] ?? []).at(-1) ?? '';
   const runSuite = (smokes: Record<string, string>) => {
     const dir = mkdtempSync(path.join(tmpdir(), 'dockflow-smoke-container-'));
     try {
       const scripts = path.join(dir, '.dev', 'scripts');
       mkdirSync(scripts, { recursive: true });
-      for (const [name, body] of Object.entries(smokes))
+      copyFileSync(
+        path.resolve(import.meta.dir, '../../scripts/smoke-registry.ts'),
+        path.join(scripts, 'smoke-registry.ts'),
+      );
+      // The registry's override members exist in every real tree;
+      // the headless smoke and manual drill must never run here.
+      const files = {
+        'backup-drill.ts': 'process.exit(9);',
+        'client-smoke.ts': 'process.exit(9);',
+        ...smokes,
+      };
+      for (const [name, body] of Object.entries(files))
         writeFileSync(path.join(scripts, name), body);
       const proc = Bun.spawnSync(['bun', '-e', runner], {
         cwd: dir,
@@ -51,7 +64,7 @@ describe('buildSmokeContainerCommands', () => {
     }
   };
 
-  test('container runner executes the suite, client-smoke excluded', () => {
+  test('container runner executes the smoke lane only', () => {
     const run = runSuite({
       'alpha-smoke.ts': "console.log('alpha ran');",
       'beta-smoke.ts': "console.log('beta ran');",

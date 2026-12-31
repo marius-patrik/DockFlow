@@ -289,8 +289,9 @@ Full list with mechanisms: [`.agents/requirements/gotchas.md`](requirements/gotc
 - `bun run verify` before reporting done (`.dev/scripts/verify.ts`; `--quick`
   skips build + headless): docs presence, parity checkbox counts, format,
   lint, typecheck, unit tests, build, dead-code check (knip, `knip.json`;
-  zero dead files/deps/exports), smoke tests (`.dev/scripts/*-smoke.ts`, app run
-  in a container in CI), headless screenshot/DOM + flow tests
+  zero dead files/deps/exports), smoke tests (smoke lane derived by
+  `.dev/scripts/smoke-registry.ts`, app run in a container in CI),
+  headless screenshot/DOM + flow tests
   (`.dev/scripts/e2e-flow.ts`, `bun run test:e2e`) when Chrome + dev server are
   available. Contract: `.agents/requirements/test-floor.md`. Exit 1 on any
   failure; report failures honestly, never silently skip. Test-local rules:

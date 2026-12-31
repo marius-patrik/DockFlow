@@ -23,6 +23,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { findTestWeakening } from './ci-classify';
+import { smokeRegistry } from './smoke-registry';
 
 const root = path.resolve(import.meta.dir, '../..');
 const argv = process.argv.slice(2);
@@ -128,7 +129,9 @@ async function main() {
   // files fails before push. A skip registered in the same change in
   // flaky-quarantine.yaml is the legal path (verify's flaky gate
   // validates the entry); everything else is weakening.
-  const testPaths = ['.dev/tests', ':(glob).dev/scripts/*-smoke.ts'];
+  // Smoke membership derives from the registry (every lane,
+  // manual included), never a restated glob.
+  const testPaths = ['.dev/tests', ...smokeRegistry(root).map((s) => s.path)];
   const testDiffs = stagedOnly
     ? [await run(['git', 'diff', '--cached', '--', ...testPaths])]
     : [
