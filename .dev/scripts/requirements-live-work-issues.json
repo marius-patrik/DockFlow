@@ -1,2432 +1,1632 @@
 [
- {
-  "number": 206,
-  "title": "Move domain functions out of client + diagram cursors + UX human run",
-  "labels": [
-   "priority/p0",
-   "status/todo"
-  ]
- },
- {
-  "number": 212,
-  "title": "Remote live login serve verification",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 224,
-  "title": "DB programme — PostgreSQL/Drizzle checklist vs 2026-12-27 research (workspaces/nodes/RLS, migrations, search, blobs, audit/outbox, backup, DB tests)",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 280,
-  "title": "Sheet parity backlog",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 281,
-  "title": "Slide parity backlog",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 282,
-  "title": "Image parity backlog",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 283,
-  "title": "3D parity backlog",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 284,
-  "title": "Document parity backlog",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 285,
-  "title": "VS Code parity backlog",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 286,
-  "title": "Vector parity backlog",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 287,
-  "title": "CAD parity backlog",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 288,
-  "title": "Music parity backlog (incl. MIDI)",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 289,
-  "title": "Video parity backlog",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 290,
-  "title": "PCB parity backlog",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 300,
-  "title": "Project Management app — Jira/Linear/Asana/ClickUp/MS Project parity, plan + contracts",
-  "labels": [
-   "priority/p3",
-   "status/todo"
-  ]
- },
- {
-  "number": 301,
-  "title": "Language packs + RTL logical properties",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 302,
-  "title": "Game-dev capability plan and parity checklist",
-  "labels": [
-   "priority/p3",
-   "needs-maintainer-approval",
-   "Backlog"
-  ]
- },
- {
-  "number": 304,
-  "title": "Repository remainder — 5 boxes with no GitHub API (PATs, sessions, pin/unpin, social-preview upload, native convert-to-discussion)",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 305,
-  "title": "DB: UUIDv7 for user-visible tables",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 319,
-  "title": "Multipackage workspace: extract plugin packages",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 322,
-  "title": "DB slice 5: workspaces + workspace_id + RLS defense-in-depth + cross-tenant tests",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 329,
-  "title": "Image AI model sourcing, proprietary RAW decoder, HEIC/JXL/EXR/HDR/PSB + Adobe-binary preset decoders",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 333,
-  "title": "Companion browser extension",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 341,
-  "title": "Production serving setup and hosted instance (later)",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 391,
-  "title": "Install/update DarkFactory v0.292.6 on default branch",
-  "labels": [
-   "priority/p1",
-   "needs-maintainer-approval",
-   "status/decisions"
-  ]
- },
- {
-  "number": 507,
-  "title": "Custom links for every API action (deep links projection)",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 570,
-  "title": "Cordis plugin system: runtime drop-ins from .data",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 577,
-  "title": "Gate audit: no hardcoded semantic string tests",
-  "labels": [
-   "priority/p0",
-   "status/todo"
-  ]
- },
- {
-  "number": 873,
-  "title": "Dual licence commercial option",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1001,
-  "title": "Encode, enforce and automate all efficiency lessons",
-  "labels": [
-   "priority/p0",
-   "status/todo"
-  ]
- },
- {
-  "number": 1003,
-  "title": "Audit landing and queue gates",
-  "labels": [
-   "priority/p0",
-   "status/todo"
-  ]
- },
- {
-  "number": 1004,
-  "title": "Audit catalogue floor tests",
-  "labels": [
-   "priority/p0",
-   "status/todo"
-  ]
- },
- {
-  "number": 1005,
-  "title": "Audit source-snippet test pins",
-  "labels": [
-   "priority/p0",
-   "status/todo"
-  ]
- },
- {
-  "number": 1006,
-  "title": "Audit silent catch and fire-and-forget",
-  "labels": [
-   "priority/p0",
-   "status/todo"
-  ]
- },
- {
-  "number": 1008,
-  "title": "Audit configurability and dead-setting gates",
-  "labels": [
-   "priority/p0",
-   "status/todo"
-  ]
- },
- {
-  "number": 1009,
-  "title": "Audit localStorage account scoping",
-  "labels": [
-   "priority/p0",
-   "status/todo"
-  ]
- },
- {
-  "number": 1012,
-  "title": "Audit verification and smoke gates",
-  "labels": [
-   "priority/p0",
-   "status/todo"
-  ]
- },
- {
-  "number": 1013,
-  "title": "DB tenant unit and nodes identity table",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1022,
-  "title": "DB tenant RLS policies for tenant tables",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1023,
-  "title": "DB async export and erasure jobs",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1024,
-  "title": "DB outbox_deliveries composite tenant FK",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1026,
-  "title": "DB hybrid lexical semantic search fusion",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1027,
-  "title": "DB specialised indexes per domain",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1028,
-  "title": "DB blob derivatives idempotent jobs",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1029,
-  "title": "DB blob upload flow with outbox events",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1032,
-  "title": "DB kind-panel delete routes to trash",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1034,
-  "title": "DB write scaling writers and job queue",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1035,
-  "title": "DB multi-instance routing and presence",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1037,
-  "title": "DB PITR WAL archiving setup",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1038,
-  "title": "DB cursor pagination on list APIs",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1039,
-  "title": "DB archive monitoring and restore drills",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1040,
-  "title": "DB workspace backfill cross-tenant smoke",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1041,
-  "title": "DB object storage recovery consistency",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1042,
-  "title": "Production serving mode build and serve check",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1043,
-  "title": "Production backup restore drill in setup",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1044,
-  "title": "Image HEIC gain-map composition",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1045,
-  "title": "Extract image plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1046,
-  "title": "Extract slide plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1047,
-  "title": "Image EXR float headroom preservation",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1048,
-  "title": "Extract 3d plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1049,
-  "title": "Image document model bit depth",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1050,
-  "title": "Extract cad plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1051,
-  "title": "Extract vector plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1052,
-  "title": "Extract pcb plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1053,
-  "title": "Extract music plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1054,
-  "title": "Extract forge plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1055,
-  "title": "Extract video plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1056,
-  "title": "Extract agent plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1057,
-  "title": "Extract git plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1058,
-  "title": "Extract explorer plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1059,
-  "title": "Extract browser plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1060,
-  "title": "Extract code plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1061,
-  "title": "Extract database plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1062,
-  "title": "Extract keychain plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1063,
-  "title": "Extract remote plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1064,
-  "title": "Extract preferences plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1065,
-  "title": "Extract terminal plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1066,
-  "title": "Extract resourcepacks as packages",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1067,
-  "title": "Extract appearance plugin package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1068,
-  "title": "Plugin runtime drop-ins from .data folder",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1069,
-  "title": "Move blender functions out of client",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1070,
-  "title": "Move document functions out of client",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1071,
-  "title": "Move illustrator functions out of client",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1072,
-  "title": "Move kicad functions out of client",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1073,
-  "title": "Move cad functions out of client",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1074,
-  "title": "Move db schema ownership to server package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1075,
-  "title": "UUIDv7 expand music catalogue tables",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1076,
-  "title": "Move shared lib helpers to lib package",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1077,
-  "title": "UUIDv7 expand music podcast share tables",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1078,
-  "title": "UUIDv7 expand cad blender pdf tables",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1079,
-  "title": "UUIDv7 expand browser tables",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1080,
-  "title": "UUIDv7 expand video tables",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1081,
-  "title": "UUIDv7 expand document design tables",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1082,
-  "title": "UUIDv7 expand account infra tables",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1083,
-  "title": "RTL logical properties dialogs and forms",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 1084,
-  "title": "RTL logical properties shell chrome",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 1085,
-  "title": "RTL logical properties panels",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 1086,
-  "title": "Language pack payload and ICU formats",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 1087,
-  "title": "Language pack distribution and loading",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 1088,
-  "title": "Diagram cursors two-window verification",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 1089,
-  "title": "Deep links copy-link affordances",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 1090,
-  "title": "Deep links installed-app verification",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 1091,
-  "title": "Diagram cursors server relay",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 1092,
-  "title": "Anyone per-account SSH home",
-  "labels": [
-   "priority/p3",
-   "status/todo"
-  ]
- },
- {
-  "number": 1093,
-  "title": "Anyone invite link implementation",
-  "labels": [
-   "priority/p3",
-   "status/todo"
-  ]
- },
- {
-  "number": 1546,
-  "title": "OpenSubtitles key is user setting in UI",
-  "labels": [
-   "priority/p3",
-   "status/todo"
-  ]
- },
- {
-  "number": 1570,
-  "title": "Rebuild database clean, no legacy support",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1585,
-  "title": "Styling token enforcement: migration queue under the zero gate (policy decision required)",
-  "labels": []
- },
- {
-  "number": 1587,
-  "title": "Autonomy governing contract: agentic coding at maximum, self-maintaining long term",
-  "labels": []
- },
- {
-  "number": 1588,
-  "title": "Host update + version switching",
-  "labels": []
- },
- {
-  "number": 1589,
-  "title": "Desktop tiling slice 14: native multi-monitor / Tauri window parity",
-  "labels": []
- },
- {
-  "number": 1590,
-  "title": "VS Code theme format as Dockflow's theme format, extended",
-  "labels": []
- },
- {
-  "number": 1591,
-  "title": "GitHub without the gh CLI: remove gh from repo tooling and CI",
-  "labels": []
- },
- {
-  "number": 1593,
-  "title": "Setup modal + panel menu redesign",
-  "labels": []
- },
- {
-  "number": 1594,
-  "title": "Dependabot fix PR from an open alert (Repository slice 44)",
-  "labels": []
- },
- {
-  "number": 1603,
-  "title": "3D: Animation — apply evaluated transforms live in viewport",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1604,
-  "title": "3D: Animation — audio sync, cache playback, export sampling",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1605,
-  "title": "3D: Armature — solve IK, spline-IK and stretch-to constraints",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1606,
-  "title": "3D: Armature — heat-diffusion automatic weights",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1607,
-  "title": "3D: Rigging — Rigify generation, retargeting, shape-key drivers",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1608,
-  "title": "3D: Grease Pencil — render evaluated strokes live in viewport",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1609,
-  "title": "3D: Grease Pencil — raster fill (leakage/threshold) and texture brushes",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1610,
-  "title": "3D: Grease Pencil — geometry-nodes/compositor integration and PDF export",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1611,
-  "title": "CAD: i18n — full-string EN/CS/SK translation, title-block, library and report localisation",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1612,
-  "title": "CAD: Bodies — topological body tracking, featureless-body conversion, rigid-group joint solving",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1613,
-  "title": "CAD: Draft/combine/move/align — click-picked faces, named second body, free-drag triad",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1614,
-  "title": "CAD: Dress-up — click-picked face sets, true setback corner patch, distance-angle orientation",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1615,
-  "title": "CAD: Form — true T-junction refinement, exact B-rep→form conversion, defect-free star/T-junctions",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1616,
-  "title": "CAD: Hole/thread — modelled NPT taper, thread-class allowance, click-to-place on faces",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1617,
-  "title": "CAD: Patterns/mirror — multi-body targets, compute-type geometry, sketch-curve paths, click-picked mirror face",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1618,
-  "title": "CAD: Surfaces — sketch-curve rails, true G1/G2 patch, click-picked trim face, boundary fill",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1619,
-  "title": "CAD: SpaceMouse — driver decision and real device support",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1620,
-  "title": "Vector: Document lifecycle, artboards, workspace, accessibility and i18n",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1621,
-  "title": "Vector: Selection, path operations, appearance and stroke",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1622,
-  "title": "Vector: Colour definition, harmonies, colour management and soft proof",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1623,
-  "title": "Vector: Type tools, character, paragraph and styles",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1624,
-  "title": "Vector: Brushes, symbols, layers, groups and isolation",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1625,
-  "title": "Vector: Transforms, envelopes, blends, repeats, placed images and image trace",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1626,
-  "title": "Vector: Masks, transparency, blend modes and effects",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1627,
-  "title": "Remote server login: log in from the client to any remote Dockflow server",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1628,
-  "title": "Remote server switcher UI completion",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1629,
-  "title": "Vector: Perspective, measurement, variables, graphs, actions and scripting",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1630,
-  "title": "Remote server identity mapping: verified system login to account + host access",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1631,
-  "title": "Vector: Print, prepress, formats and round-trip fidelity",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1632,
-  "title": "Remote server system-login password prompts + live two-server proof",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1633,
-  "title": "Vector: Core engine, document model, verification and co-editing transport",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1634,
-  "title": "Host edit hardening + shared host edit UI (HostSwitcher / RemotePanel)",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1635,
-  "title": "Custom links registry gate: every API action has a parseable link",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 1636,
-  "title": "PCB: Project model, files, versioning and collaboration",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1637,
-  "title": "Language packs: built-in pack folder migration + source catalogue",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 1638,
-  "title": "PCB: Schematic depth: symbols, wires, fields/BOM and outputs",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1639,
-  "title": "Language packs: pack registry as account data + per-key layering",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 1640,
-  "title": "Language packs: server strings namespace (keys + params over the wire)",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 1641,
-  "title": "PCB: Symbol and footprint editor canvas depth",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1642,
-  "title": "Language packs: VS Code language-pack and l10n/package.nls import interop",
-  "labels": [
-   "priority/p2",
-   "status/todo"
-  ]
- },
- {
-  "number": 1643,
-  "title": "PCB: Routing, DRC, board analysis, canvas and navigation",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1644,
-  "title": "UUIDv7 contract gate: host zero-null verification for all 33 tables",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1645,
-  "title": "PCB: 3D viewer and simulation",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1646,
-  "title": "UUIDv7 contract: leaf tables (NOT NULL, PK swap, serial drop, API id flip)",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1647,
-  "title": "UUIDv7 contract: parent tables (FK repoint, PK swap, serial drop, API id flip)",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1648,
-  "title": "PCB: Import/export, libraries and scripting",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1649,
-  "title": "Cordis kernel services + manifest projection + plugin:new scaffold",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1650,
-  "title": "PCB: Customisation, accessibility, i18n, formats and round-trip",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1651,
-  "title": "Cordis cooperation proof + pdf/keychain pilots",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1652,
-  "title": "Cordis lifecycle: transactional enable/disable/remove/add, tombstones, plugins UI completeness",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1653,
-  "title": "Image: File/backstage, formats, round-trip and import workflows",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1654,
-  "title": "Cordis capability-scoped server ctx + permission prompts",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1655,
-  "title": "Image: Canvas, tools, options bar, dialogs, menus, keyboard and panels",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1656,
-  "title": "Multipackage root catalog: single version source for shared dependencies",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1657,
-  "title": "Image: Layers, layer styles, history and snapshots",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1658,
-  "title": "Multipackage cleanup: delete @/ alias, shims zero, packages/client/src gone",
-  "labels": [
-   "priority/p1",
-   "status/todo"
-  ]
- },
- {
-  "number": 1659,
-  "title": "Image: Selections, channels and paths",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1660,
-  "title": "Image: Painting, brush engine, retouching, transform and warp",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1661,
-  "title": "Image: Colour picking, adjustments, colour management and proofing",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1662,
-  "title": "Image: Type, vector shapes and presets",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1663,
-  "title": "Image: Filters gallery and classic filters",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1664,
-  "title": "Image: Camera Raw, HDR, AI/neural, analysis, 3D and video",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1665,
-  "title": "Image: Actions, scripting, workspace, preferences, collaboration and accessibility",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1666,
-  "title": "Image: Core engine, performance, error states and print verification",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1667,
-  "title": "Image: Verification: tool inventory, detail, filters and Camera Raw",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1668,
-  "title": "Image: Verification: scripting API and detail-catalogue surfaces",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1669,
-  "title": "Image: Verification: interactive surfaces, metadata, colour and masking",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1670,
-  "title": "Image: Verification: layers, transform, type, painting, adjustments, retouch, history, filters",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1671,
-  "title": "Sheet: File/backstage, formats and round-trip fidelity",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1672,
-  "title": "Sheet: Grid, editing, clipboard, cells and display",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1673,
-  "title": "Sheet: Formatting: font, alignment, number, styles, themes and custom formats",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1674,
-  "title": "Sheet: Tables, charts, sparklines, filters/slicers/timelines",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1675,
-  "title": "Sheet: Illustrations, text and draw",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1676,
-  "title": "Sheet: Function library, dynamic arrays, names, auditing and calculation",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1677,
-  "title": "Sheet: Get & Transform, queries, sort/filter and data tools",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1678,
-  "title": "Sheet: PivotTables and PivotCharts",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1679,
-  "title": "Sheet: Conditional formatting, validation, protection and review",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1680,
-  "title": "Sheet: Collaboration, accessibility, printing/page setup and keyboard",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1681,
-  "title": "Sheet: Automate/macros, links, performance, limits and error diagnostics",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1682,
-  "title": "Slide: File/backstage, formats and round-trip fidelity",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1683,
-  "title": "Slide: Editing basics: clipboard, slides, media, draw and design",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1684,
-  "title": "Slide: Transitions, animation and slide show",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1685,
-  "title": "Slide: Record and review depth",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1686,
-  "title": "Slide: Views, sections, zoom and window",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1687,
-  "title": "Slide: Shape geometry, fill, outline and effects",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1688,
-  "title": "Slide: Tables and charts",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1689,
-  "title": "Slide: SmartArt, 3D models and morph",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1690,
-  "title": "Slide: Accessibility, printing/handouts, keyboard and macros",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1691,
-  "title": "Slide: Collaboration, co-authoring and comments",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1692,
-  "title": "Slide: Core editor and canvas",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1693,
-  "title": "Music: library sources, residency and ingestion transport remainder",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1694,
-  "title": "LSP: trust prompt, user-defined servers, multi-server, schemas, progress, remote installs, Windows acceptance, tier-2 registry",
-  "labels": [
-   "Backlog"
-  ]
- },
- {
-  "number": 1695,
-  "title": "VS Code format extended remainder: keybindings document, .code-profile, packaging/.vsix, settings scopes/JSONC, mapping UI, D1/D3-D6",
-  "labels": [
-   "priority/p1",
-   "Backlog"
-  ]
- },
- {
-  "number": 1696,
-  "title": "Declarative layout remainders: panels as elements, breakpoint variants, placement-settings retirement, catalogue generation + decisions D1-D4",
-  "labels": []
- },
- {
-  "number": 1697,
-  "title": "Music: catalogue, acquisition and free remote sources remainder",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1698,
-  "title": "Music: playback engine, queue and shell player surfaces remainder",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1699,
-  "title": "Music: formats, codecs, metadata and artwork remainder",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1700,
-  "title": "Music: library browsing and playlists remainder",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1701,
-  "title": "Music: search, discovery, enrichment and recommendations remainder",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1702,
-  "title": "Music: lyrics and visualizers remainder",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1703,
-  "title": "Music: podcasts, audiobooks and radio remainder",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1704,
-  "title": "Music: social, sharing, devices and remote control remainder",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1705,
-  "title": "Music: audio analysis and DJ/creation tools remainder",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1706,
-  "title": "Video: open/sources, containers and access modules remainder",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1707,
-  "title": "Video: codecs, HDR and frame-handling remainder",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1708,
-  "title": "Video: playback controls, seeking, window and audio output remainder",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1709,
-  "title": "Video: subtitles, captions and server pipeline remainder",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1710,
-  "title": "Video: library, metadata, chapters, menus, effects and interface remainder",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1711,
-  "title": "Video: network streaming, disc, capture, extensions, cast and sout/watch remainder",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1712,
-  "title": "Video: performance, reliability, session and state remainder",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1713,
-  "title": "Video: and-more (beyond VLC) remainder",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1714,
-  "title": "Music: MIDI import/playback, device I/O, piano-roll and controller mapping remainder",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1719,
-  "title": "Replace native selects with DockFlow components and add no-native-components CI gate",
-  "labels": []
- },
- {
-  "number": 1721,
-  "title": "Proper no-client-errors CI gate on seeded realistic state",
-  "labels": []
- },
- {
-  "number": 1730,
-  "title": "Full codebase audit against canonical-definition and fix-at-root formulations",
-  "labels": []
- },
- {
-  "number": 1731,
-  "title": "Encode canonical-definition and fix-the-root formulations as rule and skills",
-  "labels": []
- },
- {
-  "number": 1733,
-  "title": "CI runners: dynamic per-job pools on both hosts, canonical definition in .dev, near-immediate VM recovery",
-  "labels": []
- },
- {
-  "number": 1735,
-  "title": "Exhaustive client explorer: frontier-empty verification replacing sampled smoke",
-  "labels": []
- },
- {
-  "number": 1739,
-  "title": "Remove unrelated separate-track material from DockFlow",
-  "labels": []
- },
- {
-  "number": 1741,
-  "title": "Wire Stryker mutation testing per accepted ADR-0038",
-  "labels": []
- },
- {
-  "number": 1743,
-  "title": "fix(vector): toolbar tool labels overlap neighbouring actions",
-  "labels": []
- },
- {
-  "number": 1744,
-  "title": "fix(diagram): shape palette rail items off-centre when scrollbar appears",
-  "labels": []
- },
- {
-  "number": 1745,
-  "title": "fix(vector,diagram): start-align tab and inspector row text",
-  "labels": []
- },
- {
-  "number": 1746,
-  "title": "fix(ci): no-client-errors deterministic cases must assert they exercised (fixture/Monaco/layout)",
-  "labels": []
- },
- {
-  "number": 1747,
-  "title": "Windows profile: command palette bottom-left with no backdrop blur",
-  "labels": []
- },
- {
-  "number": 1748,
-  "title": "Hide main tab bar when no tabs (Windows + macOS profiles): phantom header gap on empty workspace",
-  "labels": []
- },
- {
-  "number": 1749,
-  "title": "Custom welcome/empty-area background (image, colour, gradient) plus Windows/macOS wallpapers",
-  "labels": []
- },
- {
-  "number": 1750,
-  "title": "Explorer context menu: one canonical registry (sections/groups/file-folder defaults), derived catalogue + Dockflow profile, width variables",
-  "labels": []
- },
- {
-  "number": 1751,
-  "title": "Repository icon: register general folder-git glyph in panel-icon registry, point panel + sidebar at it",
-  "labels": []
- },
- {
-  "number": 1755,
-  "title": "fix(icons): panel glyphs collapse to Workflow in tabs and panel picker",
-  "labels": []
- },
- {
-  "number": 1756,
-  "title": "refactor(tabs): tab list and panel picker share one canonical menu",
-  "labels": []
- },
- {
-  "number": 1757,
-  "title": "fix(search): omnibar suggestion highlight is absent/stale",
-  "labels": []
- },
- {
-  "number": 1759,
-  "title": "fix(shell): apps button and search are not symmetrical in the activity bar",
-  "labels": []
- },
- {
-  "number": 1763,
-  "title": "[Bug] Account menu identity rows and menu submenu rows clip instead of truncating/scrolling within available height",
-  "labels": [
-   "bug",
-   "status/todo"
-  ]
- },
- {
-  "number": 1764,
-  "title": "[Bug] Settings sidebar column is oversized and hardcoded (w-44), not variable/adjustable",
-  "labels": [
-   "bug",
-   "status/todo"
-  ]
- },
- {
-  "number": 1770,
-  "title": "Tauri autoupdate ignores update.channel: insider never reaches updater-dev manifest",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1773,
-  "title": "Requirements capability audit: reconstructable definition of the whole app",
-  "labels": []
- },
- {
-  "number": 1777,
-  "title": "Document: File/backstage, formats and round-trip fidelity",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1778,
-  "title": "Document: Clipboard, font, paragraph and styles",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1779,
-  "title": "Document: Insert, illustrations, draw and page setup",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1780,
-  "title": "Document: References (contents, notes, citations, index)",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1781,
-  "title": "Document: Mailings (mail merge, envelopes and labels)",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1782,
-  "title": "Document: Review (proofing, comments, tracking, protect)",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1783,
-  "title": "Document: View, fields and sections/headers/footers",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1784,
-  "title": "Document: Tables (structure, editing, design, data)",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1785,
-  "title": "Document: Accessibility, printing, keyboard and macros",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1786,
-  "title": "Document: Collaboration and core editing engine",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1787,
-  "title": "VS Code: Workbench shell, activity bar and sidebar/views",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1788,
-  "title": "VS Code: Explorer, tabs/groups, title/status bar and panel",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1789,
-  "title": "VS Code: Editor core, keybindings and commands",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1790,
-  "title": "VS Code: Source control, run/debug and testing",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1791,
-  "title": "VS Code: Extensions, settings and customisation options",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1792,
-  "title": "VS Code: Themes/icons, command palette/navigation and hard rule",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1793,
-  "title": "VS Code: Terminal, languages/tooling and workspace/files",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1794,
-  "title": "VS Code: Accounts/sync/profiles, chat and accessibility/i18n",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1795,
-  "title": "VS Code: Exact-match visual test",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1796,
-  "title": "3D: File/scenes/data-blocks, import and export",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1797,
-  "title": "3D: Viewport, navigation and display",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1798,
-  "title": "3D: Object mode (add, selection, transforms, collections)",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1799,
-  "title": "3D: Constraints and modifiers",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1800,
-  "title": "3D: Mesh modelling (modes, create/extrude, deform, normals)",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1801,
-  "title": "3D: Curves/surfaces, sculpt and retopology",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1802,
-  "title": "3D: UV, materials/shader editor and baking",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1803,
-  "title": "3D: Geometry nodes, particles/hair and physics",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1804,
-  "title": "3D: Rigging/armature, animation and Grease Pencil sections",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1805,
-  "title": "3D: Render, compositor, video sequencer and motion tracking",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1806,
-  "title": "3D: Scripting/add-ons, workspaces/customisation and keyboard/input",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1807,
-  "title": "3D: Performance, accessibility, i18n and verification",
-  "labels": [
-   "priority/p3",
-   "Backlog"
-  ]
- },
- {
-  "number": 1808,
-  "title": "VS Code: Profile reconciliation (batch-3 remnants, checklist dedupe)",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1809,
-  "title": "VS Code: git blame editor decoration salvage (PR #1557)",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1810,
-  "title": "VS Code: tasks group/default/hide parsing and default-task selection (PR #1568)",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1811,
-  "title": "VS Code: editor keys next28 defaults and f7 when-clauses (PR #1567)",
-  "labels": [
-   "priority/p2",
-   "Backlog"
-  ]
- },
- {
-  "number": 1815,
-  "title": "Requirements: checkbox state must match row text",
-  "labels": []
- },
- {
-  "number": 1816,
-  "title": "Requirements: remove implementation detail and stale restated counts",
-  "labels": []
- },
- {
-  "number": 1817,
-  "title": "Requirements: define native commands, settings sections, tRPC namespaces exactly",
-  "labels": []
- },
- {
-  "number": 1818,
-  "title": "File routing: advertised equals openable, derived from registry",
-  "labels": []
- },
- {
-  "number": 1819,
-  "title": "Dead commands: wire omnibar mod+l and video menu commands, delete PDF eight",
-  "labels": []
- },
- {
-  "number": 1821,
-  "title": "Requirements: live work with no row and Document family conversion",
-  "labels": []
- },
- {
-  "number": 1824,
-  "title": "[Bug] Extra spacing on right side of shell, not on left",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1825,
-  "title": "[Bug] Top-bar menubar (File/Edit/View/Window/Help) wraps into fragments and overlaps",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1826,
-  "title": "[Bug] Search/files breadcrumb in top bar collides and text overlaps",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1827,
-  "title": "[Bug] Music/Vector/Image tabs are cramped below content width",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1828,
-  "title": "[Bug] Tab close buttons render as oversized rectangular highlighted boxes",
-  "labels": []
- },
- {
-  "number": 1829,
-  "title": "[Bug] Opening folders in sidebar and Explorer does not work",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1831,
-  "title": "[Bug] Top bar jiggles side to side: global-toolbar overflow width feeds its own ResizeObserver",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1833,
-  "title": "[Bug] Image editor canvas mostly black, sometimes appears (WebGPU texture lifecycle)",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1834,
-  "title": "[Bug] Editor: white vertical line through the editor (column ruler mis-coloured from translucent border variable)",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1835,
-  "title": "[Bug] Inconsistent corner radii: panel list, Image highlight, selects, Camera Raw",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1836,
-  "title": "Camera Raw & Merge panel: native-looking selects/sliders inconsistent with rest of UI",
-  "labels": []
- },
- {
-  "number": 1837,
-  "title": "[Bug] Image editor tool rail icons clipped/overlapping (rail narrower than its buttons)",
-  "labels": []
- },
- {
-  "number": 1838,
-  "title": "Code editor separate app again (reverse Document+Code merge)",
-  "labels": []
- },
- {
-  "number": 1840,
-  "title": "fix(ops): supervisor must restart DB on connection reset; install must guarantee embedded-postgres platform package",
-  "labels": []
- },
- {
-  "number": 1842,
-  "title": "[Bug] Panel squeezed to narrow strip: text fragments per line, Draw/Select buttons clipped",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1844,
-  "title": "[Bug] KiCad Libraries cards/rows clip labels (Amplifier_Operational, Device)",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1846,
-  "title": "[Request] Cmd+W closes the active tab (Tauri + web fallback, limits named)",
-  "labels": [
-   "enhancement"
-  ]
- },
- {
-  "number": 1849,
-  "title": "Code editor as separate app again",
-  "labels": []
- },
- {
-  "number": 1851,
-  "title": "[Bug] Ask anything model selector truncates model names and red gateway dot is unexplained",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1852,
-  "title": "[Bug] Document status bar wraps inside fixed height and clips, covering shell search / Ctrl+K",
-  "labels": []
- },
- {
-  "number": 1853,
-  "title": "[Bug] Dockflow app-version readout truncated in top bar",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1854,
-  "title": "[Bug] Dockflow label in top bar truncated: fixed-content shell elements shrink below content",
-  "labels": []
- },
- {
-  "number": 1857,
-  "title": "Secondary panel empty content does not move when panel size is adjusted",
-  "labels": []
- },
- {
-  "number": 1858,
-  "title": "[Bug] Solid panel Fillet/Chamfer/Hole sections: native controls, mixed heights/radii, clipping in narrow sidebar",
-  "labels": []
- },
- {
-  "number": 1859,
-  "title": "Merge Appearance + Layout editor into the one Settings app",
-  "labels": []
- },
- {
-  "number": 1860,
-  "title": "[Bug] Source Control diff shows two vertical scrollbars (Monaco original + modified)",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1862,
-  "title": "fix(terminal): scrollbar inconsistent with canonical scrollbar system",
-  "labels": []
- },
- {
-  "number": 1863,
-  "title": "fix(switch): thumb alignment flush/off-centre in every switch",
-  "labels": []
- },
- {
-  "number": 1864,
-  "title": "fix(settings): trailing separator at end with nothing below it",
-  "labels": []
- },
- {
-  "number": 1865,
-  "title": "[Bug] Explorer input focus highlight is square instead of following the rounded input token",
-  "labels": []
- },
- {
-  "number": 1867,
-  "title": "Structural: verdict defects share missing layout-constraint/wrapper/variable/scrollbar systems — fix foundation, not one by one",
-  "labels": []
- },
- {
-  "number": 1868,
-  "title": "[Bug] Explorer input focus highlight renders square around the rounded field",
-  "labels": [
-   "bug"
-  ]
- },
- {
-  "number": 1881,
-  "title": "Terminal: installed apps not found on Windows (env allowlist strips PATHEXT and Windows vars)",
-  "labels": []
- }
+  {
+    "number": 206,
+    "title": "Move domain functions out of client + diagram cursors + UX human run",
+    "labels": ["priority/p0", "status/todo"]
+  },
+  {
+    "number": 212,
+    "title": "Remote live login serve verification",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 224,
+    "title": "DB programme — PostgreSQL/Drizzle checklist vs 2026-12-27 research (workspaces/nodes/RLS, migrations, search, blobs, audit/outbox, backup, DB tests)",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 280,
+    "title": "Sheet parity backlog",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 281,
+    "title": "Slide parity backlog",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 282,
+    "title": "Image parity backlog",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 283,
+    "title": "3D parity backlog",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 284,
+    "title": "Document parity backlog",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 285,
+    "title": "VS Code parity backlog",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 286,
+    "title": "Vector parity backlog",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 287,
+    "title": "CAD parity backlog",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 288,
+    "title": "Music parity backlog (incl. MIDI)",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 289,
+    "title": "Video parity backlog",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 290,
+    "title": "PCB parity backlog",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 300,
+    "title": "Project Management app — Jira/Linear/Asana/ClickUp/MS Project parity, plan + contracts",
+    "labels": ["priority/p3", "status/todo"]
+  },
+  {
+    "number": 301,
+    "title": "Language packs + RTL logical properties",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 302,
+    "title": "Game-dev capability plan and parity checklist",
+    "labels": ["priority/p3", "needs-maintainer-approval", "Backlog"]
+  },
+  {
+    "number": 304,
+    "title": "Repository remainder — 5 boxes with no GitHub API (PATs, sessions, pin/unpin, social-preview upload, native convert-to-discussion)",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 305,
+    "title": "DB: UUIDv7 for user-visible tables",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 319,
+    "title": "Multipackage workspace: extract plugin packages",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 322,
+    "title": "DB slice 5: workspaces + workspace_id + RLS defense-in-depth + cross-tenant tests",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 329,
+    "title": "Image AI model sourcing, proprietary RAW decoder, HEIC/JXL/EXR/HDR/PSB + Adobe-binary preset decoders",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 333,
+    "title": "Companion browser extension",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 341,
+    "title": "Production serving setup and hosted instance (later)",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 391,
+    "title": "Install/update DarkFactory v0.292.6 on default branch",
+    "labels": ["priority/p1", "needs-maintainer-approval", "status/decisions"]
+  },
+  {
+    "number": 507,
+    "title": "Custom links for every API action (deep links projection)",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 570,
+    "title": "Cordis plugin system: runtime drop-ins from .data",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 577,
+    "title": "Gate audit: no hardcoded semantic string tests",
+    "labels": ["priority/p0", "status/todo"]
+  },
+  {
+    "number": 873,
+    "title": "Dual licence commercial option",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1001,
+    "title": "Encode, enforce and automate all efficiency lessons",
+    "labels": ["priority/p0", "status/todo"]
+  },
+  {
+    "number": 1003,
+    "title": "Audit landing and queue gates",
+    "labels": ["priority/p0", "status/todo"]
+  },
+  {
+    "number": 1004,
+    "title": "Audit catalogue floor tests",
+    "labels": ["priority/p0", "status/todo"]
+  },
+  {
+    "number": 1005,
+    "title": "Audit source-snippet test pins",
+    "labels": ["priority/p0", "status/todo"]
+  },
+  {
+    "number": 1006,
+    "title": "Audit silent catch and fire-and-forget",
+    "labels": ["priority/p0", "status/todo"]
+  },
+  {
+    "number": 1008,
+    "title": "Audit configurability and dead-setting gates",
+    "labels": ["priority/p0", "status/todo"]
+  },
+  {
+    "number": 1009,
+    "title": "Audit localStorage account scoping",
+    "labels": ["priority/p0", "status/todo"]
+  },
+  {
+    "number": 1012,
+    "title": "Audit verification and smoke gates",
+    "labels": ["priority/p0", "status/todo"]
+  },
+  {
+    "number": 1013,
+    "title": "DB tenant unit and nodes identity table",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1022,
+    "title": "DB tenant RLS policies for tenant tables",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1023,
+    "title": "DB async export and erasure jobs",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1024,
+    "title": "DB outbox_deliveries composite tenant FK",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1026,
+    "title": "DB hybrid lexical semantic search fusion",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1027,
+    "title": "DB specialised indexes per domain",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1028,
+    "title": "DB blob derivatives idempotent jobs",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1029,
+    "title": "DB blob upload flow with outbox events",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1032,
+    "title": "DB kind-panel delete routes to trash",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1034,
+    "title": "DB write scaling writers and job queue",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1035,
+    "title": "DB multi-instance routing and presence",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1037,
+    "title": "DB PITR WAL archiving setup",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1038,
+    "title": "DB cursor pagination on list APIs",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1039,
+    "title": "DB archive monitoring and restore drills",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1040,
+    "title": "DB workspace backfill cross-tenant smoke",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1041,
+    "title": "DB object storage recovery consistency",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1042,
+    "title": "Production serving mode build and serve check",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1043,
+    "title": "Production backup restore drill in setup",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1044,
+    "title": "Image HEIC gain-map composition",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1045,
+    "title": "Extract image plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1046,
+    "title": "Extract slide plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1047,
+    "title": "Image EXR float headroom preservation",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1048,
+    "title": "Extract 3d plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1049,
+    "title": "Image document model bit depth",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1050,
+    "title": "Extract cad plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1051,
+    "title": "Extract vector plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1052,
+    "title": "Extract pcb plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1053,
+    "title": "Extract music plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1054,
+    "title": "Extract forge plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1055,
+    "title": "Extract video plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1056,
+    "title": "Extract agent plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1057,
+    "title": "Extract git plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1058,
+    "title": "Extract explorer plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1059,
+    "title": "Extract browser plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1060,
+    "title": "Extract code plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1061,
+    "title": "Extract database plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1062,
+    "title": "Extract keychain plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1063,
+    "title": "Extract remote plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1064,
+    "title": "Extract preferences plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1065,
+    "title": "Extract terminal plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1066,
+    "title": "Extract resourcepacks as packages",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1067,
+    "title": "Extract appearance plugin package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1068,
+    "title": "Plugin runtime drop-ins from .data folder",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1069,
+    "title": "Move blender functions out of client",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1070,
+    "title": "Move document functions out of client",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1071,
+    "title": "Move illustrator functions out of client",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1072,
+    "title": "Move kicad functions out of client",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1073,
+    "title": "Move cad functions out of client",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1074,
+    "title": "Move db schema ownership to server package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1075,
+    "title": "UUIDv7 expand music catalogue tables",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1076,
+    "title": "Move shared lib helpers to lib package",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1077,
+    "title": "UUIDv7 expand music podcast share tables",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1078,
+    "title": "UUIDv7 expand cad blender pdf tables",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1079,
+    "title": "UUIDv7 expand browser tables",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1080,
+    "title": "UUIDv7 expand video tables",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1081,
+    "title": "UUIDv7 expand document design tables",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1082,
+    "title": "UUIDv7 expand account infra tables",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1083,
+    "title": "RTL logical properties dialogs and forms",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 1084,
+    "title": "RTL logical properties shell chrome",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 1085,
+    "title": "RTL logical properties panels",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 1086,
+    "title": "Language pack payload and ICU formats",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 1087,
+    "title": "Language pack distribution and loading",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 1088,
+    "title": "Diagram cursors two-window verification",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 1089,
+    "title": "Deep links copy-link affordances",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 1090,
+    "title": "Deep links installed-app verification",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 1091,
+    "title": "Diagram cursors server relay",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 1092,
+    "title": "Anyone per-account SSH home",
+    "labels": ["priority/p3", "status/todo"]
+  },
+  {
+    "number": 1093,
+    "title": "Anyone invite link implementation",
+    "labels": ["priority/p3", "status/todo"]
+  },
+  {
+    "number": 1546,
+    "title": "OpenSubtitles key is user setting in UI",
+    "labels": ["priority/p3", "status/todo"]
+  },
+  {
+    "number": 1570,
+    "title": "Rebuild database clean, no legacy support",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1585,
+    "title": "Styling token enforcement: migration queue under the zero gate (policy decision required)",
+    "labels": []
+  },
+  {
+    "number": 1587,
+    "title": "Autonomy governing contract: agentic coding at maximum, self-maintaining long term",
+    "labels": []
+  },
+  {
+    "number": 1588,
+    "title": "Host update + version switching",
+    "labels": []
+  },
+  {
+    "number": 1589,
+    "title": "Desktop tiling slice 14: native multi-monitor / Tauri window parity",
+    "labels": []
+  },
+  {
+    "number": 1590,
+    "title": "VS Code theme format as Dockflow's theme format, extended",
+    "labels": []
+  },
+  {
+    "number": 1591,
+    "title": "GitHub without the gh CLI: remove gh from repo tooling and CI",
+    "labels": []
+  },
+  {
+    "number": 1593,
+    "title": "Setup modal + panel menu redesign",
+    "labels": []
+  },
+  {
+    "number": 1594,
+    "title": "Dependabot fix PR from an open alert (Repository slice 44)",
+    "labels": []
+  },
+  {
+    "number": 1603,
+    "title": "3D: Animation — apply evaluated transforms live in viewport",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1604,
+    "title": "3D: Animation — audio sync, cache playback, export sampling",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1605,
+    "title": "3D: Armature — solve IK, spline-IK and stretch-to constraints",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1606,
+    "title": "3D: Armature — heat-diffusion automatic weights",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1607,
+    "title": "3D: Rigging — Rigify generation, retargeting, shape-key drivers",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1608,
+    "title": "3D: Grease Pencil — render evaluated strokes live in viewport",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1609,
+    "title": "3D: Grease Pencil — raster fill (leakage/threshold) and texture brushes",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1610,
+    "title": "3D: Grease Pencil — geometry-nodes/compositor integration and PDF export",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1611,
+    "title": "CAD: i18n — full-string EN/CS/SK translation, title-block, library and report localisation",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1612,
+    "title": "CAD: Bodies — topological body tracking, featureless-body conversion, rigid-group joint solving",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1613,
+    "title": "CAD: Draft/combine/move/align — click-picked faces, named second body, free-drag triad",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1614,
+    "title": "CAD: Dress-up — click-picked face sets, true setback corner patch, distance-angle orientation",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1615,
+    "title": "CAD: Form — true T-junction refinement, exact B-rep→form conversion, defect-free star/T-junctions",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1616,
+    "title": "CAD: Hole/thread — modelled NPT taper, thread-class allowance, click-to-place on faces",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1617,
+    "title": "CAD: Patterns/mirror — multi-body targets, compute-type geometry, sketch-curve paths, click-picked mirror face",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1618,
+    "title": "CAD: Surfaces — sketch-curve rails, true G1/G2 patch, click-picked trim face, boundary fill",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1619,
+    "title": "CAD: SpaceMouse — driver decision and real device support",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1620,
+    "title": "Vector: Document lifecycle, artboards, workspace, accessibility and i18n",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1621,
+    "title": "Vector: Selection, path operations, appearance and stroke",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1622,
+    "title": "Vector: Colour definition, harmonies, colour management and soft proof",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1623,
+    "title": "Vector: Type tools, character, paragraph and styles",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1624,
+    "title": "Vector: Brushes, symbols, layers, groups and isolation",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1625,
+    "title": "Vector: Transforms, envelopes, blends, repeats, placed images and image trace",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1626,
+    "title": "Vector: Masks, transparency, blend modes and effects",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1627,
+    "title": "Remote server login: log in from the client to any remote Dockflow server",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1628,
+    "title": "Remote server switcher UI completion",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1629,
+    "title": "Vector: Perspective, measurement, variables, graphs, actions and scripting",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1630,
+    "title": "Remote server identity mapping: verified system login to account + host access",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1631,
+    "title": "Vector: Print, prepress, formats and round-trip fidelity",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1632,
+    "title": "Remote server system-login password prompts + live two-server proof",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1633,
+    "title": "Vector: Core engine, document model, verification and co-editing transport",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1634,
+    "title": "Host edit hardening + shared host edit UI (HostSwitcher / RemotePanel)",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1635,
+    "title": "Custom links registry gate: every API action has a parseable link",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 1636,
+    "title": "PCB: Project model, files, versioning and collaboration",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1637,
+    "title": "Language packs: built-in pack folder migration + source catalogue",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 1638,
+    "title": "PCB: Schematic depth: symbols, wires, fields/BOM and outputs",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1639,
+    "title": "Language packs: pack registry as account data + per-key layering",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 1640,
+    "title": "Language packs: server strings namespace (keys + params over the wire)",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 1641,
+    "title": "PCB: Symbol and footprint editor canvas depth",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1642,
+    "title": "Language packs: VS Code language-pack and l10n/package.nls import interop",
+    "labels": ["priority/p2", "status/todo"]
+  },
+  {
+    "number": 1643,
+    "title": "PCB: Routing, DRC, board analysis, canvas and navigation",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1644,
+    "title": "UUIDv7 contract gate: host zero-null verification for all 33 tables",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1645,
+    "title": "PCB: 3D viewer and simulation",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1646,
+    "title": "UUIDv7 contract: leaf tables (NOT NULL, PK swap, serial drop, API id flip)",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1647,
+    "title": "UUIDv7 contract: parent tables (FK repoint, PK swap, serial drop, API id flip)",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1648,
+    "title": "PCB: Import/export, libraries and scripting",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1649,
+    "title": "Cordis kernel services + manifest projection + plugin:new scaffold",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1650,
+    "title": "PCB: Customisation, accessibility, i18n, formats and round-trip",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1651,
+    "title": "Cordis cooperation proof + pdf/keychain pilots",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1652,
+    "title": "Cordis lifecycle: transactional enable/disable/remove/add, tombstones, plugins UI completeness",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1653,
+    "title": "Image: File/backstage, formats, round-trip and import workflows",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1654,
+    "title": "Cordis capability-scoped server ctx + permission prompts",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1655,
+    "title": "Image: Canvas, tools, options bar, dialogs, menus, keyboard and panels",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1656,
+    "title": "Multipackage root catalog: single version source for shared dependencies",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1657,
+    "title": "Image: Layers, layer styles, history and snapshots",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1658,
+    "title": "Multipackage cleanup: delete @/ alias, shims zero, packages/client/src gone",
+    "labels": ["priority/p1", "status/todo"]
+  },
+  {
+    "number": 1659,
+    "title": "Image: Selections, channels and paths",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1660,
+    "title": "Image: Painting, brush engine, retouching, transform and warp",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1661,
+    "title": "Image: Colour picking, adjustments, colour management and proofing",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1662,
+    "title": "Image: Type, vector shapes and presets",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1663,
+    "title": "Image: Filters gallery and classic filters",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1664,
+    "title": "Image: Camera Raw, HDR, AI/neural, analysis, 3D and video",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1665,
+    "title": "Image: Actions, scripting, workspace, preferences, collaboration and accessibility",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1666,
+    "title": "Image: Core engine, performance, error states and print verification",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1667,
+    "title": "Image: Verification: tool inventory, detail, filters and Camera Raw",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1668,
+    "title": "Image: Verification: scripting API and detail-catalogue surfaces",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1669,
+    "title": "Image: Verification: interactive surfaces, metadata, colour and masking",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1670,
+    "title": "Image: Verification: layers, transform, type, painting, adjustments, retouch, history, filters",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1671,
+    "title": "Sheet: File/backstage, formats and round-trip fidelity",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1672,
+    "title": "Sheet: Grid, editing, clipboard, cells and display",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1673,
+    "title": "Sheet: Formatting: font, alignment, number, styles, themes and custom formats",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1674,
+    "title": "Sheet: Tables, charts, sparklines, filters/slicers/timelines",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1675,
+    "title": "Sheet: Illustrations, text and draw",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1676,
+    "title": "Sheet: Function library, dynamic arrays, names, auditing and calculation",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1677,
+    "title": "Sheet: Get & Transform, queries, sort/filter and data tools",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1678,
+    "title": "Sheet: PivotTables and PivotCharts",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1679,
+    "title": "Sheet: Conditional formatting, validation, protection and review",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1680,
+    "title": "Sheet: Collaboration, accessibility, printing/page setup and keyboard",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1681,
+    "title": "Sheet: Automate/macros, links, performance, limits and error diagnostics",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1682,
+    "title": "Slide: File/backstage, formats and round-trip fidelity",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1683,
+    "title": "Slide: Editing basics: clipboard, slides, media, draw and design",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1684,
+    "title": "Slide: Transitions, animation and slide show",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1685,
+    "title": "Slide: Record and review depth",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1686,
+    "title": "Slide: Views, sections, zoom and window",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1687,
+    "title": "Slide: Shape geometry, fill, outline and effects",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1688,
+    "title": "Slide: Tables and charts",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1689,
+    "title": "Slide: SmartArt, 3D models and morph",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1690,
+    "title": "Slide: Accessibility, printing/handouts, keyboard and macros",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1691,
+    "title": "Slide: Collaboration, co-authoring and comments",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1692,
+    "title": "Slide: Core editor and canvas",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1693,
+    "title": "Music: library sources, residency and ingestion transport remainder",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1694,
+    "title": "LSP: trust prompt, user-defined servers, multi-server, schemas, progress, remote installs, Windows acceptance, tier-2 registry",
+    "labels": ["Backlog"]
+  },
+  {
+    "number": 1695,
+    "title": "VS Code format extended remainder: keybindings document, .code-profile, packaging/.vsix, settings scopes/JSONC, mapping UI, D1/D3-D6",
+    "labels": ["priority/p1", "Backlog"]
+  },
+  {
+    "number": 1696,
+    "title": "Declarative layout remainders: panels as elements, breakpoint variants, placement-settings retirement, catalogue generation + decisions D1-D4",
+    "labels": []
+  },
+  {
+    "number": 1697,
+    "title": "Music: catalogue, acquisition and free remote sources remainder",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1698,
+    "title": "Music: playback engine, queue and shell player surfaces remainder",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1699,
+    "title": "Music: formats, codecs, metadata and artwork remainder",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1700,
+    "title": "Music: library browsing and playlists remainder",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1701,
+    "title": "Music: search, discovery, enrichment and recommendations remainder",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1702,
+    "title": "Music: lyrics and visualizers remainder",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1703,
+    "title": "Music: podcasts, audiobooks and radio remainder",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1704,
+    "title": "Music: social, sharing, devices and remote control remainder",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1705,
+    "title": "Music: audio analysis and DJ/creation tools remainder",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1706,
+    "title": "Video: open/sources, containers and access modules remainder",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1707,
+    "title": "Video: codecs, HDR and frame-handling remainder",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1708,
+    "title": "Video: playback controls, seeking, window and audio output remainder",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1709,
+    "title": "Video: subtitles, captions and server pipeline remainder",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1710,
+    "title": "Video: library, metadata, chapters, menus, effects and interface remainder",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1711,
+    "title": "Video: network streaming, disc, capture, extensions, cast and sout/watch remainder",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1712,
+    "title": "Video: performance, reliability, session and state remainder",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1713,
+    "title": "Video: and-more (beyond VLC) remainder",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1714,
+    "title": "Music: MIDI import/playback, device I/O, piano-roll and controller mapping remainder",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1719,
+    "title": "Replace native selects with DockFlow components and add no-native-components CI gate",
+    "labels": []
+  },
+  {
+    "number": 1721,
+    "title": "Proper no-client-errors CI gate on seeded realistic state",
+    "labels": []
+  },
+  {
+    "number": 1730,
+    "title": "Full codebase audit against canonical-definition and fix-at-root formulations",
+    "labels": []
+  },
+  {
+    "number": 1731,
+    "title": "Encode canonical-definition and fix-the-root formulations as rule and skills",
+    "labels": []
+  },
+  {
+    "number": 1733,
+    "title": "CI runners: dynamic per-job pools on both hosts, canonical definition in .dev, near-immediate VM recovery",
+    "labels": []
+  },
+  {
+    "number": 1735,
+    "title": "Exhaustive client explorer: frontier-empty verification replacing sampled smoke",
+    "labels": []
+  },
+  {
+    "number": 1739,
+    "title": "Remove unrelated separate-track material from DockFlow",
+    "labels": []
+  },
+  {
+    "number": 1741,
+    "title": "Wire Stryker mutation testing per accepted ADR-0038",
+    "labels": []
+  },
+  {
+    "number": 1743,
+    "title": "fix(vector): toolbar tool labels overlap neighbouring actions",
+    "labels": []
+  },
+  {
+    "number": 1744,
+    "title": "fix(diagram): shape palette rail items off-centre when scrollbar appears",
+    "labels": []
+  },
+  {
+    "number": 1745,
+    "title": "fix(vector,diagram): start-align tab and inspector row text",
+    "labels": []
+  },
+  {
+    "number": 1746,
+    "title": "fix(ci): no-client-errors deterministic cases must assert they exercised (fixture/Monaco/layout)",
+    "labels": []
+  },
+  {
+    "number": 1747,
+    "title": "Windows profile: command palette bottom-left with no backdrop blur",
+    "labels": []
+  },
+  {
+    "number": 1748,
+    "title": "Hide main tab bar when no tabs (Windows + macOS profiles): phantom header gap on empty workspace",
+    "labels": []
+  },
+  {
+    "number": 1749,
+    "title": "Custom welcome/empty-area background (image, colour, gradient) plus Windows/macOS wallpapers",
+    "labels": []
+  },
+  {
+    "number": 1750,
+    "title": "Explorer context menu: one canonical registry (sections/groups/file-folder defaults), derived catalogue + Dockflow profile, width variables",
+    "labels": []
+  },
+  {
+    "number": 1751,
+    "title": "Repository icon: register general folder-git glyph in panel-icon registry, point panel + sidebar at it",
+    "labels": []
+  },
+  {
+    "number": 1755,
+    "title": "fix(icons): panel glyphs collapse to Workflow in tabs and panel picker",
+    "labels": []
+  },
+  {
+    "number": 1756,
+    "title": "refactor(tabs): tab list and panel picker share one canonical menu",
+    "labels": []
+  },
+  {
+    "number": 1757,
+    "title": "fix(search): omnibar suggestion highlight is absent/stale",
+    "labels": []
+  },
+  {
+    "number": 1759,
+    "title": "fix(shell): apps button and search are not symmetrical in the activity bar",
+    "labels": []
+  },
+  {
+    "number": 1763,
+    "title": "[Bug] Account menu identity rows and menu submenu rows clip instead of truncating/scrolling within available height",
+    "labels": ["bug", "status/todo"]
+  },
+  {
+    "number": 1764,
+    "title": "[Bug] Settings sidebar column is oversized and hardcoded (w-44), not variable/adjustable",
+    "labels": ["bug", "status/todo"]
+  },
+  {
+    "number": 1770,
+    "title": "Tauri autoupdate ignores update.channel: insider never reaches updater-dev manifest",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1773,
+    "title": "Requirements capability audit: reconstructable definition of the whole app",
+    "labels": []
+  },
+  {
+    "number": 1777,
+    "title": "Document: File/backstage, formats and round-trip fidelity",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1778,
+    "title": "Document: Clipboard, font, paragraph and styles",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1779,
+    "title": "Document: Insert, illustrations, draw and page setup",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1780,
+    "title": "Document: References (contents, notes, citations, index)",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1781,
+    "title": "Document: Mailings (mail merge, envelopes and labels)",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1782,
+    "title": "Document: Review (proofing, comments, tracking, protect)",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1783,
+    "title": "Document: View, fields and sections/headers/footers",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1784,
+    "title": "Document: Tables (structure, editing, design, data)",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1785,
+    "title": "Document: Accessibility, printing, keyboard and macros",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1786,
+    "title": "Document: Collaboration and core editing engine",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1787,
+    "title": "VS Code: Workbench shell, activity bar and sidebar/views",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1788,
+    "title": "VS Code: Explorer, tabs/groups, title/status bar and panel",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1789,
+    "title": "VS Code: Editor core, keybindings and commands",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1790,
+    "title": "VS Code: Source control, run/debug and testing",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1791,
+    "title": "VS Code: Extensions, settings and customisation options",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1792,
+    "title": "VS Code: Themes/icons, command palette/navigation and hard rule",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1793,
+    "title": "VS Code: Terminal, languages/tooling and workspace/files",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1794,
+    "title": "VS Code: Accounts/sync/profiles, chat and accessibility/i18n",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1795,
+    "title": "VS Code: Exact-match visual test",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1796,
+    "title": "3D: File/scenes/data-blocks, import and export",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1797,
+    "title": "3D: Viewport, navigation and display",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1798,
+    "title": "3D: Object mode (add, selection, transforms, collections)",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1799,
+    "title": "3D: Constraints and modifiers",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1800,
+    "title": "3D: Mesh modelling (modes, create/extrude, deform, normals)",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1801,
+    "title": "3D: Curves/surfaces, sculpt and retopology",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1802,
+    "title": "3D: UV, materials/shader editor and baking",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1803,
+    "title": "3D: Geometry nodes, particles/hair and physics",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1804,
+    "title": "3D: Rigging/armature, animation and Grease Pencil sections",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1805,
+    "title": "3D: Render, compositor, video sequencer and motion tracking",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1806,
+    "title": "3D: Scripting/add-ons, workspaces/customisation and keyboard/input",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1807,
+    "title": "3D: Performance, accessibility, i18n and verification",
+    "labels": ["priority/p3", "Backlog"]
+  },
+  {
+    "number": 1808,
+    "title": "VS Code: Profile reconciliation (batch-3 remnants, checklist dedupe)",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1809,
+    "title": "VS Code: git blame editor decoration salvage (PR #1557)",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1810,
+    "title": "VS Code: tasks group/default/hide parsing and default-task selection (PR #1568)",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1811,
+    "title": "VS Code: editor keys next28 defaults and f7 when-clauses (PR #1567)",
+    "labels": ["priority/p2", "Backlog"]
+  },
+  {
+    "number": 1815,
+    "title": "Requirements: checkbox state must match row text",
+    "labels": []
+  },
+  {
+    "number": 1816,
+    "title": "Requirements: remove implementation detail and stale restated counts",
+    "labels": []
+  },
+  {
+    "number": 1817,
+    "title": "Requirements: define native commands, settings sections, tRPC namespaces exactly",
+    "labels": []
+  },
+  {
+    "number": 1818,
+    "title": "File routing: advertised equals openable, derived from registry",
+    "labels": []
+  },
+  {
+    "number": 1819,
+    "title": "Dead commands: wire omnibar mod+l and video menu commands, delete PDF eight",
+    "labels": []
+  },
+  {
+    "number": 1821,
+    "title": "Requirements: live work with no row and Document family conversion",
+    "labels": []
+  },
+  {
+    "number": 1824,
+    "title": "[Bug] Extra spacing on right side of shell, not on left",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1825,
+    "title": "[Bug] Top-bar menubar (File/Edit/View/Window/Help) wraps into fragments and overlaps",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1826,
+    "title": "[Bug] Search/files breadcrumb in top bar collides and text overlaps",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1827,
+    "title": "[Bug] Music/Vector/Image tabs are cramped below content width",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1828,
+    "title": "[Bug] Tab close buttons render as oversized rectangular highlighted boxes",
+    "labels": []
+  },
+  {
+    "number": 1829,
+    "title": "[Bug] Opening folders in sidebar and Explorer does not work",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1831,
+    "title": "[Bug] Top bar jiggles side to side: global-toolbar overflow width feeds its own ResizeObserver",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1833,
+    "title": "[Bug] Image editor canvas mostly black, sometimes appears (WebGPU texture lifecycle)",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1834,
+    "title": "[Bug] Editor: white vertical line through the editor (column ruler mis-coloured from translucent border variable)",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1835,
+    "title": "[Bug] Inconsistent corner radii: panel list, Image highlight, selects, Camera Raw",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1836,
+    "title": "Camera Raw & Merge panel: native-looking selects/sliders inconsistent with rest of UI",
+    "labels": []
+  },
+  {
+    "number": 1837,
+    "title": "[Bug] Image editor tool rail icons clipped/overlapping (rail narrower than its buttons)",
+    "labels": []
+  },
+  {
+    "number": 1838,
+    "title": "Code editor separate app again (reverse Document+Code merge)",
+    "labels": []
+  },
+  {
+    "number": 1840,
+    "title": "fix(ops): supervisor must restart DB on connection reset; install must guarantee embedded-postgres platform package",
+    "labels": []
+  },
+  {
+    "number": 1842,
+    "title": "[Bug] Panel squeezed to narrow strip: text fragments per line, Draw/Select buttons clipped",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1844,
+    "title": "[Bug] KiCad Libraries cards/rows clip labels (Amplifier_Operational, Device)",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1846,
+    "title": "[Request] Cmd+W closes the active tab (Tauri + web fallback, limits named)",
+    "labels": ["enhancement"]
+  },
+  {
+    "number": 1849,
+    "title": "Code editor as separate app again",
+    "labels": []
+  },
+  {
+    "number": 1851,
+    "title": "[Bug] Ask anything model selector truncates model names and red gateway dot is unexplained",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1852,
+    "title": "[Bug] Document status bar wraps inside fixed height and clips, covering shell search / Ctrl+K",
+    "labels": []
+  },
+  {
+    "number": 1853,
+    "title": "[Bug] Dockflow app-version readout truncated in top bar",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1854,
+    "title": "[Bug] Dockflow label in top bar truncated: fixed-content shell elements shrink below content",
+    "labels": []
+  },
+  {
+    "number": 1857,
+    "title": "Secondary panel empty content does not move when panel size is adjusted",
+    "labels": []
+  },
+  {
+    "number": 1858,
+    "title": "[Bug] Solid panel Fillet/Chamfer/Hole sections: native controls, mixed heights/radii, clipping in narrow sidebar",
+    "labels": []
+  },
+  {
+    "number": 1859,
+    "title": "Merge Appearance + Layout editor into the one Settings app",
+    "labels": []
+  },
+  {
+    "number": 1860,
+    "title": "[Bug] Source Control diff shows two vertical scrollbars (Monaco original + modified)",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1862,
+    "title": "fix(terminal): scrollbar inconsistent with canonical scrollbar system",
+    "labels": []
+  },
+  {
+    "number": 1863,
+    "title": "fix(switch): thumb alignment flush/off-centre in every switch",
+    "labels": []
+  },
+  {
+    "number": 1864,
+    "title": "fix(settings): trailing separator at end with nothing below it",
+    "labels": []
+  },
+  {
+    "number": 1865,
+    "title": "[Bug] Explorer input focus highlight is square instead of following the rounded input token",
+    "labels": []
+  },
+  {
+    "number": 1867,
+    "title": "Structural: verdict defects share missing layout-constraint/wrapper/variable/scrollbar systems — fix foundation, not one by one",
+    "labels": []
+  },
+  {
+    "number": 1868,
+    "title": "[Bug] Explorer input focus highlight renders square around the rounded field",
+    "labels": ["bug"]
+  },
+  {
+    "number": 1881,
+    "title": "Terminal: installed apps not found on Windows (env allowlist strips PATHEXT and Windows vars)",
+    "labels": []
+  }
 ]
