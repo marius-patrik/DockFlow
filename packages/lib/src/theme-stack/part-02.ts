@@ -4,7 +4,7 @@ import { profileSettingsFromLayoutDocument } from '../declarative-layout/profile
 import { stackProfileLayoutLayers } from '../declarative-layout/stack-profile-layout-layers';
 import { migrateSettingKeys } from '../migrate-setting-keys';
 import { migrateThemeVars } from '../migrate-theme-vars';
-import { SETTING_DEFAULTS } from '../settings-defaults';
+import { SETTING_DEFAULTS, type SettingKey } from '../settings-defaults';
 import type {
   ProfileFolder,
   ProfileSettingsSnapshot,
@@ -21,7 +21,7 @@ import {
   VIDEO_MANAGED_KEYS,
 } from './part-01';
 
-export const THEME_MANAGED_KEYS: readonly string[] = [
+export const THEME_MANAGED_KEYS: readonly SettingKey[] = [
   // layout
   'appearance.density',
   'appearance.densityChrome',
@@ -337,7 +337,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   // video preferences (video.json layer)
   ...VIDEO_MANAGED_KEYS,
 ];
-export const MANAGED = new Set(THEME_MANAGED_KEYS);
+export const MANAGED: ReadonlySet<string> = new Set(THEME_MANAGED_KEYS);
 
 /** Schema defaults: the diff baseline before any stack was ever applied. */
 export const SCHEMA_DEFAULTS: Record<string, unknown> = SETTING_DEFAULTS;

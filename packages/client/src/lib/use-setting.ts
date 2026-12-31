@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import type { SettingKey } from '@/lib/settings-defaults';
 import { settingsState } from './settings';
 import { subscribeSettings } from './subscribe-settings';
 
@@ -8,7 +9,7 @@ import { subscribeSettings } from './subscribe-settings';
  * previously a global version counter re-rendered every subscriber in the
  * shell on any settings write.
  */
-export function useSetting<T = unknown>(key: string): T {
+export function useSetting<T = unknown>(key: SettingKey): T {
   return useSyncExternalStore(
     subscribeSettings,
     () => settingsState.currentValues[key] as T,
