@@ -13,8 +13,8 @@ import {
 } from '@dockflow/plugin-document/functions/document';
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
-import { openPanel, type PanelId } from '@/lib/layout';
 import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
+import { openPanel, type PanelId } from '@/lib/layout';
 import { type RouterInputs, type RouterOutputs, useTRPCClient } from '@/lib/trpc';
 import { registerMonacoClipboard } from '../lib/register-monaco-clipboard';
 import { useMonacoOptions } from '../lib/use-monaco-options';

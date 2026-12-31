@@ -283,10 +283,13 @@ export default {
       },
       code: {
         title: 'Kód',
-        summary: 'Editor kódu Monaco jako vlastní aplikace s prázdným bufferem připraveným k psaní.',
-        point1: 'Začněte psát do nepojmenovaného bufferu; koncept přežije obnovení, dokud ho neuložíte.',
+        summary:
+          'Editor kódu Monaco jako vlastní aplikace s prázdným bufferem připraveným k psaní.',
+        point1:
+          'Začněte psát do nepojmenovaného bufferu; koncept přežije obnovení, dokud ho neuložíte.',
         point2: 'Uložit jako zapíše buffer na cestu a otevře ho jako běžnou záložku souboru.',
-        point3: 'Soubory otevřené z Průzkumníka dostanou vlastní záložky editoru s jazykovými nástroji.',
+        point3:
+          'Soubory otevřené z Průzkumníka dostanou vlastní záložky editoru s jazykovými nástroji.',
       },
       sheet: {
         title: 'Tabulka',

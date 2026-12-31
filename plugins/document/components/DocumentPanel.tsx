@@ -638,7 +638,6 @@ export function DocumentPanel(props: { api?: { id: string } }) {
     menus: {
       view: [
         {
-        {
           id: 'document.app-mode.code',
           label: t('document.appModeCode', 'Code'),
           icon: Code2,
