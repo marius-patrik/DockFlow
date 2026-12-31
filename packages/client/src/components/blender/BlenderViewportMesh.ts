@@ -260,7 +260,10 @@ export function meshGeometry(
  * no hardcoded canvas palette — profiles/themes recolour the viewport
  * like Monaco/xterm; fallbacks only for unparseable vars). */
 export function viewportPalette() {
-  const v = (name: string, fallback: string) => themeColorHex(name, fallback);
+  // THREE.Color rejects 8-digit alpha hex (#ffffff1a); canvas palette
+  // colours are opaque, so strip the alpha channel themeColorHex keeps.
+  const v = (name: string, fallback: string) =>
+    themeColorHex(name, fallback).replace(/^#([0-9a-f]{6})[0-9a-f]{2}$/i, '#$1');
   return {
     background: v('--background', '#1a1a1a'),
     gridMajor: v('--muted-foreground', '#444444'),
