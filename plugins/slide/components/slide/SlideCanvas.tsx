@@ -1,7 +1,16 @@
-import { type PointerEvent as ReactPointerEvent, type RefObject, useRef } from 'react';
+import { type PointerEvent as ReactPointerEvent, type RefObject, useRef, useState } from 'react';
+import { isInk } from '../../functions/is-ink';
+import { lassoSelectIds } from '../../functions/lasso-select-ids';
+import { makeInkShape } from '../../functions/make-ink-shape';
+import { pointErase } from '../../functions/point-erase';
+import { replayPointsAt } from '../../functions/replay-points-at';
+import { rulerSnap } from '../../functions/ruler-snap';
 import { SLIDE_FONT_SIZE } from '../../functions/slide-font';
+import type { InkPoint } from '../../functions/slide-ink';
 import { eraseNearestDivider } from '../../functions/slide-insert';
 import type { Slide, SlideDeck, SlideShape } from '../../functions/slide-model';
+import { strokeEraseIds } from '../../functions/stroke-erase-ids';
+import type { DrawState } from './SlideDrawSection';
 import type { DrawTableState } from './SlideInsertSection';
 import { SlideShapeView } from './SlideShapeView';
 
@@ -34,6 +43,12 @@ export interface SlideCanvasProps {
   /** Draw Table overlay state (slice 10); absent when not drawing. */
   drawTable?: DrawTableState;
   onDrawTable?: (state: DrawTableState) => void;
+  /** Draw ink state (slice 11, §4); absent when not drawing. */
+  draw?: DrawState;
+  onDraw?: (state: DrawState) => void;
+  onAddShape?: (shape: SlideShape) => void;
+  onMutateShapes?: (fn: (shapes: SlideShape[]) => SlideShape[]) => void;
+  onSelectShapes?: (ids: string[]) => void;
   canvasRef: RefObject<HTMLDivElement | null>;
   onPointerDown: (
     e: ReactPointerEvent,
@@ -86,6 +101,129 @@ function SlideFooter({
   );
 }
 
+/** Draw ink capture overlay (slice 11, §4): pen/highlighter/pencil and
+ * freeform strokes, stroke/point erasers, lasso select and the ruler,
+ * wired to the slide-ink engine. Rendered only while a draw tool is
+ * armed; pointer capture keeps the stroke on the canvas. */
+function DrawInkOverlay(props: {
+  deck: SlideDeck;
+  target: Slide;
+  draw: DrawState;
+  onDraw?: ((state: DrawState) => void) | undefined;
+  onAddShape?: ((shape: SlideShape) => void) | undefined;
+  onMutateShapes?: ((fn: (shapes: SlideShape[]) => SlideShape[]) => void) | undefined;
+  onSelectShapes?: ((ids: string[]) => void) | undefined;
+}) {
+  const { deck, target, draw, onDraw, onAddShape, onMutateShapes, onSelectShapes } = props;
+  const [liveStroke, setLiveStroke] = useState<InkPoint[]>([]);
+  const liveStrokeRef = useRef<InkPoint[]>([]);
+  const strokeStartRef = useRef(0);
+  const setStroke = (points: InkPoint[]) => {
+    liveStrokeRef.current = points;
+    setLiveStroke(points);
+  };
+  return (
+    <div
+      className="absolute inset-0 z-20 cursor-crosshair touch-none"
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        if (draw.stylusOnly && e.pointerType !== 'pen') return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        strokeStartRef.current = performance.now();
+        const r = e.currentTarget.getBoundingClientRect();
+        const point: InkPoint = {
+          x: ((e.clientX - r.left) / r.width) * deck.widthIn,
+          y: ((e.clientY - r.top) / r.height) * deck.heightIn,
+          pressure: e.pressure || 0.5,
+          tiltX: e.tiltX ?? 0,
+          tiltY: e.tiltY ?? 0,
+          t: 0,
+        };
+        if (draw.tool === 'stroke-eraser') {
+          const ids = strokeEraseIds(target.shapes, point.x, point.y);
+          if (ids.length) onMutateShapes?.((shapes) => shapes.filter((sh) => !ids.includes(sh.id)));
+        } else if (draw.tool === 'point-eraser') {
+          onMutateShapes?.((shapes) =>
+            shapes.flatMap((sh) => (isInk(sh) ? pointErase(sh, point.x, point.y) : [sh])),
+          );
+        }
+        setStroke([point]);
+      }}
+      onPointerMove={(e) => {
+        if (!liveStrokeRef.current.length) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const point: InkPoint = {
+          x: ((e.clientX - r.left) / r.width) * deck.widthIn,
+          y: ((e.clientY - r.top) / r.height) * deck.heightIn,
+          pressure: e.pressure || 0.5,
+          tiltX: e.tiltX ?? 0,
+          tiltY: e.tiltY ?? 0,
+          t: performance.now() - strokeStartRef.current,
+        };
+        if (draw.tool === 'stroke-eraser') {
+          const ids = strokeEraseIds(target.shapes, point.x, point.y);
+          if (ids.length) onMutateShapes?.((shapes) => shapes.filter((sh) => !ids.includes(sh.id)));
+        } else if (draw.tool === 'point-eraser') {
+          onMutateShapes?.((shapes) =>
+            shapes.flatMap((sh) => (isInk(sh) ? pointErase(sh, point.x, point.y) : [sh])),
+          );
+        }
+        setStroke([...liveStrokeRef.current, point]);
+      }}
+      onPointerCancel={() => setStroke([])}
+      onPointerUp={() => {
+        const points = liveStrokeRef.current;
+        setStroke([]);
+        const first = points[0];
+        const last = points[points.length - 1];
+        if (points.length < 2 || !draw.tool || !first || !last) return;
+        if (draw.tool === 'lasso') {
+          onSelectShapes?.(lassoSelectIds(target.shapes, points));
+        } else if (draw.tool === 'ruler') {
+          const snapped = rulerSnap(first, last);
+          onAddShape?.(makeInkShape([first, snapped.end], draw.pen));
+          onDraw?.({
+            ...draw,
+            rulerReadout: `Ruler: ${snapped.angleDeg}°, ${snapped.lengthIn} in`,
+          });
+        } else if (
+          draw.tool === 'pen' ||
+          draw.tool === 'highlighter' ||
+          draw.tool === 'pencil' ||
+          draw.tool === 'freeform'
+        ) {
+          onAddShape?.(
+            makeInkShape(
+              points,
+              { ...draw.pen, tool: draw.tool === 'freeform' ? 'pen' : draw.tool },
+              draw.tool === 'freeform',
+            ),
+          );
+        }
+      }}
+    >
+      {liveStroke.length > 1 && (
+        <svg
+          className="absolute inset-0 h-full w-full"
+          viewBox={`0 0 ${deck.widthIn} ${deck.heightIn}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <polyline
+            points={liveStroke.map((pt) => `${pt.x},${pt.y}`).join(' ')}
+            fill="none"
+            stroke={draw.tool === 'lasso' ? 'var(--ring)' : draw.pen.color}
+            strokeWidth={(draw.tool === 'lasso' ? 1.5 : draw.pen.widthPt) / 72}
+            strokeDasharray={draw.tool === 'lasso' ? '0.08 0.05' : undefined}
+            strokeLinecap="round"
+            opacity={draw.pen.opacity}
+          />
+        </svg>
+      )}
+    </div>
+  );
+}
+
 export function SlideCanvas(props: SlideCanvasProps) {
   const {
     deck,
@@ -104,6 +242,11 @@ export function SlideCanvas(props: SlideCanvasProps) {
     spellcheck,
     drawTable,
     onDrawTable,
+    draw,
+    onDraw,
+    onAddShape,
+    onMutateShapes,
+    onSelectShapes,
     canvasRef,
     onPointerDown,
     onBackgroundPointerDown,
@@ -134,7 +277,11 @@ export function SlideCanvas(props: SlideCanvasProps) {
       onPointerDown={interactive ? onBackgroundPointerDown : undefined}
     >
       <style>{`@keyframes slide-fade{from{opacity:0}to{opacity:1}}@keyframes slide-push{from{transform:translateX(6%);opacity:.4}to{transform:none;opacity:1}}@keyframes slide-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes slide-zoom{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}@keyframes slide-split{from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(0 0 0 0)}}`}</style>
-      {target.shapes.map((shape) => {
+      {target.shapes.map((rawShape) => {
+        const shape =
+          interactive && draw?.replayAtMs != null && isInk(rawShape)
+            ? { ...rawShape, inkPoints: replayPointsAt(rawShape, draw.replayAtMs) }
+            : rawShape;
         const animated = shape.animation.effect !== 'none';
         if (animated && shape.animation.start === 'on-click') clickSeen += 1;
         const revealed =
@@ -250,6 +397,18 @@ export function SlideCanvas(props: SlideCanvasProps) {
             </div>
           )}
         </div>
+      )}
+
+      {interactive && draw?.tool && (
+        <DrawInkOverlay
+          deck={deck}
+          target={target}
+          draw={draw}
+          onDraw={onDraw}
+          onAddShape={onAddShape}
+          onMutateShapes={onMutateShapes}
+          onSelectShapes={onSelectShapes}
+        />
       )}
       <SlideFooter deck={deck} fontScale={fontScale} index={index} />
     </div>
