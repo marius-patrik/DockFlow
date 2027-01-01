@@ -46,8 +46,12 @@ describe('settings tab deep-link (setup pick-a-look)', () => {
     expect(checklist.callArgs).toContain("openPanel('settings')");
     const panel = structure('plugins/preferences/components/use-settings-panel.tsx');
     expect(panel.callArgs).toContain('consumePendingSettingsTab()');
+    // Nav derives from the canonical one-app definition, where the
+    // Profiles & themes view is enumerated once.
+    const definition = structure('packages/lib/src/settings-app.ts');
+    expect(definition.stringProperties.label).toContain('Profiles & themes');
+    expect(definition.stringProperties.id).toContain('profiles');
     const nav = structure('plugins/preferences/components/settings-nav-items.ts');
-    expect(nav.stringProperties.label).toContain('Profiles & themes');
-    expect(nav.comparisons).toContain("tab === 'profiles'");
+    expect(nav.calls).toContain('SETTINGS_APP_VIEWS.filter');
   });
 });

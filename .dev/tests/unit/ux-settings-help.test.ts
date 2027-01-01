@@ -4,7 +4,6 @@ import { settingsNavItems } from '../../../plugins/preferences/components/settin
 
 function navLabels(grouping: 'intent' | 'flat' | 'alphabetical') {
   return settingsNavItems({
-    surface: 'preferences',
     grouping,
     tab: 'form',
     query: '',
@@ -37,13 +36,13 @@ describe('settings nav grouping setting (UX §15, everything configurable)', () 
     expect(groups.filter((g) => g === 'More')).toEqual([]);
   });
 
-  test('flat grouping keeps schema order under the surface heading', () => {
+  test('flat grouping keeps schema order under the Preferences heading', () => {
     const labels = navLabels('flat');
     expect(labels[0]).toBe('Preferences/General');
     expect(labels.every((label) => label.startsWith('Preferences/'))).toBe(true);
   });
 
-  test('alphabetical grouping sorts section titles under the surface heading', () => {
+  test('alphabetical grouping sorts section titles under the Preferences heading', () => {
     const titles = navLabels('alphabetical').map((label) => label.split('/')[1] ?? '');
     expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b)));
     expect(titles[0]).toBe('Agent');

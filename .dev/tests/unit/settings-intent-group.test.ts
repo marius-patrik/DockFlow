@@ -1,20 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { sectionBelongsToSurface } from '@/lib/section-belongs-to-surface';
+import { APPEARANCE_SECTION_IDS } from '@/lib/settings-app';
 import { settingsIntentGroup } from '@/lib/settings-intent-group';
 import { settingsIntentRank } from '@/lib/settings-intent-rank';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 
 describe('settings IA grouped by user intent (UX §15)', () => {
   test('every schema section has an intent group and groups stay contiguous in nav order', () => {
-    for (const surface of ['preferences', 'appearance'] as const) {
-      const sections = SETTINGS_SCHEMA.sections
-        .filter((section) => sectionBelongsToSurface(section.id, surface))
-        .sort((a, b) => settingsIntentRank(a.id) - settingsIntentRank(b.id));
-      const groups = sections.map((section) => settingsIntentGroup(section.id));
-      expect(groups.filter((g) => g === 'More')).toEqual([]);
-      // Each group appears in one contiguous run, so its header renders once.
-      expect(new Set(groups).size).toBe(groups.filter((g, i) => g !== groups[i - 1]).length);
-    }
+    // One Settings app: every section in a single nav, groups contiguous.
+    const sections = [...SETTINGS_SCHEMA.sections].sort(
+      (a, b) => settingsIntentRank(a.id) - settingsIntentRank(b.id),
+    );
+    const groups = sections.map((section) => settingsIntentGroup(section.id));
+    expect(groups.filter((g) => g === 'More')).toEqual([]);
+    // Each group appears in one contiguous run, so its header renders once.
+    expect(new Set(groups).size).toBe(groups.filter((g, i) => g !== groups[i - 1]).length);
   });
 
   test('intent groups name what the user came to do', () => {
@@ -29,7 +28,7 @@ describe('settings IA grouped by user intent (UX §15)', () => {
     expect(settingsIntentGroup('labs')).toBe('Experimental');
   });
 
-  test('fields live in the section matching their intent, on the owning surface', () => {
+  test('fields live in the section matching their intent', () => {
     const sectionOf = (key: string) =>
       SETTINGS_SCHEMA.sections.find((section) => section.fields.some((field) => field.key === key))
         ?.id;
@@ -53,9 +52,9 @@ describe('settings IA grouped by user intent (UX §15)', () => {
     expect(sectionOf('debug.toolBarLocation')).toBe('editor');
     expect(sectionOf('debug.openDebug')).toBe('editor');
     expect(sectionOf('chat.commandCenterEnabled')).toBe('agent');
-    // The Appearance surface holds only look/layout fields after the audit.
+    // The Appearance/Layout sections hold only look/layout fields.
     const appearanceKeys = SETTINGS_SCHEMA.sections
-      .filter((section) => sectionBelongsToSurface(section.id, 'appearance'))
+      .filter((section) => (APPEARANCE_SECTION_IDS as readonly string[]).includes(section.id))
       .flatMap((section) => section.fields.map((field) => field.key));
     expect(appearanceKeys.filter((k) => k.startsWith('telemetry.'))).toEqual([]);
     expect(appearanceKeys).toContain('workbench.preferredDarkColorTheme');

@@ -31,12 +31,12 @@ describe('PR screenshot surface planning', () => {
     expect(plan.omitted).toEqual([]);
   });
 
-  test('theme and settings changes capture shell, Appearance and Preferences', () => {
+  test('theme and settings changes capture shell and the one Preferences app', () => {
     const plan = planScreenshots([
       'packages/client/src/index.css',
       'plugins/preferences/components/ThemeSection.tsx',
     ]);
-    expect(plan.surfaces.map((s) => s.id)).toEqual(['shell', 'preferences', 'appearance']);
+    expect(plan.surfaces.map((s) => s.id)).toEqual(['shell', 'preferences']);
   });
 
   test('non-UI changes plan no screenshots', () => {

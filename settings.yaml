@@ -109,7 +109,7 @@ sections:
         default: true
       - key: general.settingsNavGrouping
         label: Preferences navigation grouping
-        description: How the Preferences and Appearance section lists are organised — grouped by what you came to change, one flat list, or alphabetical.
+        description: How the Preferences section list (Appearance and Layout included) is organised — grouped by what you came to change, one flat list, or alphabetical.
         type: select
         default: intent
         options:
@@ -119,6 +119,15 @@ sections:
             value: flat
           - label: Alphabetical
             value: alphabetical
+      - key: general.settingsNavWidth
+        label: Preferences navigation width
+        description: Width of the Preferences navigation column in pixels. Drag the column edge, use the arrow keys on it, or set it here; double-clicking the edge resets it.
+        type: slider
+        unit: " px"
+        default: 176
+        min: 140
+        max: 320
+        step: 4
       - key: general.notificationsDoNotDisturb
         label: Do not disturb
         description: Suppress toast notifications; they still collect in the notification centre (status-bar bell) with an unread count.

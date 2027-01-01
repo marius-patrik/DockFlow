@@ -6,7 +6,12 @@
  */
 
 import { terminalSessionNumber } from '@dockflow/lib/terminal-sessions/terminal-session-number';
-import { documentPathFromPanelId } from '@dockflow/plugin-document/functions/document';
+import {
+  DOCUMENT_FILE_COMPONENT,
+  documentPathFromPanelId,
+  LEGACY_PDF_FILE_COMPONENT,
+} from '@dockflow/plugin-document/functions/document';
+import type { SettingsPanelProps } from '@dockflow/plugin-preferences/components/SettingsPanel';
 import {
   isTerminalPanelId,
   TERMINAL_SESSION_COMPONENT,
@@ -305,30 +310,14 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
         .then((module) => ({ default: module.SettingsPanel })),
     loadingLabel: 'Loading preferences…',
   },
-  appearance: {
-    id: 'appearance',
-    titleKey: 'appearance',
-    loader: () =>
-      import('@/store/register-appearance-host')
-        .then(() => import('@dockflow/plugin-appearance/components/AppearancePanel'))
-        .then((module) => ({ default: module.AppearancePanel })),
-    loadingLabel: 'Loading appearance…',
-  },
-  layout: {
-    id: 'layout',
-    titleKey: 'layoutEditor.title',
-    loader: () =>
-      import('@/store/register-shell-host')
-        .then(() => import('@dockflow/plugin-layout/components/LayoutEditorPanel'))
-        .then((module) => ({ default: module.LayoutEditorPanel })),
-    loadingLabel: 'Loading layout editor…',
-  },
 };
 
 /** Dynamic panel sources, keyed by the id pattern that selects them.
  * The legacy Code panel (`editor`, saved layouts) restores as the Code
  * app; the legacy PDF panel restores as Document
- * (see .agents/requirements/document-code-merge.md). */
+ * (see .agents/requirements/document-code-merge.md). Legacy Appearance
+ * / Layout editor panels restore as the one Settings app at the
+ * matching section/view (settings-app.ts).
 export const DYNAMIC_PANEL_SOURCES = {
   browserPage: {
     loader: () =>
@@ -372,6 +361,30 @@ export const DYNAMIC_PANEL_SOURCES = {
         .then((module) => ({ default: module.EditorFilePanel })),
     loadingLabel: 'Loading Monaco…',
   },
+  legacyAppearance: {
+    loader: () =>
+      import('@/store/register-preferences-host')
+        .then(() => import('@dockflow/plugin-preferences/components/SettingsPanel'))
+        .then((module) => ({
+          default: () =>
+            createElement(module.SettingsPanel as ComponentType<SettingsPanelProps>, {
+              initialSectionId: 'appearance',
+            }),
+        })),
+    loadingLabel: 'Loading preferences…',
+  },
+  legacyLayout: {
+    loader: () =>
+      import('@/store/register-preferences-host')
+        .then(() => import('@dockflow/plugin-preferences/components/SettingsPanel'))
+        .then((module) => ({
+          default: () =>
+            createElement(module.SettingsPanel as ComponentType<SettingsPanelProps>, {
+              initialView: 'layout-editor',
+            }),
+        })),
+    loadingLabel: 'Loading preferences…',
+  },
   terminalSession: {
     loader: () =>
       import('@/store/register-terminal-host')
@@ -404,6 +417,10 @@ function panelSourceForId(id: string): { source: PanelSource; boundaryLabel: str
     return { source: DYNAMIC_PANEL_SOURCES.terminalSession, boundaryLabel: panelTitle(id) };
   if (id === 'editor') return { source: DYNAMIC_PANEL_SOURCES.legacyCode, boundaryLabel: 'Panel' };
   if (id === 'pdf') return { source: DYNAMIC_PANEL_SOURCES.legacyDocument, boundaryLabel: 'Panel' };
+  if (id === 'appearance')
+    return { source: DYNAMIC_PANEL_SOURCES.legacyAppearance, boundaryLabel: panelTitle(id) };
+  if (id === 'layout')
+    return { source: DYNAMIC_PANEL_SOURCES.legacyLayout, boundaryLabel: panelTitle(id) };
   return null;
 }
 
@@ -516,10 +533,7 @@ function RegistryPanel(props: IDockviewPanelProps) {
 /** Component map for DockviewReact (component name === panel id, plus the
  * dynamic per-file editor component; saved layouts restore editor:<path>
  * panels through it, with the path in params). Every key renders through
- * RegistryPanel, which resolves the panel source from the instance id.
- * Keys derive from DOCKVIEW_COMPONENT_NAMES, defined in the leaf
- * panel-ids.ts so layout/blob.ts can read the same list at module top
- * level without cycling through this registry (#1730). */
+ * RegistryPanel, which resolves the panel source from the instance id. */
 export const dockviewComponents: Record<
   string,
   FunctionComponent<IDockviewPanelProps>
@@ -600,6 +614,8 @@ export function panelTitle(id: string): string {
     return number !== null && number >= 2 ? `${i18n.t('terminal')} ${number}` : i18n.t('terminal');
   }
   if (id === 'editor') return i18n.t('document.appModeCode');
+  // Legacy Appearance / Layout editor tabs are the one Settings app.
+  if (id === 'appearance' || id === 'layout') return i18n.t('settings');
   const definition = PANEL_REGISTRY[id as PanelId];
   return definition ? i18n.t(definition.titleKey) : id;
 }

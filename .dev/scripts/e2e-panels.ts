@@ -40,8 +40,6 @@ const PANEL_TITLES: Record<PanelId, string> = {
   music: 'Music',
   video: 'Video',
   settings: 'Preferences',
-  layout: 'Layout',
-  appearance: 'Appearance',
 };
 
 const PANEL_PROBES: Record<PanelId, string> = {
@@ -70,9 +68,7 @@ const PANEL_PROBES: Record<PanelId, string> = {
   // Preferences/Appearance probes are nav labels only that surface owns
   // (settings-surface partition), so a blank panel or the wrong surface
   // cannot pass on the panel title alone (TODO rows 6-7).
-  settings: 'Keybindings',
-  layout: 'Layout',
-  appearance: 'Profiles & themes',
+  settings: 'Profiles & themes',
 };
 
 export const E2E_PANELS: E2ePanel[] = PANEL_IDS.map((id) => ({

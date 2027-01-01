@@ -17,6 +17,7 @@ import { applyShellLayout } from '@/lib/apply-shell-layout';
 import { computedThemeVar } from '@/lib/computed-theme-var';
 import { closePanelById, floatPanelById, openPanel } from '@/lib/layout';
 import { TAB_BAR_SELECTION_ID } from '@/lib/layout-edit-forms';
+import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
 import {
   findShellInstance,
   SHELL_ELEMENT_MAP,
@@ -38,17 +39,23 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  // The layout editor is a real tab (`layout` panel): entering edit
-  // mode opens it as a floating window by default (an already-floating
-  // editor stays where it is; a docked one floats), leaving edit mode
-  // closes it. It remains a normal tab while open — dock, split, pin.
+  // The Layout editor is a view of the one Settings app: entering edit
+  // mode opens that app at its Layout editor view — floating when it
+  // was not already open, revealed in place when it was. Leaving edit
+  // mode closes the app only when edit mode opened it; a Settings tab
+  // the user already had stays open.
   const wasEditMode = useRef(false);
+  const editModeOpenedSettings = useRef(false);
   useEffect(() => {
     if (editMode && !wasEditMode.current) {
-      openPanel('layout');
-      floatPanelById('layout', { width: 400, height: window.innerHeight - 24 });
+      const alreadyOpen = useAppStore.getState().panelIds.includes('settings');
+      editModeOpenedSettings.current = !alreadyOpen;
+      requestSettingsTab('layout-editor');
+      openPanel('settings');
+      if (!alreadyOpen) floatPanelById('settings', { width: 760, height: window.innerHeight - 24 });
     } else if (!editMode && wasEditMode.current) {
-      closePanelById('layout');
+      if (editModeOpenedSettings.current) closePanelById('settings');
+      editModeOpenedSettings.current = false;
     }
     wasEditMode.current = editMode;
   }, [editMode]);
@@ -66,8 +73,9 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
       const target = event.target as HTMLElement | null;
       if (!target?.closest('.dv-tabs-and-actions-container')) return;
       if (target.closest('[data-shell-edit-panel]')) return;
-      // The layout editor's own floating tab bar is not the shell tab bar.
-      if (target.closest('.dv-groupview')?.querySelector('[data-panel-id="layout"]')) return;
+      // The Settings app's own floating tab bar (Layout editor view)
+      // is not the shell tab bar.
+      if (target.closest('.dv-groupview')?.querySelector('[data-panel-id="settings"]')) return;
       event.preventDefault();
       event.stopPropagation();
       useAppStore.getState().setSelectedShellInstance(TAB_BAR_SELECTION_ID);
@@ -79,7 +87,7 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
       const target = event.target as HTMLElement | null;
       if (!target?.closest('.dv-tabs-and-actions-container')) return;
       if (target.closest('[data-shell-edit-panel]')) return;
-      if (target.closest('.dv-groupview')?.querySelector('[data-panel-id="layout"]')) return;
+      if (target.closest('.dv-groupview')?.querySelector('[data-panel-id="settings"]')) return;
       dragStart = { x: event.clientX, y: event.clientY };
     };
     const onPointerUp = (event: PointerEvent) => {

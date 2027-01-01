@@ -23,7 +23,7 @@ Rules that govern this document: <!-- req:styling-engine-0003 -->
   registered (theme editor or settings.yaml), is consumed by the
   shared component, and a profile or test exercises it.
 
-Current state: theme-var registry (`packages/client/src/lib/theme-registry/`), `settings.yaml` schema, 8 built-in profiles (`.data/resourcepacks/{dockflow,macos,windows,windows-xp,vscode,claude,chatgpt,zed}/`, each a folder of layer JSONs), shell-layout regions with hidden-region support, settings scoped per profile. Appearance owns all appearance settings; Preferences holds the rest. Everything configurable; defect counts zero in CI, no budgets/baselines. <!-- req:styling-engine-0008 -->
+Current state: theme-var registry (`packages/client/src/lib/theme-registry/`), `settings.yaml` schema, 8 built-in profiles (`.data/resourcepacks/{dockflow,macos,windows,windows-xp,vscode,claude,chatgpt,zed}/`, each a folder of layer JSONs), shell-layout regions with hidden-region support, settings scoped per profile. The one Settings app (Preferences) owns all settings, appearance included. Everything configurable; defect counts zero in CI, no budgets/baselines. <!-- req:styling-engine-0008 -->
 
 <!-- req:styling-engine-0009 -->
 

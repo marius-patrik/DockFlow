@@ -38,6 +38,9 @@ registerShellHost({
   subscribeSelectedShellInstance: (listener) =>
     useAppStore.subscribe((state) => listener(state.selectedShellInstance)),
   setShellEditMode: (edit) => useAppStore.getState().setShellEditMode(edit),
+  shellEditMode: () => useAppStore.getState().shellEditMode,
+  subscribeShellEditMode: (listener) =>
+    useAppStore.subscribe((state) => listener(state.shellEditMode)),
   zenMode: () => useAppStore.getState().zenMode,
   subscribeZenMode: (listener) => useAppStore.subscribe((state) => listener(state.zenMode)),
   omnibarVisible: () => {

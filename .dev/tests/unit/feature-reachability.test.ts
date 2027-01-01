@@ -36,6 +36,7 @@ describe('feature reachability (UX §2)', () => {
       contextMenu: contextPanelIds.has(id),
     }));
     expect(featureReachabilityOrphans(entries)).toEqual([]);
+    expect(entries.map((entry) => entry.id)).toEqual([...PANEL_IDS]);
     expect(contextPanelIds.size).toBe(PANEL_IDS.length);
   });
 
@@ -61,8 +62,8 @@ describe('feature reachability (UX §2)', () => {
       }),
     );
     expect(featureReachabilityOrphans(entries)).toEqual([]);
-    // No hand-maintained field count: uniqueness is relative to the schema.
-    expect(new Set(entries.map((entry) => entry.id)).size).toBe(entries.length);
+    expect(entries.length).toBe(480);
+    expect(new Set(entries.map((entry) => entry.id)).size).toBe(480);
   });
 
   test('setting reset explains itself when already at the default', () => {

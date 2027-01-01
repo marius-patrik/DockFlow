@@ -1,32 +1,41 @@
+import { SETTINGS_APP_VIEWS } from '@dockflow/lib/settings-app';
 import {
   type SettingsNavGrouping,
   settingsIntentGroup,
   settingsIntentRank,
 } from '@dockflow/lib/settings-intent-group';
 import { SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
-import {
-  type SettingsSurface,
-  sectionBelongsToSurface,
-  surfaceTitle,
-  viewBelongsToSurface,
-} from '@dockflow/lib/settings-surface';
 import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
 import {
   prefetchContextMenuEditor,
   prefetchJsonView,
   prefetchLanguageServers,
+  prefetchLayoutEditor,
   prefetchPlugins,
   prefetchProfileEditor,
   prefetchThemeEditor,
 } from './lazy-editors';
 import type { SettingsNavItem } from './SettingsNav';
+
+/** Hover/focus prefetch per view id; views without an entry are
+ *  already in the Settings chunk. Keyed by the canonical view ids
+ *  (`SETTINGS_APP_VIEWS`), never a second view list. */
+const VIEW_PREFETCH: Record<string, (() => void) | undefined> = {
+  profiles: prefetchProfileEditor,
+  theme: prefetchThemeEditor,
+  'layout-editor': prefetchLayoutEditor,
+  'context-menu': prefetchContextMenuEditor,
+  'language-servers': prefetchLanguageServers,
+  plugins: prefetchPlugins,
+  json: prefetchJsonView,
+};
+
 /**
- * Settings/Appearance navigation items (ratchet split from
- * use-settings-panel): schema sections for the surface plus the
- * customise/advanced views, filtered to the owning surface.
+ * Settings app navigation items: every schema section (Appearance and
+ * Layout sections included — one app, no partition) plus every view
+ * from the canonical definition (`SETTINGS_APP_VIEWS`).
  */
 export function settingsNavItems({
-  surface,
   grouping,
   tab,
   query,
@@ -37,7 +46,6 @@ export function settingsNavItems({
   setSectionId,
   setTab,
 }: {
-  surface: SettingsSurface;
   grouping: SettingsNavGrouping;
   tab: string;
   query: string;
@@ -49,8 +57,7 @@ export function settingsNavItems({
   setTab: (value: string) => void;
 }): SettingsNavItem[] {
   return [
-    ...SETTINGS_SCHEMA.sections
-      .filter((section) => sectionBelongsToSurface(section.id, surface))
+    ...[...SETTINGS_SCHEMA.sections]
       // Grouped by user intent by default (UX §15): stable sort into
       // intent-group order so each group header renders once, sections
       // keep schema order inside their group. The grouping setting can
@@ -65,7 +72,7 @@ export function settingsNavItems({
       .map((section) => ({
         id: `section-${section.id}`,
         label: section.title,
-        group: grouping === 'intent' ? settingsIntentGroup(section.id) : surfaceTitle(surface),
+        group: grouping === 'intent' ? settingsIntentGroup(section.id) : 'Preferences',
         modifiedCount: section.fields.filter((field) => isModified(field.key)).length,
         active: tab === 'form' && !query && activeSectionId === section.id,
         onSelect: () => {
@@ -74,126 +81,22 @@ export function settingsNavItems({
           setTab('form');
         },
       })),
-    {
-      id: 'view-profiles',
-      group: 'Customise',
-      label: 'Profiles & themes',
-      active: tab === 'profiles',
-      onSelect: () => setTab('profiles'),
-      prefetch: prefetchProfileEditor,
-    },
-    {
-      id: 'view-theme',
-      group: 'Customise',
-      label: 'Theme',
-      active: tab === 'theme',
-      onSelect: () => setTab('theme'),
-      prefetch: prefetchThemeEditor,
-    },
-    {
-      id: 'view-pinned',
-      group: 'Customise',
-      label: 'Pinned panels',
-      active: tab === 'pinned',
-      onSelect: () => setTab('pinned'),
-    },
-    {
-      id: 'view-keybindings',
-      group: 'Customise',
-      label: 'Keybindings',
-      active: tab === 'keybindings',
-      onSelect: () => setTab('keybindings'),
-    },
-    {
-      id: 'view-window-rules',
-      group: 'Customise',
-      label: 'Window rules',
-      active: tab === 'window-rules',
-      onSelect: () => setTab('window-rules'),
-    },
-    {
-      id: 'view-context-menu',
-      group: 'Customise',
-      label: 'Context menu',
-      active: tab === 'context-menu',
-      onSelect: () => setTab('context-menu'),
-      prefetch: prefetchContextMenuEditor,
-    },
-    {
-      id: 'view-workspaces',
-      group: 'Advanced',
-      label: 'Workspaces',
-      active: tab === 'workspaces',
-      onSelect: () => setTab('workspaces'),
-    },
-    ...(isOwner
-      ? [
-          {
-            id: 'view-host-access',
-            group: 'Advanced',
-            label: 'Host access',
-            active: tab === 'host-access',
-            onSelect: () => setTab('host-access'),
-          },
-        ]
-      : []),
-    {
-      id: 'view-account',
-      group: 'Advanced',
-      label: 'Account',
-      active: tab === 'account',
-      onSelect: () => setTab('account'),
-    },
-    {
-      id: 'view-remote-servers',
-      group: 'Advanced',
-      label: 'Remote servers',
-      active: tab === 'remote-servers',
-      onSelect: () => setTab('remote-servers'),
-    },
-    {
-      id: 'view-language-servers',
-      group: 'Advanced',
-      label: 'Language servers',
-      active: tab === 'language-servers',
-      onSelect: () => setTab('language-servers'),
-      prefetch: prefetchLanguageServers,
-    },
-    {
-      id: 'view-plugins',
-      group: 'Advanced',
-      label: 'Plugins',
-      active: tab === 'plugins',
-      onSelect: () => setTab('plugins'),
-      prefetch: prefetchPlugins,
-    },
-    {
-      id: 'view-shell-layout',
-      group: 'Customise',
-      label: 'Edit shell layout',
-      active: false,
-      onSelect: () => setShellEditMode(true),
-    },
-    {
-      id: 'view-history',
-      group: 'Advanced',
-      label: 'History',
-      active: tab === 'history',
-      onSelect: () => setTab('history'),
-    },
-    {
-      id: 'view-json',
-      group: 'Advanced',
-      label: 'JSON values',
-      active: tab === 'json',
-      onSelect: () => setTab('json'),
-      prefetch: prefetchJsonView,
-    },
-  ].filter(
-    (item) =>
-      item.id.startsWith('section-') ||
-      (item.id === 'view-shell-layout'
-        ? surface === 'appearance'
-        : viewBelongsToSurface(item.id.replace('view-', ''), surface)),
-  );
+    ...SETTINGS_APP_VIEWS.filter((view) => view.id !== 'form')
+      .filter((view) => !view.ownerOnly || isOwner)
+      .map((view) => ({
+        id: `view-${view.id}`,
+        group: view.group,
+        label: view.label,
+        active: tab === view.id,
+        prefetch: VIEW_PREFETCH[view.id],
+        onSelect: () => {
+          setTab(view.id);
+          // The Layout editor view edits the live shell: entering it
+          // enters shell layout edit mode (regions expand/selectable,
+          // palette drags land on the chrome). Leaving the view or
+          // pressing Esc exits edit mode; the Settings tab stays.
+          if (view.id === 'layout-editor') setShellEditMode(true);
+        },
+      })),
+  ];
 }

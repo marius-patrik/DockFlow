@@ -28,9 +28,9 @@ const PANEL_SEARCH_ALIASES: Record<string, string> = {
   cad: 'cad drawing sketch constraint parametric',
   music: 'music songs hudba pisnicky pesnicky',
   video: 'video film watch',
-  settings: 'settings preferences options nastaveni nastavenia predvolby',
-  appearance: 'appearance theme dark light vzhled motiv tema',
-  layout: 'layout editor shell rozlozeni rozlozenie',
+  // One Settings app: Appearance and Layout editor words find it too.
+  settings:
+    'settings preferences options nastaveni nastavenia predvolby appearance theme dark light vzhled motiv tema layout editor shell rozlozeni rozlozenie',
 };
 
 export function panelSearchAliases(panelId: string): string {

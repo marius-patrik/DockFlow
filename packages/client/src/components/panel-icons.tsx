@@ -159,8 +159,6 @@ export const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   music: 'music',
   video: 'clapperboard',
   settings: 'settings',
-  layout: 'layout-dashboard',
-  appearance: 'pen-tool',
 };
 
 function PanelIconWithTheme({ panelId, ...props }: IconProps & { panelId: PanelId }) {
@@ -301,12 +299,6 @@ function VideoPanelIcon(props: IconProps) {
 function SettingsPanelIcon(props: IconProps) {
   return <PanelIconWithTheme panelId="settings" {...props} />;
 }
-function LayoutPanelIcon(props: IconProps) {
-  return <PanelIconWithTheme panelId="layout" {...props} />;
-}
-function AppearancePanelIcon(props: IconProps) {
-  return <PanelIconWithTheme panelId="appearance" {...props} />;
-}
 
 export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = {
   files: FilesPanelIcon,
@@ -332,6 +324,4 @@ export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = {
   music: MusicPanelIcon,
   video: VideoPanelIcon,
   settings: SettingsPanelIcon,
-  layout: LayoutPanelIcon,
-  appearance: AppearancePanelIcon,
 };

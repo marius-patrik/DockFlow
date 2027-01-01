@@ -45,6 +45,9 @@ export const DOCKVIEW_COMPONENT_NAMES: readonly string[] = [
   LEGACY_PDF_FILE_COMPONENT,
   'editor',
   'pdf',
+  // Legacy Appearance / Layout editor tabs restore as Settings.
+  'appearance',
+  'layout',
   SEARCH_EDITOR_COMPONENT,
   EDITOR_FILE_COMPONENT,
   TERMINAL_SESSION_COMPONENT,

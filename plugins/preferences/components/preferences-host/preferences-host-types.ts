@@ -210,6 +210,7 @@ export interface PreferencesHost {
   clearWindowRule: (match: string) => void;
   reorderWindowRule: (match: string, delta: -1 | 1) => void;
   loadThemeEditor: EditorLoader;
+  loadLayoutEditor: EditorLoader;
   loadProfileStackEditor: EditorLoader;
   loadContextMenuEditor: EditorLoader;
   loadHostAccessAdmin: EditorLoader;

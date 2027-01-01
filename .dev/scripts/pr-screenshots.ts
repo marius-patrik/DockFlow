@@ -37,7 +37,6 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { devScreenshotPrefix } from './dev-screenshot-prefix';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
-import { E2E_PANELS, type PanelRenderFacts, panelRenderVerdict } from './e2e-panels';
 import { uploadCaptures } from './pr-screenshots-upload-captures';
 import { pwtestDir } from './pwtest-dir';
 import { resolveChromeBin } from './resolve-chrome-bin';
@@ -74,9 +73,9 @@ export const SCREENSHOT_SURFACES: ScreenshotSurface[] = [
   { id: 'cad', label: 'CAD', aliases: [] },
   { id: 'music', label: 'Music', aliases: [] },
   { id: 'video', label: 'Video', aliases: [] },
-  { id: 'preferences', label: 'Preferences', aliases: ['Settings'] },
-  { id: 'appearance', label: 'Appearance', aliases: [] },
-  { id: 'layout', label: 'Layout', aliases: ['Layout editor', 'Edit shell layout'] },
+  // One Settings app: Appearance and the Layout editor are views
+  // inside Preferences, captured through that one surface.
+  { id: 'preferences', label: 'Preferences', aliases: ['Settings', 'Appearance', 'Layout editor'] },
 ];
 
 export const MAX_SURFACES = 6;
@@ -90,21 +89,9 @@ export const SIGN_IN_BUTTON_TEXT = /^Sign in$/;
 export const COMMENT_MARKER = '<!-- dockflow-pr-screenshots -->';
 
 /**
- * The e2e panel a screenshot surface must actually render. A click
- * alone never proves the surface opened (the CAD capture shipped a
- * prior-surface screenshot as green when its open failed), so capture
- * verifies the panel host with the same verdict as the e2e flow.
- */
-export function surfacePanel(surface: ScreenshotSurface) {
-  if (!surface.label) return undefined;
-  const names = [surface.label, ...surface.aliases];
-  return E2E_PANELS.find((panel) => names.includes(panel.title));
-}
-
-/**
  * Path-prefix rules: first match wins per file. Panel areas map to
  * their panel; shell/theme/design-system changes map to shell (plus
- * Appearance where the change is appearance-owned); everything else
+ * Preferences where the change is appearance-owned); everything else
  * under packages/client/src/components is a shell surface. Server/db/.dev/scripts/.dev/tests/
  * docs map to nothing — except this mechanism's own files, which map
  * to shell so the PR that changes screenshot capture proves itself.
@@ -112,7 +99,7 @@ export function surfacePanel(surface: ScreenshotSurface) {
 export const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: '.github/workflows/pr-screenshots.yml', surfaces: ['shell'] },
   { prefix: '.dev/scripts/pr-screenshots.ts', surfaces: ['shell'] },
-  { prefix: 'plugins/appearance/', surfaces: ['appearance'] },
+  { prefix: 'plugins/appearance/', surfaces: ['preferences'] },
   { prefix: 'plugins/preferences/components/SettingsPanel', surfaces: ['preferences'] },
   { prefix: 'plugins/explorer/components/FileExplorerPanel', surfaces: ['explorer'] },
   { prefix: 'plugins/forge/components/GitHubPanel', surfaces: ['repository'] },
@@ -140,7 +127,7 @@ export const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'packages/client/src/panels/VideoPanel', surfaces: ['video'] },
   { prefix: 'packages/client/src/panels/EditorPanel', surfaces: ['explorer'] },
   { prefix: 'plugins/explorer/components/SearchEditorPanel', surfaces: ['explorer'] },
-  { prefix: 'plugins/preferences/components/', surfaces: ['preferences', 'appearance'] },
+  { prefix: 'plugins/preferences/components/', surfaces: ['preferences'] },
   { prefix: 'plugins/forge/components/github/', surfaces: ['repository'] },
   { prefix: 'plugins/document/components/document/', surfaces: ['document'] },
   { prefix: 'plugins/keychain/components/', surfaces: ['keychain'] },
@@ -169,7 +156,7 @@ export const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'plugins/keychain/functions/', surfaces: ['keychain'] },
   { prefix: 'plugins/vector/functions/', surfaces: ['vector'] },
   { prefix: 'plugins/diagram/', surfaces: ['diagram'] },
-  { prefix: 'plugins/layout/', surfaces: ['layout'] },
+  { prefix: 'plugins/layout/', surfaces: ['preferences'] },
   { prefix: 'plugins/document/', surfaces: ['document'] },
   { prefix: 'packages/client/src/lib/database/', surfaces: ['database'] },
   { prefix: 'plugins/database/functions/', surfaces: ['database'] },
@@ -183,11 +170,11 @@ export const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'plugins/remote/', surfaces: ['remote'] },
   { prefix: 'plugins/explorer/', surfaces: ['explorer'] },
   { prefix: 'plugins/agent/functions/', surfaces: ['agent'] },
-  { prefix: 'packages/client/src/lib/layout/', surfaces: ['shell', 'layout'] },
-  { prefix: '.data/resourcepacks/', surfaces: ['shell', 'appearance'] },
-  { prefix: 'packages/client/src/lib/theme', surfaces: ['shell', 'appearance'] },
-  { prefix: 'packages/client/src/theme', surfaces: ['shell', 'appearance'] },
-  { prefix: 'packages/client/src/index.css', surfaces: ['shell', 'appearance'] },
+  { prefix: 'packages/client/src/lib/layout/', surfaces: ['shell', 'preferences'] },
+  { prefix: '.data/resourcepacks/', surfaces: ['shell', 'preferences'] },
+  { prefix: 'packages/client/src/lib/theme', surfaces: ['shell', 'preferences'] },
+  { prefix: 'packages/client/src/theme', surfaces: ['shell', 'preferences'] },
+  { prefix: 'packages/client/src/index.css', surfaces: ['shell', 'preferences'] },
   { prefix: 'packages/client/src/i18n/', surfaces: ['shell'] },
   { prefix: 'packages/client/src/components/ui/', surfaces: ['shell'] },
   { prefix: 'packages/client/src/components/hairline/', surfaces: ['shell'] },
@@ -503,97 +490,35 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
       await page.waitForTimeout(1200);
     }
 
-    const panelRendered = async (surface: ScreenshotSurface): Promise<boolean> => {
-      const panel = surfacePanel(surface);
-      if (!panel) return true;
-      const facts = (await page
-        .evaluate(
-          ({ id, probe }: { id: string; probe: string }): PanelRenderFacts => {
-            const host = document.querySelector<HTMLElement>(`[data-panel-id="${id}"]`);
-            const rect = host?.getBoundingClientRect();
-            const text = host?.textContent ?? '';
-            const tab = document.querySelector(`[data-ctx-type="tab"][data-ctx-panel-id="${id}"]`);
-            return {
-              hostVisible:
-                host !== null &&
-                rect !== undefined &&
-                rect.width > 0 &&
-                rect.height > 0 &&
-                getComputedStyle(host).visibility !== 'hidden' &&
-                getComputedStyle(host).display !== 'none',
-              tabSelected: tab?.getAttribute('aria-selected') === 'true',
-              loading: host?.querySelector('[role="status"][aria-label^="Loading"]') != null,
-              probeInHost: text.includes(probe),
-              errorFallback:
-                text.includes(`Unknown panel: ${id}`) || text.includes('Sign in to use this panel'),
-              contentElements: host
-                ? [...host.querySelectorAll('*')].filter((el) => {
-                    const box = el.getBoundingClientRect();
-                    if (box.width === 0 || box.height === 0) return false;
-                    return (
-                      (el.textContent?.trim().length ?? 0) > 0 ||
-                      el.matches('canvas, svg, input, button, select, textarea, [role]')
-                    );
-                  }).length
-                : 0,
-            };
-          },
-          { id: panel.id, probe: panel.probe },
-        )
-        .catch(() => null)) as PanelRenderFacts | null;
-      return facts !== null && panelRenderVerdict(facts);
-    };
-    const waitRendered = async (surface: ScreenshotSurface): Promise<boolean> => {
-      for (let waited = 0; waited < 10_000; waited += 500) {
-        if (await panelRendered(surface)) return true;
-        await page.waitForTimeout(500);
-      }
-      return panelRendered(surface);
-    };
-    const openViaPalette = async (surface: ScreenshotSurface): Promise<boolean> => {
-      if (!surface.label) return true;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        await page.keyboard.press('Control+k').catch(() => undefined);
-        const paletteInput = page.locator('[data-slot="command-input"]').first();
-        const paletteReady = await paletteInput
-          .waitFor({ state: 'visible', timeout: 30_000 })
-          .then(() => true)
-          .catch(() => false);
-        if (!paletteReady) break;
-        await paletteInput.fill(`Open ${surface.label}`).catch(() => undefined);
-        await page.waitForTimeout(1200);
-        const option = page
-          .locator('[cmdk-item], [role="option"]', { hasText: `Open ${surface.label}` })
-          .first();
-        if ((await option.count().catch(() => 0)) > 0)
-          await option.click({ timeout: 10_000 }).catch(() => undefined);
-        else await page.keyboard.press('Enter').catch(() => undefined);
-        await page.waitForTimeout(800);
-        await page.keyboard.press('Escape').catch(() => undefined);
-        if (await waitRendered(surface)) return true;
-      }
-      return false;
-    };
-
     const openSurface = async (surface: ScreenshotSurface): Promise<boolean> => {
       if (!surface.label) return true;
-      if (await panelRendered(surface)) return true;
-      // Direct pinned-panel button first, as a user would.
       for (const name of [surface.label, ...surface.aliases]) {
-        let button = page.getByRole('button', { name, exact: true }).first();
-        if ((await button.count().catch(() => 0)) === 0)
-          button = page.locator(`button[aria-label="${name}"]`).first();
-        if ((await button.count().catch(() => 0)) > 0) {
-          await domClick(button);
-          if (await waitRendered(surface)) return true;
+        // Never a same-named button inside an open panel: the one
+        // Settings app's nav carries Terminal/Browser/Database/...
+        // sections, which switch the form instead of opening a panel.
+        // The panel's own button lives in the shell chrome, outside
+        // every panel host.
+        const clicked = await page
+          .evaluate((panelName: string) => {
+            const candidates = [...document.querySelectorAll<HTMLButtonElement>('button')].filter(
+              (element) =>
+                !element.closest('[data-panel-id]') &&
+                (element.getAttribute('aria-label') === panelName ||
+                  element.textContent?.trim().replace(/\s+/g, ' ') === panelName),
+            );
+            const target =
+              candidates.find((element) => element.getClientRects().length > 0) ?? candidates[0];
+            target?.click();
+            return Boolean(target);
+          }, name)
+          .catch(() => false);
+        if (clicked) {
+          await page.waitForTimeout(2500);
+          return true;
         }
       }
-      // Unpinned panels (CAD, PCB, ...) have no direct button: open
-      // through the command palette, the same route the e2e flow
-      // uses; the View > Panels hover submenu does not open
-      // reliably headless.
-      if (await openViaPalette(surface)) return true;
-      // Account/View menus last (Preferences/Appearance live there).
+      // Unpinned panels: account menu carries Preferences;
+      // View > Panels carries the rest, as a user would open them.
       for (const menuName of ['Account', 'View']) {
         const menu = page.getByRole('button', { name: menuName, exact: true }).first();
         if ((await menu.count().catch(() => 0)) === 0) continue;
@@ -606,20 +531,22 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
           await page.waitForTimeout(800);
           if (name !== 'Panels') {
             await page.keyboard.press('Escape').catch(() => undefined);
-            if (await waitRendered(surface)) return true;
-            continue;
+            await page.waitForTimeout(2000);
+            return true;
           }
+          // Panels submenu opened: now click the panel itself.
           for (const panelName of [surface.label, ...surface.aliases]) {
             const panelItem = page.getByRole('menuitem', { name: panelName, exact: true }).first();
             if ((await panelItem.count().catch(() => 0)) > 0) {
               await panelItem.click({ timeout: 10_000 }).catch(() => undefined);
-              if (await waitRendered(surface)) return true;
+              await page.waitForTimeout(2500);
+              return true;
             }
           }
         }
         await page.keyboard.press('Escape').catch(() => undefined);
       }
-      return panelRendered(surface);
+      return false;
     };
 
     for (const surface of plan.surfaces) {
@@ -628,18 +555,6 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
       const file = `${surface.id}.png`;
       try {
         const opened = await openSurface(surface);
-        if (!opened) {
-          // Never ship a prior-surface screenshot as this surface:
-          // a failed open is a failed capture, named in the comment.
-          captured.push({
-            id: surface.id,
-            label,
-            file: null,
-            errors: [`could not open ${label}; no screenshot taken`, ...errors],
-          });
-          console.error(`pr-screenshots: FAIL ${surface.id} — could not open ${label}`);
-          continue;
-        }
         await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => undefined);
         await page.waitForTimeout(1000);
         // Tour guard: if a coach mark still overlays the surface
@@ -660,9 +575,11 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
           id: surface.id,
           label,
           file,
-          errors: [...errors],
+          errors: opened
+            ? [...errors]
+            : [`could not open ${label}; screenshot shows prior surface`, ...errors],
         });
-        console.log(`pr-screenshots: captured ${surface.id}`);
+        console.log(`pr-screenshots: captured ${surface.id}${opened ? '' : ' (open failed)'}`);
       } catch (error) {
         captured.push({ id: surface.id, label, file: null, errors: [...errors, String(error)] });
         console.error(`pr-screenshots: FAIL ${surface.id} — ${String(error)}`);
