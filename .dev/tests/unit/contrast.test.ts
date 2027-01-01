@@ -85,7 +85,7 @@ describe('contrastPairs', () => {
     });
     expect(pairs.some((pair) => pair.foreground.includes('-glyph-'))).toBe(false);
   });
-  test('non-text graphical vars meet 3:1, decorative separators and rulers are exempt', () => {
+  test('non-text graphical vars meet 3:1, decorative separators are exempt', () => {
     const pairs = contrastPairs([
       '--background',
       '--symbol-icon-class-foreground',
@@ -105,6 +105,8 @@ describe('contrastPairs', () => {
       expect(pairs).toContainEqual({ foreground, background: '--background', threshold: 3 });
     }
     expect(pairs.some((pair) => pair.foreground === '--text-separator-foreground')).toBe(false);
+    // The faint editor column ruler is a decorative guide line (#1834),
+    // not text: exempt like a separator.
     expect(pairs.some((pair) => pair.foreground === '--editor-ruler-foreground')).toBe(false);
     expect(pairs).toContainEqual({
       foreground: '--activitybar-inactive-foreground',
