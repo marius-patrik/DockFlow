@@ -12,7 +12,7 @@
 - Base branch: `dev` (promotion PRs: `main`)
 - Risk tier (`bun .dev/scripts/risk-tier.ts`, see `.agents/AGENTS.md`):
 
-## Binding
+### Binding
 
 <!-- One binding block per bound issue. A book PR repeats this block
      per constituent issue and names its constituents and exact
