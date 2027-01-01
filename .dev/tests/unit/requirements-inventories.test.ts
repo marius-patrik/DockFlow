@@ -171,7 +171,7 @@ describe('requirements inventories', () => {
   });
 
   test('every inventory entry on disk is an enumerable table row with id and state', () => {
-    const expected: Record<string, number> = {
+    const expected: Record<(typeof INVENTORY_FILES)[number], number> = {
       'commands-inventory.md': collectCommands().length,
       'settings-inventory.md': collectSettings().length,
       'trpc-inventory.md': collectProcedures().length,
