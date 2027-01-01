@@ -47,13 +47,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
+      # Shared cached provisioning (node_modules cache hit skips
+      # install entirely); an uncached bun install here paid full
+      # dependency cost on every branch update (wave two, #1950).
+      - name: Bun + dependencies
+        uses: ./.github/actions/bun-deps
         with:
           bun-version: 1.4.4
-
-      - name: Install Biome
-        run: bun install --frozen-lockfile
 
       - name: Rebase the PR branch and bot-push formatting
         env:
