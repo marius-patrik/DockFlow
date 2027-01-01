@@ -13,7 +13,9 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 INSTALL="$HOME/dockflow-ci-autoscaler"
 LABEL="eu.marius.dockflow-ci-autoscaler"
 mkdir -p "$INSTALL"
-cp "$DIR/autoscaler.py" "$DIR/config.json" "$INSTALL/"
+# BSD cp exits nonzero copying a file onto itself (install run
+# from the install dir); only copy when source differs.
+[ "$DIR" = "$INSTALL" ] || cp "$DIR/autoscaler.py" "$DIR/config.json" "$INSTALL/"
 POLL="$(python3 -c "import json;print(json.load(open('$DIR/config.json'))['hosts']['macos-mac']['pollSeconds'])")"
 # SoftResourceLimits: launchd's default 256 open files made every
 # parallel spawn/delete fail EMFILE (Mac 2027-01-01: 0 runners,
