@@ -1,3 +1,6 @@
+import type { BlenderGreasePencilStrokeTexture } from '../scene-types';
+import { GREASE_PENCIL_TEXTURE_PATTERNS, GREASE_PENCIL_TEXTURE_PLACEMENTS } from './texture-sample';
+
 export const GREASE_PENCIL_CATALOGUE = {
   presets: ['blank', 'stroke', 'monkey', 'lineArt'],
   brushes: [
@@ -8,6 +11,8 @@ export const GREASE_PENCIL_CATALOGUE = {
     'airbrush',
     'chalk',
     'fill',
+    'texture',
+    'textureFill',
     'eraserPoint',
     'eraserStroke',
     'eraserSoft',
@@ -55,6 +60,8 @@ export const GREASE_PENCIL_CATALOGUE = {
     'weightProximity',
   ],
   effects: ['blur', 'flip', 'glow', 'pixelate', 'rim', 'shadow', 'swirl', 'wave'],
+  texturePatterns: GREASE_PENCIL_TEXTURE_PATTERNS,
+  texturePlacements: GREASE_PENCIL_TEXTURE_PLACEMENTS,
 } as const;
 
 export type GreasePencilBrush = (typeof GREASE_PENCIL_CATALOGUE.brushes)[number];
@@ -70,6 +77,8 @@ export interface GreasePencilBrushSettings {
   jitter: number;
   stabilizer: number;
   pressureCurve: 'linear' | 'soft' | 'hard';
+  /** Texture-brush placement; only texture/textureFill use it. */
+  texture?: Partial<BlenderGreasePencilStrokeTexture> | undefined;
 }
 
 export const GREASE_PENCIL_BRUSHES: Record<GreasePencilBrush, GreasePencilBrushSettings> = {
@@ -142,6 +151,28 @@ export const GREASE_PENCIL_BRUSHES: Record<GreasePencilBrush, GreasePencilBrushS
     jitter: 0,
     stabilizer: 0.3,
     pressureCurve: 'linear',
+  },
+  texture: {
+    radius: 0.05,
+    strength: 0.9,
+    hardness: 0.6,
+    aspect: 1,
+    angle: 0,
+    jitter: 0,
+    stabilizer: 0.25,
+    pressureCurve: 'soft',
+    texture: { pattern: 'checker', placement: 'stroke', scale: 4, opacity: 1, strength: 0.85 },
+  },
+  textureFill: {
+    radius: 0.02,
+    strength: 1,
+    hardness: 1,
+    aspect: 1,
+    angle: 0,
+    jitter: 0,
+    stabilizer: 0.3,
+    pressureCurve: 'linear',
+    texture: { pattern: 'dots', placement: 'world', scale: 3, opacity: 0.9, strength: 0.8 },
   },
   eraserPoint: {
     radius: 0.05,

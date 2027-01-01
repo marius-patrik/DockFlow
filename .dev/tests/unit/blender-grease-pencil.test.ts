@@ -4,6 +4,7 @@ import {
   captureStroke,
   createGreasePencil,
   evaluateGreasePencil,
+  floodFillGreasePencilRegion,
   GREASE_PENCIL_CATALOGUE,
   normalizeGreasePencils,
   pressureFactor,
@@ -234,5 +235,148 @@ describe('blender grease pencil', () => {
       svg: '<svg><polygon points="0,0 1,0 1,1"/></svg>',
     });
     expect(evaluateGreasePencil(document, 1).strokeCount).toBe(evaluation.strokeCount + 1);
+  });
+
+  test('raster fill respects boundaries, leakage and threshold', () => {
+    const document = defaultSceneDocument();
+    applyGreasePencilOperator(document, 'addObject', { preset: 'blank' });
+    const outline = { brush: 'pen' as const, brushSettings: { stabilizer: 0, radius: 0.05 } };
+    applyGreasePencilOperator(document, 'drawStroke', {
+      frame: 1,
+      ...outline,
+      positions: [
+        [-1, -1, 0],
+        [1, -1, 0],
+        [1, 1, 0],
+        [0.2, 1, 0],
+      ],
+    });
+    applyGreasePencilOperator(document, 'drawStroke', {
+      frame: 1,
+      ...outline,
+      positions: [
+        [-0.2, 1, 0],
+        [-1, 1, 0],
+        [-1, -1, 0],
+      ],
+    });
+    // The 0.4 gap in the top edge leaks honestly and adds nothing.
+    expect(() =>
+      applyGreasePencilOperator(document, 'fillRegion', { frame: 1, position: [0, 0, 0] }),
+    ).toThrow(/leaked/);
+    expect(evaluateGreasePencil(document, 1).strokeCount).toBe(2);
+    // Leakage fix bridges the gap ends and fills the enclosed region.
+    const filled = applyGreasePencilOperator(document, 'fillRegion', {
+      frame: 1,
+      position: [0, 0, 0],
+      fill: { leakageFix: 0.3 },
+    });
+    expect(filled.fill?.leaked).toBe(false);
+    expect(filled.fill?.area).toBeGreaterThan(3);
+    expect(filled.fill?.area).toBeLessThan(4);
+    const strokes = evaluateGreasePencil(document, 1).layers[0]?.strokes ?? [];
+    expect(strokes[2]?.fill).toBe(true);
+    expect(strokes[2]?.cyclic).toBe(true);
+    // Threshold dilates barriers, so the filled area shrinks.
+    const barrier = strokes.slice(0, 2);
+    const plain = floodFillGreasePencilRegion(barrier, { seed: [0, 0, 0], leakageFix: 0.3 });
+    const thresholded = floodFillGreasePencilRegion(barrier, {
+      seed: [0, 0, 0],
+      leakageFix: 0.3,
+      threshold: 0.2,
+    });
+    expect(thresholded.area).toBeLessThan(plain.area);
+    // Dilate grows and erode shrinks the region in the documented direction.
+    const dilated = floodFillGreasePencilRegion(barrier, {
+      seed: [0, 0, 0],
+      leakageFix: 0.3,
+      dilate: 2,
+    });
+    const eroded = floodFillGreasePencilRegion(barrier, {
+      seed: [0, 0, 0],
+      leakageFix: 0.3,
+      erode: 2,
+    });
+    expect(dilated.area).toBeGreaterThan(plain.area);
+    expect(eroded.area).toBeLessThan(plain.area);
+  });
+
+  test('texture brushes catalogue, draw, evaluate and persist', () => {
+    expect(GREASE_PENCIL_CATALOGUE.brushes).toContain('texture');
+    expect(GREASE_PENCIL_CATALOGUE.brushes).toContain('textureFill');
+    expect(GREASE_PENCIL_CATALOGUE.texturePatterns).toContain('checker');
+    const document = defaultSceneDocument();
+    applyGreasePencilOperator(document, 'addObject', { preset: 'blank' });
+    applyGreasePencilOperator(document, 'drawStroke', {
+      frame: 1,
+      brush: 'texture',
+      positions: [
+        [0, 0, 0],
+        [0.5, 0, 0],
+        [1, 0, 0],
+        [1.5, 0, 0],
+        [2, 0, 0],
+      ],
+      brushSettings: {
+        stabilizer: 0,
+        texture: { pattern: 'checker', placement: 'stroke', scale: 2, opacity: 1, strength: 1 },
+      },
+    });
+    // Placement persists on the document stroke.
+    const stored = document.greasePencils?.[0]?.layers[0]?.keyframes[0]?.strokes[0];
+    expect(stored?.texture?.pattern).toBe('checker');
+    expect(stored?.texture?.placement).toBe('stroke');
+    // Stroke placement: U is arc length, so it grows along the stroke.
+    const evaluated = evaluateGreasePencil(document, 1).layers[0]?.strokes[0];
+    const us = (evaluated?.points ?? []).map((entry) => entry.uv[0]);
+    expect(us[4]).toBeGreaterThan(us[1] ?? 0);
+    // Checker texture is applied at evaluation: alternating opacity,
+    // while the stored base opacity stays untextured.
+    const opacities = (evaluated?.points ?? []).map((entry) => entry.opacity);
+    expect(Math.max(...opacities)).toBeGreaterThan(Math.min(...opacities) * 2);
+    expect(stored?.points.every((entry) => entry.opacity === stored.points[0]?.opacity)).toBe(true);
+    // Re-evaluation is stable (texture is not baked twice).
+    const again = evaluateGreasePencil(document, 1).layers[0]?.strokes[0];
+    expect(again?.points.map((entry) => entry.opacity)).toEqual(opacities);
+    // Opacity caps and strength blends in the documented direction.
+    const capped = captureStroke(
+      [
+        [0, 0, 0],
+        [1, 0, 0],
+      ],
+      [],
+      'texture',
+      { stabilizer: 0, texture: { pattern: 'checker', scale: 2, opacity: 0.5, strength: 0 } },
+      'm',
+    );
+    expect(capped.texture?.opacity).toBe(0.5);
+    // World placement stores XY as UV; textureFill closes and fills.
+    applyGreasePencilOperator(document, 'drawStroke', {
+      frame: 1,
+      brush: 'textureFill',
+      positions: [
+        [0, 0, 0],
+        [1, 0, 0],
+        [1, 1, 0],
+      ],
+      brushSettings: { stabilizer: 0, texture: { pattern: 'dots', placement: 'world' } },
+    });
+    const fillStroke = evaluateGreasePencil(document, 1).layers[0]?.strokes[1];
+    expect(fillStroke?.cyclic).toBe(true);
+    expect(fillStroke?.fill).toBe(true);
+    expect(fillStroke?.texture?.placement).toBe('world');
+    expect(fillStroke?.points[1]?.uv).toEqual([1, 0]);
+    // Existing untextured brushes are unchanged by texture evaluation.
+    applyGreasePencilOperator(document, 'drawStroke', {
+      frame: 1,
+      brush: 'pen',
+      positions: [
+        [0, 2, 0],
+        [1, 2, 0],
+      ],
+    });
+    const pen = evaluateGreasePencil(document, 1).layers[0]?.strokes[2];
+    expect(pen?.texture).toBeUndefined();
+    expect(pen?.points[0]?.uv).toEqual([0, 0]);
   });
 });
