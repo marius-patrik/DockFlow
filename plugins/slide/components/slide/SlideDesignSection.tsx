@@ -126,7 +126,9 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
         </option>
       </ChoiceSelect>
       <div className="grid grid-cols-3 gap-1">
-        {[...DESIGN_THEMES, ...deck.customThemes].map((theme) => (
+        {[
+          ...new Map([...DESIGN_THEMES, ...deck.customThemes].map((t) => [t.name, t])).values(),
+        ].map((theme) => (
           <Tip key={theme.name} content={theme.name}>
             <Button
               variant="plain"

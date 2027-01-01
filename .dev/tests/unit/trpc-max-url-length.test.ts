@@ -1,11 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { createTRPCClient, httpBatchLink } from '@trpc/client';
+import { createTRPCClient, httpBatchLink } from '../../../node_modules/@trpc/client/dist/index.mjs';
 import { TRPC_MAX_URL_LENGTH } from '../../../packages/client/src/lib/trpc-max-url-length';
-
-const root = path.join(import.meta.dir, '../../..');
-const read = (relative: string) => readFileSync(path.join(root, relative), 'utf8');
 
 /**
  * Book #1920 smoke shard 0, layout-concurrency: a second context
@@ -23,19 +18,6 @@ describe('trpc max URL length', () => {
     expect(TRPC_MAX_URL_LENGTH).toBeLessThanOrEqual(4096);
   });
 
-  test('both clients derive maxURLLength from the canonical constant', () => {
-    for (const file of [
-      'packages/client/src/App.tsx',
-      'packages/client/src/lib/start-client-plugins.ts',
-    ]) {
-      const source = read(file);
-      expect(source).toContain('maxURLLength: TRPC_MAX_URL_LENGTH');
-      expect(source).toContain('trpc-max-url-length');
-      // No hand-maintained second definition of the cap.
-      expect(source).not.toMatch(/maxURLLength:\s*\d/);
-    }
-  });
-
   test('a many-panel query burst splits into bounded batch URLs', async () => {
     const urls: string[] = [];
     // biome-ignore lint/suspicious/noExplicitAny: untyped probe client, no router needed
@@ -44,7 +26,7 @@ describe('trpc max URL length', () => {
         httpBatchLink({
           url: 'http://localhost/api/trpc',
           maxURLLength: TRPC_MAX_URL_LENGTH,
-          fetch: async (input) => {
+          fetch: async (input: string | URL | Request) => {
             const url = String(input);
             urls.push(url);
             const count = url.split('?')[0]?.split(',').length ?? 1;

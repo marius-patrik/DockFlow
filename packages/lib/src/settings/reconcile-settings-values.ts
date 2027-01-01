@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '../caught-error/ignore-caught-error';
 import { canonicalJson } from '../save-queue/canonical-json';
 import type { SettingsValues } from '../settings-values';
 
@@ -44,7 +45,8 @@ function jsonEqual(a: unknown, b: unknown): boolean {
   if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) return false;
   try {
     return canonicalJson(a) === canonicalJson(b);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('compare settings values', error, 'non-JSON value counts as changed');
     return false;
   }
 }
