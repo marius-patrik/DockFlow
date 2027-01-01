@@ -1,3 +1,5 @@
+import type { SettingKey } from '@dockflow/lib/settings-defaults';
+
 /**
  * Every workbench/window/files/explorer/search/git/terminal settings key
  * added by VS Code slice 9 (settings data, workspace namespaces). All
@@ -6,7 +8,7 @@
  * `lib/editor-options`. Consumers resolve junk/missing values to the
  * stock Dockflow defaults, which are also the schema defaults.
  */
-export const WORKSPACE_SETTING_KEYS: readonly string[] = [
+export const WORKSPACE_SETTING_KEYS: readonly SettingKey[] = [
   'workbench.treeIndent',
   'workbench.treeRenderIndentGuides',
   'workbench.fontAliasing',

@@ -123,10 +123,18 @@ export function deriveSettingDefaults(schema: unknown): [string, unknown][] {
 
 /** Render the schema defaults as the generated module text. */
 export function renderSettingsDefaults(schema: unknown): string {
-  const lines = deriveSettingDefaults(schema).map(
+  const defaults = deriveSettingDefaults(schema);
+  const lines = defaults.map(
     ([key, value]) => `  ${renderLiteral(key, key)}: ${renderLiteral(value, key)},`,
   );
-  return `${HEADER}\nexport const SETTING_DEFAULTS: Record<string, unknown> = {\n${lines.join('\n')}\n};\n`;
+  const keyUnion = defaults.map(([key]) => `  | ${renderLiteral(key, key)}`).join('\n');
+  return (
+    `${HEADER}\nexport const SETTING_DEFAULTS: Record<string, unknown> = {\n${lines.join('\n')}\n};\n\n` +
+    `/** Every schema setting key, derived from settings.yaml: typed\n` +
+    ` * accessors (useSetting) accept only these keys, so a typo or a\n` +
+    ` * removed key is a compile error, not a silent undefined. */\n` +
+    `export type SchemaSettingKey =\n${keyUnion};\n`
+  );
 }
 
 if (import.meta.main) {

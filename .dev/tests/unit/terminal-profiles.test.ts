@@ -120,7 +120,7 @@ describe('terminal settings contract', () => {
       'terminal.tabTitle',
       'terminal.commandBlocks',
       'terminal.commandHistory',
-    ]) {
+    ] as const) {
       expect(keys.has(key)).toBe(true);
       expect(THEME_MANAGED_KEYS).toContain(key);
       expect(WORKSPACE_SETTING_KEYS).toContain(key);

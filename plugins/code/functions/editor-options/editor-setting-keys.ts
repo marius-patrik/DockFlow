@@ -1,10 +1,12 @@
+import type { SettingKey } from '@dockflow/lib/settings-defaults';
+
 /**
  * Every `editor.*` settings key resolved by
  * `resolveEditorSettingsOptions`, plus `editor.detectIndentation`
  * (consumed by the editor panel). All are theme-managed: profiles ship
  * their editor defaults as layout-layer data over these keys.
  */
-export const EDITOR_SETTING_KEYS: readonly string[] = [
+export const EDITOR_SETTING_KEYS: readonly SettingKey[] = [
   'editor.fontFamily',
   'editor.fontLigatures',
   'editor.lineHeight',
