@@ -15,9 +15,11 @@ name: Up to date
     # never full CI.
     branches: [dev, main]
     types: [opened, synchronize, reopened, ready_for_review, edited]
-  # Dispatched by the screenshots workflow after it commits the
-  # canonical screenshots to a PR branch (workflow-token pushes
-  # trigger no pull_request run for the new head).
+  # Manual re-check only. The screenshots canonical commit fires
+  # pull_request synchronize, so nothing dispatches this routinely;
+  # dispatching alongside synchronize duplicated the required
+  # check and the dispatch copy failed on the empty PR body
+  # (issue #1956).
   workflow_dispatch:
     inputs:
       base:
@@ -48,6 +50,10 @@ jobs:
       # Required checks enforce CI green; this step enforces the
       # contract half at the ready transition, from the event body.
       - name: Ready means contract complete
+        # PR events only: on workflow_dispatch there is no PR body,
+        # and this step failing would create a failing duplicate of
+        # the required check on the exact head (issue #1956).
+        if: github.event_name == 'pull_request'
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
