@@ -48,6 +48,12 @@ describe('agent model picker (#1851)', () => {
     expect(html).toContain(LONG_MODEL);
   });
 
+  test('default selection reads "Server default", never the sentinel value', () => {
+    const html = render('', { gateway: 'down', models: [] });
+    expect(html).toContain('aria-label="Model: Server default"');
+    expect(html).toContain('>Server default<');
+  });
+
   test('gateway up states the available model count as a status', () => {
     const html = render('other-model', { gateway: 'up', models: ['other-model', 'second'] });
     expect(html).toContain('role="status"');
