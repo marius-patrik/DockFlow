@@ -59,7 +59,11 @@ const OVERRIDES: Readonly<Record<string, SmokeOverride>> = {
   'client-smoke.ts': {
     lane: 'headless',
     needs: ['browser', 'dev-server'],
-    timeoutMs: 1_200_000,
+    // 892-button tour: 848-882s on a quiet runner, hit the old
+    // 1200s cap under parallel CI load (run 53196092127, CAD panel
+    // alone 465s). Cap is a hang guard, not a budget; blockers and
+    // exercised asserts are unchanged.
+    timeoutMs: 1_800_000,
   },
   // Needs a matched PostgreSQL toolchain (initdb, pg_ctl, pg_dump,
   // pg_restore) that smoke hosts may not have; hosts without client
