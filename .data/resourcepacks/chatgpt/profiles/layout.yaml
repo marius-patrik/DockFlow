@@ -60,7 +60,7 @@ settings:
         - instanceId: account-menu@titlebar
           elementId: account-menu
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
       statusbar:
@@ -74,7 +74,7 @@ settings:
         - instanceId: pinned-list@sidebar
           elementId: pinned-list
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: file-tree@sidebar
@@ -86,7 +86,7 @@ settings:
         - instanceId: account-menu@sidebar
           elementId: account-menu
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
   agent.composerLayout: stacked
@@ -124,7 +124,7 @@ root:
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto

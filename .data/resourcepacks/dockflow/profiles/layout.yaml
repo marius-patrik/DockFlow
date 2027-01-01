@@ -33,19 +33,19 @@ settings:
         - instanceId: menubar@titlebar
           elementId: menubar
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: repo-selector@titlebar
           elementId: repo-selector
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: separator@titlebar
           elementId: separator
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: omnibar@titlebar
@@ -63,63 +63,63 @@ settings:
         - instanceId: app-version@titlebar
           elementId: app-version
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: layout-controls@titlebar
           elementId: layout-controls
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
       statusbar:
         - instanceId: git-status@statusbar
           elementId: git-status
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: setup-status@statusbar
           elementId: setup-status
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: sync-status@statusbar
           elementId: sync-status
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: clipboard-button@statusbar
           elementId: clipboard-button
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: secondary-panel-toggle@statusbar
           elementId: secondary-panel-toggle
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: secondary-sidebar-toggle@statusbar
           elementId: secondary-sidebar-toggle
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: sidebar-toggle@statusbar
           elementId: sidebar-toggle
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
       sidebar:
         - instanceId: pinned-list@sidebar
           elementId: pinned-list
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: file-tree@sidebar
@@ -131,7 +131,7 @@ settings:
         - instanceId: account-menu@sidebar
           elementId: account-menu
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
 root:
@@ -162,7 +162,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -171,7 +171,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -180,7 +180,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -207,7 +207,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -216,7 +216,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -238,7 +238,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -247,7 +247,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -256,7 +256,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -265,7 +265,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -274,7 +274,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -283,7 +283,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -292,7 +292,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -305,7 +305,7 @@ root:
                     size:
                       basis: auto
                       grow: 0
-                      shrink: 1
+                      shrink: 0
                     style: {}
                     extra:
                       align: auto
@@ -323,7 +323,7 @@ root:
                     size:
                       basis: auto
                       grow: 0
-                      shrink: 1
+                      shrink: 0
                     style: {}
                     extra:
                       align: auto
