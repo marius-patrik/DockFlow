@@ -31,6 +31,8 @@ import {
 import { animatePanelOrigin } from '@/lib/motion-origin/animate-panel-origin';
 import { findPanelMotionTarget } from '@/lib/motion-origin/find-panel-motion-target';
 import { takeMotionOrigin } from '@/lib/motion-origin/take-motion-origin';
+import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
+import { legacySettingsPanelTarget } from '@/lib/settings-app';
 import { useAppStore } from '@/store/app-store';
 import { closableTabIds } from '../closable-tab-ids';
 import { decidePreviewOpen } from '../decide-preview-open';
@@ -313,6 +315,15 @@ export function openPanelInGroup(id: PanelId, group: { id: string }) {
 /** Generic open: existing panels are revealed where they live; new
  * panels go to the last active area (see open-target doc above). */
 export function openPanel(id: PanelId) {
+  // Legacy Appearance / Layout editor ids (deep links, MCP, saved
+  // start-panel values) open the one Settings app at the matching
+  // section/view instead of a removed panel.
+  const legacy = legacySettingsPanelTarget(id);
+  if (legacy) {
+    requestSettingsTab(legacy.sectionId ? `section:${legacy.sectionId}` : legacy.view);
+    openPanel(legacy.panelId);
+    return;
+  }
   if (!api) return;
   const existing = api.getPanel(id);
   if (existing) {

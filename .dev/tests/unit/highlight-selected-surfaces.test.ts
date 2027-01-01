@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { ToggleChips } from '@dockflow/plugin-forge/components/github/shared';
 import { BoardSidebarLists } from '@dockflow/plugin-pcb/components/kicad/BoardSidebarLists';
 import { FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
-import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
+import { SettingsNav } from '@dockflow/plugin-preferences/components/SettingsNav';
 import { DrawingPanel } from '@dockflow/plugin-vector/components/illustrator/DrawingPanel';
 import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
 import { createElement } from 'react';
@@ -27,6 +27,8 @@ describe('selected surfaces use the highlight token hooks', () => {
           { id: 'general', label: 'General', group: 'Main', active: true, onSelect: () => {} },
           { id: 'editor', label: 'Editor', group: 'Main', active: false, onSelect: () => {} },
         ],
+        width: 176,
+        onWidthChange: () => {},
       }),
     );
     expect(html.match(/aria-current="true"/g)).toHaveLength(1);

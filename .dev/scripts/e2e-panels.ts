@@ -35,12 +35,10 @@ export const E2E_PANELS: E2ePanel[] = [
   { id: 'cad', title: 'CAD', probe: 'CAD' },
   { id: 'music', title: 'Music', probe: 'Music' },
   { id: 'video', title: 'Video', probe: 'Video' },
-  // Preferences/Appearance probes are nav labels only that surface owns
-  // (settings-surface partition), so a blank panel or the wrong surface
-  // cannot pass on the panel title alone (TODO rows 6-7).
-  { id: 'settings', title: 'Preferences', probe: 'Keybindings' },
-  { id: 'layout', title: 'Layout', probe: 'Layout' },
-  { id: 'appearance', title: 'Appearance', probe: 'Profiles & themes' },
+  // One Settings app (issue #1859): the probe is a nav label from the
+  // unified app (Appearance/Layout editor are views inside it), so a
+  // blank panel cannot pass on the panel title alone.
+  { id: 'settings', title: 'Preferences', probe: 'Profiles & themes' },
 ];
 
 /** DOM facts the e2e flow collects for one panel host. */

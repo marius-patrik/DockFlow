@@ -178,6 +178,10 @@
       "types": "./src/setting-key-aliases.ts",
       "default": "./src/setting-key-aliases.ts"
     },
+    "./settings-app": {
+      "types": "./src/settings-app.ts",
+      "default": "./src/settings-app.ts"
+    },
     "./settings": {
       "types": "./src/settings.ts",
       "default": "./src/settings.ts"
@@ -726,10 +730,6 @@
     "./settings-save-queue": {
       "types": "./src/settings-save-queue.ts",
       "default": "./src/settings-save-queue.ts"
-    },
-    "./settings-surface": {
-      "types": "./src/settings-surface.ts",
-      "default": "./src/settings-surface.ts"
     },
     "./settings-validation": {
       "types": "./src/settings-validation.ts",

@@ -25,8 +25,16 @@ import {
   saveLocalSettings,
   useSetting,
 } from '@dockflow/lib/settings';
+import {
+  initialSettingsView,
+  isSettingsViewId,
+  SETTINGS_APP_VIEWS,
+} from '@dockflow/lib/settings-app';
 import { recordSettingsHistory } from '@dockflow/lib/settings-history/settings-history-store';
-import { resolveSettingsNavGrouping } from '@dockflow/lib/settings-intent-group';
+import {
+  resolveSettingsNavGrouping,
+  resolveSettingsNavWidth,
+} from '@dockflow/lib/settings-intent-group';
 import {
   noteSettingsServerUpdatedAt,
   noteSettingsServerVersion,
@@ -39,15 +47,9 @@ import { matchesSectionQuery } from '@dockflow/lib/settings-search/matches-secti
 import { matchesSettingQuery } from '@dockflow/lib/settings-search/matches-setting-query';
 import { resolveSettingsFieldSection } from '@dockflow/lib/settings-search/resolve-settings-field-section';
 import { scoreSettingMatch } from '@dockflow/lib/settings-search/score-setting-match';
-import {
-  firstSectionIdForSurface,
-  initialSettingsTab,
-  type SettingsSurface,
-  sectionBelongsToSurface,
-  surfaceTitle,
-  viewBelongsToSurface,
-} from '@dockflow/lib/settings-surface';
 import { validateSettings } from '@dockflow/lib/settings-validation';
+import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
+import { useShellEditMode } from '@dockflow/lib/shell-host/use-shell-edit-mode';
 import {
   isShellRegionHidden,
   SHELL_REGION_VISIBILITY_KEYS,
@@ -66,6 +68,7 @@ import type { PendingDangerousSetting } from './SettingsDialogs';
 export {
   ContextMenuEditor,
   LanguageServersSettings,
+  LayoutEditorView,
   PluginsSettings,
   ProfileStackEditor,
   ThemeEditor,
@@ -73,8 +76,8 @@ export {
 
 import { settingsNavItems } from './settings-nav-items';
 
-export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
-  const title = surfaceTitle(surface);
+export function useSettingsPanel(initialSectionId?: string, initialView?: string) {
+  const title = 'Preferences';
   const { t } = useTranslation();
   const host = getPreferencesHost();
   const trpc = host.usePreferencesApi();
@@ -95,22 +98,58 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
     savedValuesRef.current = savedValues;
   }, [savedValues]);
   const [localUpdatedAt, setLocalUpdatedAt] = useState<string | null>(initial.updatedAt);
-  const [sectionId, setSectionId] = useState(
-    firstSectionIdForSurface(SETTINGS_SCHEMA.sections, surface),
-  );
+  const [pendingTab] = useState(() => consumePendingSettingsTab());
+  const [sectionId, setSectionId] = useState(() => {
+    const requested = pendingTab?.startsWith('section:')
+      ? pendingTab.slice('section:'.length)
+      : undefined;
+    const valid = (id: string | undefined) =>
+      id && SETTINGS_SCHEMA.sections.some((section) => section.id === id) ? id : undefined;
+    return valid(requested) ?? valid(initialSectionId) ?? SETTINGS_SCHEMA.sections[0]?.id ?? '';
+  });
   const [search, setSearch] = useState('');
-  const [tab, setTab] = useState(() => initialSettingsTab(surface, consumePendingSettingsTab()));
-  // Tab deep-links (general.keybindings / general.select-theme, setup
-  // checklist pick-a-look); a tab only lands on its owning surface.
+  const [tab, setTab] = useState(() =>
+    pendingTab ? initialSettingsView(pendingTab) : initialSettingsView(initialView ?? null),
+  );
+  // View deep-links (general.keybindings / general.select-theme, setup
+  // checklist pick-a-look, legacy Appearance/Layout entry points):
+  // every view lives in this one app, validated against the canonical
+  // definition. A `section:<id>` request lands on that form section
+  // (the legacy Appearance panel opened on its Appearance section).
   useEffect(() => {
     const onTab = (event: Event) => {
       const detail = (event as CustomEvent<string>).detail;
-      if (detail && viewBelongsToSurface(detail, surface)) setTab(detail);
+      if (!detail) return;
+      if (detail.startsWith('section:')) {
+        const requested = detail.slice('section:'.length);
+        if (SETTINGS_SCHEMA.sections.some((section) => section.id === requested)) {
+          setSectionId(requested);
+          setTab('form');
+        }
+        return;
+      }
+      if (isSettingsViewId(detail)) setTab(detail);
     };
     window.addEventListener(SETTINGS_TAB_EVENT, onTab);
     return () => window.removeEventListener(SETTINGS_TAB_EVENT, onTab);
-  }, [surface]);
+  }, []);
   const [searchOpen, setSearchOpen] = useState(false);
+  // The Layout editor view and shell layout edit mode are one state:
+  // showing the view turns edit mode on (chrome becomes selectable),
+  // leaving it turns edit mode off. Edit mode entered from elsewhere
+  // (View menu, Cmd+Shift+L, context menu) opens this app at the view
+  // (ShellLayoutProvider), so the two never disagree.
+  const shellEditMode = useShellEditMode();
+  const previousTab = useRef<string | null>(null);
+  useEffect(() => {
+    const enteredLayoutEditor = tab === 'layout-editor' && previousTab.current !== 'layout-editor';
+    const leftLayoutEditor = tab !== 'layout-editor' && previousTab.current === 'layout-editor';
+    // Entering the view turns edit mode on; Esc turning edit mode off
+    // while staying on the view does not fight the user back on.
+    if (enteredLayoutEditor && !shellEditMode) setShellEditMode(true);
+    if (leftLayoutEditor && shellEditMode) setShellEditMode(false);
+    previousTab.current = tab;
+  }, [tab, shellEditMode]);
   // A change entering a field's dangerous value, held until the user
   // confirms the consequence (.agents/plans/ux-phase9.md).
   const [pendingDanger, setPendingDanger] = useState<PendingDangerousSetting | null>(null);
@@ -236,7 +275,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
         toast.add({ title: `${title} saved`, description: 'Stored in this browser.' });
       }
     },
-    [session, saveMutation.mutateAsync, title, client],
+    [session, saveMutation.mutateAsync, client],
   );
 
   // Account switch: the form reloads that account's own local mirror, so
@@ -342,7 +381,6 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
   const visibleSections = useMemo(
     () =>
       SETTINGS_SCHEMA.sections
-        .filter((section) => sectionBelongsToSurface(section.id, surface))
         .map((section) => ({
           ...section,
           // Synonym-aware, diacritics-insensitive, multi-token (phase 16):
@@ -356,7 +394,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
             : section.fields,
         }))
         .filter((section) => section.fields.length > 0),
-    [query, surface],
+    [query],
   );
   const activeSection = query
     ? null
@@ -411,29 +449,26 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
 
   // Omnibar: controlled by the panel search state (typing filters the form
   // live); selecting a field/section jumps to it and highlights the field.
-  const jumpToField = useCallback(
-    (requestedSectionId: string | undefined, fieldKey: string) => {
-      const sectionId =
-        requestedSectionId ?? resolveSettingsFieldSection(SETTINGS_SCHEMA.sections, fieldKey);
-      if (!sectionId || !sectionBelongsToSurface(sectionId, surface)) {
-        // Key lives on the other surface (or is unknown): searching for it
-        // shows the match/no-match state instead of a dead jump.
-        setSearch(fieldKey);
-        setTab('form');
-        return;
-      }
-      setSearch('');
-      setSectionId(sectionId);
+  const jumpToField = useCallback((requestedSectionId: string | undefined, fieldKey: string) => {
+    const sectionId =
+      requestedSectionId ?? resolveSettingsFieldSection(SETTINGS_SCHEMA.sections, fieldKey);
+    if (!sectionId) {
+      // Unknown key: searching for it shows the match/no-match
+      // state instead of a dead jump.
+      setSearch(fieldKey);
       setTab('form');
-      requestAnimationFrame(() => {
-        const element = document.querySelector(`[data-setting-key="${fieldKey}"]`);
-        element?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        element?.classList.add('rounded-md', 'ring-2', 'ring-ring/60');
-        setTimeout(() => element?.classList.remove('ring-2', 'ring-ring/60'), 1600);
-      });
-    },
-    [surface],
-  );
+      return;
+    }
+    setSearch('');
+    setSectionId(sectionId);
+    setTab('form');
+    requestAnimationFrame(() => {
+      const element = document.querySelector(`[data-setting-key="${fieldKey}"]`);
+      element?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      element?.classList.add('rounded-md', 'ring-2', 'ring-ring/60');
+      setTimeout(() => element?.classList.remove('ring-2', 'ring-ring/60'), 1600);
+    });
+  }, []);
   // Deep-link from the command palette: jump to the exact field, whether
   // this panel was already open (event) or mounts after the request.
   useEffect(() => {
@@ -447,7 +482,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
     return () => window.removeEventListener(SETTINGS_FIELD_EVENT, onRequest);
   }, [jumpToField]);
 
-  useOmnibarContribution(surface === 'appearance' ? 'appearance' : 'settings', {
+  useOmnibarContribution('settings', {
     placeholder: `Search ${title.toLowerCase()}…`,
     modeLabel: title,
     icon: Settings,
@@ -460,17 +495,9 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
     suggestions: (query) => {
       const needle = query.trim().toLowerCase();
       const matches = (text: string) => !needle || text.toLowerCase().includes(needle);
-      const views = [
-        { id: 'profiles', label: 'Profiles & themes' },
-        { id: 'theme', label: 'Theme variables' },
-        { id: 'pinned', label: 'Pinned panels' },
-        { id: 'keybindings', label: 'Keybindings' },
-        { id: 'window-rules', label: 'Window rules' },
-        { id: 'context-menu', label: 'Context menu' },
-        { id: 'json', label: 'JSON values' },
-        { id: 'history', label: 'History' },
-      ]
-        .filter((view) => viewBelongsToSurface(view.id, surface))
+      const views = SETTINGS_APP_VIEWS.filter(
+        (view) => view.id !== 'form' && (!view.ownerOnly || adminStatus.data?.isOwner),
+      )
         .filter((view) => matches(view.label))
         .map((view) => ({
           id: `settings-view:${view.id}`,
@@ -482,7 +509,6 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
           },
         }));
       const sections = SETTINGS_SCHEMA.sections
-        .filter((section) => sectionBelongsToSurface(section.id, surface))
         .filter((section) => matchesSectionQuery(section, needle))
         .map((section) => ({
           id: `settings-section:${section.id}`,
@@ -496,7 +522,6 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
           },
         }));
       const fields = SETTINGS_SCHEMA.sections
-        .filter((section) => sectionBelongsToSurface(section.id, surface))
         .flatMap((section) =>
           section.fields.map((field) => ({
             score: scoreSettingMatch(field, section, needle),
@@ -519,7 +544,6 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
       if (!needle) return;
       // Enter jumps to the best-ranked synonym-aware match (phase 16).
       const best = SETTINGS_SCHEMA.sections
-        .filter((section) => sectionBelongsToSurface(section.id, surface))
         .flatMap((section) =>
           section.fields.map((field) => ({
             section,
@@ -533,78 +557,34 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
     },
   });
 
-  useToolbarContributions(surface === 'appearance' ? 'appearance' : 'settings', {
+  useToolbarContributions('settings', {
     menus: {
       view: [
         {
           id: 'settings.sections',
           label: `${title} section`,
-          submenu: SETTINGS_SCHEMA.sections
-            .filter((section) => sectionBelongsToSurface(section.id, surface))
-            .map((section) => ({
-              id: `settings.section.${section.id}`,
-              label: section.title,
-              checked: !query && section.id === activeSection?.id,
-              onSelect: () => {
-                setSearch('');
-                setSectionId(section.id);
-                setTab('form');
-              },
-            })),
+          submenu: SETTINGS_SCHEMA.sections.map((section) => ({
+            id: `settings.section.${section.id}`,
+            label: section.title,
+            checked: !query && section.id === activeSection?.id,
+            onSelect: () => {
+              setSearch('');
+              setSectionId(section.id);
+              setTab('form');
+            },
+          })),
         },
         {
           id: 'settings.view-mode',
           label: `${title} view`,
-          submenu: [
-            {
-              id: 'settings.view.form',
-              label: 'Form',
-              checked: tab === 'form',
-              onSelect: () => setTab('form'),
-            },
-            {
-              id: 'settings.view.json',
-              label: 'JSON values',
-              checked: tab === 'json',
-              onSelect: () => setTab('json'),
-            },
-            {
-              id: 'settings.view.history',
-              label: 'History',
-              checked: tab === 'history',
-              onSelect: () => setTab('history'),
-            },
-            {
-              id: 'settings.view.pinned',
-              label: 'Pinned panels',
-              checked: tab === 'pinned',
-              onSelect: () => setTab('pinned'),
-            },
-            {
-              id: 'settings.view.theme',
-              label: 'Theme variables',
-              checked: tab === 'theme',
-              onSelect: () => setTab('theme'),
-            },
-            {
-              id: 'settings.view.keybindings',
-              label: 'Keybindings',
-              checked: tab === 'keybindings',
-              onSelect: () => setTab('keybindings'),
-            },
-            {
-              id: 'settings.view.window-rules',
-              label: 'Window rules',
-              checked: tab === 'window-rules',
-              onSelect: () => setTab('window-rules'),
-            },
-            {
-              id: 'settings.view.context-menu',
-              label: 'Context menu',
-              checked: tab === 'context-menu',
-              onSelect: () => setTab('context-menu'),
-            },
-          ].filter((item) => viewBelongsToSurface(item.id.replace('settings.view.', ''), surface)),
+          submenu: SETTINGS_APP_VIEWS.filter(
+            (view) => !view.ownerOnly || adminStatus.data?.isOwner,
+          ).map((view) => ({
+            id: `settings.view.${view.id}`,
+            label: view.id === 'form' ? 'Form' : view.label,
+            checked: tab === view.id,
+            onSelect: () => setTab(view.id),
+          })),
         },
       ],
       panel: {
@@ -703,8 +683,12 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
     ],
   });
 
+  const navWidth = resolveSettingsNavWidth(values['general.settingsNavWidth']);
+  const setNavWidth = useCallback(
+    (width: number) => updateValue('general.settingsNavWidth', resolveSettingsNavWidth(width)),
+    [updateValue],
+  );
   const navItems = settingsNavItems({
-    surface,
     grouping: resolveSettingsNavGrouping(values['general.settingsNavGrouping']),
     tab,
     query,
@@ -716,7 +700,6 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
     setTab,
   });
   return {
-    surface,
     title,
     t,
     session,
@@ -737,6 +720,8 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
     resetField,
     sectionsToRender,
     navItems,
+    navWidth,
+    setNavWidth,
     displayValues,
     searchResultCount: searchResultKeys.length,
     activeResultIndex: searchResultKeys.length

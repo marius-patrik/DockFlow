@@ -11,6 +11,13 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-31',
     title:
+      'One Settings app: Appearance and the Layout editor are now sections and views inside Preferences — search covers every setting in one place, entering shell layout edit mode opens Preferences at its Layout editor view, old Appearance/Layout tabs and pins restore into it, and the navigation column resizes by drag or arrow keys and remembers its width',
+    surface: 'Preferences',
+    target: { kind: 'panel', panelId: 'settings' },
+  },
+  {
+    date: '2026-12-31',
+    title:
       'Git blame editor decoration now annotates every line of a commit, hides while the file has unsaved changes, and refreshes after saving',
     surface: 'Editor / Source Control',
   },
@@ -39,7 +46,7 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
     title:
       'Human-verdict polish: account menu opens into the viewport, Preferences left-aligns with an edge scrollbar and no secondary header, tabs stop repeating their label in tooltips, Explorer context menu consolidates into primary verbs and submenus with file names left-aligned, one search highlight and app search input everywhere, panel picker and tab list share canonical rendering, Vector labels stop overlapping, Diagram rail centres, Windows palette follows the overlay-blur token with crisp text, empty tab bars can auto-hide (Windows/macOS profiles), custom wallpapers with upload/fit/opacity/blur/scrim in Appearance, repo selector gets a canonical icon, and the Dockflow profile renders as Dockflow',
     surface: 'Shell, Preferences, Explorer, Appearance',
-    target: { kind: 'panel', panelId: 'appearance' },
+    target: { kind: 'panel', panelId: 'settings' },
   },
   {
     date: '2026-12-29',
@@ -73,7 +80,7 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
     title:
       'Appearance tab owns every appearance setting (layout, profiles & themes, theme variables, pinned panels, window rules, shell-layout editing); Settings is now Preferences with everything else — nothing duplicated',
     surface: 'Appearance / Preferences',
-    target: { kind: 'panel', panelId: 'appearance' },
+    target: { kind: 'panel', panelId: 'settings' },
   },
   {
     date: '2026-12-28',
