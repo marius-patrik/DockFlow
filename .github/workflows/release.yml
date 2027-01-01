@@ -334,6 +334,16 @@ jobs:
             # any residual reference from failing deployment
             # (runs 53176754184, 53182812296 blocked dev publish).
             export LINUXDEPLOY_EXCLUDED_LIBRARIES="libpython3.6m.so.1.0;libperl.so.5.26;libtcl8.6.so"
+            # linuxdeploy also patchelf-rewrites the rpath of
+            # every ELF under usr/lib, including server-bundle:
+            # that corrupts the aarch64 Bun binary (loader
+            # segfaults; gtk plugin's second pass then fails
+            # `Failed to run ldd` on server-bundle/bun, run
+            # 53191437331). The guard refuses rpath rewrites
+            # inside server-bundle and delegates everything else
+            # to the system patchelf installed above.
+            export DOCKFLOW_REAL_PATCHELF="$(command -v patchelf)"
+            export PATCHELF="$PWD/.dev/scripts/patchelf-guard.sh"
             verbose_args=(--verbose)
           fi
           bun run tauri build --target ${{ matrix.target }} \

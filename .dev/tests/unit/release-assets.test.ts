@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   realpathSync,
   symlinkSync,
   writeFileSync,
@@ -318,6 +320,46 @@ describe('foreign prebuild pruning (issue #1953)', () => {
       path.join(base, 'pltcl.so'),
     ]);
     expect(existsSync(path.join(lib, 'plpgsql.so'))).toBe(true);
+  });
+});
+
+describe('linuxdeploy patchelf guard (issue #1953)', () => {
+  test('refuses rpath rewrites inside server-bundle, delegates everything else', () => {
+    // Run 53191437331: linuxdeploy patchelf-rewrote the aarch64
+    // server-bundle/bun rpath in its first pass, corrupting the
+    // binary (loader segfaults), and the gtk plugin's second pass
+    // died on it with `Failed to run ldd: exited with code 1`.
+    // The guard is linuxdeploy's $PATCHELF hook; a fake real
+    // patchelf records exactly which calls reach it.
+    const root = mkdtempSync(path.join(tmpdir(), 'dockflow-patchelf-guard-'));
+    const log = path.join(root, 'calls.log');
+    const fake = path.join(root, 'patchelf');
+    writeFileSync(fake, `#!/bin/sh\necho "$@" >> ${log}\n`, { mode: 0o755 });
+    const guard = path.resolve(import.meta.dir, '../../scripts/patchelf-guard.sh');
+    const env = { ...process.env };
+    env.DOCKFLOW_REAL_PATCHELF = fake;
+    const appDir = '/build/Dockflow.AppDir/usr/lib';
+    const calls: Array<[string, string, string]> = [
+      // Sidecar rewrites: refused, never reach the real patchelf.
+      ['--set-rpath', '$ORIGIN', `${appDir}/Dockflow/server-bundle/bun`],
+      [
+        '--set-rpath',
+        '$ORIGIN/../lib:$ORIGIN',
+        `${appDir}/Dockflow/server-bundle/node_modules/@embedded-postgres/linux-arm64/native/bin/postgres`,
+      ],
+      // The app's own libraries and read-only queries delegate.
+      ['--set-rpath', '$ORIGIN', `${appDir}/libgtk-3.so.0`],
+      ['--print-rpath', '', `${appDir}/Dockflow/server-bundle/bun`],
+    ];
+    for (const [flag, value, target] of calls) {
+      const args = value ? [flag, value, target] : [flag, target];
+      const result = spawnSync('sh', [guard, ...args], { env, encoding: 'utf8' });
+      expect(result.status).toBe(0);
+    }
+    expect(readFileSync(log, 'utf8').trim().split('\n')).toEqual([
+      `--set-rpath $ORIGIN ${appDir}/libgtk-3.so.0`,
+      `--print-rpath ${appDir}/Dockflow/server-bundle/bun`,
+    ]);
   });
 });
 
