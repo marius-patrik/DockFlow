@@ -6,17 +6,17 @@ import {
   onEndpointTeardown,
 } from '../../../packages/lib/src/remote-servers/active-endpoint';
 import type { RemoteServerEntry } from '../../../packages/lib/src/remote-servers/remote-server-types';
-import {
-  cancelPendingHostKey,
-  confirmPendingHostKey,
-  connectRemoteServer,
-  disconnectRemoteServer,
-  getRemoteSessionState,
-  recheckRemoteSession,
-  resetRemoteSessionForTests,
-  restorePersistedRemoteServer,
-} from '../../../plugins/remote/functions/remote-servers/connect-remote-server';
+import { cancelPendingHostKey } from '../../../plugins/remote/functions/remote-servers/cancel-pending-host-key';
+import { confirmPendingHostKey } from '../../../plugins/remote/functions/remote-servers/confirm-pending-host-key';
+import { connectRemoteServer } from '../../../plugins/remote/functions/remote-servers/connect-remote-server';
+import { disconnectRemoteServer } from '../../../plugins/remote/functions/remote-servers/disconnect-remote-server';
+import { getRemoteSessionState } from '../../../plugins/remote/functions/remote-servers/get-remote-session-state';
 import type { RemoteServerHandshake } from '../../../plugins/remote/functions/remote-servers/handshake-remote-server';
+import { initializePersistedRemoteEndpoint } from '../../../plugins/remote/functions/remote-servers/initialize-persisted-remote-endpoint';
+import { recheckRemoteSession } from '../../../plugins/remote/functions/remote-servers/recheck-remote-session';
+import { resetRemoteSessionForTests } from '../../../plugins/remote/functions/remote-servers/reset-remote-session-for-tests';
+import { restorePersistedRemoteServer } from '../../../plugins/remote/functions/remote-servers/restore-persisted-remote-server';
+import { seedCurrentOriginServer } from '../../../plugins/remote/functions/remote-servers/seed-current-origin-server';
 import type { SshBootstrapPlan } from '../../../plugins/remote/functions/remote-servers/ssh-login/build-ssh-bootstrap-plan';
 import { DEFAULT_SSH_LOGIN_SETTINGS } from '../../../plugins/remote/functions/remote-servers/ssh-login/ssh-login-settings';
 import {
@@ -462,6 +462,65 @@ describe('session restore', () => {
       registry,
     );
     expect(again.status).toBe('connected');
+  });
+
+  test('native first run: seeded local server restores to needs-auth in the dialog store (#1915)', async () => {
+    // First run in the native shell seeds the local server active and
+    // endpoints initialize from it before first render; restore must
+    // still connect so the paired-but-signed-out state reaches the
+    // one session store the needs-auth dialog subscribes to.
+    const registry = seedCurrentOriginServer(
+      { servers: [], activeServerId: null },
+      'http://tauri.localhost',
+    );
+    expect(initializePersistedRemoteEndpoint(registry, 'http://tauri.localhost')?.id).toBe(
+      'local-server',
+    );
+    const state = await restorePersistedRemoteServer(
+      {
+        handshake: async () => okHandshake,
+        fetchSession: signedOut,
+        currentOrigin: 'http://tauri.localhost',
+      },
+      registry,
+    );
+    expect(state).toMatchObject({
+      status: 'needs-auth',
+      serverId: 'local-server',
+      origin: 'http://127.0.0.1:3001',
+    });
+    expect(getRemoteSessionState()).toMatchObject({
+      status: 'needs-auth',
+      serverId: 'local-server',
+    });
+    expect(getActiveRemoteServer()?.origin).toBe('http://127.0.0.1:3001');
+  });
+
+  test('native first run: unreachable local server restores to a visible error (#1915)', async () => {
+    const registry = seedCurrentOriginServer(
+      { servers: [], activeServerId: null },
+      'http://tauri.localhost',
+    );
+    initializePersistedRemoteEndpoint(registry, 'http://tauri.localhost');
+    const state = await restorePersistedRemoteServer(
+      {
+        handshake: async () => ({
+          ok: false,
+          status: null,
+          database: null,
+          version: null,
+          error: 'fetch failed',
+        }),
+        fetchSession: signedOut,
+        currentOrigin: 'http://tauri.localhost',
+      },
+      registry,
+    );
+    expect(state).toMatchObject({ status: 'error', kind: 'unreachable', serverId: 'local-server' });
+    expect(getRemoteSessionState()).toMatchObject({ status: 'error', kind: 'unreachable' });
+    // Endpoint stays on the persisted local server, never back on the
+    // native asset origin.
+    expect(getActiveRemoteServer()?.origin).toBe('http://127.0.0.1:3001');
   });
 
   test('restore never connects to the seeded current-origin entry', async () => {
