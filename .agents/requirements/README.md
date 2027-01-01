@@ -6,7 +6,10 @@ and data, configuration, invariants, verification), alongside the
 feature-by-feature parity, UX, styling-engine, anyone, customisation,
 and improvement checklists. A box flips only when the item is
 implemented and verified end to end; compound boxes flip only when
-every clause verifies. Checkbox state matches row text: a checked row
+every clause verifies. Evidence shared by several rows is marked
+`shared evidence:` and names the test, smoke, procedure or catalogue
+that covers each row; a bare batch label is not evidence. Checkbox
+state matches row text: a checked row
 carries no remainder clause, and an open row with an implemented subset
 names what remains (`— Remaining: … Implemented part: …`), splitting
 compound rows into a checked part and an open `<behaviour>: remaining

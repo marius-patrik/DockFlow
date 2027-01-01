@@ -445,7 +445,6 @@ markers, so the client state is always a reconciliation of server truth.
 - Undo history is server-side per document session, named steps, shared <!-- req:kicad-editor-0062 -->
   correctly under co-authoring (own-changes undo).
 
-
 ## 7. Dependency options — decisions for the maintainer <!-- req:kicad-editor-0063 -->
 
 Each row: options, trade-offs, recommendation. Installation waits for <!-- req:kicad-editor-0064 -->

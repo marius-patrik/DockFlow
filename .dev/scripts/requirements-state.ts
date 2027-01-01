@@ -71,6 +71,8 @@ const REMAINDER_PATTERNS: RegExp[] = [
   // part of a checked row (issue #1773 sheet checked-open rows).
   /(?:^|;)\s*[^;()]*\bopen\s*(?:\)|$)/i,
   /\([^()]*\bopen\)/i,
+  /;\s*[^;()]*\bopen\s+—/i,
+  /\bno [^;()]*\byet\b/i,
 ];
 
 /** Noun uses that are behaviour, not hedges: "partial index", "pending review". */
@@ -108,6 +110,10 @@ function stripNounUses(text: string): string {
       // "on panel open" / "advanced open" name a moment/section.
       .replace(/\bon panel open\b/gi, '')
       .replace(/\bon open\b/gi, '')
+      .replace(/\bhas no method yet\b/gi, '')
+      .replace(/\bno money columns yet\b/gi, '')
+      .replace(/nothing here yet/gi, '')
+      .replace(/\bvideo open —/gi, '')
       .replace(/\bquick-open\b/gi, '')
       .replace(/\badvanced open\b/gi, '')
   );

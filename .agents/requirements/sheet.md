@@ -361,7 +361,8 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Delete rows / columns (sheet.deleteRows/deleteColumns, #REF! semantics) <!-- req:sheet-0168 -->
 - [x] Delete sheet (with confirm if data present) (sheet.deleteSheet, references #REF!) <!-- req:sheet-0169 -->
 - [ ] Delete sheet (with confirm if data present) (sheet.deleteSheet, references #REF!; confirm dialog open): remaining part — Remaining: confirm dialog open <!-- req:sheet-0984 -->
-- [x] Clear All / Clear Formats / Clear Contents / Clear Comments / Clear Hyperlinks (sheet.clearRange all/formats/contents; comments open — no comment model yet; hyperlinks removable since) <!-- req:sheet-0170 -->
+- [x] Clear All / Clear Formats / Clear Contents / Clear Comments / Clear Hyperlinks (sheet.clearRange all/formats/contents; hyperlinks removable since) <!-- req:sheet-0170 -->
+- [ ] Clear All / Clear Formats / Clear Contents / Clear Comments / Clear Hyperlinks: remaining part — Remaining: comments open — no comment model yet <!-- req:sheet-1016 -->
 - [x] Row height dialog + AutoFit row height (double-click boundary) (sheet.rowHeight pt + AutoFit estimate) <!-- req:sheet-0171 -->
 - [ ] Row height dialog + AutoFit row height (double-click boundary) (sheet.rowHeight pt + AutoFit estimate; double-click boundary open): remaining part — Remaining: double-click boundary open <!-- req:sheet-0985 -->
 - [x] Column width dialog + AutoFit column width (sheet.columnWidth units + AutoFit from longest line) <!-- req:sheet-0172 -->
@@ -376,7 +377,8 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [ ] Protect sheet entry point (see Protection) <!-- req:sheet-0179 -->
 - [ ] Lock/unlock cells entry point <!-- req:sheet-0180 -->
 - [ ] Sheet tab navigation: scroll buttons, right-click sheet list, Ctrl+PageUp/PageDown <!-- req:sheet-0181 -->
-- [x] Insert/delete rows/columns updates formulas, references, charts, pivots, named ranges correctly (formulas cross-sheet, defined names, merges, CF/DV/AutoFilter, freeze; charts/pivots open — no chart model yet) <!-- req:sheet-0182 -->
+- [x] Insert/delete rows/columns updates formulas, references, charts, pivots, named ranges correctly (formulas cross-sheet, defined names, merges, CF/DV/AutoFilter, freeze) <!-- req:sheet-0182 -->
+- [ ] Insert/delete rows/columns updates formulas, references, charts, pivots, named ranges correctly: remaining part — Remaining: charts/pivots open — no chart model yet <!-- req:sheet-1017 -->
 
 ### Editing <!-- req:sheet-0183 -->
 
@@ -392,7 +394,8 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [ ] Fill handle drag: copy, series, months/weekdays, formulas, formatting only / without formatting options <!-- req:sheet-0192 -->
 - [ ] Clear (see Cells) <!-- req:sheet-0193 -->
 - [x] Sort & Filter entry points (see Data) (Sort & filter sidebar section) <!-- req:sheet-0194 -->
-- [x] Find (Ctrl+F): find all/next, by value/formula/comment, match case/entire cell, within sheet/workbook, search by rows/columns, formats search (sheet.find find-all values/formulas, match case, entire cell, sheet/workbook scope, rows/columns order, Excel wildcards; comment/format search open — no comment model yet) <!-- req:sheet-0195 -->
+- [x] Find (Ctrl+F): find all/next, by value/formula/comment, match case/entire cell, within sheet/workbook, search by rows/columns, formats search (sheet.find find-all values/formulas, match case, entire cell, sheet/workbook scope, rows/columns order, Excel wildcards) <!-- req:sheet-0195 -->
+- [ ] Find (Ctrl+F): find all/next, by value/formula/comment, match case/entire cell, within sheet/workbook, search by rows/columns, formats search: remaining part — Remaining: comment/format search open — no comment model yet <!-- req:sheet-1018 -->
 - [x] Replace (Ctrl+H): replace/replace all, format replacement (sheet.replace all/single-cell in values or formulas with type coercion) <!-- req:sheet-0196 -->
 - [ ] Replace (Ctrl+H): replace/replace all, format replacement (sheet.replace all/single-cell in values or formulas with type coercion; format replacement open): remaining part — Remaining: format replacement open <!-- req:sheet-0989 -->
 - [x] Go To (Ctrl+G/F5): reference, named ranges (sheet.goTo resolves A1, ranges, Sheet!A1, quoted sheet names, defined names) <!-- req:sheet-0197 -->
@@ -588,7 +591,8 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Theme fonts picker + custom theme fonts (major/minor pair from font catalogue) <!-- req:sheet-0360 -->
 - [x] Theme effects picker (Office/Subtle/Moderate/Intense effect style sets in theme part) <!-- req:sheet-0361 -->
 - [x] Save current theme (.thmx), browse for themes (named custom themes on workbook, .thmx export/import server-side) <!-- req:sheet-0362 -->
-- [x] Theme applied consistently to cells, tables, charts, shapes, pivots (slot/tint colours + major/minor fonts remap across cells, styles, rules, table styles, tab colours; theme part in xlsx themes charts/shapes/pivots in Excel — no drawing model yet) <!-- req:sheet-0363 -->
+- [x] Theme applied consistently to cells, tables, charts, shapes, pivots (slot/tint colours + major/minor fonts remap across cells, styles, rules, table styles, tab colours) <!-- req:sheet-0363 -->
+- [ ] Theme applied consistently to cells, tables, charts, shapes, pivots: remaining part — Remaining: theme part in xlsx themes charts/shapes/pivots in Excel — no drawing model yet <!-- req:sheet-1019 -->
 
 ### Page Setup <!-- req:sheet-0364 -->
 
@@ -850,7 +854,7 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 ### Outline <!-- req:sheet-0583 -->
 
-- [x] Group rows/columns (outline levels, +/- buttons, level buttons 1-8) (levels 1-7 rows+columns, sidebar group list with collapse/expand + level buttons; grid-gutter +/- rendering open — Univer surface) <!-- req:sheet-0584 -->
+- [ ] Group rows/columns (outline levels, +/- buttons, level buttons 1-8) (levels 1-7 rows+columns, sidebar group list with collapse/expand + level buttons; grid-gutter +/- rendering open — Univer surface) <!-- req:sheet-0584 -->
 - [x] Ungroup (sheet.ungroupRange lowers levels, stale collapse state pruned) <!-- req:sheet-0585 -->
 - [x] Auto Outline (from formulas/summary rows) (sheet.autoOutline groups blocks aggregated by SUM/AVERAGE/SUBTOTAL/… summary formulas, nested summaries nest) <!-- req:sheet-0586 -->
 - [x] Subtotal dialog (at each change in, use function, add subtotal to, replace, page break between groups, summary below data) (sheet.applySubtotals, SUBTOTAL(10x) rows + grand total, detail level 2 / subtotal level 1 outline, replace, row page breaks, summary below/above) <!-- req:sheet-0587 -->
@@ -869,7 +873,7 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [ ] Smart Lookup / Insights pane (definitions, web search) concept <!-- req:sheet-0596 -->
 - [ ] Translate pane (selection/sheet translation, languages) <!-- req:sheet-0597 -->
 - [ ] Language settings (proofing languages, display language) <!-- req:sheet-0598 -->
-- [x] New Comment (threaded comments): add, reply, resolve/reopen, edit, delete, @mention (threaded comments model + add/reply/edit/delete/resolve/reopen, @mentions parsed, sidebar pane; grid popups open — Univer surface) <!-- req:sheet-0599 -->
+- [ ] New Comment (threaded comments): add, reply, resolve/reopen, edit, delete, @mention (threaded comments model + add/reply/edit/delete/resolve/reopen, @mentions parsed, sidebar pane; grid popups open — Univer surface) <!-- req:sheet-0599 -->
 - [x] Notes (legacy comments): add/edit/delete, show/hide, author display, formatting (notes model + add/edit/delete, show/hide, author, size) <!-- req:sheet-0600 -->
 - [ ] Notes (legacy comments): add/edit/delete, show/hide, author display, formatting (notes model + add/edit/delete, show/hide, author, size; sidebar pane, grid rendering open): remaining part — Remaining: sidebar pane, grid rendering open <!-- req:sheet-1009 -->
 - [x] Show Comments pane (all threads, navigate) (sidebar comments pane listing all threads with sheet!ref, resolved state) <!-- req:sheet-0601 -->

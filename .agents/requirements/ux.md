@@ -1669,7 +1669,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   clean. Currency: `formatCurrency` in `packages/lib/src/number-format/`
   (Intl currency style, junk-safe) ready for the first money surface;
   unit tests ux-checklist-d.)
-- [x] **P1** RTL readiness: logical properties, mirrored chrome option, <!-- req:ux-0185 -->
+- [ ] **P1** RTL readiness: logical properties, mirrored chrome option, <!-- req:ux-0185 -->
   bidi-safe text rendering in chat/document. (TODO rows 32/34:
   `general.layoutDirection` auto|ltr|rtl in Preferences — auto
   follows the locale script (`resolveLayoutDirection`, RTL language

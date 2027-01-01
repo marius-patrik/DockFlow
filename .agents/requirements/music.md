@@ -241,9 +241,9 @@ discovery and listening history, for anyone.
 - [x] ALAC playback — server transcode route, stream endpoint auto-transcodes non-native formats to Opus 256 <!-- req:music-0121 -->
 - [x] FLAC playback (incl. 24-bit/192 kHz) — browser-native, hi-res badge from ffprobe bit depth/sample rate <!-- req:music-0122 -->
 - [x] WAV/AIFF playback — WAV native, AIFF server transcode <!-- req:music-0123 -->
-- [x] Ogg Vorbis playback — browser-native route <!-- req:music-0124 -->
-- [x] Opus playback — browser-native route <!-- req:music-0125 -->
-- [x] WebM audio playback — browser-native route <!-- req:music-0126 -->
+- [x] Ogg Vorbis playback — shared evidence: browser-native route in the format catalogue <!-- req:music-0124 -->
+- [x] Opus playback — shared evidence: browser-native route in the format catalogue <!-- req:music-0125 -->
+- [x] WebM audio playback — shared evidence: browser-native route in the format catalogue <!-- req:music-0126 -->
 - [x] WMA playback via server transcode — auto-transcode on stream, host scan imports .wma <!-- req:music-0127 -->
 - [x] APE/Monkey's Audio via server transcode — auto-transcode on stream, scan/upload accept .ape <!-- req:music-0128 -->
 - [ ] Musepack/WavPack/TAK/TTA via server transcode — Remaining: the clauses of this row not covered by the implemented part, verified end to end. Implemented part: Musepack/WavPack/TTA transcode routes live; TAK decode depends on the ffmpeg build and is stated as status, never faked <!-- req:music-0129 -->

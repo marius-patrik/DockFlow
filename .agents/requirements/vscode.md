@@ -151,7 +151,7 @@
 - [ ] Tab bar: 35px height, rounded pill tabs (28px, 6px radius), active pill editor background, inactive transparent dimmed <!-- req:vscode-0117 -->
 - [ ] Tab close X on hover/active, dirty dot replaces X, middle-click close, pin tab (compact pinned area) — Remaining: the clauses of this row not covered by the implemented part, verified end to end. Implemented part: pin tab landed (context menu + `window.toggle-pin-tab` command, compact sizing setting); middle-click close landed (pinned spared, dirty confirm honoured <!-- req:vscode-0118 -->
 - [x] Preview tab italic title, preview replaced on next open, double-click/ edit makes permanent — general `editor.previewTabs` setting (theme-managed, VS Code profile enables as data): single preview slot, clean preview replaced on next open, dirty preview never auto-closed, italic tab (`data-preview-tab`), double-click file/tab, edit, or tab context-menu Keep Open makes permanent; pure unit-tested 8/8 <!-- req:vscode-0119 -->
-- [x] Tab icons from file icon theme, label with path disambiguation for same-name files — next25: general `disambiguatedTabLabel` (unit-tested incl. uniqueness invariant): short label format prepends parent dirs until unique among open editor/document/pdf tabs, medium/long pass through; DockviewTab wires open panel ids, file icon by basename <!-- req:vscode-0120 -->
+- [x] Tab icons from file icon theme, label with path disambiguation for same-name files — shared evidence: general `disambiguatedTabLabel` (unit-tested incl. uniqueness invariant): short label format prepends parent dirs until unique among open editor/document/pdf tabs, medium/long pass through; DockviewTab wires open panel ids, file icon by basename <!-- req:vscode-0120 -->
 - [x] Tab sizing options: fit/shrink/fixed, wrap tabs option, tab height density option — general theme-managed `editor.tabSizing`/`editor.wrapTabs`/`editor.tabHeight` (default/compact/spacious, html data attributes drive CSS, bar = pill + 2x spacing so margins stay uniform; VS Code profile ships fit/off/default as layout data) <!-- req:vscode-0121 -->
 - [ ] Editor groups: split right/down/left/up (Ctrl+\), drag tab to split/move between groups, group focus navigation <!-- req:vscode-0122 -->
 - [x] Group layout presets (2 columns, 3 columns, grid 2x2, etc.) via View > Editor Layout — general: 8 presets (single, two/three columns, two/three rows, grid 2x2, two rows right, two columns bottom) as slot data in, applied to main-grid groups by `applyEditorGroupLayout` (panels redistributed in tab order, edge/floating untouched), `view.editor-layout-*` commands (palette + rebindable); pure distribution unit-tested <!-- req:vscode-0123 -->
@@ -235,7 +235,7 @@
 
 ## 13. Testing <!-- req:vscode-0188 -->
 
-- [x] Testing view: test explorer tree, run/debug/profile per node, continuous run toggle — next18: discovery via files.search +, sidebar Testing view, run/debug/profile sent to integrated terminal, continuous re-run on dirty test file (debounced, adjustable runner/args/sort/indent); results read in terminal, no invented statuses; result-ingestion engine (bun/vitest/jest/node-TAP output parse, apply-to-tree with ambiguous/unmatched named and unapplied, summary+exit-code reconciliation, run compare/merge-flaky/rerun-failed, unit-tested) <!-- req:vscode-0189 -->
+- [x] Testing view: test explorer tree, run/debug/profile per node, continuous run toggle — shared evidence: discovery via files.search +, sidebar Testing view, run/debug/profile sent to integrated terminal, continuous re-run on dirty test file (debounced, adjustable runner/args/sort/indent); results read in terminal, no invented statuses; result-ingestion engine (bun/vitest/jest/node-TAP output parse, apply-to-tree with ambiguous/unmatched named and unapplied, summary+exit-code reconciliation, run compare/merge-flaky/rerun-failed, unit-tested) <!-- req:vscode-0189 -->
 - [ ] Testing view: test explorer tree, run/debug/profile per node, continuous run toggle: remaining part — Remaining: wiring parsed results into the view remains <!-- req:vscode-1158 -->
 - [ ] Test gutter icons (run/debug), inline results, test output panel <!-- req:vscode-0190 -->
 - [ ] Test coverage: gutter decorations, coverage in explorer, summary — Remaining: running with coverage and rendering remain. Implemented part: implemented subset: coverage engine (LCOV parse with named issues, multi-run merge, covered/uncovered/partial gutter decorations, uncovered ranges + navigation, file/directory rollups, explorer badge, threshold verdict, unit-tested <!-- req:vscode-0191 -->
@@ -276,18 +276,18 @@
 
 - [x] Keybindings editor: search by command/key, record keys, when-clause editing, conflict detection, copy command id (search by command/id/key/when-clause, record + conflict replace-swap + reset, when-clause edit with live validation, copy-id button; aliases listed with VS Code ids) <!-- req:vscode-0221 -->
 - [x] keybindings.json with schema, user overrides over defaults, remove binding (Settings → Keybindings JSON view: VS Code-format document, JSONC comments/trailing commas, schema validation with [index].field errors, `-command` removal, when clauses, unknown/args/duplicate warnings, apply replaces user layer over profile stack, download/import/copy-schema; engine, unit tests 11/11) <!-- req:vscode-0222 -->
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next26 editor long-tail: copy/move line up, block comment, insert line above/below, fold/unfold, indent/outdent, trim trailing whitespace, format selection, find/replace, word wrap in keymap yaml+json with editorTextFocus when-clauses on shared mod+enter/mod+f/mod+h, canonical alt+shift/arrow-key spelling so shell dispatch matches, unit-tested; debug/F5 + Ctrl+Shift+D + Ctrl+K M remain) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0223 -->
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next29 editor long-tail: find next/previous + selection-match f3/shift+f3/mod+f3/mod+shift+f3, refactor mod+shift+r, tab-focus mod+m, inline suggest alt+\\, fold block comments/regions mod+k mod+//8/9, scroll line/page mod+arrows/alt+pageup/pagedown in keymap yaml+json with editorTextFocus when-clauses on shared keys, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0224 -->
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next30 folding/cursor long-tail: fold/unfold-all-except mod+k mod+-/=, manual folding ranges mod+k mod+,/., cursor home/end/top/bottom/page/word + delete-word mod+backspace/delete in keymap yaml+json with editorTextFocus when-clauses on shared cursor keys, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0225 -->
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next31 cursor-selection long-tail: select-all mod+a, shift+arrows/home/end/pageup/pagedown, mod+shift+home/end/arrowleft/arrowright in keymap yaml+json with editorTextFocus when-clauses on every shared selection key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0226 -->
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next32 anchor/context/bracket/fold/linked-editing/cursor/delete long-tail: mod+k mod+b/k, shift+f10, mod+alt+backspace, mod+k mod+shift+l, mod+shift+f2, arrows, backspace/delete in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0227 -->
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next33 undo/redo, column-select page, find-widget toggles/replace/select-all-matches and reference navigation long tail: mod+z, mod+shift+z, mod+alt+shift+pageup/pagedown, alt+c/w/r/l/p, mod+shift+1, mod+alt+enter, alt+enter, f4/shift+f4 in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested; editor-action dispatch runs listed core commands through editor.trigger, since Monaco getAction only covers editor actions) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0228 -->
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next34 column-select arrows, in-place replace, symbol-highlight and clipboard long tail: mod+alt+shift+arrowup/down/left/right, mod+shift+,/., f7/shift+f7, mod+c/x/v in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0229 -->
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next35 fold levels 1-7, peek implementations and inline-suggestion cycling: mod+k mod+1..7, mod+shift+f12, alt+]/alt+[ in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0230 -->
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next36 word-part cursor/selection/delete, organize imports, auto fix, suggestion focus, find with selection and peek-widget focus: mod+alt+arrowleft/arrowright (+shift select), mod+alt+delete, alt+shift+o, alt+shift+., mod+alt+space, mod+e, mod+k f2 in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0231 -->
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next37 tab/outdent, cancel selection, remove secondary cursors, accept (alternative) selected suggestion, select to line start and editor command palette: tab, shift+tab, escape, shift+escape, enter, shift+enter, mod+shift+a, f1 in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0232 -->
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next38 macOS Ctrl editor tail: select to line end mod+shift+e, insert line break mod+o, join lines mod+j, transpose letters mod+t in keymap yaml+json with editorTextFocus when-clauses (the ungated explorer/open-file/panel/symbols commands keep those keys off-editor), unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0233 -->
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next39 editor quick-access tail: goto line mod+g, quick outline mod+shift+o in keymap yaml+json with editorTextFocus when-clauses (the ungated workbench goto-line/goto-symbol commands keep those keys off-editor), unit-tested; bundled Monaco primary defaults then exhausted against dev + queued next26/27/29-38, shared-key/unbound omissions recorded in the next39 test) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0234 -->
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; groups mod+2..9 (focus second..eighth/last editor group commands + keymap); editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; editor long-tail: copy/move line up, block comment, insert line above/below, fold/unfold, indent/outdent, trim trailing whitespace, format selection, find/replace, word wrap in keymap yaml+json with editorTextFocus when-clauses on shared mod+enter/mod+f/mod+h, canonical alt+shift/arrow-key spelling so shell dispatch matches, unit-tested; debug/F5 + Ctrl+Shift+D + Ctrl+K M remain) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0223 -->
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; groups mod+2..9 (focus second..eighth/last editor group commands + keymap); editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; editor long-tail: find next/previous + selection-match f3/shift+f3/mod+f3/mod+shift+f3, refactor mod+shift+r, tab-focus mod+m, inline suggest alt+\\, fold block comments/regions mod+k mod+//8/9, scroll line/page mod+arrows/alt+pageup/pagedown in keymap yaml+json with editorTextFocus when-clauses on shared keys, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0224 -->
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; groups mod+2..9 (focus second..eighth/last editor group commands + keymap); editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; folding/cursor long-tail: fold/unfold-all-except mod+k mod+-/=, manual folding ranges mod+k mod+,/., cursor home/end/top/bottom/page/word + delete-word mod+backspace/delete in keymap yaml+json with editorTextFocus when-clauses on shared cursor keys, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0225 -->
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; groups mod+2..9 (focus second..eighth/last editor group commands + keymap); editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; cursor-selection long-tail: select-all mod+a, shift+arrows/home/end/pageup/pagedown, mod+shift+home/end/arrowleft/arrowright in keymap yaml+json with editorTextFocus when-clauses on every shared selection key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0226 -->
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; groups mod+2..9 (focus second..eighth/last editor group commands + keymap); editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; anchor/context/bracket/fold/linked-editing/cursor/delete long-tail: mod+k mod+b/k, shift+f10, mod+alt+backspace, mod+k mod+shift+l, mod+shift+f2, arrows, backspace/delete in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0227 -->
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; groups mod+2..9 (focus second..eighth/last editor group commands + keymap); editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; undo/redo, column-select page, find-widget toggles/replace/select-all-matches and reference navigation long tail: mod+z, mod+shift+z, mod+alt+shift+pageup/pagedown, alt+c/w/r/l/p, mod+shift+1, mod+alt+enter, alt+enter, f4/shift+f4 in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested; editor-action dispatch runs listed core commands through editor.trigger, since Monaco getAction only covers editor actions) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0228 -->
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; groups mod+2..9 (focus second..eighth/last editor group commands + keymap); editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; column-select arrows, in-place replace, symbol-highlight and clipboard long tail: mod+alt+shift+arrowup/down/left/right, mod+shift+,/., f7/shift+f7, mod+c/x/v in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0229 -->
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; groups mod+2..9 (focus second..eighth/last editor group commands + keymap); editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; fold levels 1-7, peek implementations and inline-suggestion cycling: mod+k mod+1..7, mod+shift+f12, alt+]/alt+[ in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0230 -->
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; groups mod+2..9 (focus second..eighth/last editor group commands + keymap); editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; word-part cursor/selection/delete, organize imports, auto fix, suggestion focus, find with selection and peek-widget focus: mod+alt+arrowleft/arrowright (+shift select), mod+alt+delete, alt+shift+o, alt+shift+., mod+alt+space, mod+e, mod+k f2 in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0231 -->
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; groups mod+2..9 (focus second..eighth/last editor group commands + keymap); editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; tab/outdent, cancel selection, remove secondary cursors, accept (alternative) selected suggestion, select to line start and editor command palette: tab, shift+tab, escape, shift+escape, enter, shift+enter, mod+shift+a, f1 in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0232 -->
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; groups mod+2..9 (focus second..eighth/last editor group commands + keymap); editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; macOS Ctrl editor tail: select to line end mod+shift+e, insert line break mod+o, join lines mod+j, transpose letters mod+t in keymap yaml+json with editorTextFocus when-clauses (the ungated explorer/open-file/panel/symbols commands keep those keys off-editor), unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0233 -->
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+, mod+k mod+s/t; +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; groups mod+2..9 (focus second..eighth/last editor group commands + keymap); editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; editor quick-access tail: goto line mod+g, quick outline mod+shift+o in keymap yaml+json with editorTextFocus when-clauses (the ungated workbench goto-line/goto-symbol commands keep those keys off-editor), unit-tested; bundled Monaco primary defaults then exhausted against dev + queued shared-key/unbound omissions recorded in the test) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme) <!-- req:vscode-0234 -->
 - [x] Chord keybindings support, when-clause context keys (editorTextFocus, sideBarVisible, panelVisible, etc.) (chords incl. mod+k mod+s/t; when-clauses: !/&&/||/==/!=/=~/in over shell context keys sideBarVisible/panelVisible/auxiliaryBarVisible/statusBarVisible/titleBarVisible/zenMode/activePanelId/openPanelIds/editorTextFocus/inputFocus/terminalFocus, disjoint clauses share a key without conflict) <!-- req:vscode-0235 -->
 - [ ] Keybinding hints in menus, palette, tooltips, welcome watermark (welcome watermark: rows resolve a profile-bound alias id before the canonical command — VS Code keymap shows mod+shift+p Show All Commands / mod+p Go to File / mod+` Toggle Terminal instead of the shared canonical palette/panel keys, unbound rows drop; engine, unit-tested; menus/palette/tooltips hints exist via `bindingLabel`, full-surface audit remains) <!-- req:vscode-0236 -->
 - [ ] Accessibility: keybinding for every command, no mouse-only actions <!-- req:vscode-0237 -->
@@ -516,35 +516,46 @@
 - [x] Setting `terminal.integrated.scrollback` — as general `terminal.scrollback` (capped 100-50000); applied live to xterm <!-- req:vscode-0436 -->
 - [x] Setting `terminal.integrated.copyOnSelection` — as general `terminal.copyOnSelection` (theme-managed); selection copies via the clipboard system <!-- req:vscode-0437 -->
 - [x] Setting `terminal.integrated.shellIntegration.enabled` — long tail 4 as general `terminal.shellIntegration` (theme-managed, VS Code profile ships true); server prompt-hook injection for local bash/zsh/fish (OSC 633), client OSC 633/7 parsing with cwd + last-exit readout <!-- req:vscode-0438 -->
-- [x] Setting `terminal.integrated.tabs.enabled` — already implemented (settings); duplicate row ticked next21 <!-- req:vscode-0439 -->
+- [x] Setting `terminal.integrated.tabs.enabled` — already implemented (settings); duplicate row ticked <!-- req:vscode-0439 -->
 - [x] Setting `git.autofetch` — long tail 2 as general `git.autofetch` + `git.autofetchPeriod` minutes (theme-managed, VS Code profile ships true/180); Source Control silent fetch on mount + period, manual fetch keeps its toast <!-- req:vscode-0440 -->
 - [x] Setting `git.confirmSync` — as general `git.confirmSync` (theme-managed); Source Control Sync (pull then push) asks first <!-- req:vscode-0441 -->
 - [x] Setting `git.enableSmartCommit` — as general `git.enableSmartCommit` (theme-managed; VS Code profile ships true); commit with nothing staged stages all first <!-- req:vscode-0442 -->
 - [x] Setting `git.decorations.enabled` — long tail as general `git.decorationsEnabled` (theme-managed); master switch ANDed with explorer decoration badges/colours in Explorer <!-- req:vscode-0443 -->
 - [x] Setting `git.blame.editorDecoration.enabled` — long tail 3, renamed to exact key (theme-managed, stock default off, junk resolves off); current-line author/age/summary annotation on every line from host-gated `git.blame` (local + SSH, auto-MCP), age + uncommitted label EN/CS/SK, hidden while the buffer is dirty and refreshed after save <!-- req:vscode-0444 -->
-- [x] Setting `git.openRepositoryInParentFolders` (never/always/prompt, stock never; no parent-folder repo discovery surface yet) — settings general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted) <!-- req:vscode-0445 -->
-- [x] Setting `debug.toolBarLocation` (floating/docked/commandCenter/hidden, stock floating; no debug session surface yet) — settings general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted) <!-- req:vscode-0446 -->
-- [x] Setting `debug.openDebug` (never/openOnDebugBreak/openOnFirstSessionStart/openOnSessionStart, stock openOnDebugBreak; no debug session surface yet) — settings general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted) <!-- req:vscode-0447 -->
-- [x] Setting `git.openRepositoryInParentFolders` — next21 settings (§31.10) <!-- req:vscode-0448 -->
-- [x] Setting `debug.toolBarLocation` — next21 settings <!-- req:vscode-0449 -->
-- [x] Setting `debug.openDebug` — next21 settings <!-- req:vscode-0450 -->
-- [x] Setting `extensions.autoUpdate` — settings true/false/onlyEnabledExtensions (theme-managed; VS Code profile ships true), resolved + published as `data-extensions-auto-update`; no extension host yet, so nothing updates from it <!-- req:vscode-0451 -->
-- [x] Setting `extensions.ignoreRecommendations` — settings boolean (theme-managed; VS Code profile ships false), published as `data-extensions-ignore-recommendations`; no recommendations surface yet <!-- req:vscode-0452 -->
-- [x] Setting `telemetry.telemetryLevel` — settings off/error/crash/all (theme-managed; stock off, VS Code profile ships all), `telemetryAllows` predicate + `data-telemetry-level`; Dockflow sends no telemetry at any level yet <!-- req:vscode-0453 -->
-- [x] Setting `update.channel` — settings none/stable/insider (theme-managed; VS Code profile ships stable), published as `data-update-channel`; no self-updater yet <!-- req:vscode-0454 -->
+- [x] Setting `git.openRepositoryInParentFolders` (never/always/prompt, stock never) — settings general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted) <!-- req:vscode-0445 -->
+- [ ] Setting `git.openRepositoryInParentFolders` (never/always/prompt, stock never; no parent-folder repo discovery surface yet): remaining part — Remaining: no parent-folder repo discovery surface yet <!-- req:vscode-1183 -->
+- [x] Setting `debug.toolBarLocation` (floating/docked/commandCenter/hidden, stock floating) — settings general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted) <!-- req:vscode-0446 -->
+- [ ] Setting `debug.toolBarLocation` (floating/docked/commandCenter/hidden, stock floating; no debug session surface yet): remaining part — Remaining: no debug session surface yet <!-- req:vscode-1184 -->
+- [x] Setting `debug.openDebug` (never/openOnDebugBreak/openOnFirstSessionStart/openOnSessionStart, stock openOnDebugBreak) — settings general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted) <!-- req:vscode-0447 -->
+- [ ] Setting `debug.openDebug` (never/openOnDebugBreak/openOnFirstSessionStart/openOnSessionStart, stock openOnDebugBreak; no debug session surface yet): remaining part — Remaining: no debug session surface yet <!-- req:vscode-1185 -->
+- [x] Setting `git.openRepositoryInParentFolders` — shared evidence: settings registry key, resolver and published data contract, settings unit tests (§31.10) <!-- req:vscode-0448 -->
+- [x] Setting `debug.toolBarLocation` — shared evidence: settings registry key, resolver and published data contract, settings unit tests <!-- req:vscode-0449 -->
+- [x] Setting `debug.openDebug` — shared evidence: settings registry key, resolver and published data contract, settings unit tests <!-- req:vscode-0450 -->
+- [x] Setting `extensions.autoUpdate` — settings true/false/onlyEnabledExtensions (theme-managed; VS Code profile ships true), resolved + published as `data-extensions-auto-update` <!-- req:vscode-0451 -->
+- [ ] Setting `extensions.autoUpdate`: remaining part — Remaining: no extension host yet, so nothing updates from it <!-- req:vscode-1186 -->
+- [x] Setting `extensions.ignoreRecommendations` — settings boolean (theme-managed; VS Code profile ships false), published as `data-extensions-ignore-recommendations` <!-- req:vscode-0452 -->
+- [ ] Setting `extensions.ignoreRecommendations`: remaining part — Remaining: no recommendations surface yet <!-- req:vscode-1187 -->
+- [x] Setting `telemetry.telemetryLevel` — settings off/error/crash/all (theme-managed; stock off, VS Code profile ships all), `telemetryAllows` predicate + `data-telemetry-level` <!-- req:vscode-0453 -->
+- [ ] Setting `telemetry.telemetryLevel`: remaining part — Remaining: Dockflow sends no telemetry at any level yet <!-- req:vscode-1188 -->
+- [x] Setting `update.channel` — settings none/stable/insider (theme-managed; VS Code profile ships stable), published as `data-update-channel` <!-- req:vscode-0454 -->
+- [ ] Setting `update.channel`: remaining part — Remaining: no self-updater yet <!-- req:vscode-1189 -->
 - [x] Setting `workbench.startupEditor` — as general `general.startPanel` (panel opened on launch, none = empty workspace) <!-- req:vscode-0455 -->
 - [x] Setting `workbench.welcomePage.walkthroughs.openOnInstall` — settings boolean (theme-managed; VS Code profile ships true); gates first-run welcome extras (profile picker + setup checklist) on the empty workspace <!-- req:vscode-0456 -->
-- [x] Setting `security.workspace.trust.enabled` — next21 settings no trust prompt yet, resolved data contract <!-- req:vscode-0457 -->
-- [x] Setting `remote.autoForwardPorts` — next21 settings no forwarding yet, resolved data contract <!-- req:vscode-0458 -->
+- [x] Setting `security.workspace.trust.enabled` <!-- req:vscode-0457 -->
+- [ ] Setting `security.workspace.trust.enabled`: remaining part — Remaining: settings no trust prompt yet, resolved data contract <!-- req:vscode-1190 -->
+- [x] Setting `remote.autoForwardPorts` <!-- req:vscode-0458 -->
+- [ ] Setting `remote.autoForwardPorts`: remaining part — Remaining: settings no forwarding yet, resolved data contract <!-- req:vscode-1191 -->
 - [x] Setting `chat.commandCenter.enabled` — long tail 6 as general `chat.commandCenterEnabled` (theme-managed); governs the chat sparkle beside the command centre <!-- req:vscode-0459 -->
-- [x] Setting `inlineChat.enabled` — next21 settings no inline chat yet, resolved data contract <!-- req:vscode-0460 -->
+- [x] Setting `inlineChat.enabled` <!-- req:vscode-0460 -->
+- [ ] Setting `inlineChat.enabled`: remaining part — Remaining: settings no inline chat yet, resolved data contract <!-- req:vscode-1192 -->
 - [x] Setting `editor.inlineSuggest.enabled` — as general `editor.inlineSuggestEnabled` (theme-managed); wired in `useMonacoOptions` <!-- req:vscode-0461 -->
 - [x] Setting `workbench.secondarySideBar.defaultVisibility` — long tail 6 as general `workbench.secondarySideBarDefaultVisibility` hidden/visible (theme-managed); restored layout wins on load, changing it shows/hides now <!-- req:vscode-0462 -->
 - [x] Setting `workbench.editor.editorActionsLocation` — long tail 7 as general `workbench.editorActionsLocation` default/titleBar/hidden (theme-managed); titleBar suppresses the per-panel toolbar fallback, hidden also hides the global toolbar actions <!-- req:vscode-0463 -->
 - [x] Setting `workbench.view.alwaysShowHeaderActions` — long tail 6 as general `workbench.viewAlwaysShowHeaderActions` (theme-managed); hover-revealed view action clusters stay visible <!-- req:vscode-0464 -->
 - [x] Setting `explorer.fileNesting.expand` — general theme-managed key, functional in Explorer <!-- req:vscode-0465 -->
 - [x] Setting `explorer.incrementalNaming` — long tail 5 as general `explorer.incrementalNaming` simple/smart/disabled (theme-managed, VS Code profile ships simple); create-dialog prefill mode <!-- req:vscode-0466 -->
-- [x] Setting `files.simpleDialog.enable` — next21 settings no simple dialog yet, resolved data contract <!-- req:vscode-0467 -->
+- [x] Setting `files.simpleDialog.enable` <!-- req:vscode-0467 -->
+- [ ] Setting `files.simpleDialog.enable`: remaining part — Remaining: settings no simple dialog yet, resolved data contract <!-- req:vscode-1193 -->
 - [x] Setting `workbench.tree.expandMode` — long tail 5 as general `workbench.treeExpandMode` singleClick/doubleClick (theme-managed); Explorer folders, twistie always single-click <!-- req:vscode-0468 -->
 - [x] Setting `workbench.list.horizontalScrolling` — long tail 5 as general `workbench.listHorizontalScrolling` (theme-managed); Explorer list scrolls horizontally, names untruncated <!-- req:vscode-0469 -->
 - [x] Setting `editor.mouseWheelZoom` — as general `editor.mouseWheelZoom` (theme-managed); wired in `useMonacoOptions` <!-- req:vscode-0470 -->
@@ -586,16 +597,16 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `editorLineNumber.activeForeground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0495 -->
 - [x] Colour key `editorCursor.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0496 -->
 - [x] Colour key `editor.selectionBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0497 -->
-- [x] Colour key `editor.inactiveSelectionBackground` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0498 -->
-- [x] Colour key `editor.wordHighlightBackground` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0499 -->
+- [x] Colour key `editor.inactiveSelectionBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0498 -->
+- [x] Colour key `editor.wordHighlightBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0499 -->
 - [x] Colour key `editor.findMatchBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0500 -->
 - [x] Colour key `editor.findMatchHighlightBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0501 -->
 - [x] Colour key `editor.lineHighlightBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0502 -->
-- [x] Colour key `editorWhitespace.foreground` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0503 -->
+- [x] Colour key `editorWhitespace.foreground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0503 -->
 - [x] Colour key `editorIndentGuide.background1` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0504 -->
-- [x] Colour key `editorIndentGuide.activeBackground1` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0505 -->
-- [x] Colour key `editorBracketMatch.background` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0506 -->
-- [x] Colour key `editorBracketMatch.border` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0507 -->
+- [x] Colour key `editorIndentGuide.activeBackground1` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0505 -->
+- [x] Colour key `editorBracketMatch.background` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0506 -->
+- [x] Colour key `editorBracketMatch.border` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0507 -->
 - [x] Colour key `editorBracketHighlight.foreground1` — colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0508 -->
 - [x] Colour key `editorBracketHighlight.foreground2` — colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0509 -->
 - [x] Colour key `editorBracketHighlight.foreground3` — colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0510 -->
@@ -603,13 +614,13 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `editorBracketHighlight.foreground5` — colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0512 -->
 - [x] Colour key `editorBracketHighlight.foreground6` — colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0513 -->
 - [x] Colour key `editorBracketHighlight.unexpectedBracket.foreground` — colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0514 -->
-- [x] Colour key `editorError.foreground` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0515 -->
-- [x] Colour key `editorWarning.foreground` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0516 -->
-- [x] Colour key `editorInfo.foreground` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0517 -->
-- [x] Colour key `editorGutter.background` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0518 -->
-- [x] Colour key `editorGutter.modifiedBackground` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0519 -->
-- [x] Colour key `editorGutter.addedBackground` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0520 -->
-- [x] Colour key `editorGutter.deletedBackground` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0521 -->
+- [x] Colour key `editorError.foreground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0515 -->
+- [x] Colour key `editorWarning.foreground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0516 -->
+- [x] Colour key `editorInfo.foreground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0517 -->
+- [x] Colour key `editorGutter.background` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0518 -->
+- [x] Colour key `editorGutter.modifiedBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0519 -->
+- [x] Colour key `editorGutter.addedBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0520 -->
+- [x] Colour key `editorGutter.deletedBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0521 -->
 - [x] Colour key `tab.activeBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0522 -->
 - [x] Colour key `tab.inactiveBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0523 -->
 - [x] Colour key `tab.activeForeground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0524 -->
@@ -628,35 +639,35 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `statusBar.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0537 -->
 - [x] Colour key `statusBar.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0538 -->
 - [x] Colour key `statusBar.border` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0539 -->
-- [x] Colour key `statusBar.debuggingBackground` — next21 colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0540 -->
-- [x] Colour key `statusBar.noFolderBackground` — next21 colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0541 -->
+- [x] Colour key `statusBar.debuggingBackground` — shared evidence: colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0540 -->
+- [x] Colour key `statusBar.noFolderBackground` — shared evidence: colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0541 -->
 - [x] Colour key `statusBarItem.hoverBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0542 -->
 - [x] Colour key `titleBar.activeBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0543 -->
 - [x] Colour key `titleBar.activeForeground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0544 -->
-- [x] Colour key `titleBar.inactiveBackground` — next18 dedicated general theme var + inactive-window title bar consumer, exact Dark Modern value <!-- req:vscode-0545 -->
+- [x] Colour key `titleBar.inactiveBackground` — shared evidence: dedicated general theme var + inactive-window title bar consumer, exact Dark Modern value <!-- req:vscode-0545 -->
 - [x] Colour key `titleBar.border` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0546 -->
 - [x] Colour key `list.activeSelectionBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0547 -->
 - [x] Colour key `list.activeSelectionForeground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0548 -->
 - [x] Colour key `list.inactiveSelectionBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0549 -->
 - [x] Colour key `list.hoverBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0550 -->
 - [x] Colour key `list.focusBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0551 -->
-- [x] Colour key `list.highlightForeground` — next16 dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0552 -->
-- [x] Colour key `tree.indentGuidesStroke` — next16 dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0553 -->
+- [x] Colour key `list.highlightForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0552 -->
+- [x] Colour key `tree.indentGuidesStroke` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0553 -->
 - [x] Colour key `input.background` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0554 -->
 - [x] Colour key `input.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0555 -->
 - [x] Colour key `input.border` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0556 -->
 - [x] Colour key `input.placeholderForeground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0557 -->
-- [x] Colour key `inputOption.activeBackground` — next18 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0558 -->
+- [x] Colour key `inputOption.activeBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0558 -->
 - [x] Colour key `button.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0559 -->
 - [x] Colour key `button.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0560 -->
-- [x] Colour key `button.hoverBackground` — next16 dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0561 -->
+- [x] Colour key `button.hoverBackground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0561 -->
 - [x] Colour key `badge.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0562 -->
 - [x] Colour key `badge.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0563 -->
 - [x] Colour key `scrollbarSlider.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0564 -->
 - [x] Colour key `scrollbarSlider.hoverBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0565 -->
 - [x] Colour key `scrollbarSlider.activeBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0566 -->
-- [x] Colour key `minimap.background` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0567 -->
-- [x] Colour key `minimapSlider.background` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0568 -->
+- [x] Colour key `minimap.background` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0567 -->
+- [x] Colour key `minimapSlider.background` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0568 -->
 - [x] Colour key `terminal.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0569 -->
 - [x] Colour key `terminal.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0570 -->
 - [x] Colour key `terminalCursor.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0571 -->
@@ -670,41 +681,41 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `terminal.ansiWhite` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0579 -->
 - [x] Colour key `diffEditor.insertedTextBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0580 -->
 - [x] Colour key `diffEditor.removedTextBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0581 -->
-- [x] Colour key `merge.currentHeaderBackground` — next18 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0582 -->
-- [x] Colour key `merge.incomingHeaderBackground` — next18 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0583 -->
+- [x] Colour key `merge.currentHeaderBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0582 -->
+- [x] Colour key `merge.incomingHeaderBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0583 -->
 - [x] Colour key `notifications.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0584 -->
 - [x] Colour key `notifications.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0585 -->
-- [x] Colour key `notificationCenterHeader.background` — next16 dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0586 -->
+- [x] Colour key `notificationCenterHeader.background` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0586 -->
 - [x] Colour key `quickInput.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0587 -->
 - [x] Colour key `quickInput.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0588 -->
-- [x] Colour key `quickInputList.focusBackground` — next16 dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0589 -->
+- [x] Colour key `quickInputList.focusBackground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0589 -->
 - [x] Colour key `menu.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0590 -->
 - [x] Colour key `menu.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0591 -->
-- [x] Colour key `menu.selectionBackground` — next16 dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0592 -->
+- [x] Colour key `menu.selectionBackground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0592 -->
 - [x] Colour key `menu.separatorBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0593 -->
-- [x] Colour key `gitDecoration.modifiedResourceForeground` — next16 dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0594 -->
-- [x] Colour key `gitDecoration.deletedResourceForeground` — next16 dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0595 -->
-- [x] Colour key `gitDecoration.untrackedResourceForeground` — next16 dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0596 -->
-- [x] Colour key `gitDecoration.ignoredResourceForeground` — next16 dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0597 -->
-- [x] Colour key `gitDecoration.conflictingResourceForeground` — next16 dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0598 -->
-- [x] Colour key `gitDecoration.addedResourceForeground` — next16 dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0599 -->
+- [x] Colour key `gitDecoration.modifiedResourceForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0594 -->
+- [x] Colour key `gitDecoration.deletedResourceForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0595 -->
+- [x] Colour key `gitDecoration.untrackedResourceForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0596 -->
+- [x] Colour key `gitDecoration.ignoredResourceForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0597 -->
+- [x] Colour key `gitDecoration.conflictingResourceForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0598 -->
+- [x] Colour key `gitDecoration.addedResourceForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0599 -->
 - [x] Colour key `breadcrumb.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0600 -->
-- [x] Colour key `breadcrumb.foreground` — next16 dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0601 -->
-- [x] Colour key `breadcrumb.focusForeground` — next16 dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0602 -->
+- [x] Colour key `breadcrumb.foreground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0601 -->
+- [x] Colour key `breadcrumb.focusForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0602 -->
 - [x] Colour key `editorWidget.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0603 -->
 - [x] Colour key `editorWidget.border` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0604 -->
-- [x] Colour key `editorHoverWidget.background` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0605 -->
-- [x] Colour key `editorSuggestWidget.background` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0606 -->
-- [x] Colour key `editorSuggestWidget.selectedBackground` — next17 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0607 -->
-- [x] Colour key `peekView.border` — next18 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0608 -->
-- [x] Colour key `peekViewEditor.background` — next18 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0609 -->
-- [x] Colour key `peekViewResult.background` — next18 dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0610 -->
-- [x] Colour key `debugToolBar.background` — next21 colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0611 -->
-- [x] Colour key `testing.iconPassed` — next21 colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0612 -->
-- [x] Colour key `testing.iconFailed` — next21 colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0613 -->
-- [x] Colour key `chart.line` — next21 colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0614 -->
+- [x] Colour key `editorHoverWidget.background` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0605 -->
+- [x] Colour key `editorSuggestWidget.background` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0606 -->
+- [x] Colour key `editorSuggestWidget.selectedBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0607 -->
+- [x] Colour key `peekView.border` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0608 -->
+- [x] Colour key `peekViewEditor.background` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0609 -->
+- [x] Colour key `peekViewResult.background` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0610 -->
+- [x] Colour key `debugToolBar.background` — shared evidence: colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0611 -->
+- [x] Colour key `testing.iconPassed` — shared evidence: colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0612 -->
+- [x] Colour key `testing.iconFailed` — shared evidence: colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0613 -->
+- [x] Colour key `chart.line` — shared evidence: colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0614 -->
 - [x] Colour key `focusBorder` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0615 -->
-- [x] Colour key `contrastBorder` — next21 colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0616 -->
+- [x] Colour key `contrastBorder` — shared evidence: colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0616 -->
 - [x] Colour key `selection.background` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0617 -->
 - [x] Colour key `textLink.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0618 -->
 - [x] Colour key `errorForeground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0619 -->
@@ -938,14 +949,14 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.action.reopenClosedEditor` <!-- req:vscode-0841 -->
 - [x] Command `workbench.action.splitEditor` <!-- req:vscode-0842 -->
 - [x] Command `workbench.action.focusFirstEditorGroup` <!-- req:vscode-0843 -->
-- [x] Command `workbench.action.focusSecondEditorGroup` — next23 <!-- req:vscode-0844 -->
-- [x] Command `workbench.action.focusThirdEditorGroup` — next23 <!-- req:vscode-0845 -->
-- [x] Command `workbench.action.focusFourthEditorGroup` — next23 <!-- req:vscode-0846 -->
-- [x] Command `workbench.action.focusFifthEditorGroup` — next23 <!-- req:vscode-0847 -->
-- [x] Command `workbench.action.focusSixthEditorGroup` — next23 <!-- req:vscode-0848 -->
-- [x] Command `workbench.action.focusSeventhEditorGroup` — next23 <!-- req:vscode-0849 -->
-- [x] Command `workbench.action.focusEighthEditorGroup` — next23 <!-- req:vscode-0850 -->
-- [x] Command `workbench.action.focusLastEditorGroup` — next23 (mod+9) <!-- req:vscode-0851 -->
+- [x] Command `workbench.action.focusSecondEditorGroup` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0844 -->
+- [x] Command `workbench.action.focusThirdEditorGroup` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0845 -->
+- [x] Command `workbench.action.focusFourthEditorGroup` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0846 -->
+- [x] Command `workbench.action.focusFifthEditorGroup` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0847 -->
+- [x] Command `workbench.action.focusSixthEditorGroup` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0848 -->
+- [x] Command `workbench.action.focusSeventhEditorGroup` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0849 -->
+- [x] Command `workbench.action.focusEighthEditorGroup` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0850 -->
+- [x] Command `workbench.action.focusLastEditorGroup` — (mod+9) <!-- req:vscode-0851 -->
 - [x] Command `workbench.action.navigateBack` (panel activation history) <!-- req:vscode-0852 -->
 - [x] Command `workbench.action.navigateForward` (panel activation history) <!-- req:vscode-0853 -->
 - [x] Command `editor.action.formatDocument` <!-- req:vscode-0854 -->
@@ -996,32 +1007,32 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `git.pull` <!-- req:vscode-0899 -->
 - [x] Command `git.push` <!-- req:vscode-0900 -->
 - [x] Command `git.sync` <!-- req:vscode-0901 -->
-- [x] Command `git.stash` — next11: general `git.stashPush/List/Pop/Apply/Drop` procedures (host-gated, local + SSH host, auto-MCP), Source Control stash dialog (message + include-untracked) and stash-pop menu item, palette alias `git.stash` delegating to the panel action; parser unit-tested <!-- req:vscode-0902 -->
-- [x] Command `git.merge` — next11: general `git.merge` procedure (validated branch, `--no-edit`, conflicts surface as errors), Source Control merge-branch dialog, palette alias `git.merge` <!-- req:vscode-0903 -->
+- [x] Command `git.stash` — shared evidence: general `git.stashPush/List/Pop/Apply/Drop` procedures (host-gated, local + SSH host, auto-MCP), Source Control stash dialog (message + include-untracked) and stash-pop menu item, palette alias `git.stash` delegating to the panel action; parser unit-tested <!-- req:vscode-0902 -->
+- [x] Command `git.merge` — shared evidence: general `git.merge` procedure (validated branch, `--no-edit`, conflicts surface as errors), Source Control merge-branch dialog, palette alias `git.merge` <!-- req:vscode-0903 -->
 - [x] Command `editor.action.triggerSuggest` <!-- req:vscode-0904 -->
 - [x] Command `editor.action.triggerParameterHints` <!-- req:vscode-0905 -->
 - [x] Command `editor.action.showHover` <!-- req:vscode-0906 -->
 - [x] Command `editor.action.marker.next` <!-- req:vscode-0907 -->
 - [x] Command `editor.action.marker.prev` <!-- req:vscode-0908 -->
-- [x] Command `editor.action.jumpToBracket` — next27 <!-- req:vscode-0909 -->
-- [x] Command `editor.action.addCommentLine` — next27 <!-- req:vscode-0910 -->
-- [x] Command `editor.action.removeCommentLine` — next27 <!-- req:vscode-0911 -->
-- [x] Command `editor.foldAll` — next27 <!-- req:vscode-0912 -->
-- [x] Command `editor.unfoldAll` — next27 <!-- req:vscode-0913 -->
-- [x] Command `editor.toggleFold` — next27 <!-- req:vscode-0914 -->
-- [x] Command `editor.foldRecursively` — next27 <!-- req:vscode-0915 -->
-- [x] Command `editor.unfoldRecursively` — next27 <!-- req:vscode-0916 -->
-- [x] Command `editor.action.insertCursorAtEndOfEachLineSelected` — next27 <!-- req:vscode-0917 -->
-- [x] Command `editor.action.changeAll` — next27 <!-- req:vscode-0918 -->
-- [x] Command `editor.action.moveSelectionToNextFindMatch` — next27 <!-- req:vscode-0919 -->
-- [x] Command `editor.action.revealDefinitionAside` — next27 <!-- req:vscode-0920 -->
-- [x] Command `editor.action.goToImplementation` — next27 <!-- req:vscode-0921 -->
-- [x] Command `editor.action.marker.nextInFiles` — next27 <!-- req:vscode-0922 -->
-- [x] Command `editor.action.marker.prevInFiles` — next27 <!-- req:vscode-0923 -->
-- [x] Command `editor.action.smartSelect.expand` — next27 <!-- req:vscode-0924 -->
-- [x] Command `editor.action.smartSelect.shrink` — next27 <!-- req:vscode-0925 -->
-- [x] Command `expandLineSelection` — next27 <!-- req:vscode-0926 -->
-- [x] Command `cursorUndo` — next27 <!-- req:vscode-0927 -->
+- [x] Command `editor.action.jumpToBracket` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0909 -->
+- [x] Command `editor.action.addCommentLine` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0910 -->
+- [x] Command `editor.action.removeCommentLine` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0911 -->
+- [x] Command `editor.foldAll` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0912 -->
+- [x] Command `editor.unfoldAll` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0913 -->
+- [x] Command `editor.toggleFold` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0914 -->
+- [x] Command `editor.foldRecursively` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0915 -->
+- [x] Command `editor.unfoldRecursively` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0916 -->
+- [x] Command `editor.action.insertCursorAtEndOfEachLineSelected` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0917 -->
+- [x] Command `editor.action.changeAll` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0918 -->
+- [x] Command `editor.action.moveSelectionToNextFindMatch` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0919 -->
+- [x] Command `editor.action.revealDefinitionAside` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0920 -->
+- [x] Command `editor.action.goToImplementation` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0921 -->
+- [x] Command `editor.action.marker.nextInFiles` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0922 -->
+- [x] Command `editor.action.marker.prevInFiles` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0923 -->
+- [x] Command `editor.action.smartSelect.expand` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0924 -->
+- [x] Command `editor.action.smartSelect.shrink` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0925 -->
+- [x] Command `expandLineSelection` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0926 -->
+- [x] Command `cursorUndo` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0927 -->
 - [x] Command `workbench.action.gotoLine` (Monaco goto-line quick access) <!-- req:vscode-0928 -->
 - [x] Command `workbench.action.gotoSymbol` (Monaco quick outline) <!-- req:vscode-0929 -->
 - [x] Command `workbench.action.showAllSymbols` — commands server definition search across the workspace as dynamic palette commands; picking one opens the file at the line <!-- req:vscode-0930 -->
@@ -1030,143 +1041,143 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.action.openRecent` (palette, frecency-ordered) <!-- req:vscode-0933 -->
 - [x] Command `workbench.action.newWindow` (new browser window on the app) <!-- req:vscode-0934 -->
 - [x] Command `workbench.action.closeWindow` (closes the app window) <!-- req:vscode-0935 -->
-- [x] Command `editor.action.copyLinesUpAction` — next26 <!-- req:vscode-0936 -->
-- [x] Command `editor.action.moveLinesUpAction` — next26 <!-- req:vscode-0937 -->
-- [x] Command `editor.action.blockComment` — next26 <!-- req:vscode-0938 -->
-- [x] Command `editor.action.insertLineAfter` — next26 <!-- req:vscode-0939 -->
-- [x] Command `editor.action.insertLineBefore` — next26 <!-- req:vscode-0940 -->
-- [x] Command `editor.fold` — next26 <!-- req:vscode-0941 -->
-- [x] Command `editor.unfold` — next26 <!-- req:vscode-0942 -->
-- [x] Command `editor.action.indentLines` — next26 <!-- req:vscode-0943 -->
-- [x] Command `editor.action.outdentLines` — next26 <!-- req:vscode-0944 -->
-- [x] Command `editor.action.trimTrailingWhitespace` — next26 <!-- req:vscode-0945 -->
-- [x] Command `editor.action.formatSelection` — next26 <!-- req:vscode-0946 -->
-- [x] Command `actions.find` — next26 <!-- req:vscode-0947 -->
-- [x] Command `editor.action.startFindReplaceAction` — next26 <!-- req:vscode-0948 -->
-- [x] Command `editor.action.toggleWordWrap` — next26 <!-- req:vscode-0949 -->
+- [x] Command `editor.action.copyLinesUpAction` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0936 -->
+- [x] Command `editor.action.moveLinesUpAction` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0937 -->
+- [x] Command `editor.action.blockComment` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0938 -->
+- [x] Command `editor.action.insertLineAfter` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0939 -->
+- [x] Command `editor.action.insertLineBefore` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0940 -->
+- [x] Command `editor.fold` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0941 -->
+- [x] Command `editor.unfold` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0942 -->
+- [x] Command `editor.action.indentLines` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0943 -->
+- [x] Command `editor.action.outdentLines` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0944 -->
+- [x] Command `editor.action.trimTrailingWhitespace` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0945 -->
+- [x] Command `editor.action.formatSelection` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0946 -->
+- [x] Command `actions.find` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0947 -->
+- [x] Command `editor.action.startFindReplaceAction` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0948 -->
+- [x] Command `editor.action.toggleWordWrap` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0949 -->
 
-- [x] Command `editor.action.nextMatchFindAction` — next29 <!-- req:vscode-0950 -->
-- [x] Command `editor.action.previousMatchFindAction` — next29 <!-- req:vscode-0951 -->
-- [x] Command `editor.action.nextSelectionMatchFindAction` — next29 <!-- req:vscode-0952 -->
-- [x] Command `editor.action.previousSelectionMatchFindAction` — next29 <!-- req:vscode-0953 -->
-- [x] Command `editor.action.refactor` — next29 <!-- req:vscode-0954 -->
-- [x] Command `editor.action.toggleTabFocusMode` — next29 <!-- req:vscode-0955 -->
-- [x] Command `editor.action.inlineSuggest.trigger` — next29 <!-- req:vscode-0956 -->
-- [x] Command `editor.foldAllBlockComments` — next29 <!-- req:vscode-0957 -->
-- [x] Command `editor.foldAllMarkerRegions` — next29 <!-- req:vscode-0958 -->
-- [x] Command `editor.unfoldAllMarkerRegions` — next29 <!-- req:vscode-0959 -->
-- [x] Command `scrollLineUp` — next29 <!-- req:vscode-0960 -->
-- [x] Command `scrollLineDown` — next29 <!-- req:vscode-0961 -->
-- [x] Command `scrollPageUp` — next29 <!-- req:vscode-0962 -->
-- [x] Command `scrollPageDown` — next29 <!-- req:vscode-0963 -->
+- [x] Command `editor.action.nextMatchFindAction` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0950 -->
+- [x] Command `editor.action.previousMatchFindAction` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0951 -->
+- [x] Command `editor.action.nextSelectionMatchFindAction` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0952 -->
+- [x] Command `editor.action.previousSelectionMatchFindAction` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0953 -->
+- [x] Command `editor.action.refactor` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0954 -->
+- [x] Command `editor.action.toggleTabFocusMode` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0955 -->
+- [x] Command `editor.action.inlineSuggest.trigger` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0956 -->
+- [x] Command `editor.foldAllBlockComments` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0957 -->
+- [x] Command `editor.foldAllMarkerRegions` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0958 -->
+- [x] Command `editor.unfoldAllMarkerRegions` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0959 -->
+- [x] Command `scrollLineUp` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0960 -->
+- [x] Command `scrollLineDown` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0961 -->
+- [x] Command `scrollPageUp` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0962 -->
+- [x] Command `scrollPageDown` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0963 -->
 
-- [x] Command `editor.foldAllExcept` — next30 <!-- req:vscode-0964 -->
-- [x] Command `editor.unfoldAllExcept` — next30 <!-- req:vscode-0965 -->
-- [x] Command `editor.createFoldingRangeFromSelection` — next30 <!-- req:vscode-0966 -->
-- [x] Command `editor.removeManualFoldingRanges` — next30 <!-- req:vscode-0967 -->
-- [x] Command `cursorHome` — next30 <!-- req:vscode-0968 -->
-- [x] Command `cursorEnd` — next30 <!-- req:vscode-0969 -->
-- [x] Command `cursorTop` — next30 <!-- req:vscode-0970 -->
-- [x] Command `cursorBottom` — next30 <!-- req:vscode-0971 -->
-- [x] Command `cursorPageUp` — next30 <!-- req:vscode-0972 -->
-- [x] Command `cursorPageDown` — next30 <!-- req:vscode-0973 -->
-- [x] Command `cursorWordLeft` — next30 <!-- req:vscode-0974 -->
-- [x] Command `cursorWordEndRight` — next30 <!-- req:vscode-0975 -->
-- [x] Command `deleteWordLeft` — next30 <!-- req:vscode-0976 -->
-- [x] Command `deleteWordRight` — next30 <!-- req:vscode-0977 -->
+- [x] Command `editor.foldAllExcept` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0964 -->
+- [x] Command `editor.unfoldAllExcept` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0965 -->
+- [x] Command `editor.createFoldingRangeFromSelection` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0966 -->
+- [x] Command `editor.removeManualFoldingRanges` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0967 -->
+- [x] Command `cursorHome` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0968 -->
+- [x] Command `cursorEnd` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0969 -->
+- [x] Command `cursorTop` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0970 -->
+- [x] Command `cursorBottom` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0971 -->
+- [x] Command `cursorPageUp` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0972 -->
+- [x] Command `cursorPageDown` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0973 -->
+- [x] Command `cursorWordLeft` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0974 -->
+- [x] Command `cursorWordEndRight` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0975 -->
+- [x] Command `deleteWordLeft` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0976 -->
+- [x] Command `deleteWordRight` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0977 -->
 
-- [x] Command `editor.action.selectAll` — next31 <!-- req:vscode-0978 -->
-- [x] Command `cursorLeftSelect` — next31 <!-- req:vscode-0979 -->
-- [x] Command `cursorRightSelect` — next31 <!-- req:vscode-0980 -->
-- [x] Command `cursorUpSelect` — next31 <!-- req:vscode-0981 -->
-- [x] Command `cursorDownSelect` — next31 <!-- req:vscode-0982 -->
-- [x] Command `cursorHomeSelect` — next31 <!-- req:vscode-0983 -->
-- [x] Command `cursorEndSelect` — next31 <!-- req:vscode-0984 -->
-- [x] Command `cursorTopSelect` — next31 <!-- req:vscode-0985 -->
-- [x] Command `cursorBottomSelect` — next31 <!-- req:vscode-0986 -->
-- [x] Command `cursorPageUpSelect` — next31 <!-- req:vscode-0987 -->
-- [x] Command `cursorPageDownSelect` — next31 <!-- req:vscode-0988 -->
-- [x] Command `cursorWordLeftSelect` — next31 <!-- req:vscode-0989 -->
-- [x] Command `cursorWordEndRightSelect` — next31 <!-- req:vscode-0990 -->
+- [x] Command `editor.action.selectAll` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0978 -->
+- [x] Command `cursorLeftSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0979 -->
+- [x] Command `cursorRightSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0980 -->
+- [x] Command `cursorUpSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0981 -->
+- [x] Command `cursorDownSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0982 -->
+- [x] Command `cursorHomeSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0983 -->
+- [x] Command `cursorEndSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0984 -->
+- [x] Command `cursorTopSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0985 -->
+- [x] Command `cursorBottomSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0986 -->
+- [x] Command `cursorPageUpSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0987 -->
+- [x] Command `cursorPageDownSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0988 -->
+- [x] Command `cursorWordLeftSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0989 -->
+- [x] Command `cursorWordEndRightSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0990 -->
 
-- [x] Command `editor.action.setSelectionAnchor` — next32 <!-- req:vscode-0991 -->
-- [x] Command `editor.action.selectFromAnchorToCursor` — next32 <!-- req:vscode-0992 -->
-- [x] Command `editor.action.showContextMenu` — next32 <!-- req:vscode-0993 -->
-- [x] Command `editor.action.removeBrackets` — next32 <!-- req:vscode-0994 -->
-- [x] Command `editor.toggleFoldRecursively` — next32 <!-- req:vscode-0995 -->
-- [x] Command `editor.action.linkedEditing` — next32 <!-- req:vscode-0996 -->
-- [x] Command `cursorLeft` — next32 <!-- req:vscode-0997 -->
-- [x] Command `cursorRight` — next32 <!-- req:vscode-0998 -->
-- [x] Command `cursorUp` — next32 <!-- req:vscode-0999 -->
-- [x] Command `cursorDown` — next32 <!-- req:vscode-1000 -->
-- [x] Command `deleteLeft` — next32 <!-- req:vscode-1001 -->
-- [x] Command `deleteRight` — next32 <!-- req:vscode-1002 -->
+- [x] Command `editor.action.setSelectionAnchor` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0991 -->
+- [x] Command `editor.action.selectFromAnchorToCursor` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0992 -->
+- [x] Command `editor.action.showContextMenu` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0993 -->
+- [x] Command `editor.action.removeBrackets` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0994 -->
+- [x] Command `editor.toggleFoldRecursively` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0995 -->
+- [x] Command `editor.action.linkedEditing` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0996 -->
+- [x] Command `cursorLeft` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0997 -->
+- [x] Command `cursorRight` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0998 -->
+- [x] Command `cursorUp` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-0999 -->
+- [x] Command `cursorDown` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1000 -->
+- [x] Command `deleteLeft` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1001 -->
+- [x] Command `deleteRight` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1002 -->
 
-- [x] Command `undo` — next33 <!-- req:vscode-1003 -->
-- [x] Command `redo` — next33 <!-- req:vscode-1004 -->
-- [x] Command `cursorColumnSelectPageUp` — next33 <!-- req:vscode-1005 -->
-- [x] Command `cursorColumnSelectPageDown` — next33 <!-- req:vscode-1006 -->
-- [x] Command `toggleFindCaseSensitive` — next33 <!-- req:vscode-1007 -->
-- [x] Command `toggleFindWholeWord` — next33 <!-- req:vscode-1008 -->
-- [x] Command `toggleFindRegex` — next33 <!-- req:vscode-1009 -->
-- [x] Command `toggleFindInSelection` — next33 <!-- req:vscode-1010 -->
-- [x] Command `togglePreserveCase` — next33 <!-- req:vscode-1011 -->
-- [x] Command `editor.action.replaceOne` — next33 <!-- req:vscode-1012 -->
-- [x] Command `editor.action.replaceAll` — next33 <!-- req:vscode-1013 -->
-- [x] Command `editor.action.selectAllMatches` — next33 <!-- req:vscode-1014 -->
-- [x] Command `goToNextReference` — next33 <!-- req:vscode-1015 -->
-- [x] Command `goToPreviousReference` — next33 <!-- req:vscode-1016 -->
+- [x] Command `undo` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1003 -->
+- [x] Command `redo` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1004 -->
+- [x] Command `cursorColumnSelectPageUp` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1005 -->
+- [x] Command `cursorColumnSelectPageDown` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1006 -->
+- [x] Command `toggleFindCaseSensitive` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1007 -->
+- [x] Command `toggleFindWholeWord` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1008 -->
+- [x] Command `toggleFindRegex` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1009 -->
+- [x] Command `toggleFindInSelection` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1010 -->
+- [x] Command `togglePreserveCase` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1011 -->
+- [x] Command `editor.action.replaceOne` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1012 -->
+- [x] Command `editor.action.replaceAll` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1013 -->
+- [x] Command `editor.action.selectAllMatches` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1014 -->
+- [x] Command `goToNextReference` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1015 -->
+- [x] Command `goToPreviousReference` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1016 -->
 
-- [x] Command `cursorColumnSelectUp` — next34 <!-- req:vscode-1017 -->
-- [x] Command `cursorColumnSelectDown` — next34 <!-- req:vscode-1018 -->
-- [x] Command `cursorColumnSelectLeft` — next34 <!-- req:vscode-1019 -->
-- [x] Command `cursorColumnSelectRight` — next34 <!-- req:vscode-1020 -->
-- [x] Command `editor.action.inPlaceReplace.up` — next34 <!-- req:vscode-1021 -->
-- [x] Command `editor.action.inPlaceReplace.down` — next34 <!-- req:vscode-1022 -->
-- [x] Command `editor.action.wordHighlight.next` — next34 <!-- req:vscode-1023 -->
-- [x] Command `editor.action.wordHighlight.prev` — next34 <!-- req:vscode-1024 -->
-- [x] Command `editor.action.clipboardCopyAction` — next34 <!-- req:vscode-1025 -->
-- [x] Command `editor.action.clipboardCutAction` — next34 <!-- req:vscode-1026 -->
-- [x] Command `editor.action.clipboardPasteAction` — next34 <!-- req:vscode-1027 -->
+- [x] Command `cursorColumnSelectUp` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1017 -->
+- [x] Command `cursorColumnSelectDown` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1018 -->
+- [x] Command `cursorColumnSelectLeft` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1019 -->
+- [x] Command `cursorColumnSelectRight` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1020 -->
+- [x] Command `editor.action.inPlaceReplace.up` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1021 -->
+- [x] Command `editor.action.inPlaceReplace.down` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1022 -->
+- [x] Command `editor.action.wordHighlight.next` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1023 -->
+- [x] Command `editor.action.wordHighlight.prev` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1024 -->
+- [x] Command `editor.action.clipboardCopyAction` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1025 -->
+- [x] Command `editor.action.clipboardCutAction` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1026 -->
+- [x] Command `editor.action.clipboardPasteAction` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1027 -->
 
-- [x] Command `editor.foldLevel1` — next35 <!-- req:vscode-1028 -->
-- [x] Command `editor.foldLevel2` — next35 <!-- req:vscode-1029 -->
-- [x] Command `editor.foldLevel3` — next35 <!-- req:vscode-1030 -->
-- [x] Command `editor.foldLevel4` — next35 <!-- req:vscode-1031 -->
-- [x] Command `editor.foldLevel5` — next35 <!-- req:vscode-1032 -->
-- [x] Command `editor.foldLevel6` — next35 <!-- req:vscode-1033 -->
-- [x] Command `editor.foldLevel7` — next35 <!-- req:vscode-1034 -->
-- [x] Command `editor.action.peekImplementation` — next35 <!-- req:vscode-1035 -->
-- [x] Command `editor.action.inlineSuggest.showNext` — next35 <!-- req:vscode-1036 -->
-- [x] Command `editor.action.inlineSuggest.showPrevious` — next35 <!-- req:vscode-1037 -->
+- [x] Command `editor.foldLevel1` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1028 -->
+- [x] Command `editor.foldLevel2` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1029 -->
+- [x] Command `editor.foldLevel3` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1030 -->
+- [x] Command `editor.foldLevel4` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1031 -->
+- [x] Command `editor.foldLevel5` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1032 -->
+- [x] Command `editor.foldLevel6` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1033 -->
+- [x] Command `editor.foldLevel7` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1034 -->
+- [x] Command `editor.action.peekImplementation` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1035 -->
+- [x] Command `editor.action.inlineSuggest.showNext` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1036 -->
+- [x] Command `editor.action.inlineSuggest.showPrevious` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1037 -->
 
-- [x] Command `cursorWordPartLeft` — next36 <!-- req:vscode-1038 -->
-- [x] Command `cursorWordPartRight` — next36 <!-- req:vscode-1039 -->
-- [x] Command `cursorWordPartLeftSelect` — next36 <!-- req:vscode-1040 -->
-- [x] Command `cursorWordPartRightSelect` — next36 <!-- req:vscode-1041 -->
-- [x] Command `deleteWordPartRight` — next36 <!-- req:vscode-1042 -->
-- [x] Command `editor.action.organizeImports` — next36 <!-- req:vscode-1043 -->
-- [x] Command `editor.action.autoFix` — next36 <!-- req:vscode-1044 -->
-- [x] Command `toggleSuggestionFocus` — next36 <!-- req:vscode-1045 -->
-- [x] Command `actions.findWithSelection` — next36 <!-- req:vscode-1046 -->
-- [x] Command `togglePeekWidgetFocus` — next36 <!-- req:vscode-1047 -->
+- [x] Command `cursorWordPartLeft` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1038 -->
+- [x] Command `cursorWordPartRight` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1039 -->
+- [x] Command `cursorWordPartLeftSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1040 -->
+- [x] Command `cursorWordPartRightSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1041 -->
+- [x] Command `deleteWordPartRight` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1042 -->
+- [x] Command `editor.action.organizeImports` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1043 -->
+- [x] Command `editor.action.autoFix` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1044 -->
+- [x] Command `toggleSuggestionFocus` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1045 -->
+- [x] Command `actions.findWithSelection` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1046 -->
+- [x] Command `togglePeekWidgetFocus` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1047 -->
 
-- [x] Command `tab` — next37 <!-- req:vscode-1048 -->
-- [x] Command `outdent` — next37 <!-- req:vscode-1049 -->
-- [x] Command `cancelSelection` — next37 <!-- req:vscode-1050 -->
-- [x] Command `removeSecondaryCursors` — next37 <!-- req:vscode-1051 -->
-- [x] Command `acceptSelectedSuggestion` — next37 <!-- req:vscode-1052 -->
-- [x] Command `acceptAlternativeSelectedSuggestion` — next37 <!-- req:vscode-1053 -->
-- [x] Command `cursorLineStartSelect` — next37 <!-- req:vscode-1054 -->
-- [x] Command `editor.action.quickCommand` — next37 <!-- req:vscode-1055 -->
+- [x] Command `tab` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1048 -->
+- [x] Command `outdent` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1049 -->
+- [x] Command `cancelSelection` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1050 -->
+- [x] Command `removeSecondaryCursors` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1051 -->
+- [x] Command `acceptSelectedSuggestion` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1052 -->
+- [x] Command `acceptAlternativeSelectedSuggestion` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1053 -->
+- [x] Command `cursorLineStartSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1054 -->
+- [x] Command `editor.action.quickCommand` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1055 -->
 
-- [x] Command `cursorLineEndSelect` — next38 <!-- req:vscode-1056 -->
-- [x] Command `lineBreakInsert` — next38 <!-- req:vscode-1057 -->
-- [x] Command `editor.action.joinLines` — next38 <!-- req:vscode-1058 -->
-- [x] Command `editor.action.transposeLetters` — next38 <!-- req:vscode-1059 -->
+- [x] Command `cursorLineEndSelect` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1056 -->
+- [x] Command `lineBreakInsert` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1057 -->
+- [x] Command `editor.action.joinLines` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1058 -->
+- [x] Command `editor.action.transposeLetters` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1059 -->
 
-- [x] Command `editor.action.gotoLine` — next39 <!-- req:vscode-1060 -->
-- [x] Command `editor.action.quickOutline` — next39 <!-- req:vscode-1061 -->
+- [x] Command `editor.action.gotoLine` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1060 -->
+- [x] Command `editor.action.quickOutline` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1061 -->
 
 ## 31. Converted plan contracts (exact semantics) <!-- req:vscode-1062 -->
 

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   detailFindings,
+  sharedEvidenceFindings,
   stripChecklistDetail,
   stripRowDetail,
 } from '../../scripts/requirements-detail';
@@ -55,5 +56,12 @@ describe('requirements implementation detail', () => {
     const kinds = detailFindings('x.md', text, () => true).map((f) => f.kind);
     expect(kinds).toContain('slice-ref');
     expect(kinds).toContain('restated-count');
+  });
+  test('shared evidence suffix must name its evidence; batch labels stripped', () => {
+    const bare = ['- [x] A — next27', '- [x] B — next27', '- [x] C — next27'].join('\n');
+    expect(sharedEvidenceFindings('x.md', bare)).toHaveLength(1);
+    expect(stripRowDetail('- [x] A — next27')).toBe('- [x] A —');
+    const named = bare.replaceAll('next27', 'shared evidence: command catalogue gate');
+    expect(sharedEvidenceFindings('x.md', named)).toEqual([]);
   });
 });

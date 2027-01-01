@@ -41,7 +41,7 @@ const ROW = /^\s*- \[[ x]\] /;
 const SOURCE_PATH = /`((?:packages|plugins|apps|\.dev|\.agents)\/[^`\s]+)`/g;
 
 const ROW_PATTERNS: { kind: string; pattern: RegExp }[] = [
-  { kind: 'slice-ref', pattern: /\bslices?\s+\d/i },
+  { kind: 'slice-ref', pattern: /\b(?:slices?\s+\d|next\d+\b)/i },
   { kind: 'batch-ref', pattern: /\bbatch\s+\d/i },
   { kind: 'date', pattern: /\b20\d\d-\d\d-\d\d\b/ },
   { kind: 'branch-ref', pattern: /\bagent\/[a-z0-9]/i },
@@ -64,6 +64,35 @@ const PRESERVED_MARKER = /disposition: preserved\b/;
 function preservedStart(lines: string[]): number {
   const index = lines.findIndex((line) => PRESERVED_MARKER.test(line));
   return index === -1 ? Number.POSITIVE_INFINITY : index;
+}
+
+/** Identical evidence suffixes shared by >=3 checked rows in one file
+ * must name the shared evidence (test, smoke, procedure, catalogue or
+ * an explicit shared-evidence marker); a bare batch label cannot
+ * distinguish which clause of which row was verified (#1773). */
+export function sharedEvidenceFindings(file: string, text: string): DetailFinding[] {
+  const groups = new Map<string, number[]>();
+  text.split('\n').forEach((line, index) => {
+    if (!line.startsWith('- [x]')) return;
+    const body = line.replace(/\s*<!-- req:[^>]+-->/, '');
+    const parts = body.split(' — ');
+    if (parts.length < 2) return;
+    const suffix = parts[parts.length - 1] ?? '';
+    groups.set(suffix, [...(groups.get(suffix) ?? []), index + 1]);
+  });
+  const findings: DetailFinding[] = [];
+  for (const [suffix, lines] of groups) {
+    if (lines.length < 3) continue;
+    if (/shared evidence|unit|test|smoke|verified|`|§|auto-MCP|procedure|catalogue|gate/i.test(suffix))
+      continue;
+    findings.push({
+      file,
+      line: lines[0] ?? 0,
+      kind: 'shared-evidence',
+      text: `${lines.length} checked rows share evidence suffix: ${suffix.slice(0, 120)}`,
+    });
+  }
+  return findings;
 }
 
 export function detailFindings(
@@ -128,6 +157,7 @@ export function stripRowDetail(line: string): string {
   // Slice / batch / plan-row references, keeping the behaviour after them.
   text = text.replace(/\bslices?\s+\d+(?:\s*[-–/]\s*\d+)?\s*[:;,]?\s*/gi, '');
   text = text.replace(/\bslices?\d+\b\s*/gi, '');
+  text = text.replace(/\bnext\d+(?:\/\d+(?:-\d+)?)*[:\s,]+/gi, '');
   text = text.replace(/\bbatch\s+\d+\s*[:;,]?\s*/gi, '');
   text = text.replace(/\bPLAN row\s+\d+\s*[:;,]?\s*/gi, '');
   text = text.replace(/\(?\bre-audit\)?\s*:?\s*/gi, '');
@@ -248,7 +278,10 @@ if (import.meta.main) {
         changed++;
       }
     } else {
-      for (const finding of detailFindings(file, text, (c) => resolve(c) === c)) {
+      for (const finding of [
+        ...detailFindings(file, text, (c) => resolve(c) === c),
+        ...sharedEvidenceFindings(file, text),
+      ]) {
         findings++;
         console.error(
           `requirements-detail: FAIL ${finding.file}:${finding.line} ${finding.kind}: ${finding.text}`,

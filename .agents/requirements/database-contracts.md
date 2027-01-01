@@ -253,7 +253,6 @@ nodes(id uuid PK,                      -- UUIDv7
   Link shares are decision D4 (proposed: ship user/workspace shares
   first, link shares behind the same table when approved).
 
-
 ## 4. RLS: defense-in-depth with a fail-closed context <!-- req:database-contracts-0044 -->
 
 Two database roles, created by the bootstrap migration (§7) and by <!-- req:database-contracts-0045 -->
