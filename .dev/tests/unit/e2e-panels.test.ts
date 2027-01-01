@@ -11,7 +11,9 @@ describe('e2e signed-in panel coverage', () => {
   });
 
   test('the one Settings app probes its unified nav content', () => {
-    const byId = new Map(E2E_PANELS.map((panel) => [panel.id, panel]));
+    const byId = new Map<string, (typeof E2E_PANELS)[number]>(
+      E2E_PANELS.map((panel) => [panel.id, panel]),
+    );
     // Profiles & themes was an Appearance-only view; inside the one
     // Settings app its nav label proves the unified app rendered, not
     // just its title in the shell. No separate appearance/layout apps.
