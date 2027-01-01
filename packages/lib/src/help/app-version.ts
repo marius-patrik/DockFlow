@@ -6,9 +6,9 @@ import { commitCountFromVersion } from './commit-count-from-version';
  * and the app-version shell element.
  *
  * Commit-count versioning (.agents/notes/plans/commit-count-versioning.md):
- * `0.1.<build>` where <build> is the total git commit count, e.g.
- * commit 7915 is `0.1.7915` — identical on GitHub, installer,
- * manifests and this display (issue #1900). The client bundle gets the exact count injected at
+ * version is `<major>.<minor>.<build>` with the build number equal
+ * to the total git commit count, never resetting, e.g. build 7915 at
+ * base `0.1.x` is `0.1.7915`. The client bundle gets the exact count injected at
  * dev/build start by rsbuild.config.ts (`__DOCKFLOW_APP_VERSION__`), so
  * the displayed version always equals the commit it was built from —
  * committing a stamped count would self-increment and lag by one.
@@ -23,5 +23,5 @@ export const APP_VERSION: string =
     ? __DOCKFLOW_APP_VERSION__
     : packageJson.version;
 
-/** Build number (commit count) the running build came from. */
+/** Build number (total commit count) the running build came from. */
 export const APP_COMMIT_COUNT: number | null = commitCountFromVersion(APP_VERSION);

@@ -2,16 +2,17 @@
 
 Preserved contract detail (former plan: commit-count-versioning.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:commit-count-versioning-0002 -->
 
-Decision: semver parts always add up to the number of commits, <!-- req:commit-count-versioning-0003 -->
-never resetting.
+Decision (2026-12-31, supersedes the parts-sum scheme): the build <!-- req:commit-count-versioning-0003 -->
+number is the number of commits and the version is
+`<major>.<minor>.<build>` exactly — build 7915 is `0.1.7915`
+everywhere, GitHub tag `v0.1.7915-dev` included. Never resetting.
 
 ## Contract <!-- req:commit-count-versioning-0004 -->
 
-- **Semver parts sum to the total git commit count, never resetting**: commit 6347 can be `3.6340.4` <!-- req:commit-count-versioning-0005 -->
-  (3 + 6340 + 4 = 6347). Major increments on `main` promotion; dev
-  merges increment minor or patch by PR tag; patch is the remainder
-  so the parts always add up to the exact count
+- **Version is `<major>.<minor>.<build>` exactly**: patch is the <!-- req:commit-count-versioning-0005 -->
+  build number (total git commit count), not a remainder
   (`packages/client/src/lib/help/version-for-commit-count.ts`).
+  Major increments on `main` promotion.
 - The base version in `package.json` carries the chosen major/minor. <!-- req:commit-count-versioning-0006 -->
   Everything else is automatic.
 - **Exact at runtime, never committed:** committing a stamped count <!-- req:commit-count-versioning-0007 -->
@@ -41,10 +42,13 @@ never resetting.
   rewrites the `packages/*` + `plugins/*` workspace versions in
   `bun.lock` so frozen installs stay green, and refuses when the
   lock and the discovered workspaces disagree in count). Release builds stamp
-  the same scheme in the CI checkout (`release-version.ts --stamp`),
+  the same scheme in the CI checkout (`release-version.ts --stamp-version <version>`),
   so the Tauri updater's `latest.json` version and the installed
-  bundle version compare in commit order; the release tag `v<count>`
-  names the same count the version's parts sum to.
+  bundle version are identical; the release tag `v<version>[-dev]`
+  and asset names match it too. Release builds consume the version
+  job's canonical version (`--stamp-version`) instead of recounting
+  in shallow build checkouts, and signature/installer/tag mismatch
+  gates fail the release (issue #1905).
 - **Stamp on promotion:** `bun run version:stamp` <!-- req:commit-count-versioning-0013 -->
   (`.dev/scripts/app-version.ts --write`) writes the current version into
   every manifest as the release snapshot for packaged builds. Run it
@@ -63,10 +67,10 @@ never resetting.
   manifest agrees, stamp discovery incl. plugins + bun.lock, planted
   plugin/lock drift named by the gate, release version
   updater-ordered) and `.dev/tests/unit/derive-app-version.test.ts`
-  (shared derivation: override, fallback, parts sum to the checkout
-  count).
-- `bun .dev/scripts/app-version.ts` prints the semver whose parts sum <!-- req:commit-count-versioning-0017 -->
-  to the rev-list count.
+  (shared derivation: override, fallback, patch equals the checkout
+  count, shallow miscount never derives down).
+- `bun .dev/scripts/app-version.ts` prints `<major>.<minor>.<build>` <!-- req:commit-count-versioning-0017 -->
+  with the build equal to the rev-list count.
 - After merge + dev/API restart + hard-reload: Settings header and <!-- req:commit-count-versioning-0018 -->
   Dockflow title bar show that version; merge another branch,
   restart, count has incremented by the merged commits.

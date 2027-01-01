@@ -3,8 +3,8 @@
  * of the update contract in
  * `.agents/requirements/update-and-version-switching.md`.
  *
- * The release job runs this over the collected assets: every headless
- * server archive becomes one asset entry with
+ * The release job runs this over the collected assets: every server
+ * archive and the web client tarball becomes one asset entry with
  * its release URL, SHA-256 and size. CI then signs the manifest
  * bytes with the shipped client updater key (the
  * `TAURI_SIGNING_PRIVATE_KEY` CI secret, via the Tauri signer —
@@ -19,7 +19,7 @@
  * client `latest.json`).
  *
  *   bun .dev/scripts/host-update-manifest.ts --assets-dir release-assets \
- *     --version 0.1.7915 --tag v0.1.7915 --sha <git-sha> --channel stable
+ *     --version 0.1.4121 --tag v0.1.4121 --sha <git-sha> --channel stable
  */
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';

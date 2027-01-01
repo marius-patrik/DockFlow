@@ -8,7 +8,7 @@ Status: implemented. Canonical matrix: `.dev/scripts/release-asset-matrix.ts` (i
 
 - Tag: `v0.1.<build>`; dev channel `v0.1.<build>-dev`. Release title `Dockflow v0.1.<build>`. <!-- req:release-assets-0005 -->
 
-- `.dev/scripts/release-version.ts` is the single derivation; `--stamp` stamps every manifest in the CI checkout only. The release job gates the published asset list against the matrix at that version; a planted mismatch (bare build, legacy class name, missing row) fails before publishing. <!-- req:release-assets-0006 -->
+- `.dev/scripts/release-version.ts` is the single derivation, computed once in the full-history version job; build jobs consume it via `--stamp-version <version>` (never re-derived in a shallow checkout, issue #1905) and stamp every manifest in the CI checkout only. Count-derived stamping refuses a shallow repository, and the updater/host manifests and collected installer filenames are gated against the canonical version before publishing. The release job gates the published asset list against the matrix at that version; a planted mismatch (bare build, legacy class name, missing row) fails before publishing. <!-- req:release-assets-0006 -->
 
 ## Trigger contract <!-- req:release-assets-0007 -->
 
