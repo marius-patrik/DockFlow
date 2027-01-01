@@ -26,16 +26,48 @@ from; it does not restate counts.
 
 ## Module contracts <!-- req:document-contract-0008 -->
 
-Accessibility, arrange, charts, code merge, collaboration, content <!-- req:document-contract-0009 -->
-controls, design, dictate, draw, equations, fields, file formats,
-header/footer, insert pages/pictures/tables/text, keyboard
-shortcuts, layout, links, lists, macros, mailings, printing,
-references, review, sections, shapes/icons, SmartArt, style sets,
-symbols, tables, and view each carry their implemented contract in
-the matching `document-*.md` file, indexed in `README.md`. A module
-contract and the checklist agree: behaviour the contract states as
-implemented has its checklist clauses checked, and every open clause
-names its remainder in the checklist, never only in an issue.
+Each module below carries its implemented contract in the matching <!-- req:document-contract-0009 -->
+file, indexed in `README.md`; this list enumerates every
+`document-*.md` module beside this file, gate-tested against the
+directory so a module can neither appear nor vanish unlisted. A
+module contract and the checklist agree: behaviour the contract
+states as implemented has its checklist clauses checked, and every
+open clause names its remainder in the checklist, never only in an
+issue.
+
+- [Accessibility](document-accessibility.md) <!-- req:document-contract-0013 -->
+- [Arrange](document-arrange.md) <!-- req:document-contract-0014 -->
+- [Charts](document-charts.md) <!-- req:document-contract-0015 -->
+- [Code merge](document-code-merge.md) <!-- req:document-contract-0016 -->
+- [Collaboration](document-collaboration.md) <!-- req:document-contract-0017 -->
+- [Content controls](document-content-controls.md) <!-- req:document-contract-0018 -->
+- [Design](document-design.md) <!-- req:document-contract-0019 -->
+- [Dictate editor](document-dictate-editor.md) <!-- req:document-contract-0020 -->
+- [Draw](document-draw.md) <!-- req:document-contract-0021 -->
+- [Equations](document-equations.md) <!-- req:document-contract-0022 -->
+- [Fields](document-fields.md) <!-- req:document-contract-0023 -->
+- [File formats](document-file-formats.md) <!-- req:document-contract-0024 -->
+- [Header/footer](document-header-footer.md) <!-- req:document-contract-0025 -->
+- [Insert pages](document-insert-pages.md) <!-- req:document-contract-0026 -->
+- [Insert pictures](document-insert-pictures.md) <!-- req:document-contract-0027 -->
+- [Insert tables](document-insert-tables.md) <!-- req:document-contract-0028 -->
+- [Insert text](document-insert-text.md) <!-- req:document-contract-0029 -->
+- [Keyboard shortcuts](document-keyboard-shortcuts.md) <!-- req:document-contract-0030 -->
+- [Layout](document-layout.md) <!-- req:document-contract-0031 -->
+- [Links](document-links.md) <!-- req:document-contract-0032 -->
+- [Lists](document-lists.md) <!-- req:document-contract-0033 -->
+- [Macros](document-macros.md) <!-- req:document-contract-0034 -->
+- [Mailings](document-mailings.md) <!-- req:document-contract-0035 -->
+- [Printing](document-printing.md) <!-- req:document-contract-0036 -->
+- [References](document-references.md) <!-- req:document-contract-0037 -->
+- [Review](document-review.md) <!-- req:document-contract-0038 -->
+- [Sections](document-sections.md) <!-- req:document-contract-0039 -->
+- [Shapes/icons](document-shapes-icons.md) <!-- req:document-contract-0040 -->
+- [SmartArt](document-smartart.md) <!-- req:document-contract-0041 -->
+- [Style sets](document-style-sets.md) <!-- req:document-contract-0042 -->
+- [Symbols](document-symbols.md) <!-- req:document-contract-0043 -->
+- [Tables](document-tables.md) <!-- req:document-contract-0044 -->
+- [View](document-view.md) <!-- req:document-contract-0045 -->
 
 Every checklist section has exactly one contract home: File/Backstage, <!-- req:document-contract-0012 -->
 Home, the core editing engine, and verification are carried by
