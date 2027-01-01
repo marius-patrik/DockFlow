@@ -90,8 +90,8 @@ describe('seedCurrentOriginServer', () => {
     };
     const loaded = loadRemoteServerRegistry(storage, 'http://tauri.localhost');
     expect(loaded.activeServerId).toBe('local-server');
-    expect(store.get(REMOTE_SERVER_REGISTRY_KEY)).toContain('127.0.0.1:3001');
-    expect(store.get(REMOTE_SERVER_REGISTRY_KEY)).not.toContain('tauri.localhost');
+    expect(loaded.servers.map((server) => server.origin)).toEqual(['http://127.0.0.1:3001']);
+    expect(JSON.parse(store.get(REMOTE_SERVER_REGISTRY_KEY) ?? 'null')).toEqual(loaded);
     store.set(REMOTE_SERVER_REGISTRY_KEY, JSON.stringify(empty));
     expect(loadRemoteServerRegistry(storage, 'http://tauri.localhost')).toEqual(empty);
   });
