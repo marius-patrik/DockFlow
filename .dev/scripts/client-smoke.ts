@@ -184,11 +184,7 @@ try {
         // request has started for the quiet window, the click's own
         // work has either finished or is that long-lived request;
         // blocker handlers still record its late errors.
-        if (
-          Date.now() - started >= quietMs &&
-          Date.now() - lastRequestStartedAt >= quietMs
-        )
-          break;
+        if (Date.now() - started >= quietMs && Date.now() - lastRequestStartedAt >= quietMs) break;
       }
       await page.waitForTimeout(50);
     }
