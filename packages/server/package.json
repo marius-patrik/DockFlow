@@ -33,6 +33,10 @@
       "types": "./src/resolve-terminal-shell.ts",
       "default": "./src/resolve-terminal-shell.ts"
     },
+    "./terminal-env": {
+      "types": "./src/terminal-env.ts",
+      "default": "./src/terminal-env.ts"
+    },
     "./tiptap-typst/*": {
       "types": "./src/tiptap-typst/*.ts",
       "default": "./src/tiptap-typst/*.ts"

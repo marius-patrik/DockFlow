@@ -3,5 +3,127 @@ label: Dockflow context menu
 settings:
   general.contextMenu:
     version: 1
-    targets: {}
+    targets:
+      file:
+        order:
+          - file.bulk-copy
+          - file.bulk-cut
+          - file.bulk-delete
+          - file.open
+          - file.open-in-music
+          - file.add-to-music-library
+          - file.new-file
+          - file.new-folder
+          - file.copy
+          - file.cut
+          - file.paste
+          - file.copy-path
+          - file.favourite
+          - file.tags
+          - file.rename
+          - file.delete
+        groups:
+          file.bulk-copy: primary
+          file.bulk-cut: primary
+          file.bulk-delete: primary
+          file.open: primary
+          file.open-in-music: Music
+          file.add-to-music-library: Music
+          file.new-file: New
+          file.new-folder: New
+          file.copy: primary
+          file.cut: primary
+          file.paste: primary
+          file.copy-path: primary
+          file.favourite: Organize
+          file.tags: Organize
+          file.rename: primary
+          file.delete: primary
+        groupOrder:
+          - New
+          - Organize
+          - Music
+          - Clipboard
+          - Panel
+          - Window
+          - Layout
+          - View
+          - App
+        sections:
+          - target
+          - send-to
+          - clipboard
+          - target-groups
+          - contributions
+          - panel
+        hiddenSections:
+          - edit-layout
+          - provider-extras
+          - primary
+          - find-in-files
+          - shell-element
+          - window
+          - layout
+          - view
+          - app
+      folder:
+        order:
+          - file.bulk-copy
+          - file.bulk-cut
+          - file.bulk-delete
+          - file.open-in-music
+          - file.add-to-music-library
+          - file.new-file
+          - file.new-folder
+          - file.copy
+          - file.cut
+          - file.paste
+          - file.copy-path
+          - file.favourite
+          - file.tags
+          - file.rename
+          - file.delete
+        groups:
+          file.bulk-copy: primary
+          file.bulk-cut: primary
+          file.bulk-delete: primary
+          file.open-in-music: Music
+          file.add-to-music-library: Music
+          file.new-file: New
+          file.new-folder: New
+          file.copy: primary
+          file.cut: primary
+          file.paste: primary
+          file.copy-path: primary
+          file.favourite: Organize
+          file.tags: Organize
+          file.rename: primary
+          file.delete: primary
+        groupOrder:
+          - New
+          - Organize
+          - Music
+          - Clipboard
+          - Panel
+          - Window
+          - Layout
+          - View
+          - App
+        sections:
+          - target
+          - send-to
+          - clipboard
+          - target-groups
+          - contributions
+          - panel
+        hiddenSections:
+          - edit-layout
+          - provider-extras
+          - primary
+          - find-in-files
+          - shell-element
+          - window
+          - layout
+          - view
+          - app
     customActions: []

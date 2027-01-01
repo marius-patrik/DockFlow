@@ -1,9 +1,20 @@
 import { isRecord } from './is-record';
 import {
   SHELL_ELEMENT_MAP,
+  type ShellElementDef,
   type ShellElementInstance,
   type ShellRegionId,
 } from './shell-element-catalogue';
+
+/**
+ * A canonically non-shrinking element (defaultFlexShrink 0, e.g.
+ * app-version) keeps that floor in stored layouts written before the
+ * declaration, instead of reviving their flexShrink: 1.
+ */
+function flexShrinkFor(def: ShellElementDef, raw: unknown): number {
+  if (def.defaultFlexShrink === 0) return 0;
+  return typeof raw === 'number' && Number.isFinite(raw) ? raw : (def.defaultFlexShrink ?? 1);
+}
 
 export function parseInstance(
   raw: unknown,
@@ -28,7 +39,7 @@ export function parseInstance(
     instanceId,
     elementId,
     flexGrow: num(raw.flexGrow, def.defaultFlexGrow ?? 0),
-    flexShrink: num(raw.flexShrink, def.defaultFlexShrink ?? 1),
+    flexShrink: flexShrinkFor(def, raw.flexShrink),
     flexBasis: typeof raw.flexBasis === 'string' && raw.flexBasis ? raw.flexBasis : 'auto',
     align:
       raw.align === 'start' ||

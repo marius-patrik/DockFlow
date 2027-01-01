@@ -113,29 +113,38 @@ export function GitHubBrowser({
     );
   }
   if (!linked) {
+    const expired = githubAuth.data?.state === 'expired';
     return (
       <>
         {compact ? (
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 px-2 py-2">
-            <p className="text-xs text-muted-foreground">{t('repository.notConnectedCompact')}</p>
+            <p className="text-xs text-muted-foreground">
+              {expired
+                ? t('repository.authorizationExpiredDescription')
+                : t('repository.notConnectedCompact')}
+            </p>
             <Button
               size="sm"
               className="h-7 justify-self-start"
               onClick={() => setConnectOpen(true)}
             >
               <BrandIcon icon={siGithub} className="size-4" />
-              {t('repository.connect')}
+              {expired ? t('repository.reconnect') : t('repository.connect')}
             </Button>
           </div>
         ) : (
           <PanelEmpty
             kind="offline"
-            title={t('repository.notConnected')}
-            description={t('repository.notConnectedDescription')}
+            title={expired ? t('repository.authorizationExpired') : t('repository.notConnected')}
+            description={
+              expired
+                ? t('repository.authorizationExpiredDescription')
+                : t('repository.notConnectedDescription')
+            }
           >
             <Button onClick={() => setConnectOpen(true)}>
               <BrandIcon icon={siGithub} className="size-4" />
-              {t('repository.connect')}
+              {expired ? t('repository.reconnect') : t('repository.connect')}
             </Button>
           </PanelEmpty>
         )}

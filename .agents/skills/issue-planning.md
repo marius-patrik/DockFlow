@@ -24,3 +24,6 @@ GitHub issues are the work list. One issue is one task.
   per task and link them; do not grow one issue into a programme.
 - Close an issue only when its acceptance is met and verified, or
   when the maintainer decides to drop it, with the reason recorded.
+- Plan against the canonical-definition and fix-the-root skills
+  (`.agents/skills/canonical-definition.md`,
+  `.agents/skills/fix-the-root.md`).

@@ -11,17 +11,17 @@ export function releaseVersionFromCommitCount(
   }
   const version = versionForCommitCount(baseVersion, commitCount);
   // Windows MSI caps the third version field at 65535; patch is the
-  // remainder, so it is the field that grows with the commit count.
+  // build number, so it grows with the commit count.
   const patch = Number(version.split('.')[2]);
   if (patch > 65535) {
     throw new Error(
       `version ${version} patch exceeds the MSI version field cap (65535); ` +
-        'increment major/minor so the remainder drops',
+        'increment major/minor and reset the build numbering deliberately',
     );
   }
   return {
     commitCount,
     version,
-    tag: channel === 'dev' ? `v${commitCount}-dev` : `v${commitCount}`,
+    tag: channel === 'dev' ? `v${version}-dev` : `v${version}`,
   };
 }

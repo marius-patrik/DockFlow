@@ -1,3 +1,4 @@
+import { INTEGRATED_ORIGIN } from './integrated-origin';
 import type { RemoteServerEntry } from './remote-server-types';
 import { resolveRemoteServerEndpoints } from './resolve-remote-server-endpoints';
 
@@ -19,7 +20,18 @@ import { resolveRemoteServerEndpoints } from './resolve-remote-server-endpoints'
  * server's data can never surface under another.
  */
 
-let active: RemoteServerEntry | null = null;
+let active: RemoteServerEntry | null = INTEGRATED_ORIGIN
+  ? {
+      id: 'integrated-local',
+      name: 'This computer',
+      origin: INTEGRATED_ORIGIN,
+      authMethod: 'system-login',
+      transport: 'direct',
+      ssh: null,
+      color: null,
+      icon: null,
+    }
+  : null;
 let epoch = 0;
 const listeners = new Set<() => void>();
 const teardownHandlers = new Set<() => void>();

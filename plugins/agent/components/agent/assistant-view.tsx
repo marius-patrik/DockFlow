@@ -29,9 +29,11 @@ import { SuggestedPrompts } from './suggested-prompts';
 import { useAgentDraft } from './use-agent-draft';
 
 /**
- * Assistant conversation: assistant.send drops the message in the bridge mailbox,
- * assistant.poll is checked every 2s until done/error. Exchanges persist to
- * the conversation (user on send, assistant on done) like the other modes.
+ * Assistant conversation over the direct API: the persisted user
+ * message is the queue entry, the assistant agent answers through
+ * assistant.pending / assistant.reply over MCP, and assistant.poll
+ * is checked every 2s for the reply after the send cursor. The reply
+ * is already persisted server-side when poll returns it.
  */
 
 const POLL_INTERVAL_MS = 2000;
@@ -39,8 +41,8 @@ const POLL_TIMEOUT_MS = 10 * 60 * 1000;
 
 type PollState =
   | { kind: 'idle' }
-  | { kind: 'polling'; id: string; status: 'waiting' | 'working'; deadline: number }
-  | { kind: 'timed-out'; id: string }
+  | { kind: 'polling'; afterSeq: number; deadline: number }
+  | { kind: 'timed-out'; afterSeq: number }
   | { kind: 'error'; message: string; retryText?: string };
 
 interface AssistantViewProps {
@@ -76,47 +78,42 @@ export function AssistantView({
           parts: [{ type: 'text', text }],
         },
       ]);
-      try {
-        await client.agent.messages.append.mutate({
-          conversationId: conversation.id,
-          clientId: uuidv7(),
-          role: 'assistant',
-          parts: [{ type: 'text', text }],
-        });
-        onPersistedRef.current();
-      } catch (persistError) {
-        toast.add({
-          title: "Could not save Assistant's reply",
-          description: persistError instanceof Error ? persistError.message : undefined,
-        });
-      }
+      // Already persisted by assistant.reply; just refresh listings.
+      onPersistedRef.current();
     },
-    [client, conversation.id, setMessages],
+    [setMessages],
   );
 
-  // Poll while a bridge message is outstanding.
-  const pollId = poll.kind === 'polling' ? poll.id : null;
+  // Poll while a reply is outstanding.
+  const pollAfterSeq = poll.kind === 'polling' ? poll.afterSeq : null;
   const pollDeadline = poll.kind === 'polling' ? poll.deadline : null;
   useEffect(() => {
-    if (!pollId || pollDeadline === null) return;
-    const id = pollId;
+    if (pollAfterSeq === null || pollDeadline === null) return;
+    const afterSeq = pollAfterSeq;
     const deadline = pollDeadline;
     let cancelled = false;
     const tick = async () => {
       if (cancelled) return;
       if (Date.now() > deadline) {
-        setPoll({ kind: 'timed-out', id });
+        setPoll({ kind: 'timed-out', afterSeq });
         return;
       }
       try {
-        const result = await client.assistant.poll.query({ id });
-        if (cancelled || pollRef.current.kind !== 'polling' || pollRef.current.id !== id) {
+        const result = await client.assistant.poll.query({
+          conversationId: conversation.id,
+          afterSeq,
+        });
+        if (
+          cancelled ||
+          pollRef.current.kind !== 'polling' ||
+          pollRef.current.afterSeq !== afterSeq
+        ) {
           return;
         }
         if (result.status === 'done') {
           setPoll({ kind: 'idle' });
-          await finishWithText(result.text ?? '');
-          // A bridge reply can land minutes later (UX §13): notify
+          await finishWithText(result.text);
+          // A reply can land minutes later (UX §13): notify
           // with a deep link when the user has moved on; watching
           // the panel is its own notification, and the toast
           // manager's notification preferences gate it.
@@ -142,22 +139,13 @@ export function AssistantView({
               },
             });
           }
-        } else if (result.status === 'error') {
-          const message = result.text ?? 'Assistant bridge error';
-          setPoll({ kind: 'error', message });
-          toast.add({ title: 'Assistant error', description: message });
-        } else if (result.status === 'waiting' || result.status === 'working') {
-          const status = result.status;
-          setPoll((current) =>
-            current.kind === 'polling' && current.id === id ? { ...current, status } : current,
-          );
         }
       } catch (pollError) {
         // Transient poll failures keep polling until the deadline.
         if (!cancelled && Date.now() > deadline) {
-          setPoll({ kind: 'timed-out', id });
+          setPoll({ kind: 'timed-out', afterSeq });
           toast.add({
-            title: 'Could not reach the Assistant bridge',
+            title: 'Could not reach the Assistant API',
             description: pollError instanceof Error ? pollError.message : undefined,
           });
         }
@@ -169,18 +157,26 @@ export function AssistantView({
       cancelled = true;
       clearInterval(timer);
     };
-  }, [pollId, pollDeadline, client, finishWithText, t, name, conversation.id, conversation.title]);
+  }, [
+    pollAfterSeq,
+    pollDeadline,
+    client,
+    finishWithText,
+    t,
+    name,
+    conversation.id,
+    conversation.title,
+  ]);
 
   const sendToAssistant = async (text: string): Promise<boolean> => {
     try {
-      const { id } = await client.assistant.send.mutate({
+      void text;
+      const { afterSeq } = await client.assistant.send.mutate({
         conversationId: conversation.id,
-        text,
       });
       setPoll({
         kind: 'polling',
-        id,
-        status: 'waiting',
+        afterSeq,
         deadline: Date.now() + POLL_TIMEOUT_MS,
       });
       return true;
@@ -237,11 +233,10 @@ export function AssistantView({
               : message,
           ),
         );
-        if ('bridgeId' in result && result.bridgeId) {
+        if ('assistantAfterSeq' in result && result.assistantAfterSeq !== undefined) {
           setPoll({
             kind: 'polling',
-            id: result.bridgeId,
-            status: 'waiting',
+            afterSeq: result.assistantAfterSeq,
             deadline: Date.now() + POLL_TIMEOUT_MS,
           });
         }
@@ -306,7 +301,7 @@ export function AssistantView({
               <EmptyTitle>{name}</EmptyTitle>
               <EmptyDescription>
                 {available
-                  ? `Your assistant agent. Messages go through the bridge mailbox; replies can take a while when ${name} is busy.`
+                  ? `Your assistant agent, connected directly over the API; replies can take a while when ${name} is busy.`
                   : t('assistantUnavailable')}
               </EmptyDescription>
             </EmptyHeader>
@@ -326,11 +321,7 @@ export function AssistantView({
             />
           ))
         )}
-        {poll.kind === 'polling' ? (
-          <TypingIndicator
-            label={poll.status === 'working' ? `${name} is working…` : `Waiting for ${name}…`}
-          />
-        ) : null}
+        {poll.kind === 'polling' ? <TypingIndicator label={`Waiting for ${name}…`} /> : null}
         {poll.kind === 'timed-out' ? (
           <Alert className="grid-cols-[auto_1fr] [&>:first-child]:row-span-2 [&>:not(:first-child)]:col-start-2">
             <Clock className="size-4 translate-y-0.5" />
@@ -338,7 +329,7 @@ export function AssistantView({
             <AlertDescription className="flex flex-col items-start gap-2">
               <span>
                 Ten minutes passed without an answer. {name} may be offline or busy — the message
-                stays in the bridge mailbox, so a late reply is not lost.
+                stays in the conversation, so a late reply is not lost.
               </span>
               <Button
                 size="sm"
@@ -346,8 +337,7 @@ export function AssistantView({
                 onClick={() =>
                   setPoll({
                     kind: 'polling',
-                    id: poll.id,
-                    status: 'waiting',
+                    afterSeq: poll.afterSeq,
                     deadline: Date.now() + POLL_TIMEOUT_MS,
                   })
                 }
@@ -409,7 +399,7 @@ export function AssistantView({
             <Sparkles className="size-3.5" />
             <span className="font-medium text-foreground">{name}</span>
             <Badge variant={available ? 'secondary' : 'destructive'} className="text-mini">
-              {available ? 'bridge' : 'unavailable'}
+              {available ? 'direct' : 'unavailable'}
             </Badge>
           </div>
         }

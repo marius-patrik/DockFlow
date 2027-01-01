@@ -257,6 +257,9 @@ export function TerminalPanel(props?: TerminalPanelProps) {
   }, [panelApi, launch.profileName, sessionNumber, integrationState.cwd, tabTitleMode, t]);
   const fontFamilySetting = useSetting<string>('terminal.fontFamily');
   const editorFontFamilySetting = useSetting<string>('editor.fontFamily');
+  // Colour pins re-read the theme vars below; empty follows app theme.
+  const terminalBackgroundColor = useSetting<string>('terminal.backgroundColor');
+  const terminalForegroundColor = useSetting<string>('terminal.foregroundColor');
   const copyOnSelection = useSetting<boolean>('terminal.copyOnSelection') === true;
   const copyOnSelectionRef = useRef(copyOnSelection);
   copyOnSelectionRef.current = copyOnSelection;
@@ -619,7 +622,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
   }, [renderer, loadWebglRenderer]);
 
   useEffect(() => {
-    void [resolvedTheme, themeVars]; // trigger only: themeVars re-applies theme from CSS vars
+    void [resolvedTheme, themeVars, terminalBackgroundColor, terminalForegroundColor]; // trigger only: theme re-applies from CSS vars
     const terminal = terminalRef.current;
     if (!terminal) return;
     if (typeof fontSize === 'number') terminal.options.fontSize = fontSize;
@@ -632,11 +635,13 @@ export function TerminalPanel(props?: TerminalPanelProps) {
       terminal.options.scrollback = Math.min(50000, Math.max(100, scrollback));
     }
     terminal.options.theme = terminalTheme();
-    terminal.options.fontFamily =
-      (typeof fontFamilySetting === 'string' && fontFamilySetting.trim()) ||
-      computedThemeVar('--font-mono') ||
-      terminal.options.fontFamily ||
-      'monospace';
+    // Same resolution as connect: terminal font, else editor font,
+    // else the theme mono stack (app theme font).
+    terminal.options.fontFamily = resolveTerminalFont(
+      fontFamilySetting,
+      editorFontFamilySetting,
+      computedThemeVar('--font-mono'),
+    );
     const geometry = terminalGeometry();
     terminal.options.lineHeight = geometry.lineHeight;
     terminal.options.letterSpacing = geometry.letterSpacing;
@@ -649,6 +654,9 @@ export function TerminalPanel(props?: TerminalPanelProps) {
     resolvedTheme,
     themeVars,
     fontFamilySetting,
+    editorFontFamilySetting,
+    terminalBackgroundColor,
+    terminalForegroundColor,
     screenReaderMode,
   ]);
 

@@ -257,15 +257,19 @@ export function GitHubConnectDialog({
           </div>
         ) : state === 'connected' ? (
           <div className="grid gap-3 py-2">
-            <div className="flex items-center gap-3">
-              <Avatar className="size-10 rounded-lg">
-                {data?.avatarUrl ? <AvatarImage src={data.avatarUrl} alt="" /> : null}
-                <AvatarFallback className="rounded-lg">
-                  {data?.login?.slice(0, 2).toUpperCase() ?? 'GH'}
-                </AvatarFallback>
-              </Avatar>
-              <div className="grid">
-                <span className="flex items-center gap-1.5 text-sm font-medium">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="size-10 shrink-0 overflow-hidden rounded-lg">
+                <Avatar className="size-full rounded-lg">
+                  {data?.avatarUrl ? (
+                    <AvatarImage src={data.avatarUrl} alt="" className="size-full object-cover" />
+                  ) : null}
+                  <AvatarFallback className="rounded-lg">
+                    {data?.login?.slice(0, 2).toUpperCase() ?? 'GH'}
+                  </AvatarFallback>
+                </Avatar>
+              </div>
+              <div className="grid min-w-0 flex-1">
+                <span className="flex min-w-0 items-center gap-1.5 truncate text-sm font-medium">
                   <Check className="size-4 text-[var(--success)]" />
                   {t('repository.connectDialog.connectedAsLabel', { login: data?.login })}
                 </span>

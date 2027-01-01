@@ -3,8 +3,7 @@
  * connection passwords, per-user app data). Hidden from the Database
  * panel by default — a fresh account must not enumerate or read them
  * (audit 2026-12-27, Broken #8). Reveal requires BOTH the machine-owner
- * account (same rule as the Assistant bridge: ASSISTANT_BRIDGE_EMAIL or first
- * registered user) AND the explicit `database.showInternalTables`
+ * account (DOCKFLOW_OWNER_EMAIL or first registered user) AND the explicit `database.showInternalTables`
  * setting read server-side from stored settings — the setting alone is
  * self-settable through the generic settings router, so it must never
  * be sufficient on its own (code review 2026-12-27, critical #3).

@@ -118,11 +118,12 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     expect(indexSheet.customProperties.get('--segmented-trigger-radius')).toBe(
       'max(0px, calc(var(--segmented-radius) - var(--segmented-padding)))',
     );
-    // Dockview tabs and Monaco inner surfaces ride the floored sm step.
+    // Dockview tabs and Monaco inner surfaces ride the floored sm step;
+    // the fourth is the bare-`rounded` rebind onto the same step (#1835).
     expect(indexSheet.customProperties.get('--dv-tab-border-radius')).toBe('var(--radius-sm)');
     expect(
       indexSheet.values('border-radius').filter((value) => value === 'var(--radius-sm)'),
-    ).toEqual(['var(--radius-sm)', 'var(--radius-sm)', 'var(--radius-sm)']);
+    ).toEqual(['var(--radius-sm)', 'var(--radius-sm)', 'var(--radius-sm)', 'var(--radius-sm)']);
   });
 
   test('§6 coarse pointers adopt touch density at the comfortable default', () => {

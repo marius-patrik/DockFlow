@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { explorerActionGroup } from '@dockflow/plugin-explorer/functions/file-tree/explorer-action-group';
+import { explorerActionGroup } from '@dockflow/lib/context-menu-config';
 import { customizeContextActions } from '@/lib/customize-context-actions';
 import { dedupeContributionActions } from '@/lib/dedupe-contribution-actions';
 import { groupContextActions } from '@/lib/group-context-actions';
@@ -40,9 +40,9 @@ describe('explorer context menu consolidation', () => {
     ]);
     expect(grouped.groups.map((group) => [group.name, group.items.map((item) => item.id)])).toEqual(
       [
-        ['Music', ['file.open-in-music', 'file.add-to-music-library']],
         ['New', ['file.new-file', 'file.new-folder']],
         ['Organize', ['file.favourite', 'file.tags']],
+        ['Music', ['file.open-in-music', 'file.add-to-music-library']],
       ],
     );
     // Grouping, not removal: every action is still reachable.

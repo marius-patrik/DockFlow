@@ -22,21 +22,9 @@ import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@dockflow/lib/components/ui/tabs';
 import { toast } from '@dockflow/lib/components/ui/toast';
-import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Compass,
-  Download,
-  ExternalLink,
-  GitFork,
-  Import,
-  Pin,
-  Search,
-  Star,
-  Tag,
-  Upload,
-} from 'lucide-react';
+import { Compass, Download, ExternalLink, Import, Pin, Search, Tag, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -52,6 +40,7 @@ import {
 } from '../../functions/github-discovery';
 import type { GitHubRoute } from '../../functions/github-route';
 import { getForgeHost } from '../forge-host/get-forge-host';
+import { RepositoryRow } from './repository-row';
 import { selectClassName, splitRepo } from './shared';
 
 export type Navigate = (route: GitHubRoute) => void;
@@ -77,35 +66,18 @@ function DiscoveryRepoRows({
 }) {
   if (!items.length) return <p className="px-3 py-2 text-sm text-muted-foreground">{empty}</p>;
   return (
-    <div className="grid gap-0.5 p-2">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5 p-2">
       {items.map((repo) => (
-        <Button
-          variant="ghost"
-          size="default"
+        <RepositoryRow
           key={repo.id}
-          type="button"
+          fullName={repo.fullName}
+          description={repo.description}
+          language={repo.language}
+          stars={repo.stars}
+          forks={repo.forks}
+          topics={repo.topics}
           onClick={() => navigate({ kind: 'repo', repo: repo.fullName, tab: 'overview' })}
-          className="rounded-md px-2 py-1.5 text-start hover:bg-accent"
-        >
-          <span className="block truncate text-sm font-medium">{repo.fullName}</span>
-          {repo.description ? (
-            <span className="block truncate text-xs text-muted-foreground">{repo.description}</span>
-          ) : null}
-          <span className="mt-0.5 flex flex-wrap items-center gap-3 text-caption text-muted-foreground">
-            {repo.language ? <span>{repo.language}</span> : null}
-            <span className="inline-flex items-center gap-0.5">
-              <Star className="size-3" /> {repo.stars.toLocaleString(getAccountLocale().locale)}
-            </span>
-            <span className="inline-flex items-center gap-0.5">
-              <GitFork className="size-3" /> {repo.forks.toLocaleString(getAccountLocale().locale)}
-            </span>
-            {repo.topics.slice(0, 4).map((topic) => (
-              <Badge key={topic} variant="secondary" className="px-1 text-mini">
-                {topic}
-              </Badge>
-            ))}
-          </span>
-        </Button>
+        />
       ))}
     </div>
   );
@@ -435,9 +407,9 @@ function TopicsTab({ navigate }: { navigate: Navigate }) {
                   type: 'repositories',
                 })
               }
-              className="rounded-md px-2 py-1.5 text-start hover:bg-accent"
+              className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] items-stretch justify-start gap-0.5 overflow-hidden rounded-md px-2 py-1.5 text-start hover:bg-accent"
             >
-              <span className="flex items-center gap-1.5 text-sm font-medium">
+              <span className="flex min-w-0 items-center gap-1.5 truncate text-sm font-medium">
                 <Tag className="size-3.5 text-muted-foreground" />
                 {topic.displayName ?? topic.name}
                 {topic.featured ? (
@@ -447,7 +419,7 @@ function TopicsTab({ navigate }: { navigate: Navigate }) {
                 ) : null}
               </span>
               {topic.shortDescription ? (
-                <span className="block truncate text-xs text-muted-foreground">
+                <span className="block min-w-0 truncate text-xs text-muted-foreground">
                   {topic.shortDescription}
                 </span>
               ) : null}

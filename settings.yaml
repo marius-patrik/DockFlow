@@ -2132,6 +2132,16 @@ sections:
         description: Font for code editors. Theme default uses the theme monospace font.
         type: font
         default: ""
+      - key: editor.backgroundColor
+        label: Editor background colour
+        description: Background colour for code editors (Monaco). Empty follows the app theme background.
+        type: color
+        default: ""
+      - key: editor.foregroundColor
+        label: Editor foreground colour
+        description: Text colour for code editors (Monaco). Empty follows the app theme foreground.
+        type: color
+        default: ""
       - key: editor.fontLigatures
         label: Font ligatures
         description: Render programming ligatures (for example => and !=) when the editor font provides them.
@@ -2969,6 +2979,16 @@ sections:
         label: Terminal font family
         description: Font for the terminal. Theme default follows the editor font.
         type: font
+        default: ""
+      - key: terminal.backgroundColor
+        label: Terminal background colour
+        description: Background colour for the terminal. Empty follows the app theme background.
+        type: color
+        default: ""
+      - key: terminal.foregroundColor
+        label: Terminal foreground colour
+        description: Text colour for the terminal. Empty follows the app theme foreground.
+        type: color
         default: ""
       - key: terminal.copyOnSelection
         label: Terminal copy on selection

@@ -1,13 +1,12 @@
 /**
- * Release version: the one Dockflow scheme
- * (.agents/plans/commit-count-versioning.md) — semver parts sum
- * to the total commit count, only adding, never resetting (commit
- * 6347 can be `3.6340.4`); major increments on `main` promotion, dev
- * merges choose minor or patch by PR tag. The base version in the
- * root package.json carries the chosen major/minor. Tag/human form
- * stays `v<count>`: it names the same count the version's parts sum
- * to, and release asset URLs already carry it.
- * Contract: .agents/requirements/release-assets.md.
+ * Release version: the one Dockflow scheme (issue #1900) —
+ * `0.1.<build>`, build = total commit count, identical everywhere:
+ * GitHub tag `v0.1.<build>` (dev `v0.1.<build>-dev`), release title,
+ * asset names, package/Tauri/installer, updater + host manifests and
+ * the in-client display. Bare `v<build>` is a defect. The base
+ * version in root package.json carries the chosen major/minor.
+ * Contract: .agents/requirements/release-assets.md; asset classes:
+ * .dev/scripts/release-asset-matrix.ts.
  *
  * Usage:
  *   bun .dev/scripts/release-version.ts             print count/version/tag/sha
@@ -17,14 +16,8 @@
  *                                              CI checkout only)
  *   bun .dev/scripts/release-version.ts --github-output
  *                                              append outputs to $GITHUB_OUTPUT
- *   bun .dev/scripts/release-version.ts --check-tag v2348
- *                                              fail unless tag == v<count>
- *
- * The stamped version is what the Tauri updater compares
- * (latest.json `version` against the installed bundle version), so
- * it must be the same scheme the bundle was stamped with: semver
- * order then matches commit order — patch increments per commit, a
- * minor/major increment outranks any patch remainder.
+ *   bun .dev/scripts/release-version.ts --check-tag v0.1.7915
+ *                                              fail unless tag == v<version>
  */
 import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -43,9 +36,9 @@ function git(args: string[]): string {
 
 export interface ReleaseVersion {
   commitCount: number;
-  /** Semver whose parts sum to `commitCount` (e.g. `0.1.2347`). */
+  /** Canonical `0.1.<build>` (e.g. `0.1.7915`). */
   version: string;
-  /** Tag/human version `v<count>`. */
+  /** Tag `v0.1.<build>` (dev: `v0.1.<build>-dev`). */
   tag: string;
 }
 

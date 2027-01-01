@@ -112,7 +112,15 @@ export function connectDiagramCursorRelay(options: {
       reconnectTimer = undefined;
       pending = null;
       lastCursor = null;
-      socket?.close();
+      // Closing a CONNECTING socket logs a browser console warning
+      // ("closed before the connection is established"); defer the
+      // close until it opens so teardown stays console-clean.
+      if (socket?.readyState === WebSocket.CONNECTING) {
+        const pending = socket;
+        pending.onopen = () => pending.close();
+      } else {
+        socket?.close();
+      }
       socket = null;
     },
   };

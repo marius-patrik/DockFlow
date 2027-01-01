@@ -1054,8 +1054,9 @@ try {
   // --- Settings/layouts named rows (§1, migration 0068) -------------
   // Per-key settings: a whole-object save diffs to per-key rows,
   // unchanged keys keep their version, the sentinel aggregate moves
-  // once per effective save, a stale baseVersion conflicts, and an
-  // identical re-save writes nothing. Workspace defaults resolve
+  // once per effective save, a stale baseVersion returns the stored
+  // record as conflict data (no throw, no write), and an identical
+  // re-save writes nothing even on a stale base. Workspace defaults resolve
   // under own keys. Named layouts: several rows per account, name
   // unique case-insensitively, version 0 refused by CHECK.
   const settingsV1 = await writeUserSettings(db as never, userId, {
@@ -1074,37 +1075,58 @@ try {
     .where(eq(userSettings.userId, userId));
   const keepRow = keyRows.find((row) => row.key === 'smoke.keep');
   const changedRow = keyRows.find((row) => row.key === 'smoke.version');
-  let staleSettingsCode = '';
-  try {
-    await writeUserSettings(db as never, userId, { 'smoke.version': 99 }, { baseVersion: 1 });
-  } catch (error) {
-    staleSettingsCode = (error as { code?: string }).code ?? '';
-  }
-  const settingsIdempotent = await writeUserSettings(db as never, userId, {
-    'smoke.version': 2,
-    'smoke.keep': 'a',
-  });
+  const staleSettings = await writeUserSettings(
+    db as never,
+    userId,
+    { 'smoke.version': 99 },
+    { baseVersion: 1 },
+  );
+  const settingsIdempotent = await writeUserSettings(
+    db as never,
+    userId,
+    {
+      'smoke.version': 2,
+      'smoke.keep': 'a',
+    },
+    { baseVersion: 1 },
+  );
   const assembled = await readUserSettings(db as never, userId);
   check(
-    'per-key settings diff: changed key bumps, unchanged keeps version, stale base conflicts',
+    'per-key settings diff: changed key bumps, unchanged keeps version, stale base returns conflict data',
     settingsV1.version === 1 &&
       settingsV2.version === 2 &&
       changedRow?.version === 2 &&
       keepRow?.version === 1 &&
-      staleSettingsCode === 'CONFLICT' &&
+      staleSettings.conflict?.data['smoke.version'] === 2 &&
+      staleSettings.conflict?.data['smoke.keep'] === 'a' &&
+      staleSettings.conflict?.version === 2 &&
+      staleSettings.version === 2 &&
       settingsIdempotent.version === 2 &&
+      settingsIdempotent.conflict === null &&
       assembled?.data['smoke.version'] === 2,
-    `v1=${settingsV1.version} v2=${settingsV2.version} changed=${changedRow?.version} keep=${keepRow?.version} stale=${staleSettingsCode}`,
+    `v1=${settingsV1.version} v2=${settingsV2.version} changed=${changedRow?.version} keep=${keepRow?.version} staleConflictVersion=${staleSettings.conflict?.version}`,
   );
   const workspaceDefaults = await writeWorkspaceSettings(db as never, workspace.id, userId, {
     'smoke.keep': 'workspace',
     'smoke.only': true,
   });
+  const staleWorkspaceDefaults = await writeWorkspaceSettings(
+    db as never,
+    workspace.id,
+    userId,
+    { 'smoke.keep': 'stale-writer' },
+    { baseVersion: 99 },
+  );
   const readDefaults = await readWorkspaceSettings(db as never, workspace.id);
   check(
     'workspace_settings defaults store per-key rows for the workspace',
-    workspaceDefaults.version === 1 && readDefaults?.data['smoke.only'] === true,
-    `version=${workspaceDefaults.version}`,
+    workspaceDefaults.version === 1 &&
+      workspaceDefaults.conflict === null &&
+      staleWorkspaceDefaults.conflict?.data['smoke.keep'] === 'workspace' &&
+      staleWorkspaceDefaults.conflict?.version === 1 &&
+      readDefaults?.data['smoke.only'] === true &&
+      readDefaults?.data['smoke.keep'] === 'workspace',
+    `version=${workspaceDefaults.version} staleConflictVersion=${staleWorkspaceDefaults.conflict?.version}`,
   );
   await db.delete(workspaceSettings).where(eq(workspaceSettings.workspaceId, workspace.id));
 
