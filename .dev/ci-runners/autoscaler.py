@@ -818,7 +818,7 @@ def acquire_singleton(lock_path=None):
                 holder = None
             if pid_alive(holder):
                 print(f"another autoscaler holds {lock_path} pid={holder}; exiting",
-                      flush=True)
+                      file=sys.stderr, flush=True)
                 return False
             try:
                 os.remove(lock_path)
