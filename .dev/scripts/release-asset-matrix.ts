@@ -320,7 +320,14 @@ if (import.meta.main) {
   } else if (args.includes('--check-assets')) {
     const version = args[args.indexOf('--version') + 1] ?? '';
     const channel = args.includes('--dev') ? 'dev' : 'stable';
-    const names = args.slice(args.indexOf('--check-assets') + 1).filter((a) => !a.startsWith('--'));
+    // Asset names are the positional args; `--version <v>` and
+    // `--dev` are options, and the version value is not an asset.
+    const names: string[] = [];
+    for (let i = args.indexOf('--check-assets') + 1; i < args.length; i++) {
+      const arg = args[i] as string;
+      if (arg === '--version') i++;
+      else if (!arg.startsWith('--')) names.push(arg);
+    }
     const problems = releaseAssetProblems(
       names,
       version,
