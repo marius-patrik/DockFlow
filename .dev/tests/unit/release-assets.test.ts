@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { spawnSync } from 'node:child_process';
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   realpathSync,
   symlinkSync,
   writeFileSync,
@@ -328,6 +331,55 @@ describe('foreign prebuild pruning (issue #1953)', () => {
       path.join(base, 'pltcl.so'),
     ]);
     expect(existsSync(path.join(lib, 'plpgsql.so'))).toBe(true);
+  });
+});
+
+describe('linuxdeploy patchelf wrapper (issue #1953)', () => {
+  test('server-bundle ELF is left untouched, everything else delegates', () => {
+    // Run 53191437331: linuxdeploy set rpath $ORIGIN on the arm64
+    // server-bundle Bun binary, then its GTK plugin pass failed
+    // deploying that binary's dependencies ("Failed to run ldd:
+    // exited with code 1") and Publish was skipped. The wrapper
+    // linuxdeploy calls via $PATCHELF must succeed without
+    // touching server-bundle targets, and pass every other call
+    // through to the real patchelf unchanged.
+    const root = mkdtempSync(path.join(tmpdir(), 'dockflow-patchelf-'));
+    const calls = path.join(root, 'calls.txt');
+    const delegate = path.join(root, 'real-patchelf.sh');
+    writeFileSync(delegate, `#!/bin/sh\nprintf '%s\\n' "$*" >> ${calls}\necho delegated\n`);
+    chmodSync(delegate, 0o755);
+    const wrapper = path.resolve(import.meta.dir, '../../scripts/linuxdeploy-patchelf.sh');
+    const env = { ...process.env };
+    env.REAL_PATCHELF = delegate;
+    const run = (args: string[]) =>
+      spawnSync('/bin/sh', [wrapper, ...args], { encoding: 'utf8', env });
+
+    const appDir = '/build/Dockflow.AppDir/usr/lib/Dockflow';
+    for (const args of [
+      ['--print-rpath', `${appDir}/server-bundle/bun`],
+      ['--set-rpath', '$ORIGIN', `${appDir}/server-bundle/bun`],
+      [
+        '--set-rpath',
+        '$ORIGIN/../lib:$ORIGIN',
+        `${appDir}/server-bundle/node_modules/@embedded-postgres/linux-arm64/native/bin/postgres`,
+      ],
+    ]) {
+      const result = run(args);
+      expect(result.status).toBe(0);
+      expect(result.stdout).toBe('');
+    }
+    expect(existsSync(calls)).toBe(false);
+
+    const delegated = run([
+      '--set-rpath',
+      '$ORIGIN',
+      '/build/Dockflow.AppDir/usr/lib/libgtk-3.so.0',
+    ]);
+    expect(delegated.status).toBe(0);
+    expect(delegated.stdout).toBe('delegated\n');
+    expect(readFileSync(calls, 'utf8')).toBe(
+      '--set-rpath $ORIGIN /build/Dockflow.AppDir/usr/lib/libgtk-3.so.0\n',
+    );
   });
 });
 
