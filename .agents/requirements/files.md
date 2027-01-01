@@ -65,7 +65,7 @@ carry PR screenshots of the live client.
 ## Links <!-- req:files-0022 -->
 
 - [PRD §5.1](../PRD.md) · [VS Code requirements](vscode.md) <!-- req:files-0023 -->
-- Plans: [repo selector](../requirements/repo-selector.md), <!-- req:files-0024 -->
+- Contracts: [repo selector](../requirements/repo-selector.md), <!-- req:files-0024 -->
   [global toolbar](../requirements/global-toolbar.md)
 - Decisions: [0007 hook/contribution systems](../decisions/0007-hook-contribution-systems.md), <!-- req:files-0025 -->
   [0008 omnibar contributions](../decisions/0008-omnibar-contributions.md),

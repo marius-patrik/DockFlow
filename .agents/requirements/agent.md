@@ -66,9 +66,9 @@ is the smoke-tested preset.
 ## Links <!-- req:agent-0021 -->
 
 - [PRD §5.8](../PRD.md) <!-- req:agent-0022 -->
-- Plans: [context bus](../plans/context-bus.md), <!-- req:agent-0023 -->
-  [MCP app API](../plans/mcp-app-api.md),
-  [host access](../plans/host-access.md)
+- Contracts: [context bus](context-bus.md), <!-- req:agent-0023 -->
+  [MCP app API](mcp-app-api.md),
+  [host access](host-access.md)
 - Decisions: [0011 LiteLLM gateway](../decisions/0011-litellm-gateway.md), <!-- req:agent-0024 -->
   [0012 ACP agents](../decisions/0012-acp-agents.md),
   [0013 Assistant bridge](../decisions/0013-assistant-bridge.md),
@@ -77,8 +77,8 @@ is the smoke-tested preset.
 
 ## Plan-converted requirements (2026-12-30) <!-- req:agent-0025 -->
 
-Converted from `.agents/plans/context-bus.md` (slices 1-5 <!-- req:agent-0026 -->
-implemented 2026-12-27, ADR-0030) and `.agents/plans/mcp-app-api.md`
+Converted from former plan `context-bus.md` (slices 1-5 <!-- req:agent-0026 -->
+implemented 2026-12-27, ADR-0030) and `.agents/requirements/mcp-app-api.md`
 (slices 1-5). Summary behaviour above; below is the contract residue.
 
 ### Context bus <!-- req:agent-0027 -->

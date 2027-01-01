@@ -133,7 +133,7 @@ multipart upload.
 
 - [x] CRUD current-state for settings/layouts/memberships/media metadata/conversations (no global event sourcing) <!-- req:database-0065 -->
 - [x] Append-only logs where history is the product: `doc_updates` (document-save appends, hash-deduped, per-node seq), `audit_events`, `outbox_events`, `file_versions`/`doc_versions` (throttled/named snapshots over the blob catalogue) — insert-only enforced by trigger (actor-nulling + audited purge GUC exceptions), migration `0014`, gate, <!-- req:database-0066 -->
-- [x] Rebuildable projections (search chunks, plaintext, sheet cells, unread counts, `last_message_at`) with a documented rebuild path (`.agents/plans/database-design.md` projection rebuild paths, per-workspace rebuild) <!-- req:database-0067 -->
+- [x] Rebuildable projections (search chunks, plaintext, sheet cells, unread counts, `last_message_at`) with a documented rebuild path (`.agents/requirements/database-design.md` projection rebuild paths, per-workspace rebuild) <!-- req:database-0067 -->
 - [x] CRDT choice recorded (Yjs default for Bun/TS) + presence kept ephemeral, never in the op log (database-design.md collaboration: Yjs snapshot + update log, presence on its own throttled channel) <!-- req:database-0068 -->
 - [x] Chat messages append-only in practice (insert-only rows) <!-- req:database-0069 -->
 - [ ] Chat messages append-only in practice: remaining part — Remaining: edit/delete semantics not yet modelled — see §23 <!-- req:database-0240 -->
@@ -216,7 +216,7 @@ multipart upload.
 ## 12. UUID vs serial <!-- req:database-0128 -->
 
 - [x] Client-generated UUIDs where ids are bound before the row exists (keychain vaults/items, AEAD AAD) <!-- req:database-0129 -->
-- [ ] UUIDv7 PKs for user-visible/distributed/client-created entities (today 32 `serial` PKs exposed through the API; auth/keychain ids are text) — expand phase complete for all 33 legacy tables (migration `0047_serial_pk_uuidv7_expand`: nullable `uuid_id` backfilled from `created_at`/`played_at`, unique index, `mint_uuid_id` BEFORE INSERT trigger so no writer produces a fresh null; `db:push` runs the same convergence); remains: host zero-null verification, then contract (NOT NULL + FK repoint + PK swap + serial drop + API id type flip) per table, leaves first (`.agents/plans/uuidv7-serial-migration.md`) <!-- req:database-0130 -->
+- [ ] UUIDv7 PKs for user-visible/distributed/client-created entities (today 32 `serial` PKs exposed through the API; auth/keychain ids are text) — expand phase complete for all 33 legacy tables (migration `0047_serial_pk_uuidv7_expand`: nullable `uuid_id` backfilled from `created_at`/`played_at`, unique index, `mint_uuid_id` BEFORE INSERT trigger so no writer produces a fresh null; `db:push` runs the same convergence); remains: host zero-null verification, then contract (NOT NULL + FK repoint + PK swap + serial drop + API id type flip) per table, leaves first (`.agents/requirements/uuidv7-serial-migration.md`) <!-- req:database-0130 -->
 - [x] `bigint GENERATED ALWAYS AS IDENTITY` for internal append-only tables (audit/outbox/doc_updates/jobs) — `audit_events`, `outbox_events` and `search_chunks` use bigint identity; rejects any new `serial` PK outside the 32-table legacy ratchet, so `doc_updates`/`jobs` land identity-keyed under the same gate <!-- req:database-0131 -->
 - [x] Chat message UUIDv7 id + `UNIQUE(sender_id, client_id)` idempotent send, plus per-conversation `seq` — contract landed (migration `0050_chat_sender_uuidv7_contract`, hand-grafted snapshot because drizzle-kit rename detection needs a TTY): expand `uuid_id` (0022) backfilled for NULL rows from `created_at` and swapped to the UUIDv7 PK, serial id dropped, `sender_id` FK to `user` backfilled from the conversation owner and set server-side from the session on every writer (append/replace/branch/backup/context-bus), partial `UNIQUE(sender_id, client_id)` replaces the conversation-scoped unique (duplicate pairs keep the earliest `client_id`); append accepts a client-minted UUIDv7 `clientId` (all client append sites mint one), checks the duplicate before allocating `seq` under the conversation lock so a retry returns the existing row and burns no seq, cross-conversation `clientId` reuse refuses CONFLICT; API/MCP serialize the UUIDv7 `id` + `senderId` + `clientId`; `db:push` runs the same contract statements as pre-push convergence (`chat-sender-contract-sql.ts`); verified live on PostgreSQL (0038 seed with NULL `uuid_id` + cross-conversation duplicate `client_id` → 0039 backfills, PK swap, 23505 on duplicate send) and migration replay from empty + previous release (40 migrations) <!-- req:database-0132 -->
 - [ ] No sequential ids in URLs/API/MCP surfaces (enumeration) — gate hardened: now rejects a serial-family, bare-uuid (v4) or integer PK whatever the column is named, so renaming the PK off `id` no longer bypasses the 33-table ratchet (bigint identity stays the internal append-only key; non-PK `seq`/FK columns unaffected, gate tests in); the 33 legacy serial PKs themselves remain exposed until their contract slices land (expand complete, migration `0047_serial_pk_uuidv7_expand`) <!-- req:database-0133 -->
@@ -347,9 +347,9 @@ multipart upload.
 
 ## 24. Plan-converted contract residue (2026-12-30) <!-- req:database-0223 -->
 
-Converted from `.agents/plans/database-contracts.md`, <!-- req:database-0224 -->
-`.agents/plans/database-design.md`, `.agents/plans/oauth-grants.md`
-and `.agents/plans/uuidv7-serial-migration.md`, non-overlap only:
+Converted from former plan `database-contracts.md`, <!-- req:database-0224 -->
+`.agents/requirements/database-design.md`, `.agents/requirements/oauth-grants.md`
+and `.agents/requirements/uuidv7-serial-migration.md`, non-overlap only:
 the two database plans overlap heavily (both claim governing-contract
 status; workspace tenancy, nodes, RLS, JSONB, migrations, outbox,
 search, blobs, collaboration and scaling are stated in both and are

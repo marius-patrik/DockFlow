@@ -1,5 +1,5 @@
 /**
- * Music slice 12: automix / harmonic mixing (.agents/plans/music-app.md).
+ * Music slice 12: automix / harmonic mixing (.agents/requirements/music-app.md).
  * Pure transition scoring over slice-11 analysis (BPM, Camelot key,
  * energy, loudness): key relation, tempo match incl. half/double-time,
  * energy-arc fit and loudness step combine into a 0-100 score with a

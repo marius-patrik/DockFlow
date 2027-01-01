@@ -1,21 +1,23 @@
-# SSH hosts — plan & contract
+# SSH hosts — plan & contract <!-- req:ssh-hosts-0001 -->
 
-Status: slice 4 implemented (registry, switcher, terminal, Explorer
+Preserved contract detail (former plan: ssh-hosts.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:ssh-hosts-0002 -->
+
+Status: slice 4 implemented (registry, switcher, terminal, Explorer <!-- req:ssh-hosts-0003 -->
 files, git, search, repos, watch, ACP, Database, Document, Music and
 Video sources on selected host).
 
-## Goal
+## Goal <!-- req:ssh-hosts-0004 -->
 
-SSH-first: every host-bound feature (Explorer, Source Control, Terminal,
+SSH-first: every host-bound feature (Explorer, Source Control, Terminal, <!-- req:ssh-hosts-0005 -->
 repos, Database, Document, Music, Video, ACP, search, watch) runs against
 the **selected host**. The machine Dockflow's server runs on is the
 built-in **Local** host and the default. Switching host is one select in
 the shell (status bar by default, movable like every shell element);
 panels follow the selection with no per-panel host UI.
 
-## Transport decision
+## Transport decision <!-- req:ssh-hosts-0006 -->
 
-System OpenSSH (`ssh`/`sftp` binaries) driven by the server — no new
+System OpenSSH (`ssh`/`sftp` binaries) driven by the server — no new <!-- req:ssh-hosts-0007 -->
 dependency. It inherits `~/.ssh/config`, ProxyCommand/ProxyJump, agents,
 known_hosts and hardware keys exactly as the user's terminal does
 (e.g. Tailscale proxy hosts). A JS SSH library would re-implement all of
@@ -24,22 +26,22 @@ that worse. All invocations: `BatchMode=yes` (never hang on a prompt),
 user input; remote commands are fixed templates with single-quoted,
 escaped path arguments).
 
-## Data model (Postgres, per account)
+## Data model (Postgres, per account) <!-- req:ssh-hosts-0008 -->
 
-- `ssh_hosts`: id, user_id, name, hostname, username, port (22),
+- `ssh_hosts`: id, user_id, name, hostname, username, port (22), <!-- req:ssh-hosts-0009 -->
   identity_file, proxy_jump, default_path, ssh_alias (when imported from
   ssh config, connects via the alias so config options apply), source
   (`manual`|`ssh-config`), timestamps. No passwords/passphrases stored —
   key/agent auth only.
-- `user_active_host`: user_id PK, host_id nullable (null = Local).
-- Internal tables (hidden from Database panel guard).
+- `user_active_host`: user_id PK, host_id nullable (null = Local). <!-- req:ssh-hosts-0010 -->
+- Internal tables (hidden from Database panel guard). <!-- req:ssh-hosts-0011 -->
 
-## Contract
+## Contract <!-- req:ssh-hosts-0012 -->
 
-Shared types `packages/lib/src/host-types.ts`: `HostInfo { id: 'local'|number,
+Shared types `packages/lib/src/host-types.ts`: `HostInfo { id: 'local'|number, <!-- req:ssh-hosts-0013 -->
 name, kind: 'local'|'ssh', hostname, username, port, defaultPath, … }`.
 
-tRPC `hosts.*` (host-access gated, auto-projected as MCP tools):
+tRPC `hosts.*` (host-access gated, auto-projected as MCP tools): <!-- req:ssh-hosts-0014 -->
 `list` (Local first + activeId), `create`, `update`, `delete`,
 `importSshConfig` (parse server `~/.ssh/config`, upsert by alias),
 `test` (BatchMode connect, returns uname/hostname/latency or error),
@@ -48,18 +50,18 @@ output, timeout), `listDir`/`readFile`/`writeFile` (SFTP-equivalent over
 ssh, base64, capped), `forwardStart`/`forwardStop`/`forwardList`
 (`ssh -N -L` local forwards, registry in server memory).
 
-Server transport `packages/server/src/hosts/` one-function-per-file:
+Server transport `packages/server/src/hosts/` one-function-per-file: <!-- req:ssh-hosts-0015 -->
 `parse-ssh-config`, `ssh-args` (argv builder), `run-on-host`
 (local spawn | ssh exec, same result shape), `active-host` (resolve
 user's host row or Local), `port-forwards`.
 
-## Routing rules
+## Routing rules <!-- req:ssh-hosts-0016 -->
 
-- Terminal WS: remote active host → PTY runs `ssh -tt <target>` (cd
+- Terminal WS: remote active host → PTY runs `ssh -tt <target>` (cd <!-- req:ssh-hosts-0017 -->
   default_path); Local unchanged.
-- Host-bound routers resolve `activeHost(userId)` and execute through
+- Host-bound routers resolve `activeHost(userId)` and execute through <!-- req:ssh-hosts-0018 -->
   `run-on-host`; Local keeps today's in-process fast paths.
-- Slice 1 routes: terminal, `hosts.exec`, `hosts.listDir/readFile/
+- Slice 1 routes: terminal, `hosts.exec`, `hosts.listDir/readFile/ <!-- req:ssh-hosts-0019 -->
   writeFile`, port forwards. Slice 2 routes: `files.*` (list/read/
   write/create/rename/delete/copy/upload/search) and `git.*` (status/
   log/branches/diff/show/stage/unstage/discard/commit/checkout/branch/
@@ -91,20 +93,20 @@ user's host row or Local), `port-forwards`.
   is `packages/server/src/hosts/remote-source.ts` (streaming `cat`, same
   .env/internal/symlink guards); DB forwarding is
   `packages/server/src/hosts/db-forward.ts`.
-- Switching host invalidates host-bound queries client-side (query keys
+- Switching host invalidates host-bound queries client-side (query keys <!-- req:ssh-hosts-0020 -->
   carry active host id where panels adopt it).
 
-## Shell
+## Shell <!-- req:ssh-hosts-0021 -->
 
-`host-switcher` shell element (status bar default, before repo
+`host-switcher` shell element (status bar default, before repo <!-- req:ssh-hosts-0022 -->
 selector): select of Local + configured hosts, connection dot from last
 test, Manage… opens Settings → Hosts (add/edit/delete/test/import).
 General customisation only — an ordinary shell element, movable/hidable
 per profile like any other.
 
-## Security
+## Security <!-- req:ssh-hosts-0023 -->
 
-Host-access gate on every procedure incl. list (hostnames are
+Host-access gate on every procedure incl. list (hostnames are <!-- req:ssh-hosts-0024 -->
 infrastructure data). Identity files are paths on the server, never
 uploaded keys. Remote paths are data, quoted; `.env` read refusal applies
 on remote reads too. Port forwards bind 127.0.0.1 only.

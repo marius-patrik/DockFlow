@@ -1172,7 +1172,7 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 
 Step 2 of the plans conversion (2026-12-30, base `origin/dev` <!-- req:vscode-1063 -->
 `e27992a78`): the exact, deduplicated requirements from the 17
-`.agents/plans/vscode-*.md` plans live in this section; the LSP plan
+`.agents/requirements/vscode-*.md` plans live in this section; the LSP plan
 lives in [`lsp.md`](lsp.md). The plan files themselves are unchanged
 by this step; deleting them and owning the future remainder in
 issues is step 3. Status words below are checked against code at
@@ -1209,7 +1209,7 @@ visual test 0/9.
 ### 31.1 VS Code profile contract <!-- req:vscode-1065 -->
 
 Governing contract for the whole checklist (formerly <!-- req:vscode-1066 -->
-`.agents/plans/vscode-profile.md`):
+`.agents/requirements/vscode-profile.md`):
 
 - **Hard rule: everything through customisation.** No profile <!-- req:vscode-1067 -->
   special-case components, no `if (profile === 'vscode')` branches,

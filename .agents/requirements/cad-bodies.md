@@ -62,3 +62,22 @@ in modelling", .
   record (geometry stays with its producing features).
 - Rigid-group move is a document transform delta; joint-driven <!-- req:cad-bodies-0023 -->
   members are diagnosed, not solved against the group.
+
+## Preserved contract detail (former plan: cad-bodies.md; disposition: preserved) <!-- req:cad-bodies-0024 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:cad-bodies-0025 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### CAD bodies & components in modelling (Fusion parity §4) <!-- req:cad-bodies-0026 -->
+
+Slice: `agent/cad-33-bodies` (task slice 33; §6 form already <!-- req:cad-bodies-0027 -->
+landed on dev under that number, §5 surfaces is open draft PR #86 —
+this slice is independent of both).
+
+### Scope (8 open boxes, §4 "Bodies and components in modelling") <!-- req:cad-bodies-0028 -->
+
+- Engine (`packages/client/src/lib/cad/bodies.ts`, pure): reconcile body metadata <!-- req:cad-bodies-0029 -->
+
+### Stated limits <!-- req:cad-bodies-0030 -->

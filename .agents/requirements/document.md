@@ -95,7 +95,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
   references, review, collaboration, content controls, file
   formats, printing, accessibility, and the insert/draw/view
   modules), indexed in [README.md](README.md)
-- Plans: [server-processing-phase-1](../requirements/server-processing-phase-1.md) <!-- req:document-0027 -->
+- Contracts: [server-processing-phase-1](../requirements/server-processing-phase-1.md) <!-- req:document-0027 -->
 - Sibling contracts: [shell.md](shell.md) <!-- req:document-0028 -->
 
 ## Parity checklist <!-- req:document-0029 -->

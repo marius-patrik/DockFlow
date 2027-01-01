@@ -70,3 +70,45 @@ Roots are workspace folders on the server host (SSH roots keep <!-- req:music-se
 `importFromHost`); the scheduled scan runs while the panel is open.
 Autoplay draws from the owned library, with no remote catalogue
 fetch.
+
+## Preserved contract detail (former plan: music-settings-depth.md; disposition: preserved) <!-- req:music-settings-depth-0026 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:music-settings-depth-0027 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for the remaining `.agents/requirements/music.md` § Settings & <!-- req:music-settings-depth-0028 -->
+customisation boxes: library roots + scan schedule, column defaults,
+autoplay-similar queue-end wiring, Music keybindings. No new
+dependencies. General mechanism only, no profile special cases; every
+new procedure auto-projects as MCP.
+
+### Settings (settings.json `music.*`, per account) <!-- req:music-settings-depth-0029 -->
+
+- `music.libraryRoots` — JSON string, array of <!-- req:music-settings-depth-0030 -->
+  `{ path, enabled }`. Paths are workspace-relative folders on the
+  server host; absolute/drive/UNC/`..`/NUL/`.env*`/internal-dir roots
+  are refused by the pure normaliser and again server-side by the
+  shared workspace path guard. Cap 16 roots, deduped.
+- `music.trackColumns` — JSON string, ordered <!-- req:music-settings-depth-0031 -->
+  `[{ id, visible }]` over `artist, album, duration, residency,
+  format, genre, year, bpm, musicalKey, rating`. Unknown ids dropped,
+  unseen columns appended visible; defaults reproduce the stock
+  secondary line exactly.
+
+### Pure engine `plugins/music/functions/music-settings-depth.ts` <!-- req:music-settings-depth-0032 -->
+
+### Server `packages/server/src/music-settings-depth.ts` (auto-MCP) <!-- req:music-settings-depth-0033 -->
+
+- `music.autoplaySimilar({ seedTrackIds, excludeTrackIds, limit })` — <!-- req:music-settings-depth-0034 -->
+  owned playable tracks ranked by `rankSimilarTracks`, seeds and
+
+  `music.autoplaySimilar` seeded by the last queue tracks, append and
+  play; empty result stops plainly. Repeat modes never autoplay.
+- Keybindings: add favourite-current, volume up/down, mute, <!-- req:music-settings-depth-0035 -->
+  seek ±10 s to the existing rebindable `MUSIC_COMMANDS` catalogue
+  (shell registry, palette-visible, Settings → Keybindings edits).
+
+  `importFromHost`); scheduled scan runs while the panel is open.
+- Autoplay draws from the owned library (no remote catalogue fetch). <!-- req:music-settings-depth-0036 -->

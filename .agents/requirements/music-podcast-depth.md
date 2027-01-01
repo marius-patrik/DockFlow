@@ -57,3 +57,38 @@ auto-download return plans with named reasons, and speech playback
 returns graph parameters; execution runs through the existing
 offline/download and player paths, stated as such rather than
 claimed as a separate transport.
+
+## Preserved contract detail (former plan: music-podcast-depth.md; disposition: preserved) <!-- req:music-podcast-depth-0019 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:music-podcast-depth-0020 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for the Podcasts & audiobooks section of <!-- req:music-podcast-depth-0021 -->
+`.agents/requirements/music.md`. Existing foundations stay: subscribe by
+RSS/Atom or Apple directory, episode sync, resume/played state,
+bookmarks, OPML, captions fetch (slice 9 + accessibility).
+
+### Engine — `plugins/music/functions/music-podcast-depth.ts` (pure) <!-- req:music-podcast-depth-0022 -->
+
+  every episode gets keep/delete with a named reason; played + <!-- req:music-podcast-depth-0023 -->
+  old + beyond-N is the only delete path.
+
+- `episodeQueuePlan(episodes, options)`: queue order <!-- req:music-podcast-depth-0024 -->
+  (oldest/newest, unplayed first), in-progress episode first when
+  resuming, total remaining seconds at a playback speed.
+
+  (threshold + max silence), voice boost (compressor + presence
+  EQ parameters for the WebAudio graph, stated as parameters the
+  player applies — not a fake render).
+
+  shape or plain), bookmark validation, progress percent,
+  remaining time at speed, current chapter.
+
+### Server — `packages/server/src/music-podcast-depth.ts` (auto-MCP) <!-- req:music-podcast-depth-0025 -->
+
+No schema change, no new dependency. Live auto-download transport <!-- req:music-podcast-depth-0026 -->
+and retention deletion run through the existing offline/download
+paths; this slice is the checked decision layer + panel surface,
+stated honestly in parity annotations.

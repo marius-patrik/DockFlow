@@ -109,18 +109,18 @@ with health green and the client signed in.
   [AGENTS.md](../AGENTS.md); work list: GitHub issues
 - Decisions: [ADR-0001 Tauri](../decisions/0001-tauri-not-electron.md), <!-- req:native-updates-0024 -->
   [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md)
-- Plans: [update-and-version-switching](../plans/update-and-version-switching.md), <!-- req:native-updates-0025 -->
+- Contracts: [update-and-version-switching](update-and-version-switching.md), <!-- req:native-updates-0025 -->
   [release-assets](../requirements/release-assets.md),
-  [commit-count-versioning](../plans/commit-count-versioning.md),
-  [app-version-display](../plans/app-version-display.md)
+  [commit-count-versioning](commit-count-versioning.md),
+  [app-version-display](app-version-display.md)
 - Sibling contracts: [data-server-api.md](data-server-api.md), <!-- req:native-updates-0026 -->
   [i18n-help.md](i18n-help.md), [quality-ci.md](quality-ci.md)
 
 ## Plan-converted requirements (2026-12-30) <!-- req:native-updates-0027 -->
 
-Converted from `.agents/plans/app-version-display.md`, <!-- req:native-updates-0028 -->
-`.agents/plans/commit-count-versioning.md` and
-`.agents/plans/update-and-version-switching.md` (issue #1588).
+Converted from former plan `app-version-display.md`, <!-- req:native-updates-0028 -->
+`.agents/requirements/commit-count-versioning.md` and
+`.agents/requirements/update-and-version-switching.md` (issue #1588).
 Version identity and signed host manifests above; below is the
 residue.
 

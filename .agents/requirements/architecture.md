@@ -129,7 +129,7 @@ current same-change.
   the `user.host_access` flag (default false, read fresh per gated
   call): terminal/watch WS, files, git, database writes, ACP and
   gated MCP tools require it (`hostProcedure`,
-  , contract `.agents/plans/host-access.md`).
+  , contract `.agents/requirements/host-access.md`).
   Owner grants per account in Preferences → Host access.
 - Clipboard: one API `packages/client/src/lib/clipboard.ts` (migration barrel; <!-- req:architecture-0018 -->
   implementations one function per file in `packages/client/src/lib/clipboard/`, shared
@@ -168,7 +168,7 @@ port; old tunnel retired only after the new server proves out,
 failed candidate torn down. needs-auth + host-key dialogs mount at
 shell level (`RemoteSessionDialogs`). Web client has no runner and
 reports `ssh-bootstrap-unavailable`. Contract:
-`.agents/plans/remote-server-login.md`.
+`.agents/requirements/remote-server-login.md`.
 
 ## Data-loss safety (UX §12, 2026-12-28) <!-- req:architecture-0022 -->
 

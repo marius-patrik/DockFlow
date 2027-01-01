@@ -214,7 +214,7 @@ pdf-lib. No other dependency decision is recorded in the plan.
 - Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md), <!-- req:slide-0025 -->
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plan: [slide-app](../plans/slide-app.md) (future remainder and <!-- req:slide-0700 -->
+- Contract: [slide-app](slide-app.md) (future remainder and <!-- req:slide-0700 -->
   sequencing; the implemented contract is the Contract sections
   above)
 - Module contracts: [slide-show.md](slide-show.md), <!-- req:slide-0026 -->

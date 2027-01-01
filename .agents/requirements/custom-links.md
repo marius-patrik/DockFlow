@@ -7,10 +7,10 @@ updated: 2026-12-30
 
 # Custom links for every API action <!-- req:custom-links-0002 -->
 
-Converted 2026-12-30 from `.agents/plans/custom-links.md` (issue <!-- req:custom-links-0003 -->
+Converted 2026-12-30 from former plan `custom-links.md` (issue <!-- req:custom-links-0003 -->
 #507, constituents #1089 copy-link affordances, #1090 installed-app
 verification) and the deep-link half of
-`.agents/plans/cursors-deeplinks-verification.md` (#1090). Diagram
+`.agents/requirements/cursors-deeplinks-verification.md` (#1090). Diagram
 cursor presence is in [shell.md](shell.md).
 
 Decision: every API action gets a link, generated from the one API, <!-- req:custom-links-0004 -->

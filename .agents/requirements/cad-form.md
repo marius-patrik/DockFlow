@@ -87,3 +87,39 @@ symmetry, display mode, finish/thicken/convert, add/update feature
 and append-operation (reopen session) actions, live engine
 readouts, validation readout. EN/CS/SK `cadForm.*`. No secondary
 panel toolbar; no new icon sizes.
+
+## Preserved contract detail (former plan: cad-form.md; disposition: preserved) <!-- req:cad-form-0018 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:cad-form-0019 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### CAD form / T-spline sculpting (Fusion parity §6, slice 33) <!-- req:cad-form-0020 -->
+
+Contract for §6. A form body is a quad control net stored in the <!-- req:cad-form-0021 -->
+timeline as one `form` feature; editing the feature reopens the
+sculpt session and downstream features recompute from the finished
+body. Two pure quad control-net models share the engine
+(`packages/client/src/lib/cad/form.ts`): the editable-body model
+
+unchanged. Parity state and open clauses live in <!-- req:cad-form-0022 -->
+`.agents/requirements/fusion360.md` §6 (19 of 22 boxes
+checked; the 3 open boxes are the honest partials below).
+
+panel toolbar; no new icon sizes; no new dependencies, no profile <!-- req:cad-form-0023 -->
+
+### Honest partials (the 3 open §6 boxes) <!-- req:cad-form-0024 -->
+
+- True T-spline knot-vector local refinement: insert edge splits a <!-- req:cad-form-0025 -->
+  full ring / a quad, not a T-junction-local span; Catmull-Clark
+  subdivision approximates knot-interval refinement (extraordinary
+  vertices handled, local subdivide creates reported T-junctions).
+- Exact B-rep face conversion: grid sampling of the face extent, <!-- req:cad-form-0026 -->
+  not the trimmed face.
+- Star points / T-junctions: validation + subdivision that <!-- req:cad-form-0027 -->
+  tolerates extraordinary vertices, not a defect-free guarantee.
+- Pull snaps to supplied reference points, not a scanned mesh <!-- req:cad-form-0028 -->
+  surface. The smooth limit surface is the TS engine's, sampled via
+  `cad.form.interpolate`; the kernel finish-form converts the
+  control net.

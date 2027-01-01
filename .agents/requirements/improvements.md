@@ -3,7 +3,7 @@
 GitHub issues are the canonical queue, one task per issue. <!-- req:improvements-0002 -->
 This file keeps only improvement candidates that
 are not yet issues; when one starts, it becomes an issue (plus a
-plan/contract in `.agents/plans/` where needed) and leaves here.
+contract in `.agents/requirements/` where needed) and leaves here.
 
 Governing constraints for every candidate: everything configurable <!-- req:improvements-0003 -->
 through general mechanisms, no profile/person special cases,
@@ -37,7 +37,7 @@ budgets/baselines/ratchets — measure and report real numbers.
 6. **Single-source docs.** Rules in `.agents/AGENTS.md`, product in <!-- req:improvements-0010 -->
    `.agents/PRD.md`, contracts in `.agents/requirements/`, decisions in
    `.agents/decisions/`, requirements in `.agents/requirements/`,
-   plans in `.agents/plans/`, templates in `.agents/templates/`, and
+   live plans in GitHub issues, templates in `.agents/templates/`, and
    the queue in GitHub issues; artefacts state current facts/next
    actions and link instead of restating. Audited by reading, not
    string gates.

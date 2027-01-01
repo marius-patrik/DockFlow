@@ -1,6 +1,8 @@
-# VS Code profile — exact-match plan + contract
+# VS Code profile — exact-match plan + contract <!-- req:vscode-profile-0001 -->
 
-> Parity checklist: `.agents/requirements/vscode.md` (652 boxes at creation,
+Preserved contract detail (former plan: vscode-profile.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:vscode-profile-0002 -->
+
+> Parity checklist: `.agents/requirements/vscode.md` (652 boxes at creation, <!-- req:vscode-profile-0003 -->
 > 2026-12-27). This plan is the contract for making the VS Code profile
 > look and behave **exactly** like VS Code. Decision: "vs code
 > mode should look exactly like vscode thats the test case for the
@@ -9,88 +11,88 @@
 > hidden, command-centre title bar, Explorer + Browser tab) and the note
 > that VS Code itself has many customisation options.
 
-## Hard rule: all through customisation, no special cases
+## Hard rule: all through customisation, no special cases <!-- req:vscode-profile-0004 -->
 
-**No profile special-case components. No `if (profile === 'vscode')`
+**No profile special-case components. No `if (profile === 'vscode')` <!-- req:vscode-profile-0005 -->
 branches. No VS-Code-only chrome code.** Every difference between the
 VS Code profile and the Dockflow profile is expressed as data in the
 profile layer stack (`.data/resourcepacks/vscode/{layout,color,ui-icons,file-icons,
 context-menu}.json`) resolved over the same components every profile
 uses (ADR-0024 stacking themes/profiles, ADR-0025 pinned placement).
 
-Consequences:
+Consequences: <!-- req:vscode-profile-0006 -->
 
-- Dimensions (48px activity bar, 35px tab bar, 22px status bar, 22px
+- Dimensions (48px activity bar, 35px tab bar, 22px status bar, 22px <!-- req:vscode-profile-0007 -->
   tree rows, 13px workbench font) are settings values, never constants
   gated on a profile id.
-- Colours are `color.json` values over the shared theme variables;
+- Colours are `color.json` values over the shared theme variables; <!-- req:vscode-profile-0008 -->
   the full VS Code colour-key registry (parity §29) maps onto Dockflow
   variables, adding general variables where one is missing.
-- Codicon-style chrome icons and Seti file icons are icon packs in the
+- Codicon-style chrome icons and Seti file icons are icon packs in the <!-- req:vscode-profile-0009 -->
   `ui-icons` / `file-icons` layers, selectable by any profile.
-- Activity bar position (left / right / top-horizontal / bottom /
+- Activity bar position (left / right / top-horizontal / bottom / <!-- req:vscode-profile-0010 -->
   hidden), command-centre title bar, menu bar contents, status bar item
   set and order, panel position/alignment: all general shell settings /
   shell-layout element arrangements, usable by any profile.
-- When exact match needs something the customisation system cannot
+- When exact match needs something the customisation system cannot <!-- req:vscode-profile-0011 -->
   express, the deliverable is a **new general customisation capability**
   (setting + renderer support for all profiles), documented same-change
   in `.agents/AGENTS.md`. That is the point of the test case: the
   profile proves the system, it does not bypass it.
-- Verification includes a grep gate: no profile-id conditionals in
+- Verification includes a grep gate: no profile-id conditionals in <!-- req:vscode-profile-0012 -->
   `packages/client/src/components` / `packages/client/src/panels` shell code.
 
-## Contract
+## Contract <!-- req:vscode-profile-0013 -->
 
-### Profile layer contents (target state)
+### Profile layer contents (target state) <!-- req:vscode-profile-0014 -->
 
-- `layout.json`: sidebar left 300px, activity-bar pinned placement left
+- `layout.json`: sidebar left 300px, activity-bar pinned placement left <!-- req:vscode-profile-0015 -->
   (variants as settings), flat square tabs, straight corners, no main
   inset/gap, compact density equivalent to VS Code metrics, menubar +
   command centre in title bar, VS Code status bar element set/order,
   secondary panel bottom, secondary sidebar right, editor defaults
   (14px, minimap on, breadcrumbs on, sticky scroll on).
-- `color.json`: Dark Modern exact hex values for every colour key in
+- `color.json`: Dark Modern exact hex values for every colour key in <!-- req:vscode-profile-0016 -->
   parity §29, mapped to Dockflow variables; token colours for Monaco
   matching Dark Modern TextMate/semantic colours.
-- `ui-icons.json`: Codicon pack mapping for every chrome icon slot
+- `ui-icons.json`: Codicon pack mapping for every chrome icon slot <!-- req:vscode-profile-0017 -->
   (activity bar views, toolbar actions, tree twisties, status bar,
   panel tabs, menus).
-- `file-icons.json`: Seti pack mapping (file/folder/extension/language),
+- `file-icons.json`: Seti pack mapping (file/folder/extension/language), <!-- req:vscode-profile-0018 -->
   folder expanded/collapsed, root folder variants.
-- `context-menu.json`: VS Code menu contents/order for explorer, tabs,
+- `context-menu.json`: VS Code menu contents/order for explorer, tabs, <!-- req:vscode-profile-0019 -->
   editor, SCM, activity bar, status bar, panel tabs, title bar.
 
-### Customisation capabilities this profile may require (general)
+### Customisation capabilities this profile may require (general) <!-- req:vscode-profile-0020 -->
 
-Each lands as a setting available to all profiles, with Settings UI:
+Each lands as a setting available to all profiles, with Settings UI: <!-- req:vscode-profile-0021 -->
 
-1. Pinned placement: activity bar top/bottom horizontal + hidden
+1. Pinned placement: activity bar top/bottom horizontal + hidden <!-- req:vscode-profile-0022 -->
    (left/right exist, ADR-0025).
-2. Shell metrics settings: activity bar width, tab bar height, status
+2. Shell metrics settings: activity bar width, tab bar height, status <!-- req:vscode-profile-0023 -->
    bar height, tree row height, workbench font size/family — or a
    density preset that resolves to exactly these.
-3. Main inset/gap = 0 with flush region borders (straight corners
+3. Main inset/gap = 0 with flush region borders (straight corners <!-- req:vscode-profile-0024 -->
    exist; zero-gap junction must not double-space — margin XOR padding
    rule, 2026-12-27).
-4. Command centre shell element (centred search box in title bar
+4. Command centre shell element (centred search box in title bar <!-- req:vscode-profile-0025 -->
    showing workspace name) — general element, any region.
-5. Menu bar contents as data (menubar layer), incl. compact/hidden/
+5. Menu bar contents as data (menubar layer), incl. compact/hidden/ <!-- req:vscode-profile-0026 -->
    toggle visibility modes.
-6. Status bar item set/order/visibility per profile (shell-layout
+6. Status bar item set/order/visibility per profile (shell-layout <!-- req:vscode-profile-0027 -->
    regions already data-driven; item visibility toggles general).
-7. View container drag between sidebar/panel/secondary sidebar and
+7. View container drag between sidebar/panel/secondary sidebar and <!-- req:vscode-profile-0028 -->
    section reorder — general shell behaviour.
-8. Colour-key registry coverage: any parity §29 key without a Dockflow
+8. Colour-key registry coverage: any parity §29 key without a Dockflow <!-- req:vscode-profile-0029 -->
    variable gets a general variable.
-9. Icon pack format sufficient for Codicon/Seti glyphs (font or SVG
+9. Icon pack format sufficient for Codicon/Seti glyphs (font or SVG <!-- req:vscode-profile-0030 -->
    sprite) with per-slot mapping, size, colour inheritance.
-10. Customize Layout menu: general shell menu toggling/positioning
+10. Customize Layout menu: general shell menu toggling/positioning <!-- req:vscode-profile-0031 -->
     regions, writing the same settings the profile sets.
 
-### Behaviour parity
+### Behaviour parity <!-- req:vscode-profile-0032 -->
 
-Commands keep VS Code ids/titles/categories/keybindings (parity §30,
+Commands keep VS Code ids/titles/categories/keybindings (parity §30, <!-- req:vscode-profile-0033 -->
 §16) through the existing command/keybinding registries — data, not
 profile branches. Editor behaviour is Monaco configured by settings
 (parity §5). Explorer/search/SCM/debug/extensions/settings surfaces
@@ -99,80 +101,80 @@ profile; where a surface does not exist yet (debug, testing, extensions
 marketplace), it is built as a general Dockflow panel first, then
 themed — never as a VS-Code-profile-only panel.
 
-## Exact-match test
+## Exact-match test <!-- req:vscode-profile-0034 -->
 
-The acceptance test is comparative, not impressionistic:
+The acceptance test is comparative, not impressionistic: <!-- req:vscode-profile-0035 -->
 
-1. **Fixture**: fixed workspace (small TS repo with folders, dirty file,
+1. **Fixture**: fixed workspace (small TS repo with folders, dirty file, <!-- req:vscode-profile-0036 -->
    git changes, problems), fixed window size (1600×1000), Dark Modern,
    default VS Code layout. Reference screenshots from real VS Code
    (the reference set covers activity-bar variants; capture the
    fixture set once, store under `.agents/requirements/vscode-reference/`).
-2. **Geometry assertions** (headless, measured DOM): activity bar 48px,
+2. **Geometry assertions** (headless, measured DOM): activity bar 48px, <!-- req:vscode-profile-0037 -->
    sidebar 300px, tab bar 35px, status bar 22px, tree rows 22px,
    title bar height, panel header height, icon sizes 24px activity /
    16px chrome, zero gap at every region junction.
-3. **Colour sampling**: computed background/border/foreground of
+3. **Colour sampling**: computed background/border/foreground of <!-- req:vscode-profile-0038 -->
    activity bar, sidebar, editor, active/inactive tab, panel, status
    bar, title bar equals Dark Modern hex exactly (0 delta).
-4. **Typography**: workbench 13px system stack, sidebar title 11px
+4. **Typography**: workbench 13px system stack, sidebar title 11px <!-- req:vscode-profile-0039 -->
    uppercase, editor 14px mono, status bar 12px.
-5. **Screenshot diff**: headless capture vs reference, perceptual diff
+5. **Screenshot diff**: headless capture vs reference, perceptual diff <!-- req:vscode-profile-0040 -->
    budget per region; differences triaged into (a) profile data fix,
    (b) missing general customisation capability, (c) missing panel
    feature — never (d) profile special case.
-6. **Variants**: repeat geometry/colour/screenshot checks for activity
+6. **Variants**: repeat geometry/colour/screenshot checks for activity <!-- req:vscode-profile-0041 -->
    bar left / right / top / bottom / hidden, panel bottom/right,
    sidebar right, zen mode, light theme (Light Modern).
-7. **Interaction spot checks**: Ctrl+P, Ctrl+Shift+P, Ctrl+B, Ctrl+J,
+7. **Interaction spot checks**: Ctrl+P, Ctrl+Shift+P, Ctrl+B, Ctrl+J, <!-- req:vscode-profile-0042 -->
    Ctrl+`, tab drag split, sidebar resize, activity icon toggle,
    context menus, Customize Layout toggles.
-8. **No-special-case gate**: grep for profile-id conditionals in shell
+8. **No-special-case gate**: grep for profile-id conditionals in shell <!-- req:vscode-profile-0043 -->
    components returns nothing; profile export → fresh account import
    reproduces exact match; switching away/back restores layout; user
    tweaks on top survive.
 
-Boxes in `.agents/requirements/vscode.md` flip only when their item passes the
+Boxes in `.agents/requirements/vscode.md` flip only when their item passes the <!-- req:vscode-profile-0044 -->
 relevant part of this test in the live client, with method/date noted.
 
-## Slices
+## Slices <!-- req:vscode-profile-0045 -->
 
-0. Verify parity counter includes `vscode` (.dev/scripts/verify.ts list).
-1. Metrics + zero-gap flush shell via settings; geometry assertions.
-2. Dark Modern colour layer complete (§29 keys); colour sampling.
-3. Codicon + Seti icon packs as layers; icon slot audit.
-4. Activity bar variants (top/bottom/hidden) as general placement.
-5. Command centre element + menubar-as-data + Customize Layout menu.
-6. Status bar item set/order/visibility; panel tabs exact styling.
-7. Explorer/tree exact styling + sections (Open Editors/Outline/Timeline).
-8. Tabs/groups exact styling + preview/pinned behaviour.
-9. Settings/keybindings/commands data completeness (§16, §28, §30).
-10. Remaining surfaces: debug, testing, extensions, profiles/sync,
+0. Verify parity counter includes `vscode` (.dev/scripts/verify.ts list). <!-- req:vscode-profile-0046 -->
+1. Metrics + zero-gap flush shell via settings; geometry assertions. <!-- req:vscode-profile-0047 -->
+2. Dark Modern colour layer complete (§29 keys); colour sampling. <!-- req:vscode-profile-0048 -->
+3. Codicon + Seti icon packs as layers; icon slot audit. <!-- req:vscode-profile-0049 -->
+4. Activity bar variants (top/bottom/hidden) as general placement. <!-- req:vscode-profile-0050 -->
+5. Command centre element + menubar-as-data + Customize Layout menu. <!-- req:vscode-profile-0051 -->
+6. Status bar item set/order/visibility; panel tabs exact styling. <!-- req:vscode-profile-0052 -->
+7. Explorer/tree exact styling + sections (Open Editors/Outline/Timeline). <!-- req:vscode-profile-0053 -->
+8. Tabs/groups exact styling + preview/pinned behaviour. <!-- req:vscode-profile-0054 -->
+9. Settings/keybindings/commands data completeness (§16, §28, §30). <!-- req:vscode-profile-0055 -->
+10. Remaining surfaces: debug, testing, extensions, profiles/sync, <!-- req:vscode-profile-0056 -->
     chat — general panels, themed.
-11. Light Modern + high contrast themes; variant screenshot suite in
+11. Light Modern + high contrast themes; variant screenshot suite in <!-- req:vscode-profile-0057 -->
     verify (visual regression budget).
 
-## Dependency options (for the maintainer, per dependency rule)
+## Dependency options (for the maintainer, per dependency rule) <!-- req:vscode-profile-0058 -->
 
-- **Codicons**: `@vscode/codicons` font (MIT) vs hand-drawn SVG subset
+- **Codicons**: `@vscode/codicons` font (MIT) vs hand-drawn SVG subset <!-- req:vscode-profile-0059 -->
   in-repo. Recommendation: official font package — exact glyphs, tiny,
   licence-clean; loaded only when the pack is selected.
-- **Seti icons**: `seti-ui` icon font/theme data (MIT) vs extracting
+- **Seti icons**: `seti-ui` icon font/theme data (MIT) vs extracting <!-- req:vscode-profile-0060 -->
   mappings into our file-icons layer format with our own glyphs.
   Recommendation: import mapping data + font, convert to layer format
   at build time so the layer stays data-only.
-- **Theme data**: Dark Modern/Light Modern colour + token values are
+- **Theme data**: Dark Modern/Light Modern colour + token values are <!-- req:vscode-profile-0061 -->
   data files in the VS Code repo (MIT); transcribe values into
   `color.json`, do not ship VS Code code or branding assets. Profile
   name "VS Code" is descriptive of the layout it reproduces; no
   Microsoft logos/trade dress beyond functional layout/colours.
 
-Nothing installed by this plan; picks needed before slices 3/11.
+Nothing installed by this plan; picks needed before slices 3/11. <!-- req:vscode-profile-0062 -->
 
-## Status
+## Status <!-- req:vscode-profile-0063 -->
 
-- 2026-12-27: plan + checklist created (652 boxes, all unchecked).
-- 2026-12-27: profile layers rebuilt (slices 1/2/4 core): Dark/Light
+- 2026-12-27: plan + checklist created (652 boxes, all unchecked). <!-- req:vscode-profile-0064 -->
+- 2026-12-27: profile layers rebuilt (slices 1/2/4 core): Dark/Light <!-- req:vscode-profile-0065 -->
   Modern colour layers, layout metrics (48px activity bar, 300px
   sidebar, 35px title/tab bars, 22px dark status bar (#181818 Dark Modern, not classic blue), 13px Segoe
   stack), Codicon-like SVG ui-icons, activity-bar top/bottom/hidden
@@ -182,30 +184,30 @@ Nothing installed by this plan; picks needed before slices 3/11.
   signed-in tabs). Remaining: file-tree rows (host-access fixture),
   Seti file icons + Codicons dependency pick, command centre element,
   menubar-as-data, Customize Layout, parity boxes flip per item.
-- 2026-12-27: pill (rounded) tabs per maintainer reference + dark status
+- 2026-12-27: pill (rounded) tabs per maintainer reference + dark status <!-- req:vscode-profile-0066 -->
   bar; general `--tab-radius`/`--tab-pill-*` parameters added, pill
   shape owns its active fill over highlight styles.
-- 2026-12-27: command centre general shell element (workspace name,
+- 2026-12-27: command centre general shell element (workspace name, <!-- req:vscode-profile-0067 -->
   quick open, chat sparkle) in VS Code titlebar; stacked Explorer
   sections Open Editors/Outline/Timeline via general
   `general.explorer*` settings (theme-managed), timeline = git log
   for active file (`git.log` path filter). Remaining: drag reorder/
   group labels, outline follow-cursor/sort, local-history timeline.
-- 2026-12-27: Zen mode + centred layout as general customisation:
+- 2026-12-27: Zen mode + centred layout as general customisation: <!-- req:vscode-profile-0068 -->
   chord keybindings in the registry (`mod+k z`, prefix command runs
   after 500ms or on non-matching key), `general.zen*` /
   `general.centeredLayout*` theme-managed settings, chrome + edge
   areas hidden with snapshot restore, Esc exit, optional full
   screen/restore/silent notifications, Monaco line numbers follow
   zen. Empty-workspace watermark keybinding hints added.
-- 2026-12-27: Customize Layout menu as general `layout-controls`
+- 2026-12-27: Customize Layout menu as general `layout-controls` <!-- req:vscode-profile-0069 -->
   shell element (slice 5 remainder): region show/hide + positions
   (primary/secondary sidebar, panel, activity bar, title/status
   bars) through the same settings Settings edits, EN/CS/SK;
   VS Code titlebar + default status bar placement, shell-layout
   v8 migration appends it to saved layouts once. Remaining slice 5:
   menubar-as-data.
-- 2026-12-27: preview (ephemeral) editor tabs as general customisation
+- 2026-12-27: preview (ephemeral) editor tabs as general customisation <!-- req:vscode-profile-0070 -->
   (slice 8): `editor.previewTabs` theme-managed setting (default off,
   VS Code profile enables as layout-layer data), single preview slot
   replaced on next single-click open, dirty preview never auto-closed,
@@ -213,7 +215,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   make permanent. Pure decision logic `packages/client/src/lib/preview-tabs.ts`,
   unit-tested. Remaining slice 8: pinned tabs, tab sizing/wrap,
   group layout presets, recently-closed reopen.
-- 2026-12-27: pinned tabs + recently-closed reopen (slice 8) and
+- 2026-12-27: pinned tabs + recently-closed reopen (slice 8) and <!-- req:vscode-profile-0071 -->
   working-files MRU switcher: Dockview PinnedTabs module for every
   profile with `editor.pinnedTabSizing` theme-managed setting, pin/
   unpin + reopen-closed tab context actions, persisted closed stack
@@ -221,7 +223,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `window.previous-editor`, hold-modifier cycling, release commits)
   over activation order (`panelMru`). Remaining slice 8: tab sizing/
   wrap, group layout presets, readonly editors, middle-click close.
-- 2026-12-27: pinned tabs + recently-closed reopen as general
+- 2026-12-27: pinned tabs + recently-closed reopen as general <!-- req:vscode-profile-0072 -->
   customisation (slice 8): Dockview PinnedTabs enabled for every
   profile (pinned first in group, flag serialises with layout),
   `editor.pinnedTabSizing` normal/compact theme-managed setting,
@@ -234,20 +236,20 @@ Nothing installed by this plan; picks needed before slices 3/11.
   Pure bookkeeping `packages/client/src/lib/pinned-tabs.ts`, unit-tested 6/6.
   Remaining slice 8: tab sizing/wrap, group layout presets, MRU
   Ctrl+Tab switcher, middle-click close.
-- 2026-12-27: tab sizing/wrap + middle-click close (slice 8
+- 2026-12-27: tab sizing/wrap + middle-click close (slice 8 <!-- req:vscode-profile-0073 -->
   continued, on pinned/MRU branch): general theme-managed
   `editor.tabSizing` fit/shrink/fixed + `editor.wrapTabs`, stamped
   as html data attributes, `--tab-fixed-width` theme var; middle-
   click closes unpinned tabs with the dirty confirm. Pure
   `packages/client/src/lib/tab-sizing.ts` unit-tested. Remaining slice 8: group
   layout presets, readonly editors, tab height density.
-- 2026-12-27: editor group layout presets (slice 8 continued, on
+- 2026-12-27: editor group layout presets (slice 8 continued, on <!-- req:vscode-profile-0074 -->
   tab-sizing branch): 8 presets as slot data
   (`packages/client/src/lib/editor-group-layout.ts`), `applyEditorGroupLayout`
   rearranges main-grid groups and redistributes panels in tab order,
   `view.editor-layout-*` commands. Remaining slice 8: readonly
   editors, tab height density.
-- 2026-12-27: slice 8 complete — pinned tabs, recently-closed reopen,
+- 2026-12-27: slice 8 complete — pinned tabs, recently-closed reopen, <!-- req:vscode-profile-0075 -->
   MRU Ctrl+Tab switcher, tab sizing/wrap + middle-click close, editor
   group layout presets, readonly editors (per-file toggle, dirty
   refusal, lock glyph, Monaco readOnly) and tab height density
@@ -255,7 +257,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   customisation. Remaining slices: 3 (Codicon/Seti dependency pick),
   6 (status bar item set), 9 (settings/commands data), 10 (debug/
   testing/extensions surfaces), 11 (Light Modern + visual suite).
-- 2026-12-27: slice 6 status bar item set — editor status
+- 2026-12-27: slice 6 status bar item set — editor status <!-- req:vscode-profile-0076 -->
   contributions (Ln/Col live cursor + selection, click go-to-line;
   indentation click cycles tab size; UTF-8; EOL click converts
   LF/CRLF; language mode) via `ToolbarStatusItem.onSelect`, new
@@ -266,7 +268,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `packages/client/src/lib/editor-status.ts` unit-tested 5/5. Remaining slice 6:
   feedback/bell, branch/encoding/language pickers, right-click item
   toggle menu, extension items. Remaining slices: 3, 9, 10, 11.
-- 2026-12-27: slice 6 complete — status pickers + bell + item toggles,
+- 2026-12-27: slice 6 complete — status pickers + bell + item toggles, <!-- req:vscode-profile-0077 -->
   all general customisation: `ToolbarStatusItem.menu` picker mechanism
   rendered by panel-status; branch picker on git-status (local +
   remote-tracking checkout); indentation picker (spaces/tabs × 2/4/8,
@@ -282,7 +284,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   tabSize 4 + insertSpaces as layout data. Parity 18 -> 21/652.
   Remaining slice 6: extension status items only. Remaining slices:
   3 (Codicon/Seti dependency pick), 9, 10, 11.
-- 2026-12-27: slice 9 (settings data, editor namespace) — 32 new
+- 2026-12-27: slice 9 (settings data, editor namespace) — 32 new <!-- req:vscode-profile-0078 -->
   general `editor.*` settings (font family/ligatures, line height,
   detect indentation, smooth scrolling, scroll beyond last line,
   render whitespace/control characters, bracket colourisation +
@@ -303,7 +305,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   slice 9: workbench/window/files/explorer/search/terminal/scm keys,
   keybindings editor + VS Code keymap data, command id/title data
   (§30). Remaining slices: 3 (Codicon/Seti dependency pick), 10, 11.
-- 2026-12-27: slice 9 continued (settings data, workspace namespaces)
+- 2026-12-27: slice 9 continued (settings data, workspace namespaces) <!-- req:vscode-profile-0079 -->
   — 31 new general settings across workbench/window/files/explorer/
   search/git/terminal plus the remaining editor keys (guides highlight,
   accessibility, inline suggest, mouse-wheel zoom, fast scroll,
@@ -313,8 +315,8 @@ Nothing installed by this plan; picks needed before slices 3/11.
   transforms (trim/final-newline/EOL) in the editor panel, Explorer
   sort/confirm-delete/auto-reveal/git decorations/open-editors cap,
   tree indent + indent guides, tab label format, window title template
-  + OS colour-scheme detection + font aliasing in `applySettings`,
-  search result cap, terminal font family + copy-on-selection, and
+  + OS colour-scheme detection + font aliasing in `applySettings`, <!-- req:vscode-profile-0080 -->
+  search result cap, terminal font family + copy-on-selection, and <!-- req:vscode-profile-0081 -->
   Source Control Sync (pull then push, confirmable) + smart commit.
   Schema defaults reproduce stock Dockflow; the VS Code profile ships
   its differing defaults (tree indent 8, guides always, antialiased,
@@ -327,7 +329,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   (§30), and the long-tail keys (files.exclude/associations/encoding,
   explorer nesting, search exclude/ignore, debug/extensions/telemetry).
   Remaining slices: 3 (Codicon/Seti dependency pick), 10, 11.
-- 2026-12-27: slice 9 continued (command data + keymap) — general
+- 2026-12-27: slice 9 continued (command data + keymap) — general <!-- req:vscode-profile-0082 -->
   command-alias registry (`registerCommandAlias` in
   `lib/keybindings.ts`: alias id/title/category resolves to an existing
   command, overrides may bind either id, alias/target sharing a binding
@@ -354,7 +356,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   editor when-clauses/copy-id + keybindings.json schema, long-tail
   settings keys, editor/debug/extensions command handlers. Remaining
   slices: 3 (Codicon/Seti dependency pick), 10, 11.
-- 2026-12-27: slice 10 started (§10 Search view) — general workspace
+- 2026-12-27: slice 10 started (§10 Search view) — general workspace <!-- req:vscode-profile-0083 -->
   search options on `files.search` (case/whole-word/regex,
   include/exclude globs, use-ignore, follow-symlinks, maxResults,
   truncated flag; local ripgrep + SSH rg/grep fallback) and
@@ -369,7 +371,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   clear/refresh, search editors remain). Remaining slices: 3
   (Codicon/Seti dependency pick), 9 remainder, 10 remainder
   (debug/testing/extensions), 11.
-- 2026-12-27: slice 10 continued (§10 Search view completion + §28
+- 2026-12-27: slice 10 continued (§10 Search view completion + §28 <!-- req:vscode-profile-0084 -->
   search keys) — open-editors-only filter, per-file collapse +
   collapse/expand all, clear results + refresh, per-match replace
   preview diff + replace-single (`files.replaceInFiles` `single
@@ -386,7 +388,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   editors, theme colours/editor match highlight. Remaining slices:
   3 (Codicon/Seti dependency pick), 9 remainder, 10 remainder
   (debug/testing/extensions), 11.
-- 2026-12-27: slice 10 continued (§10 complete: search editors +
+- 2026-12-27: slice 10 continued (§10 complete: search editors + <!-- req:vscode-profile-0085 -->
   search colours) — dynamic `search:<id>` editor tab (spec in layout
   params + localStorage mirror) opened from the Search view, the
   `search.open-editor` command and the `search.action.openNewEditor`
@@ -405,7 +407,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   506 open; §10 complete. Remaining slices: 3 (Codicon/Seti dependency
   pick), 9 remainder (when-clauses/long-tail keys), 10 remainder
   (debug/testing/extensions), 11.
-- 2026-12-27: slice 9 continued (when-clause keybindings, contract
+- 2026-12-27: slice 9 continued (when-clause keybindings, contract <!-- req:vscode-profile-0086 -->
   `.agents/requirements/vscode-when-clauses.md`) — general when-clause engine
   (`packages/client/src/lib/keybinding-when/`: !/&&/||/parens/==/!=/=~/in, malformed
   never matches), context-key registry with shell keys published on
@@ -421,7 +423,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   slice 9: long-tail settings keys + keybindings.json schema/editor.
   Remaining slices: 3 (Codicon/Seti dependency pick), 10 remainder
   (debug/testing/extensions), 11.
-- 2026-12-27: slice 9 continued (keybindings.json schema/editor,
+- 2026-12-27: slice 9 continued (keybindings.json schema/editor, <!-- req:vscode-profile-0087 -->
   contract `.agents/requirements/vscode-keybindings-json.md`) — general
   `packages/client/src/lib/keybindings-json/` engine (JSONC parse, JSON Schema,
   VS Code key normalisation both ways incl. chords/oem/numpad,
@@ -432,7 +434,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   Remaining slice 9: long-tail settings keys. Remaining slices:
   3 (Codicon/Seti dependency pick), 10 remainder
   (debug/testing/extensions), 11.
-- 2026-12-27: slice 9 continued (settings long tail) — 7 more general
+- 2026-12-27: slice 9 continued (settings long tail) — 7 more general <!-- req:vscode-profile-0088 -->
   theme-managed keys with real consumers: `editor.cursorStyle` /
   `editor.cursorBlinking` (Monaco, reduced motion solid),
   `breadcrumbs.enabled` (Code panel path bar), `files.exclude`
@@ -447,14 +449,14 @@ Nothing installed by this plan; picks needed before slices 3/11.
   debug/extensions/telemetry/update/trust/remote/chat keys).
   Remaining slices: 3 (Codicon/Seti dependency pick), 10 remainder
   (debug/testing/extensions), 11.
-- 2026-12-27: slice 9 continued (terminal profiles + shell
+- 2026-12-27: slice 9 continued (terminal profiles + shell <!-- req:vscode-profile-0089 -->
   integration, contract `.agents/requirements/vscode-terminal-profiles.md`) —
   `terminal.profiles` text form with panel-menu launcher,
   `terminal.defaultProfile` precedence over `terminal.shell`,
   `terminal.shellIntegration` OSC 633 injection (bash/zsh/fish) +
   cwd/exit readout; VS Code profile ships shell integration on.
   Parity 155 -> 158 checked / 493 open.
-- 2026-12-27: slice 9 long tail 5 (workbench chrome + tree,
+- 2026-12-27: slice 9 long tail 5 (workbench chrome + tree, <!-- req:vscode-profile-0090 -->
   contract `.agents/requirements/vscode-workbench-chrome.md`) —
   `window.menuBarVisibility` classic/compact/toggle/hidden,
   `window.commandCenter`, `workbench.statusBarVisible`,
@@ -462,7 +464,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `explorer.incrementalNaming` (VS Code profile ships simple);
   all general theme-managed settings, stock defaults reproduce
   Dockflow. Parity 158 -> 164 checked / 487 open.
-- 2026-12-27: slice 9 long tail 6 (workbench behaviour, contract
+- 2026-12-27: slice 9 long tail 6 (workbench behaviour, contract <!-- req:vscode-profile-0091 -->
   `.agents/requirements/vscode-workbench-behaviour.md`) —
   `workbench.activityBarCompact`, `workbench.listKeyboardNavigation`
   (Explorer type-ahead simple/highlight/filter),
@@ -471,7 +473,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `window.customTitleBarVisibility` auto/never/windowed; all general
   theme-managed settings, stock defaults reproduce Dockflow.
   Parity 164 -> 170 checked / 481 open.
-- 2026-12-27: slice 9 continued (settings long tail 2) — 5 more general
+- 2026-12-27: slice 9 continued (settings long tail 2) — 5 more general <!-- req:vscode-profile-0092 -->
   theme-managed keys with real consumers: `files.associations`
   (pattern=language editor language resolution),
   `explorer.fileNesting.enabled`/`patterns` (Explorer nested file
@@ -483,7 +485,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   terminal profiles/shell integration, git blame, debug/extensions/
   telemetry/update/trust/remote/chat keys). Remaining slices: 3
   (Codicon/Seti dependency pick), 10 remainder
-- 2026-12-27: slice 9 continued (settings long tail 3) — `files.encoding`,
+- 2026-12-27: slice 9 continued (settings long tail 3) — `files.encoding`, <!-- req:vscode-profile-0093 -->
   `files.hotExit` (VS Code profile ships onExit), `files.watcherExclude`
   (VS Code .git/node_modules defaults as data) and
   `git.blameEditorDecorationEnabled` (new host-gated `git.blame`,
@@ -495,7 +497,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   extensions/telemetry/update/trust/remote/chat keys. Remaining
   slices: 3 (Codicon/Seti dependency pick), 10 remainder
   (debug/testing/extensions), 11.
-- 2026-12-27: slice 9 long tail 7 (workbench chrome 2, contract
+- 2026-12-27: slice 9 long tail 7 (workbench chrome 2, contract <!-- req:vscode-profile-0094 -->
   `.agents/requirements/vscode-workbench-chrome-2.md`) —
   `window.titleBarStyle` custom/native,
   `workbench.editorShowTabs` multiple/single/none,
@@ -504,7 +506,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `workbench.walkthroughsOpenOnInstall`; all general theme-managed
   settings, stock defaults reproduce Dockflow.
   Parity 170 -> 175 checked / 476 open.
-- 2026-12-27: slice 9 long tail 8 (panel alignment + preferred
+- 2026-12-27: slice 9 long tail 8 (panel alignment + preferred <!-- req:vscode-profile-0095 -->
   colour themes, contract `.agents/requirements/vscode-panel-preferred-themes.md`)
   — `workbench.panelAlignment` justify/center/left/right (theme-managed;
   bottom/top secondary panel insets to 75% aligned),
@@ -513,7 +515,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   auto-detect colour scheme (account-level meta keys outside profile
   buckets, with auto-detect itself now surviving profile switches).
   Parity 170 -> 173 checked / 478 open.
-- 2026-12-28: §6 tab context menu remainder (slice 8 follow-up) —
+- 2026-12-28: §6 tab context menu remainder (slice 8 follow-up) — <!-- req:vscode-profile-0096 -->
   `tab.close-saved` (closes clean unpinned editors in the clicked
   tab's group, spares dirty/pinned/non-editor, closed editors join
   the reopen stack; pure `savedClosableTabIds` in

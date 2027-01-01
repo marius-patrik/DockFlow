@@ -1,7 +1,7 @@
 /**
  * Music slice 13: DJ creation tools — pure planning logic for
  * server-side trim/convert, sample/ringtone clips and
- * playlist-to-mixtape export (.agents/plans/music-app.md). The server
+ * playlist-to-mixtape export (.agents/requirements/music-app.md). The server
  * (`packages/server/src/music-creation.ts`) executes these plans with ffmpeg
  * argv arrays; everything here is deterministic and unit-tested.
  */

@@ -79,3 +79,43 @@ MIDI/tracker rendering and TAK/TTA decode are catalogue `render`/ <!-- req:music
 and on the ffmpeg build, and are refused plainly rather than faked.
 Multichannel passthrough depends on the output device; the downmix
 decision is explicit data.
+
+## Preserved contract detail (former plan: music-formats.md; disposition: preserved) <!-- req:music-formats-0024 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:music-formats-0025 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for the Formats & codecs parity section <!-- req:music-formats-0026 -->
+(`.agents/requirements/music.md`), previously 0 checked despite playback and
+quality transcodes existing since slices 1/19.
+
+### Pure engine — `plugins/music/functions/music-formats.ts` <!-- req:music-formats-0027 -->
+
+  `lossy`, or `unknown`, with a display label <!-- req:music-formats-0028 -->
+  (e.g. `Hi-Res Lossless 24-bit/192 kHz`, `FLAC`, `MP3 320 kbps`).
+
+  320/256/192/128/96 kbps. `transcodePlan(profileId, source)` gives <!-- req:music-formats-0029 -->
+  the ffmpeg codec args, extension, MIME type, estimated bytes for a
+  duration, and a warning when the target bitrate exceeds a lossy
+  source (never silently "upgrades" quality).
+
+### Server — `packages/server/src/music-formats.ts` (auto-MCP) <!-- req:music-formats-0030 -->
+
+Download in chosen format/quality: the existing stream endpoint <!-- req:music-formats-0031 -->
+gains `?profile=<id>` (renders once into the transcode cache via
+ffmpeg, then serves with Range) and `&download=1` for an attachment
+filename. `?quality=` tiers from slice 19 keep working.
+
+New customisable **Formats** sidebar section <!-- req:music-formats-0032 -->
+(`music-formats-view.tsx`): format catalogue with route + lossless
+badges, transcode profile picker with adaptive-quality readout from
+`navigator.connection`, current-track format info (codec, bitrate,
+sample rate, channels, badge, chapters) and per-profile download
+links. EN/CS/SK strings.
+
+`status` entries until a synth/decoder dependency is chosen with <!-- req:music-formats-0033 -->
+the maintainer; CUE virtual tracks are a parsed plan (import wiring is the
+follow-up); multichannel passthrough depends on the output device —
+the downmix decision is explicit data.

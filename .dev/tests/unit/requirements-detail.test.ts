@@ -33,6 +33,23 @@ describe('requirements implementation detail', () => {
     );
   });
 
+  test('preserved contract detail is exempt, rows above it stay gated', () => {
+    const text = [
+      'Counts: 12 checked / 3 open',
+      '',
+      '## Preserved contract detail (former plan: x.md; disposition: preserved)',
+      '',
+      'Counts: 12 checked / 3 open in `packages/client/src/lib/gone.ts`',
+      '',
+    ].join('\n');
+    const findings = detailFindings('x.md', text, () => false);
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.line).toBe(1);
+    expect(stripChecklistDetail(text, resolve)).toContain(
+      'Counts: 12 checked / 3 open in `packages/client/src/lib/gone.ts`',
+    );
+  });
+
   test('gate flags slice refs and restated counts', () => {
     const text = '- [x] Thing — slice 3\n\nCounts: 12 checked / 3 open\n';
     const kinds = detailFindings('x.md', text, () => true).map((f) => f.kind);

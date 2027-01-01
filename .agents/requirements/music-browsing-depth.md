@@ -60,3 +60,55 @@ EN/CS/SK strings.
 ## Honest limits <!-- req:music-browsing-depth-0019 -->
 
 Similar artists are library-local genre overlap, not external data. <!-- req:music-browsing-depth-0020 -->
+
+## Preserved contract detail (former plan: music-browsing-depth.md; disposition: preserved) <!-- req:music-browsing-depth-0021 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:music-browsing-depth-0022 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for closing Library browsing boxes in `.agents/requirements/music.md`. <!-- req:music-browsing-depth-0023 -->
+
+### Engine (`plugins/music/functions/music-browsing-depth.ts`, pure) <!-- req:music-browsing-depth-0024 -->
+
+Input: `BrowsingTrack` = `LibraryTrackLike` + optional `playCount`, <!-- req:music-browsing-depth-0025 -->
+`explicit`, `downloaded`, `location` (path for folder tree).
+
+  album mode groups by albumArtist (fallback artist), track mode splits <!-- req:music-browsing-depth-0026 -->
+  featured artists (`splitArtists`) so guests get their own group.
+
+  disc/track order, total duration, credits (composers, genres, years, <!-- req:music-browsing-depth-0027 -->
+  formats, label/catalogue from extended metadata), more-by-artist albums.
+
+  favourite), albums vs singles/EPs (≤3 tracks or ≤30 min = single/EP), <!-- req:music-browsing-depth-0028 -->
+  appears-on (track artist matches, album artist differs), similar
+  artists by shared-genre overlap, totals.
+- `genrePage` / `composerPage` — albums, artists/playlists-ready track <!-- req:music-browsing-depth-0029 -->
+  list, works grouped by extended-metadata work for composers, radio
+  seed tracks (highest rated/favourite first).
+
+  per-folder track counts/durations, playable folder track lists.
+- `applyFilterChips(tracks, chips)` — lossless, favourites, downloaded, <!-- req:music-browsing-depth-0030 -->
+  explicit / non-explicit, decade; chips compose (AND).
+
+  size, path) + `parseVisibleColumns` junk-repair keeping title first.
+
+- Sort gains `playCount` via `sortBrowsingTracks` wrapping library sort. <!-- req:music-browsing-depth-0031 -->
+
+### Server (`packages/server/src/music-browsing-depth.ts`, auto-MCP) <!-- req:music-browsing-depth-0032 -->
+
+Account-library backed (musicTracks for session user): <!-- req:music-browsing-depth-0033 -->
+`music.browsingArtists` (mode), `music.albumPage`, `music.artistPage`,
+`music.genrePage`, `music.composerPage`, `music.folderTree`,
+`music.browsingColumns` (catalogue). Play counts joined from
+music_play_history when present.
+
+New **Pages** section in Music sidebar: artist mode toggle, filter <!-- req:music-browsing-depth-0034 -->
+chips, column chooser, density select, alphabet scrubber, folder tree,
+and album/artist/genre/composer page drill-down from lists. EN/CS/SK.
+
+- Playlist page (collage/collaborators) stays open — playlists have no <!-- req:music-browsing-depth-0035 -->
+  collaborator model yet.
+- Virtualised 100k lists stay open (TanStack Virtual adoption is its <!-- req:music-browsing-depth-0036 -->
+  own slice); alphabet scrubber + chips land here.

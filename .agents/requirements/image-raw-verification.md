@@ -63,3 +63,21 @@ Procedures (auto-MCP): `image.rawPanelCatalogue`, <!-- req:image-raw-verificatio
 Panel: Camera Raw panels & verification section (search, apply a panel's
 probe develop to the active layer, verify-all evidence, histogram
 readout). Compound § stay unchecked until every clause verifies.
+
+## Preserved contract detail (former plan: image-raw-verification.md; disposition: preserved) <!-- req:image-raw-verification-0025 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:image-raw-verification-0026 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### Image slice 21 — Camera Raw panel-by-panel verification (§36) <!-- req:image-raw-verification-0027 -->
+
+Contract for Photoshop parity §36 (`.agents/requirements/photoshop.md`): every Camera <!-- req:image-raw-verification-0028 -->
+Raw panel exists as data with its controls mapped to develop settings, the
+missing panel features are real server pixel work, and each panel is
+verified against a deterministic reference photo.
+
+`packages/client/src/lib/image-raw-panels.ts` is the single source of truth: <!-- req:image-raw-verification-0029 -->
+
+readout). Compound §36 boxes stay unchecked until every clause verifies. <!-- req:image-raw-verification-0030 -->

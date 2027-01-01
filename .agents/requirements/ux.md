@@ -132,7 +132,7 @@ met, 7/ checked — first success human run remains.
   VS Code theme JSON via the profile conversion, browser bookmarks
   from Netscape HTML / Chrome Bookmarks JSON; all preview-first with
   exact undo; EN/CS/SK; pure parsers unit-tested 9/9,
-  .agents/plans/import-migrate.md. Bitwarden JSON /
+  .agents/requirements/import-migrate.md. Bitwarden JSON /
   browser-password CSV leg: keychain import previews counts + sample
   titles with import-new / import-everything / cancel, success toast
   offers Undo import deleting exactly the created item ids. Existing

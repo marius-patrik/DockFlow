@@ -1,6 +1,8 @@
-# Plan + contract: Illustrator-parity vector editor panel
+# Plan + contract: Illustrator-parity vector editor panel <!-- req:illustrator-editor-0001 -->
 
-Status: slices 1-10 landed 2026-12-27 (the maintainer picked WebGPU custom renderer +
+Preserved contract detail (former plan: illustrator-editor.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:illustrator-editor-0002 -->
+
+Status: slices 1-10 landed 2026-12-27 (the maintainer picked WebGPU custom renderer + <!-- req:illustrator-editor-0003 -->
 Clipper2 + HarfBuzz + MuPDF): panel `illustrator` (display name Vector),
 scene model `packages/client/src/lib/illustrator/` (document version 2: appearance stacks
 with multiple fills/strokes, solid/gradient/pattern paints, per-item
@@ -141,8 +143,8 @@ shaded faces through the one evaluated form; Export for Screens +
 Asset Export (scale/width/height/fit rows, suffixes, naming
 templates), slices + image maps, Save for Web (palettes, colour
 table, JPEG/SVG options, 2-up/4-up compare), icon presets, batch zip
-+ export history/re-export, copy/paste SVG, animated SVG, alt text/
-decorative/hyperlinks in SVG export, colour-vision simulation,
++ export history/re-export, copy/paste SVG, animated SVG, alt text/ <!-- req:illustrator-editor-0004 -->
+decorative/hyperlinks in SVG export, colour-vision simulation, <!-- req:illustrator-editor-0005 -->
 contrast checker, accessibility tree; workspace presets + custom
 workspaces, shortcut set with rebind/conflicts/export/import,
 preferences schema, Properties/Control contents engines; server
@@ -316,8 +318,8 @@ do not snap point-by-point (discrete points and stroke
 endpoints' tools do). Slice 17 (§4 Shapes completion):
 canvas Live Shape widgets as a pure engine
 (`packages/client/src/lib/illustrator/shape-widgets.ts`) — widget descriptors
-+ hit-test + drag application shared client/server: rectangle
-corner widgets (drag sets per-corner radius, click cycles
++ hit-test + drag application shared client/server: rectangle <!-- req:illustrator-editor-0006 -->
+corner widgets (drag sets per-corner radius, click cycles <!-- req:illustrator-editor-0007 -->
 round/inverted/chamfer, linked radii follow), ellipse pie
 start/end widgets (Alt mirrors symmetrically), polygon
 side-count + corner-radius widgets, star inner-radius widget
@@ -380,8 +382,8 @@ eyedropper tool (§8).
 Slice 21 (§8 Colour system depth, parity 361/714): colour definition in
 CMYK/RGB/HSB/Web/Lab/Grayscale + gamut warning, spot alternates,
 tint/registration/None swatches, merge/duplicate/options, built-in
-+ JSON swatch libraries with persistent pins, harmony-linked colour
-groups, Colour Guide variations + limit-to-library, Recolor
++ JSON swatch libraries with persistent pins, harmony-linked colour <!-- req:illustrator-editor-0008 -->
+groups, Colour Guide variations + limit-to-library, Recolor <!-- req:illustrator-editor-0009 -->
 assign/reduce/convert/randomise, Edit Colours. Server
 `illustrator.colourDefine/swatchOp/swatchLibrary/colorGroupOp/
 colourGuide/recolorArtwork/editColors` auto-MCP. §8 remainder:
@@ -395,9 +397,9 @@ box checked + verified. Dependency picks marked **DECISION (maintainer)**
 follow the standing rule: options with trade-offs first, install after
 The maintainer picks. This plan installs nothing and implements nothing.
 
-## Goal
+## Goal <!-- req:illustrator-editor-0010 -->
 
-A Dockflow panel that edits vector artwork at Adobe Illustrator parity:
+A Dockflow panel that edits vector artwork at Adobe Illustrator parity: <!-- req:illustrator-editor-0011 -->
 artboards, Bézier drawing tools, appearance stacks with live effects,
 process/spot/global colour with gradients/patterns, live type, brushes,
 symbols, layers/isolation, transforms/envelopes/blends/repeats, image
@@ -406,61 +408,61 @@ variables, actions/scripts, print/prepress, and web/export-assets —
 opening and saving `.ai`, `.svg`, `.eps`, `.pdf`, `.dxf`/`.dwg` and the
 raster export set, in EN/CS/SK, fully keyboard-operable.
 
-## 1. Panel contract
+## 1. Panel contract <!-- req:illustrator-editor-0012 -->
 
-### Identity and routing
+### Identity and routing <!-- req:illustrator-editor-0013 -->
 
-- Panel id: `illustrator`. Component: `packages/client/src/panels/IllustratorPanel.tsx`,
+- Panel id: `illustrator`. Component: `packages/client/src/panels/IllustratorPanel.tsx`, <!-- req:illustrator-editor-0014 -->
   lazy-loaded + idle-prefetched like every panel; its chunk carries the
   canvas renderer and panel CSS, the shell carries none of it.
-- Tab params: `{ path?: string, documentId?: string }`. `path` is a
+- Tab params: `{ path?: string, documentId?: string }`. `path` is a <!-- req:illustrator-editor-0015 -->
   workspace file; `documentId` is an account-stored document (Postgres).
   Exactly one is set; untitled documents start as `documentId` drafts.
-- File routing: opening `.ai`, `.ait`, `.svg`, `.svgz`, `.eps`, `.pdf`
+- File routing: opening `.ai`, `.ait`, `.svg`, `.svgz`, `.eps`, `.pdf` <!-- req:illustrator-editor-0016 -->
   (as editable artwork), `.dxf`, `.dwg` routes to this panel. `.pdf`
   keeps its existing viewer route by default and gains an "Open as
   artwork" context/omnibar action that routes here; `.svg` gains an
   "Open as code" action routing to the Code panel (Monaco), and Code
   gains the inverse. Routing table entries live beside the existing
   Document/Sheet/Slide routing, one entry per extension.
-- Pinned-apps placement, tab icon (Simple Icons / Lucide Animated
+- Pinned-apps placement, tab icon (Simple Icons / Lucide Animated <!-- req:illustrator-editor-0017 -->
   equivalent), and dirty-dot behaviour follow the shell contract; the
   panel registers no shell elements of its own.
 
-### Chrome: toolbar, context, omnibar, keybindings
+### Chrome: toolbar, context, omnibar, keybindings <!-- req:illustrator-editor-0018 -->
 
-- Content-focused panel, no secondary header/toolbar inside the panel.
+- Content-focused panel, no secondary header/toolbar inside the panel. <!-- req:illustrator-editor-0019 -->
   Tools live in the titlebar through the contribution systems:
-  - `useToolbarContributions(panelId, …)`: `menus` = File / Edit /
+  - `useToolbarContributions(panelId, …)`: `menus` = File / Edit / <!-- req:illustrator-editor-0020 -->
     Object / Type / Select / Effect / View / Window (Illustrator menu
     structure, every command a stable action id `illustrator.<verb>`);
     `actions` = current-tool options + frequent commands (undo/redo,
     group, arrange, align, pathfinder quick ops, export); `status` =
     active artboard, zoom, cursor X/Y, selection count/bounds, colour
     mode, dirty/save state.
-  - `useToolbarFocus({ panelId, key, type, label, actions })` from the
+  - `useToolbarFocus({ panelId, key, type, label, actions })` from the <!-- req:illustrator-editor-0021 -->
     component owning selection state: focused targets are
     `vector-object`, `vector-anchor`, `vector-text`, `vector-artboard`,
     `vector-layer`, `vector-swatch`, each contributing its contextual
     actions (expand, outline stroke, make mask, edit symbol, …).
-  - Context menu: target-aware via `ctxAttrs('vector-object', …)` +
+  - Context menu: target-aware via `ctxAttrs('vector-object', …)` + <!-- req:illustrator-editor-0022 -->
     `useContextActions([...], …)`; right-clicking artwork, an artboard,
     a layer row, or empty canvas yields that target's actions top-level,
     panel actions grouped in submenus. Customisable through the existing
     context-menu config (`general.contextMenu`) with no panel-specific
     mechanism.
-  - Omnibar: `useOmnibarContribution` exposes every menu command, tool,
+  - Omnibar: `useOmnibarContribution` exposes every menu command, tool, <!-- req:illustrator-editor-0023 -->
     panel toggle, swatch/style/symbol by name (EN/CS/SK labels), plus
     "open recent artwork" and export presets. Commands run by action id,
     shared with toolbar/palette/keybinding dispatch.
-  - Keybindings: every tool and command registers in
+  - Keybindings: every tool and command registers in <!-- req:illustrator-editor-0024 -->
     `packages/client/src/lib/keybindings.ts` under namespace `illustrator.*`, rebindable,
     with the Illustrator default set (V/A/Y/Q/M/L/T/Shift+T/B/G/K/Shift+L/
     I/H/Z/R/O/S/E/W/Shift+M/Shift+W/Shift+B/Shift+E/Shift+P/U/C, Cmd/Ctrl
     command set, F-keys for panels). Single-key tools are suppressed
     while typing in text objects or fields. Conflicts surface in the
     Keyboard Shortcuts dialog (§23 of the checklist).
-- In-panel surfaces that stay are content: the canvas, the Tools palette
+- In-panel surfaces that stay are content: the canvas, the Tools palette <!-- req:illustrator-editor-0025 -->
   (a canvas palette, dockable/collapsible, single/double column — the
   Illustrator tools panel is content in the same sense as Diagram's
   canvas palettes), inspector sidebars (Layers, Appearance, Colour,
@@ -469,20 +471,20 @@ raster export set, in EN/CS/SK, fully keyboard-operable.
   Control options), rulers/guides/grid overlays, isolation breadcrumb,
   find/replace bar. Inspector sidebars follow main-sidebar styling and
   behaviour; panel visibility/docking is workspace state (below).
-- Tooltips through `Tip` (label + shortcut + rich description); animated
+- Tooltips through `Tip` (label + shortcut + rich description); animated <!-- req:illustrator-editor-0026 -->
   icons where an equivalent exists; `appearance.animateIcons` and
   reduced-motion honoured. Colour editing through `react-colorful`
   everywhere; no native colour inputs.
 
-### Settings and profile layers
+### Settings and profile layers <!-- req:illustrator-editor-0027 -->
 
-- Settings namespace `illustrator.*` in the settings schema (typed,
+- Settings namespace `illustrator.*` in the settings schema (typed, <!-- req:illustrator-editor-0028 -->
   per-account, localStorage + Postgres, "data everywhere"): units,
   keyboard increment, constrain angle, selection tolerance, anchor/handle
   display, smart-guide toggles, grid/guide colours, type increments,
   default colour mode/profile, raster-effects resolution, clipboard
   format, autosave interval, GPU-preview toggle, canvas colour.
-- Profile layers (stackable themes/profiles, ADR-0024) carry:
+- Profile layers (stackable themes/profiles, ADR-0024) carry: <!-- req:illustrator-editor-0029 -->
   workspace layout (inspector arrangement, tools palette shape),
   keyboard shortcut set, context-menu config, swatch/brush/symbol/
   graphic-style libraries, colour books selection, print/export presets,
@@ -490,13 +492,15 @@ raster export set, in EN/CS/SK, fully keyboard-operable.
   `context-menu.json` (e.g. `illustrator/workspace.json`,
   `illustrator/shortcuts.json`, `illustrator/libraries/*.json`), so a
   profile is a complete, portable Illustrator setup.
-- Document-level state (colour mode, profiles, raster resolution,
+- Document-level state (colour mode, profiles, raster resolution, <!-- req:illustrator-editor-0030 -->
   artboards, guides, view) lives in the document, never in settings.
 
-## 2. Document model
+## 2. Document model <!-- req:illustrator-editor-0031 -->
 
-Authoritative model lives on the server; the client holds a renderable
+Authoritative model lives on the server; the client holds a renderable <!-- req:illustrator-editor-0032 -->
 view model + selection/tool state and receives scene-graph diffs.
+
+<!-- req:illustrator-editor-0033 -->
 
 ```ts
 type Id = string;                       // stable, server-issued
@@ -556,21 +560,21 @@ type Colour =
   | { space: 'registration' };
 ```
 
-- **Scene graph**: document → layers → groups → objects; artboards are
+- **Scene graph**: document → layers → groups → objects; artboards are <!-- req:illustrator-editor-0034 -->
   frames over one shared canvas coordinate space (points, y-down in the
   model, converted at format boundaries). Every node carries a stable id
   that survives save/reopen, copy within the document (new ids on paste),
   and co-editing.
-- **Paths**: subpaths of cubic Bézier segments; anchors carry in/out
+- **Paths**: subpaths of cubic Bézier segments; anchors carry in/out <!-- req:illustrator-editor-0035 -->
   handles + corner/smooth flag; compound paths carry fill rule +
   subpath direction. Live shapes store parameters (rect radii per
   corner, ellipse angles, polygon sides) and evaluate to paths.
-- **Appearance stack**: ordered fills/strokes/effects per node, group,
+- **Appearance stack**: ordered fills/strokes/effects per node, group, <!-- req:illustrator-editor-0036 -->
   or layer. Evaluation walks the stack bottom→top; each item renders
   the node's geometry (or the accumulated result, for effects) with its
   paint/opacity/blend. Multiple fills/strokes and effect ordering are
   model-level, not render tricks.
-- **Live effects, non-destructive**: an effect is data
+- **Live effects, non-destructive**: an effect is data <!-- req:illustrator-editor-0037 -->
   (`{ type: 'drop-shadow' | 'offset-path' | 'warp:arc' | '3d:extrude' |
   'raster:gaussian-blur' | …, params: {…} }`) evaluated by the server
   render pipeline in stack order. Source geometry is never mutated by an
@@ -578,52 +582,52 @@ type Colour =
   as an explicit, undoable command. Envelopes, blends, repeats, Live
   Paint, compound shapes, dynamic symbols, and puppet warp are likewise
   live nodes wrapping source nodes.
-- **Text**: story → paragraphs → runs, with character/paragraph style
+- **Text**: story → paragraphs → runs, with character/paragraph style <!-- req:illustrator-editor-0038 -->
   links + direct overrides; layout (shaping, line breaking, hyphenation)
   is a server-computed cache keyed by story version + font set, shipped
   to the client as positioned glyph runs for rendering and caret math.
-- **Commands**: every mutation is a named, serialisable command
+- **Commands**: every mutation is a named, serialisable command <!-- req:illustrator-editor-0039 -->
   (`path.moveAnchors`, `appearance.addFill`, `colour.recolour`, …) with
   inverse for undo, coalescing keys for drags, and author attribution.
   The command log is the history, the co-editing sync unit, the action
   recording format, and the script API surface — one mechanism.
-- **Persistence**: document JSON (bounded-JSON validated at the tRPC
+- **Persistence**: document JSON (bounded-JSON validated at the tRPC <!-- req:illustrator-editor-0040 -->
   boundary, per typed-trpc contract) in Postgres per account, revisioned
   through the existing save queue with `baseUpdatedAt` preconditions;
   workspace files (`.ai`/`.svg`/…) are import/export serialisations of
   the same model. Large placed images and embedded fonts are blob
   attachments referenced by id, streamed, never inlined in diffs.
 
-## 3. Rendering architecture
+## 3. Rendering architecture <!-- req:illustrator-editor-0041 -->
 
-- The client renders the server-evaluated scene: server sends evaluated
+- The client renders the server-evaluated scene: server sends evaluated <!-- req:illustrator-editor-0042 -->
   display list diffs (flattened path geometry per appearance item,
   positioned glyph runs, raster tiles for effects/placed images at
   preview resolution); client composites with pan/zoom/rotation of the
   view transform locally at display refresh rate.
-- **DECISION (maintainer) — canvas renderer**: options in §5.1. The contract
+- **DECISION (maintainer) — canvas renderer**: options in §5.1. The contract <!-- req:illustrator-editor-0043 -->
   either way: renderer is a pure function of (display list, view
   transform, selection/tool overlay state); overlays (anchors, handles,
   guides, smart-guide hints, bounding box) render in a separate pass
   above artwork; hit testing uses server-issued spatial index + local
   geometry for anchors/handles.
-- Colour-managed preview: display list carries colour values + document
+- Colour-managed preview: display list carries colour values + document <!-- req:illustrator-editor-0044 -->
   profiles; client applies the display transform for the screen profile,
   overprint/proof/separations previews are server-computed plate/ink
   simulations shipped as tiles (exactness over client approximation).
-- Preview tiers: interaction preview (client-composited, simplified
+- Preview tiers: interaction preview (client-composited, simplified <!-- req:illustrator-editor-0045 -->
   raster effects) → settled preview (server tiles at document raster
   resolution) → export/print render (server, full fidelity). The tiers
   share one evaluation pipeline with resolution/quality parameters, so
   what settles is what exports.
-- Performance budgets inherit the app budgets: tool drag and typing
+- Performance budgets inherit the app budgets: tool drag and typing <!-- req:illustrator-editor-0046 -->
   < 50 ms to paint (target one frame, 16 ms, for anchor/transform
   drags), panel open instant from prefetched chunk, shell unaffected
   (per-slice subscriptions; canvas state never re-renders the shell).
 
-## 4. Server-processing split and latency tiers
+## 4. Server-processing split and latency tiers <!-- req:illustrator-editor-0047 -->
 
-Binding rule: **all processing server-side, client frontend only**
+Binding rule: **all processing server-side, client frontend only** <!-- req:illustrator-editor-0048 -->
 (ADR-0017). Geometry kernel, boolean/offset/stroke operations, colour
 conversion and ICC transforms, text shaping/layout, image trace, raster
 effects, 3D evaluation, separations/flattener, every import/export, and
@@ -632,7 +636,9 @@ jobs, progress + cancel over websocket). The client captures input,
 echoes direct manipulation optimistically, renders the display list, and
 reconciles server diffs.
 
-Interactive path editing is the latency-critical surface; tiers:
+Interactive path editing is the latency-critical surface; tiers: <!-- req:illustrator-editor-0049 -->
+
+<!-- req:illustrator-editor-0050 -->
 
 | Tier | Interactions | Contract |
 |---|---|---|
@@ -641,21 +647,23 @@ Interactive path editing is the latency-critical surface; tiers:
 | T2 server-evaluated | boolean/pathfinder, offset, outline stroke, simplify, recolour, envelope/blend/repeat re-evaluation, text reflow | Client shows progress state on the affected objects (never a frozen canvas); result arrives as display-list diff. Target < 300 ms for typical selections on the VM; heavy cases stream partial results. |
 | T3 batch job | image trace, raster effects at full resolution, 3D render, separations/flattener preview, import/export, package, data-set batch | Background job with progress, cancel, and completion diff/notification; canvas stays fully editable meanwhile. |
 
-- Offline = queued commands replayed on reconnect with server-side
+- Offline = queued commands replayed on reconnect with server-side <!-- req:illustrator-editor-0051 -->
   conflict resolution; the client holds no independent document engine.
-- Co-editing rides the same command/diff channel: presence + remote
+- Co-editing rides the same command/diff channel: presence + remote <!-- req:illustrator-editor-0052 -->
   selection over websocket, per-user undo from the command log.
-- Fonts, colour books, libraries, dictionaries are server assets; the
+- Fonts, colour books, libraries, dictionaries are server assets; the <!-- req:illustrator-editor-0053 -->
   client receives subsets/rendered output (glyph runs, swatch colours,
   thumbnails), keeping the panel chunk inside bundle budgets.
 
-## 5. Dependency options — DECISIONS for the maintainer
+## 5. Dependency options — DECISIONS for the maintainer <!-- req:illustrator-editor-0054 -->
 
-Nothing below is installed by this plan. Each entry: options, trade-offs,
+Nothing below is installed by this plan. Each entry: options, trade-offs, <!-- req:illustrator-editor-0055 -->
 and a recommendation to react to. Sizes are order-of-magnitude for the
 panel chunk (lazy, prefetched; shell budget untouched).
 
-### 5.1 Rendering: SVG DOM vs Canvas2D vs WebGL
+### 5.1 Rendering: SVG DOM vs Canvas2D vs WebGL <!-- req:illustrator-editor-0056 -->
+
+<!-- req:illustrator-editor-0057 -->
 
 | Option | Strengths | Costs |
 |---|---|---|
@@ -663,12 +671,14 @@ panel chunk (lazy, prefetched; shell budget untouched).
 | Canvas2D | Fast enough for 10k+ paths, full control of paint order/blend, easy tiles/overlays, no DOM weight | Hit testing, text, and accessibility are hand-built (planned anyway: spatial index + glyph runs + a11y tree); blend modes via `globalCompositeOperation` subset; colour management manual |
 | WebGL (custom or via a 2D engine) | Highest path counts, GPU gradients/blurs, smooth zoom on huge art; matches xterm WebGL precedent | Largest build: tessellation of Bézier fills/strokes (stencil-and-cover or earcut-style), text atlas, pattern/mesh shaders; driver variance; longest path to first slice |
 
-Recommendation: **Canvas2D first** (fastest correct slice, overlay/hit
+Recommendation: **Canvas2D first** (fastest correct slice, overlay/hit <!-- req:illustrator-editor-0058 -->
 machinery is renderer-agnostic), renderer behind an interface so a
 WebGL backend slots in when object-count fixtures demand it. SVG DOM
 only if the maintainer values free a11y/hit-testing over scale.
 
-### 5.2 Scene graph / editor framework: Paper.js vs custom vs Fabric/Konva
+### 5.2 Scene graph / editor framework: Paper.js vs custom vs Fabric/Konva <!-- req:illustrator-editor-0059 -->
+
+<!-- req:illustrator-editor-0060 -->
 
 | Option | Strengths | Costs |
 |---|---|---|
@@ -676,12 +686,14 @@ only if the maintainer values free a11y/hit-testing over scale.
 | Paper.js | Mature Bézier geometry, boolean ops, SVG import/export, scene graph, hit testing | Client-centric model fights server-authoritative split; appearance stacks/spot/artboards/text are foreign concepts layered on top; project pace slow; would run on server too (node-canvas shims) |
 | Fabric.js / Konva | Polished canvas object models, transforms, selection UX out of the box | Raster-design-tool semantics (no Bézier anchor editing depth, no appearance stacks, no print colour); model mismatch means fighting the framework at parity depth |
 
-Recommendation: **custom scene graph** shared client/server (one
+Recommendation: **custom scene graph** shared client/server (one <!-- req:illustrator-editor-0061 -->
 TypeScript model package inside the repo), borrowing algorithms, not
 frameworks. Paper.js only as a geometry reference/prototype spike if
 The maintainer wants a faster first demo over model fidelity.
 
-### 5.3 Boolean / offset / stroke geometry
+### 5.3 Boolean / offset / stroke geometry <!-- req:illustrator-editor-0062 -->
+
+<!-- req:illustrator-editor-0063 -->
 
 | Option | Strengths | Costs |
 |---|---|---|
@@ -690,13 +702,15 @@ The maintainer wants a faster first demo over model fidelity.
 | path-bool / kurbo-style curve booleans (Rust→WASM or TS ports) | True curve booleans, clean anchor output | Younger libraries; WASM toolchain on VM (no Rust currently — build on Mac or prebuilt artefact); smaller community |
 | Custom kernel | Exact control, integer-scaled robustness choices ours | Boolean robustness is a research-grade time sink; parity checklist §6 is unforgiving |
 
-Recommendation: **Clipper2 WASM on the server** for booleans/offset with
+Recommendation: **Clipper2 WASM on the server** for booleans/offset with <!-- req:illustrator-editor-0064 -->
 adaptive curve flattening + anchor re-fitting, behind a kernel interface
 so a curve-boolean engine can replace it per-operation. Flattening
 tolerance is a document-visible quality setting, verified against
 fixtures (§8).
 
-### 5.4 PDF/EPS import and rendering (server)
+### 5.4 PDF/EPS import and rendering (server) <!-- req:illustrator-editor-0065 -->
+
+<!-- req:illustrator-editor-0066 -->
 
 | Option | Strengths | Costs |
 |---|---|---|
@@ -706,39 +720,41 @@ fixtures (§8).
 | pdf.js (already in stack) | In-repo precedent, text extraction server-side today | Rendering/extraction depth below prepress tools; no EPS/PostScript; spot/overprint handling limited |
 | qpdf / pdf-lib (pdf-lib already server-side) | Structural PDF manipulation, page boxes, metadata, write path | No rendering/interpretation; complements, never replaces, an interpreter |
 
-Recommendation: **MuPDF or Ghostscript as the server interpreter**
+Recommendation: **MuPDF or Ghostscript as the server interpreter** <!-- req:illustrator-editor-0067 -->
 (licence decision is the maintainer's; both AGPL — fine for personal use,
 commercial distribution needs the commercial licence or a swap),
 pdf-lib/qpdf for structural write, pdf.js retained for lightweight
 preview/text. EPS always converts through the interpreter to PDF
 internals, then into the scene graph with an import report.
 
-### 5.5 AI format strategy
+### 5.5 AI format strategy <!-- req:illustrator-editor-0068 -->
 
-Modern `.ai` is PDF with Adobe private editing data (PGF) embedded;
+Modern `.ai` is PDF with Adobe private editing data (PGF) embedded; <!-- req:illustrator-editor-0069 -->
 legacy `.ai` is EPS. Strategy, in order:
 
-1. **Read**: parse the PDF layer (interpreter §5.4 + structural parse)
+1. **Read**: parse the PDF layer (interpreter §5.4 + structural parse) <!-- req:illustrator-editor-0070 -->
    into the scene graph — artwork, spot colours, layers (OCGs),
    artboards (page boxes + trim/bleed), live text where fonts allow.
    Private PGF data is treated as opaque: preserved byte-for-byte on
    round-trip when the document is unedited, regenerated-or-dropped
    with an explicit import/export report entry when edited. No attempt
    to reverse-engineer PGF semantics beyond documented structures.
-2. **Write**: emit PDF-compatible `.ai`: a valid PDF (our export
+2. **Write**: emit PDF-compatible `.ai`: a valid PDF (our export <!-- req:illustrator-editor-0071 -->
    pipeline) carrying the artwork plus Dockflow's own editing data
    (scene-graph JSON) in a private stream, so Dockflow reopens its own
    files losslessly and Illustrator opens them as PDF artwork. "Preserve
    Illustrator editing capabilities" parity is therefore: full fidelity
    in Dockflow, artwork-level fidelity in Illustrator — stated plainly
    in the export dialog, never silently.
-3. **Legacy EPS-based `.ai`/`.eps`**: interpreter conversion on read;
+3. **Legacy EPS-based `.ai`/`.eps`**: interpreter conversion on read; <!-- req:illustrator-editor-0072 -->
    EPS write flattens transparency and reports every flattening.
 
-Fidelity limits are itemised in §6; the import report is a checklist
+Fidelity limits are itemised in §6; the import report is a checklist <!-- req:illustrator-editor-0073 -->
 requirement (§26), not a nicety.
 
-### 5.6 Font shaping and text layout
+### 5.6 Font shaping and text layout <!-- req:illustrator-editor-0074 -->
+
+<!-- req:illustrator-editor-0075 -->
 
 | Option | Strengths | Costs |
 |---|---|---|
@@ -746,50 +762,50 @@ requirement (§26), not a nicety.
 | Browser text layout (client) | Zero deps, native shaping | Violates server-processing rule; layout differs per client; export/print would diverge from screen |
 | opentype.js + custom shaping | Pure TS, font parsing/glyph outlines for Create Outlines | Shaping correctness for complex scripts/OpenType features is a deep hole |
 
-Recommendation: **HarfBuzz WASM server-side** for shaping, plus
+Recommendation: **HarfBuzz WASM server-side** for shaping, plus <!-- req:illustrator-editor-0076 -->
 server hyphenation dictionaries (EN/CS/SK) and our paragraph composer;
 opentype.js-class parsing only if glyph-outline extraction needs it.
 Fonts are server assets: upload/activate per account, subset on export.
 
-### 5.7 Supporting choices (smaller, same discuss-first rule)
+### 5.7 Supporting choices (smaller, same discuss-first rule) <!-- req:illustrator-editor-0077 -->
 
-- **Colour/ICC**: LittleCMS (WASM/native) vs custom matrix/shaper
+- **Colour/ICC**: LittleCMS (WASM/native) vs custom matrix/shaper <!-- req:illustrator-editor-0078 -->
   profiles. Recommendation: LittleCMS server-side; ICC correctness is
   not a place to hand-roll. Licence MIT-style.
-- **Image trace**: potrace (B&W, GPL) + custom colour quantisation vs
+- **Image trace**: potrace (B&W, GPL) + custom colour quantisation vs <!-- req:illustrator-editor-0079 -->
   VTracer (Rust, MIT, colour) vs OpenCV contours. Recommendation:
   VTracer-class colour tracing server-side, potrace only if licence
   accepted; decision with §5.4 licence call.
-- **DXF/DWG**: DXF is documented text — custom reader/writer feasible;
+- **DXF/DWG**: DXF is documented text — custom reader/writer feasible; <!-- req:illustrator-editor-0080 -->
   DWG needs LibreDWG (GPL) or ODA (commercial). Recommendation: DXF
   custom first, DWG behind the licence decision.
-- **Raster effects**: server image pipeline (sharp/libvips precedent in
+- **Raster effects**: server image pipeline (sharp/libvips precedent in <!-- req:illustrator-editor-0081 -->
   Node ecosystem) vs custom filters. Recommendation: libvips-backed
   pipeline for blur/halftone/texture-class effects at document ppi.
-- **3D effects**: custom vector extrusion/revolve/inflate evaluation
+- **3D effects**: custom vector extrusion/revolve/inflate evaluation <!-- req:illustrator-editor-0082 -->
   (geometry, ours) vs three.js raster render. Recommendation: custom
   geometry for vector output parity; raster 3D materials are a later
   slice with their own decision.
 
-## 6. File formats and fidelity limits
+## 6. File formats and fidelity limits <!-- req:illustrator-editor-0083 -->
 
-- **Native**: account document (Postgres) and `.ai`-with-Dockflow-data
+- **Native**: account document (Postgres) and `.ai`-with-Dockflow-data <!-- req:illustrator-editor-0084 -->
   (§5.5) are the lossless forms. Everything else is an interchange
   serialisation with a fidelity report.
-- **SVG**: near-lossless for paths/gradients/patterns/symbols/masks/
+- **SVG**: near-lossless for paths/gradients/patterns/symbols/masks/ <!-- req:illustrator-editor-0085 -->
   blend modes/live text; appearance stacks flatten to layered elements
   with data attributes for Dockflow re-import; spot colour, overprint,
   CMYK, and most live effects export as documented approximations
   (effect → SVG filter or baked geometry, per export option).
-- **PDF**: print-faithful (spot, overprint, transparency groups, ICC,
+- **PDF**: print-faithful (spot, overprint, transparency groups, ICC, <!-- req:illustrator-editor-0086 -->
   PDF/X presets, tagged structure); editing fidelity is artwork-level.
-- **EPS**: flattened transparency, outlined-or-embedded fonts per
+- **EPS**: flattened transparency, outlined-or-embedded fonts per <!-- req:illustrator-editor-0087 -->
   option, spot preserved; live effects baked. Report itemises each.
-- **DXF**: geometry + layers + lineweights; colour/appearance/text
+- **DXF**: geometry + layers + lineweights; colour/appearance/text <!-- req:illustrator-editor-0088 -->
   styling approximate by format nature. **DWG**: per §5.7 licence call.
-- **Raster** (PNG/JPEG/TIFF/PSD/WebP): rendered server-side at chosen
+- **Raster** (PNG/JPEG/TIFF/PSD/WebP): rendered server-side at chosen <!-- req:illustrator-editor-0089 -->
   resolution/colour/alpha; PSD writes layers.
-- **Hard limits, stated positively as scope**: Pantone colour data is
+- **Hard limits, stated positively as scope**: Pantone colour data is <!-- req:illustrator-editor-0090 -->
   licensed content — Dockflow ships the colour-book mechanism and
   user-importable libraries; Pantone libraries themselves arrive only
   under a Pantone licence or user-supplied files, and spot colours
@@ -802,70 +818,70 @@ Fonts are server assets: upload/activate per account, subset on export.
   Dockflow script API (§20 checklist); legacy scripts run through a
   compatibility shim where the API surface overlaps, reported per script.
 
-## 7. Sequencing slices
+## 7. Sequencing slices <!-- req:illustrator-editor-0091 -->
 
-Top-down against the checklist; each slice lands verified boxes only.
+Top-down against the checklist; each slice lands verified boxes only. <!-- req:illustrator-editor-0092 -->
 
-1. **Foundation**: panel shell + routing (`.svg`/`.ai` open), scene
+1. **Foundation**: panel shell + routing (`.svg`/`.ai` open), scene <!-- req:illustrator-editor-0093 -->
    graph + command log + save queue, Canvas2D renderer + overlays,
    selection/direct-selection, pen + shapes, fill/stroke, artboards,
    layers/groups, undo. SVG import/export. (Checklist §2–§5 core, §13.)
-2. **Appearance + colour**: appearance panel, multiple fills/strokes,
+2. **Appearance + colour**: appearance panel, multiple fills/strokes, <!-- req:illustrator-editor-0094 -->
    swatches (global/process/spot), gradients (linear/radial), patterns,
    colour panel/picker, graphic styles, stroke panel full. (§7–§9.)
-3. **Path operations + transforms**: boolean kernel, pathfinder,
+3. **Path operations + transforms**: boolean kernel, pathfinder, <!-- req:illustrator-editor-0095 -->
    offset/outline/simplify/join/average, transform tools + panel,
    align/distribute, compound paths/shapes, Live Paint, Shape Builder,
    shaper/curvature/pencil family. (§3 rest, §6, §14 core.)
-4. **Type**: point/area/path type, character/paragraph, OpenType,
+4. **Type**: point/area/path type, character/paragraph, OpenType, <!-- req:illustrator-editor-0096 -->
    styles, glyphs, touch type, threading/wrap, create outlines,
    EN/CS/SK dictionaries. (§10, §25.)
-5. **Brushes, symbols, masks, transparency**: brush family + width
+5. **Brushes, symbols, masks, transparency**: brush family + width <!-- req:illustrator-editor-0097 -->
    tool, symbols + symbolism tools, clipping/opacity masks, blend
    modes, knockout/isolation blending. (§11, §12, §16.)
-6. **Effects + envelopes/blends/repeats**: live-effect stack evaluation,
+6. **Effects + envelopes/blends/repeats**: live-effect stack evaluation, <!-- req:illustrator-editor-0098 -->
    distort/stylize/warp, envelope, blend, repeats, puppet warp, raster
    effects pipeline. (§14 rest, §17.)
-7. **Formats + prepress**: AI read/write per §5.5, EPS/PDF import,
+7. **Formats + prepress**: AI read/write per §5.5, EPS/PDF import, <!-- req:illustrator-editor-0099 -->
    PDF/X export, separations/flattener preview, package, print dialog,
    DXF. (§1, §21, §26.)
-8. **Trace, perspective, data, automation**: image trace, perspective
+8. **Trace, perspective, data, automation**: image trace, perspective <!-- req:illustrator-editor-0100 -->
    grid, measure/dimension, variables/data sets, actions, script API,
    graphs. (§15, §18–§20.)
-9. **3D + web/export + polish**: 3D inflate/revolve/extrude, export for
+9. **3D + web/export + polish**: 3D inflate/revolve/extrude, export for <!-- req:illustrator-editor-0101 -->
    screens/asset export/save-for-web/slices, workspaces/customisation
    depth, accessibility pass, co-editing hardening. (§17 3D, §22–§24.)
 
-Dependency decisions gate slices: §5.1/§5.2/§5.3 before slice 1,
+Dependency decisions gate slices: §5.1/§5.2/§5.3 before slice 1, <!-- req:illustrator-editor-0102 -->
 §5.6 before slice 4, §5.4/§5.5 before slice 7, §5.7 items with their
 slices.
 
-## 8. Verification
+## 8. Verification <!-- req:illustrator-editor-0103 -->
 
-- Fixture corpus of Illustrator-authored files per checklist section;
+- Fixture corpus of Illustrator-authored files per checklist section; <!-- req:illustrator-editor-0104 -->
   structural round-trip diff (scene graph) + visual diff (server render
   vs Illustrator-exported PNG/PDF) + plate diff for separations.
-- Kernel property tests: boolean/offset robustness on adversarial
+- Kernel property tests: boolean/offset robustness on adversarial <!-- req:illustrator-editor-0105 -->
   geometry (coincident edges, slivers, self-intersections, holes).
-- Latency measurement headlessly per tier (§4) on the live-client path;
+- Latency measurement headlessly per tier (§4) on the live-client path; <!-- req:illustrator-editor-0106 -->
   numbers reported per slice, budgets from §3.
-- `bun run verify` gates (Biome, tsc, bundle budgets) plus
+- `bun run verify` gates (Biome, tsc, bundle budgets) plus <!-- req:illustrator-editor-0107 -->
   `.dev/scripts/illustrator-smoke.ts` covering command log, save queue
   preconditions, import/export round-trips.
-- A box flips to `- [x]` only in the change that lands + verifies it,
+- A box flips to `- [x]` only in the change that lands + verifies it, <!-- req:illustrator-editor-0108 -->
   with the verification named inline.
 
-## 9. Open decisions for the maintainer (summary)
+## 9. Open decisions for the maintainer (summary) <!-- req:illustrator-editor-0109 -->
 
-1. Renderer: Canvas2D-first (recommended) vs SVG DOM vs WebGL-first.
-2. Scene graph: custom shared model (recommended) vs Paper.js vs
+1. Renderer: Canvas2D-first (recommended) vs SVG DOM vs WebGL-first. <!-- req:illustrator-editor-0110 -->
+2. Scene graph: custom shared model (recommended) vs Paper.js vs <!-- req:illustrator-editor-0111 -->
    Fabric/Konva.
-3. Boolean kernel: Clipper2 WASM server-side (recommended) vs
+3. Boolean kernel: Clipper2 WASM server-side (recommended) vs <!-- req:illustrator-editor-0112 -->
    curve-boolean WASM vs Paper.js geometry.
-4. PDF/EPS interpreter + licence posture: MuPDF vs Ghostscript (AGPL)
+4. PDF/EPS interpreter + licence posture: MuPDF vs Ghostscript (AGPL) <!-- req:illustrator-editor-0113 -->
    vs pdf.js-only; commercial-distribution implications.
-5. AI write strategy §5.5 (PDF + Dockflow editing data) — confirm.
-6. HarfBuzz WASM server shaping (recommended) — confirm.
-7. Colour/trace/DWG/raster/3D supporting picks (§5.7) with their slices.
-8. Pantone: mechanism-only until licence/user libraries (recommended
+5. AI write strategy §5.5 (PDF + Dockflow editing data) — confirm. <!-- req:illustrator-editor-0114 -->
+6. HarfBuzz WASM server shaping (recommended) — confirm. <!-- req:illustrator-editor-0115 -->
+7. Colour/trace/DWG/raster/3D supporting picks (§5.7) with their slices. <!-- req:illustrator-editor-0116 -->
+8. Pantone: mechanism-only until licence/user libraries (recommended <!-- req:illustrator-editor-0117 -->
    default) vs pursuing a licence.

@@ -15,14 +15,22 @@ describe('requirements live work', () => {
     expect(renderLiveWork(issues, existing)).toContain('<!-- req:live-work-0007 -->');
   });
 
-  test('plan coverage: linked beats family, unmapped named', () => {
+  test('former-plan coverage: disposition marker beats converted, unmapped named', () => {
     const coverage = planCoverage(
-      ['document-tables.md', 'music-x.md', 'orphan.md'],
-      ['document.md', 'document-tables.md', 'music.md'],
-      new Map([['music.md', 'see .agents/plans/music-x.md']]),
+      ['music-x.md', 'orphan.md', 'same.md'],
+      ['README.md', 'music.md', 'music-x.md', 'same.md'],
+      new Map([
+        ['music-x.md', 'Preserved (former plan: music-x.md; disposition: preserved)'],
+        ['README.md', 'Index (former plan: README.md; disposition: semantic-successor)'],
+      ]),
     );
-    expect(coverage.find((c) => c.plan === 'music-x.md')?.status).toBe('linked');
-    expect(coverage.find((c) => c.plan === 'document-tables.md')?.status).toBe('family');
+    expect(coverage.find((c) => c.plan === 'music-x.md')).toEqual({
+      plan: 'music-x.md',
+      requirements: ['music-x.md'],
+      status: 'preserved',
+    });
+    expect(coverage.find((c) => c.plan === 'README.md')?.status).toBe('semantic-successor');
+    expect(coverage.find((c) => c.plan === 'same.md')?.status).toBe('converted');
     expect(coverage.find((c) => c.plan === 'orphan.md')?.status).toBe('unmapped');
   });
 });

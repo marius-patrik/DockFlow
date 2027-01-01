@@ -192,8 +192,7 @@ if (inSection('static')) await run('flaky quarantine', ['bun', '.dev/scripts/fla
 // Merge-artefact gate (autonomy item 17): no conflict markers, fused
 // whats-new entries, or duplicate/invalid JSON from parallel merges.
 if (inSection('docs')) await run('merge artefacts', ['bun', '.dev/scripts/merge-artefacts.ts']);
-// Generated doc indexes (issue #1730): the .agents/plans,
-// requirements, decisions, skills and agents README index blocks
+// Generated doc indexes (issue #1730): the requirements, decisions, skills and agents README index blocks
 // match their directories + frontmatter; a hand-synced index drifts
 // (plans said 126, directory held 127). Dependency-free, so it
 // belongs to the docs shard; `bun run docs:index` regenerates.

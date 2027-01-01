@@ -63,9 +63,9 @@ only with end-to-end verification.
 ### Links <!-- req:github-0022 -->
 
 - [PRD §5.4](../PRD.md) · [GitHub requirements](github.md) <!-- req:github-0023 -->
-- Plans: [GitHub client](../plans/github-client.md), <!-- req:github-0024 -->
+- Contracts: [GitHub client](github-client.md), <!-- req:github-0024 -->
   [repo selector](../requirements/repo-selector.md),
-  [Codespaces/Copilot](../plans/github-codespaces-copilot.md)
+  [Codespaces/Copilot](github-codespaces-copilot.md)
 - Decisions: [0018 GitHub OAuth only](../decisions/0018-github-gh-device-flow.md), <!-- req:github-0025 -->
   [0017 server processing](../decisions/0017-server-processing-client-frontend.md),
   [0022 parity checklists](../decisions/0022-parity-checklists.md)
@@ -79,7 +79,7 @@ only with end-to-end verification.
 > by default; "Open in browser tab" is an explicit context-menu choice that
 > targets Dockflow's own Browser tab.
 >
-> Contract: `.agents/plans/github-client.md`. Flip boxes in the same change
+> Contract: `.agents/requirements/github-client.md`. Flip boxes in the same change
 > that lands + verifies the item, with verification method/date.
 > All processing is server-side (Octokit + device-flow token); the client
 > is frontend only.
@@ -316,10 +316,10 @@ only with end-to-end verification.
 
 ## 18. Plan-converted contract residue (2026-12-30) <!-- req:github-0222 -->
 
-Converted from `.agents/plans/github-client.md` (slices 1-44), <!-- req:github-0223 -->
-`.agents/plans/github-codespaces-copilot.md` (slice 26),
-`.agents/plans/github-dependabot-fix.md` (slice 44) and
-`.agents/plans/github-without-gh-cli.md` (issue #1591). The parity
+Converted from former plan `github-client.md` (slices 1-44), <!-- req:github-0223 -->
+`.agents/requirements/github-codespaces-copilot.md` (slice 26),
+`.agents/requirements/github-dependabot-fix.md` (slice 44) and
+`.agents/requirements/github-without-gh-cli.md` (issue #1591). The parity
 checklist above already carries the per-surface boxes; below is only
 the contract residue it does not state. Counts, reconciled
 2026-12-31: the parity checklist above is 172/ with

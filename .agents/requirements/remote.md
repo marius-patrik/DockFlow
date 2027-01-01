@@ -107,21 +107,21 @@ gates unit tests, format, and UI screenshots. Live login against a real tailnet 
   the access gate), [PRD §10](../PRD.md) (host update under review)
 - Decisions: [ADR-0032 managed tailscaled](../decisions/0032-managed-tailscaled-remote-tab.md), <!-- req:remote-0023 -->
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plans: [remote-tailscale](../plans/remote-tailscale.md) <!-- req:remote-0024 -->
+- Contracts: [remote-tailscale](remote-tailscale.md) <!-- req:remote-0024 -->
   (master plan + contract),
-  [remote-host-shell](../plans/remote-host-shell.md),
-  [remote-server-login](../plans/remote-server-login.md),
-  [ssh-hosts](../plans/ssh-hosts.md),
-  [host-access](../plans/host-access.md),
-  [update-and-version-switching](../plans/update-and-version-switching.md)
+  [remote-host-shell](remote-host-shell.md),
+  [remote-server-login](remote-server-login.md),
+  [ssh-hosts](ssh-hosts.md),
+  [host-access](host-access.md),
+  [update-and-version-switching](update-and-version-switching.md)
 - Sibling contracts: [shell.md](shell.md), [terminal.md](terminal.md) <!-- req:remote-0025 -->
 
 ## Plan-converted requirements (2026-12-30) <!-- req:remote-0026 -->
 
-Converted from `.agents/plans/remote-tailscale.md` (slices 1-6), <!-- req:remote-0027 -->
-`.agents/plans/ssh-hosts.md` (slice 4),
-`.agents/plans/remote-host-shell.md` and
-`.agents/plans/remote-server-login.md`. Tailscale behaviour above
+Converted from former plan `remote-tailscale.md` (slices 1-6), <!-- req:remote-0027 -->
+`.agents/requirements/ssh-hosts.md` (slice 4),
+`.agents/requirements/remote-host-shell.md` and
+`.agents/requirements/remote-server-login.md`. Tailscale behaviour above
 already covers slices 1-6; below is the contract residue. Where
 ssh-hosts and anyone-ssh-and-invites conflict (server-account
 `~/.ssh`, identity files as server paths, config import reading a

@@ -289,7 +289,7 @@ documented) and does not link KiCad code.
 
 - PRD §5.16: [`../../PRD.md`](../PRD.md) <!-- req:kicad-0031 -->
 - Requirements: [`kicad.md`](kicad.md) <!-- req:kicad-0032 -->
-- Plan: [`../plans/kicad-editor.md`](../plans/kicad-editor.md) <!-- req:kicad-0648 -->
+- Contract: [`kicad-editor.md`](kicad-editor.md) <!-- req:kicad-0648 -->
   (future remainder and sequencing; the implemented contract is
   the Contract sections above)
 - Module contracts: [kicad-board-canvas.md](kicad-board-canvas.md), <!-- req:kicad-0033 -->
@@ -325,7 +325,7 @@ documented) and does not link KiCad code.
 >
 > Contract: the Contract sections in the implemented-requirements
 > header above and the module contracts linked there. Future
-> remainder and sequencing: `.agents/plans/kicad-editor.md`.
+> remainder and sequencing: `.agents/requirements/kicad-editor.md`.
 > Target reference:
 > KiCad 9.x file formats and behaviour; each fixture records the exact KiCad
 > version that produced it.

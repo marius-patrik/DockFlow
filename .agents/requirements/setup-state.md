@@ -161,7 +161,7 @@ dialog.
 
 ## Import / migrate (plan-converted 2026-12-30) <!-- req:setup-state-0025 -->
 
-Converted from `.agents/plans/import-migrate.md` (implemented). <!-- req:setup-state-0026 -->
+Converted from former plan `import-migrate.md` (implemented). <!-- req:setup-state-0026 -->
 Contract for the welcome-surface import card
 (`packages/client/src/components/ImportMigrateCard.tsx`, mounted in
 `EmptyWorkspace` beside the sample-workspace card and setup

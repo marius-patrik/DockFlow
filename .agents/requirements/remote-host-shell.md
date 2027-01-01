@@ -1,6 +1,8 @@
-# Remote host-shell
+# Remote host-shell <!-- req:remote-host-shell-0001 -->
 
-Any SSH server, many per account, no hardcoded host. Auth per host:
+Preserved contract detail (former plan: remote-host-shell.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:remote-host-shell-0002 -->
+
+Any SSH server, many per account, no hardcoded host. Auth per host: <!-- req:remote-host-shell-0003 -->
 `agent` (system ssh-agent/config), `identity-file`, `keychain-key`
 (SSH private key + optional passphrase from a Keychain `key` item),
 `keychain-password` (system-login password from a Keychain `login` item).

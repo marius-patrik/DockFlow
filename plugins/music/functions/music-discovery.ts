@@ -1,5 +1,5 @@
 /**
- * Music slice 15: global search + discovery (.agents/plans/music-app.md).
+ * Music slice 15: global search + discovery (.agents/requirements/music-app.md).
  * Pure logic over the owned library + play history: typo-tolerant ranked
  * search across tracks/albums/artists/playlists, browse-home sections
  * (quick picks, jump back in, made for you, new in library), a local

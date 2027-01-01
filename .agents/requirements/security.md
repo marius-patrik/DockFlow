@@ -102,8 +102,8 @@ specific error raised.
   [ADR-0014 Scramjet browser](../decisions/0014-scramjet-browser-deferred-extension.md),
   [ADR-0020 clipboard](../decisions/0020-clipboard-system.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plans: [browser-keychain-trust-boundary](browser-keychain-trust-boundary.md), <!-- req:security-0026 -->
-  [host-access](../plans/host-access.md),
-  [database-design](../plans/database-design.md)
+- Contracts: [browser-keychain-trust-boundary](browser-keychain-trust-boundary.md), <!-- req:security-0026 -->
+  [host-access](host-access.md),
+  [database-design](database-design.md)
 - Sibling contracts: [auth.md](auth.md), <!-- req:security-0027 -->
   [data-server-api.md](data-server-api.md)

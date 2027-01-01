@@ -63,7 +63,7 @@ Preferences → Keychain: `keychain.autoLockMinutes` and <!-- req:keychain-0014 
 ## Links <!-- req:keychain-0021 -->
 
 - [PRD §5.10](../PRD.md) <!-- req:keychain-0022 -->
-- Plans: [browser/keychain trust boundary](browser-keychain-trust-boundary.md), <!-- req:keychain-0023 -->
+- Contracts: [browser/keychain trust boundary](browser-keychain-trust-boundary.md), <!-- req:keychain-0023 -->
   [passkeys](passkeys.md),
   [login 2FA](../requirements/login-2fa.md)
 - Decisions: [0015 keychain crypto and virtual authenticator](../decisions/0015-keychain-client-crypto-virtual-authenticator.md), <!-- req:keychain-0024 -->

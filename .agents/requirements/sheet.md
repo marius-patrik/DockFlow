@@ -157,7 +157,7 @@ screenshots. Parity boxes flip only on end-to-end verification
 - Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md), <!-- req:sheet-0025 -->
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plan: [sheet-app](../plans/sheet-app.md) (future remainder and <!-- req:sheet-0026 -->
+- Contract: [sheet-app](sheet-app.md) (future remainder and <!-- req:sheet-0026 -->
   sequencing; the implemented contract is the Contract section
   above plus the module contracts)
 - Module requirements: the `sheet-*.md` contracts in this <!-- req:sheet-0027 -->

@@ -74,3 +74,22 @@ button, parameters component filter + link cell + sheet sync paste.
 
 Unit tests for every engine operation; cad-smoke slice-34 checks <!-- req:cad-history-depth-0027 -->
 incl. MCP tool names; i18n EN/CS/SK for new labels.
+
+## Preserved contract detail (former plan: cad-history-depth.md; disposition: preserved) <!-- req:cad-history-depth-0028 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:cad-history-depth-0029 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### CAD history depth (Fusion parity §9, slice 34) <!-- req:cad-history-depth-0030 -->
+
+Contract for closing the §9 remainder that slice 8 left partial. <!-- req:cad-history-depth-0031 -->
+No new dependencies, no profile special cases, server processing
+with panel echo, every procedure auto-MCP under `cad.history.*`.
+
+### Engine `packages/client/src/lib/cad/history-depth.ts` (pure) <!-- req:cad-history-depth-0032 -->
+
+incl. MCP tool names; i18n EN/CS/SK for new labels; Biome clean on <!-- req:cad-history-depth-0033 -->
+touched files; bun-build engine/server/panel. Full tsc/headless
+under parallel load is the standing caveat.

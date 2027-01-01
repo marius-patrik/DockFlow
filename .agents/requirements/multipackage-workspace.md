@@ -1,6 +1,8 @@
-# Multipackage workspace — plan
+# Multipackage workspace — plan <!-- req:multipackage-workspace-0001 -->
 
-Status: **approved 2026-12-29, TODO implementation**
+Preserved contract detail (former plan: multipackage-workspace.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:multipackage-workspace-0002 -->
+
+Status: **approved 2026-12-29, TODO implementation** <!-- req:multipackage-workspace-0003 -->
 (rewritten 2026-12-28 to the decided shape, replacing the
 2026-12-27 coarse apps+engines draft). Nothing has migrated
 except `apps/native` (Tauri, moved 2026-12-28) and the first
@@ -130,8 +132,8 @@ commit-graph lanes, error guidance, stash parsing, commit-message
 validation, blame, optimistic staging, diff request, autofetch
 period) into `plugins/git` (`@dockflow/plugin-git`) importing
 `@dockflow/lib/...` directly, with the shell closure (scroll area
-+ scroll shadow, form recovery, confirm dialog state, milestone
-celebration/success toast, branch-name smart defaults, context-bus
++ scroll shadow, form recovery, confirm dialog state, milestone <!-- req:multipackage-workspace-0004 -->
+celebration/success toast, branch-name smart defaults, context-bus <!-- req:multipackage-workspace-0005 -->
 core contract) moved into `packages/lib` outright; session, the
 typed git/integrations/files/context tRPC API (queryOptions/
 mutationOptions, router shapes asserted at registration),
@@ -210,8 +212,8 @@ validation into the plugin functions; session, the typed
 serviceKeys tRPC API (list query, 5 mutations, pathFilter), the
 imperative vault/items/hibp/shares client (17 procedures by router
 name, names asserted at registration) and the Browser-panel bridge
-+ frame registry reach the panel through a typed keychain-host
-registry the client registers before the panel, bridge host or
++ frame registry reach the panel through a typed keychain-host <!-- req:multipackage-workspace-0006 -->
+registry the client registers before the panel, bridge host or <!-- req:multipackage-workspace-0007 -->
 share-redeem host loads, and the active panel comes from the lib
 shell host. Client keychain inventory 25 → 0. 3d functions tranche (2026-12-30) moved lib/blender
 (111 files) into `plugins/3d` (`@dockflow/plugin-3d`) importing
@@ -490,7 +492,9 @@ Plugin runtime/lifecycle/cooperation contract:
 with any plugin absent, manifest projection, typed services.
 Form follows function.
 
-## Decided shape
+## Decided shape <!-- req:multipackage-workspace-0008 -->
+
+<!-- req:multipackage-workspace-0009 -->
 
 ```text
 apps/
@@ -516,7 +520,7 @@ resourcepacks/
 package.json bun.lock
 ```
 
-Naming settled in the same pass: blender → `3d`, github →
+Naming settled in the same pass: blender → `3d`, github → <!-- req:multipackage-workspace-0010 -->
 `forge`, editor (Monaco) → `code` with Problems folded in,
 kicad → `pcb`, flow → `diagram`, web → `packages/client`,
 server → `packages/server`. `database` plugin is the DB editor;
@@ -526,7 +530,9 @@ the settings engine is in `lib`. `appearance` and `layout`
 plugins own the Appearance and layout-editor panels. Keychain
 exists once, as a plugin. No `core` package, no core- prefixes.
 
-Every package and plugin is:
+Every package and plugin is: <!-- req:multipackage-workspace-0011 -->
+
+<!-- req:multipackage-workspace-0012 -->
 
 ```text
 <name>/
@@ -537,13 +543,15 @@ Every package and plugin is:
   .dev/tests/             unit tests colocated with what they test
 ```
 
-One file per feature. Components and functions, not views and
+One file per feature. Components and functions, not views and <!-- req:multipackage-workspace-0013 -->
 actions. There are no "engine files": domain logic is
 `functions/`, domain UI is `components/`.
 
-## Contracts
+## Contracts <!-- req:multipackage-workspace-0014 -->
 
-### Dependency direction (enforced, not aspirational)
+### Dependency direction (enforced, not aspirational) <!-- req:multipackage-workspace-0015 -->
+
+<!-- req:multipackage-workspace-0016 -->
 
 ```text
 lib                 <- plugins, client, server, resourcepacks
@@ -557,48 +565,48 @@ server              <- nobody (client imports AppRouter type
                        internal at runtime
 ```
 
-Hard edges, each a manifest fact plus a boundary-gate rule:
+Hard edges, each a manifest fact plus a boundary-gate rule: <!-- req:multipackage-workspace-0017 -->
 
-- `client` never depends on `server` runtime code or db.
+- `client` never depends on `server` runtime code or db. <!-- req:multipackage-workspace-0018 -->
   The one sanctioned edge is the type-only `AppRouter` import,
   re-exported from `lib` contracts so the DAG stays clean.
-- `server` never depends on `client`, plugin `components/`,
+- `server` never depends on `client`, plugin `components/`, <!-- req:multipackage-workspace-0019 -->
   or keychain crypto. Keychain is client-only zero-knowledge;
   its `functions/` are pure crypto the client runs, and the
   server manifest simply cannot see them.
-- Plugins never import each other. Cooperation is typed
+- Plugins never import each other. Cooperation is typed <!-- req:multipackage-workspace-0020 -->
   Cordis services/events/contribution points (`inject`,
   optional = degrade when absent); shared contracts live in
   `lib`. This keeps 24 plugins from becoming a second
   monolith while letting them cooperate.
-- `lib` never depends on plugins/client/server. The registry
+- `lib` never depends on plugins/client/server. The registry <!-- req:multipackage-workspace-0021 -->
   types live in `lib`; composition is the generated plugin
   index (manifest projection) plus persisted enable
   state — core imports no plugin, any plugin can be absent.
   Runtime `.data` drop-in plugins are decision D2 there, approved.
-- Resourcepacks are data + translations only. No code imports
+- Resourcepacks are data + translations only. No code imports <!-- req:multipackage-workspace-0022 -->
   from a pack except through the pack's exports map (profile,
   layout, theme, icons, keybindings, context-menu, language
   resources), validated against `lib` schemas at load.
 
-### Plugin contract
+### Plugin contract <!-- req:multipackage-workspace-0023 -->
 
-Each plugin declares, in one manifest file in `lib` types:
+Each plugin declares, in one manifest file in `lib` types: <!-- req:multipackage-workspace-0024 -->
 
-- panels (id, title key, icon, lazy component import),
-- toolbar/context-menu/omnibar/keybinding contributions,
-- settings schema fragment (keys namespaced by plugin),
-- server functions exposed as tRPC procedures, auto-projected
+- panels (id, title key, icon, lazy component import), <!-- req:multipackage-workspace-0025 -->
+- toolbar/context-menu/omnibar/keybinding contributions, <!-- req:multipackage-workspace-0026 -->
+- settings schema fragment (keys namespaced by plugin), <!-- req:multipackage-workspace-0027 -->
+- server functions exposed as tRPC procedures, auto-projected <!-- req:multipackage-workspace-0028 -->
   to MCP with the same permissions/confirmation gates
   (entire-API-as-MCP rule; tool count is a migration gate),
-- resourcepack layer kinds it consumes, if any.
+- resourcepack layer kinds it consumes, if any. <!-- req:multipackage-workspace-0029 -->
 
-Processing stays server-side (binding rule): plugin
+Processing stays server-side (binding rule): plugin <!-- req:multipackage-workspace-0030 -->
 `functions/` run on the server; `components/` render and send
 edits. Exceptions stay exactly the existing ones: keychain
 crypto and UI state on the client.
 
-Exports maps expose subpaths (`./components/*`,
+Exports maps expose subpaths (`./components/*`, <!-- req:multipackage-workspace-0031 -->
 `./functions/*`), never a mega-barrel `index.ts` re-exporting
 everything — barrels defeat tree-shaking and bloat the bundle.
 Source-first in phase 1: exports point at TypeScript source,
@@ -609,9 +617,9 @@ types, server/plugin-functions the reverse — that split alone
 catches a class of client/server leaks the single config
 cannot.
 
-### Resourcepacks and translations
+### Resourcepacks and translations <!-- req:multipackage-workspace-0032 -->
 
-Each pack is a package under root `resourcepacks/` (today:
+Each pack is a package under root `resourcepacks/` (today: <!-- req:multipackage-workspace-0033 -->
 `.data/resourcepacks/<pack>/`), carrying its profiles,
 layouts, themes, icons, keybindings, context-menu layers —
 and its own translations per language, so UI text can differ
@@ -626,9 +634,9 @@ every pack's en keys against the dockflow pack; cs/sk may lag
 en in non-dockflow packs only via the fallback, never via
 missing-key rendering.
 
-### Workspace mechanics
+### Workspace mechanics <!-- req:multipackage-workspace-0034 -->
 
-Bun workspaces (already package manager + runtime; no new
+Bun workspaces (already package manager + runtime; no new <!-- req:multipackage-workspace-0035 -->
 tool): root `package.json` holds `workspaces`
 (`apps/*`, `packages/*`, `plugins/*`, `resourcepacks/*`), the
 catalog (single version source for every dep used by 2+
@@ -661,7 +669,9 @@ batcher/integrator landing mechanism.
 Turborepo vs moon is a phase-2 spike against the real graph,
 only if affected/cached runs measurably matter.
 
-## Current → target mapping
+## Current → target mapping <!-- req:multipackage-workspace-0036 -->
+
+<!-- req:multipackage-workspace-0037 -->
 
 | Today | Target |
 | --- | --- |
@@ -673,7 +683,7 @@ only if affected/cached runs measurably matter.
 | `.data/resourcepacks/<pack>` + `packages/client/src/i18n/{en,cs,sk}` strings | `resourcepacks/<pack>` (strings split per pack) |
 | `.dev/scripts/`, `.dev/ops/`, `.dev/tests/acceptance`, `.agents/` | stay root |
 
-Plugin inventory (24) covers every current panel
+Plugin inventory (24) covers every current panel <!-- req:multipackage-workspace-0038 -->
 (`PANEL_IDS` in `packages/client/src/lib/layout/panel-ids.ts`): explorer
 (files), git, forge (github), diagram (flow), database
 (data), agent, browser, keychain, document, image, slide,
@@ -689,9 +699,9 @@ exist: the phase-0 inventory script must account for 100% of
 `packages/client/src/` files before the first move, and its unmapped count is
 a gate that only shrinks.
 
-## Migration (strangler, each step shippable)
+## Migration (strangler, each step shippable) <!-- req:multipackage-workspace-0039 -->
 
-Ground rules for every step: branch off `dev`, one package
+Ground rules for every step: branch off `dev`, one package <!-- req:multipackage-workspace-0040 -->
 per merge, `git mv` to preserve history, import codemod in
 the same commit as the move, dependency assignment derived
 from an import scan of the moved files (not by hand), full
@@ -705,7 +715,7 @@ zero + client tested); inside the programme, short
 announced windows cover steps 1 and 5, other work keeps
 landing, and plugin extraction rides touch order.
 
-0. **Prep, no moves.** Inventory script mapping every `packages/client/src/`
+0. **Prep, no moves.** Inventory script mapping every `packages/client/src/` <!-- req:multipackage-workspace-0041 -->
    file to its target package (unmapped = 0 required) — landed as
    `.dev/scripts/package-inventory.ts` + unit gate (3,719 files,
    unmapped 0, all 24 plugins counted; new domain segments fail
@@ -715,7 +725,7 @@ landing, and plugin extraction rides touch order.
    codemod + dep-assignment scripts in `.dev/scripts/`;
    import-boundaries extended to package names; known leaks
    (`lib → store/components/i18n` edges) given proper homes.
-1. **Workspace skeleton.** Root workspaces + catalog with the
+1. **Workspace skeleton.** Root workspaces + catalog with the <!-- req:multipackage-workspace-0042 -->
    current single package still in place. Prove `bun
    install`, CI, the desktop host scaffold (`.dev/ops/host/`),
    and the worktree flow survive workspaces before anything
@@ -725,32 +735,32 @@ landing, and plugin extraction rides touch order.
    links are symlinks inside `node_modules`, a symlinked root
    may resolve packages back to the main checkout. Fallback is
    per-worktree `bun install` from cache, measured.
-2. **`packages/lib`, in substeps.** Contracts + settings
+2. **`packages/lib`, in substeps.** Contracts + settings <!-- req:multipackage-workspace-0043 -->
    schema first, then ui primitives/tokens/vendor, then i18n
    init, then shell (layout/toolbar/context/keybindings/
    theme). Shell is the most coupled; it goes last inside
    lib, after its dependencies are already in lib. CSS order
    and Tailwind `@source` are the risk: screenshot-diff the
    shell each substep.
-3. **`resourcepacks/*`.** Move `.data/resourcepacks/<pack>`
+3. **`resourcepacks/*`.** Move `.data/resourcepacks/<pack>` <!-- req:multipackage-workspace-0044 -->
    to root `resourcepacks/<pack>` as packages; split
    `packages/client/src/i18n` strings into the dockflow pack, other packs
    inherit via fallback until they override. Profile loading
    resolves by package exports, not relative paths. Pack ids
    and persisted keys unchanged.
-4. **`packages/server`.** `packages/server/src` + `packages/client/src/db` move;
+4. **`packages/server`.** `packages/server/src` + `packages/client/src/db` move; <!-- req:multipackage-workspace-0045 -->
    entry point, drizzle config, .dev/ops/host paths updated;
    MCP tool count before = after; health + one procedure per
    domain verified. Native deps (pg, sharp, dugite,
    embedded-postgres, parcel watcher) get their honest
    manifest here.
-5. **`packages/client`.** App shell, registry, Rsbuild
+5. **`packages/client`.** App shell, registry, Rsbuild <!-- req:multipackage-workspace-0046 -->
    config, `public/`, index.css move. Unextracted panels
    stay temporarily under `client` and leave one by one in
    step 6; the registry imports plugin components as they
    land. `apps/native` frontendDist updated and Mac build
    verified.
-6. **Plugins, one merge each.** Pilot first: `pdf`
+6. **Plugins, one merge each.** Pilot first: `pdf` <!-- req:multipackage-workspace-0047 -->
    (self-contained panel + lib, clear boundaries) end to end,
    retrospective, then `keychain` (proves the client-only
    boundary), then touch order for the rest, heaviest last:
@@ -758,86 +768,86 @@ landing, and plugin extraction rides touch order.
    3d/cad/pcb (WASM/native workers, parity checklists).
    Each extraction moves panel + domain lib + domain server
    procedures together — a plugin is never half-moved.
-7. **Cleanup.** `@/` alias deleted, shims at zero, `packages/client/src/`
+7. **Cleanup.** `@/` alias deleted, shims at zero, `packages/client/src/` <!-- req:multipackage-workspace-0048 -->
    gone, boundary baseline zero for client/server/keychain
    edges, Knip ignores shrunk, docs/AGENTS/PRD updated.
-8. **Phase 2.** Task-runner spike,
+8. **Phase 2.** Task-runner spike, <!-- req:multipackage-workspace-0049 -->
    declaration emit/project references if typecheck still
    hurts, third-party plugin loading, cli/mcp apps if wanted.
 
-Rough sizing in merges, not calendar: prep 2–3, skeleton 1,
+Rough sizing in merges, not calendar: prep 2–3, skeleton 1, <!-- req:multipackage-workspace-0050 -->
 lib 4–6, resourcepacks 2, server 2, client 2, pilot 2, each
 further plugin 1 (23), cleanup 1–2. Total ≈ 40 merges spread
 over normal work. That is the honest cost of 24 plugins;
 the payoff is dependency ownership, affected-only typecheck,
 and agent slices that stop colliding in one manifest.
 
-## Gates (every step, no exceptions)
+## Gates (every step, no exceptions) <!-- req:multipackage-workspace-0051 -->
 
-- Package typecheck + full typecheck (heavy-gate), unit
+- Package typecheck + full typecheck (heavy-gate), unit <!-- req:multipackage-workspace-0052 -->
   tests colocated with moved code, Biome, Knip, boundary
   script, bundle size measured and reported (no arbitrary
   budgets), verify, health green, headless root +
   the moved panel actually rendering (panels, not just
   shell), hard-reload note for the maintainer.
-- Singleton check: react/zustand/i18next resolve to one path
+- Singleton check: react/zustand/i18next resolve to one path <!-- req:multipackage-workspace-0053 -->
   per app. Install-from-clean check in CI for steps touching
   native deps. MCP tool count and panel list identical
   before/after steps 4–6.
-- Import scan proves the moved package's manifest: every
+- Import scan proves the moved package's manifest: every <!-- req:multipackage-workspace-0054 -->
   imported dep declared, every declared dep imported.
-- Docs same-change: this plan's step status, AGENTS.md
+- Docs same-change: this plan's step status, AGENTS.md <!-- req:multipackage-workspace-0055 -->
   architecture, the PLAN TODO rows for this plan,
   ops/CI paths.
 
-## Risks and mitigations
+## Risks and mitigations <!-- req:multipackage-workspace-0056 -->
 
-- **Duplicate singletons** (React, zustand, i18next) via
+- **Duplicate singletons** (React, zustand, i18next) via <!-- req:multipackage-workspace-0057 -->
   linker giving two copies → broken hooks/context. Catalog
   pins + linker spike in step 1 + singleton gate.
-- **Worktree flow breaks** (symlinked `node_modules`, slot
+- **Worktree flow breaks** (symlinked `node_modules`, slot <!-- req:multipackage-workspace-0058 -->
   allocator, integrator assumptions). Step-1 spike before
   moves; per-worktree install fallback measured.
-- **Path-relative runtime lookups** (profiles, settings,
+- **Path-relative runtime lookups** (profiles, settings, <!-- req:multipackage-workspace-0059 -->
   pandoc/typst binaries, scramjet assets, data mirrors)
   silently miss after moves. Resolve via package exports /
   `import.meta.resolve`; grep gate for `../` escapes from
   packages; health + headless + one document conversion in
   every step's gate.
-- **Plugin-to-plugin coupling** recreating the monolith.
+- **Plugin-to-plugin coupling** recreating the monolith. <!-- req:multipackage-workspace-0060 -->
   Hard rule above: shared part moves to `lib` first;
   boundary gate fails on plugin→plugin imports, no baseline.
-- **Client/server leaks** through plugin `functions/`
+- **Client/server leaks** through plugin `functions/` <!-- req:multipackage-workspace-0061 -->
   importing DOM or `components/` importing Bun/pg. Split
   tsconfigs + exports subpaths + boundary gate.
-- **CSS/Tailwind drift**: `@source` lines, index.css import
+- **CSS/Tailwind drift**: `@source` lines, index.css import <!-- req:multipackage-workspace-0062 -->
   order, vendor exemptions. Visual baseline + shell
   screenshot diff in steps 2, 3, 5.
-- **Bundle regressions** from barrels. Subpath exports, no
+- **Bundle regressions** from barrels. Subpath exports, no <!-- req:multipackage-workspace-0063 -->
   mega-barrels; bundle size measured per step.
-- **Translation drift** across packs. En-key parity gate
+- **Translation drift** across packs. En-key parity gate <!-- req:multipackage-workspace-0064 -->
   against dockflow pack; fallback chain tested; missing key
   renders fallback, never the raw key, in any pack/language.
-- **Persisted-state breakage**: profile ids, settings keys,
+- **Persisted-state breakage**: profile ids, settings keys, <!-- req:multipackage-workspace-0065 -->
   layout records, panel ids are frozen during migration;
   a rename is a separate data migration, never a side
   effect of a file move.
-- **Agent contention**: parity slices landing in old paths
+- **Agent contention**: parity slices landing in old paths <!-- req:multipackage-workspace-0066 -->
   mid-extraction. Touch-order extraction, rerunnable
   codemod, the integrator serialises landing, short windows
   for steps
   1 and 5. Pre-rewrite branches cherry-pick, never merge.
-- **Lockfile/catalog drift**: one lockfile, catalog for
+- **Lockfile/catalog drift**: one lockfile, catalog for <!-- req:multipackage-workspace-0067 -->
   shared deps, Renovate updated to workspace paths.
-- **God-files** (`layout.ts`, `index.css`, part-* splits)
+- **God-files** (`layout.ts`, `index.css`, part-* splits) <!-- req:multipackage-workspace-0068 -->
   move as-is; splitting them is separate work, not smuggled
   into a move commit. Mutable module state across part-*
   files stays a known constraint (state-object refactor
   first where needed).
 
-## Rollback
+## Rollback <!-- req:multipackage-workspace-0069 -->
 
-Every step is one direct-push batch on `dev` with no data
+Every step is one direct-push batch on `dev` with no data <!-- req:multipackage-workspace-0070 -->
 migration, no persisted-key change, and no schema change,
 so rollback is `git revert` of that batch — the previous
 state is a working
@@ -851,22 +861,24 @@ so a bad step cannot reach a release. The one irreversible
 surface is none: package names are private and unpublished,
 pack ids unchanged, `apps/native` already moved and proven.
 
-## Decisions
+## Decisions <!-- req:multipackage-workspace-0071 -->
 
-Decision: the tree above, plugins not
+Decision: the tree above, plugins not <!-- req:multipackage-workspace-0072 -->
 packages for domains, components/functions, one file per
 feature, db in server, contracts in lib, translations per
 resourcepack, i18n init in lib, no cli/mcp apps for now,
 renames (3d/forge/code/pcb/diagram, Problems into code).
 
-Still open, needed before step 1:
+Still open, needed before step 1: <!-- req:multipackage-workspace-0073 -->
 
-Review verdict: the tree, contracts and strangler order
+Review verdict: the tree, contracts and strangler order <!-- req:multipackage-workspace-0074 -->
 are sound; the cost is honest (~40 merges) and every step
 reverts cleanly. The two real risks are the linker
 (singletons/worktree flow) and agent contention, both
 gated by spikes before moves. Nothing starts until the
 freeze lifts and the maintainer approves.
+
+<!-- req:multipackage-workspace-0075 -->
 
 | # | Decision | Options | Recommendation | While deferred |
 |---|---|---|---|---|
@@ -876,28 +888,28 @@ freeze lifts and the maintainer approves.
 | D4 | Third-party plugins/packs | In-tree only / runtime drop-in | **Runtime user-editable drop-in plugins in `.data` from the start; no marketplace, sandbox or signing gate** | Same decision as Cordis D2 |
 | — | Whole plan | Approve / defer / reject | **Approved 2026-12-29** | TODO implementation |
 
-Sequencing: Cordis spike/facade rides steps 0-2 and its
+Sequencing: Cordis spike/facade rides steps 0-2 and its <!-- req:multipackage-workspace-0076 -->
 pilot is step 6's pilot (one programme, two plans). Deep
 links (HTTPS form) and host update (manifest + server
 apply) are independent and can land before step 1; host
 update's staging layout must stay path-agnostic so the
 step-4 server move does not strand it.
 
-## Acceptance criteria
+## Acceptance criteria <!-- req:multipackage-workspace-0077 -->
 
-- Clean-checkout `bun install`; dev stack, health, headless
+- Clean-checkout `bun install`; dev stack, health, headless <!-- req:multipackage-workspace-0078 -->
   panels, e2e green; desktop live client loads; native
   build verified on Mac/CI.
-- Tree exactly as decided; `packages/client/src/` and `@/` gone; every file
+- Tree exactly as decided; `packages/client/src/` and `@/` gone; every file <!-- req:multipackage-workspace-0079 -->
   accounted for by the inventory gate.
-- Per-package affected typecheck works; full typecheck no
+- Per-package affected typecheck works; full typecheck no <!-- req:multipackage-workspace-0080 -->
   longer OOMs under normal parallel load (measured).
-- Boundary gate enforces the DAG with zero baseline for
+- Boundary gate enforces the DAG with zero baseline for <!-- req:multipackage-workspace-0081 -->
   client/server/keychain/plugin→plugin edges.
-- Bundle size and latency measured and reported, no
+- Bundle size and latency measured and reported, no <!-- req:multipackage-workspace-0082 -->
   regression left unexplained; MCP tool count
   and panel list identical to pre-migration.
-- Every dependency has exactly one owning package (shared
+- Every dependency has exactly one owning package (shared <!-- req:multipackage-workspace-0083 -->
   via catalog); Knip ignore list shrunk, not grown.
-- Each resourcepack loads with its own translations;
+- Each resourcepack loads with its own translations; <!-- req:multipackage-workspace-0084 -->
   fallback chain verified per pack/language.

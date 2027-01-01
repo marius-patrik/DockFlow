@@ -253,7 +253,7 @@ These picks are settled and in code; they are not open decisions. <!-- req:photo
 > not obvious (e.g. `— verified 2026-12-27 vs PSD fixture`).
 >
 > Contract: the Implemented requirements section above. Future
-> remainder and sequencing: `.agents/plans/photoshop-editor.md`.
+> remainder and sequencing: `.agents/requirements/photoshop-editor.md`.
 > Items naming Adobe
 > cloud/AI services are parity targets served by Dockflow equivalents
 > (server models/services), verified by behaviour, not by Adobe branding.

@@ -15,6 +15,14 @@
  * Re-run with --write after rebasing onto the plans-conversion contracts
  * (#1597-#1602): the strip is a derivation over whatever text lands.
  *
+ * Preserved contract detail is exempt: from a
+ * `disposition: preserved` marker to the end of the file, the text is
+ * the former plan contract carried verbatim (evidence that deleting
+ * the plans directory lost nothing), so its historical counts and
+ * paths are part of the preserved record, not a current row
+ * restating them. Preserved detail is therefore a terminal section;
+ * current rows above the marker stay fully gated.
+ *
  *   bun .dev/scripts/requirements-detail.ts          # gate (check only)
  *   bun .dev/scripts/requirements-detail.ts --write  # strip in place
  */
@@ -50,13 +58,24 @@ const ROW_PATTERNS: { kind: string; pattern: RegExp }[] = [
 const PROSE_COUNT =
   /\b\d+\s+(?:checked|open|items|boxes)\b|\b\d+\s*\/\s*\d+\s+(?:checked|open)\b|parity\s+\d+\s*→\s*\d+\s+checked/i;
 
+const PRESERVED_MARKER = /disposition: preserved\b/;
+
+/** First line index of the preserved contract detail, or Infinity. */
+function preservedStart(lines: string[]): number {
+  const index = lines.findIndex((line) => PRESERVED_MARKER.test(line));
+  return index === -1 ? Number.POSITIVE_INFINITY : index;
+}
+
 export function detailFindings(
   file: string,
   text: string,
   pathExists: (candidate: string) => boolean,
 ): DetailFinding[] {
   const findings: DetailFinding[] = [];
-  text.split('\n').forEach((line, index) => {
+  const lines = text.split('\n');
+  const preserved = preservedStart(lines);
+  lines.forEach((line, index) => {
+    if (index >= preserved) return;
     if (ROW.test(line)) {
       for (const { kind, pattern } of ROW_PATTERNS) {
         if (pattern.test(line))
@@ -143,7 +162,10 @@ export function stripChecklistDetail(
   text: string,
   resolve: (candidate: string) => string | null,
 ): string {
-  const lines = text.split('\n').map((line) => {
+  const sourceLines = text.split('\n');
+  const preserved = preservedStart(sourceLines);
+  const lines = sourceLines.map((line, index) => {
+    if (index >= preserved) return line;
     if (ROW.test(line)) return stripRowDetail(line);
     // Slice-log prose (photoshop header): keep the honest scope, drop
     // the slice/date/count framing.
@@ -170,7 +192,9 @@ export function stripChecklistDetail(
     }
     return line;
   });
-  return fixDeadPaths(lines.join('\n'), resolve).replace(/\n{3,}/g, '\n\n');
+  const head = fixDeadPaths(lines.slice(0, preserved).join('\n'), resolve);
+  const tail = lines.slice(preserved).join('\n');
+  return (tail ? `${head}\n${tail}` : head).replace(/\n{3,}/g, '\n\n');
 }
 
 function buildResolver(root: string): (candidate: string) => string | null {

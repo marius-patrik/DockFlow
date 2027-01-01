@@ -315,7 +315,7 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0024 stacking themes/profiles](../decisions/0024-stacking-themes-profiles.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plan: [illustrator-editor](../plans/illustrator-editor.md) <!-- req:illustrator-0026 -->
+- Contract: [illustrator-editor](illustrator-editor.md) <!-- req:illustrator-0026 -->
   (future remainder and sequencing; the implemented contract is
   the Contract sections above)
 - Sibling contracts: [shell.md](shell.md), [image.md](image.md) <!-- req:illustrator-0027 -->
@@ -339,7 +339,7 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 >
 > Contract: the Contract sections in the implemented-requirements
 > header above. Future remainder and sequencing:
-> `.agents/plans/illustrator-editor.md`.
+> `.agents/requirements/illustrator-editor.md`.
 
 ## Architecture (maintainer rule) <!-- req:illustrator-0031 -->
 
@@ -358,7 +358,7 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
   server-originated changes (co-author edits, trace/effect results,
   recolour). Conflicts resolve server-side; the client never silently
   diverges. Latency tiers per interaction class are contracted in
-  `.agents/plans/illustrator-editor.md`.
+  `.agents/requirements/illustrator-editor.md`.
 - Corollaries: offline = queued edits replayed on reconnect (no local-only <!-- req:illustrator-0036 -->
   document engine); large documents stream scene-graph diffs from the
   server; fonts, colour books, brush/symbol/swatch libraries, and effect

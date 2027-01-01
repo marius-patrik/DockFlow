@@ -281,7 +281,7 @@ only when every clause verifies (ADR-0022).
 - Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md), <!-- req:image-0029 -->
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plan: [photoshop-editor](../plans/photoshop-editor.md) (future <!-- req:image-0032 -->
+- Contract: [photoshop-editor](photoshop-editor.md) (future <!-- req:image-0032 -->
   remainder and sequencing; the implemented contract is in
   [photoshop.md](photoshop.md))
 - Module requirements: [image-detail-verification](image-detail-verification.md), <!-- req:image-0030 -->

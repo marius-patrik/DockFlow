@@ -1,11 +1,13 @@
-# Plan + contract: Slide app (PowerPoint parity)
+# Plan + contract: Slide app (PowerPoint parity) <!-- req:slide-app-0001 -->
 
-the maintainer chose custom Slide editor + PptxGenJS export + pptx parser import
+Preserved contract detail (former plan: slide-app.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:slide-app-0002 -->
+
+the maintainer chose custom Slide editor + PptxGenJS export + pptx parser import <!-- req:slide-app-0003 -->
 (2026-12-27). Checklist: `.agents/requirements/slide.md` (596 items).
 
-## Contract
+## Contract <!-- req:slide-app-0004 -->
 
-Deck model (`plugins/slide/functions/slide-model.ts`, shared client/server, zod-validated):
+Deck model (`plugins/slide/functions/slide-model.ts`, shared client/server, zod-validated): <!-- req:slide-app-0005 -->
 `SlideDeck { title, widthIn, heightIn, theme, footerText, showSlideNumber,
 showFooter, showDate, slides[] }`,
 `Slide { id, background, notes, layout, hidden, transition, shapes[] }`,
@@ -18,7 +20,7 @@ star, table, chart. Coordinates are inches, origin top-left — the PPTX unit.
 Every field added after slice 1 carries a zod default/prefault, so decks
 saved by older builds parse unchanged (smoke-tested).
 
-Layouts/themes/sizes (`plugins/slide/functions/slide-layouts.ts`): 8 layouts (title,
+Layouts/themes/sizes (`plugins/slide/functions/slide-layouts.ts`): 8 layouts (title, <!-- req:slide-app-0006 -->
 title-content, two-content, section, title-only, blank, comparison,
 picture-caption), 6 built-in themes, 6 slide-size presets.
 `createSlideFromLayout` themes + scales placeholders;
@@ -28,7 +30,7 @@ section bands deck-wide. Pure deck operations (duplicate, arrange, align,
 find/replace, table/chart factories, visible-slide list) live in
 `plugins/slide/functions/slide-operations.ts`.
 
-Server (`packages/server/src/presentations.ts`, tRPC `presentations.*`, therefore
+Server (`packages/server/src/presentations.ts`, tRPC `presentations.*`, therefore <!-- req:slide-app-0007 -->
 MCP tools `dockflow_presentations_*` automatically):
 list/get/create/update/delete (per-account Postgres `presentations`,
 deck JSON, optimistic-concurrency `baseUpdatedAt`), `exportPptx`
@@ -39,7 +41,7 @@ geometry/fill/line/font/underline/strike/hyperlink/alt-text, pictures,
 tables, charts, speaker notes, hidden slides, transitions and entrance
 animations; returns deck, optionally saved).
 
-Client (`plugins/slide/components/SlidePanel.tsx`, panel id `slide`, orchestration only;
+Client (`plugins/slide/components/SlidePanel.tsx`, panel id `slide`, orchestration only; <!-- req:slide-app-0008 -->
 split sections in `plugins/slide/components/slide/`: `SlideCanvas` (incl. Draw Table
 overlay), `SlideThumbnail`, `SlideShapeView` (every shape kind incl.
 table/chart), `SlideInspector` hosting the File/Insert/Font/Paragraph/
@@ -58,11 +60,11 @@ Present mode: hidden slides skipped, per-slide transitions, click-stepped
 entrance animations, auto-advance timings, black/white screen (B/W),
 Home/End/PageUp/PageDown navigation.
 
-Slice 1 parity scope: blank deck, add/duplicate/delete/reorder slides,
+Slice 1 parity scope: blank deck, add/duplicate/delete/reorder slides, <!-- req:slide-app-0009 -->
 text/shape/image insertion, move/resize, formatting basics, notes,
 background, present mode, pptx import/export round-trip.
 
-Slice 2 parity scope: layouts + themes + slide sizes, transitions
+Slice 2 parity scope: layouts + themes + slide sizes, transitions <!-- req:slide-app-0010 -->
 (fade/push/wipe/zoom/dissolve/split, duration, advance on click/after,
 apply to all, thumbnail star, pptx round-trip), entrance animations
 (appear/fade/fly-in/zoom/wipe, on-click/with/after, duration/delay, pptx
@@ -77,7 +79,7 @@ gridlines/snap, notes/hyperlink/chart/table/transition/animation pptx
 round-trip verified by `.dev/scripts/slide-smoke.ts`. Everything else stays
 unchecked in the parity list.
 
-Slice 3 parity scope: built-in template gallery (6 templates, Business/
+Slice 3 parity scope: built-in template gallery (6 templates, Business/ <!-- req:slide-app-0011 -->
 Education/Creative categories, search; `plugins/slide/functions/slide-templates.ts`,
 server `presentations.templates`/`createFromTemplate`, File menu submenu),
 Save a Copy (`presentations.duplicate` by id or current deck), delete
@@ -85,7 +87,7 @@ slide(s) and reset slide to layout defaults (placeholder text preserved),
 deck statistics (`presentations.statistics`: slides/hidden/shapes/words/
 notes/tables/charts/images). All auto-MCP; verified by slide-smoke.
 
-Slice 4 parity scope (§1 File / Backstage depth): document properties
+Slice 4 parity scope (§1 File / Backstage depth): document properties <!-- req:slide-app-0012 -->
 (author, subject, keywords, comments, category, status, company) on the
 deck model with zod defaults, round-tripped through PPTX core properties
 (export via PptxGenJS fields, import from docProps/core.xml + app.xml);
@@ -107,7 +109,7 @@ All new procedures auto-MCP. No new dependencies, no DB schema change
 (properties/final/pin live in deck JSON). Panel surface:
 plugins/slide/components/slide/SlideFileSection.tsx in the inspector sidebar.
 
-Slice 11 parity scope (§4 Draw): ink shapes on the deck model
+Slice 11 parity scope (§4 Draw): ink shapes on the deck model <!-- req:slide-app-0013 -->
 (kind 'ink', points in inches with pressure/tilt/time, tool
 pen/highlighter/pencil, width, colour, opacity, dash); pure engine
 plugins/slide/functions/slide-ink.ts (RDP simplify, bounds, hit-test, stroke/point

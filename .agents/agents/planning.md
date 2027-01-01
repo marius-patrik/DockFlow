@@ -23,14 +23,14 @@ writes the code and never dispatches.
 
 - The maintainer's confirmed task, interpreted back exactly first.
 - `.agents/PRD.md`, `.agents/requirements/`, `.agents/decisions/`,
-  existing plans in `.agents/plans/`, and the owning issue.
+  existing contracts in `.agents/requirements/`, and the owning issue.
 - Live code and live state, read before planning against them.
 
 ## Outputs
 
 - The owning issue holding the full plan, acceptance criteria and
   current progress.
-- A plan in `.agents/plans/` for anything bigger than one unit:
+- A live plan in the owning GitHub issue for anything bigger than one unit:
   types, APIs, schemas, persistence, migration, hook interfaces.
 - Task briefs per unit (`.agents/templates/task-brief.md`), each one
   closable deliverable with owned globs, forbidden globs, done

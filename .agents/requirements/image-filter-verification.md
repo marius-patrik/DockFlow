@@ -67,3 +67,22 @@ Procedures (auto-MCP): `image.filterCatalogue`, `image.verifyFilters`, <!-- req:
 `image.filterProbe`. Panel: Filter gallery & verification section
 (search, apply destructive/smart to active layer, verify-all evidence);
 the existing filter select lists the full catalogue.
+
+## Preserved contract detail (former plan: image-filter-verification.md; disposition: preserved) <!-- req:image-filter-verification-0025 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:image-filter-verification-0026 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### Image slice 20 — filter-by-filter verification (§35) <!-- req:image-filter-verification-0027 -->
+
+Contract for Photoshop parity §35 (`.agents/requirements/photoshop.md`): every named <!-- req:image-filter-verification-0028 -->
+filter exists as a real server pixel engine, runs destructively and as a
+smart filter, and is verified against a deterministic reference image.
+
+`packages/client/src/lib/image-filter-catalogue.ts` is the single source of truth: <!-- req:image-filter-verification-0029 -->
+
+  Sketch, Texture, Workspaces) with `[id, label]` entries — 113 filters. <!-- req:image-filter-verification-0030 -->
+
+not pixel-identical output. Compound §35 boxes stay unchecked. <!-- req:image-filter-verification-0031 -->

@@ -76,3 +76,24 @@ panel callback.
 ## Verification <!-- req:kicad-view3d-models-0019 -->
 
 Unit tests `.dev/tests/unit/kicad-view3d.test.ts`; smoke checks in `.dev/scripts/kicad-smoke.ts`. <!-- req:kicad-view3d-models-0020 -->
+
+## Preserved contract detail (former plan: kicad-view3d-models.md; disposition: preserved) <!-- req:kicad-view3d-models-0021 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:kicad-view3d-models-0022 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### KiCad 3D viewer models & presentation (PCB slice 41, parity §6) <!-- req:kicad-view3d-models-0023 -->
+
+Contract for the §6 remainder. Slice 11 shipped the box scene <!-- req:kicad-view3d-models-0024 -->
+(`plugins/pcb/functions/view3d.ts`), orbit canvas, collisions, glTF/VRML export.
+This slice adds real footprint models and presentation controls.
+
+- Curved STEP surfaces (cylinders, B-splines) tessellate only where a <!-- req:kicad-view3d-models-0025 -->
+  polygonal bound exists; full OCCT tessellation is the CAD stack's
+  job, not duplicated here.
+- `quality` mode approximates raytraced look (shadows/AO/specular); <!-- req:kicad-view3d-models-0026 -->
+  no path tracing.
+- Model library content bundle remains §11; resolution covers paths <!-- req:kicad-view3d-models-0027 -->
+  present in the workspace.

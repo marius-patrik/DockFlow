@@ -89,7 +89,7 @@ UI screenshots; the client smoke covers panel rendering.
   [ADR-0026 global toolbar](../decisions/0026-global-toolbar-focused-target.md)
 - Contracts: [vscode.md §31.6](vscode.md#316-terminal-profiles-and-shell-integration), <!-- req:terminal-0024 -->
   [repo-selector](../requirements/repo-selector.md) (new-terminal
-  working directory), [ssh-hosts](../plans/ssh-hosts.md)
+  working directory), [ssh-hosts](ssh-hosts.md)
   (remote hosts)
 - Sibling contracts: [shell.md](shell.md), [problems.md](problems.md), <!-- req:terminal-0025 -->
   [remote.md](remote.md)
