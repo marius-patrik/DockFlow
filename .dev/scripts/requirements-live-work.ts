@@ -441,7 +441,12 @@ if (import.meta.main) {
         ...distillIssueBody(issue.body ?? ''),
       }))
       .sort((a, b) => a.number - b.number);
-    writeFileSync(path.join(root, SNAPSHOT), `${JSON.stringify(snapshot, null, 1)}\n`);
+    // Biome format: short label arrays stay on one line.
+    const rendered = JSON.stringify(snapshot, null, 2).replace(
+      /"labels": \[\n\s+("[^"]*"(?:,\n\s+"[^"]*")*)\n\s+\]/g,
+      (_whole, items: string) => `"labels": [${items.replace(/,\n\s+/g, ', ')}]`,
+    );
+    writeFileSync(path.join(root, SNAPSHOT), `${rendered}\n`);
   }
   const issues = JSON.parse(readFileSync(path.join(root, SNAPSHOT), 'utf8')) as LiveIssue[];
   const findings = liveWorkFindings(issues);
