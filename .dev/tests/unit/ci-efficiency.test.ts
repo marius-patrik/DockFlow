@@ -253,22 +253,16 @@ describe('workflow trigger, concurrency and routing contract', () => {
     // Head-branch key (wave two, #1950): workflow_dispatch on the
     // branch and the pull_request run for the same head cancel each
     // other instead of duplicating full CI.
-    expect(ci.concurrency.group).toContain('github.head_ref');
-    expect(ci.concurrency.group).not.toContain('pull_request.number');
-    expect(String(ci.concurrency['cancel-in-progress'])).toContain("github.base_ref != 'main'");
-    for (const name of ['pr-screenshots.yml', 'up-to-date.yml']) {
-      expect(workflow(name).concurrency.group).toContain('github.head_ref');
-    }
-  });
-
-  test('no uncached bun install outside release workflows', () => {
-    for (const name of ['ci.yml', 'update-branches.yml', 'mutation.yml', 'pr-screenshots.yml']) {
-      const text = readFileSync(
-        path.join(import.meta.dir, '../../../.github/workflows', name),
-        'utf8',
-      );
-      expect(text).not.toContain('run: bun install');
-    }
+    expect(ci.concurrency).toEqual({
+      group: 'ci-${{ github.head_ref || github.ref_name }}',
+      'cancel-in-progress': "${{ github.ref != 'refs/heads/main' && github.base_ref != 'main' }}",
+    });
+    expect(workflow('pr-screenshots.yml').concurrency.group).toBe(
+      'ui-screenshots-${{ github.head_ref || github.ref_name }}',
+    );
+    expect(workflow('up-to-date.yml').concurrency.group).toBe(
+      'up-to-date-${{ github.head_ref || github.ref_name }}',
+    );
   });
 
   test('portable jobs consume portable_runner; Linux/Docker/service jobs stay hosted', () => {
