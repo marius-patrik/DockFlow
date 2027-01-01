@@ -11,14 +11,14 @@
   ],
   "totals": {
     "files": 280,
-    "rows": 24183,
+    "rows": 24184,
     "byKind": {
       "frontmatter": 19,
       "heading": 2558,
       "checkbox": 9530,
       "bullet": 4427,
       "numbered": 414,
-      "prose": 1792,
+      "prose": 1793,
       "quote": 40,
       "table": 88,
       "table-row": 5226,
@@ -285,7 +285,8 @@
         ["appearance-0039", "bullet", "none", 156, "appearance-0033", null],
         ["appearance-0040", "bullet", "none", 159, "appearance-0033", null],
         ["appearance-0041", "prose", "none", 166, "appearance-0033", null],
-        ["appearance-0042", "prose", "none", 175, "appearance-0033", null]
+        ["appearance-0046", "prose", "none", 175, "appearance-0033", null],
+        ["appearance-0042", "prose", "none", 188, "appearance-0033", null]
       ]
     },
     {
@@ -3291,21 +3292,21 @@
         ["commit-count-versioning-0001", "heading", "none", 1, null, 1],
         ["commit-count-versioning-0002", "prose", "none", 3, "commit-count-versioning-0001", null],
         ["commit-count-versioning-0003", "prose", "none", 5, "commit-count-versioning-0001", null],
-        ["commit-count-versioning-0004", "heading", "none", 8, "commit-count-versioning-0001", 2],
-        ["commit-count-versioning-0005", "bullet", "none", 10, "commit-count-versioning-0004", null],
-        ["commit-count-versioning-0006", "bullet", "none", 15, "commit-count-versioning-0004", null],
-        ["commit-count-versioning-0007", "bullet", "none", 17, "commit-count-versioning-0004", null],
-        ["commit-count-versioning-0008", "bullet", "none", 23, "commit-count-versioning-0004", null],
-        ["commit-count-versioning-0009", "bullet", "none", 29, "commit-count-versioning-0004", null],
-        ["commit-count-versioning-0010", "bullet", "none", 31, "commit-count-versioning-0004", null],
-        ["commit-count-versioning-0011", "bullet", "none", 33, "commit-count-versioning-0004", null],
-        ["commit-count-versioning-0012", "bullet", "none", 36, "commit-count-versioning-0004", null],
-        ["commit-count-versioning-0013", "bullet", "none", 48, "commit-count-versioning-0004", null],
-        ["commit-count-versioning-0014", "bullet", "none", 54, "commit-count-versioning-0004", null],
-        ["commit-count-versioning-0015", "heading", "none", 58, "commit-count-versioning-0004", 2],
-        ["commit-count-versioning-0016", "bullet", "none", 60, "commit-count-versioning-0015", null],
-        ["commit-count-versioning-0017", "bullet", "none", 68, "commit-count-versioning-0015", null],
-        ["commit-count-versioning-0018", "bullet", "none", 70, "commit-count-versioning-0015", null]
+        ["commit-count-versioning-0004", "heading", "none", 10, "commit-count-versioning-0001", 2],
+        ["commit-count-versioning-0005", "bullet", "none", 12, "commit-count-versioning-0004", null],
+        ["commit-count-versioning-0006", "bullet", "none", 16, "commit-count-versioning-0004", null],
+        ["commit-count-versioning-0007", "bullet", "none", 18, "commit-count-versioning-0004", null],
+        ["commit-count-versioning-0008", "bullet", "none", 24, "commit-count-versioning-0004", null],
+        ["commit-count-versioning-0009", "bullet", "none", 30, "commit-count-versioning-0004", null],
+        ["commit-count-versioning-0010", "bullet", "none", 32, "commit-count-versioning-0004", null],
+        ["commit-count-versioning-0011", "bullet", "none", 34, "commit-count-versioning-0004", null],
+        ["commit-count-versioning-0012", "bullet", "none", 37, "commit-count-versioning-0004", null],
+        ["commit-count-versioning-0013", "bullet", "none", 52, "commit-count-versioning-0004", null],
+        ["commit-count-versioning-0014", "bullet", "none", 58, "commit-count-versioning-0004", null],
+        ["commit-count-versioning-0015", "heading", "none", 62, "commit-count-versioning-0004", 2],
+        ["commit-count-versioning-0016", "bullet", "none", 64, "commit-count-versioning-0015", null],
+        ["commit-count-versioning-0017", "bullet", "none", 72, "commit-count-versioning-0015", null],
+        ["commit-count-versioning-0018", "bullet", "none", 74, "commit-count-versioning-0015", null]
       ]
     },
     {

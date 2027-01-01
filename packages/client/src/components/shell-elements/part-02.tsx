@@ -181,9 +181,9 @@ export function SidebarToggleElement({ region }: ShellElementProps) {
         data-sidebar="trigger"
         data-slot="sidebar-trigger"
         variant="ghost"
-        size="icon"
+        size="icon-sm"
         data-highlight-active={state !== 'collapsed' || undefined}
-        className={`size-7 text-(--titlebar-foreground) hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
+        className={`text-(--titlebar-foreground) hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
           state !== 'collapsed' ? 'bg-(--shell-accent) text-(--shell-accent-foreground)' : ''
         }`}
         aria-label={label}
@@ -253,9 +253,8 @@ export function EdgeAreaToggleElement({
     <Tip content={label} shortcut={shortcut || undefined}>
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-sm"
         data-highlight-active={open || undefined}
-        className="size-7"
         aria-label={label}
         aria-pressed={open}
         onClick={onToggle}

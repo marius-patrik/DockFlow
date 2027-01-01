@@ -58,8 +58,8 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
   const button = (
     <Button
       variant="ghost"
-      size={labelVisible ? 'sm' : 'icon'}
-      className={`${labelVisible ? 'h-7 gap-1.5 px-2 text-xs' : 'size-7'} shrink-0 ${
+      size={labelVisible ? 'sm' : 'icon-sm'}
+      className={`${labelVisible ? 'h-7 shrink-0 gap-1.5 px-2 text-xs' : ''} ${
         action.destructive ? 'text-destructive hover:text-destructive' : ''
       }`}
       disabled={action.disabled}
@@ -310,8 +310,7 @@ function ToolbarRow({
               render={
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="size-7 shrink-0"
+                  size="icon-sm"
                   aria-label={t('panelUx.toolbarMoreActions')}
                 />
               }
@@ -349,8 +348,7 @@ function ToolbarRow({
         <Tip content={t('help.contextButton')}>
           <Button
             variant="ghost"
-            size="icon"
-            className="size-7 shrink-0"
+            size="icon-sm"
             aria-label={t('help.contextButton')}
             data-contextual-help-button={helpTopic.panelId}
             onClick={() =>
