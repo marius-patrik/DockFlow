@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { CadConstraint, CadSketchEntity } from '@dockflow/plugin-cad/functions/cad-types';
 import { defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import { autoDimension, inferConstraints } from '@dockflow/plugin-cad/functions/sketch-dimensions';
 import {
   buildCircle,
   buildEllipse,
@@ -10,6 +11,7 @@ import {
   buildSpline,
   circularPattern,
   offsetEntities,
+  sketchHealth,
 } from '@dockflow/plugin-cad/functions/sketch-geometry';
 import { solveSketch } from '@dockflow/plugin-cad/functions/solve-sketch';
 import { prepareDesignWithReport } from '../../../packages/server/src/cad/shared';
@@ -138,5 +140,93 @@ describe('cad sketch solve with panel-grown sketches', () => {
     const bad = solveSketch(entities, unsatisfied as CadConstraint[]);
     expect(bad.solved).toBe(false);
     expect(bad.conflictingConstraintIds).toEqual(['len-7']);
+  });
+});
+
+describe('cad panel-grown sketch dimension generation stays bounded', () => {
+  test('auto-dimension is idempotent: a second click generates nothing', () => {
+    const { entities, constraints } = smokeSketch();
+    const generated = autoDimension(entities, constraints);
+    expect(generated.length).toBe(1458);
+    // Regression: non-axis lines used to gain a fresh distanceX on
+    // every click (+480 constraints per click on this sketch).
+    expect(autoDimension(entities, [...constraints, ...generated])).toEqual([]);
+  });
+
+  test('inference emits a spanning forest, not the complete graph', () => {
+    const { entities, constraints } = smokeSketch();
+    const inferred = inferConstraints(entities, { existing: constraints });
+    // Complete-graph inference returned 47,844 candidates here
+    // (parallel/equal/perpendicular over every pattern copy pair);
+    // applying them appended ~49k constraints and crashed the
+    // renderer. The spanning forest carries the same closure.
+    expect(inferred.length).toBe(3376);
+    const byKind = (kind: string) => inferred.filter((i) => i.constraint.kind === kind).length;
+    expect(byKind('parallel')).toBe(612);
+    expect(byKind('perpendicular')).toBe(38);
+    expect(byKind('equal')).toBe(744);
+    expect(byKind('coincident')).toBe(759);
+    // No duplicate kind+entity-set is emitted.
+    const keys = inferred.map((i) => {
+      const c = i.constraint;
+      const ref = (r: { entity: number; point: string }) => `${r.entity}.${r.point}`;
+      if ('a' in c && 'b' in c)
+        return typeof c.a === 'number'
+          ? `${c.kind}:${[c.a, c.b as number].sort((x, y) => x - y).join(',')}`
+          : `${c.kind}:${[ref(c.a as never), ref(c.b as never)].sort().join(',')}`;
+      if ('point' in c) return `${c.kind}:${ref(c.point)}:${c.entity}`;
+      return `${c.kind}:${'entity' in c ? c.entity : ''}`;
+    });
+    expect(new Set(keys).size).toBe(keys.length);
+    // Inference over its own output bridges nothing new for the
+    // transitive relations (seeded spanning forests).
+    const again = inferConstraints(entities, {
+      existing: [...constraints, ...inferred.map((i) => i.constraint)],
+    });
+    expect(
+      again.filter((i) =>
+        ['parallel', 'perpendicular', 'equal', 'concentric', 'coincident'].includes(
+          i.constraint.kind,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  test('inference chains equivalence classes on a small exact sketch', () => {
+    // 5 horizontal + 5 vertical equal-length lines, all sharing the
+    // origin endpoint: complete graph would be 20 parallel + 25
+    // perpendicular + 45 equal + 45 coincident.
+    const entities: CadSketchEntity[] = [
+      ...Array.from({ length: 5 }, (_, i) => ({
+        type: 'line' as const,
+        x1: 0,
+        y1: 0,
+        x2: 10,
+        y2: i * 0,
+      })),
+      ...Array.from({ length: 5 }, () => ({
+        type: 'line' as const,
+        x1: 0,
+        y1: 0,
+        x2: 0,
+        y2: 10,
+      })),
+    ];
+    const inferred = inferConstraints(entities);
+    const byKind = (kind: string) => inferred.filter((i) => i.constraint.kind === kind).length;
+    expect(byKind('parallel')).toBe(8);
+    expect(byKind('perpendicular')).toBe(1);
+    expect(byKind('equal')).toBe(9);
+    expect(byKind('coincident')).toBe(17);
+  });
+
+  test('sketch health output is exact on the panel-grown sketch', () => {
+    const { entities } = smokeSketch();
+    const health = sketchHealth(entities);
+    expect(health.profiles.length).toBe(296);
+    expect(health.profiles.filter((profile) => profile.closed).length).toBe(84);
+    expect(health.duplicatePairs.length).toBe(260);
+    expect(health.selfIntersections.length).toBe(9776);
+    expect(health.openEnds.length).toBe(424);
   });
 });

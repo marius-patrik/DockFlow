@@ -167,6 +167,20 @@ export function measureDimension(entities: CadSketchEntity[], constraint: CadCon
   return measure(view, constraint);
 }
 
+/**
+ * Dimension values for every dimension constraint through one shared
+ * view. Measuring each through measureDimension re-packs every entity
+ * per constraint — O(entities × dimensions) allocations, which is
+ * ~1M entity packs once auto-dimension has run on a large sketch.
+ */
+function dimensionValuesOf(
+  entities: CadSketchEntity[],
+  constraints: CadConstraint[],
+): CadSolveResult['dimensionValues'] {
+  const view: SketchView = { entities, layout: layoutOf(entities), params: pack(entities) };
+  return constraints.filter(isDimension).map((c) => ({ id: c.id, value: measure(view, c) }));
+}
+
 function measure(view: SketchView, constraint: CadConstraint): number {
   switch (constraint.kind) {
     case 'distance':
@@ -532,9 +546,7 @@ function solveSketchCore(
 ): CadSolveResult {
   const layout = layoutOf(entities);
   const active = constraints.filter((c) => !(isDimension(c) && (c as { driven?: boolean }).driven));
-  const dimensionValues = constraints
-    .filter(isDimension)
-    .map((c) => ({ id: c.id, value: measureDimension(entities, c) }));
+  const dimensionValues = dimensionValuesOf(entities, constraints);
 
   if (layout.count === 0 || layout.count > MAX_SOLVE_PARAMS)
     return unsolvedVerdict(entities, layout, active, dimensionValues);
@@ -635,9 +647,7 @@ function solveSketchCore(
     redundantConstraintIds: redundant,
     conflictingConstraintIds: conflicting,
     unconstrainedEntities,
-    dimensionValues: constraints
-      .filter(isDimension)
-      .map((c) => ({ id: c.id, value: measureDimension(solvedEntities, c) })),
+    dimensionValues: dimensionValuesOf(solvedEntities, constraints),
   };
 }
 
@@ -741,9 +751,7 @@ export function solveSketch(
         ...unreferenced,
         ...result.unconstrainedEntities.map((position) => subsetIndexes[position] as number),
       ].sort((a, b) => a - b),
-      dimensionValues: constraints
-        .filter(isDimension)
-        .map((c) => ({ id: c.id, value: measureDimension(merged, c) })),
+      dimensionValues: dimensionValuesOf(merged, constraints),
     };
   }
   return solveSketchCore(entities, constraints, drag);

@@ -2,7 +2,7 @@ import { RequiredMark } from '@dockflow/lib/components/FormErrorSummary';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {
   CadConstraint,
@@ -65,10 +65,14 @@ export function SketchSection({
   const [dimPrecision, setDimPrecision] = useState(2);
   const [dimExpression, setDimExpression] = useState('');
   const [dimError, setDimError] = useState('');
+  const [showAllDimensions, setShowAllDimensions] = useState(false);
   const sketches = design.features.filter((f) => f.kind === 'sketch');
   const sketch = sketches.find((f) => f.id === activeId) ?? sketches[0];
   const entities: CadSketchEntity[] = sketch?.kind === 'sketch' ? sketch.entities : [];
-  const health = sketchHealth(entities);
+  // Health/dimensions/glyphs derive from the whole sketch; memoize so
+  // unrelated panel state (sides, width, expression text) does not
+  // re-run them over hundreds of entities/constraints per keystroke.
+  const health = useMemo(() => sketchHealth(entities), [entities]);
 
   const setEntities = (next: CadSketchEntity[]) => {
     if (!sketch) return;
@@ -82,8 +86,11 @@ export function SketchSection({
   const append = (built: CadSketchEntity[]) => setEntities([...entities, ...built]);
   const constraints: CadConstraint[] = sketch?.kind === 'sketch' ? (sketch.constraints ?? []) : [];
   const showDimensions = sketch?.kind === 'sketch' ? sketch.showDimensions !== false : true;
-  const dimensions = measureDimensions(entities, constraints, { precision: dimPrecision });
-  const glyphs = constraintGlyphs(entities, constraints);
+  const dimensions = useMemo(
+    () => measureDimensions(entities, constraints, { precision: dimPrecision }),
+    [entities, constraints, dimPrecision],
+  );
+  const glyphs = useMemo(() => constraintGlyphs(entities, constraints), [entities, constraints]);
   const setSketchFields = (fields: { constraints?: CadConstraint[]; showDimensions?: boolean }) => {
     if (!sketch) return;
     onChange({
@@ -635,7 +642,7 @@ export function SketchSection({
         </div>
         {showDimensions && dimensions.length > 0 && (
           <ul className="mb-1 space-y-0.5 text-xs">
-            {dimensions.slice(0, 100).map((dim) => (
+            {(showAllDimensions ? dimensions : dimensions.slice(0, 200)).map((dim) => (
               <li key={dim.id} className="flex items-center gap-1">
                 <span className="min-w-24">
                   {dim.kind} {dim.formatted}
@@ -683,12 +690,26 @@ export function SketchSection({
                 </Button>
               </li>
             ))}
-            {dimensions.length > 100 && (
-              <li className="text-muted-foreground">
-                {t('cadSketch.dim.more', { count: dimensions.length - 100 })}
-              </li>
-            )}
           </ul>
+        )}
+        {showDimensions && dimensions.length > 200 && (
+          <div className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
+            <span>
+              {t('cadSketch.dim.showing', {
+                shown: showAllDimensions ? dimensions.length : 200,
+                total: dimensions.length,
+              })}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              aria-expanded={showAllDimensions}
+              onClick={() => setShowAllDimensions(!showAllDimensions)}
+            >
+              {showAllDimensions ? t('cadSketch.dim.showFewer') : t('cadSketch.dim.showAll')}
+            </Button>
+          </div>
         )}
         <Input
           aria-label={t('cadSketch.dim.expression')}

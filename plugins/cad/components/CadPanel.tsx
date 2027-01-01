@@ -243,7 +243,10 @@ export function CadPanel() {
         ),
       });
       if (!solved.solved) {
-        setError(`Conflicting constraints: ${solved.conflictingConstraintIds.join(', ')}`);
+        const ids = solved.conflictingConstraintIds;
+        setError(
+          `Conflicting constraints: ${ids.slice(0, 20).join(', ')}${ids.length > 20 ? `, … (${ids.length} total)` : ''}`,
+        );
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Sketch solve failed');

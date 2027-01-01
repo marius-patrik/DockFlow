@@ -137,19 +137,26 @@ export function prepareDesignWithReport(document: CadDesign): PreparedDesign {
       }
       if (feature.kind !== 'sketch' || !feature.constraints?.length) return feature;
       const result = solveSketch(feature.entities, feature.constraints as CadConstraint[]);
+      // Name the first offending ids plus the total: a panel-grown
+      // sketch can conflict on thousands of inferred constraints, and
+      // joining them all makes a multi-KB error the panel then renders.
+      const nameIds = (ids: string[]) =>
+        ids.length > 20
+          ? `${ids.slice(0, 20).join(', ')}, … (${ids.length} total)`
+          : ids.join(', ');
       if (!result.solved) {
         throw new TRPCError({
           code: 'BAD_REQUEST',
           message:
             result.conflictingConstraintIds.length > 0
-              ? `Sketch ${feature.name} has conflicting constraints: ${result.conflictingConstraintIds.join(', ')}`
+              ? `Sketch ${feature.name} has conflicting constraints: ${nameIds(result.conflictingConstraintIds)}`
               : `Sketch ${feature.name} could not be solved (status ${result.status}, residual ${result.residualNorm})`,
         });
       }
       if (result.redundantConstraintIds.length > 0) {
         warningFeatureIds.push({
           featureId: feature.id,
-          message: `redundant constraints: ${result.redundantConstraintIds.join(', ')}`,
+          message: `redundant constraints: ${nameIds(result.redundantConstraintIds)}`,
         });
       }
       return { ...feature, entities: result.entities };
