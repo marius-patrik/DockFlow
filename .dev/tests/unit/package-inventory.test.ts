@@ -23,6 +23,9 @@ describe('package inventory classification', () => {
     expect(classifyClientFile('components/hairline/button.tsx')).toBe('packages/lib');
     expect(classifyClientFile('components/ui/dialog.tsx')).toBe('packages/lib');
     expect(classifyClientFile('components/Omnibar.tsx')).toBe('packages/lib');
+    expect(classifyClientFile('components/PanelMenu.tsx')).toBe('packages/lib');
+    expect(classifyClientFile('lib/omnibar/first-suggestion-highlight.ts')).toBe('packages/lib');
+    expect(classifyClientFile('lib/omnibar/move-suggestion-highlight.ts')).toBe('packages/lib');
     expect(classifyClientFile('lib/settings-schema.ts')).toBe('packages/lib');
     expect(classifyClientFile('lib/panel-ux/focus.ts')).toBe('packages/lib');
     expect(classifyClientFile('lib/plugins/build-plugin-rows.ts')).toBe('packages/lib');

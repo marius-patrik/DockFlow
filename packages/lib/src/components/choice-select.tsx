@@ -68,6 +68,9 @@ export interface ChoiceSelectProps {
   id?: string | undefined;
   name?: string | undefined;
   title?: string | undefined;
+  /** Trigger size; `default` matches the NumericInput/Input height
+   * and --input-radius, `sm` is the compact density-sm height. */
+  size?: 'sm' | 'default' | undefined;
   className?: string | undefined;
   'aria-label'?: string | undefined;
   'aria-invalid'?: React.AriaAttributes['aria-invalid'] | undefined;
@@ -86,6 +89,7 @@ export function ChoiceSelect({
   required,
   name,
   id,
+  size = 'sm',
   className,
   children,
   ...rest
@@ -116,7 +120,7 @@ export function ChoiceSelect({
     >
       <SelectTrigger
         id={id}
-        size="sm"
+        size={size}
         className={className}
         aria-label={rest['aria-label']}
         aria-invalid={rest['aria-invalid']}

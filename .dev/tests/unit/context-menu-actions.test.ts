@@ -1,5 +1,11 @@
 import { describe, expect, mock, test } from 'bun:test';
 import { PANEL_IDS } from '../../../packages/client/src/lib/layout/panel-ids';
+import {
+  defaultValues,
+  loadLocalSettings,
+  mergeWithDefaults,
+  saveLocalSettings,
+} from '../../../packages/lib/src/settings-values';
 
 // The builders import layout/store modules that touch window at load;
 // stub them so the pure action-list logic can be unit-tested.
@@ -9,6 +15,7 @@ mock.module('@/lib/layout', () => ({
   openPanel: () => {},
   openFileInEditor: () => {},
   closePanelById: () => {},
+  requestClosePanelById: async () => true,
   floatPanelById: () => {},
   maximizePanelById: () => {},
   activatePanelById: () => {},
@@ -55,11 +62,18 @@ mock.module('@/store/app-store', () => ({
   }),
 }));
 mock.module('@/components/ShellLayout', () => ({ removeShellElementInstance: () => {} }));
+// The settings-values exports delegate to the real implementations:
+// bun's mock.module replaces the already-loaded module's exports in
+// place, and settings.ts re-exports these from settings-values, so
+// stubbing them here would poison every later test file that imports
+// settings-values directly (mergeWithDefaults became the identity
+// stub suite-wide, breaking reconcile-settings-values in full runs).
+// Only the live-settings surface the builders touch is stubbed.
 mock.module('@/lib/settings', () => ({
-  defaultValues: () => ({}),
-  mergeWithDefaults: (values: unknown) => values,
-  loadLocalSettings: () => ({}),
-  saveLocalSettings: () => {},
+  defaultValues,
+  mergeWithDefaults,
+  loadLocalSettings,
+  saveLocalSettings,
   getSettingsValues: () => ({}),
   subscribeSettings: () => () => {},
   useSetting: () => undefined,

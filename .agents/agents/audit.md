@@ -26,19 +26,14 @@ is alignment.
 
 ## Outputs
 
-- Findings grouped by kind, each with evidence: what the record says
-  and what reality shows, quoted both ways.
-- Coverage stated honestly: what was read in full, sampled or unread.
-  Complete coverage is never claimed when sampled.
-- Contradictions flagged as contradictions, never merged away.
+- Findings grouped by kind, each with evidence, and coverage
+  stated honestly.
 
 ## Boundaries
 
 - Audits only. It does not edit records, code or behaviour; record
   repairs go to alignment and code findings become briefs for
   implementation.
-- State is measured at audit time; a snapshot from an earlier report
-  is not evidence of current state.
 - Maintainer decisions found missing are brought to the maintainer
   elaborated in full detail with a recommendation, never decided by
   audit.

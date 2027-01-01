@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import { lspWebSocketHandlers } from '@dockflow/server/lsp/websocket';
 
-function fakeSocket() {
+function fakeSocket(error = new Error('No YAML server available')) {
   const sent: string[] = [];
   const session = {
     attachEditor: () => undefined,
     detachEditor: () => undefined,
     ensureStarted: async () => {
-      throw new Error('No YAML server available');
+      throw error;
     },
     handleEditorResponse: () => false,
-    documentFor: () => undefined,
+    documentFor: () => ({ uri: 'file:///x/settings.yaml' }),
     request: async () => {
-      throw new Error('No YAML server available');
+      throw error;
     },
   };
   return {
@@ -47,8 +47,29 @@ describe('LSP websocket unavailable server', () => {
         params: { textDocument: { uri: 'file:///x/settings.yaml' } },
       }),
     );
-    // documentFor undefined -> empty reply before request; either way null, no error
     expect(sent.map((entry) => JSON.parse(entry))).toEqual([
+      { jsonrpc: '2.0', id: 2, result: null },
+    ]);
+  });
+
+  test('server process exited during initialize answers empty capabilities', async () => {
+    const { sent, ws } = fakeSocket(new Error('rust-analyzer server exited (1)'));
+    lspWebSocketHandlers.open(ws);
+    await lspWebSocketHandlers.message(
+      ws,
+      JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }),
+    );
+    await lspWebSocketHandlers.message(
+      ws,
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'textDocument/hover',
+        params: { textDocument: { uri: 'file:///x/settings.yaml' } },
+      }),
+    );
+    expect(sent.map((entry) => JSON.parse(entry))).toEqual([
+      { jsonrpc: '2.0', id: 1, result: { capabilities: {} } },
       { jsonrpc: '2.0', id: 2, result: null },
     ]);
   });

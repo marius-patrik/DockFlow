@@ -1,3 +1,4 @@
+import { omitUndefined } from '../omit-undefined';
 import type {
   JsonValue,
   LayoutDocument,
@@ -100,12 +101,15 @@ function jsonObject(value: unknown, path: string): Record<string, JsonValue> | u
 }
 
 function nodeBase(value: Record<string, unknown>, path: string) {
-  const base = {
+  // Parsed nodes carry only the keys the document set: an explicit
+  // `undefined` would make the explicit tree differ from the same
+  // tree derived in code (and from its own JSON serialisation).
+  const base = omitUndefined({
     id: typeof value.id === 'string' && value.id ? value.id : undefined,
     size: parseSize(value.size, `${path}.size`),
     when: typeof value.when === 'string' && value.when ? value.when : undefined,
     extra: extraOf(value, NODE_KEYS, path),
-  };
+  });
   if (value.id !== undefined && base.id === undefined)
     fail(`${path}.id`, 'must be a non-empty string');
   if (value.when !== undefined && base.when === undefined)
@@ -130,19 +134,19 @@ function parseNode(value: unknown, path: string, depth: number, budget: Budget):
   if (value.element !== undefined) {
     if (typeof value.element !== 'string' || !value.element)
       fail(`${path}.element`, 'must be a non-empty string');
-    return {
+    return omitUndefined({
       ...base,
       element: value.element,
       props: jsonObject(value.props, `${path}.props`),
       style: jsonObject(value.style, `${path}.style`) as LayoutElementStyle | undefined,
-    } as LayoutNode;
+    }) as LayoutNode;
   }
   if (value.container !== undefined) {
     if (typeof value.container !== 'string' || !CONTAINERS.has(value.container)) {
       fail(`${path}.container`, 'must be row/column/stack/grid/overlay');
     }
     if (!Array.isArray(value.children)) fail(`${path}.children`, 'must be an array');
-    return {
+    return omitUndefined({
       ...base,
       container: value.container as 'row',
       children: value.children.map((child, i) =>
@@ -152,7 +156,7 @@ function parseNode(value: unknown, path: string, depth: number, budget: Budget):
       align: ['start', 'center', 'end', 'stretch'].includes(value.align as string)
         ? (value.align as 'start')
         : undefined,
-    };
+    });
   }
   if (value.split !== undefined) {
     if (value.split !== 'horizontal' && value.split !== 'vertical')
@@ -164,11 +168,11 @@ function parseNode(value: unknown, path: string, depth: number, budget: Budget):
       split: value.split,
       panes: value.panes.map((pane, i) => {
         if (!isRecord(pane)) fail(`${path}.panes[${i}]`, 'must be an object');
-        return {
+        return omitUndefined({
           node: parseNode(pane.node, `${path}.panes[${i}].node`, depth + 1, budget),
           size: parseSize(pane.size, `${path}.panes[${i}].size`),
           collapsible: typeof pane.collapsible === 'boolean' ? pane.collapsible : undefined,
-        };
+        });
       }),
     };
   }
@@ -183,9 +187,9 @@ export function parseLayoutDocument(value: unknown): LayoutDocument {
   if (value.version !== 1) fail('$.version', 'must be 1');
   const budget: Budget = { nodes: 0 };
   const settings = jsonObject(value.settings, '$.settings');
-  return {
-    kind: 'layout',
-    version: 1,
+  return omitUndefined({
+    kind: 'layout' as const,
+    version: 1 as const,
     label: typeof value.label === 'string' && value.label ? value.label : undefined,
     root: parseNode(value.root, '$.root', 0, budget),
     settings,
@@ -197,5 +201,5 @@ export function parseLayoutDocument(value: unknown): LayoutDocument {
       new Set(['kind', 'version', 'label', 'root', 'settings', 'detached', 'extra']),
       '$',
     ),
-  };
+  });
 }

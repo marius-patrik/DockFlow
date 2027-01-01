@@ -13,7 +13,23 @@ export interface SmokeContainerOptions {
  * list verify runs on the host, restated nowhere. */
 export function buildSmokeContainerCommands(options: SmokeContainerOptions): string[][] {
   return [
-    ['docker', 'build', '--tag', options.image, '.'],
+    // buildx + GHA layer cache: apt/toolchain/install layers keyed
+    // by Dockerfile+manifests; source-only changes reuse them
+    // (smoke-container median 4.7m, slowest job, 2026-12-31).
+    // Cache never skips the smoke run below.
+    [
+      'docker',
+      'buildx',
+      'build',
+      '--load',
+      '--cache-from',
+      'type=gha,scope=dockflow-smoke',
+      '--cache-to',
+      'type=gha,scope=dockflow-smoke,mode=max',
+      '--tag',
+      options.image,
+      '.',
+    ],
     [
       'docker',
       'run',

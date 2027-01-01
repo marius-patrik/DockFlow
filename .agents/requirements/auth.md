@@ -83,7 +83,7 @@ the Postgres copy wins for synced state.
 
 Providers are enabled by host configuration in `.env` (server secrets <!-- req:auth-0017 -->
 only, never in chat or the client bundle): OAuth client credentials,
-passkey RP ID/origin overrides, and the assistant-bridge owner email
+passkey RP ID/origin overrides, and the owner email
 that identifies the machine owner. Unconfigured providers stay hidden
 rather than failing. Assistant display name and mailbox location are
 per-install configuration, a general mechanism any self-hoster can
@@ -156,7 +156,7 @@ sign-up/server-config part of `.agents/plans/remote-server-login.md`
   in `callDockflowTool`, and host-gated tRPC procedures refuse
   through the MCP caller.
 - [x] Administration: the machine owner (Assistant-bridge rule: <!-- req:auth-0036 -->
-  `ASSISTANT_BRIDGE_EMAIL`, else first registered user) manages the
+  `DOCKFLOW_OWNER_EMAIL`, else first registered user) manages the
   flag in Settings, Host access (`admin.users`,
   `admin.setHostAccess`, owner-only server-side). The owner account
   itself is granted in the database; the toggle covers every account

@@ -12,11 +12,9 @@ import { Tip } from '@/components/Tip';
 import { TruncatedText } from '@/components/TruncatedText';
 import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
-import { closePanelById, keepEditorTabOpen, type PanelId } from '@/lib/layout';
+import { keepEditorTabOpen, type PanelId, requestClosePanelById } from '@/lib/layout';
 import { useAppStore } from '@/store/app-store';
-import { getSettingsValues } from '../lib/get-settings-values';
 import { shouldCloseOnMiddleClick } from '../lib/should-close-on-middle-click';
 import { useSetting } from '../lib/use-setting';
 
@@ -72,33 +70,9 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
     .filter((path): path is string => path !== null);
   const label = filePath ? disambiguatedTabLabel(filePath, openPaths, labelFormat) : title;
 
-  const closeTab = async () => {
-    if (
-      dirty &&
-      getSettingsValues()['general.confirmCloseDirty'] !== false &&
-      !(await requestConfirm({
-        title: t('confirmDialog.closeDirtyTitle', { label }),
-        description: t('confirmDialog.closeDirtyBody', { label }),
-        actionLabel: t('confirmDialog.closeAnyway'),
-        destructive: true,
-      }))
-    ) {
-      return;
-    }
-    // Terminal sessions do not survive panel close: warn first (§20).
-    if (
-      (props.api.id === 'terminal' || props.api.id.startsWith('terminal:')) &&
-      !(await requestConfirm({
-        title: t('panelUx.terminalCloseTitle'),
-        description: t('panelUx.terminalCloseBody'),
-        actionLabel: t('panelUx.terminalCloseAction'),
-        destructive: true,
-      }))
-    ) {
-      return;
-    }
-    closePanelById(props.api.id);
-  };
+  // Same guarded close as Cmd/Ctrl+W (dirty + terminal confirms live
+  // in requestClosePanelById, one canonical path).
+  const closeTab = () => requestClosePanelById(props.api.id, label);
 
   return (
     <Tip
@@ -176,9 +150,11 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
             <Lock className="size-3" />
           </span>
         ) : null}
-        {/* 12px slot = close glyph size, so text→close and close→edge
-            measure the same --tab-spacing as edge→icon / icon→text. */}
-        <span className="relative flex size-3 shrink-0 items-center justify-center">
+        {/* Slot = --tab-close-size, the same token that sizes the close
+            button (index.css [data-tab-close-button]), so text→close and
+            close→edge measure the same --tab-spacing as edge→icon /
+            icon→text and the button never overflows its slot. */}
+        <span className="relative flex size-(--tab-close-size) shrink-0 items-center justify-center">
           {pinned && !dirty ? (
             <Pin className="size-3" aria-label={t('panelUx.pinnedTab')} />
           ) : dirty ? (
@@ -192,8 +168,15 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           {pinned && !dirty ? null : (
             <Button
               variant="ghost"
-              size="icon-xs"
+              /* size="none" + shape="pill": the generic density size rule
+                 ([data-slot="button"][class~="size-6"]) and button-radius
+                 rule otherwise outrank the tab close rule and paint an
+                 oversized rounded rectangle. Geometry and state paint
+                 come from --tab-close-* tokens in index.css. */
+              size="none"
+              shape="pill"
               type="button"
+              data-tab-close-button
               aria-label={t('panelUx.closeTab', { label })}
               /* Dirty swap is CSS-driven (index.css [data-dirty-close]):
                unlayered .dv-tab button display beats Tailwind's

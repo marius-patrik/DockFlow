@@ -20,6 +20,23 @@ import {
   resolveFillet,
 } from '../../functions/dress-up';
 
+import {
+  cadActionButtonClass,
+  cadActionRowClass,
+  cadCheckboxClass,
+  cadCheckboxLabelClass,
+  cadCheckboxRowClass,
+  cadFieldCaptionClass,
+  cadFieldClass,
+  cadFieldGridClass,
+  cadPrimaryActionButtonClass,
+  cadReadoutClass,
+  cadSectionClass,
+  cadSectionHintClass,
+  cadSectionTitleClass,
+  cadSelectClass,
+} from './cad-section-classes';
+
 /**
  * Fillet & chamfer sidebar section (Fusion parity §4, slice 29):
  * constant/variable/chord/face/full-round fillets with corner
@@ -114,16 +131,16 @@ export function DressUpSection({
       ],
     });
 
-  const selectClass = 'h-8 w-full rounded-md border border-input bg-background px-2 text-sm';
   return (
-    <div>
-      <div className="mb-1 text-xs font-medium text-muted-foreground">{t('cadDressUp.title')}</div>
-      <p className="mb-2 text-xs text-muted-foreground">{t('cadDressUp.hint')}</p>
-      <div className="grid grid-cols-2 gap-2">
-        <label className="text-xs">
-          {t('cadDressUp.filletMode')}
+    <div className={cadSectionClass}>
+      <div className={cadSectionTitleClass}>{t('cadDressUp.title')}</div>
+      <p className={cadSectionHintClass}>{t('cadDressUp.hint')}</p>
+      <div className={cadFieldGridClass}>
+        <label className={cadFieldClass}>
+          <span className={cadFieldCaptionClass}>{t('cadDressUp.filletMode')}</span>
           <ChoiceSelect
-            className={selectClass}
+            className={cadSelectClass}
+            size="default"
             value={filletMode}
             onValueChange={(e) => setFilletMode(e as CadFilletMode)}
           >
@@ -134,10 +151,11 @@ export function DressUpSection({
             ))}
           </ChoiceSelect>
         </label>
-        <label className="text-xs">
-          {t('cadDressUp.edges')}
+        <label className={cadFieldClass}>
+          <span className={cadFieldCaptionClass}>{t('cadDressUp.edges')}</span>
           <ChoiceSelect
-            className={selectClass}
+            className={cadSelectClass}
+            size="default"
             value={edges}
             onValueChange={(e) => setEdges(e as CadEdgeSelector)}
           >
@@ -148,12 +166,12 @@ export function DressUpSection({
             ))}
           </ChoiceSelect>
         </label>
-        <label className="text-xs" htmlFor="cad-fillet-radius">
-          {t('cadDressUp.radius')}
+        <label className={cadFieldClass} htmlFor="cad-fillet-radius">
+          <span className={cadFieldCaptionClass}>{t('cadDressUp.radius')}</span>
           <NumericInput id="cad-fillet-radius" value={radius} min={0.1} onChange={setRadius} />
         </label>
-        <label className="text-xs" htmlFor="cad-fillet-radius-end">
-          {t('cadDressUp.radiusEnd')}
+        <label className={cadFieldClass} htmlFor="cad-fillet-radius-end">
+          <span className={cadFieldCaptionClass}>{t('cadDressUp.radiusEnd')}</span>
           <NumericInput
             id="cad-fillet-radius-end"
             value={radiusEnd}
@@ -161,8 +179,8 @@ export function DressUpSection({
             onChange={setRadiusEnd}
           />
         </label>
-        <label className="text-xs" htmlFor="cad-fillet-chord">
-          {t('cadDressUp.chordLength')}
+        <label className={cadFieldClass} htmlFor="cad-fillet-chord">
+          <span className={cadFieldCaptionClass}>{t('cadDressUp.chordLength')}</span>
           <NumericInput
             id="cad-fillet-chord"
             value={chordLength}
@@ -170,10 +188,11 @@ export function DressUpSection({
             onChange={setChordLength}
           />
         </label>
-        <label className="text-xs">
-          {t('cadDressUp.faceSet')}
+        <label className={cadFieldClass}>
+          <span className={cadFieldCaptionClass}>{t('cadDressUp.faceSet')}</span>
           <ChoiceSelect
-            className={selectClass}
+            className={cadSelectClass}
+            size="default"
             value={faceSet}
             onValueChange={(e) => setFaceSet(e as CadFaceSet)}
           >
@@ -184,14 +203,15 @@ export function DressUpSection({
             ))}
           </ChoiceSelect>
         </label>
-        <label className="text-xs" htmlFor="cad-fillet-setback">
-          {t('cadDressUp.cornerSetback')}
+        <label className={cadFieldClass} htmlFor="cad-fillet-setback">
+          <span className={cadFieldCaptionClass}>{t('cadDressUp.cornerSetback')}</span>
           <NumericInput id="cad-fillet-setback" value={setback} min={0} onChange={setSetback} />
         </label>
-        <label className="text-xs">
-          {t('cadDressUp.continuity')}
+        <label className={cadFieldClass}>
+          <span className={cadFieldCaptionClass}>{t('cadDressUp.continuity')}</span>
           <ChoiceSelect
-            className={selectClass}
+            className={cadSelectClass}
+            size="default"
             value={continuity}
             onValueChange={(e) => setContinuity(e as typeof continuity)}
           >
@@ -199,10 +219,11 @@ export function DressUpSection({
             <option value="curvature">{t('cadDressUp.curvature')}</option>
           </ChoiceSelect>
         </label>
-        <label className="text-xs">
-          {t('cadDressUp.chamferMode')}
+        <label className={cadFieldClass}>
+          <span className={cadFieldCaptionClass}>{t('cadDressUp.chamferMode')}</span>
           <ChoiceSelect
-            className={selectClass}
+            className={cadSelectClass}
+            size="default"
             value={chamferMode}
             onValueChange={(e) => setChamferMode(e as CadChamferMode)}
           >
@@ -213,8 +234,8 @@ export function DressUpSection({
             ))}
           </ChoiceSelect>
         </label>
-        <label className="text-xs" htmlFor="cad-chamfer-distance">
-          {t('cadDressUp.distance')}
+        <label className={cadFieldClass} htmlFor="cad-chamfer-distance">
+          <span className={cadFieldCaptionClass}>{t('cadDressUp.distance')}</span>
           <NumericInput
             id="cad-chamfer-distance"
             value={distance}
@@ -222,8 +243,8 @@ export function DressUpSection({
             onChange={setDistance}
           />
         </label>
-        <label className="text-xs" htmlFor="cad-chamfer-distance2">
-          {t('cadDressUp.distance2')}
+        <label className={cadFieldClass} htmlFor="cad-chamfer-distance2">
+          <span className={cadFieldCaptionClass}>{t('cadDressUp.distance2')}</span>
           <NumericInput
             id="cad-chamfer-distance2"
             value={distance2}
@@ -231,22 +252,30 @@ export function DressUpSection({
             onChange={setDistance2}
           />
         </label>
-        <label className="text-xs" htmlFor="cad-chamfer-angle">
-          {t('cadDressUp.angle')}
+        <label className={cadFieldClass} htmlFor="cad-chamfer-angle">
+          <span className={cadFieldCaptionClass}>{t('cadDressUp.angle')}</span>
           <NumericInput id="cad-chamfer-angle" value={angleDeg} min={1} onChange={setAngleDeg} />
         </label>
       </div>
-      <div className="mt-2 flex gap-4 text-xs">
-        <label className="flex items-center gap-1">
-          <Checkbox checked={tangentChain} onCheckedChange={(e) => setTangentChain(e)} />
-          {t('cadDressUp.tangentChain')}
+      <div className={cadCheckboxRowClass}>
+        <label className={cadCheckboxLabelClass}>
+          <Checkbox
+            className={cadCheckboxClass}
+            checked={tangentChain}
+            onCheckedChange={(e) => setTangentChain(e)}
+          />
+          <span className="min-w-0 break-words">{t('cadDressUp.tangentChain')}</span>
         </label>
-        <label className="flex items-center gap-1">
-          <Checkbox checked={flip} onCheckedChange={(e) => setFlip(e)} />
-          {t('cadDressUp.flip')}
+        <label className={cadCheckboxLabelClass}>
+          <Checkbox
+            className={cadCheckboxClass}
+            checked={flip}
+            onCheckedChange={(e) => setFlip(e)}
+          />
+          <span className="min-w-0 break-words">{t('cadDressUp.flip')}</span>
         </label>
       </div>
-      <div className="mt-2 text-xs text-muted-foreground">
+      <div className={cadReadoutClass}>
         R{fillet.radiusAtStart.toFixed(2)} / R{fillet.radiusAtMiddle.toFixed(2)} / R
         {fillet.radiusAtEnd.toFixed(2)} · {chamfer.distance.toFixed(2)}×
         {chamfer.distance2.toFixed(2)} ({chamfer.angleDeg.toFixed(1)}°)
@@ -254,11 +283,11 @@ export function DressUpSection({
           <div>{[...fillet.warnings, ...chamfer.warnings].join('; ')}</div>
         )}
       </div>
-      <div className="mt-2 flex gap-2">
-        <Button size="sm" onClick={addFillet}>
+      <div className={cadActionRowClass}>
+        <Button className={cadPrimaryActionButtonClass} onClick={addFillet}>
           {t('cadDressUp.addFillet')}
         </Button>
-        <Button size="sm" variant="outline" onClick={addChamfer}>
+        <Button className={cadActionButtonClass} variant="outline" onClick={addChamfer}>
           {t('cadDressUp.addChamfer')}
         </Button>
       </div>

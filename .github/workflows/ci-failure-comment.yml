@@ -1,0 +1,63 @@
+# CI exact failures as one PR comment per head (Patrik, 2027-01-01).
+# Fires after CI / Up to date completes on a pull request run and
+# reconciles exactly one comment per PR per head SHA via
+# .dev/scripts/ci-failure-comment.ts: failed job, failed step, root
+# files, failing tests, log excerpt, run/job links. A second workflow
+# or a rerun updates its own delimited section in place; a later
+# success on the same head replaces the failure section with a passed
+# line. No duplicates, no stale red, nobody opens the Actions UI to
+# learn why CI is red.
+#
+# workflow_run, not a job inside CI: a workflow that fails partway
+# cannot be relied on to report its own failure, and the reporter
+# needs the completed run's jobs and logs from the Actions API.
+# Canonical for DarkFactory installs too: documented in
+# .agents/docs/guides/darkfactory-install.md.
+name: CI failure comment
+
+"on":
+  workflow_run:
+    workflows: [CI, Up to date]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: write
+
+# Serialize per head so CI and Up to date completing together cannot
+# race the same comment into duplicates.
+concurrency:
+  group: ci-failure-comment-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  comment:
+    # PR runs only; push/schedule failures are incidents, not PR
+    # comments. Cancelled runs say nothing exact, so they are skipped.
+    if: >-
+      github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.conclusion != 'cancelled'
+      && github.event.workflow_run.conclusion != 'skipped'
+    name: ci-failure-comment
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Reconcile the per-head failure comment
+        run: bun .dev/scripts/ci-failure-comment.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PR_NUMBERS: ${{ join(github.event.workflow_run.pull_requests.*.number, ',') }}

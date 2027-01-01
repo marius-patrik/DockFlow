@@ -15,6 +15,10 @@ import { activeRemoteServer } from './remote-server-registry-ops';
 import { loadRemoteServerRegistry } from './remote-server-store';
 import { buildSshBootstrapPlan, type SshBootstrapPlan } from './ssh-login/build-ssh-bootstrap-plan';
 import { classifySshLoginResult } from './ssh-login/classify-ssh-login-result';
+import {
+  completeRemoteLoginChallenge,
+  type RemoteLoginChallengeResult,
+} from './ssh-login/complete-remote-login-challenge';
 import { decideHostKeyTrust } from './ssh-login/decide-host-key-trust';
 import { knownHostKeyFingerprint, trustKnownHostKey } from './ssh-login/known-host-keys';
 import { DEFAULT_SSH_LOGIN_SETTINGS, type SshLoginSettings } from './ssh-login/ssh-login-settings';
@@ -44,6 +48,12 @@ import {
  * proves the system login (`id -un`), TOFU trust is persisted per
  * server (known-host-keys.ts) before the one accept-new retry, and
  * the `ssh -N -L` tunnel lives until switch/disconnect replaces it.
+ * When the probe verified a system username but the server still
+ * has no session (`needs-auth`), the client completes the server's
+ * login challenge by signing it locally with the user's key
+ * (complete-remote-login-challenge.ts) — only the signature
+ * travels, never a secret. Without a local signer (plain web
+ * client) that step is reported unavailable, not faked.
  */
 
 export type RemoteSessionFailureKind =
@@ -68,6 +78,8 @@ export type RemoteSessionState =
       username: string | null;
       /** System username verified by the SSH bootstrap, when it ran. */
       verifiedUsername: string | null;
+      /** Identity the server verified from a locally signed challenge. */
+      challengeIdentity: string | null;
       version: string | null;
     }
   | {
@@ -77,6 +89,15 @@ export type RemoteSessionState =
       /** Origin now active; sign-in happens against this server. */
       origin: string;
       verifiedUsername: string | null;
+      /** Identity verified by challenge signature, when that ran. */
+      challengeIdentity: string | null;
+      /**
+       * Why challenge login did not produce a session (no local
+       * signer in the web client, signing/verify failure), or null
+       * when it was not applicable. Sign-in on the server's own
+       * origin remains available either way.
+       */
+      challengeLoginError: string | null;
       version: string | null;
     }
   | { status: 'host-key-prompt'; serverId: string; name: string; fingerprint: string }
@@ -104,6 +125,16 @@ export interface ConnectRemoteServerDeps {
    * null forces the honest `ssh-bootstrap-unavailable` state.
    */
   sshRunner?: SshRunner | null;
+  /**
+   * Challenge-login step after probe+tunnel+handshake leave the
+   * server at needs-auth. Defaults to the real challenge/sign/
+   * verify flow over the runner's local signer; injectable in tests.
+   */
+  challengeLogin?: (args: {
+    entry: RemoteServerEntry;
+    username: string;
+    sign: (challenge: string) => Promise<string>;
+  }) => Promise<RemoteLoginChallengeResult>;
   sshSettings?: SshLoginSettings;
   /** Persisted TOFU fingerprint lookup; defaults to known-host-keys. */
   knownHostKeyFingerprint?: (entry: RemoteServerEntry) => string | null;
@@ -130,6 +161,7 @@ let lastSwitch: {
   effective: RemoteServerEntry;
   deps: ConnectRemoteServerDeps;
   verifiedUsername: string | null;
+  challengeIdentity: string | null;
   version: string | null;
 } | null = null;
 const listeners = new Set<() => void>();
@@ -211,6 +243,7 @@ type SshBootstrapOutcome =
   | {
       effective: RemoteServerEntry;
       verifiedUsername: string | null;
+      runner: SshRunner;
       tunnel: { serverId: string; runner: SshRunner };
     }
   | RemoteSessionState
@@ -400,6 +433,7 @@ async function runSshBootstrapLeg(
   return {
     effective: { ...entry, origin: tunnelPlan.plan.origin },
     verifiedUsername,
+    runner,
     tunnel: { serverId: entry.id, runner },
   };
 }
@@ -422,6 +456,7 @@ export async function connectRemoteServer(
 
   let effective = entry;
   let verifiedUsername: string | null = null;
+  let sshRunner: SshRunner | null = null;
   let candidateTunnel: { serverId: string; runner: SshRunner } | null = null;
   const abandonCandidate = async () => {
     if (candidateTunnel && activeTunnel?.serverId !== candidateTunnel.serverId) {
@@ -438,6 +473,7 @@ export async function connectRemoteServer(
     if (!('effective' in outcome)) return outcome;
     effective = outcome.effective;
     verifiedUsername = outcome.verifiedUsername;
+    sshRunner = outcome.runner;
     candidateTunnel = outcome.tunnel;
   }
 
@@ -472,6 +508,60 @@ export async function connectRemoteServer(
     return state;
   }
 
+  // Challenge login: probe verified who the system says we are and
+  // the server still has no session, so prove key possession by
+  // signing the server's challenge locally. Only the signature
+  // travels. Failure never fails the switch — it lands in
+  // needs-auth with the reason, sign-in on the server still open.
+  let challengeIdentity: string | null = null;
+  let challengeLoginError: string | null = null;
+  if (!user && verifiedUsername && sshRunner) {
+    const runner = sshRunner;
+    try {
+      const result = await (deps.challengeLogin ?? completeRemoteLoginChallenge)({
+        entry: effective,
+        username: verifiedUsername,
+        sign: (challenge) => runner.signChallenge(challenge, entry.ssh?.identityFile ?? null),
+      });
+      if (stale()) {
+        await abandonCandidate();
+        return state;
+      }
+      challengeIdentity = result.verifiedIdentity;
+      // The verify response set the session cookie; confirm through
+      // the normal session read, falling back to the user the
+      // server itself reported for the verified signature.
+      user = await (deps.fetchSession ?? defaultFetchSession)(effective).catch((error) => {
+        ignoreCaughtError(
+          'recheck session after challenge login',
+          error,
+          'the user reported by challenge verification is used instead',
+        );
+        return null;
+      });
+      if (stale()) {
+        await abandonCandidate();
+        return state;
+      }
+      user ??= result.user;
+      if (!user) {
+        challengeLoginError =
+          'Challenge signature verified, but the server has no session for this identity yet';
+      }
+    } catch (caught) {
+      if (stale()) {
+        await abandonCandidate();
+        return state;
+      }
+      challengeLoginError = caught instanceof Error ? caught.message : 'Challenge login failed';
+    }
+  } else if (!user && entry.authMethod === 'ssh-key' && !sshRunner) {
+    // Plain web client (or a direct entry): no local key to sign
+    // with here, and Dockflow will not ask for the secret instead.
+    challengeLoginError =
+      'Challenge login needs the desktop shell to sign locally; this client cannot sign';
+  }
+
   // The switch itself: epoch bump + teardown handlers (auth session
   // refetch against the new origin, socket close) + provider remount
   // via useEndpointEpoch all hang off this one call. Only now is the
@@ -479,7 +569,14 @@ export async function connectRemoteServer(
   const previousTunnel = activeTunnel;
   activeTunnel = candidateTunnel;
   candidateTunnel = null;
-  lastSwitch = { entry, effective, deps, verifiedUsername, version: handshake.version };
+  lastSwitch = {
+    entry,
+    effective,
+    deps,
+    verifiedUsername,
+    challengeIdentity,
+    version: handshake.version,
+  };
   setActiveRemoteServer(effective);
   if (previousTunnel && previousTunnel.serverId !== activeTunnel?.serverId) {
     await previousTunnel.runner.stopTunnel(previousTunnel.serverId).catch((error) => {
@@ -493,6 +590,8 @@ export async function connectRemoteServer(
       name: entry.name,
       origin: effective.origin,
       verifiedUsername,
+      challengeIdentity,
+      challengeLoginError,
       version: handshake.version,
     });
   }
@@ -503,6 +602,7 @@ export async function connectRemoteServer(
     userId: user.userId,
     username: user.username,
     verifiedUsername,
+    challengeIdentity,
     version: handshake.version,
   });
 }
@@ -515,7 +615,7 @@ export async function connectRemoteServer(
  */
 export async function recheckRemoteSession(): Promise<RemoteSessionState> {
   if (state.status !== 'needs-auth' || !lastSwitch) return state;
-  const { entry, effective, deps, verifiedUsername, version } = lastSwitch;
+  const { entry, effective, deps, verifiedUsername, challengeIdentity, version } = lastSwitch;
   let user: RemoteSessionUser | null;
   try {
     user = await (deps.fetchSession ?? defaultFetchSession)(effective);
@@ -530,6 +630,7 @@ export async function recheckRemoteSession(): Promise<RemoteSessionState> {
     userId: user.userId,
     username: user.username,
     verifiedUsername,
+    challengeIdentity,
     version,
   });
 }

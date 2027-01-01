@@ -3,8 +3,6 @@
  */
 
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import { DOCUMENT_APP_MODE_KEY } from '@dockflow/plugin-document/functions/document';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { PANEL_IDS, type PanelId, pathFromPanelId } from '@/lib/layout/panel-registry';
 import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
 import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
@@ -183,14 +181,8 @@ export function restoreMinimizedPanel(id: string): boolean {
 function openPanelByWindowId(id: string) {
   const path = pathFromPanelId(id);
   if (path) openFileInEditor(path, { permanent: true });
-  else if (id === 'editor') {
-    try {
-      writeScopedMirror(DOCUMENT_APP_MODE_KEY, 'code');
-    } catch {
-      // ignore
-    }
-    openPanel('document');
-  } else if ((PANEL_IDS as readonly string[]).includes(id)) openPanel(id as PanelId);
+  else if (id === 'editor') openPanel('code');
+  else if ((PANEL_IDS as readonly string[]).includes(id)) openPanel(id as PanelId);
 }
 
 // --- workspaces -------------------------------------------------------------

@@ -14,7 +14,7 @@ import { getAgentHost } from '../agent-host/get-agent-host';
  * - tRPC agent.models / agent.conversations.* / agent.messages.*
  * - tRPC acp.agents/start/prompt/permission/stop/status +
  *   SSE GET /api/acp/events?sessionId=
- * - tRPC assistant.status/send/poll
+ * - tRPC assistant.status/send/poll (direct API; pending/reply are the assistant agent side over MCP)
  *
  * Everything also mirrors to localStorage ("data everywhere"): the mirror
  * renders instantly on open, the server copy wins as soon as it loads.

@@ -71,6 +71,10 @@ export function SyncStatusElement() {
           baseUpdatedAt: conflict.serverUpdatedAt,
           baseVersion: conflict.serverVersion ?? undefined,
         });
+        // Same as layout above: a conflict-as-data answer is not a
+        // save, so keep the choice pending instead of reporting
+        // success over an unsaved local copy.
+        if (result.conflict) throw new Error('Settings changed again during conflict choice');
         noteSettingsServerUpdatedAt(result.updatedAt);
         noteSettingsServerVersion(result.version);
       }

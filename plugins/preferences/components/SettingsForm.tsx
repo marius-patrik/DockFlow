@@ -83,7 +83,7 @@ export function SettingsForm({
             </Button>
           </div>
         ) : null}
-        {sections.map((section) => (
+        {sections.map((section, sectionIndex) => (
           /* min-w-0: a <fieldset> defaults to min-inline-size:
              min-content, so one long unbreakable field key made
              the whole section wider than the padded column and
@@ -125,7 +125,12 @@ export function SettingsForm({
               ))}
             </FieldGroup>
             {section.id === 'editor' ? <EditorSettingsPreview values={values} /> : null}
-            <Separator />
+            {/* Separator only between sections: the canonical Separator
+                (--menu-separator-height/colour tokens) divides content,
+                so after the last visible section it was a dangling
+                hairline with nothing below it. Search-filtered lists
+                follow the same rule via the rendered index. */}
+            {sectionIndex < sections.length - 1 ? <Separator /> : null}
           </FieldSet>
         ))}
       </div>

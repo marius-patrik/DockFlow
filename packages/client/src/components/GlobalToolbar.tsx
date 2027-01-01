@@ -20,10 +20,12 @@ import { resolveActionShortcutHint } from '@/lib/menu/resolve-action-shortcut-hi
 import { partitionToolbarOverflow } from '@/lib/partition-toolbar-overflow';
 import { isShellElementVisible } from '@/lib/shell-layout';
 import type { MergedContributions, ToolbarAction } from '@/lib/toolbar';
+import { toolbarButtonShowsLabel } from '@/lib/toolbar-button-label';
 import { applyToolbarCustomisation } from '@/lib/toolbar-customisation/apply-toolbar-customisation';
 import { moveToolbarAction } from '@/lib/toolbar-customisation/move-toolbar-action';
 import { resolveToolbarCustomisation } from '@/lib/toolbar-customisation/resolve-toolbar-customisation';
 import { toggleToolbarActionHidden } from '@/lib/toolbar-customisation/toggle-toolbar-action-hidden';
+import { toolbarRowTotalPx } from '@/lib/toolbar-row-total-px';
 import { useAppStore } from '@/store/app-store';
 import { updateSettingsValues } from '../lib/update-settings-values';
 import { useActiveToolbarContributions } from '../lib/use-active-toolbar-contributions';
@@ -48,11 +50,16 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
   useKeybindingsVersion();
   const hint = resolveActionShortcutHint(action, bindingLabel);
   const pressed = action.checked === true;
+  // A button that shows its label (icons-labels mode, or an icon-less
+  // action in icons mode) sizes to the label; icon-only sizing would
+  // squeeze the nowrap label into a fixed square overlapping its
+  // neighbours (toolbar-button-label.ts).
+  const labelVisible = toolbarButtonShowsLabel(showLabel, Boolean(action.icon));
   const button = (
     <Button
       variant="ghost"
-      size={showLabel ? 'sm' : 'icon'}
-      className={`${showLabel ? 'h-7 gap-1.5 px-2 text-xs' : 'size-7'} shrink-0 ${
+      size={labelVisible ? 'sm' : 'icon'}
+      className={`${labelVisible ? 'h-7 gap-1.5 px-2 text-xs' : 'size-7'} shrink-0 ${
         action.destructive ? 'text-destructive hover:text-destructive' : ''
       }`}
       disabled={action.disabled}
@@ -62,7 +69,7 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
       onClick={action.submenu?.length ? undefined : () => action.onSelect?.()}
     >
       {action.icon ? <action.icon className="size-4" /> : null}
-      {showLabel || !action.icon ? <span className="whitespace-nowrap">{action.label}</span> : null}
+      {labelVisible ? <span className="whitespace-nowrap">{action.label}</span> : null}
       {action.submenu?.length ? <ChevronDown className="size-3 opacity-60" /> : null}
     </Button>
   );
@@ -184,11 +191,18 @@ function ToolbarRow({
 
   useLayoutEffect(() => {
     if (!container || region === 'sidebar') return;
-    const observer = new ResizeObserver(() =>
-      setAvailable((prev) => (prev === container.clientWidth ? prev : container.clientWidth)),
-    );
+    // Fractional contentRect width, the same precision as the
+    // rect-measured button widths below: integer clientWidth rounds
+    // the allocation down under a fractional row total, so the
+    // partition overflowed an action by an epsilon even when the
+    // row had its full width.
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width;
+      if (width === undefined) return;
+      setAvailable((prev) => (prev === width ? prev : width));
+    });
     observer.observe(container);
-    setAvailable(container.clientWidth);
+    setAvailable(container.getBoundingClientRect().width);
     return () => observer.disconnect();
   }, [container, region]);
 
@@ -219,6 +233,27 @@ function ToolbarRow({
   // stay visible, the rest move into "More"; both keep registration
   // order. Target chip budget (max-w-32 + gap) plus the `?` reserve.
   const reservedPx = (focus ? 136 : 0) + (helpTopic ? 32 : 0);
+  // Width is the full measured row, never the partitioned row, and
+  // never a function of the partition outcome: with basis auto the
+  // container's allocation follows its visible content, so each
+  // partition shrink fed the ResizeObserver a smaller `available`
+  // and the row cascaded down to More+help alone (measured at
+  // 1600px). Adding the More button's width only once something
+  // overflowed reintroduced the same feedback in the other
+  // direction: an epsilon shortfall overflowed one action, the
+  // width grew 30px into the titlebar's free space, `available`
+  // jumped above the row total, the overflow vanished, and the bar
+  // jiggled side to side forever (geometry trace in #1831). The
+  // More button needs no basis of its own — the partition reserves
+  // it inside the allocated width. Rounded up, so the allocation
+  // is never an epsilon under the fractional measured total.
+  // Width, not flex-basis: intrinsic sizing up the shell-element
+  // chain reads a definite width but ignores a nested item's
+  // flex-basis (measured: basis 384px still allocated 52px).
+  const rowBasisPx =
+    widths.length === actions.length && actions.length > 0
+      ? Math.ceil(toolbarRowTotalPx(actions.length, widths, reservedPx, GAP_PX))
+      : undefined;
   const { visible, overflow } =
     region === 'sidebar' || !Number.isFinite(available)
       ? { visible: actions, overflow: [] as ToolbarAction[] }
@@ -230,24 +265,6 @@ function ToolbarRow({
           GAP_PX,
           OVERFLOW_BUTTON_PX,
         );
-  // Width is the full measured row, never the partitioned row:
-  // with basis auto the container's allocation follows its visible
-  // content, so each partition shrink fed the ResizeObserver a
-  // smaller `available` and the row cascaded down to More+help alone
-  // (measured at 1600px). A constant basis makes the allocation a
-  // function of the titlebar and the full action set only; the
-  // partition then fits inside it and stays put. The More button's
-  // width joins once something actually overflows. Width, not
-  // flex-basis: intrinsic sizing up the shell-element chain reads a
-  // definite width but ignores a nested item's flex-basis (measured:
-  // basis 384px still allocated 52px).
-  const measuredTotalPx =
-    widths.length === actions.length && actions.length > 0
-      ? reservedPx +
-        widths.reduce((sum, width) => sum + width, 0) +
-        GAP_PX * Math.max(0, actions.length - 1) +
-        OVERFLOW_BUTTON_PX
-      : undefined;
 
   return (
     <div
@@ -257,9 +274,7 @@ function ToolbarRow({
         region === 'sidebar' ? 'flex-wrap' : 'overflow-hidden'
       }`}
       style={
-        region === 'sidebar' || measuredTotalPx === undefined
-          ? undefined
-          : { width: `${measuredTotalPx}px` }
+        region === 'sidebar' || rowBasisPx === undefined ? undefined : { width: `${rowBasisPx}px` }
       }
     >
       {focus ? (

@@ -14,6 +14,20 @@ import {
   threadCallout,
 } from '../../functions/hole-thread';
 
+import {
+  cadActionButtonClass,
+  cadActionRowClass,
+  cadFieldCaptionClass,
+  cadFieldClass,
+  cadFieldGridClass,
+  cadPrimaryActionButtonClass,
+  cadReadoutClass,
+  cadSectionClass,
+  cadSectionHintClass,
+  cadSectionTitleClass,
+  cadSelectClass,
+} from './cad-section-classes';
+
 /**
  * Hole & thread sidebar section (Fusion parity §4, slice 28):
  * fit/standard/size/class/handedness, depth type, placement mode,
@@ -121,18 +135,16 @@ export function HoleThreadSection({
       ],
     });
 
-  const selectClass = 'h-8 w-full rounded-md border border-input bg-background px-2 text-sm';
   return (
-    <div>
-      <div className="mb-1 text-xs font-medium text-muted-foreground">
-        {t('cadHoleThread.title')}
-      </div>
-      <p className="mb-2 text-xs text-muted-foreground">{t('cadHoleThread.hint')}</p>
-      <div className="grid grid-cols-2 gap-2">
-        <label className="text-xs">
-          {t('cadHoleThread.fit')}
+    <div className={cadSectionClass}>
+      <div className={cadSectionTitleClass}>{t('cadHoleThread.title')}</div>
+      <p className={cadSectionHintClass}>{t('cadHoleThread.hint')}</p>
+      <div className={cadFieldGridClass}>
+        <label className={cadFieldClass}>
+          <span className={cadFieldCaptionClass}>{t('cadHoleThread.fit')}</span>
           <ChoiceSelect
-            className={selectClass}
+            className={cadSelectClass}
+            size="default"
             value={fit}
             onValueChange={(e) => setFit(e as CadHoleFit)}
           >
@@ -143,10 +155,11 @@ export function HoleThreadSection({
             ))}
           </ChoiceSelect>
         </label>
-        <label className="text-xs">
-          {t('cadHoleThread.standard')}
+        <label className={cadFieldClass}>
+          <span className={cadFieldCaptionClass}>{t('cadHoleThread.standard')}</span>
           <ChoiceSelect
-            className={selectClass}
+            className={cadSelectClass}
+            size="default"
             value={standard}
             onValueChange={(e) => {
               const next = e as CadThreadSpec['standard'];
@@ -162,9 +175,14 @@ export function HoleThreadSection({
             ))}
           </ChoiceSelect>
         </label>
-        <label className="text-xs">
-          {t('cadHoleThread.size')}
-          <ChoiceSelect className={selectClass} value={size} onValueChange={(e) => setSize(e)}>
+        <label className={cadFieldClass}>
+          <span className={cadFieldCaptionClass}>{t('cadHoleThread.size')}</span>
+          <ChoiceSelect
+            className={cadSelectClass}
+            size="default"
+            value={size}
+            onValueChange={(e) => setSize(e)}
+          >
             {THREAD_CATALOGUE[standard].map((s) => (
               <option key={s.size} value={s.size}>
                 {s.size}
@@ -172,9 +190,14 @@ export function HoleThreadSection({
             ))}
           </ChoiceSelect>
         </label>
-        <label className="text-xs">
-          {t('cadHoleThread.class')}
-          <ChoiceSelect className={selectClass} value={cls} onValueChange={(e) => setCls(e)}>
+        <label className={cadFieldClass}>
+          <span className={cadFieldCaptionClass}>{t('cadHoleThread.class')}</span>
+          <ChoiceSelect
+            className={cadSelectClass}
+            size="default"
+            value={cls}
+            onValueChange={(e) => setCls(e)}
+          >
             {THREAD_CLASSES[standard].map((v) => (
               <option key={v} value={v}>
                 {v}
@@ -182,10 +205,11 @@ export function HoleThreadSection({
             ))}
           </ChoiceSelect>
         </label>
-        <label className="text-xs">
-          {t('cadHoleThread.handedness')}
+        <label className={cadFieldClass}>
+          <span className={cadFieldCaptionClass}>{t('cadHoleThread.handedness')}</span>
           <ChoiceSelect
-            className={selectClass}
+            className={cadSelectClass}
+            size="default"
             value={handedness}
             onValueChange={(e) => setHandedness(e as 'right' | 'left')}
           >
@@ -193,10 +217,11 @@ export function HoleThreadSection({
             <option value="left">{t('cadHoleThread.leftHand')}</option>
           </ChoiceSelect>
         </label>
-        <label className="text-xs">
-          {t('cadHoleThread.depthType')}
+        <label className={cadFieldClass}>
+          <span className={cadFieldCaptionClass}>{t('cadHoleThread.depthType')}</span>
           <ChoiceSelect
-            className={selectClass}
+            className={cadSelectClass}
+            size="default"
             value={depthType}
             onValueChange={(e) => setDepthType(e as CadHoleDepthType)}
           >
@@ -207,10 +232,11 @@ export function HoleThreadSection({
             ))}
           </ChoiceSelect>
         </label>
-        <label className="text-xs">
-          {t('cadHoleThread.placement')}
+        <label className={cadFieldClass}>
+          <span className={cadFieldCaptionClass}>{t('cadHoleThread.placement')}</span>
           <ChoiceSelect
-            className={selectClass}
+            className={cadSelectClass}
+            size="default"
             value={placement}
             onValueChange={(e) => setPlacement(e as typeof placement)}
           >
@@ -221,10 +247,11 @@ export function HoleThreadSection({
             ))}
           </ChoiceSelect>
         </label>
-        <label className="text-xs">
-          {t('cadHoleThread.mode')}
+        <label className={cadFieldClass}>
+          <span className={cadFieldCaptionClass}>{t('cadHoleThread.mode')}</span>
           <ChoiceSelect
-            className={selectClass}
+            className={cadSelectClass}
+            size="default"
             value={mode}
             onValueChange={(e) => setMode(e as typeof mode)}
           >
@@ -232,10 +259,11 @@ export function HoleThreadSection({
             <option value="modelled">{t('cadHoleThread.modelled')}</option>
           </ChoiceSelect>
         </label>
-        <label className="text-xs">
-          {t('cadHoleThread.lengthType')}
+        <label className={cadFieldClass}>
+          <span className={cadFieldCaptionClass}>{t('cadHoleThread.lengthType')}</span>
           <ChoiceSelect
-            className={selectClass}
+            className={cadSelectClass}
+            size="default"
             value={lengthType}
             onValueChange={(e) => setLengthType(e as typeof lengthType)}
           >
@@ -243,29 +271,29 @@ export function HoleThreadSection({
             <option value="partial">{t('cadHoleThread.partialLength')}</option>
           </ChoiceSelect>
         </label>
-        <label className="text-xs" htmlFor="cad-hole-depth">
-          {t('cadHoleThread.depth')}
+        <label className={cadFieldClass} htmlFor="cad-hole-depth">
+          <span className={cadFieldCaptionClass}>{t('cadHoleThread.depth')}</span>
           <NumericInput id="cad-hole-depth" value={depth} min={0.1} onChange={setDepth} />
         </label>
-        <label className="text-xs" htmlFor="cad-thread-length">
-          {t('cadHoleThread.length')}
+        <label className={cadFieldClass} htmlFor="cad-thread-length">
+          <span className={cadFieldCaptionClass}>{t('cadHoleThread.length')}</span>
           <NumericInput id="cad-thread-length" value={length} min={0.1} onChange={setLength} />
         </label>
-        <label className="text-xs" htmlFor="cad-thread-offset">
-          {t('cadHoleThread.offset')}
+        <label className={cadFieldClass} htmlFor="cad-thread-offset">
+          <span className={cadFieldCaptionClass}>{t('cadHoleThread.offset')}</span>
           <NumericInput id="cad-thread-offset" value={offset} min={0} onChange={setOffset} />
         </label>
       </div>
-      <div className="mt-2 text-xs text-muted-foreground">
+      <div className={cadReadoutClass}>
         {threadCallout(spec, { depth })} · ⌀{plan.diameter} · {plan.centres.length}{' '}
         {t('cadHoleThread.centres')}
         {plan.warnings.length > 0 && <div>{plan.warnings.join('; ')}</div>}
       </div>
-      <div className="mt-2 flex gap-2">
-        <Button size="sm" onClick={addHole}>
+      <div className={cadActionRowClass}>
+        <Button className={cadPrimaryActionButtonClass} onClick={addHole}>
           {t('cadHoleThread.addHole')}
         </Button>
-        <Button size="sm" variant="outline" onClick={addThread}>
+        <Button className={cadActionButtonClass} variant="outline" onClick={addThread}>
           {t('cadHoleThread.addThread')}
         </Button>
       </div>

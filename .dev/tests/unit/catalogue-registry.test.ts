@@ -27,6 +27,7 @@ const EXPECTED_PANEL_IDS: PanelId[] = [
   'browser',
   'keychain',
   'document',
+  'code',
   'image',
   'slide',
   'sheet',
@@ -66,11 +67,11 @@ describe('catalogue exact ID sets (row 4)', () => {
     expect(new Set(registry.stringProperties.titleKey).size).toBe(EXPECTED_PANEL_IDS.length);
     const loaders = registry.identifiers.filter((name) => name === 'loader');
     expect(loaders).toEqual(['loader']);
-    // 22 panels + search-editor and Monaco dynamic tab sources
+    // 23 panels + search-editor and Monaco dynamic tab sources
     // (legacy Appearance/Layout tabs reuse the Preferences label).
     const loadingLabels = registry.stringProperties.loadingLabel ?? [];
-    expect(loadingLabels).toHaveLength(24);
-    expect(new Set(loadingLabels).size).toBe(24);
+    expect(loadingLabels).toHaveLength(25);
+    expect(new Set(loadingLabels).size).toBe(25);
   });
 
   test('theme registry names are unique, well-formed, and fully valued', () => {

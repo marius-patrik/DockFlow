@@ -8,7 +8,7 @@ import {
 export interface RollbackOffer {
   fromVersion: string;
   toVersion: string;
-  /** Exact previous signed release (tag = commit count, `v4121`). */
+  /** Exact previous signed release (canonical tag `v0.1.<build>`). */
   releaseUrl: string;
 }
 
@@ -33,6 +33,6 @@ export function rollbackOffer(
   return {
     fromVersion: record.fromVersion,
     toVersion: record.toVersion,
-    releaseUrl: `https://github.com/marius-patrik/DockFlow/releases/tag/v${from}`,
+    releaseUrl: `https://github.com/marius-patrik/DockFlow/releases/tag/v${record.fromVersion}`,
   };
 }

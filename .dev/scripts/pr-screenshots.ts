@@ -38,6 +38,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
+import { E2E_PANELS } from './e2e-panels';
 import { uploadCaptures } from './pr-screenshots-upload-captures';
 import { pwtestDir } from './pwtest-dir';
 import { resolveChromeBin } from './resolve-chrome-bin';
@@ -69,6 +70,7 @@ export const SCREENSHOT_SURFACES: ScreenshotSurface[] = [
   { id: 'browser', label: 'Browser', aliases: [] },
   { id: 'keychain', label: 'Keychain', aliases: [] },
   { id: 'document', label: 'Document', aliases: [] },
+  { id: 'code', label: 'Code', aliases: [] },
   { id: 'image', label: 'Image', aliases: [] },
   { id: 'slide', label: 'Slide', aliases: [] },
   { id: 'sheet', label: 'Sheet', aliases: [] },
@@ -92,6 +94,13 @@ export const SCREENSHOT_SURFACES: ScreenshotSurface[] = [
 ];
 
 export const MAX_SURFACES = 6;
+
+/** The e2e panel a screenshot surface must actually render. */
+export function surfacePanel(surface: ScreenshotSurface) {
+  if (!surface.label) return undefined;
+  const names = [surface.label, ...surface.aliases];
+  return E2E_PANELS.find((panel) => names.includes(panel.title));
+}
 /**
  * Exact text only (same fix as e2e-flow.ts): the statusbar's
  * "sign in for git" contains "Sign in" as a case-insensitive
