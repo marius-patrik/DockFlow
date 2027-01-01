@@ -11,14 +11,14 @@
   ],
   "totals": {
     "files": 280,
-    "rows": 24191,
+    "rows": 24200,
     "byKind": {
       "frontmatter": 19,
-      "heading": 2558,
+      "heading": 2559,
       "checkbox": 9530,
-      "bullet": 4433,
+      "bullet": 4440,
       "numbered": 414,
-      "prose": 1793,
+      "prose": 1794,
       "quote": 40,
       "table": 88,
       "table-row": 5227,
@@ -110,8 +110,17 @@
         ["readme-0057", "bullet", "none", 123, "readme-0042", null],
         ["readme-0058", "bullet", "none", 124, "readme-0042", null],
         ["readme-0059", "bullet", "none", 125, "readme-0042", null],
-        ["readme-0060", "heading", "none", 127, "readme-0042", 2],
-        ["readme-0061", "prose", "none", 129, "readme-0060", null]
+        ["readme-0080", "heading", "none", 127, "readme-0042", 2],
+        ["readme-0081", "prose", "none", 129, "readme-0080", null],
+        ["readme-0082", "bullet", "none", 148, "readme-0080", null],
+        ["readme-0083", "bullet", "none", 149, "readme-0080", null],
+        ["readme-0084", "bullet", "none", 150, "readme-0080", null],
+        ["readme-0085", "bullet", "none", 151, "readme-0080", null],
+        ["readme-0086", "bullet", "none", 152, "readme-0080", null],
+        ["readme-0087", "bullet", "none", 153, "readme-0080", null],
+        ["readme-0088", "bullet", "none", 154, "readme-0080", null],
+        ["readme-0060", "heading", "none", 156, "readme-0080", 2],
+        ["readme-0061", "prose", "none", 158, "readme-0060", null]
       ]
     },
     {
