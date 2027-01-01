@@ -16,7 +16,11 @@ import { cn } from 'cn';
  * and changing any --switch-* variable broke alignment further. The
  * sm size scales all three variables by 0.75, so the same derivation
  * holds; RTL mirrors the travel. The 1px transparent border is part
- * of the track box, hence margin-inline-start = inset - 1px.
+ * of the track box, hence margin-inline-start = inset - 1px, with no
+ * lower clamp: at sm the inset is 0.9px, so the margin is -0.1px and
+ * the thumb still starts exactly inset from the track edge. Clamping
+ * the margin at 0 left sm with 1.0px/0.8px horizontal gaps against a
+ * 0.9px vertical gap — flush/off-centre again (#1863).
  */
 function Switch({
   className,
@@ -37,7 +41,7 @@ function Switch({
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className="pointer-events-none block size-(--_switch-thumb) rounded-full bg-background ring-0 transition-transform [margin-inline-start:max(0px,calc(var(--_switch-inset)-1px))] data-checked:translate-x-[max(0px,calc(var(--_switch-width)-var(--_switch-thumb)-2*var(--_switch-inset)))] rtl:data-checked:-translate-x-[max(0px,calc(var(--_switch-width)-var(--_switch-thumb)-2*var(--_switch-inset)))] dark:data-checked:bg-primary-foreground data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground"
+        className="pointer-events-none block size-(--_switch-thumb) rounded-full bg-background ring-0 transition-transform [margin-inline-start:calc(var(--_switch-inset)-1px)] data-checked:translate-x-[max(0px,calc(var(--_switch-width)-var(--_switch-thumb)-2*var(--_switch-inset)))] rtl:data-checked:-translate-x-[max(0px,calc(var(--_switch-width)-var(--_switch-thumb)-2*var(--_switch-inset)))] dark:data-checked:bg-primary-foreground data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground"
       />
     </SwitchPrimitive.Root>
   );
