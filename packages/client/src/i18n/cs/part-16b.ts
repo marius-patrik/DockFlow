@@ -548,8 +548,11 @@ export default {
     empty: 'Zatím žádné servery — přidejte jeden pro přihlášení',
     manage: 'Přidat / spravovat servery',
     startupTitle: 'Vyberte server',
-    startupEmpty:
-      'Zatím žádné servery. Server, který tento klient obsluhuje, se při prvním spuštění přidá automaticky; další přidejte podle jejich adresy, např. https://host:8443.',
+    startupEmpty: 'Zatím žádné servery. Přidejte jeden podle jeho adresy, např. https://host:8443.',
+    startupNative:
+      'Pro pokračování spárujte tohoto klienta se serverem. Použijte místní server na tomto počítači, nebo přidejte vzdálený server podle jeho adresy, např. https://host:8443.',
+    localServerName: 'Místní server',
+    chooseLocalServer: 'Použít místní server {{origin}}',
     startupPick: 'Vyberte server pro přihlášení.',
     continueWithout: 'Pokračovat bez serveru',
     reachable: '{{name}} je dostupný',

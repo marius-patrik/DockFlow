@@ -246,6 +246,16 @@ describe('no-client-errors gate classification (planted errors)', () => {
     ).toContain('batch planted');
     expect(trpcErrorFromPayload('{"result":{"data":{"ok":true}}}')).toBeNull();
     expect(trpcErrorFromPayload('not json')).toBeNull();
+    // CAD kernel absent is an honest unavailable state on smoke
+    // servers, not a blocker; other precondition failures still are.
+    expect(
+      trpcErrorFromPayload(
+        '{"error":{"message":"CAD kernel (OCCT) is not installed on the server yet","code":-32012}}',
+      ),
+    ).toBeNull();
+    expect(
+      trpcErrorFromPayload('{"error":{"message":"other precondition","code":-32012}}'),
+    ).toContain('other precondition');
     expect(isTrpcUrl('http://127.0.0.1:5173/api/trpc/layouts.save')).toBe(true);
     expect(isTrpcUrl('http://127.0.0.1:5173/api/health')).toBe(false);
   });

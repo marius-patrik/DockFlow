@@ -17,6 +17,8 @@
  * localhost RP ID WebAuthn allows for development.
  */
 
+import { isNativeClientOrigin } from '@dockflow/lib/remote-servers/native-client-origin';
+
 export interface PasskeyConfig {
   rpId: string;
   origins: string[];
@@ -82,12 +84,12 @@ function derivedConfig(publicUrl: string, trustedOrigins: string[]): PasskeyConf
   for (const origin of trustedOrigins) {
     const url = new URL(origin);
     if (url.protocol !== 'https:') continue;
-    // Native-shell origins (https://tauri.localhost, always trusted for
-    // the paired client) are not a deployment RP: counting one made it
-    // the sole https host on a localhost deployment (rp.id
-    // tauri.localhost, ceremony SecurityError on the localhost page)
-    // and a second ambiguous host beside a real https deployment.
-    if (isLocalhost(url.hostname)) continue;
+    // The native shell origin is trusted for credentialed CORS/CSRF
+    // (resolve-server-config), never as a WebAuthn RP: deriving
+    // rpId "tauri.localhost" would hijack the ceremony from the
+    // real deployment host (and break localhost derivation, where
+    // https://tauri.localhost is the sole https trusted origin).
+    if (isNativeClientOrigin(origin)) continue;
     httpsByHost.set(url.hostname, [...(httpsByHost.get(url.hostname) ?? []), url.origin]);
   }
   const publicHost = new URL(publicUrl).hostname;
@@ -103,10 +105,9 @@ function derivedConfig(publicUrl: string, trustedOrigins: string[]): PasskeyConf
   const publicOrigin = new URL(publicUrl);
   if (publicOrigin.protocol === 'http:' && isLocalhost(publicOrigin.hostname)) {
     const origins = trustedOrigins.filter((origin) => {
+      if (isNativeClientOrigin(origin)) return false;
       const url = new URL(origin);
-      // Exact localhost only: *.localhost here is the native shell
-      // (tauri.localhost), not this deployment's ceremony origin.
-      return url.protocol === 'http:' && url.hostname === 'localhost';
+      return url.protocol === 'http:' && isLocalhost(url.hostname);
     });
     return { rpId: 'localhost', origins: [...new Set(origins)], source: 'derived' };
   }

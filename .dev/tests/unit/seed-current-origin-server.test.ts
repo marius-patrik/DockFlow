@@ -38,6 +38,64 @@ describe('seedCurrentOriginServer', () => {
     expect(shouldAutoOpenServerPicker(seeded, 'http://tauri.localhost')).toBe(false);
   });
 
+  test('every native asset origin seeds local active, never itself (#1899)', () => {
+    for (const origin of [
+      'http://tauri.localhost',
+      'https://tauri.localhost',
+      'tauri://localhost',
+    ]) {
+      const seeded = seedCurrentOriginServer(empty, origin);
+      expect(seeded.activeServerId).toBe('local-server');
+      expect(seeded.servers.map((server) => server.origin)).toEqual(['http://127.0.0.1:3001']);
+      expect(currentOriginServer(seeded, origin)).toBeNull();
+    }
+    // No paired server in the native shell: picker auto-opens.
+    expect(shouldAutoOpenServerPicker(empty, 'http://tauri.localhost')).toBe(true);
+    expect(shouldAutoOpenServerPicker(empty, 'tauri://localhost')).toBe(true);
+  });
+
+  test('poisoned registry (asset origin stored as server) recovers to local seed', () => {
+    const poisoned = {
+      servers: [
+        {
+          id: 'current-origin',
+          name: 'tauri.localhost',
+          origin: 'http://tauri.localhost',
+          authMethod: 'system-login' as const,
+          transport: 'direct' as const,
+          ssh: null,
+          color: null,
+          icon: null,
+        },
+      ],
+      activeServerId: null,
+    };
+    const recovered = seedCurrentOriginServer(poisoned, 'http://tauri.localhost');
+    expect(recovered.activeServerId).toBe('local-server');
+    expect(recovered.servers.map((server) => server.origin)).toEqual(['http://127.0.0.1:3001']);
+    expect(shouldAutoOpenServerPicker(poisoned, 'http://tauri.localhost')).toBe(true);
+    expect(currentOriginServer(poisoned, 'http://tauri.localhost')).toBeNull();
+    expect(
+      initializePersistedRemoteEndpoint(
+        { ...poisoned, activeServerId: 'current-origin' },
+        'http://tauri.localhost',
+      ),
+    ).toBeNull();
+    // Persisted poisoned registry: load reseeds + persists the repair,
+    // while a genuinely saved empty registry stays empty (picker).
+    const store = new Map<string, string>([[REMOTE_SERVER_REGISTRY_KEY, JSON.stringify(poisoned)]]);
+    const storage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+    };
+    const loaded = loadRemoteServerRegistry(storage, 'http://tauri.localhost');
+    expect(loaded.activeServerId).toBe('local-server');
+    expect(loaded.servers.map((server) => server.origin)).toEqual(['http://127.0.0.1:3001']);
+    expect(JSON.parse(store.get(REMOTE_SERVER_REGISTRY_KEY) ?? 'null')).toEqual(loaded);
+    store.set(REMOTE_SERVER_REGISTRY_KEY, JSON.stringify(empty));
+    expect(loadRemoteServerRegistry(storage, 'http://tauri.localhost')).toEqual(empty);
+  });
+
   test('never seeds over an existing registry', () => {
     const existing = seedCurrentOriginServer(empty, 'https://a.example');
     expect(seedCurrentOriginServer(existing, 'https://b.example')).toBe(existing);

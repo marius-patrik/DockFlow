@@ -501,13 +501,15 @@ const server = Bun.serve<SocketData>({
       // unreachable/not-configured is ok:false + 503, body shape
       // stable so old and new supervisors both restart on it.
       const health = resolveHealth(await checkDatabase());
-      return Response.json(
-        { ok: health.ok, database: health.database },
-        {
-          status: health.status,
-          headers: { 'access-control-allow-origin': '*', 'cache-control': 'no-store' },
-        },
-      );
+      // Through cors(): trusted origins (incl. the native shell)
+      // get the exact-origin credentialed echo; a wildcard ACAO
+      // fails credentialed health probes from the paired client.
+      return cors(
+        Response.json(
+          { ok: health.ok, database: health.database },
+          { status: health.status, headers: { 'cache-control': 'no-store' } },
+        ),
+      ) as Response;
     }
 
     // MCP server: entire app API as tools/resources/prompts
