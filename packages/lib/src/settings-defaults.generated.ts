@@ -510,6 +510,7 @@ export type SchemaSettingKey =
   | 'general.timeZone'
   | 'general.autosave'
   | 'general.settingsNavGrouping'
+  | 'general.settingsNavWidth'
   | 'general.notificationsDoNotDisturb'
   | 'general.startPanel'
   | 'general.prefetchStrategy'
