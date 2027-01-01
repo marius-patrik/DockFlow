@@ -5,9 +5,8 @@
 ## Document <!-- req:document-0003 -->
 
 Status: partial (PRD §5.11). One editor for any document file type is <!-- req:document-0004 -->
-live; Word parity stands at 560/800 in
-[requirements/document.md](document.md), and parity
-work resumes after the client-working freeze (PRD §10). Open gaps
+live; Word parity state is the checklist below, counted by the parity
+counter and never restated here. Open gaps
 include exact pagination, track-changes round-trip depth, and the
 remaining checklist clauses (fields, SmartArt, macros).
 
