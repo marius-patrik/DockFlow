@@ -13,20 +13,36 @@
 # included (--require-headless in the headless shard). Add or
 # change checks in .dev/scripts/verify.ts, not here.
 #
+# Hosted-first routing (Patrik 2027-01-01, Option 1 wave one):
+# GitHub-hosted runners take every portable job; the self-hosted
+# dockflow-ci pool is overflow only, engaged by the Changes job
+# when queued hosted jobs pass the canonical threshold
+# (.dev/scripts/ci-runner-allocator.ts). Linux/Docker/Postgres
+# jobs (tests, smoke-container, headless) are hosted-only: the
+# mixed-OS pool cannot promise them a Linux host.
+#
 # Every non-draft PR to dev/main and every dev/main push runs the
-# full job set: a required check that skips proves nothing, so no
-# docs-only or behind-base fast path exists. Draft PRs run nothing
-# (they cannot merge); ready_for_review triggers the full run.
+# full job set, except docs/skills-only changes (all-Markdown,
+# classified fail-safe by .dev/scripts/ci-changes.ts): those run
+# only the docs shard + Verify aggregator, heavy/named jobs
+# report skipped. Draft PRs run nothing (they cannot merge);
+# ready_for_review triggers the full run. PR body/title edits do
+# not retrigger CI (no `edited` type below): checklist ticks are
+# not code changes, and a body-edit run whose jobs all skip would
+# report skipped-success over the real run's checks for the same
+# SHA. The cheap Up to date workflow keeps `edited` because it
+# reads the contract checkboxes from the body.
 #
 # Dev branch protection (2026-12-30): PR required to merge to dev
 # with required checks Verify, Typecheck, Lint, Format, Dead code
 # and Up to date with base. Full CI therefore runs on every
-# non-draft PR to dev/main — a required check that skips proves
-# nothing. Autoscaling ephemeral runners absorb the parallel jobs;
-# each host's autoscaler caps concurrency by RAM and spawns only
-# with memory/load headroom (.dev/ops/ci-autoscaler.py), so excess
-# portable jobs queue for a free host instead of thrashing every
-# running job. Portable timeouts are 30m: measured 2026-12-30
+# non-draft PR to dev/main (docs/skills-only excepted, above).
+# Hosted runners absorb the parallel jobs; autoscaling ephemeral
+# self-hosted runners spawn only for overflow jobs queued on the
+# dockflow-ci label, each host's autoscaler capping concurrency
+# by RAM and spawning only with memory/load headroom
+# (.dev/ops/ci-autoscaler.py).
+# Portable timeouts are 30m: measured 2026-12-30
 # under multi-run contention, desktop jobs took 11-14m and a VM
 # Verify (static) step 15.5m while Typecheck was killed at its
 # old 15m timeout (PR #1576) — the timeout is a hung-job kill
@@ -43,18 +59,23 @@ name: CI
     # Base dev/main only: stack children (base = parent branch)
     # queueing full CI saturated the queue (measured 2026-12-28
     # 22:25 CET: 93/100 queued runs were stack children, roots
-    # starved). A child cannot merge to dev until retargeted;
-    # retarget fires `edited`, which runs full CI on the exact
-    # tree that would land. Drafts skip every job, so
-    # ready_for_review triggers the first full run.
+    # starved). No `edited` type: it fires for title/body edits
+    # too, so every checklist tick retriggered (and cancelled)
+    # full CI; the trigger cannot distinguish a base retarget
+    # from a body edit. A retargeted stack child gets CI on its
+    # next synchronize (the update-branches sweep rebases it onto
+    # the new base), on ready_for_review, or by workflow_dispatch.
+    # Drafts skip every job, so ready_for_review triggers the
+    # first full run.
     branches: [dev, main]
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
   contents: read
-  # Changes job probes self-hosted runner status to route
-  # Typecheck (ubuntu fallback when the self-hosted runner is offline).
+  # Changes job counts queued hosted jobs (self-hosted overflow
+  # past saturation) and reads the compare API (docs-only
+  # classification); both fail safe to hosted/full CI.
   actions: read
 
 env:
@@ -82,6 +103,7 @@ jobs:
     outputs:
       headless_matrix: ${{ steps.classify.outputs.headless_matrix }}
       portable_runner: ${{ steps.classify.outputs.portable_runner }}
+      docs_only: ${{ steps.classify.outputs.docs_only }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -97,9 +119,13 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           CI_POOL_VAR: ${{ vars.DOCKFLOW_CI_POOL }}
           # actions:read (top-level permissions) lets the overflow
-          # probe count queued dockflow-ci jobs; fail-open to pool.
+          # probe count queued hosted jobs; fail-safe to hosted.
           GITHUB_TOKEN: ${{ github.token }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          # Compare range for docs/skills-only classification;
+          # empty on workflow_dispatch = fail-safe full CI.
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: bun .dev/scripts/ci-changes.ts
 
   docs:
@@ -133,7 +159,7 @@ jobs:
   static:
     name: Verify (static)
     needs: changes
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 30
     env:
@@ -152,7 +178,7 @@ jobs:
   tests:
     name: Verify (tests)
     needs: changes
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -233,7 +259,7 @@ jobs:
   build:
     name: Verify (build)
     needs: changes
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 30
     # Build + bundle measurement only. The smoke suite this job
@@ -262,7 +288,7 @@ jobs:
   smoke-container:
     name: Smoke (app container)
     needs: changes
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -308,7 +334,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.changes.outputs.headless_matrix) }}
     needs: changes
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -442,18 +468,19 @@ jobs:
   # Explicit jobs, not a matrix: a skipped matrix job never expands,
   # so on docs-only runs the four required check names would never
   # report and the PR would block forever (measured on PR #480).
+  # On docs/skills-only runs these report skipped (counts as
+  # success for required checks; Biome excludes Markdown, so no
+  # named gate reads the changed files) and Verify gates on the
+  # docs shard instead.
   typecheck:
     name: Typecheck
     needs: changes
-    if: ${{ !github.event.pull_request.draft }}
-    # Dynamic runner allocation (ci-runner-allocator.ts): no job
-    # is fixed to a runner or fixed-size pool. Every self-hosted
-    # runner shares the dockflow-ci label and every portable job
-    # asks for it: whichever runner is free takes the next job,
-    # total runner count is however many are enrolled.
-    # DOCKFLOW_CI_POOL=false drains to hosted. Linux/Docker/
-    # service jobs (tests, smoke-container, headless) run on
-    # elastic hosted runners.
+    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.docs_only != 'true' }}
+    # Hosted-first allocation (ci-runner-allocator.ts): portable
+    # jobs run on GitHub-hosted runners; portable_runner switches
+    # to the self-hosted dockflow-ci pool only as overflow past
+    # hosted-queue saturation. Linux/Docker/service jobs (tests,
+    # smoke-container, headless) are hosted-only by design.
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 30
     steps:
@@ -469,12 +496,10 @@ jobs:
   lint:
     name: Lint
     needs: changes
-    if: ${{ !github.event.pull_request.draft }}
-    # OS-independent gate: hosted elastic pool, not the desktop
-    # portable queue (measured 2026-12-31 queue 31, portable jobs
-    # median 2.5-2.7m each waiting behind desktop contention while
-    # hosted runners idle). Same script, same coverage.
-    runs-on: ubuntu-24.04
+    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.docs_only != 'true' }}
+    # Portable job: hosted-first via portable_runner, self-hosted
+    # pool only as overflow past hosted saturation.
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 30
     steps:
       - name: Check out repository
@@ -489,12 +514,10 @@ jobs:
   format:
     name: Format
     needs: changes
-    if: ${{ !github.event.pull_request.draft }}
-    # OS-independent gate: hosted elastic pool, not the desktop
-    # portable queue (measured 2026-12-31 queue 31, portable jobs
-    # median 2.5-2.7m each waiting behind desktop contention while
-    # hosted runners idle). Same script, same coverage.
-    runs-on: ubuntu-24.04
+    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.docs_only != 'true' }}
+    # Portable job: hosted-first via portable_runner, self-hosted
+    # pool only as overflow past hosted saturation.
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 30
     steps:
       - name: Check out repository
@@ -509,7 +532,7 @@ jobs:
   dead-code:
     name: Dead code
     needs: changes
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 30
     steps:
@@ -525,7 +548,9 @@ jobs:
   # Required status check. Green only when every shard, named job
   # and the app-container smoke job succeeded; skipped is failure.
   # The verdict logic is .dev/scripts/verify-aggregator.ts
-  # (unit-tested), not inline shell.
+  # (unit-tested), not inline shell. Docs/skills-only runs use
+  # the docs-only verdict in ci-changes.ts instead: docs shard
+  # success required, heavy/named jobs skipped-or-success.
   verify:
     name: Verify
     needs:
@@ -559,4 +584,9 @@ jobs:
           bun-version: ${{ env.BUN_VERSION }}
 
       - name: All verify shards, named jobs and container smokes green
+        if: ${{ needs.changes.outputs.docs_only != 'true' }}
         run: bun .dev/scripts/verify-aggregator.ts
+
+      - name: Docs shard green, heavy/named jobs skipped by path selection
+        if: ${{ needs.changes.outputs.docs_only == 'true' }}
+        run: bun .dev/scripts/ci-changes.ts --docs-only-verdict
