@@ -117,7 +117,7 @@ describe('explorer generation: settings from the live schema', () => {
   test('every field type in settings.yaml is covered, unknown types throw', () => {
     const counts = settingsFieldTypeCounts(schema);
     expect(Object.values(counts).reduce((sum, n) => sum + n, 0)).toBe(allFields.length);
-    expect(allFields.length).toBe(479);
+    expect(allFields.length).toBe(480);
     expect(() => settingValueClasses({ key: 'x', type: 'mystery' })).toThrow(/unknown/);
     expect(() => settingValueClasses({ key: 'x', type: 'select', options: [] })).toThrow();
   });
