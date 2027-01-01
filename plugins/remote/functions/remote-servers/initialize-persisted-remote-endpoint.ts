@@ -1,4 +1,5 @@
 import { setActiveRemoteServer } from '@dockflow/lib/remote-servers/active-endpoint';
+import { isNativeClientOrigin } from '@dockflow/lib/remote-servers/native-client-origin';
 import type {
   RemoteServerEntry,
   RemoteServerRegistry,
@@ -21,7 +22,8 @@ export function initializePersistedRemoteEndpoint(
   currentOrigin: string | null = typeof location === 'undefined' ? null : location.origin,
 ): RemoteServerEntry | null {
   const entry = activeRemoteServer(registry);
-  if (!entry || entry.transport === 'ssh-forward') return null;
+  if (!entry || entry.transport === 'ssh-forward' || isNativeClientOrigin(entry.origin))
+    return null;
   if (currentOrigin && entry.origin === currentOrigin) return null;
   setActiveRemoteServer(entry);
   return entry;

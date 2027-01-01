@@ -212,9 +212,18 @@ host a server can reach. The client owns the registry
   authMethod, transport, ssh, color, icon }`;
   `authMethod: 'ssh-key' | 'system-login'`;
   `transport: 'direct' | 'ssh-forward' | 'tailscale'`. The registry
-  starts empty; no server is built in, default, or hardcoded; a
+  starts empty; no server is built in or silently assumed; a
   current deployment may be offered once as a removable prefilled
-  entry, never as code. Origins carry no credentials; non-http(s)
+  entry, never as code. The native (Tauri) asset origin
+  (`http://tauri.localhost`, `https://tauri.localhost`,
+  `tauri://localhost`, canonical `native-client-origin.ts`) is the
+  client's own shell, never a server: it is never seeded, stored,
+  selected, or reconnected, and a persisted entry claiming it is
+  dropped and repaired to the local seed. Native first run seeds
+  the integrated local server (`http://127.0.0.1:3001`) active as
+  ordinary editable registry data; with no paired server the
+  startup picker is visible and non-dismissible, offering that
+  local server plus add-by-origin. Origins carry no credentials; non-http(s)
   origins are refused. SSH targets refuse shell metacharacters and
   leading-dash values. No password/passphrase is stored anywhere;
   keys live in the OS keychain / SSH agent. Presentation (name,
@@ -252,7 +261,14 @@ host a server can reach. The client owns the registry
   (default loopback `127.0.0.1:3001`; legacy `API_HOST`/`API_PORT`
   honoured); `PUBLIC_URL` is the client-facing origin (legacy
   `BETTER_AUTH_URL`), Better Auth `baseURL` and `trustedOrigins`
-  derive from it plus loopback and `TRUSTED_ORIGINS` extras;
+  derive from it plus loopback, the native client origins (trusted
+  by default on every server, exact-origin credentialed CORS/CSRF,
+  never a passkey RP, so the desktop client pairs without operator
+  configuration), and `TRUSTED_ORIGINS` extras; the session cookie
+  derives SameSite=None with Secure for https and loopback-http
+  public URLs (loopback is a trustworthy context, so local native
+  pairing keeps its cross-site session), and warns instead of
+  silently dropping the session on non-loopback plaintext http;
   `BETTER_AUTH_SECRET` required (32+ random chars) in production or
   on a non-loopback bind, placeholders refuse startup; sign-up is
   `DOCKFLOW_SIGNUP=bootstrap` by default (first account only,
@@ -268,6 +284,19 @@ host a server can reach. The client owns the registry
   asks for a server instead of assuming one; server-relative URLs
   inside tRPC payloads (e.g. artwork) and M3U export paths deriving
   from the active entry.
+- [ ] Native first-run pairing: the desktop client pairs with a <!-- req:remote-0050 -->
+  local or remote server end to end — configurable persisted API
+  base (the registry entry), endpoints initialised from it before
+  first render, health handshake before switch, credentialed
+  auth/CORS/cookies/CSP (`ws://127.0.0.1:*`, `ws://localhost:*`)
+  for the native origin, a visible non-dismissible add-server
+  state when unpaired (never a black screen), and a root error
+  boundary that renders failures visibly. — Remaining: live paired
+  proof in the installed native client (screenshot + health).
+  Implemented part: origin exclusion/seeding/picker/restore
+  rules, poisoned-registry repair, server trust + cookie
+  derivation, CSP loopback ws, local-server suggestion, root
+  error boundary, unit-tested.
 - [ ] Identity mapping: a verified system login (SSH proof or PAM) <!-- req:remote-0044 -->
   maps to the account + host access on that server; client-asserted
   usernames are never trusted; revocation and audit included. Until

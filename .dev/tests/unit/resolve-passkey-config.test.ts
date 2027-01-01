@@ -59,37 +59,36 @@ describe('resolvePasskeyConfig', () => {
     });
   });
 
-  test('native-shell tauri.localhost trust does not hijack localhost derivation', () => {
-    // resolve-server-config always trusts the native shell origins;
-    // the passkey ceremony e2e spawns exactly this shape.
-    const config = resolvePasskeyConfig(
-      {},
-      {
-        publicUrl: 'http://localhost:37441',
-        trustedOrigins: [
-          'http://localhost:37441',
-          'http://127.0.0.1:37441',
-          'http://tauri.localhost',
-          'https://tauri.localhost',
-        ],
-      },
-    );
-    expect(config).toEqual({
+  test('native shell origin never derives as the RP ID', () => {
+    // resolve-server-config always trusts the Tauri shell origins for
+    // credentialed CORS/CSRF; https://tauri.localhost must not become
+    // the sole-https-host RP derivation or break localhost derivation.
+    const shell = ['http://tauri.localhost', 'https://tauri.localhost', 'tauri://localhost'];
+    expect(
+      resolvePasskeyConfig(
+        {},
+        { publicUrl: 'http://localhost:3001', trustedOrigins: ['http://localhost:3001', ...shell] },
+      ),
+    ).toEqual({
       rpId: 'localhost',
-      origins: ['http://localhost:37441'],
+      origins: ['http://localhost:3001'],
       source: 'derived',
     });
-  });
-
-  test('native-shell trust does not make a single https deployment ambiguous', () => {
-    const config = resolvePasskeyConfig(
-      {},
-      {
-        publicUrl: 'http://127.0.0.1:5173',
-        trustedOrigins: [...desktop.trustedOrigins, 'https://tauri.localhost'],
-      },
-    );
-    expect(config?.rpId).toBe('desktop.example.ts.net');
+    expect(
+      resolvePasskeyConfig(
+        {},
+        { publicUrl: 'http://127.0.0.1:3001', trustedOrigins: ['http://127.0.0.1:3001', ...shell] },
+      ),
+    ).toBeUndefined();
+    expect(
+      resolvePasskeyConfig(
+        {},
+        {
+          publicUrl: 'http://127.0.0.1:5173',
+          trustedOrigins: [...desktop.trustedOrigins, ...shell],
+        },
+      )?.rpId,
+    ).toBe('desktop.example.ts.net');
   });
 
   test('plain loopback-IP deployment stays off', () => {
