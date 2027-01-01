@@ -26,9 +26,9 @@ name: UI screenshots
 permissions:
   contents: write
   pull-requests: write
-  # Dispatch CI/Up-to-date after the canonical-screenshot commit:
-  # workflow-token pushes trigger no workflows on their own.
-  actions: write
+  # No actions: write: the canonical-screenshot commit fires
+  # pull_request synchronize, so CI/Up-to-date already run on the
+  # exact head; dispatching duplicated them (issue #1956).
 
 env:
   # Keep in sync with package.json "packageManager".
