@@ -56,14 +56,10 @@ export const gitInspectionProcedures = {
       if (file.index === '?' && file.working_dir === '?') {
         // Nested-repo directory entry: opening it as a diff reads a
         // directory and errors. Only files belong in untracked.
-        let isDirectory = file.path.endsWith('/');
-        if (!isDirectory) {
-          try {
-            isDirectory = statSync(path.join(root, file.path)).isDirectory();
-          } catch {
-            isDirectory = false;
-          }
-        }
+        const absolutePath = path.join(root, file.path);
+        const isDirectory =
+          file.path.endsWith('/') ||
+          (existsSync(absolutePath) && statSync(absolutePath).isDirectory());
         if (!isDirectory) untracked.push(file.path);
         continue;
       }
