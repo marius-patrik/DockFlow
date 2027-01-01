@@ -405,6 +405,8 @@ if (import.meta.main) {
   }
   if (write) console.log(`requirements-detail: stripped ${changed} files`);
   else if (findings === 0)
-    console.log(`requirements-detail: ok — no implementation detail in ${files.length - generatedEvidence.size} files`);
+    console.log(
+      `requirements-detail: ok — no implementation detail in ${files.length - generatedEvidence.size} files`,
+    );
   process.exit(write || findings === 0 ? 0 : 1);
 }
