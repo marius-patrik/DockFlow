@@ -95,7 +95,10 @@
       }
     },
     {
-      "includes": [".agents/requirements/index.json"],
+      "includes": [
+        ".agents/requirements/index.json",
+        ".dev/scripts/requirements-live-work-issues.json"
+      ],
       "formatter": {
         "enabled": false
       }
