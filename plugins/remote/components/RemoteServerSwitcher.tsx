@@ -30,17 +30,16 @@ import type {
 import { ArrowDown, ArrowUp, ChevronDown, Globe, Pencil, Plus, Server, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cancelPendingHostKey } from '../functions/remote-servers/cancel-pending-host-key';
+import { confirmPendingHostKey } from '../functions/remote-servers/confirm-pending-host-key';
 import {
-  cancelPendingHostKey,
-  confirmPendingHostKey,
   connectRemoteServer,
-  disconnectRemoteServer,
   type RemoteSessionState,
-  recheckRemoteSession,
-  restorePersistedRemoteServer,
 } from '../functions/remote-servers/connect-remote-server';
 import { currentOriginServer } from '../functions/remote-servers/current-origin-server';
+import { disconnectRemoteServer } from '../functions/remote-servers/disconnect-remote-server';
 import { probeRemoteServer } from '../functions/remote-servers/probe-remote-server';
+import { recheckRemoteSession } from '../functions/remote-servers/recheck-remote-session';
 import {
   moveRemoteServer,
   removeRemoteServer,
@@ -52,6 +51,7 @@ import {
   loadRemoteServerRegistry,
   saveRemoteServerRegistry,
 } from '../functions/remote-servers/remote-server-store';
+import { restorePersistedRemoteServer } from '../functions/remote-servers/restore-persisted-remote-server';
 import { shouldAutoOpenServerPicker } from '../functions/remote-servers/should-auto-open-server-picker';
 import { forgetKnownHostKey } from '../functions/remote-servers/ssh-login/known-host-keys';
 import {
