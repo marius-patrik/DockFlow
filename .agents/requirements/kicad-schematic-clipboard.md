@@ -1,4 +1,4 @@
-# KiCad schematic clipboard + drag-keep-connections (slice 43) <!-- req:kicad-schematic-clipboard-0001 -->
+# KiCad schematic clipboard + drag-keep-connections <!-- req:kicad-schematic-clipboard-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [kicad.md](kicad.md) §2. <!-- req:kicad-schematic-clipboard-0002 -->
 

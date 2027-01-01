@@ -1,7 +1,8 @@
 # Database requirements (`data`) <!-- req:data-0001 -->
 
-Status: partial (PRD §5.6), parity 33/191 in the requirements <!-- req:data-0002 -->
-checklist; open gaps: live verification against a real
+Status: partial (PRD §5.6); the checklist below is the parity <!-- req:data-0002 -->
+record and counts derive from `bun .dev/scripts/parity-count.ts`.
+Open gaps: live verification against a real
 MySQL/MariaDB server, and the database-foundations wiring programme
 that runs after TODO zero. Panel id `data` in the `PANEL_IDS`
 registry (`packages/client/src/lib/layout/panel-ids.ts`).

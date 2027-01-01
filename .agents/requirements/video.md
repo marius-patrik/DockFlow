@@ -3,9 +3,10 @@
 ## Implemented requirements <!-- req:video-0002 -->
 
 Status: partial (PRD §5.20). Panel id `video`, component <!-- req:video-0003 -->
-`packages/client/src/panels/VideoPanel.tsx`. VLC parity 382/474 in
-[`video.md`](video.md); parity work
-is deferred behind the client-working freeze.
+`packages/client/src/panels/VideoPanel.tsx`. The checklist below
+is the VLC parity record; counts derive from
+`bun .dev/scripts/parity-count.ts`. Parity work is deferred behind
+the client-working freeze.
 
 ### Purpose <!-- req:video-0004 -->
 
@@ -183,7 +184,7 @@ probing and transcoding on the server.
 - [x] ISO disc images (DVD/Blu-ray structure) (§22) — disc pipeline; disc plan action <!-- req:video-0085 -->
 - [x] Unknown container: ffprobe sniffing wins over extension — `classifyContainer` probe-first with sniff-wins verdict, unknown → probe action, never refused on extension <!-- req:video-0086 -->
 
-## 3. Video Codecs (decode, direct or transcoded) — slice 38: catalogue (`packages/client/src/lib/video-codecs.ts`), classify/plan/HDR/geometry engine, Codecs sidebar section, `video.codec*` auto-MCP <!-- req:video-0087 -->
+## 3. Video Codecs (decode, direct or transcoded) — catalogue (`packages/client/src/lib/video-codecs.ts`), classify/plan/HDR/geometry engine, Codecs sidebar section, `video.codec*` auto-MCP <!-- req:video-0087 -->
 
 - [x] H.264/AVC all profiles/levels incl. 10-bit Hi10P (transcode where needed) — Hi10P detected from profile/pix_fmt, transcodes server-side, `video.codecPlan` <!-- req:video-0088 -->
 - [x] H.265/HEVC 8/10/12-bit, Main/Main10/Main12, range extensions — catalogue profiles/bit depths, direct only where client probes HEVC <!-- req:video-0089 -->
@@ -202,7 +203,7 @@ probing and transcoding on the server.
 - [x] Rotation metadata (phone videos) honoured; manual rotate override — geometry plan honours metadata, manual override wins (incl. clearing), §8 display rotate <!-- req:video-0102 -->
 - [x] Codec not browser-decodable → transparent server transcode, no user action — codec plan direct only when client-probed, unknown codecs attempt transcode, never refused <!-- req:video-0103 -->
 
-## 4. Audio Codecs & Tracks (decode) — slice 39: catalogue (`packages/client/src/lib/video-audio-codecs.ts`), classify/plan/layout/track-selection engine, Audio codecs sidebar section, `video.audioCodec*` auto-MCP <!-- req:video-0104 -->
+## 4. Audio Codecs & Tracks (decode) — catalogue (`packages/client/src/lib/video-audio-codecs.ts`), classify/plan/layout/track-selection engine, Audio codecs sidebar section, `video.audioCodec*` auto-MCP <!-- req:video-0104 -->
 
 - [x] AAC (LC/HE-AAC v1/v2), MP3, MP2, Opus, Vorbis, FLAC, ALAC — catalogue + HE-AAC SBR/PS detection, direct where client-probed else transparent transcode, `video.audioCodecPlan` <!-- req:video-0105 -->
 - [x] AC-3, E-AC-3 (Dolby Digital Plus), DTS, DTS-HD MA, DTS:X status — DTS:X object status stated in Audio codecs section, core/HD-MA bed decodes server-side <!-- req:video-0106 -->
@@ -504,7 +505,7 @@ probing and transcoding on the server.
 - [x] Stream to HTTP (progressive + HLS output) with URL/port config — tokenised progressive MPEG-TS at `/api/video/sout/<token>/stream.ts` (growing-file chunked stream while encoding, Range once finished) beside tokenised HLS; verified (unit + smoke procedure presence) <!-- req:video-0361 -->
 - [ ] Stream to HTTP (progressive + HLS output) with URL/port config: remaining part — Remaining: live client check pending merge <!-- req:video-0567 -->
 - [x] Stream to RTMP/SRT/UDP/RTP destinations — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0362 -->
-- [x] Transcode-on-output with profile; duplicate output (file + network) — one encode tees to primary (HLS/HTTP/push) + recording file + duplicate push URL (`onfail=ignore` slaves, `+global_header` so the matroska recording slave writes a valid header — fixes the slice-4 empty-recording bug); verified (real ffmpeg tee smoke, both slaves > 1 kB) <!-- req:video-0363 -->
+- [x] Transcode-on-output with profile; duplicate output (file + network) — one encode tees to primary (HLS/HTTP/push) + recording file + duplicate push URL (`onfail=ignore` slaves, `+global_header` so the matroska recording slave writes a valid header — fixes the empty-recording bug); verified (real ffmpeg tee smoke, both slaves > 1 kB) <!-- req:video-0363 -->
 - [x] SAP announcement status; TTL/multicast settings — TTL field applied to udp/rtp URLs (warning for other schemes), SAP announce toggle sends RFC 2974 packets (SDP for MPEG-TS/RTP) to 224.2.127.254:9875 every 30 s with deletion packet on stop, `video.sapPreview` shows SDP/packet without sending; verified (unit packet round-trip + smoke) <!-- req:video-0364 -->
 - [x] Stream-out access control (tokenised URLs, host-access gated) — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0365 -->
 - [x] "Watch together" synchronised playback (§32) built on sout — rooms by 8-character code carrying the tokenised sout HLS URL, host-only play/pause/seek/rate with server-clock projection, drift readout (none/nudge/seek), participants + chat; verified (unit state machine + smoke procedure presence) <!-- req:video-0366 -->
@@ -525,11 +526,11 @@ probing and transcoding on the server.
 - [x] Screen capture (display/window/tab) preview + record — getDisplayMedia preview + record + upload; server x11grab/gdigrab argv <!-- req:video-0377 -->
 - [x] Microphone capture with level meter; audio-only recording — level meter + audio-only record/upload; server ALSA/AVFoundation/dshow <!-- req:video-0378 -->
 - [ ] Capture format/profile settings; device selection + permission UX — Remaining: browser profile/device picker pending. Implemented part: server capture profiles (480p–1080p60/audio) + device validation/status + permission error UX <!-- req:video-0379 -->
-- [ ] Desktop streaming (screencast to sout, §21) — Remaining: feeding capture into slice-4 sout push pending. Implemented part: server screen capture streams live HLS <!-- req:video-0380 -->
+- [ ] Desktop streaming (screencast to sout, §21) — Remaining: feeding capture into sout push pending. Implemented part: server screen capture streams live HLS <!-- req:video-0380 -->
 
 ## 24. UPnP/DLNA, Cast & Renderers <!-- req:video-0381 -->
 
-- [x] UPnP/DLNA server discovery + browse + play (server-side discovery) — real SSDP M-SEARCH (MediaRenderer/MediaServer/ContentDirectory/AVTransport) with description fetch + classification, browse + play via slice-15 ContentDirectory; empty result stated plainly; verified (unit SSDP/classify/dedupe + smoke) <!-- req:video-0382 -->
+- [x] UPnP/DLNA server discovery + browse + play (server-side discovery) — real SSDP M-SEARCH (MediaRenderer/MediaServer/ContentDirectory/AVTransport) with description fetch + classification, browse + play via ContentDirectory; empty result stated plainly; verified (unit SSDP/classify/dedupe + smoke) <!-- req:video-0382 -->
 - [x] Dockflow as DLNA media server (library exposed, access-controlled) — per-account revocable expiring token, device.xml + ContentDirectory Browse SOAP + Range streaming with DLNA headers + `?profile=` transcode pipe; reachable where the API is (tailnet/LAN), no SSDP self-advertisement claimed; verified (unit DIDL round-trip, smoke token refusal + transcode pipe) <!-- req:video-0383 -->
 - [x] Chromecast output: cast current media, queue, volume, seek (status §30) — browser Remote Playback prompt where the shell exposes it (remote session owns queue/volume/seek), honest status text otherwise, no Cast SDK bundled; verified (panel wiring) <!-- req:video-0384 -->
 - [ ] Chromecast output: remaining part — Remaining: live device check. <!-- req:video-0574 -->
@@ -567,7 +568,7 @@ probing and transcoding on the server.
 
 ## 27. Hotkeys (VLC defaults, rebindable) <!-- req:video-0410 -->
 
-Slice 24: full catalogue as data (`packages/client/src/lib/video-hotkeys.ts`, 51 <!-- req:video-0411 -->
+full catalogue as data (`packages/client/src/lib/video-hotkeys.ts`, 51 <!-- req:video-0411 -->
 commands) registered in the shared keybinding registry, gated to the
 active Video panel, rebindable in Settings → Keybindings; hard-coded
 panel keydown handler deleted; panel-scoped bindings win over ungated
@@ -590,7 +591,7 @@ verified 2026-12-27 (unit catalogue/conflict/scope + smoke).
 
 ## 28. Privacy & Safety <!-- req:video-0424 -->
 
-Slice 25: `video.networkMetadataFetch` opt-in (default off) gates <!-- req:video-0425 -->
+`video.networkMetadataFetch` opt-in (default off) gates <!-- req:video-0425 -->
 poster/subtitle/CDDB provider fetching in the panel; recents persist
 only redacted stream URLs (`redactStreamUrl` masks userinfo passwords
 + sensitive query values); `video.clearWatchHistory` zeroes the <!-- req:video-0426 -->
@@ -625,7 +626,7 @@ video-smoke all ok).
 - [ ] Long-session stability (8 h playback, no leak/growth) verified — Remaining: 8 h soak pending. Implemented part: heap-slope health check + 8 h projection (`video.sessionHealth` <!-- req:video-0445 -->
 - [x] Battery/thermal honesty: transcode cost surfaced in job UI — CPU-seconds + Wh estimate with assumptions stated, in Performance section <!-- req:video-0446 -->
 
-## 30. Hard Limits Stated In-App (status, not silent gaps) — slice 27: Hard limits sidebar section states all 8 with live client probe (EME key systems, MediaCapabilities hardware decode) + workaround; `video.hardLimitsCatalogue/Assess` auto-MCP; proprietary decode itself remains unavailable as stated <!-- req:video-0447 -->
+## 30. Hard Limits Stated In-App (status, not silent gaps) — Hard limits sidebar section states all 8 with live client probe (EME key systems, MediaCapabilities hardware decode) + workaround; `video.hardLimitsCatalogue/Assess` auto-MCP; proprietary decode itself remains unavailable as stated <!-- req:video-0447 -->
 
 - [x] DRM (Widevine/FairPlay/PlayReady) content status + EME path documented <!-- req:video-0448 -->
 - [x] Dolby Vision / Atmos / DTS:X proprietary decode status per platform <!-- req:video-0449 -->
@@ -636,7 +637,7 @@ video-smoke all ok).
 - [x] Codec patent/licence status for shipped encoders (H.264/HEVC/AAC) <!-- req:video-0454 -->
 - [x] Capture-device + disc-drive access limits on web vs Tauri shown <!-- req:video-0455 -->
 
-## 31. Server Pipeline (architecture parity) — slice 28: 15-entry catalogue + decision/cache/queue/range/watch-merge engine, probe cache + conditional Range wired in server, Server pipeline sidebar section, `video.pipeline*` auto-MCP incl. HMAC signed URLs <!-- req:video-0456 -->
+## 31. Server Pipeline (architecture parity) — 15-entry catalogue + decision/cache/queue/range/watch-merge engine, probe cache + conditional Range wired in server, Server pipeline sidebar section, `video.pipeline*` auto-MCP incl. HMAC signed URLs <!-- req:video-0456 -->
 
 - [x] ffprobe probing cached per file (hash + mtime invalidation) <!-- req:video-0457 -->
 - [x] Direct-play decision matrix from client capability probe <!-- req:video-0458 -->
@@ -654,7 +655,7 @@ video-smoke all ok).
 - [x] MCP tools auto-projected from `video.*` tRPC (play/seek/queue/convert…) <!-- req:video-0470 -->
 - [x] Context-bus producer: current media/position/selection sendable to Chat <!-- req:video-0471 -->
 
-## 32. And More (Dockflow beyond VLC) — slice 29: continue-watching home row + storage prune policies; slice 35: multi-view/theatre/profile-defaults/release-calendar/HDR depth (`packages/client/src/lib/video-and-more.ts`), And more sidebar section, `video.more*` auto-MCP <!-- req:video-0472 -->
+## 32. And More (Dockflow beyond VLC) — continue-watching home row + storage prune policies; multi-view/theatre/profile-defaults/release-calendar/HDR depth (`packages/client/src/lib/video-and-more.ts`), And more sidebar section, `video.more*` auto-MCP <!-- req:video-0472 -->
 
 - [x] Storyboard seek thumbnails + scene-detection chapter index <!-- req:video-0473 -->
 - [ ] Skip intro/credits detection (audio fingerprint + chapter heuristics) — Remaining: audio fingerprint pending. Implemented part: + chapters depth manual markers <!-- req:video-0474 -->
@@ -687,7 +688,7 @@ video-smoke all ok).
 - [ ] Live stream chat overlay (Twitch/YouTube-class) status + generic IRC <!-- req:video-0500 -->
 - [x] Playback analytics for own library (time watched, completion) private <!-- req:video-0501 -->
 
-## 33. Menus (VLC menu tree equivalents) — slice 30: Menus sidebar section, 8-menu catalogue (`packages/client/src/lib/video-menus.ts`), `video.menusCatalogue/menusEvaluate` auto-MCP, disabled items state why <!-- req:video-0502 -->
+## 33. Menus (VLC menu tree equivalents) — Menus sidebar section, 8-menu catalogue (`packages/client/src/lib/video-menus.ts`), `video.menusCatalogue/menusEvaluate` auto-MCP, disabled items state why <!-- req:video-0502 -->
 
 - [x] Media menu: open file/folder/disc/network/capture, recent, save playlist, convert, stream, quit-equivalent <!-- req:video-0503 -->
 - [x] Playback menu: title/chapter/programme, renderer, speed, jump, A–B loop, record, go-to-time <!-- req:video-0504 -->
@@ -702,7 +703,7 @@ video-smoke all ok).
 - [ ] Every video menu item has an MCP tool — Remaining: 34 of the 57 menu items have no MCP procedure (mcp null in the menu catalogue): video.openCapture, video.quit, video.chapter, video.programme, video.speed, video.goToTime, video.abLoop, video.playPause, video.audioTrack, video.audioDevice, video.visualisations, video.mute, video.volumeUp, video.videoTrack, video.fullscreen, video.alwaysOnTop, video.zoom, video.aspect, video.crop, video.deinterlace, video.subtitleTrack, video.addSubtitle, video.subtitleSync, video.subtitleFontSize, video.subtitlePosition, video.effects, video.adjustments, video.preferences, video.customiseInterface, video.minimal, video.advancedControls, video.statusBar, video.osd, video.dockedPanels <!-- req:video-0576 -->
 - [x] Menu state reflects live pipeline (disabled items explain why via tooltip) <!-- req:video-0512 -->
 
-## 34. Effects & Filters (named VLC set) — slice 31: Effects sidebar section, catalogue (`packages/client/src/lib/video-effects.ts`), chain editor + presets + CPU cost, threshold, channel matrix, live adjustments, `video.effects*` auto-MCP <!-- req:video-0513 -->
+## 34. Effects & Filters (named VLC set) — Effects sidebar section, catalogue (`packages/client/src/lib/video-effects.ts`), chain editor + presets + CPU cost, threshold, channel matrix, live adjustments, `video.effects*` auto-MCP <!-- req:video-0513 -->
 
 - [x] Audio: EQ, compressor, spatializer, pitch shift, karaoke, stereo-to-mono, gain — chain, catalogued <!-- req:video-0514 -->
 - [x] Audio: normalisation, resampler quality, channel remapping matrix editor — 2×8 matrix editor (L/R out, L R C LFE Ls Rs Lb Rb in) as pan stage <!-- req:video-0515 -->
@@ -716,7 +717,7 @@ video-smoke all ok).
 - [x] Filter chain editor: order, per-filter bypass, save/load chain presets — chain editor with move/bypass/remove, built-in + user presets persisted, JSON round-trip <!-- req:video-0522 -->
 - [ ] Effects preview before/after split view; CPU cost readout per filter — Remaining: split over actual playing frame remains. Implemented part: split preview of live adjustment filter over test pattern + relative CPU cost per effect and chain verdict <!-- req:video-0523 -->
 
-## 35. Encoding / Muxing Matrix (convert + sout) — slice 32: catalogue (`packages/client/src/lib/video-encoding.ts`), advanced options in convert dialog, `video.encodingCatalogue/jobRetry` auto-MCP <!-- req:video-0524 -->
+## 35. Encoding / Muxing Matrix (convert + sout) — catalogue (`packages/client/src/lib/video-encoding.ts`), advanced options in convert dialog, `video.encodingCatalogue/jobRetry` auto-MCP <!-- req:video-0524 -->
 
 - [x] Muxers: MP4, MKV, WebM, MPEG-TS, MPEG-PS, Ogg, AVI, FLV, WAV, raw — raw .h264 elementary profile + muxer catalogue, smoke-encoded <!-- req:video-0525 -->
 - [x] Video encoders: x264, x265, SVT-AV1, VP9, VP8, MPEG-4, MPEG-2, MJPEG, ProRes — encoder catalogue with presets/tunes/profiles validated client+server <!-- req:video-0526 -->
@@ -729,7 +730,7 @@ video-smoke all ok).
 - [x] Faststart (moov front) + fragmented MP4 output options — fragmented option (frag_keyframe/empty_moov/default_base_moof), smoke-verified moof <!-- req:video-0533 -->
 - [x] Encode logs retained per job; failed job shows ffmpeg tail + retry — log tail in job list + one-click retry of identical typed request (`video.jobRetry`) <!-- req:video-0534 -->
 
-## 36. Access Modules & Protocols (named) — slice 33: catalogue (`packages/client/src/lib/video-access.ts`), classifier, human error mapping + action buttons, Access sidebar section, `video.access*` auto-MCP <!-- req:video-0535 -->
+## 36. Access Modules & Protocols (named) — catalogue (`packages/client/src/lib/video-access.ts`), classifier, human error mapping + action buttons, Access sidebar section, `video.access*` auto-MCP <!-- req:video-0535 -->
 
 - [ ] file, http, https, ftp, sftp, smb, nfs, webdav access — Remaining: the full behaviour beyond the implemented subset. Implemented part: + catalogue: smb/nfs host-mount status, classifier strips credentials <!-- req:video-0536 -->
 - [x] rtsp, rtmp, rtmps, srt, rtp, udp, tcp, multicast access — shared evidence: verified (video-smoke loopback fixture + unit tests) <!-- req:video-0537 -->
@@ -742,7 +743,7 @@ video-smoke all ok).
 - [ ] archive (zip/rar) + iso image access (§2) — Remaining: the full behaviour beyond the implemented subset. Implemented part: classified by extension, extraction/disc pipeline opens entries <!-- req:video-0544 -->
 - [x] Access-module errors map to human messages with retry/edit-URL actions — engine mapping + panel Retry/Edit URL buttons + credentials hint <!-- req:video-0545 -->
 
-## 37. Multi-Window, Session & State — slice 34: engine (`packages/client/src/lib/video-session.ts`), Session sidebar section, `video.session*` auto-MCP <!-- req:video-0546 -->
+## 37. Multi-Window, Session & State — engine (`packages/client/src/lib/video-session.ts`), Session sidebar section, `video.session*` auto-MCP <!-- req:video-0546 -->
 
 - [ ] Session restore: open players, positions, queues, rates, tracks restored — Remaining: wiring restore into live panels remains. Implemented part: snapshot model + recovery plan (paused, clamped <!-- req:video-0547 -->
 - [x] Per-file state: position, rate, volume, tracks, delays, adjustments, bookmarks — FileState record + LRU upsert <!-- req:video-0548 -->

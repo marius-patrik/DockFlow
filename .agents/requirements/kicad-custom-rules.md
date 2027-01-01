@@ -1,4 +1,4 @@
-# KiCad custom design rules (`.kicad_dru`) — slice 35 contract <!-- req:kicad-custom-rules-0001 -->
+# KiCad custom design rules (`.kicad_dru`) — contract <!-- req:kicad-custom-rules-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:kicad-custom-rules-0002 -->
 
@@ -126,5 +126,5 @@ editor is ordinary panel content, tools stay in the titlebar.
   round-trip, error reporting, condition evaluation (operators,
   functions, precedence), resolution order/provenance, DRC
   enforcement per constraint kind.
-- `.dev/scripts/kicad-smoke.ts` slice-35 checks + MCP tool names. <!-- req:kicad-custom-rules-0024 -->
+- `.dev/scripts/kicad-smoke.ts` checks + MCP tool names. <!-- req:kicad-custom-rules-0024 -->
 - Biome clean on touched files; bun-build panel + server. <!-- req:kicad-custom-rules-0025 -->

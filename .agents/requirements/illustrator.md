@@ -5,16 +5,12 @@
 ## Illustrator (Vector) <!-- req:illustrator-0003 -->
 
 Status: partial (PRD §5.15). The Illustrator-parity vector editor <!-- req:illustrator-0004 -->
-(panel id `illustrator`, display name Vector) is live; checklist
-annotations record slices through 36, beyond the master plan's
-slice-21 status history. Counted boxes at the last contract
-extraction: in the checklist below, which
-is the parity record; parity work resumes after the freeze
-(PRD §10). The exact contract extracted from the master plan,
-merged and deduplicated with status checked against code, is in
-the Contract sections below; future remainder, open decisions and
-honest partials are not in this header and live in the open
-checklist boxes.
+(panel id `illustrator`, display name Vector) is live. The
+checklist below is the parity record; counts derive from
+`bun .dev/scripts/parity-count.ts`. Parity work resumes after the
+freeze (PRD §10). The exact contract is in the Contract sections
+below; future remainder, open decisions and honest partials live
+in the open checklist boxes.
 
 ### Purpose <!-- req:illustrator-0005 -->
 
@@ -846,7 +842,7 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 - [ ] Free Transform tool (E): bounding-box move/scale/rotate; Ctrl perspective distort; Ctrl+Alt free distort; Shift constrain — free/perspective distort homography engine + transformOp quad; Ctrl perspective / Ctrl+Alt free-distort corner resolution in drag engine — drag engine `transform-tool-drag.ts` (`resolveTransformToolDrag`/`applyTransformToolDrag`/`resolveTransformToolClick`, Shift constrain, Alt-copy, named refusals; `illustrator.transformToolDrag` auto-MCP apply/preview/click; unit tests); canvas pointer wiring remains <!-- req:illustrator-0472 -->
 - [x] Transform Each dialog: scale/move/rotate/reflect per object, random, preview, copy — shared evidence: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11 <!-- req:illustrator-0473 -->
 - [x] Transform panel: flip horizontal/vertical buttons, shear, reference point — shared evidence: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11 <!-- req:illustrator-0474 -->
-- [ ] Transform Again (Ctrl+D) repeats transform + copy semantics — Remaining: engine: `recordTransform`/`transformAgain` repeat with copy chaining, absolute Alt-click pivot vs re-derived reference pivot, named refusals, `illustrator.transformAgain`; canvas component forwarding remains. Implemented part: copy semantics in dialog/each transforms; Ctrl+D repeat remains slice-3 form; session engine `transform-again-session.ts` (record/replace/no-op-keeps-previous, menu label+disabled reasons, Ctrl/Cmd+D resolution with typing-target and Shift/Alt guards, held-key repeat, document-switch clear, junk-tolerant normalise) + `illustrator.transformAgainSession` auto-MCP <!-- req:illustrator-0475 -->
+- [ ] Transform Again (Ctrl+D) repeats transform + copy semantics — Remaining: engine: `recordTransform`/`transformAgain` repeat with copy chaining, absolute Alt-click pivot vs re-derived reference pivot, named refusals, `illustrator.transformAgain`; canvas component forwarding remains. Implemented part: copy semantics in dialog/each transforms; Ctrl+D repeat remains form; session engine `transform-again-session.ts` (record/replace/no-op-keeps-previous, menu label+disabled reasons, Ctrl/Cmd+D resolution with typing-target and Shift/Alt guards, held-key repeat, document-switch clear, junk-tolerant normalise) + `illustrator.transformAgainSession` auto-MCP <!-- req:illustrator-0475 -->
 - [x] Move by arrow keys with keyboard increment preference; Shift ×10 <!-- req:illustrator-0476 -->
 - [ ] Puppet Warp tool: mesh generation, pins add/move/delete, pin overlap depth order, expand mesh (partial: pins add/drag/clear + IDW deformation + mesh overlay + expand appearance; pin overlap depth order pending) — pin depth order + depth-weighted overlap; on-canvas pin depth UI remains <!-- req:illustrator-0477 -->
 - [x] Puppet Warp options: density, expansion, show mesh — shared evidence: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11 <!-- req:illustrator-0478 -->

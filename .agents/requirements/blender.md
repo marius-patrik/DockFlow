@@ -349,7 +349,7 @@ controls.
 
 ### Constraints (full list) <!-- req:blender-0238 -->
 
-Slice 3 partial (2026-12-27, boxes stay unchecked until full behaviour <!-- req:blender-0239 -->
+partial (2026-12-27, boxes stay unchecked until full behaviour <!-- req:blender-0239 -->
 verifies): stack UI add/reorder/mute/influence, Copy Location/Rotation/
 Scale/Transforms, Limit Location/Rotation/Scale, Damped Track.
 
@@ -371,7 +371,7 @@ Scale/Transforms, Limit Location/Rotation/Scale, Damped Track.
 
 ### Modifiers (full stack) <!-- req:blender-0255 -->
 
-Slice 3 partial (2026-12-27, boxes stay unchecked until full behaviour <!-- req:blender-0256 -->
+partial (2026-12-27, boxes stay unchecked until full behaviour <!-- req:blender-0256 -->
 verifies): stack UI add/reorder/duplicate/mute/apply, Array, Mirror,
 Subdivision (Catmull-Clark/Simple), Solidify, Simple Deform, Triangulate,
 Smooth; evaluated viewport + glTF export.
@@ -430,7 +430,7 @@ Smooth; evaluated viewport + glTF export.
 
 ## 4. Mesh Modelling (Edit Mode) <!-- req:blender-0308 -->
 
-Slice 2 partial (2026-12-27, boxes stay unchecked until full behaviour <!-- req:blender-0309 -->
+partial (2026-12-27, boxes stay unchecked until full behaviour <!-- req:blender-0309 -->
 verifies): edit-mode toggle (Tab), vertex/edge/face select (1/2/3,
 shift-add, select all/none), extrude region + individual, inset,
 subdivide, poke, triangulate, bridge faces, delete faces/vertices,

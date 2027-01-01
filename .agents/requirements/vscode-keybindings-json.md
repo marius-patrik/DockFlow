@@ -1,4 +1,4 @@
-# VS Code slice 9 remainder — keybindings.json schema + editor <!-- req:vscode-keybindings-json-0001 -->
+# VS Code remainder — keybindings.json schema + editor <!-- req:vscode-keybindings-json-0001 -->
 
 Preserved contract detail (former plan: vscode-keybindings-json.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:vscode-keybindings-json-0002 -->
 

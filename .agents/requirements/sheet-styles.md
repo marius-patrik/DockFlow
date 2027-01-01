@@ -12,7 +12,7 @@ through the sheet procedures (auto-MCP), the panel renders.
   Cell/Linked Cell, Titles and Headings, Themed Cell Styles accents
   with 20/40/60% tints, Number Format — Currency/Comma/Percent,
   Hyperlink/Followed Hyperlink, Normal), applied to a range through
-  the slice-11 formatting engine.
+  the formatting engine.
 - Apply / modify / duplicate / delete cell styles: custom styles and <!-- req:sheet-styles-0005 -->
   built-in overrides live on the workbook (`cellStyles`); modifying a
   built-in stores an override, deleting the override restores the
@@ -24,7 +24,7 @@ through the sheet procedures (auto-MCP), the panel renders.
   custom styles + overrides, with overwrite or skip on name conflict,
   reporting added / overwritten / skipped.
 - Conditional Formatting entry point already exists (Names & rules <!-- req:sheet-styles-0008 -->
-  section, slice 3) — box checked here.
+  section) — box checked here.
 - Format as Table gallery: Table Style Light 1–21 / Medium 1–28 / <!-- req:sheet-styles-0009 -->
   Dark 1–11 generated from the accent palette, applied as banded
   formatting over a range with Excel table-style options (header row,
@@ -46,7 +46,7 @@ style table; applied formatting round-trips).
 Pure engine `plugins/sheet/functions/sheet-styles.ts` over `SheetWorkbook` <!-- req:sheet-styles-0013 -->
 (server-side processing rule). A cell style definition is
 `{ name, category?, patch, protection? }` where `patch` is the
-slice-11 `SheetFormatPatch`; a table style definition is
+`SheetFormatPatch`; a table style definition is
 `{ name, headerFill, headerColor, bandFill, totalFill? }`.
 
 <!-- req:sheet-styles-0014 -->
@@ -86,4 +86,4 @@ apply built-in/custom/Normal, modify-override + delete-restore,
 duplicate naming, new-from-selection capture, merge overwrite/skip,
 table gallery counts, banded/header/total/first-column application,
 filter buttons, custom table style lifecycle);
-`.dev/scripts/sheet-smoke.ts` slice-12 checks; i18n parity.
+`.dev/scripts/sheet-smoke.ts` checks; i18n parity.

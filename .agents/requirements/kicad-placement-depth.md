@@ -1,4 +1,4 @@
-# KiCad placement depth — slice 37 contract <!-- req:kicad-placement-depth-0001 -->
+# KiCad placement depth — contract <!-- req:kicad-placement-depth-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:kicad-placement-depth-0002 -->
 

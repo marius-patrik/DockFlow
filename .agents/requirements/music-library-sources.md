@@ -1,4 +1,4 @@
-# Music library sources & ingestion (slice 39) <!-- req:music-library-sources-0001 -->
+# Music library sources & ingestion <!-- req:music-library-sources-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-library-sources-0002 -->
 parity state and open clauses live in the owning checklist

@@ -1,4 +1,4 @@
-# Dependabot fix PR (Repository slice 44) <!-- req:github-dependabot-fix-0001 -->
+# Dependabot fix PR (Repository) <!-- req:github-dependabot-fix-0001 -->
 
 Preserved contract detail (former plan: github-dependabot-fix.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:github-dependabot-fix-0002 -->
 

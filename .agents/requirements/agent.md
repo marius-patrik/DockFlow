@@ -78,9 +78,9 @@ is the smoke-tested preset.
 
 ## Plan-converted requirements (2026-12-30) <!-- req:agent-0025 -->
 
-Converted from former plan `context-bus.md` (slices 1-5 <!-- req:agent-0026 -->
+Converted from former plan `context-bus.md` (<!-- req:agent-0026 -->
 implemented 2026-12-27, ADR-0030) and `.agents/requirements/mcp-app-api.md`
-(slices 1-5). Summary behaviour above; below is the contract residue.
+. Summary behaviour above; below is the contract residue.
 
 ### Context bus <!-- req:agent-0027 -->
 

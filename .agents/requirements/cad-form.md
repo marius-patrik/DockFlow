@@ -1,4 +1,4 @@
-# CAD form / T-spline sculpting — contract (Fusion parity §6, slice 33) <!-- req:cad-form-0001 -->
+# CAD form / T-spline sculpting — contract (Fusion parity §6) <!-- req:cad-form-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:cad-form-0002 -->
 parity state and open clauses live in the owning requirements

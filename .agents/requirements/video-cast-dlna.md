@@ -1,11 +1,11 @@
-# Video UPnP/DLNA, Cast & Renderers (slice 20, §24) <!-- req:video-cast-dlna-0001 -->
+# Video UPnP/DLNA, Cast & Renderers (§24) <!-- req:video-cast-dlna-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:video-cast-dlna-0002 -->
 parity state and open clauses live in the owning checklist
 [video.md](video.md) §24 UPnP/DLNA, Cast & Renderers (measured 6/6
 checked at conversion). No new dependencies; no profile special
 cases. All procedures auto-project as MCP tools; network/device
-access is host-gated and SSRF-guarded exactly like slice 15
+access is host-gated and SSRF-guarded exactly like
 (`assertStreamUrlAllowed`: LAN/loopback allowed for host-access
 users, metadata/link-local never). The umbrella cast limits are in
 [video-player.md](video-player.md).

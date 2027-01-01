@@ -1,4 +1,4 @@
-# Blender armature & rigging — contract (parity §12, slice 30) <!-- req:blender-armature-0001 -->
+# Blender armature & rigging — contract (parity §12) <!-- req:blender-armature-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:blender-armature-0002 -->
 parity state and open clauses live in the owning requirements

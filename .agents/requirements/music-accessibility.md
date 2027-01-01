@@ -1,4 +1,4 @@
-# Music accessibility & input (slice 24) <!-- req:music-accessibility-0001 -->
+# Music accessibility & input <!-- req:music-accessibility-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:music-accessibility-0002 -->
 
@@ -74,7 +74,7 @@ surface below is general customisation/data usable by all profiles.
 - Podcasts: episodes with a transcript get a Captions toggle — <!-- req:music-accessibility-0022 -->
   cues render under the episode, the active cue follows playback
   position when that episode is playing, clicking a cue seeks.
-- Car mode (Devices, slice 18) remains the large-target surface; <!-- req:music-accessibility-0023 -->
+- Car mode (Devices) remains the large-target surface; <!-- req:music-accessibility-0023 -->
   `largeTargets` extends the same sizing to the main transport.
 
 ## Honest scope <!-- req:music-accessibility-0024 -->

@@ -1,4 +1,4 @@
-# VS Code slice 9 remainder — when-clause keybindings <!-- req:vscode-when-clauses-0001 -->
+# VS Code remainder — when-clause keybindings <!-- req:vscode-when-clauses-0001 -->
 
 Preserved contract detail (former plan: vscode-when-clauses.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:vscode-when-clauses-0002 -->
 

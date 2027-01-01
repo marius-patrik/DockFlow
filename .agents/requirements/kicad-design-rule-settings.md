@@ -1,4 +1,4 @@
-# KiCad design-rule settings depth — slice 36 contract <!-- req:kicad-design-rule-settings-0001 -->
+# KiCad design-rule settings depth — contract <!-- req:kicad-design-rule-settings-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:kicad-design-rule-settings-0002 -->
 
@@ -74,5 +74,5 @@ cases; ordinary panel content.
   junk/clamps, teardrop precedence + plan geometry, tuning delay
   maths per layer + fallback, via protection merge, net display,
   validation problems.
-- `.dev/scripts/kicad-smoke.ts` slice-36 checks + MCP tool names. <!-- req:kicad-design-rule-settings-0028 -->
+- `.dev/scripts/kicad-smoke.ts` checks + MCP tool names. <!-- req:kicad-design-rule-settings-0028 -->
 - Biome clean on touched files; bun-build panel + server. <!-- req:kicad-design-rule-settings-0029 -->

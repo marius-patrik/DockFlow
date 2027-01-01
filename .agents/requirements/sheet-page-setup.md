@@ -19,7 +19,7 @@ through the sheet procedures (auto-MCP), the panel renders.
 - Print titles: repeat rows (`1:2`) and/or repeat columns (`A:B`), <!-- req:sheet-page-setup-0007 -->
   set/clear independently; xlsx `printTitlesRow/Column`.
 - Page breaks: insert/remove manual row and column breaks, reset <!-- req:sheet-page-setup-0008 -->
-  all. Row breaks reuse the slice-14 outline `rowBreaks` store so
+  all. Row breaks reuse the outline `rowBreaks` store so
   subtotal breaks and page-setup breaks are one list; column breaks
   live on the page setup. xlsx row+col breaks round-trip (col breaks
   read from sheet XML like row breaks).

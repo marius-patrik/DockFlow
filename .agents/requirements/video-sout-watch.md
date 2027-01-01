@@ -1,4 +1,4 @@
-# Video stream output + watch together (slice 19, §21/§20/§32) <!-- req:video-sout-watch-0001 -->
+# Video stream output + watch together (§21/§20/§32) <!-- req:video-sout-watch-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:video-sout-watch-0002 -->
 parity state and open clauses live in the owning checklist

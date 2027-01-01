@@ -4,7 +4,7 @@ Dockflow is for anyone: no person, machine, account, host, locale, or <!-- req:a
 profile is special-cased in product code, defaults, ops, or fixtures.
 Remaining work is tracked as individual PLAN rows (issue #275).
 Host login is the gate; invite links also admit sign-up + join
-workspace (PLAN row 92). Per-user SSH identity and the invite flow
+workspace . Per-user SSH identity and the invite flow
 below are the converted contract from
 `.agents/requirements/anyone-ssh-and-invites.md` (rows 25 + 61; issues
 #1092, #1093); signed share links stay deferred.

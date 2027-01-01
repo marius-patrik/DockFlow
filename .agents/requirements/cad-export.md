@@ -1,4 +1,4 @@
-# CAD export breadth — contract (Fusion parity §1, slice 23) <!-- req:cad-export-0001 -->
+# CAD export breadth — contract (Fusion parity §1) <!-- req:cad-export-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:cad-export-0002 -->
 
