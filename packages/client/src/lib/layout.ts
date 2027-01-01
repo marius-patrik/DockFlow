@@ -94,6 +94,7 @@ export { renameWorkspace } from './layout/rename-workspace';
 export { reopenClosedEditor } from './layout/reopen-closed-editor';
 export { reorderWindowRule } from './layout/reorder-window-rule';
 export { reorderWorkspace } from './layout/reorder-workspace';
+export { requestClosePanelById } from './layout/request-close-panel-by-id';
 export { resetLayout } from './layout/reset-layout';
 export { resizeActiveWindow } from './layout/resize-active-window';
 export { restoreMinimizedPanel } from './layout/restore-minimized-panel';

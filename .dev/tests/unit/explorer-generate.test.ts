@@ -28,9 +28,8 @@ import {
   textArbitrary,
 } from '../../explorer/generate';
 
-// Canonical schema, not raw settings.yaml: select options that
-// enumerate a registry (general.startPanel -> panel catalogue)
-// are derived in settings-schema.ts and absent from the YAML.
+// Canonical schema, not raw settings.yaml: registry-derived options
+// (general.startPanel from the panel catalogue) exist only here.
 const schema: ExplorerSettingsSchema = SETTINGS_SCHEMA;
 const allFields = schema.sections.flatMap((s) => s.fields.map((f) => ({ section: s, field: f })));
 
@@ -117,7 +116,7 @@ describe('explorer generation: settings from the live schema', () => {
   test('every field type in settings.yaml is covered, unknown types throw', () => {
     const counts = settingsFieldTypeCounts(schema);
     expect(Object.values(counts).reduce((sum, n) => sum + n, 0)).toBe(allFields.length);
-    expect(allFields.length).toBe(480);
+    expect(allFields.length).toBe(484);
     expect(() => settingValueClasses({ key: 'x', type: 'mystery' })).toThrow(/unknown/);
     expect(() => settingValueClasses({ key: 'x', type: 'select', options: [] })).toThrow();
   });

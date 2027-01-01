@@ -89,7 +89,10 @@ export function ContextMenuEditor() {
   // Rows: catalog for the scope + custom actions for the scope + any ids
   // already referenced by this scope's config (hook actions from panels).
   const rows = useMemo(() => {
-    const byId = new Map<string, { id: string; label: string; custom?: boolean }>();
+    const byId = new Map<
+      string,
+      { id: string; label: string; group?: string | undefined; custom?: boolean }
+    >();
     for (const entry of CONTEXT_MENU_CATALOG[scope] ?? []) byId.set(entry.id, entry);
     for (const action of config.customActions) {
       if (
@@ -302,7 +305,7 @@ export function ContextMenuEditor() {
                 />
                 <Input
                   className="w-36"
-                  placeholder="primary / Panel / …"
+                  placeholder={row.group ?? 'primary / Panel / …'}
                   value={target.groups?.[row.id] ?? ''}
                   onChange={(event) =>
                     setTarget({

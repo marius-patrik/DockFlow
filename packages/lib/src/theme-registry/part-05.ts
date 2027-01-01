@@ -8,6 +8,16 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   // resolve through these vars (@theme inline in index.css).
   length(
     'Shape',
+    'radius-xs',
+    'Radius extra small',
+    'max(0px, calc(var(--radius) - 6px))',
+    0,
+    2,
+    0.0625,
+    'rem',
+  ),
+  length(
+    'Shape',
     'radius-sm',
     'Radius small',
     'max(0px, calc(var(--radius) - 4px))',
@@ -29,6 +39,8 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   length('Shape', 'radius-lg', 'Radius large', 'var(--radius)', 0, 2, 0.0625, 'rem'),
   length('Shape', 'radius-xl', 'Radius XL', 'calc(var(--radius) + 4px)', 0, 2.5, 0.0625, 'rem'),
   length('Shape', 'radius-2xl', 'Radius 2XL', 'calc(var(--radius) + 8px)', 0, 3, 0.0625, 'rem'),
+  length('Shape', 'radius-3xl', 'Radius 3XL', 'calc(var(--radius) + 12px)', 0, 3, 0.0625, 'rem'),
+  length('Shape', 'radius-4xl', 'Radius 4XL', 'calc(var(--radius) + 16px)', 0, 3.5, 0.0625, 'rem'),
   length('Shape', 'radius-full', 'Radius full', '999px', 0, 999),
   // Transient surfaces + controls (§G): own radius/shadow/border-style,
   // defaulting to the scale so stock look is unchanged. Menu item radius
@@ -176,6 +188,28 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   // Defaults reproduce stock primitive classes; density tokens stay the
   // source for menu-row/input defaults so density presets keep working.
   length('Transient', 'menu-row-min-height', 'Menu row minimum height', '0px', 0, 999, 0.5, 'px'),
+  // Global context menu width: sizes to its longest row between these
+  // bounds (and never past the available viewport width).
+  length(
+    'Transient',
+    'context-menu-min-width',
+    'Context menu minimum width',
+    '15rem',
+    0,
+    64,
+    0.0625,
+    'rem',
+  ),
+  length(
+    'Transient',
+    'context-menu-max-width',
+    'Context menu maximum width',
+    '24rem',
+    0,
+    64,
+    0.0625,
+    'rem',
+  ),
   {
     group: 'Transient',
     name: '--menu-row-padding-x',
@@ -313,7 +347,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'Transient',
     'tooltip-kbd-radius',
     'Tooltip shortcut radius',
-    '0.25rem',
+    'var(--radius-xs)',
     0,
     64,
     0.0625,
@@ -350,7 +384,16 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'rem',
   ),
   length('Transient', 'toast-width', 'Toast width', '24rem', 0, 64, 0.0625, 'rem'),
-  length('Transient', 'toast-radius', 'Toast radius', '1rem', 0, 64, 0.0625, 'rem'),
+  length(
+    'Transient',
+    'toast-radius',
+    'Toast radius',
+    'calc(var(--radius) + 6px)',
+    0,
+    64,
+    0.0625,
+    'rem',
+  ),
   {
     group: 'Transient',
     name: '--toast-shadow',
@@ -432,7 +475,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   length('Controls', 'form-set-gap', 'Form set gap', '1rem', 0, 64, 0.0625, 'rem'),
   length('Controls', 'form-content-gap', 'Form content gap', '0.125rem', 0, 64, 0.0625, 'rem'),
   length('Controls', 'checkbox-size', 'Checkbox size', '1rem', 0, 64, 0.0625, 'rem'),
-  length('Controls', 'checkbox-radius', 'Checkbox radius', '4px', 0, 999, 0.5, 'px'),
+  length('Controls', 'checkbox-radius', 'Checkbox radius', 'var(--radius-xs)', 0, 999, 0.5, 'px'),
   color(
     'Controls',
     'checkbox-checked-background',

@@ -1,6 +1,7 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import type { Session } from '../auth';
+import { configuredOwnerEmail } from '../configured-owner-email';
 import { user } from '../db/auth-schema';
 import { mcpTokens } from '../db/mcp-token-schema';
 import { WORKSPACE_ROLES, type WorkspaceRole } from '../db/workspace-schema';
@@ -63,8 +64,8 @@ async function userSessionForToken(request: Request): Promise<Session | null> {
  * Headless MCP auth. A per-user `dfmcp_…` token acts as its owning
  * account. The legacy operator token
  * `Authorization: Bearer <DOCKFLOW_MCP_TOKEN>` acts as the owner
- * account (same rule as the Assistant bridge: ASSISTANT_BRIDGE_EMAIL,
- * else first registered user). Browser session cookie remains the
+ * account (DOCKFLOW_OWNER_EMAIL, else first registered user).
+ * Browser session cookie remains the
  * human path.
  */
 export async function ownerSessionForBearer(request: Request): Promise<Session | null> {
@@ -85,13 +86,7 @@ export async function ownerSessionForBearer(request: Request): Promise<Session |
   if (header !== `Bearer ${token}`) return null;
   try {
     const db = requireDb();
-    const configured = (
-      process.env.DOCKFLOW_OWNER_EMAIL ??
-      process.env.ASSISTANT_BRIDGE_EMAIL ??
-      process.env.PERCY_BRIDGE_EMAIL
-    )
-      ?.trim()
-      .toLowerCase();
+    const configured = configuredOwnerEmail();
     const [storedOwner] = await db
       .select()
       .from(user)

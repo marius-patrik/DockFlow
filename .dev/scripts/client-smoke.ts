@@ -22,25 +22,31 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { classifySmokeControl } from './classify-smoke-control';
-import type { SmokeBlocker, SmokeReport } from './client-smoke-plan';
+import type { SmokeBlocker, SmokeControl, SmokeReport } from './client-smoke-plan';
 import { dedupeBlockers } from './dedupe-blockers';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 import { E2E_PANELS } from './e2e-panels';
+import { isSmokeBlockerConsole } from './is-smoke-blocker-console';
 import { isSmokeBlockerError } from './is-smoke-blocker-error';
 import { isSmokeBlockerRequestFailure } from './is-smoke-blocker-request-failure';
 import { isSmokeBlockerResponse } from './is-smoke-blocker-response';
+import { isTrpcUrl } from './is-trpc-url';
 import { orderSmokeControls } from './order-smoke-controls';
 import { pwtestDir } from './pwtest-dir';
 import { resolveChromeBin } from './resolve-chrome-bin';
 import { smokeControlKey } from './smoke-control-key';
+import { SMOKE_REJECTION_INIT_SCRIPT } from './smoke-rejection-init-script';
 import { smokeVerdict } from './smoke-verdict';
+import { trpcErrorFromPayload } from './trpc-error-from-payload';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
 const origin = new URL(url).origin;
 const pwtest = pwtestDir();
 const chrome = resolveChromeBin();
 const playwrightEntry = path.join(pwtest, 'node_modules/playwright-core/index.mjs');
-const maxButtons = Number(process.env.DOCKFLOW_SMOKE_MAX_BUTTONS_PER_PANEL ?? 40);
+// No per-panel cap by default: panels shard across CI jobs, and a cap
+// silently leaves controls unclicked. Env override remains for local runs.
+const maxButtons = Number(process.env.DOCKFLOW_SMOKE_MAX_BUTTONS_PER_PANEL ?? Infinity);
 // CI shards panels across parallel jobs: DOCKFLOW_SMOKE_SHARD=i/n
 // checks panels i, i+n, ... and menus only on shard 0. Unset = all.
 const smokeShard = (() => {
@@ -100,21 +106,47 @@ try {
     ignoreHTTPSErrors: true,
   });
   page.setDefaultTimeout(30_000);
+  await page.addInitScript(SMOKE_REJECTION_INIT_SCRIPT);
+  let inFlight = 0;
+  let lastRequestStartedAt = 0;
+  page.on('request', () => {
+    inFlight++;
+    lastRequestStartedAt = Date.now();
+  });
+  page.on('requestfinished', () => {
+    inFlight = Math.max(0, inFlight - 1);
+  });
   page.on('pageerror', (error: Error) => {
     if (isSmokeBlockerError(String(error))) block('page', String(error));
   });
   page.on('console', (message: { type: () => string; text: () => string }) => {
-    if (message.type() === 'error' && isSmokeBlockerError(message.text()))
-      block('console', message.text());
+    if (isSmokeBlockerConsole(message.type(), message.text()))
+      block(message.type() === 'warning' ? 'warning' : 'console', message.text());
   });
-  page.on('response', (response: { url: () => string; status: () => number }) => {
-    if (isSmokeBlockerResponse(response.url(), response.status(), origin))
-      block('network', `${response.status()} ${response.url().slice(origin.length)}`);
-  });
+  page.on(
+    'response',
+    (response: { url: () => string; status: () => number; text: () => Promise<string> }) => {
+      if (isSmokeBlockerResponse(response.url(), response.status(), origin))
+        block('network', `${response.status()} ${response.url().slice(origin.length)}`);
+      // tRPC errors can ride inside HTTP 200 payloads; inspect bodies.
+      if (response.status() < 400 && isTrpcUrl(response.url())) {
+        const at = where;
+        void response
+          .text()
+          .then((body) => {
+            const error = trpcErrorFromPayload(body);
+            if (error)
+              report.blockers.push({ where: at, kind: 'trpc', detail: error.slice(0, 300) });
+          })
+          .catch(() => undefined);
+      }
+    },
+  );
   page.on(
     'requestfailed',
     (request: { url: () => string; failure: () => { errorText: string } | null }) => {
       const failure = request.failure()?.errorText ?? 'failed';
+      inFlight = Math.max(0, inFlight - 1);
       if (isSmokeBlockerRequestFailure(request.url(), failure, origin))
         block('network', `${failure} ${request.url().slice(origin.length)}`);
     },
@@ -122,6 +154,42 @@ try {
   page.on('dialog', (dialog: { dismiss: () => Promise<void> }) => dialog.dismiss());
 
   const bodyText = () => page.evaluate(() => document.body?.textContent ?? '').catch(() => '');
+  // Async-aware settle: wait until no requests are in flight for a
+  // quiet window (pending mutations included, they are requests),
+  // bounded so a long-poll cannot hang the gate. Replaces fixed
+  // 300ms sleeps that let late errors land unattributed or unseen.
+  const drainRejections = async () => {
+    const rejections = await page
+      .evaluate(() => {
+        const w = window as unknown as { __dockflowSmokeRejections?: string[] };
+        const drained = w.__dockflowSmokeRejections ?? [];
+        w.__dockflowSmokeRejections = [];
+        return drained;
+      })
+      .catch(() => [] as string[]);
+    for (const rejection of rejections) block('rejection', rejection);
+  };
+  const settle = async (quietMs = settleMs, capMs = 10_000) => {
+    const started = Date.now();
+    let quietSince = inFlight === 0 ? Date.now() : 0;
+    while (Date.now() - started < capMs) {
+      if (inFlight === 0) {
+        if (!quietSince) quietSince = Date.now();
+        if (Date.now() - quietSince >= quietMs) break;
+      } else {
+        quietSince = 0;
+        // A long-lived request (stream/long-poll) never drains, so
+        // inFlight never reaches 0 and every click paid the full cap
+        // (CAD shard: 142 buttons x 10s > 1200s budget). Once no new
+        // request has started for the quiet window, the click's own
+        // work has either finished or is that long-lived request;
+        // blocker handlers still record its late errors.
+        if (Date.now() - started >= quietMs && Date.now() - lastRequestStartedAt >= quietMs) break;
+      }
+      await page.waitForTimeout(50);
+    }
+    await drainRejections();
+  };
   const domClick = (locator: ReturnType<typeof page.locator>) =>
     locator.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
   const escapeOverlays = async () => {
@@ -348,7 +416,7 @@ try {
 
   const panelTitles = new Set(E2E_PANELS.map((panel) => panel.title));
   const seenControls = new Set<string>();
-  async function safeClickButtons(panelTitle: string) {
+  async function safeClickButtons(panelTitle: string, panelId?: string) {
     const controls = await page
       .evaluate(() =>
         [...document.querySelectorAll('button')]
@@ -361,11 +429,16 @@ try {
           .map((el) => {
             const button = el as HTMLButtonElement;
             const panel = button.closest<HTMLElement>('[data-panel-id]');
-            const scope = panel
-              ? ('panel' as const)
-              : button.closest('[data-shell-element="toolbar-actions"]')
-                ? ('toolbar' as const)
-                : ('shell' as const);
+            // Sidebar file tree is the Explorer surface in shell
+            // chrome, not shell chrome itself: scope it to the
+            // files panel so other shards do not re-open every file.
+            const fileTree = !panel && button.closest('[data-shell-element="file-tree"]');
+            const scope =
+              panel || fileTree
+                ? ('panel' as const)
+                : button.closest('[data-shell-element="toolbar-actions"]')
+                  ? ('toolbar' as const)
+                  : ('shell' as const);
             return {
               label: (
                 button.getAttribute('aria-label') ??
@@ -381,13 +454,24 @@ try {
               visible: true,
               smokeOptOut: button.dataset.smoke === 'skip',
               scope,
-              ...(panel?.dataset.panelId ? { panelId: panel.dataset.panelId } : {}),
+              ...(panel?.dataset.panelId
+                ? { panelId: panel.dataset.panelId }
+                : fileTree
+                  ? { panelId: 'files' }
+                  : {}),
             };
           }),
       )
       .catch(() => []);
     let clickedHere = 0;
-    for (const control of orderSmokeControls(controls)) {
+    // Only the panel under test plus shell/toolbar: other mounted
+    // panels (Explorer sidebar, editor tabs opened by earlier clicks)
+    // are clicked in their own panel pass/shard. Clicking them here
+    // re-opened hundreds of files per shard and blew the smoke cap.
+    const scoped = controls.filter(
+      (control: SmokeControl) => control.scope !== 'panel' || control.panelId === panelId,
+    );
+    for (const control of orderSmokeControls(scoped)) {
       if (clickedHere >= maxButtons) break;
       if (panelTitles.has(control.label)) continue;
       if (['Show sidebar', 'Hide sidebar', 'Account', 'Sign in', 'Menu'].includes(control.label))
@@ -418,13 +502,16 @@ try {
                 .slice(0, 80);
               if (text !== want.label) return false;
               const panel = button.closest<HTMLElement>('[data-panel-id]');
-              const scope = panel
-                ? 'panel'
-                : button.closest('[data-shell-element="toolbar-actions"]')
-                  ? 'toolbar'
-                  : 'shell';
+              const fileTree = !panel && button.closest('[data-shell-element="file-tree"]');
+              const scope =
+                panel || fileTree
+                  ? 'panel'
+                  : button.closest('[data-shell-element="toolbar-actions"]')
+                    ? 'toolbar'
+                    : 'shell';
               if (scope !== want.scope) return false;
-              if (want.scope === 'panel' && panel?.dataset.panelId !== want.panelId) return false;
+              const panelId = panel?.dataset.panelId ?? (fileTree ? 'files' : undefined);
+              if (want.scope === 'panel' && panelId !== want.panelId) return false;
               return (
                 button.offsetParent !== null &&
                 !button.disabled &&
@@ -445,7 +532,7 @@ try {
       if (!clicked) continue;
       report.buttonsClicked++;
       clickedHere++;
-      await page.waitForTimeout(settleMs);
+      await settle();
       // Close whatever the click opened; never confirm a dialog.
       const overlayOpen = await page
         .evaluate(() =>
@@ -490,13 +577,71 @@ try {
         continue;
       }
       report.panelsChecked.push(panel.title);
-      const clicked = await safeClickButtons(panel.title);
+      const clicked = await safeClickButtons(panel.title, panel.id);
       console.log(
         `client-smoke: panel ${panel.title} ok, ${clicked} buttons clicked, ` +
           `${((Date.now() - panelStarted) / 1000).toFixed(1)}s`,
       );
       where = `panel:${panel.title}`;
       await escapeOverlays();
+    }
+    // --- Deterministic error cases (shard 0 only) ---------------------
+    if (!smokeShard || smokeShard.index === 0) {
+      // Monaco disposal race: open Source Control diff surface, then
+      // switch panels rapidly and repeatedly; any page error blocks.
+      where = 'case:monaco-diff-switch';
+      await openPanel('Source Control', 'Source Control');
+      // changed.txt only: a bare .e2e-fixture match clicks the fixture
+      // directory row, which the server rightly refuses to open as a
+      // file ("Is a directory") and the smoke records as a blocker.
+      const changedFile = page
+        .locator('button, [role="button"]', { hasText: /changed\.txt/ })
+        .first();
+      if ((await changedFile.count().catch(() => 0)) > 0) await domClick(changedFile);
+      await settle(200, 5_000);
+      for (let i = 0; i < 5; i++) {
+        await openPanel('Explorer', 'package.json', false);
+        await openPanel('Source Control', 'Source Control', false);
+      }
+      await settle();
+      console.log(`client-smoke: monaco-diff-switch case done at ${elapsed()}`);
+
+      // Layout concurrency: a second signed-in context saves layout
+      // at the same time (sidebar toggle = layout change); no 409 or
+      // console/network blocker may surface in either context.
+      where = 'case:layout-concurrency';
+      try {
+        const state = await page.context().storageState();
+        const second = await browser.newContext({ storageState: state, ignoreHTTPSErrors: true });
+        const page2 = await second.newPage();
+        await page2.addInitScript(SMOKE_REJECTION_INIT_SCRIPT);
+        page2.on('pageerror', (error: Error) => {
+          if (isSmokeBlockerError(String(error))) block('page', String(error));
+        });
+        page2.on('console', (message: { type: () => string; text: () => string }) => {
+          if (isSmokeBlockerConsole(message.type(), message.text()))
+            block(message.type() === 'warning' ? 'warning' : 'console', message.text());
+        });
+        page2.on('response', (response: { url: () => string; status: () => number }) => {
+          if (isSmokeBlockerResponse(response.url(), response.status(), origin))
+            block('network', `${response.status()} ${response.url().slice(origin.length)}`);
+        });
+        await page2.goto(url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+        await page2.waitForTimeout(3_000);
+        const toggle = async (target: typeof page) => {
+          const button = target.getByRole('button', { name: /^(Show|Hide) sidebar$/ }).first();
+          if ((await button.count().catch(() => 0)) > 0) await domClick(button);
+        };
+        await Promise.all([toggle(page), toggle(page2)]);
+        await page.waitForTimeout(2_000);
+        await Promise.all([toggle(page), toggle(page2)]);
+        await settle();
+        await page2.waitForTimeout(1_000);
+        await second.close();
+        console.log(`client-smoke: layout-concurrency case done at ${elapsed()}`);
+      } catch (error) {
+        block('panel', `layout-concurrency case failed: ${String(error).slice(0, 200)}`);
+      }
     }
   } else {
     where = 'shell';

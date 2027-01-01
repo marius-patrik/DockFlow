@@ -119,12 +119,24 @@ export interface AgentOutputs {
   };
   assistant: {
     status: { available: boolean; name: string };
-    send: { id: string };
-    poll: { status: 'waiting' | 'working' | 'done' | 'error'; text?: string };
+    send: { conversationId: number; afterSeq: number };
+    poll: { status: 'waiting' } | { status: 'done'; seq: number; text: string };
+    pending: Array<{
+      conversationId: number;
+      title: string;
+      messages: Array<{
+        id: string;
+        seq: number;
+        text: string;
+        parts: unknown;
+        createdAt: string;
+      }>;
+    }>;
+    reply: { id: string; seq: number };
   };
   context: {
     prepare: { rendered: string; items: ContextItem[] };
-    send: { rendered: string; bridgeId?: string };
+    send: { rendered: string; assistantAfterSeq?: number };
     mentions: { files: string[] };
     capture: { items: ContextItem[] };
   };
@@ -179,7 +191,7 @@ export interface AgentApi {
 /**
  * Imperative tRPC client half across the eight namespaces the Agent
  * surfaces call (agent, acp, assistant, context, files, chat, mcp):
- * conversation/message writes, ACP session control, Assistant bridge
+ * conversation/message writes, ACP session control, Assistant direct-API
  * send/poll, context prepare/send/mentions/capture, snippet file
  * read/write, chat export/archive and the MCP UI-command queue.
  */
@@ -246,11 +258,11 @@ export interface AgentClient {
     status: ClientQuery<void, AgentOutputs['acp']['status']>;
   };
   assistant: {
-    send: ClientMutation<
-      { conversationId: number; text: string },
-      AgentOutputs['assistant']['send']
+    send: ClientMutation<{ conversationId: number }, AgentOutputs['assistant']['send']>;
+    poll: ClientQuery<
+      { conversationId: number; afterSeq: number },
+      AgentOutputs['assistant']['poll']
     >;
-    poll: ClientQuery<{ id: string }, AgentOutputs['assistant']['poll']>;
   };
   context: {
     prepare: ClientMutation<{ items: ContextItem[] }, AgentOutputs['context']['prepare']>;

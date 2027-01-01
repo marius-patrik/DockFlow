@@ -11,6 +11,7 @@ import { advanceSaveVersion } from '@/lib/save-queue/advance-save-version';
 import { canonicalJson } from '@/lib/save-queue/canonical-json';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import { isStrictlyNewerTimestamp } from '@/lib/save-queue/is-strictly-newer-timestamp';
+import { sessionUserId } from '@/lib/session-user-id';
 import { saveLayoutWithConflictChoice } from '@/lib/sync-conflict/save-layout-with-conflict-choice';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
@@ -24,7 +25,7 @@ export function useLayoutSync() {
   const trpc = useTRPC();
   const client = useTRPCClient();
   const { data: session } = useSession();
-  const userId = session?.user.id ?? null;
+  const userId = sessionUserId(session);
   const appliedFor = useRef<string | null>(null);
   // Layout writes sequence through one revisioned queue; the debounce
   // only decides when to enqueue (.agents/requirements/async-ownership.md).
@@ -141,7 +142,19 @@ export function useLayoutSync() {
     const serverNewer =
       !localUpdatedAt ||
       new Date(serverLayout.data.updatedAt).getTime() > new Date(localUpdatedAt).getTime();
-    if (serverNewer && loadLayout(serverLayout.data.data)) {
+    // Identical blob: the live Dockview already shows exactly this
+    // layout (second context restored from the same storage, or the
+    // echo of our own save). Re-applying it remounts every panel —
+    // dozens of queries re-batch at once and every panel effect
+    // re-runs — for no visible change. Adopt the server base only.
+    if (
+      canonicalJson(useAppStore.getState().layoutBlob) === canonicalJson(serverLayout.data.data)
+    ) {
+      lastSavedLayoutJsonRef.current = canonicalJson(serverLayout.data.data);
+      if (localUpdatedAt !== serverLayout.data.updatedAt) {
+        useAppStore.setState({ layoutUpdatedAt: serverLayout.data.updatedAt });
+      }
+    } else if (serverNewer && loadLayout(serverLayout.data.data)) {
       // Applying the server layout echoes back as a layout change;
       // remember the server already holds this blob so the echo does
       // not re-save it (and stale every other client's base).
@@ -156,10 +169,6 @@ export function useLayoutSync() {
       // the next refetch pushes again (409-spam loop across tabs).
       const local = useAppStore.getState().layoutBlob;
       if (local) enqueueLayoutSave(local);
-    } else if (
-      canonicalJson(useAppStore.getState().layoutBlob) === canonicalJson(serverLayout.data.data)
-    ) {
-      lastSavedLayoutJsonRef.current = canonicalJson(serverLayout.data.data);
     }
   }, [userId, serverLayout.data, serverLayout.isPending, enqueueLayoutSave]);
 }

@@ -42,6 +42,7 @@ import { CadSections } from './cad/CadSections';
 import { CadSketchCanvas } from './cad/CadSketchCanvas';
 import { HistorySection } from './cad/HistorySection';
 import { getCadHost } from './cad-host/get-cad-host';
+import { useCadDesignRunners } from './use-cad-design-runners';
 import { useCadToolbar } from './useCadToolbar';
 
 /** Tuple components (position/rotation/size/…) are identified by their
@@ -128,17 +129,13 @@ export function CadPanel() {
   const importStep = useMutation(trpc.cad.importStep.mutationOptions());
   const solveSketch = useMutation(trpc.cad.solveSketch.mutationOptions());
 
-  const runRecompute = useCallback(
-    async (doc: CadDesign) => {
-      try {
-        setResult(await recompute.mutateAsync({ document: doc }));
-        setError(null);
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Recompute failed');
-      }
-    },
-    [recompute],
-  );
+  const { runRecompute, saveRunner } = useCadDesignRunners({
+    save: save.mutateAsync,
+    recompute: recompute.mutateAsync,
+    baseUpdatedAt,
+    setResult,
+    setError,
+  });
 
   useEffect(() => {
     if (!session || designId !== null || list.isPending) return;
@@ -204,18 +201,10 @@ export function CadPanel() {
     fireAndForget('run cad recompute', runRecompute(next));
     if (designId === null || normalizeCadDocumentMeta(next.documentMeta).readOnly) return;
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(async () => {
-      try {
-        const saved = await save.mutateAsync({
-          id: designId,
-          document: next,
-          baseUpdatedAt: baseUpdatedAt.current,
-        });
-        baseUpdatedAt.current = saved.updatedAt;
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Save failed');
-      }
-    }, 600);
+    saveTimer.current = window.setTimeout(
+      () => saveRunner.current.run({ id: designId, document: next }),
+      600,
+    );
   };
 
   const sketch = design.features.find((f) => f.kind === 'sketch');
@@ -243,7 +232,10 @@ export function CadPanel() {
         ),
       });
       if (!solved.solved) {
-        setError(`Conflicting constraints: ${solved.conflictingConstraintIds.join(', ')}`);
+        const ids = solved.conflictingConstraintIds;
+        setError(
+          `Conflicting constraints: ${ids.slice(0, 20).join(', ')}${ids.length > 20 ? `, … (${ids.length} total)` : ''}`,
+        );
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Sketch solve failed');

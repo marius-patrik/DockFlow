@@ -36,6 +36,9 @@ export interface ExplorerSettingField {
   key: string;
   type: string;
   default?: unknown;
+  // | undefined: the canonical SettingField declares these so
+  // (exactOptionalPropertyTypes), and this structural input must
+  // accept the live schema as-is.
   options?: readonly ExplorerSettingOption[] | undefined;
   min?: number | undefined;
   max?: number | undefined;

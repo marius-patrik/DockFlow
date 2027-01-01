@@ -1,10 +1,11 @@
 /**
- * Semver parts sum to total commit count, never reset
- * (2026-12-29): e.g. commit 6347 -> `3.6340.4`
- * (3 + 6340 + 4 = 6347). Major increments on main promotion;
- * dev merges increment minor or patch by PR tag. The base
- * version carries the chosen major/minor; patch is the remainder
- * so the parts always add up to the exact commit count.
+ * Canonical version (issue #1900, Patrik 2026-12-31): `0.1.<build>`
+ * where <build> is the total commit count — the same string on
+ * GitHub (tag `v0.1.<build>`), in the installer, the updater/host
+ * manifests and the in-client display. The base version carries the
+ * chosen major/minor; patch IS the build number, never a remainder,
+ * so the version a user reads inside the client matches the release
+ * they downloaded it from.
  */
 export function versionForCommitCount(baseVersion: unknown, commitCount: unknown): string {
   const match = typeof baseVersion === 'string' ? /^(\d+)\.(\d+)\.\d+$/.exec(baseVersion) : null;
@@ -13,7 +14,6 @@ export function versionForCommitCount(baseVersion: unknown, commitCount: unknown
   const count =
     typeof commitCount === 'number' && Number.isFinite(commitCount) && commitCount > 0
       ? Math.floor(commitCount)
-      : major + minor;
-  const patch = Math.max(0, count - major - minor);
-  return `${major}.${minor}.${patch}`;
+      : 0;
+  return `${major}.${minor}.${count}`;
 }

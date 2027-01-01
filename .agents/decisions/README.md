@@ -23,7 +23,7 @@
 - [ADR-0010: Tab style = shape only; highlight style = active indication](0010-tab-shape-vs-highlight.md) — Accepted 2026-12-27
 - [ADR-0011: LiteLLM gateway for model providers](0011-litellm-gateway.md) — Accepted 2026-12-27 — amended 2026-12-29
 - [ADR-0012: ACP for coding agents](0012-acp-agents.md) — Accepted 2026-12-27 — amended 2026-12-29
-- [ADR-0013: Assistant bridge via file mailbox](0013-assistant-bridge.md) — Accepted 2026-12-27 — amended 2026-12-29
+- [ADR-0013: Assistant bridge via file mailbox](0013-assistant-bridge.md) — Superseded by ADR-0040 (2026-12-31) — amended 2026-12-29
 - [ADR-0014: Scramjet proxy browser; companion extension deferred](0014-scramjet-browser-deferred-extension.md) — Accepted 2026-12-27
 - [ADR-0015: Keychain: client-side envelope crypto + virtual passkey authenticator](0015-keychain-client-crypto-virtual-authenticator.md) — Accepted 2026-12-27
 - [ADR-0016: Document: Tiptap + Typst backend + pandoc/LaTeX](0016-document-tiptap-typst-pandoc.md) — Accepted 2026-12-27 — amended 2026-12-29
@@ -49,5 +49,6 @@
 - [ADR-0037: Merge queue = DIY batch train, policy-encoded triggers](0037-merge-queue-diy-batch-train.md) — Accepted 2026-12-28 (the maintainer approved lever C process work) — amended 2026-12-29
 - [ADR-0038: Stryker mutation testing on critical modules](0038-stryker-mutation-testing.md) — Accepted — maintainer approved the dependency 2026-12-30; `@stryker-mutator/core` is a root devDependency (installed 10.3.0, `^10.3.0` in `package.json`)
 - [ADR-0039: outbox_deliveries tenant FK = MATCH SIMPLE composite + retained event FK](0039-outbox-deliveries-match-simple-dual-fk.md) — Accepted 2026-12-30
+- [ADR-0040: Assistant over the direct API, no file mailbox](0040-assistant-direct-api.md) — Accepted 2026-12-31
 
 <!-- generated-index:end -->
