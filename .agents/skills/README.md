@@ -21,6 +21,7 @@ in verify's docs shard); do not hand-edit between the markers.
 | [alignment](alignment.md) | Alignment | Repair records so they match reality, from audit findings or a directly observed difference. |
 | [audit](audit.md) | Audit | Compare records with reality and report every difference with evidence. |
 | [branch-and-stack](branch-and-stack.md) | Branch and stack | One branch is one issue. |
+| [branch-check](branch-check.md) | Branch check | Audit every remote branch, clean up only proven superseded branches, and keep every surviving work branch owned by an open PR with a bound issue. |
 | [configurability](configurability.md) | Configurability | Everything is configurable. |
 | [coordination](coordination.md) | Coordination | Move dispatched tracks live without collisions and without redefining the work. |
 | [decision-asking](decision-asking.md) | Decision asking | A maintainer decision is a choice where different options lead to materially different outcomes the maintainer would care about, and the confirmed task does not already settle it. |
