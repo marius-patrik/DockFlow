@@ -105,6 +105,24 @@ describe('customize layout', () => {
     const removed = parseShellLayout({ ...v7, version: 9 });
     expect(removed && findShellElementInstance(removed, 'layout-controls')).toBeNull();
   });
+
+  test('app-version readout is canonically non-shrinking, stored layouts included (#1853)', () => {
+    const def = SHELL_ELEMENTS.find((entry) => entry.id === 'app-version');
+    expect(def?.defaultFlexShrink).toBe(0);
+    const placed = findShellElementInstance(defaultShellLayout(), 'app-version');
+    expect(placed?.instance.flexShrink).toBe(0);
+    // A layout stored before the declaration carries flexShrink: 1;
+    // parsing derives the canonical floor instead of truncating.
+    const stored = parseShellLayout({
+      version: 9,
+      regions: {
+        titlebar: [{ instanceId: 'app-version@titlebar', elementId: 'app-version', flexShrink: 1 }],
+        statusbar: [],
+        sidebar: [],
+      },
+    });
+    expect(stored && findShellElementInstance(stored, 'app-version')?.instance.flexShrink).toBe(0);
+  });
 });
 
 describe('bar width-pressure contract (#1854)', () => {

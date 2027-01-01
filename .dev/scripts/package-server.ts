@@ -1,7 +1,8 @@
 /**
- * Stage and archive a Dockflow server release asset
+ * Stage and archive a Dockflow headless server release asset
  * (.agents/requirements/release-assets.md): Bun runtime binary + bundled
- * server.js + web client (dist/) + runtime files + native sidecars.
+ * server.js + runtime files + native sidecars. No UI: headless
+ * exposes API + pairing only; clients are integrated/brainless.
  * Packaging is fail-closed: every manifest entry below is required,
  * and a missing runtime file, sidecar or staged path aborts before
  * any archive is written — a partial server never ships.
@@ -57,6 +58,7 @@ export const RUNTIME_FILES = [
   ['packages/server/src/acp/mock-agent.ts', 'acp/mock-agent.ts'],
   ['packages/server/src/db/migrations', 'db/migrations'],
   ['packages/server/src/db/migrate.ts', 'db/migrate.ts'],
+  ['packages/server/src/integrated-launcher.ts', 'integrated-launcher.ts'],
 ] as const;
 
 /**
@@ -71,7 +73,6 @@ export const RUNTIME_FILES = [
  * only, so a checkout's user data cannot leak into a release).
  */
 export const ARCHIVE_FILES = [
-  ['dist', 'dist'],
   ['LICENSE', 'LICENSE'],
   ['settings.yaml', 'settings.yaml'],
   ['.env.example', '.env.example'],
@@ -92,7 +93,6 @@ export const SIDECAR_PACKAGES = [
 /** Archive paths a complete server must contain after staging. */
 export const REQUIRED_ARCHIVE_PATHS = [
   'server.js',
-  'dist/index.html',
   'LICENSE',
   'settings.yaml',
   '.env.example',
@@ -103,6 +103,7 @@ export const REQUIRED_ARCHIVE_PATHS = [
   'acp/mock-agent.ts',
   'db/migrations/meta/_journal.json',
   'db/migrate.ts',
+  'integrated-launcher.ts',
   'node_modules/pg/package.json',
 ] as const;
 
@@ -141,7 +142,9 @@ if (import.meta.main) {
   const name = option('--name');
   const outDir = path.resolve(option('--out-dir'));
   const isWindows = process.platform === 'win32';
-  const staging = path.join(outDir, name);
+  const stageDirAt = args.indexOf('--stage-dir');
+  const stageOnly = stageDirAt !== -1 ? path.resolve(args[stageDirAt + 1] as string) : null;
+  const staging = stageOnly ?? path.join(outDir, name);
   rmSync(staging, { recursive: true, force: true });
   mkdirSync(staging, { recursive: true });
 
@@ -178,6 +181,12 @@ if (import.meta.main) {
     assertArchiveComplete(allMissing);
   }
 
+  if (stageOnly) {
+    // Integrated desktop bundle: the staged tree ships as a Tauri
+    // resource; the native shell spawns it and pairs locally.
+    console.log(`package-server: staged integrated server tree at ${staging}`);
+    process.exit(0);
+  }
   const archive = path.join(outDir, `${name}.${isWindows ? 'zip' : 'tar.gz'}`);
   // bsdtar (System32) on Windows writes zip when the name ends in
   // .zip with -a; Git Bash's GNU tar cannot, so name it explicitly.

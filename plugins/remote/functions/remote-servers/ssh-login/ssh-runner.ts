@@ -38,6 +38,17 @@ export interface SshRunner {
   probe(plan: SshBootstrapPlan): Promise<SshRunResult>;
   startTunnel(plan: SshBootstrapPlan): Promise<SshTunnelHandle>;
   stopTunnel(serverId: string): Promise<void>;
+  /**
+   * Sign a server-issued login challenge locally with the user's
+   * key (native `ssh_sign_challenge`: system `ssh-keygen -Y sign
+   * -n dockflow-login`). Resolves with the armoured signature only —
+   * the private key, passphrase and agent secret never cross this
+   * boundary and never travel to the server. `identityFile` is the
+   * entry's configured identity path, or null for the native
+   * default (`~/.ssh/id_ed25519`, its `.pub` half for
+   * agent/keychain-held keys).
+   */
+  signChallenge(challenge: string, identityFile: string | null): Promise<string>;
 }
 
 /**
@@ -102,6 +113,23 @@ export function createTauriSshRunner(invoke: TauriInvoke): SshRunner {
     },
     async stopTunnel(serverId) {
       await invoke('ssh_tunnel_stop', { serverId });
+    },
+    async signChallenge(challenge, identityFile) {
+      const result = await invoke('ssh_sign_challenge', { challenge, identityFile });
+      const signature =
+        typeof result === 'string'
+          ? result
+          : result && typeof result === 'object'
+            ? (result as Record<string, unknown>).signature
+            : null;
+      if (
+        typeof signature !== 'string' ||
+        !signature.includes('-----BEGIN SSH SIGNATURE-----') ||
+        !signature.includes('-----END SSH SIGNATURE-----')
+      ) {
+        throw new Error('Local SSH signing returned no signature');
+      }
+      return signature;
     },
   };
 }

@@ -832,7 +832,7 @@ describe('logical properties audit (PLAN 54)', () => {
     const tokens = (surface: string) =>
       new Set(readFileSync(path.join(root, surface), 'utf8').split(/[\s"'`]+/));
     expect(tokens('packages/lib/src/components/ui/switch.tsx')).toContain(
-      'rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)]',
+      'rtl:data-checked:-translate-x-[max(0px,calc(var(--_switch-width)-var(--_switch-thumb)-2*var(--_switch-inset)))]',
     );
     const toast = tokens('packages/lib/src/components/ui/toast.tsx');
     expect(toast).toContain('sm:end-(--toast-offset)');

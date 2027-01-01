@@ -32,7 +32,16 @@ import type { OmnibarVariant } from './Omnibar';
 import { SuggestionIcon } from './Omnibar-suggestion-icon';
 import { usePaletteBinding } from './Omnibar-use-palette-binding';
 
-export function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
+export function OmnibarBar({
+  variant,
+  controlSize,
+}: {
+  variant: OmnibarVariant;
+  /** Activity-bar control size shared with the apps button (one
+   *  definition in the pinned-apps surface); the search field takes
+   *  exactly this height so apps/search are symmetrical. */
+  controlSize?: string | undefined;
+}) {
   const pinnedPlacement = useSetting<string>('general.pinnedPlacement');
   const chromePlan = useChromePlan();
   // Usable minimum per breakpoint (UX §11): the theme var wins when a
@@ -269,7 +278,7 @@ export function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       'h-[var(--chrome-element-height)] w-[var(--omnibar-width-header)] min-w-[var(--omnibar-min-width)] max-w-[var(--omnibar-max-width)] grow shrink basis-auto',
     variant === 'statusbar' &&
       'h-[var(--chrome-element-height)] w-[var(--omnibar-width-statusbar)] min-w-[var(--omnibar-min-width)] max-w-[var(--omnibar-max-width)] grow shrink basis-auto',
-    variant === 'activity-bar' && 'h-[var(--chrome-element-height)] w-full',
+    variant === 'activity-bar' && 'w-full',
     variant === 'floating' &&
       'h-[calc(var(--chrome-element-height)+2*var(--shell-spacing))] min-w-0 flex-1 border-0 bg-transparent px-[var(--shell-spacing)] focus-within:ring-0',
     multiline && 'h-auto items-end py-[calc(var(--shell-spacing)-1px)]',
@@ -283,7 +292,17 @@ export function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   if (mode === 'global' || !contribution) {
     const canReturn = Boolean(active);
     return (
-      <div className={barClass} style={{ minWidth: omnibarMinWidth }} data-omnibar-bar={variant}>
+      <div
+        className={barClass}
+        style={{
+          minWidth: omnibarMinWidth,
+          height:
+            variant === 'activity-bar'
+              ? (controlSize ?? 'var(--chrome-element-height)')
+              : undefined,
+        }}
+        data-omnibar-bar={variant}
+      >
         {locationSegment}
         <Search className="size-3.5 shrink-0 text-muted-foreground" />
         <Button
@@ -358,7 +377,11 @@ export function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   return (
     <div
       className={cn(barClass, showDropdown && 'z-50')}
-      style={{ minWidth: omnibarMinWidth }}
+      style={{
+        minWidth: omnibarMinWidth,
+        height:
+          variant === 'activity-bar' ? (controlSize ?? 'var(--chrome-element-height)') : undefined,
+      }}
       data-omnibar-bar={variant}
     >
       {locationSegment}

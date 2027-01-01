@@ -609,7 +609,7 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
           <div
             key={layer.id}
             data-highlight-active={layer.id === activeLayer || undefined}
-            className="flex items-center gap-1 rounded px-1 py-1"
+            className="flex items-center gap-1 rounded-(--radius-md) px-1 py-1"
           >
             <Button
               variant="ghost"

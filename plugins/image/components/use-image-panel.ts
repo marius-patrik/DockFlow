@@ -260,11 +260,34 @@ export function useImagePanel() {
     }),
   );
 
+  // Canvas backing size follows the panel size. Assigning
+  // canvas.width/height replaces (destroys) the WebGPU canvas texture
+  // even when the value is unchanged, so only assign on a real change,
+  // and re-render when the panel is resized or becomes visible again
+  // (a hidden Dockview panel has clientWidth 0). Issue #1833.
+  const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
+  const hasDoc = !!doc;
   useEffect(() => {
-    if (!doc || !canvasRef.current) return;
     const canvas = canvasRef.current;
-    canvas.width = canvas.clientWidth * devicePixelRatio;
-    canvas.height = canvas.clientHeight * devicePixelRatio;
+    if (!hasDoc || !canvas) return;
+    const measure = () => {
+      const width = Math.round(canvas.clientWidth * devicePixelRatio);
+      const height = Math.round(canvas.clientHeight * devicePixelRatio);
+      setCanvasSize((prev) =>
+        prev.width === width && prev.height === height ? prev : { width, height },
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [hasDoc]);
+  useEffect(() => {
+    if (!doc || !canvasRef.current || canvasSize.width === 0 || canvasSize.height === 0) return;
+    const canvas = canvasRef.current;
+    if (canvas.width !== canvasSize.width) canvas.width = canvasSize.width;
+    if (canvas.height !== canvasSize.height) canvas.height = canvasSize.height;
+    let cancelled = false;
     renderWebGpu(
       canvas,
       doc,
@@ -273,8 +296,17 @@ export function useImagePanel() {
       view,
       composite.data?.dataBase64,
       imageChecker(imagePrefs),
-    ).catch((e: Error) => setError(e.message));
-  }, [doc, size, color, tool, view, composite.data, imagePrefs]);
+    )
+      .then(() => {
+        if (!cancelled) setError(null);
+      })
+      .catch((e: Error) => {
+        if (!cancelled) setError(e.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [doc, size, color, tool, view, composite.data, imagePrefs, canvasSize]);
 
   const newDoc = useCallback(
     () =>

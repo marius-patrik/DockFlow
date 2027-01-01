@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { editorInTabOrder } from '@dockflow/plugin-code/functions/editor-tab-cycle';
 import { VSCODE_COMMAND_ALIASES } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 import { parse as parseYaml } from 'yaml';
+import { whenClausesAreDisjoint } from '@/lib/keybinding-when/when-clauses-are-disjoint';
 
 function overrides(path: string): Record<string, string> {
   const doc = parseYaml(readFileSync(path, 'utf8')) as {
@@ -60,7 +61,9 @@ describe('vscode next24 editor cycling (§16/§18)', () => {
     for (const claimants of claims.values()) {
       if (claimants.length === 1) continue;
       expect(claimants).toHaveLength(2);
-      expect(claimants.map((id) => whenClauses[id] ?? '').sort()).toEqual(['', 'editorTextFocus']);
+      const clauses = claimants.map((id) => whenClauses[id] ?? '');
+      const scopedVsUngated = [...clauses].sort().join('|') === '|editorTextFocus';
+      expect(scopedVsUngated || whenClausesAreDisjoint(clauses[0], clauses[1])).toBe(true);
     }
   });
 });

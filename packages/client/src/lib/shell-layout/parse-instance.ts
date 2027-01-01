@@ -1,9 +1,23 @@
 import { isRecord } from './is-record';
 import {
   SHELL_ELEMENT_MAP,
+  type ShellElementDef,
   type ShellElementInstance,
   type ShellRegionId,
 } from './shell-element-catalogue';
+
+/**
+ * Fixed-content elements (no declared shrink, or a declared 0 such as
+ * app-version) keep their intrinsic width even in stored layouts
+ * written before the contract existed, whose instances still carry
+ * the old flexShrink: 1 default (#1853/#1854). Only registry-declared
+ * flexible absorbers keep a stored, user-chosen shrink.
+ */
+function flexShrinkFor(def: ShellElementDef, raw: unknown): number {
+  const declared = def.defaultFlexShrink;
+  if (!declared) return 0;
+  return typeof raw === 'number' && Number.isFinite(raw) ? raw : declared;
+}
 
 export function parseInstance(
   raw: unknown,
@@ -28,11 +42,7 @@ export function parseInstance(
     instanceId,
     elementId,
     flexGrow: num(raw.flexGrow, def.defaultFlexGrow ?? 0),
-    // Fixed-content elements (no declared shrink) stay intrinsic
-    // even in layouts stored before the contract existed, whose
-    // instances still carry the old flexShrink: 1 default (#1854).
-    flexShrink:
-      def.defaultFlexShrink === undefined ? 0 : num(raw.flexShrink, def.defaultFlexShrink),
+    flexShrink: flexShrinkFor(def, raw.flexShrink),
     flexBasis: typeof raw.flexBasis === 'string' && raw.flexBasis ? raw.flexBasis : 'auto',
     align:
       raw.align === 'start' ||

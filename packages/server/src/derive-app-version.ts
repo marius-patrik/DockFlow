@@ -14,7 +14,7 @@ export interface DeriveAppVersionOptions {
 
 /**
  * The live app version (.agents/plans/commit-count-versioning.md):
- * semver parts sum to the total commit count, derived at start so it
+ * 0.1.<build>, build = total commit count, derived at start so it
  * always equals the commit actually running. `DOCKFLOW_COMMIT_COUNT`
  * overrides the count for packaged builds that know it; with neither
  * override nor a readable checkout the stamped fallback stands. This

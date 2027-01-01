@@ -2,7 +2,7 @@
  * Collect Tauri bundle outputs into release asset names
  * (.agents/requirements/release-assets.md). Usage:
  *   bun .dev/scripts/collect-client-assets.ts --bundle-dir <dir> \
- *     --name-prefix dockflow-client-v2348-macos-arm64 --out-dir <dir>
+ *     --name-prefix dockflow-brainless-v0.1.7915-macos-arm64 --out-dir <dir>
  */
 import { copyFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -23,6 +23,9 @@ export function clientAssetName(fileName: string, namePrefix: string): string | 
   if (lower.endsWith('.deb')) return `${namePrefix}.deb`;
   if (lower.endsWith('.rpm')) return `${namePrefix}.rpm`;
   if (lower.endsWith('.appimage')) return `${namePrefix}.AppImage`;
+  if (lower.endsWith('.apk')) return `${namePrefix}.apk`;
+  if (lower.endsWith('.aab')) return `${namePrefix}.aab`;
+  if (lower.endsWith('.app.tar.gz')) return `${namePrefix}.app.tar.gz`;
   return null;
 }
 

@@ -42,6 +42,7 @@
         "pg": "^8.23.1",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
+        "react-i18next": "^18.0.5",
         "shadcn": "^4.24.1",
         "sharp": "0.35.6",
         "tailwindcss": "^4.3.5",
@@ -513,7 +514,6 @@
         "@dockflow/lib": "workspace:*",
         "@tanstack/react-query": "^5.108.10",
         "@tauri-apps/api": "^2.13.0",
-        "@tauri-apps/plugin-updater": "^2",
         "lucide-react": "^1.96.0",
         "qrcode": "^1.5.4",
         "react": "^19.3.1",
@@ -569,6 +569,7 @@
         "@dockflow/lib": "workspace:*",
         "@tanstack/react-query": "^5.108.10",
         "cn": "^0.5.2",
+        "lucide-react": "^1.96.0",
         "pdf-lib": "^1.17.1",
         "react": "^19.3.1",
         "react-i18next": "^18.0.5",
@@ -1554,8 +1555,6 @@
     "@tauri-apps/cli-win32-ia32-msvc": ["@tauri-apps/cli-win32-ia32-msvc@2.13.1", "", { "os": "win32", "cpu": "ia32" }, "sha512-a3AwEh4b4Xd5cnfltTZU+IBLYJBpixAmzadGlZNr2BzjJ2ZRETpehE587ab0NYCt4LSnCaHEHtFPuI5SlRnu7w=="],
 
     "@tauri-apps/cli-win32-x64-msvc": ["@tauri-apps/cli-win32-x64-msvc@2.13.1", "", { "os": "win32", "cpu": "x64" }, "sha512-FR5e6ti5NKQxoq8fZ3CIYHg+vXIToeLqoZrWmxFvL4RexfKSzdXvm/1ZBtjSYL6EEZoXqYGn/iLzxUT6CrHJFQ=="],
-
-    "@tauri-apps/plugin-updater": ["@tauri-apps/plugin-updater@2.14.1", "", { "dependencies": { "@tauri-apps/api": "^2.12.0" } }, "sha512-Hr7nlBm1wT6xbwzjZ/S36YULazu8MNlj5vvOwMl47fXI7HTa5Bjl1PbDEwVHaZTAKzE1VZsUy35UqnbrQxmYQw=="],
 
     "@tiptap/core": ["@tiptap/core@3.35.3", "", { "peerDependencies": { "@tiptap/pm": "3.35.3" } }, "sha512-19yPUOZOP9lw3Jyok97qTHFM4mFgan7RoNmT8HXo4aPiH66opOzTSPDMwKhCkUBnDuS5/GEH9kjD8E8AFThXRQ=="],
 

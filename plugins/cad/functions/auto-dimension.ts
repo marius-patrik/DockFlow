@@ -15,13 +15,22 @@ import { nextId } from './sketch-dimensions-next-id';
  * distances from the first fixed point; circles/arcs get diameter /
  * radius + centre distances. Generated values are the live measures,
  * so the set solves at the current pose.
+ *
+ * Idempotent: applying it to its own output generates nothing. The
+ * already-constrained lookup is an index built once — scanning the
+ * existing set per entity is O(entities × constraints), which is
+ * seconds once a previous auto-dimension/infer has appended
+ * thousands of constraints to a panel-grown sketch.
  */
 export function autoDimension(
   entities: CadSketchEntity[],
   existing: CadConstraint[] = [],
 ): CadConstraint[] {
-  const has = (kind: string, entity: number) =>
-    existing.some((c) => c.kind === kind && constraintEntityIndexes(c).includes(entity));
+  const constrained = new Set<string>();
+  for (const constraint of existing)
+    for (const entity of constraintEntityIndexes(constraint))
+      constrained.add(`${constraint.kind}:${entity}`);
+  const has = (kind: string, entity: number) => constrained.has(`${kind}:${entity}`);
   const generated: CadConstraint[] = [];
   const fixed = existing.some((c) => c.kind === 'fix');
   entities.forEach((entity, index) => {
@@ -39,9 +48,11 @@ export function autoDimension(
           entity: index,
           value: Math.hypot(entity.x2 - entity.x1, entity.y2 - entity.y1),
         });
-      if (!horizontal && !vertical && !has('angle', index)) {
+      if (!horizontal && !vertical && !has('angle', index) && !has('distanceX', index)) {
         // Non-axis line: pin its angle against the first other line, or
-        // distanceX/Y of its endpoints when it is the only line.
+        // distanceX/Y of its endpoints when it is the only line. The
+        // distanceX check keeps a second click from appending another
+        // copy for every non-axis line.
         generated.push({
           id: nextId('auto-dx'),
           kind: 'distanceX',

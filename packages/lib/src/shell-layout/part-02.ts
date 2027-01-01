@@ -31,11 +31,12 @@ export function parseInstance(
     instanceId,
     elementId,
     flexGrow: num(raw.flexGrow, def.defaultFlexGrow ?? 0),
-    // Fixed-content elements (no declared shrink) stay intrinsic
-    // even in layouts stored before the contract existed, whose
-    // instances still carry the old flexShrink: 1 default (#1854).
+    // Fixed-content elements (no declared shrink, or a declared 0)
+    // stay intrinsic even in stored layouts saved before the contract
+    // existed, whose instances still carry flexShrink: 1 (#1853/#1854);
+    // only declared flexible absorbers keep a stored shrink.
     flexShrink:
-      def.defaultFlexShrink === undefined ? 0 : num(raw.flexShrink, def.defaultFlexShrink),
+      (def.defaultFlexShrink ?? 0) === 0 ? 0 : num(raw.flexShrink, def.defaultFlexShrink ?? 1),
     flexBasis: typeof raw.flexBasis === 'string' && raw.flexBasis ? raw.flexBasis : 'auto',
     align:
       raw.align === 'start' ||

@@ -440,6 +440,11 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'Dockflow version (from package.json). In the Dockflow title bar and VS Code status bar by default; click opens Settings.',
     allowedRegions: ALL,
     settingsKeys: ['general.appVersionFormat'],
+    // The readout text cannot truncate: a shrinkable wrapper squeezed
+    // "Dockflow <version>" below its content width in a constrained
+    // titlebar (#1853). Flexible neighbours absorb the shortfall; the
+    // format stays adjustable via general.appVersionFormat.
+    defaultFlexShrink: 0,
   },
   {
     id: 'clock',
