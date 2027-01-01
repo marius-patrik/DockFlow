@@ -1357,7 +1357,8 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   deadline refetched to no session and never warned —
   `effectiveSessionExpiry` keeps the last known expiry once passed,
   while signing out before the deadline stays silent; unit tests
-  `session-expiry` + `ux-delight-auth`. Live expiry run not done.)
+  `session-expiry` + `ux-delight-auth`.)
+- [ ] **P0** Session expiry: remaining part — Remaining: live expiry run verification <!-- req:ux-0343 -->
 - [x] **P1** Account menu: identity, sync status, connected services <!-- req:ux-0172 -->
   with manage/disconnect, devices/sessions list with revoke.
   (Identity + live sync state in the menu; social link + GitHub

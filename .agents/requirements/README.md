@@ -10,7 +10,9 @@ every clause verifies. Evidence shared by several rows is marked
 `shared evidence:` and names the test, smoke, procedure or catalogue
 that covers each row; a bare batch label is not evidence. Checkbox
 state matches row text: a checked row
-carries no remainder clause, and an open row with an implemented subset
+carries no remainder clause and no hedge wording (partially, so far,
+for now, still to be done, will be added, in a later migration), and
+an open row with an implemented subset
 names what remains (`— Remaining: … Implemented part: …`), splitting
 compound rows into a checked part and an open `<behaviour>: remaining
 part` row. The gate is `.dev/scripts/requirements-state.ts`
