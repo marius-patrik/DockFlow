@@ -44,6 +44,9 @@ describe('agent model picker (#1851)', () => {
   test('selector sizes to the model name and names it in full', () => {
     const html = render(LONG_MODEL, { gateway: 'up', models: [LONG_MODEL, 'other-model'] });
     expect(html).toContain('w-auto min-w-44 max-w-[min(24rem,70vw)]');
+    // The picker keeps its content width so toolbar neighbours
+    // (mic button) cannot overlap the trigger label.
+    expect(html).toContain('flex shrink-0 items-center gap-1.5');
     expect(html).toContain(`aria-label="Model: ${LONG_MODEL}"`);
     expect(html).toContain(LONG_MODEL);
   });
