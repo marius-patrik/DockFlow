@@ -25,7 +25,7 @@ const KEYS = [
   'files.hotExit',
   'files.watcherExclude',
   'git.blame.editorDecoration.enabled',
-];
+] as const;
 
 describe('files.encoding', () => {
   test('valid values pass, junk resolves to utf8', () => {

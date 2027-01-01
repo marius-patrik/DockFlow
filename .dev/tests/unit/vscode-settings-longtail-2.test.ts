@@ -81,7 +81,7 @@ test('new keys are theme-managed workspace keys', () => {
     'explorer.fileNesting.patterns',
     'git.autofetch',
     'git.autofetchPeriod',
-  ]) {
+  ] as const) {
     expect(WORKSPACE_SETTING_KEYS).toContain(key);
   }
 });

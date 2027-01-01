@@ -133,10 +133,13 @@ are therefore architectural decisions, not conveniences.
   interaction need. Editors, viewers, charts, maps, document
   engines, and other heavy features are separate chunks loaded on
   use.
-- Bundle composition is measured continuously, with budgets enforced
-  in CI for the initial load and for each lazy feature. A budget
-  increase is reviewed like a behaviour change, with the reason
-  recorded.
+- Bundle composition is measured continuously and reported (initial
+  load and each lazy feature). There are no bundle budgets
+  (.agents/AGENTS.md § Autonomy & gates: arbitrary-number gates do
+  not exist — measure and report, do the best); the gated
+  architectural zero is that heavy editors stay in async chunks,
+  never the initial bundle. A size increase is reviewed like a
+  behaviour change, with the reason recorded.
 - Tree-shaking must actually work: ESM imports, no side-effectful
   barrel imports that drag in whole libraries, and no importing a
   large package for one small helper when a direct import or a small
@@ -155,8 +158,8 @@ are therefore architectural decisions, not conveniences.
 - Icons, fonts, and images are shipped as individual assets or
   subsets, never as whole packs. Only the glyphs, weights, and sizes
   actually used are delivered.
-- Compression is assumed but never used to excuse size. Budgets are
-  judged on compressed transfer size and uncompressed parse size,
+- Compression is assumed but never used to excuse size. Size is
+  reported as compressed transfer size and uncompressed parse size,
   because the browser pays both.
 - Source maps, debug tooling, test fixtures, and development-only
   code never ship in production bundles.
@@ -392,9 +395,11 @@ Design rules above are the requirement; measurement is the check.
 - Server endpoints are judged on tail latency, not averages: p95 and
   p99 per endpoint, broken down into database, downstream, queueing,
   and compute time.
-- Bundle budgets, memory soak behaviour, and query counts per request
-  are enforced mechanically in CI where they can be, so regressions
-  fail the build the same way failing tests do.
+- Bundle size, memory soak behaviour, and query counts per request
+  are measured and reported in CI; architectural zeros (heavy
+  editors out of the initial chunk, no silent catch, no dead code)
+  are enforced mechanically, so regressions fail the build the same
+  way failing tests do. Arbitrary-number budgets do not exist.
 - A regression against the previous measurement blocks the change.
   Profiling identifies which phase is slow — input waiting, handler
   processing, rendering, network, or server — and the fix addresses
