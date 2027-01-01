@@ -167,11 +167,11 @@ describe('cad sketch transforms + health', () => {
     entities = circularPattern(entities, [0, 0], 4);
     entities = rectangularPattern(entities, 2, 2, [45, 30]);
     entities = [...entities, ...offsetEntities(entities, 2)];
-    expect(entities.length).toBeGreaterThan(100);
+    expect(entities.length).toBe(256);
     const started = performance.now();
     const health = sketchHealth(entities);
     expect(performance.now() - started).toBeLessThan(2_000);
-    expect(health.profiles.length).toBeGreaterThan(0);
+    expect(health.profiles.length).toBe(72);
     expect(health.totalLength).toBeGreaterThan(0);
   });
 });

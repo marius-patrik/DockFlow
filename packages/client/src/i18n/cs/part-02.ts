@@ -108,7 +108,10 @@ export default {
       expressionHint: 'Výraz, např. width / 2 nebo 1in',
       applyExpression: 'Použít',
       glyphs: 'Značky vazeb',
-      more: '+{{count}} dalších kót',
+      more_one: '+{{count}} další kóta',
+      more_few: '+{{count}} další kóty',
+      more_many: '+{{count}} dalších kót',
+      more_other: '+{{count}} dalších kót',
     },
     health:
       '{{entities}} entit · {{profiles}} uzavřených profilů · {{openEnds}} otevřených konců · {{duplicates}} duplicit · {{intersections}} samoprůsečíků · délka {{length}} mm',

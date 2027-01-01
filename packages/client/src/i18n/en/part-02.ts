@@ -108,7 +108,10 @@ export default {
       expressionHint: 'Expression, e.g. width / 2 or 1in',
       applyExpression: 'Apply',
       glyphs: 'Constraint glyphs',
-      more: '+{{count}} more dimensions',
+      more_one: '+{{count}} more dimension',
+      more_few: '+{{count}} more dimensions',
+      more_many: '+{{count}} more dimensions',
+      more_other: '+{{count}} more dimensions',
     },
     health:
       '{{entities}} entities · {{profiles}} closed profiles · {{openEnds}} open ends · {{duplicates}} duplicates · {{intersections}} self-intersections · length {{length}} mm',

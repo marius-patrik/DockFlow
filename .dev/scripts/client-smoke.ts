@@ -22,7 +22,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { classifySmokeControl } from './classify-smoke-control';
-import type { SmokeBlocker, SmokeReport } from './client-smoke-plan';
+import type { SmokeBlocker, SmokeControl, SmokeReport } from './client-smoke-plan';
 import { dedupeBlockers } from './dedupe-blockers';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 import { E2E_PANELS } from './e2e-panels';
@@ -449,7 +449,7 @@ try {
     // are clicked in their own panel pass/shard. Clicking them here
     // re-opened hundreds of files per shard and blew the smoke cap.
     const scoped = controls.filter(
-      (control) => control.scope !== 'panel' || control.panelId === panelId,
+      (control: SmokeControl) => control.scope !== 'panel' || control.panelId === panelId,
     );
     for (const control of orderSmokeControls(scoped)) {
       if (clickedHere >= maxButtons) break;
