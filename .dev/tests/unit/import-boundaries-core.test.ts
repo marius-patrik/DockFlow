@@ -42,6 +42,17 @@ describe('import boundaries: core zone', () => {
     expect(checkFile('packages/server/src/index.ts', "import { db } from './db/index';")).toEqual(
       [],
     );
+    // Server owns node + db; the @/ alias is client/src, so @/db is a
+    // client import from server, not the db subzone.
+    expect(
+      checkFile(
+        'packages/server/src/index.ts',
+        "import { readFileSync } from 'node:fs';\nimport { user } from './db/schema';",
+      ),
+    ).toEqual([]);
+    expect(
+      checkFile('packages/server/src/index.ts', "import { user } from '@/db/schema';"),
+    ).toHaveLength(1);
   });
 
   test('client and server importing core is clean', () => {
