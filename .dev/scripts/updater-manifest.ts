@@ -6,7 +6,7 @@
  * release and mirrored to the rolling `updater` release the app's
  * endpoint reads. Usage:
  *   bun .dev/scripts/updater-manifest.ts --assets-dir release-assets \
- *     --version 0.1.4121 --tag v0.1.4121
+ *     --version 0.1.7915 --tag v0.1.7915
  * Refuses to emit when the tag is not `v<version>[-dev]` or any
  * included signature's trusted-comment version differs from
  * `--version`: a manifest ahead of the bundles it points at offers
@@ -52,6 +52,8 @@ const RELEASE_BASE = `https://github.com/${repoSlug}/releases/download`;
 export function buildUpdaterManifest(input: {
   version: string;
   tag: string;
+  /** Asset class this manifest updates; brainless is the legacy latest.json. */
+  assetClass?: 'brainless' | 'integrated';
   pubDate: string;
   signatures: Record<string, string>;
   notes?: string;
@@ -69,7 +71,7 @@ export function buildUpdaterManifest(input: {
   }
   const platforms: Record<string, UpdaterPlatform> = {};
   for (const [label, { key, suffix }] of Object.entries(PLATFORMS)) {
-    const asset = `dockflow-client-${input.tag}-${label}${suffix}`;
+    const asset = `dockflow-${input.assetClass ?? 'brainless'}-${input.tag}-${label}${suffix}`;
     const signature = input.signatures[`${asset}.sig`]?.trim();
     if (!signature) continue;
     const signedVersion = signatureVersion(signature);
@@ -86,7 +88,8 @@ export function buildUpdaterManifest(input: {
   return {
     version: input.version,
     notes:
-      input.notes?.trim() || `Dockflow ${input.tag} — see the GitHub release for the changelog.`,
+      input.notes?.trim() ||
+      `Dockflow ${input.version} — see the GitHub release for the changelog.`,
     pub_date: input.pubDate,
     platforms,
   };
@@ -109,18 +112,26 @@ if (import.meta.main) {
       }
     }
   }
-  const manifest = buildUpdaterManifest({
-    version: option('--version'),
-    tag: option('--tag'),
-    pubDate: new Date().toISOString(),
-    signatures,
-  });
-  if (!manifest) {
-    console.log('updater-manifest: no signed updater bundles, latest.json skipped');
-  } else {
-    writeFileSync(path.join(assetsDir, 'latest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  let wrote = 0;
+  for (const assetClass of ['brainless', 'integrated'] as const) {
+    const manifest = buildUpdaterManifest({
+      version: option('--version'),
+      tag: option('--tag'),
+      assetClass,
+      pubDate: new Date().toISOString(),
+      signatures,
+    });
+    if (!manifest) continue;
+    const body = `${JSON.stringify(manifest, null, 2)}\n`;
+    writeFileSync(path.join(assetsDir, `latest-${assetClass}.json`), body);
+    // Legacy endpoint name: pre-matrix clients are brainless clients.
+    if (assetClass === 'brainless') writeFileSync(path.join(assetsDir, 'latest.json'), body);
+    wrote += 1;
     console.log(
-      `updater-manifest: latest.json for ${Object.keys(manifest.platforms).sort().join(', ')}`,
+      `updater-manifest: latest-${assetClass}.json for ${Object.keys(manifest.platforms).sort().join(', ')}`,
     );
+  }
+  if (wrote === 0) {
+    console.log('updater-manifest: no signed updater bundles, manifests skipped');
   }
 }

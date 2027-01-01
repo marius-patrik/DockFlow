@@ -1,3 +1,4 @@
+import { Tip } from '@dockflow/lib/components/Tip';
 import { Input } from '@dockflow/lib/components/ui/input';
 import {
   Select,
@@ -24,6 +25,13 @@ export function ModelPicker({
   const [custom, setCustom] = useState(false);
   const showCustom = custom || (model !== '' && !models.includes(model));
   const selectValue = showCustom ? '__custom' : model === '' ? '__default' : model;
+  const selectedLabel = showCustom ? t('customModel') : model === '' ? 'Server default' : model;
+  const gatewayUp = gateway?.gateway === 'up';
+  const gatewayStatus = gateway
+    ? gatewayUp
+      ? `Model gateway up · ${gateway.models.length} model${gateway.models.length === 1 ? '' : 's'} available`
+      : t('gatewayDown')
+    : null;
   return (
     <div className="flex min-w-0 items-center gap-1.5">
       <Select
@@ -37,10 +45,21 @@ export function ModelPicker({
           }
         }}
       >
-        <SelectTrigger className="h-7 w-44 text-xs" aria-label={t('model')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
+        {/* Sizes to the model name up to a cap; the tooltip always
+            carries the full name for when the cap still truncates. */}
+        <Tip content={`${t('model')}: ${selectedLabel}`} side="top" repeatVisibleLabel>
+          <SelectTrigger
+            className="h-7 w-auto min-w-44 max-w-[min(24rem,70vw)] text-xs"
+            aria-label={`${t('model')}: ${selectedLabel}`}
+          >
+            <SelectValue className="min-w-0 truncate" />
+          </SelectTrigger>
+        </Tip>
+        {/* Menu sizes to its longest model name, not the trigger. */}
+        <SelectContent
+          align="start"
+          className="w-max min-w-[min(11rem,var(--available-width))] max-w-[min(28rem,var(--available-width))]"
+        >
           <SelectItem value="__default">Server default</SelectItem>
           {models.map((entry) => (
             <SelectItem key={entry} value={entry}>
@@ -51,20 +70,40 @@ export function ModelPicker({
         </SelectContent>
       </Select>
       {showCustom ? (
-        <Input
-          value={model}
-          onChange={(event) => onModelChange(event.target.value)}
-          placeholder="model name"
-          className="h-7 w-40 text-xs"
-          aria-label="Custom model name"
-        />
+        <Tip content={model || 'Custom model name'} side="top" repeatVisibleLabel>
+          <Input
+            value={model}
+            onChange={(event) => onModelChange(event.target.value)}
+            placeholder="model name"
+            className="h-7 w-56 max-w-[min(20rem,60vw)] text-xs"
+            aria-label="Custom model name"
+          />
+        </Tip>
       ) : null}
-      {gateway ? (
-        <span
-          role="img"
-          className={`size-2 shrink-0 rounded-full ${gateway.gateway === 'up' ? 'bg-success' : 'bg-destructive'}`}
-          aria-label={gateway.gateway === 'up' ? 'Gateway up' : 'Gateway down'}
-        />
+      {gateway && gatewayStatus ? (
+        <Tip
+          content={gatewayStatus}
+          consequence={
+            gatewayUp
+              ? undefined
+              : 'Sending may fail until the LiteLLM gateway (dockflow-litellm) is running.'
+          }
+          side="top"
+        >
+          <span
+            role="status"
+            aria-label={gatewayStatus}
+            className="inline-flex shrink-0 items-center gap-1.5 text-xs"
+          >
+            <span
+              aria-hidden="true"
+              className={`size-2 shrink-0 rounded-full ${gatewayUp ? 'bg-success' : 'bg-destructive'}`}
+            />
+            {gatewayUp ? null : (
+              <span className="whitespace-nowrap text-destructive">{t('gatewayDown')}</span>
+            )}
+          </span>
+        </Tip>
       ) : null}
     </div>
   );

@@ -77,7 +77,11 @@ switching with a clear error and is never stashed silently.
 `update.channel` is the shipped control: it defaults to `stable` <!-- req:native-updates-0015 -->
 (automatic launch check on), `insider` (dev) applies only when
 explicitly selected, and `none` turns checks off and wins over the
-default. Pin, interval, and restart-to-apply are the planned
+default. The native check sends only the channel name to the Rust
+`check_native_update` command, which owns the endpoint mapping —
+`stable` reads the rolling `updater` manifest release, `insider`
+reads `updater-dev` — because the updater plugin's JS API cannot
+set endpoints; the webview never supplies a manifest URL. Pin, interval, and restart-to-apply are the planned
 Preferences → About/Updates controls. Signing
 configuration is host/CI secrets: empty signing env stays unset, or
 Tauri codesigns with an empty identity. Deep links are under review

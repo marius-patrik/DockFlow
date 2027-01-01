@@ -13,24 +13,67 @@
  *    containers that hide their scrollbar ([scrollbar-width:none])
  *    keep no gutter because the utility classes below only match
  *    auto/scroll overflow, and gutter follows the used scrollbar.
+ *    The root (`html`) is deliberately excluded: the shell is a
+ *    fixed-height (`h-dvh`) app whose panels scroll internally, so
+ *    the root never scrolls — a stable gutter there only reserves
+ *    --scrollbar-width of dead space on the right edge of the
+ *    window, with no matching space on the left (issue #1824,
+ *    measured 10px right vs 0px left at a 1600px viewport).
  * 2. index.css widened the WebKit scrollbar on hover
  *    (--scrollbar-width -> --scrollbar-hover-width), reflowing the
  *    scrolled content under the pointer. Width is now constant;
  *    hover feedback is the thumb colour instead.
  */
-html,
 .overflow-auto,
 .overflow-y-auto,
 .overflow-x-auto,
 .overflow-scroll,
 .overflow-y-scroll,
-.overflow-x-scroll {
+.overflow-x-scroll,
+.xterm .xterm-viewport {
   scrollbar-gutter: stable;
 }
 
 *::-webkit-scrollbar:hover {
   width: var(--scrollbar-width);
   height: var(--scrollbar-width);
+}
+
+/*
+ * Terminal (xterm) takes the same canonical scrollbar as every other
+ * scroll surface. xterm.css hardcodes .xterm-viewport background #000
+ * with overflow-y: scroll and no DockFlow override existed, so the
+ * terminal track painted over black (a visible strip against
+ * --terminal-background, glaring in light profiles where it is white)
+ * instead of the shared tokens. All values derive from the adjustable
+ * --scrollbar-* variables; the viewport background is the terminal
+ * background variable, so track/thumb/hover/active/radius/width stay
+ * identical to Explorer/Settings/editor scrollbars in every profile.
+ * This file loads after index.css; xterm.css is imported by the panel
+ * chunk, so specificity (.xterm .xterm-viewport) also beats xterm's
+ * own rule regardless of chunk order.
+ */
+.xterm .xterm-viewport {
+  background-color: var(--terminal-background);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+.xterm .xterm-viewport::-webkit-scrollbar {
+  width: var(--scrollbar-width);
+  height: var(--scrollbar-width);
+}
+.xterm .xterm-viewport::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--scrollbar-thumb-radius);
+}
+.xterm .xterm-viewport::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+.xterm .xterm-viewport::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-thumb-active);
+}
+.xterm .xterm-viewport::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
 }
 
 /*
@@ -159,4 +202,25 @@ html,
 [data-tree-row] {
   content-visibility: auto;
   contain-intrinsic-size: auto 28px;
+}
+
+/*
+ * Monaco scrollbars carry the same adjustable tokens as native
+ * overflow and the shared ScrollArea: slider radius here (colours
+ * and size derive from the --scrollbar-thumb and --scrollbar-width
+ * tokens in lib/monaco.ts + lib/monaco-theme-palette.ts).
+ *
+ * One vertical scrollbar per diff: both sub-editors inherit
+ * scrollbar.vertical auto from the shared options, so the
+ * original pane rendered a duplicate beside the modified pane.
+ * hideDiffOriginalScrollbar turns it off on mount (layout reclaims
+ * the gutter); this guard keeps it hidden if a later options
+ * re-apply (theme/density change) turns it back on.
+ */
+.monaco-editor .scrollbar .slider {
+  border-radius: var(--scrollbar-thumb-radius);
+}
+
+.monaco-diff-editor .original-in-monaco-diff-editor .scrollbar.vertical {
+  display: none;
 }

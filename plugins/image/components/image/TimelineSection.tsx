@@ -10,7 +10,7 @@ import type { ImageOutputs } from '../image-host/image-host-types';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';
-const inputCls = 'w-full rounded border bg-transparent px-1 py-0.5 text-xs';
+const inputCls = 'w-full rounded-(--input-radius) border bg-transparent px-1 py-0.5 text-xs';
 
 function download(name: string, base64: string, type: string) {
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));

@@ -50,10 +50,10 @@ describe('host update manifest (signing key reuse, D1)', () => {
       channel: 'stable',
       pubDate: '2026-12-29T00:00:00.000Z',
       assets: [
-        { name: 'dockflow-web-v0.1.4121.tar.gz', sha256: SHA256_B, size: 200 },
-        { name: 'dockflow-client-v0.1.4121-linux-x64.AppImage', sha256: SHA256_A, size: 300 },
-        { name: 'dockflow-server-v0.1.4121-linux-x64.tar.gz', sha256: SHA256_A, size: 100 },
-        { name: 'dockflow-server-v0.1.4121-linux-x64.tar.gz.sig', sha256: SHA256_B, size: 10 },
+        { name: 'dockflow-brainless-v0.1.4121-linux-x64.AppImage', sha256: SHA256_B, size: 200 },
+        { name: 'dockflow-client-v4121-linux-x64.AppImage', sha256: SHA256_A, size: 300 },
+        { name: 'dockflow-headless-v0.1.4121-linux-x64.tar.gz', sha256: SHA256_A, size: 100 },
+        { name: 'dockflow-headless-v0.1.4121-linux-x64.tar.gz.sig', sha256: SHA256_B, size: 10 },
         { name: 'SHA256SUMS', sha256: SHA256_B, size: 10 },
       ],
     });
@@ -66,15 +66,10 @@ describe('host update manifest (signing key reuse, D1)', () => {
       sha: 'abc123',
       pub_date: '2026-12-29T00:00:00.000Z',
       assets: {
-        'dockflow-server-v0.1.4121-linux-x64.tar.gz': {
-          url: 'https://github.com/marius-patrik/DockFlow/releases/download/v0.1.4121/dockflow-server-v0.1.4121-linux-x64.tar.gz',
+        'dockflow-headless-v0.1.4121-linux-x64.tar.gz': {
+          url: 'https://github.com/marius-patrik/DockFlow/releases/download/v0.1.4121/dockflow-headless-v0.1.4121-linux-x64.tar.gz',
           sha256: SHA256_A,
           size: 100,
-        },
-        'dockflow-web-v0.1.4121.tar.gz': {
-          url: 'https://github.com/marius-patrik/DockFlow/releases/download/v0.1.4121/dockflow-web-v0.1.4121.tar.gz',
-          sha256: SHA256_B,
-          size: 200,
         },
       },
     });
@@ -90,12 +85,12 @@ describe('host update manifest (signing key reuse, D1)', () => {
       pubDate: '2026-12-29T00:00:00.000Z',
       repoSlug: 'example/dockflow-fork',
       assets: [
-        { name: 'dockflow-server-v0.1.9-dev-macos-arm64.tar.gz', sha256: SHA256_A, size: 1 },
+        { name: 'dockflow-headless-v0.1.9-dev-macos-arm64.tar.gz', sha256: SHA256_A, size: 1 },
       ],
     });
     expect(manifest.channel).toBe('dev');
-    expect(manifest.assets['dockflow-server-v0.1.9-dev-macos-arm64.tar.gz']?.url).toBe(
-      'https://github.com/example/dockflow-fork/releases/download/v0.1.9-dev/dockflow-server-v0.1.9-dev-macos-arm64.tar.gz',
+    expect(manifest.assets['dockflow-headless-v0.1.9-dev-macos-arm64.tar.gz']?.url).toBe(
+      'https://github.com/example/dockflow-fork/releases/download/v0.1.9-dev/dockflow-headless-v0.1.9-dev-macos-arm64.tar.gz',
     );
   });
 
@@ -111,30 +106,34 @@ describe('host update manifest (signing key reuse, D1)', () => {
     expect(() =>
       buildHostUpdateManifest({
         ...base,
-        assets: [{ name: 'dockflow-server-v0.1.1-linux-x64.tar.gz', sha256: 'nope', size: 1 }],
+        tag: 'v0.1.2',
+        assets: [{ name: 'dockflow-headless-v0.1.1-linux-x64.tar.gz', sha256: SHA256_A, size: 1 }],
+      }),
+    ).toThrow('does not match version');
+    expect(() =>
+      buildHostUpdateManifest({
+        ...base,
+        assets: [{ name: 'dockflow-headless-v0.1.1-linux-x64.tar.gz', sha256: 'nope', size: 1 }],
       }),
     ).toThrow('no valid sha256');
     expect(() =>
       buildHostUpdateManifest({
         ...base,
         channel: 'nightly',
-        assets: [{ name: 'dockflow-server-v0.1.1-linux-x64.tar.gz', sha256: SHA256_A, size: 1 }],
+        assets: [{ name: 'dockflow-headless-v0.1.1-linux-x64.tar.gz', sha256: SHA256_A, size: 1 }],
       }),
     ).toThrow('not one of stable|dev|pinned');
-    expect(() => buildHostUpdateManifest({ ...base, tag: 'v1', assets: [] })).toThrow(
-      'does not match version',
-    );
     expect(() =>
       parseHostUpdateManifest({
         schema: 1,
         kind: 'dockflow-host-update',
         channel: 'stable',
-        version: '0.1.1',
+        version: '0.0.1',
         tag: 'v0.1.1',
         sha: 'abc',
         pub_date: 'x',
         assets: {
-          'dockflow-server-v0.1.1-linux-x64.tar.gz': {
+          'dockflow-headless-v0.1.1-linux-x64.tar.gz': {
             url: 'http://example.com/a.tar.gz',
             sha256: SHA256_A,
             size: 1,

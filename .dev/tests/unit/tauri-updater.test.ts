@@ -29,9 +29,18 @@ describe('tauri updater + signing (row 111)', () => {
     expect(updater.windows.installMode).toBe('passive');
   });
 
-  test('capability grants the updater and macOS bundle is hardened', () => {
+  test('capability grants exactly the window permissions and macOS bundle is hardened', () => {
+    // The updater runs through Rust commands (#1770), so the webview
+    // needs no updater plugin permission; the exact set is the grant.
     const capability = JSON.parse(read('apps/native/capabilities/default.json'));
-    expect(capability.permissions).toContain('updater:default');
+    expect(capability.permissions).toEqual([
+      'core:default',
+      'core:window:allow-start-resize-dragging',
+      'core:window:allow-set-position',
+      'core:window:allow-current-monitor',
+      'core:window:allow-outer-position',
+      'core:window:allow-outer-size',
+    ]);
     expect(config.bundle.macOS.hardenedRuntime).toBe(true);
   });
 
@@ -64,9 +73,9 @@ describe('tauri updater + signing (row 111)', () => {
       tag: 'v0.1.4121',
       pubDate: '2026-12-28T00:00:00.000Z',
       signatures: {
-        'dockflow-client-v0.1.4121-macos-arm64.app.tar.gz.sig': sigFor('0.1.4121'),
-        'dockflow-client-v0.1.4121-windows-x64-setup.exe.sig': sigFor('0.1.4121'),
-        'dockflow-client-v0.1.4121-linux-x64.AppImage.sig': sigFor('0.1.4121'),
+        'dockflow-brainless-v0.1.4121-macos-arm64.app.tar.gz.sig': sigFor('0.1.4121'),
+        'dockflow-brainless-v0.1.4121-windows-x64-setup.exe.sig': sigFor('0.1.4121'),
+        'dockflow-brainless-v0.1.4121-linux-x64.AppImage.sig': sigFor('0.1.4121'),
       },
     });
     expect(manifest?.version).toBe('0.1.4121');
@@ -77,7 +86,7 @@ describe('tauri updater + signing (row 111)', () => {
     ]);
     expect(manifest?.platforms['darwin-aarch64']).toEqual({
       signature: sigFor('0.1.4121'),
-      url: 'https://github.com/marius-patrik/DockFlow/releases/download/v0.1.4121/dockflow-client-v0.1.4121-macos-arm64.app.tar.gz',
+      url: 'https://github.com/marius-patrik/DockFlow/releases/download/v0.1.4121/dockflow-brainless-v0.1.4121-macos-arm64.app.tar.gz',
     });
     expect(
       buildUpdaterManifest({ version: '0.1.1', tag: 'v0.1.1', pubDate: 'x', signatures: {} }),
@@ -85,47 +94,50 @@ describe('tauri updater + signing (row 111)', () => {
   });
 
   test('manifest refuses sig/tag/version mismatch (update-forever gate)', () => {
-    // Issue #1905 shape: manifest ahead of the bundles it points at.
     expect(() =>
       buildUpdaterManifest({
         version: '0.1.7915',
         tag: 'v0.1.7915-dev',
         pubDate: 'x',
-        signatures: { 'dockflow-client-v0.1.7915-dev-windows-x64-setup.exe.sig': sigFor('0.1.0') },
+        signatures: {
+          'dockflow-brainless-v0.1.7915-dev-windows-x64-setup.exe.sig': sigFor('0.1.0'),
+        },
       }),
     ).toThrow('was made for version 0.1.0');
     expect(() =>
-      buildUpdaterManifest({
-        version: '0.1.7915',
-        tag: 'v7915-dev',
-        pubDate: 'x',
-        signatures: {},
-      }),
+      buildUpdaterManifest({ version: '0.1.7915', tag: 'v7915-dev', pubDate: 'x', signatures: {} }),
     ).toThrow('does not match version');
     expect(() =>
       buildUpdaterManifest({ version: '0.1.0', tag: 'v0.1.0', pubDate: 'x', signatures: {} }),
     ).toThrow('must be <major>.<minor>.<build>');
   });
 
-  test('native check offers the update; web shell skips the plugin', async () => {
-    let installed = false;
-    const load = async () => ({
-      check: async () => ({
-        version: '0.0.5000',
-        downloadAndInstall: async () => {
-          installed = true;
-        },
-      }),
-    });
-    const update = await checkNativeUpdate('native', load);
+  test('native check offers the update; web shell never invokes', async () => {
+    const calls: Array<[string, Record<string, unknown>]> = [];
+    const invoke = async (command: string, args: Record<string, unknown>) => {
+      calls.push([command, args]);
+      return command === 'check_native_update'
+        ? { version: '0.0.5000', currentVersion: '0.0.4999', body: null }
+        : null;
+    };
+    const update = await checkNativeUpdate('native', invoke);
     expect(update?.version).toBe('0.0.5000');
+    expect(update?.notes).toBe('');
     await update?.downloadAndInstall();
-    expect(installed).toBe(true);
-    expect(await checkNativeUpdate('web', load)).toBeNull();
-    const none = await checkNativeUpdate('native', async () => ({
-      check: async () => null,
-    }));
+    expect(calls).toEqual([
+      ['check_native_update', { channel: 'stable' }],
+      ['install_native_update', {}],
+    ]);
+    expect(await checkNativeUpdate('web', invoke)).toBeNull();
+    expect(calls).toHaveLength(2);
+    const none = await checkNativeUpdate('native', async () => null);
     expect(none).toBeNull();
+  });
+
+  test('native check refuses a malformed native result', async () => {
+    await expect(checkNativeUpdate('native', async () => ({ version: 5000 }))).rejects.toThrow(
+      'check_native_update returned an invalid result',
+    );
   });
 });
 
@@ -136,7 +148,7 @@ describe('release update UX (TODO row 69)', () => {
       tag: 'v0.1.5000',
       pubDate: '2026-12-28T00:00:00.000Z',
       notes: 'Faster panels\nFixes',
-      signatures: { 'dockflow-client-v0.1.5000-linux-x64.AppImage.sig': sigFor('0.1.5000') },
+      signatures: { 'dockflow-brainless-v0.1.5000-linux-x64.AppImage.sig': sigFor('0.1.5000') },
     });
     expect(manifest?.notes).toBe('Faster panels\nFixes');
   });
@@ -151,36 +163,35 @@ describe('release update UX (TODO row 69)', () => {
 
   test('native check surfaces current version and changelog', async () => {
     const update = await checkNativeUpdate('native', async () => ({
-      check: async () => ({
-        version: '0.0.5000',
-        currentVersion: '0.0.4999',
-        body: 'Faster panels',
-        downloadAndInstall: async () => {},
-      }),
+      version: '0.0.5000',
+      currentVersion: '0.0.4999',
+      body: 'Faster panels',
     }));
     expect(update?.currentVersion).toBe('0.0.4999');
     expect(update?.notes).toBe('Faster panels');
   });
-  test('update channel gates the native check and names the offer', async () => {
-    let loads = 0;
-    const load = async () => {
-      loads += 1;
-      return {
-        check: async () => ({
-          version: '0.0.5000',
-          currentVersion: '0.0.4999',
-          downloadAndInstall: async () => {},
-        }),
-      };
+
+  // Regression (#1770): the resolved channel must reach the native
+  // command, which owns the channel → endpoint mapping (insider →
+  // updater-dev manifest, stable → updater manifest; the mapping
+  // itself is unit-tested in apps/native/src/native_update.rs).
+  // Before the fix the JS plugin check() took no endpoint, so insider
+  // silently checked the stable manifest.
+  test('update channel is forwarded to the native check and names the offer', async () => {
+    const channels: unknown[] = [];
+    const invoke = async (command: string, args: Record<string, unknown>) => {
+      expect(command).toBe('check_native_update');
+      channels.push(args.channel);
+      return { version: '0.0.5000', currentVersion: '0.0.4999', body: null };
     };
-    expect(await checkNativeUpdate('native', load, 'none')).toBeNull();
-    expect(loads).toBe(0);
-    const stable = await checkNativeUpdate('native', load, 'stable');
+    expect(await checkNativeUpdate('native', invoke, 'none')).toBeNull();
+    expect(channels).toEqual([]);
+    const stable = await checkNativeUpdate('native', invoke, 'stable');
     expect(stable?.channel).toBe('stable');
-    const insider = await checkNativeUpdate('native', load, 'insider');
+    const insider = await checkNativeUpdate('native', invoke, 'insider');
     expect(insider?.channel).toBe('insider');
-    const junk = await checkNativeUpdate('native', load, 'beta');
+    const junk = await checkNativeUpdate('native', invoke, 'beta');
     expect(junk?.channel).toBe('stable');
-    expect(loads).toBe(3);
+    expect(channels).toEqual(['stable', 'insider', 'stable']);
   });
 });

@@ -9,10 +9,12 @@ export const MAX_AGENT_LINE_BYTES = 8 * 1024 * 1024;
 
 export const START_TIMEOUT_MS = 30_000;
 
-/** Env keys passed through to agent subprocesses (plus provider API keys). */
+/**
+ * Provider API keys passed to agent subprocesses, on top of the
+ * canonical host-user allowlist in `../terminal-env.ts` (which owns
+ * PATH/HOME and the Windows variables; do not restate them here).
+ */
 export const AGENT_ENV_ALLOWLIST = [
-  'PATH',
-  'HOME',
   'ANTHROPIC_API_KEY',
   'OPENAI_API_KEY',
   'GEMINI_API_KEY',

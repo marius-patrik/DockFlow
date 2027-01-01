@@ -9,8 +9,13 @@ export async function runGithubOperation<T>(operation: () => Promise<T>): Promis
     const status = (error as { status?: number })?.status;
     const message = error instanceof Error ? error.message : 'GitHub API request failed';
     throw new TRPCError({
-      code: status === 404 ? 'NOT_FOUND' : 'BAD_GATEWAY',
-      message: status ? `GitHub API ${status}: ${message}` : message,
+      code: status === 401 ? 'UNAUTHORIZED' : status === 404 ? 'NOT_FOUND' : 'BAD_GATEWAY',
+      message:
+        status === 401
+          ? 'GitHub authorization expired or was revoked. Reconnect GitHub to continue.'
+          : status
+            ? `GitHub API ${status}: ${message}`
+            : message,
     });
   }
 }

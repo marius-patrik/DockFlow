@@ -18,10 +18,16 @@ import { usePaletteBinding } from './Omnibar-use-palette-binding';
 export function ActivityBarOmnibar({
   orientation = 'horizontal',
   inSidebar = false,
+  controlSize,
+  iconSize,
 }: {
   orientation?: 'horizontal' | 'vertical';
   /** Pinned surface is the sidebar list: field spans its width. */
   inSidebar?: boolean;
+  /** The bar's one control size (same value the apps/pinned buttons
+   *  use, compact included) so search and apps are symmetrical. */
+  controlSize?: string | undefined;
+  iconSize?: number | undefined;
 }) {
   const { t } = useTranslation();
   const binding = usePaletteBinding();
@@ -41,18 +47,18 @@ export function ActivityBarOmnibar({
           onClick={openGlobalPalette}
           className="flex shrink-0 items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
           style={{
-            width: 'var(--activitybar-button-size)',
-            height: 'var(--activitybar-button-size)',
+            width: controlSize ?? 'var(--activitybar-button-size)',
+            height: controlSize ?? 'var(--activitybar-button-size)',
           }}
         >
-          <Search className="size-5" animateOnHover />
+          <Search size={iconSize ?? 20} animateOnHover />
         </Button>
       </Tip>
     );
   }
   return (
     <div className={inSidebar ? 'w-full min-w-0' : 'w-56 min-w-0 shrink'}>
-      <ActivityBarOmnibarField inSidebar={inSidebar} />
+      <ActivityBarOmnibarField inSidebar={inSidebar} controlSize={controlSize} />
     </div>
   );
 }

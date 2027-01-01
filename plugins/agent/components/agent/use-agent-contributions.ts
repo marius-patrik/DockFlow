@@ -275,7 +275,7 @@ export function useAgentContributions(params: AgentContributionsParams) {
         label:
           selected?.kind === 'assistant'
             ? assistantAvailable
-              ? 'Assistant · bridge'
+              ? 'Assistant · direct'
               : 'Assistant · unavailable'
             : selected?.kind === 'acp'
               ? `${agents.find((agent) => agent.id === selected.agentId)?.label ?? selected.agentId ?? 'Agent'} · ACP`

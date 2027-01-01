@@ -31,14 +31,13 @@ describe('tauri desktop config (row 31)', () => {
     }
   });
 
-  test('capabilities stay minimal: core defaults + signed updater + window resize-drag only', () => {
+  test('capabilities stay minimal: core defaults + window resize-drag only (updater via Rust commands, no plugin permission)', () => {
     const capability = JSON.parse(read('apps/native/capabilities/default.json'));
     // Window permissions are exactly the set WindowEdgeResizeHandles
     // calls (startResizeDragging/setPosition/currentMonitor/
     // outerPosition/outerSize); no duplicates, nothing else.
     expect(capability.permissions).toEqual([
       'core:default',
-      'updater:default',
       'core:window:allow-start-resize-dragging',
       'core:window:allow-set-position',
       'core:window:allow-current-monitor',

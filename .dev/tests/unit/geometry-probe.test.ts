@@ -39,6 +39,7 @@ function stockInput(): ProbeInput {
         elements: [rect('pinned', 0, 39, 296, 139), rect('tree', 0, 143, 296, 774)],
       },
     ],
+    shellRoot: rect('shell', 0, 0, 1200, 800),
     mainCard: rect('main', 302, 37, 1198, 776),
   };
 }
@@ -60,6 +61,28 @@ describe('geometry probe engine', () => {
       'main:inset-right',
     ]);
     expect(main.every((m) => m.value === 2 && m.status === 'pass')).toBe(true);
+  });
+
+  test('shell frame fills the viewport; a right-only inset fails (issue #1824)', () => {
+    const stock = measureGeometry(stockInput()).filter((m) => m.kind === 'shell-inset');
+    expect(stock.map((m) => [m.id, m.value, m.expected, m.status])).toEqual([
+      ['shell:inset-left', 0, 0, 'pass'],
+      ['shell:inset-top', 0, 0, 'pass'],
+      ['shell:inset-right', 0, 0, 'pass'],
+      ['shell:inset-bottom', 0, 0, 'pass'],
+    ]);
+
+    // The reserved root scrollbar gutter: frame ends 10px short of
+    // the right window edge, flush on the left.
+    const input = stockInput();
+    input.shellRoot = rect('shell', 0, 0, 1190, 800);
+    const gutter = measureGeometry(input).filter((m) => m.kind === 'shell-inset');
+    expect(gutter.map((m) => [m.id, m.value, m.status])).toEqual([
+      ['shell:inset-left', 0, 'pass'],
+      ['shell:inset-top', 0, 'pass'],
+      ['shell:inset-right', 10, 'fail'],
+      ['shell:inset-bottom', 0, 'pass'],
+    ]);
   });
 
   test('double-spacing junction fails, flex space is info, overlap fails', () => {

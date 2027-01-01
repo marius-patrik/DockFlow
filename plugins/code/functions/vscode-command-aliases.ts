@@ -415,6 +415,14 @@ export const VSCODE_COMMAND_ALIASES: readonly CommandAlias[] = [
     category: 'Go',
     targetId: 'editor.show-all-symbols',
   },
+  {
+    // VS Code pin and unpin share Ctrl+K Shift+Enter; the Dockflow
+    // target already toggles, so one alias covers both.
+    id: 'workbench.action.pinEditor',
+    label: 'Pin Editor',
+    category: 'View',
+    targetId: 'window.toggle-pin-tab',
+  },
 ];
 
 /** Aliases whose target is not a registered command id. The catalogue

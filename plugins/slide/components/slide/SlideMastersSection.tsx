@@ -368,7 +368,9 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
           if (theme) apply(applyMasterTheme(deck, master.id, theme));
         }}
       >
-        {[...DESIGN_THEMES, ...deck.customThemes].map((theme) => (
+        {[
+          ...new Map([...DESIGN_THEMES, ...deck.customThemes].map((t) => [t.name, t])).values(),
+        ].map((theme) => (
           <option key={theme.name} value={theme.name}>
             {theme.name}
           </option>

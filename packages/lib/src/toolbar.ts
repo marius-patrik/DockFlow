@@ -1,4 +1,5 @@
 import { type ComponentType, useEffect, useId, useSyncExternalStore } from 'react';
+import { CONTEXT_MENU_GROUP_ORDER } from './context-menu-registry';
 import { getShellHost } from './shell-host/get-shell-host';
 import {
   getToolbarFocus,
@@ -50,8 +51,9 @@ export interface ToolbarAction {
   /**
    * Context-menu grouping. `'primary'` (or `priority >= 100`) renders
    * top-level in the right-click menu; anything else goes into a submenu
-   * named by the group (default `'Panel'`). Canonical groups, in order:
-   * Clipboard, Panel, Window, Layout, View, App — custom groups follow.
+   * named by the group (default `'Panel'`). Canonical group order is
+   * `CONTEXT_MENU_GROUP_ORDER` in context-menu-registry.ts — custom
+   * groups follow.
    */
   group?: string | undefined;
   /**
@@ -66,8 +68,6 @@ export interface ContextActionGroup {
   name: string;
   items: ToolbarAction[];
 }
-
-const CONTEXT_GROUP_ORDER = ['Clipboard', 'Panel', 'Window', 'Layout', 'View', 'App'];
 
 /**
  * Split context-menu contributions into top-level (primary) actions and
@@ -105,8 +105,8 @@ export function groupContextActions(
       const rank = (name: string) => {
         const custom = groupOrder?.indexOf(name) ?? -1;
         if (custom !== -1) return custom;
-        const index = CONTEXT_GROUP_ORDER.indexOf(name);
-        return (groupOrder?.length ?? 0) + (index === -1 ? CONTEXT_GROUP_ORDER.length : index);
+        const index = (CONTEXT_MENU_GROUP_ORDER as readonly string[]).indexOf(name);
+        return (groupOrder?.length ?? 0) + (index === -1 ? CONTEXT_MENU_GROUP_ORDER.length : index);
       };
       return rank(a.name) - rank(b.name) || a.name.localeCompare(b.name);
     });

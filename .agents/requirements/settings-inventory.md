@@ -235,6 +235,8 @@ description names; a key that changes nothing is a dead-setting bug.
 | Editor (editor) | `lsp.enabled` | Language servers (LSP) | boolean | `true` | Real language intelligence from server-side language servers (TypeScript first): diagnostics, completion, hover, go-to-definition. Agents use the same servers through MCP. |
 | Editor (editor) | `editor.rulers` | Rulers | multiselect | `["80"]` | Column guides to show in the editor. |
 | Editor (editor) | `editor.fontFamily` | Editor font family | font | `""` | Font for code editors. Theme default uses the theme monospace font. |
+| Editor (editor) | `editor.backgroundColor` | Editor background colour | color | `""` | Background colour for code editors (Monaco). Empty follows the app theme background. |
+| Editor (editor) | `editor.foregroundColor` | Editor foreground colour | color | `""` | Text colour for code editors (Monaco). Empty follows the app theme foreground. |
 | Editor (editor) | `editor.fontLigatures` | Font ligatures | boolean | `true` | Render programming ligatures (for example => and !=) when the editor font provides them. |
 | Editor (editor) | `editor.lineHeight` | Editor line height | number | `0` | Line height as a multiple of the font size. 0 follows the density preset and theme. |
 | Editor (editor) | `editor.detectIndentation` | Detect indentation | boolean | `false` | Detect tab size and spaces-versus-tabs from each file instead of using the settings below. |
@@ -348,6 +350,8 @@ description names; a key that changes nothing is a dead-setting bug.
 | Terminal (terminal) | `terminal.renderer` | Renderer | select | `"webgl"` | WebGL is hardware-accelerated; falls back to DOM automatically if the GPU context is lost or unavailable. |
 | Terminal (terminal) | `terminal.shell` | Shell | text | `""` | Leave empty for the server default shell. |
 | Terminal (terminal) | `terminal.fontFamily` | Terminal font family | font | `""` | Font for the terminal. Theme default follows the editor font. |
+| Terminal (terminal) | `terminal.backgroundColor` | Terminal background colour | color | `""` | Background colour for the terminal. Empty follows the app theme background. |
+| Terminal (terminal) | `terminal.foregroundColor` | Terminal foreground colour | color | `""` | Text colour for the terminal. Empty follows the app theme foreground. |
 | Terminal (terminal) | `terminal.copyOnSelection` | Terminal copy on selection | boolean | `false` | Copy terminal text to the clipboard as soon as it is selected. |
 | Terminal (terminal) | `terminal.profiles` | Terminal profiles | text | `""` | Named shell profiles, semicolon-separated as name=path [args...] [cwd=<dir>] [env:KEY=value ...], e.g. bash=/bin/bash; work=/bin/zsh -l cwd=~/work env:EDITOR=vim. Profiles appear in the Terminal panel menu, open as new terminal tabs, and apply to local terminals. |
 | Terminal (terminal) | `terminal.defaultProfile` | Terminal default profile | text | `""` | Name of the terminal profile new terminals start with. Empty or unknown names fall back to the Shell setting, then the server default shell. |

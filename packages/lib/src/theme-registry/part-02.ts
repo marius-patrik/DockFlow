@@ -30,6 +30,21 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   ),
   length('Shell', 'sidebar-header-height', 'Sidebar title height', '24px', 18, 56, 1),
   length('Shell', 'sidebar-header-font-size', 'Sidebar title font size', '12px', 9, 18, 1),
+  // Inspector/form sections (CAD Solid, vector panel, settings):
+  // section/row spacing and label size are theme variables, not
+  // per-section literals, so profiles restyle every inspector alike.
+  length('Shell', 'inspector-section-gap', 'Inspector section gap', '0.5rem', 0, 2, 0.125, 'rem'),
+  length('Shell', 'inspector-row-gap', 'Inspector row gap', '0.5rem', 0, 2, 0.125, 'rem'),
+  length(
+    'Shell',
+    'inspector-label-font-size',
+    'Inspector label font size',
+    '0.75rem',
+    0.5,
+    1.5,
+    0.0625,
+    'rem',
+  ),
   // Region geometry (§B/§M): min/max/default sizes are theme vars so a
   // profile pins e.g. VS Code's 300px sidebar bounds as data; layout.ts
   // and ui/sidebar read them via computedThemeVar + parseThemeVarNumber.
@@ -219,7 +234,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     20,
     1,
   ),
-  length('Shell', 'tree-row-radius', 'Tree row radius', '0.375rem', 0, 24, 1),
+  length('Shell', 'tree-row-radius', 'Tree row radius', 'var(--radius-sm)', 0, 24, 1),
   length('Shell', 'tree-row-gap', 'Tree row gap', '0.375rem', 0, 24, 1),
   length('Shell', 'tree-row-padding-x', 'Tree row padding X', '0.5rem', 0, 32, 1),
   color(
@@ -259,6 +274,11 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     4,
   ),
   length('Shell', 'secondary-panel-min-size', 'Secondary area min size', '96px', 48, 400, 4),
+  // Panel minimum size (#1842): Dockview constraints for grid/floating
+  // panels, read live in the panel registry; 0 opts out. Edge areas
+  // keep the secondary min size on their resized axis.
+  length('Shell', 'panel-min-width', 'Panel min width (0 = none)', '240px', 0, 640, 4),
+  length('Shell', 'panel-min-height', 'Panel min height (0 = none)', '160px', 0, 480, 4),
   length(
     'Shell',
     'secondary-panel-max-size',
@@ -356,6 +376,11 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'var(--ring)',
     'var(--ring)',
   ),
+  // Image editor tool rail: default leaves a 28px content box at the
+  // 14px root (4rem rail - padding - border - both scrollbar gutters),
+  // exactly the icon-button size; children fill the content box, so
+  // narrower values shrink targets instead of clipping them.
+  length('Image', 'image-tool-rail-width', 'Tool rail width', '4rem', 3, 8, 0.25, 'rem'),
   color('Dock', 'dock-background', 'Dock background', 'var(--popover)', 'var(--popover)'),
   color(
     'Dock',
@@ -366,7 +391,16 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   ),
   color('Dock', 'dock-border', 'Dock border', 'var(--border)', 'var(--border)'),
   length('Dock', 'dock-border-width', 'Dock border width', '1px', 0, 4, 1),
-  length('Dock', 'dock-radius', 'Dock corner radius', '1rem', 0, 2, 0.125, 'rem'),
+  length(
+    'Dock',
+    'dock-radius',
+    'Dock corner radius',
+    'calc(var(--radius) + 6px)',
+    0,
+    2,
+    0.125,
+    'rem',
+  ),
   length('Dock', 'dock-padding', 'Dock padding', 'var(--shell-spacing)', 0, 32, 1),
   length('Dock', 'dock-gap', 'Dock icon gap', 'var(--shell-spacing)', 0, 32, 1),
   length('Dock', 'dock-blur', 'Dock backdrop blur', '12px', 0, 64, 1),
@@ -407,7 +441,16 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   length('Dock', 'dock-indicator-size', 'Dock indicator size', '4px', 0, 12, 1),
   color('Dock', 'dock-separator', 'Dock separator', 'var(--border)', 'var(--border)'),
   length('Dock', 'pinned-hover-width', 'Hover preview width', '224px', 160, 400, 4),
-  length('Dock', 'pinned-hover-radius', 'Hover preview radius', '0.75rem', 0, 2, 0.125, 'rem'),
+  length(
+    'Dock',
+    'pinned-hover-radius',
+    'Hover preview radius',
+    'calc(var(--radius) + 2px)',
+    0,
+    2,
+    0.125,
+    'rem',
+  ),
   length('Dock', 'pinned-hover-padding', 'Hover preview padding', '8px', 0, 32, 1),
   length('Dock', 'pinned-hover-gap', 'Hover preview gap', '8px', 0, 32, 1),
   length(
@@ -473,7 +516,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   color('Setup', 'setup-row-next-background', 'Next step background', 'transparent', 'transparent'),
   color('Setup', 'setup-row-next-border', 'Next step border', 'transparent', 'transparent'),
   length('Setup', 'setup-chip-size', 'Step icon slot size', '2.25rem', 1, 3, 0.125, 'rem'),
-  length('Setup', 'setup-chip-radius', 'Step icon chip radius', '999px', 0, 999, 1),
+  length('Setup', 'setup-chip-radius', 'Step icon chip radius', 'var(--radius-full)', 0, 999, 1),
   color('Setup', 'setup-chip-background', 'Step icon background', 'var(--muted)', 'var(--muted)'),
   color(
     'Setup',

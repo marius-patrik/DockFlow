@@ -91,6 +91,71 @@ describe('saveSettingsWithConflictChoice', () => {
     clearPendingSyncConflict();
   });
 
+  test('conflict-as-data records the exact diff without a refetch and throws a local error', async () => {
+    clearPendingSyncConflict();
+    let fetched = false;
+    await expect(
+      saveSettingsWithConflictChoice(
+        async () => ({
+          updatedAt: 't9',
+          version: 7,
+          conflict: { data: { a: 2, b: 'server' }, updatedAt: 't9', version: 7 },
+        }),
+        async () => {
+          fetched = true;
+          return { data: { a: 2, b: 'server' }, updatedAt: 't9', version: 7 };
+        },
+        { a: 1 },
+        't1',
+        2,
+      ),
+    ).rejects.toThrow('Settings sync conflict: server settings changed since base');
+    expect(fetched).toBe(false);
+    const pending = pendingSyncConflict();
+    expect(pending?.kind).toBe('settings');
+    expect(pending?.server).toEqual({ a: 2, b: 'server' });
+    expect(pending?.serverUpdatedAt).toBe('t9');
+    expect(pending?.serverVersion).toBe(7);
+    expect(pending?.entries).toEqual([
+      { key: 'a', local: 1, server: 2 },
+      { key: 'b', local: undefined, server: 'server' },
+    ]);
+    clearPendingSyncConflict();
+  });
+
+  test('conflict-as-data with identical server copy adopts its base as already-synced', async () => {
+    clearPendingSyncConflict();
+    let fetched = false;
+    const outcome = await saveSettingsWithConflictChoice(
+      async () => ({
+        updatedAt: 't9',
+        version: 7,
+        conflict: { data: { a: 1 }, updatedAt: 't9', version: 7 },
+      }),
+      async () => {
+        fetched = true;
+        return { data: { a: 1 }, updatedAt: 't9', version: 7 };
+      },
+      { a: 1 },
+      't1',
+      2,
+    );
+    expect(outcome).toEqual({ updatedAt: 't9', version: 7, outcome: 'already-synced' });
+    expect(fetched).toBe(false);
+    expect(pendingSyncConflict()).toBeNull();
+  });
+
+  test('clean save answering conflict null reports saved with the new base', async () => {
+    const outcome = await saveSettingsWithConflictChoice(
+      async () => ({ updatedAt: 't2', version: 4, conflict: null }),
+      async () => ({ data: {}, updatedAt: 't1', version: 3 }),
+      { a: 1 },
+      't1',
+      3,
+    );
+    expect(outcome).toEqual({ updatedAt: 't2', version: 4, outcome: 'saved' });
+  });
+
   test('non-conflict failure propagates without recording a choice', async () => {
     clearPendingSyncConflict();
     await expect(

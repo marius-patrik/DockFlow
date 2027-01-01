@@ -1,5 +1,6 @@
 # Dev automatically makes releases: every green CI run on dev publishes
-# a prerelease tagged v0.1.<build>-dev with the full release assets,
+# a prerelease tagged v0.1.<build>-dev with the full release assets
+# (headless + integrated + brainless, desktop + iOS + Android),
 # channel dev (mirrored to the updater-dev manifest release, never the
 # stable updater). Superseded dev releases cancel in progress.
 name: Dev release

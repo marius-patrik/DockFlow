@@ -52,6 +52,7 @@ import { builtInOutboxConsumers } from './outbox-consumers';
 import { parseTerminalArgsParam } from './parse-terminal-args-param';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
 import { handlePdfRequest } from './pdf';
+import { createRemoteLoginHandler } from './remote-login';
 import { resolveRequestId, withRequestIdHeader } from './request-id';
 import { resolveHealth } from './resolve-health';
 import { resolveTerminalCwd } from './resolve-terminal-cwd';
@@ -82,6 +83,13 @@ await assertRlsEnforcement();
 // silently split document room.
 resolveCollabRoute('startup-check', process.env);
 for (const warning of serverConfig.warnings) console.warn(`[dockflow] ${warning}`);
+// Remote login by local challenge signing (remote-login.ts): the
+// client signs locally, only the signature travels, and the server
+// verifies it against the system user's authorized_keys. Audience is
+// this server's public origin; no session is minted here (#1630).
+const handleRemoteLoginRequest = createRemoteLoginHandler({
+  audience: serverConfig.publicUrl,
+});
 const ROOT = process.cwd();
 const WATCH_IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist', '.venv-litellm']);
 
@@ -251,6 +259,16 @@ const server = Bun.serve<SocketData>({
     if (url.pathname.startsWith('/api/oauth/')) {
       const capped = await capRequestBody(request, 64 * 1024);
       return cors(capped instanceof Response ? capped : await handleOauthRequest(capped));
+    }
+
+    if (url.pathname.startsWith('/api/remote-login/')) {
+      const capped = await capRequestBody(request, 16 * 1024);
+      if (capped instanceof Response) return cors(capped);
+      const response = await handleRemoteLoginRequest(
+        capped,
+        bunServer.requestIP(request)?.address,
+      );
+      return cors(response ?? Response.json({ error: 'not found' }, { status: 404 }));
     }
 
     if (url.pathname.startsWith('/api/auth')) {

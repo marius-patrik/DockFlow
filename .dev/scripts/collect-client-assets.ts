@@ -2,7 +2,7 @@
  * Collect Tauri bundle outputs into release asset names
  * (.agents/requirements/release-assets.md). Usage:
  *   bun .dev/scripts/collect-client-assets.ts --bundle-dir <dir> \
- *     --name-prefix dockflow-client-v0.1.7915-dev-macos-arm64 \
+ *     --name-prefix dockflow-brainless-v0.1.7915-dev-macos-arm64 \
  *     --version 0.1.7915 --out-dir <dir>
  * With `--version`, every bundle filename carrying a version must
  * carry exactly it and the asset prefix must name `v<version>`:
@@ -29,6 +29,9 @@ export function clientAssetName(fileName: string, namePrefix: string): string | 
   if (lower.endsWith('.deb')) return `${namePrefix}.deb`;
   if (lower.endsWith('.rpm')) return `${namePrefix}.rpm`;
   if (lower.endsWith('.appimage')) return `${namePrefix}.AppImage`;
+  if (lower.endsWith('.apk')) return `${namePrefix}.apk`;
+  if (lower.endsWith('.aab')) return `${namePrefix}.aab`;
+  if (lower.endsWith('.app.tar.gz')) return `${namePrefix}.app.tar.gz`;
   return null;
 }
 

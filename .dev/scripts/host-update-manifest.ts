@@ -54,8 +54,8 @@ export interface HostAssetDigest {
 
 export const CHANNELS: HostUpdateChannel[] = ['stable', 'dev', 'pinned'];
 
-/** Server archives + web tarball are the host-installable assets. */
-export const HOST_ASSET = /^dockflow-(server|web)-/;
+/** Headless server archives are the host-installable assets. */
+export const HOST_ASSET = /^dockflow-headless-/;
 
 if (import.meta.main) {
   const args = process.argv.slice(2);

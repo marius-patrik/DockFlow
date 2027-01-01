@@ -103,8 +103,19 @@ async function run(
       .map((l, i) => (/FAIL|\(fail\)|error TS\d+|error[: ]|Unhandled/.test(l) ? i : -1))
       .filter((i) => i >= 0)
       .slice(0, 40);
-    const failures = failureIdx.flatMap((i) => lines.slice(Math.max(0, i - 3), i + 4));
-    const shown = [...failures, ...lines.slice(-15)];
+    // Dedupe by line index: overlapping +/-3 windows around repeated
+    // failure lines otherwise print the same lines many times over.
+    const shownIdx = [
+      ...new Set([
+        ...failureIdx.flatMap((i) =>
+          Array.from({ length: 7 }, (_, offset) => i - 3 + offset).filter(
+            (idx) => idx >= 0 && idx < lines.length,
+          ),
+        ),
+        ...lines.map((_, idx) => idx).slice(-15),
+      ]),
+    ].sort((a, b) => a - b);
+    const shown = shownIdx.map((idx) => lines[idx] ?? '');
     console.log(shown.map((l) => `    ${l}`).join('\n'));
     return false;
   } catch (e) {
@@ -442,7 +453,17 @@ if (inSection('headless') && noHeadless) {
       for (const s of smokesInLane('headless', root))
         await run(`headless smoke: ${s.name}`, ['bun', 'run', s.path], {
           timeoutMs: s.timeoutMs,
+          // Smoke verdicts must reach CI logs; a bare exit code is
+          // not a diagnosis.
+          echo: /^(client-smoke:|BLOCKER|ok\s|FAIL)/,
         });
+    // Exhaustive explorer cell (issue #1735): frontier-empty
+    // certificate or named remainder; findings fail. Full space
+    // via EXPLORER_FULL=1 + EXPLORER_SHARD from the CI matrix.
+    if (inPart('explorer'))
+      await run('headless explorer (frontier-empty cell)', ['bun', 'run', '.dev/explorer/run.ts'], {
+        timeoutMs: 1_200_000,
+      });
     // Interaction latency measurement (report only, no budget;
     // missing targets still fail).
     if (inPart('shell'))
