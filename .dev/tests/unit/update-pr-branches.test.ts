@@ -100,8 +100,9 @@ describe('update-branches workflow trigger', () => {
     });
     expect(workflow.jobs['auto-update']?.steps.map((step) => step.run ?? step.uses)).toEqual([
       'actions/checkout@v4',
-      'oven-sh/setup-bun@v2',
-      'bun install --frozen-lockfile',
+      // Shared cached provisioning (wave two, #1950): node_modules
+      // cache hit skips install; no uncached bun install per update.
+      './.github/actions/bun-deps',
       'bun .dev/scripts/update-pr-branches.ts --pr "$PR"',
     ]);
   });
