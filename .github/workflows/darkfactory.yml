@@ -1,0 +1,439 @@
+# df-control-bridge: 1
+# GitHub requires issues, workflow_dispatch and schedules on the default branch.
+# Named check jobs are flattened here so branch protection can require their exact
+# names; configuration and the governed caller reside on the default branch.
+name: DarkFactory Runtime
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  issues:
+    types: [opened, labeled, unlabeled, closed, reopened]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  workflow_dispatch:
+  schedule:
+    - cron: "43 5 * * *"
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+  repository-projects: write
+jobs:
+  typecheck:
+    name: "Typecheck"
+    if: ${{ (github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && github.event.action != 'edited' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install SHA256-verified released df
+        env:
+          DF_TAG: "v0.295.0"
+          DF_SHA256: "80cf1a19dd9dc1bb11b507a3059b62e21add888da788045153214d7a465adf94"
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --retry 3 "https://github.com/marius-patrik/DarkFactory/releases/download/$DF_TAG/df-linux-x64.tar.gz" --output "$RUNNER_TEMP/df.tar.gz"
+          echo "$DF_SHA256  $RUNNER_TEMP/df.tar.gz" | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/darkfactory"
+          tar -xzf "$RUNNER_TEMP/df.tar.gz" -C "$RUNNER_TEMP/darkfactory"
+      - name: Materialize native config from repo.dfconfig
+        run: |
+          "$RUNNER_TEMP/darkfactory/df-linux-x64" ci native-config --write --repo "$GITHUB_WORKSPACE"
+      - name: Detect required quality actions
+        id: detect
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/darkfactory/df-linux-x64" ci matrix --repo "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/df-quality.json"
+          echo "ecosystems=$(jq -c .ecosystems "$RUNNER_TEMP/df-quality.json")" >> "$GITHUB_OUTPUT"
+          echo "system-packages=$(jq -r .systemPackages "$RUNNER_TEMP/df-quality.json")" >> "$GITHUB_OUTPUT"
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Set up Node.js
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'node')
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Enable Node package-manager shims
+        run: corepack enable
+      - name: Set up Python
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'python')
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Python package managers and quality tooling
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'python')
+        run: python -m pip install pytest black ruff mypy flake8 isort uv poetry pipenv
+      - name: Set up Rust
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'rust')
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Set up Go
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'go')
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Set up Deno
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'deno')
+        uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: v2.x
+      - name: Set up Typst
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'typst')
+        uses: typst-community/setup-typst@v5
+      - name: Set up Lean
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'lean')
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Install TeX Live
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'latex')
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended latexmk
+      - name: Install declared system packages
+        if: steps.detect.outputs.system-packages != ''
+        env:
+          DF_SYSTEM_PACKAGES: ${{ steps.detect.outputs.system-packages }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends $DF_SYSTEM_PACKAGES
+      - name: Execute typecheck quality actions
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/darkfactory/df-linux-x64" ci quality --repo "$GITHUB_WORKSPACE" --kind typecheck --workers 4
+  lint:
+    name: "Lint"
+    if: ${{ (github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && github.event.action != 'edited' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install SHA256-verified released df
+        env:
+          DF_TAG: "v0.295.0"
+          DF_SHA256: "80cf1a19dd9dc1bb11b507a3059b62e21add888da788045153214d7a465adf94"
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --retry 3 "https://github.com/marius-patrik/DarkFactory/releases/download/$DF_TAG/df-linux-x64.tar.gz" --output "$RUNNER_TEMP/df.tar.gz"
+          echo "$DF_SHA256  $RUNNER_TEMP/df.tar.gz" | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/darkfactory"
+          tar -xzf "$RUNNER_TEMP/df.tar.gz" -C "$RUNNER_TEMP/darkfactory"
+      - name: Materialize native config from repo.dfconfig
+        run: |
+          "$RUNNER_TEMP/darkfactory/df-linux-x64" ci native-config --write --repo "$GITHUB_WORKSPACE"
+      - name: Detect required quality actions
+        id: detect
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/darkfactory/df-linux-x64" ci matrix --repo "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/df-quality.json"
+          echo "ecosystems=$(jq -c .ecosystems "$RUNNER_TEMP/df-quality.json")" >> "$GITHUB_OUTPUT"
+          echo "system-packages=$(jq -r .systemPackages "$RUNNER_TEMP/df-quality.json")" >> "$GITHUB_OUTPUT"
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Set up Node.js
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'node')
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Enable Node package-manager shims
+        run: corepack enable
+      - name: Set up Python
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'python')
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Python package managers and quality tooling
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'python')
+        run: python -m pip install pytest black ruff mypy flake8 isort uv poetry pipenv
+      - name: Set up Rust
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'rust')
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Set up Go
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'go')
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Set up Deno
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'deno')
+        uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: v2.x
+      - name: Set up Typst
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'typst')
+        uses: typst-community/setup-typst@v5
+      - name: Set up Lean
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'lean')
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Install TeX Live
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'latex')
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended latexmk
+      - name: Install declared system packages
+        if: steps.detect.outputs.system-packages != ''
+        env:
+          DF_SYSTEM_PACKAGES: ${{ steps.detect.outputs.system-packages }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends $DF_SYSTEM_PACKAGES
+      - name: Execute lint quality actions
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/darkfactory/df-linux-x64" ci quality --repo "$GITHUB_WORKSPACE" --kind lint --workers 4
+  format:
+    name: "Format"
+    if: ${{ (github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && github.event.action != 'edited' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install SHA256-verified released df
+        env:
+          DF_TAG: "v0.295.0"
+          DF_SHA256: "80cf1a19dd9dc1bb11b507a3059b62e21add888da788045153214d7a465adf94"
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --retry 3 "https://github.com/marius-patrik/DarkFactory/releases/download/$DF_TAG/df-linux-x64.tar.gz" --output "$RUNNER_TEMP/df.tar.gz"
+          echo "$DF_SHA256  $RUNNER_TEMP/df.tar.gz" | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/darkfactory"
+          tar -xzf "$RUNNER_TEMP/df.tar.gz" -C "$RUNNER_TEMP/darkfactory"
+      - name: Materialize native config from repo.dfconfig
+        run: |
+          "$RUNNER_TEMP/darkfactory/df-linux-x64" ci native-config --write --repo "$GITHUB_WORKSPACE"
+      - name: Detect required quality actions
+        id: detect
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/darkfactory/df-linux-x64" ci matrix --repo "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/df-quality.json"
+          echo "ecosystems=$(jq -c .ecosystems "$RUNNER_TEMP/df-quality.json")" >> "$GITHUB_OUTPUT"
+          echo "system-packages=$(jq -r .systemPackages "$RUNNER_TEMP/df-quality.json")" >> "$GITHUB_OUTPUT"
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Set up Node.js
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'node')
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Enable Node package-manager shims
+        run: corepack enable
+      - name: Set up Python
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'python')
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Python package managers and quality tooling
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'python')
+        run: python -m pip install pytest black ruff mypy flake8 isort uv poetry pipenv
+      - name: Set up Rust
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'rust')
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Set up Go
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'go')
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Set up Deno
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'deno')
+        uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: v2.x
+      - name: Set up Typst
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'typst')
+        uses: typst-community/setup-typst@v5
+      - name: Set up Lean
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'lean')
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Install TeX Live
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'latex')
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended latexmk
+      - name: Install declared system packages
+        if: steps.detect.outputs.system-packages != ''
+        env:
+          DF_SYSTEM_PACKAGES: ${{ steps.detect.outputs.system-packages }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends $DF_SYSTEM_PACKAGES
+      - name: Execute format_check quality actions
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/darkfactory/df-linux-x64" ci quality --repo "$GITHUB_WORKSPACE" --kind format_check --workers 4
+  verify:
+    name: "Verify"
+    if: ${{ (github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && github.event.action != 'edited' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: "postgres:17"
+        env:
+          POSTGRES_USER: "dockflow"
+          POSTGRES_PASSWORD: "dockflow"
+          POSTGRES_DB: "dockflow"
+        ports:
+          - "5432:5432"
+        options: "--health-cmd \"pg_isready -U dockflow -d dockflow\" --health-interval 5s --health-timeout 5s --health-retries 12"
+    env:
+      DATABASE_URL: "postgres://dockflow:dockflow@127.0.0.1:5432/dockflow"
+      BETTER_AUTH_SECRET: "test-only-ci-throwaway-secret-not-used-anywhere-else"
+      BETTER_AUTH_URL: "http://127.0.0.1:5173"
+      API_PORT: "3001"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install SHA256-verified released df
+        env:
+          DF_TAG: "v0.295.0"
+          DF_SHA256: "80cf1a19dd9dc1bb11b507a3059b62e21add888da788045153214d7a465adf94"
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --retry 3 "https://github.com/marius-patrik/DarkFactory/releases/download/$DF_TAG/df-linux-x64.tar.gz" --output "$RUNNER_TEMP/df.tar.gz"
+          echo "$DF_SHA256  $RUNNER_TEMP/df.tar.gz" | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/darkfactory"
+          tar -xzf "$RUNNER_TEMP/df.tar.gz" -C "$RUNNER_TEMP/darkfactory"
+      - name: Materialize native config from repo.dfconfig
+        run: |
+          "$RUNNER_TEMP/darkfactory/df-linux-x64" ci native-config --write --repo "$GITHUB_WORKSPACE"
+      - name: Detect required quality actions
+        id: detect
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/darkfactory/df-linux-x64" ci matrix --repo "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/df-quality.json"
+          echo "ecosystems=$(jq -c .ecosystems "$RUNNER_TEMP/df-quality.json")" >> "$GITHUB_OUTPUT"
+          echo "system-packages=$(jq -r .systemPackages "$RUNNER_TEMP/df-quality.json")" >> "$GITHUB_OUTPUT"
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Set up Node.js
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'node')
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Enable Node package-manager shims
+        run: corepack enable
+      - name: Set up Python
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'python')
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Python package managers and quality tooling
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'python')
+        run: python -m pip install pytest black ruff mypy flake8 isort uv poetry pipenv
+      - name: Set up Rust
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'rust')
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Set up Go
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'go')
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Set up Deno
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'deno')
+        uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: v2.x
+      - name: Set up Typst
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'typst')
+        uses: typst-community/setup-typst@v5
+      - name: Set up Lean
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'lean')
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Install TeX Live
+        if: contains(fromJSON(steps.detect.outputs.ecosystems), 'latex')
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended latexmk
+      - name: Install declared system packages
+        if: steps.detect.outputs.system-packages != ''
+        env:
+          DF_SYSTEM_PACKAGES: ${{ steps.detect.outputs.system-packages }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends $DF_SYSTEM_PACKAGES
+      - name: Declared check setup
+        run: "set -euo pipefail\nbun install --frozen-lockfile --concurrent-scripts=2\nif [ \"$(git rev-parse --is-shallow-repository)\" = \"true\" ]; then git fetch --unshallow; fi\nDOCKFLOW_PROVISION_JOBS=2 bun .dev/scripts/provision-tools.ts --install libredwg\nbun .dev/scripts/provision-tools.ts --check libredwg\necho \"DOCKFLOW_DWG_FIXTURE=$GITHUB_WORKSPACE/.dev/tests/fixtures/dwg/libredwg-line-2013.dwg\" >> \"$GITHUB_ENV\"\nmkdir -p tools/ffmpeg-ci\ncurl -fsSL https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.1-latest-linux64-gpl-9.1.tar.xz | tar -xJ --strip-components=2 -C tools/ffmpeg-ci ffmpeg-n9.1-latest-linux64-gpl-9.1/bin/ffmpeg ffmpeg-n9.1-latest-linux64-gpl-9.1/bin/ffprobe\necho \"$GITHUB_WORKSPACE/tools/ffmpeg-ci\" >> \"$GITHUB_PATH\"\ntools/ffmpeg-ci/ffmpeg -version | head -1\ntools/ffmpeg-ci/ffmpeg -hide_banner -encoders | grep -E ' libjxl '\ntools/ffmpeg-ci/ffmpeg -hide_banner -encoders | grep -E ' libx264 '\npwtest_dir=\"$RUNNER_TEMP/pwtest\"\nmkdir -p \"$pwtest_dir\"\ncd \"$pwtest_dir\"\nbun add playwright-core@1.66.1\n./node_modules/.bin/playwright-core install --with-deps chromium-headless-shell\nchrome_bin=\"$(find \"$HOME/.cache/ms-playwright\" -name chrome-headless-shell -type f | head -n 1)\"\ntest -n \"$chrome_bin\"\necho \"DOCKFLOW_PWTEST=$pwtest_dir\" >> \"$GITHUB_ENV\"\necho \"DOCKFLOW_CHROME_BIN=$chrome_bin\" >> \"$GITHUB_ENV\"\ncd \"$GITHUB_WORKSPACE\"\nsudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y\nsudo apt-get install -y -qq postgresql-client-17"
+      - name: Execute test quality actions
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/darkfactory/df-linux-x64" ci quality --repo "$GITHUB_WORKSPACE" --kind test --workers 4
+      - name: Declared check command
+        run: "set -euo pipefail\nbun test ./.dev/tests/acceptance\nbun .dev/scripts/verify.ts --shard=docs\nbun .dev/scripts/verify.ts --shard=static\nbun .dev/scripts/verify.ts --shard=build\nbun run db:push\ndocker buildx create --name dockflow-verify --driver docker-container --use || docker buildx use dockflow-verify\nbun .dev/scripts/smoke-container.ts\npsql \"${DATABASE_URL%/*}/postgres\" -v ON_ERROR_STOP=1 -c 'DROP DATABASE dockflow WITH (FORCE)' -c 'CREATE DATABASE dockflow OWNER dockflow'\nbun run db:migrate\nnohup bun run server > \"$RUNNER_TEMP/api.log\" 2>&1 &\nnohup bun run dev > \"$RUNNER_TEMP/dev.log\" 2>&1 &\nup=0\nfor i in $(seq 1 90); do\n  if curl --fail --silent http://127.0.0.1:3001/api/health > /dev/null && curl --fail --silent http://127.0.0.1:5173/ > /dev/null; then up=1; echo \"API + dev server up after $i tries\"; break; fi\n  sleep 2\ndone\nif [ \"$up\" != 1 ]; then echo \"servers did not come up; api.log:\"; tail -n 50 \"$RUNNER_TEMP/api.log\"; echo \"dev.log:\"; tail -n 50 \"$RUNNER_TEMP/dev.log\"; exit 1; fi\nbun run .dev/scripts/ci-seed-e2e.ts --apply\nbun .dev/scripts/verify.ts --shard=headless --require-headless"
+  dead-code:
+    name: "Dead code"
+    if: ${{ (github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && github.event.action != 'edited' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install SHA256-verified released df
+        env:
+          DF_TAG: "v0.295.0"
+          DF_SHA256: "80cf1a19dd9dc1bb11b507a3059b62e21add888da788045153214d7a465adf94"
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --retry 3 "https://github.com/marius-patrik/DarkFactory/releases/download/$DF_TAG/df-linux-x64.tar.gz" --output "$RUNNER_TEMP/df.tar.gz"
+          echo "$DF_SHA256  $RUNNER_TEMP/df.tar.gz" | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/darkfactory"
+          tar -xzf "$RUNNER_TEMP/df.tar.gz" -C "$RUNNER_TEMP/darkfactory"
+      - name: Materialize native config from repo.dfconfig
+        run: |
+          "$RUNNER_TEMP/darkfactory/df-linux-x64" ci native-config --write --repo "$GITHUB_WORKSPACE"
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Declared check setup
+        run: "bun install --frozen-lockfile --concurrent-scripts=2"
+      - name: Declared check command
+        run: "bun run dead-code"
+  up-to-date-with-base:
+    name: "Up to date with base"
+    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Ready means the declared checkboxes are checked
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          ok=1
+          grep -qiE '^- \[x\] Contract complete' <<<"$PR_BODY" || { echo "::error::Ready PR without checked checkbox: Contract complete"; ok=0; }
+          grep -qiE '^- \[x\] Code review complete' <<<"$PR_BODY" || { echo "::error::Ready PR without checked checkbox: Code review complete"; ok=0; }
+          [ "$ok" = 1 ]
+      - name: Head contains base tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=$(gh api "repos/${{ github.repository }}/compare/$BASE...$HEAD_SHA" --jq .status)
+          echo "compare $BASE...$HEAD_SHA: $status"
+          case "$status" in
+            ahead|identical) echo "Up to date with $BASE." ;;
+            *) echo "::error::Branch is behind $BASE ($status). Update the branch so its head contains the base tip."; exit 1 ;;
+          esac
+  governed:
+    uses: ./.github/workflows/darkfactory-control.yml
+    secrets: inherit

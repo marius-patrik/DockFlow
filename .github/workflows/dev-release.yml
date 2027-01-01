@@ -1,4 +1,4 @@
-# Dev automatically makes releases: every green CI run on dev publishes
+# Dev automatically makes releases: every green DarkFactory governed run on dev publishes
 # a prerelease tagged v0.1.<build>-dev with the full release assets
 # (headless + integrated + brainless, desktop + iOS + Android),
 # channel dev (mirrored to the updater-dev manifest release, never the
@@ -7,7 +7,7 @@ name: Dev release
 
 "on":
   workflow_run:
-    workflows: [CI]
+    workflows: [DarkFactory Runtime]
     types: [completed]
     branches: [dev]
 
