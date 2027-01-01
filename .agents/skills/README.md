@@ -22,6 +22,7 @@ in verify's docs shard); do not hand-edit between the markers.
 | [audit](audit.md) | Audit | Compare records with reality and report every difference with evidence. |
 | [book-merge](book-merge.md) | Book merge | Landing many finished branches is one book merge, never a sequence of per-branch landings each gated on CI. |
 | [branch-and-stack](branch-and-stack.md) | Branch and stack | One branch is one issue. |
+| [branch-check](branch-check.md) | Branch check | Audit every remote branch, clean up only proven superseded branches, and keep every surviving work branch owned by an open PR with a bound issue. |
 | [canonical-definition](canonical-definition.md) | Canonical definition | Define once, canonically, in a form everything else derives from, including copies. |
 | [configurability](configurability.md) | Configurability | Everything is configurable. |
 | [coordination](coordination.md) | Coordination | Move dispatched tracks live without collisions and without redefining the work. |
