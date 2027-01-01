@@ -1,7 +1,6 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
-import type { CSSProperties } from 'react';
 
 /**
  * Square icon-button geometry (#1903): an icon size is one token,
@@ -122,10 +121,14 @@ function Button({
       )}
       style={
         iconToken
-          ? ({
-              '--square-button-size': callerSquareToken(className) ?? iconToken,
+          ? {
+              ...({
+                '--square-button-size':
+                  callerSquareToken(typeof className === 'string' ? className : undefined) ??
+                  iconToken,
+              } as Record<string, string>),
               ...style,
-            } as CSSProperties)
+            }
           : style
       }
       {...props}
