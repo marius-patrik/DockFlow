@@ -45,7 +45,7 @@ export function CommandCentre() {
       <nav
         aria-label={t('location.label', { defaultValue: 'Current location' })}
         data-location-breadcrumbs
-        className="flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] w-full max-w-xl min-w-0 items-center justify-center gap-0.5 rounded-(--omnibar-radius) border border-(--omnibar-border) bg-(--omnibar-background) px-2 text-sm text-muted-foreground"
+        className="flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] w-full max-w-xl min-w-0 items-center justify-center gap-0.5 overflow-hidden rounded-(--omnibar-radius) border border-(--omnibar-border) bg-(--omnibar-background) px-2 text-sm text-muted-foreground"
       >
         <Tip content={searchLabel} shortcut={binding}>
           <Button
@@ -60,7 +60,11 @@ export function CommandCentre() {
           </Button>
         </Tip>
         {crumbs.map((crumb, index) => (
-          <span key={crumb.id} className="flex min-w-0 items-center gap-0.5">
+          // overflow-hidden contains the crumb inside its allocated
+          // flex width: the chevron is shrink-0, so a span squeezed
+          // below chevron+padding would otherwise paint its button
+          // over the neighbouring crumb (#1826).
+          <span key={crumb.id} className="flex min-w-0 items-center gap-0.5 overflow-hidden">
             {index > 0 ? <ChevronRight className="size-3.5 shrink-0" aria-hidden /> : null}
             <Button
               variant="ghost"
@@ -71,11 +75,14 @@ export function CommandCentre() {
                 if (crumb.target === 'palette') openGlobalPalette();
                 else if (crumb.target) openPanel(crumb.target as PanelId);
               }}
-              className={`min-w-0 truncate rounded-md px-1 py-0.5 hover:text-foreground ${
+              className={`min-w-0 shrink rounded-md px-1 py-0.5 hover:text-foreground ${
                 crumb.current ? 'font-medium text-foreground' : ''
               }`}
             >
-              {crumb.label}
+              {/* The label truncates in its own span: text directly in
+                  the inline-flex button is an anonymous flex item that
+                  clips mid-glyph with no ellipsis (#1826). */}
+              <span className="min-w-0 truncate">{crumb.label}</span>
             </Button>
           </span>
         ))}
