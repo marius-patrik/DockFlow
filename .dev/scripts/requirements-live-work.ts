@@ -20,15 +20,18 @@
  *
  * It also renders `.agents/requirements/plans-coverage.md`: every
  * former plan (the plans directory is deleted; live plans are owning
- * GitHub issues, contracts are requirements) mapped to the
- * requirements files carrying its contract. The former-plan list is
- * read from the existing coverage map plus any disposition markers
- * in requirements files (`former plan: <file>; disposition:
- * preserved|semantic-successor`); status derives from those markers,
- * else a same-slug requirements file (`converted`), else the family
- * checklist, else `unmapped` — the conversion remainder. This map is
- * the evidence surface that deleting the plans directory lost no
- * contract content.
+ * GitHub issues, contracts are requirements) mapped by name to the
+ * requirements files named as carrying its contract. The former-plan
+ * list is pinned in `FORMER_PLANS` below — the historical list at
+ * deletion — so deleting a coverage row or a disposition marker
+ * cannot silently shrink the map. Status derives from disposition
+ * markers in requirements files (`former plan: <file>; disposition:
+ * preserved|semantic-successor`), else a same-slug requirements file
+ * (`converted`), else the family checklist, else `unmapped` — the
+ * conversion remainder. This gate checks the name mapping and marker
+ * presence only: it does not compare former-plan content (the plans
+ * survive in git history), so the map is not proof that the deletion
+ * lost no contract content.
  *
  *   bun .dev/scripts/requirements-live-work.ts           # gate
  *   bun .dev/scripts/requirements-live-work.ts --write   # render
@@ -63,7 +66,6 @@ function cleanIssueText(text: string): string {
       // only); source paths are implementation location and stripRowDetail
       // removes them below. Never replace either with a placeholder: a
       // redacted path as the whole behaviour reconstructs nothing.
-      .replace(/`\.agents\/plans\/([^`]+)`/g, 'former plan $1')
       .replace(/`\.agents\/requirements\/([^`]+)`/g, '`$1`')
       .replace(/\b\d+\s+(checked|open)\s+(boxes|items|clauses|issues)\b/gi, '$1 $2')
       .replace(/\b\d+\s+(checked|open)\s*\//gi, '$1 /')
@@ -388,6 +390,143 @@ const FAMILY: Record<string, string[]> = {
   github: ['github.md'],
 };
 
+/**
+ * The former plans at deletion, pinned as the canonical historical
+ * list. Reading this list back from the generated coverage map made
+ * the gate self-referential: deleting a row together with its marker
+ * shrank the map and stayed green. A plan leaves this list only by a
+ * deliberate edit here, never by drift in the generated file.
+ */
+export const FORMER_PLANS: readonly string[] = [
+  'README.md',
+  'anyone-ssh-and-invites.md',
+  'app-version-display.md',
+  'autonomy.md',
+  'blender-animation.md',
+  'blender-armature.md',
+  'blender-editor.md',
+  'blender-grease-pencil.md',
+  'cad-accessibility-i18n.md',
+  'cad-bodies.md',
+  'cad-draft-combine.md',
+  'cad-dress-up.md',
+  'cad-form.md',
+  'cad-history-depth.md',
+  'cad-hole-thread.md',
+  'cad-patterns.md',
+  'cad-surface-depth.md',
+  'cad-surfaces.md',
+  'cad-viewport-interaction.md',
+  'ci-up-to-date-branches.md',
+  'commit-count-versioning.md',
+  'context-bus.md',
+  'cordis-plugin-system.md',
+  'cursors-deeplinks-verification.md',
+  'custom-links.md',
+  'data-folder.md',
+  'database-contracts.md',
+  'database-design.md',
+  'declarative-layout.md',
+  'desktop-tiling.md',
+  'fusion360-editor.md',
+  'game-dev.md',
+  'github-client.md',
+  'github-codespaces-copilot.md',
+  'github-dependabot-fix.md',
+  'github-without-gh-cli.md',
+  'host-access.md',
+  'icon-size-tokens.md',
+  'illustrator-editor.md',
+  'image-detail-verification.md',
+  'image-filter-verification.md',
+  'image-raw-verification.md',
+  'import-migrate.md',
+  'kicad-board-canvas.md',
+  'kicad-board-navigation.md',
+  'kicad-board-setup.md',
+  'kicad-board-sync.md',
+  'kicad-editor.md',
+  'kicad-schematic-clipboard.md',
+  'kicad-schematic-editor.md',
+  'kicad-view3d-models.md',
+  'language-pack-format.md',
+  'lsp.md',
+  'mcp-app-api.md',
+  'multipackage-workspace.md',
+  'music-acquisition.md',
+  'music-app.md',
+  'music-browsing-depth.md',
+  'music-catalogue-depth.md',
+  'music-dynamic-mixes.md',
+  'music-formats.md',
+  'music-library-sources.md',
+  'music-lyrics-depth.md',
+  'music-metadata-depth.md',
+  'music-playback-engine.md',
+  'music-playlist-depth.md',
+  'music-podcast-depth.md',
+  'music-privacy.md',
+  'music-remote-sources.md',
+  'music-residency-depth.md',
+  'music-residency.md',
+  'music-settings-depth.md',
+  'oauth-grants.md',
+  'one-shell-sidebar.md',
+  'photoshop-editor.md',
+  'project-management.md',
+  'remote-host-shell.md',
+  'remote-server-login.md',
+  'remote-tailscale.md',
+  'settings-cleanup.md',
+  'settings-per-profile.md',
+  'setup-panel-redesign.md',
+  'sheet-app.md',
+  'slide-app.md',
+  'slide-record.md',
+  'slide-review.md',
+  'ssh-hosts.md',
+  'styling-icon-pack.md',
+  'styling-layer-diff.md',
+  'styling-profile-inheritance.md',
+  'styling-ratchet-gate.md',
+  'styling-theme-import.md',
+  'update-and-version-switching.md',
+  'uuidv7-serial-migration.md',
+  'ux-p0-phase1.md',
+  'ux-phase12.md',
+  'ux-phase14.md',
+  'ux-phase17.md',
+  'ux-phase23.md',
+  'ux-phase24.md',
+  'ux-phase25.md',
+  'ux-phase27.md',
+  'ux-phase29.md',
+  'ux-phase33.md',
+  'ux-phase5.md',
+  'ux-phase9.md',
+  'video-cast-dlna.md',
+  'video-player.md',
+  'video-sout-watch.md',
+  'vscode-color-keys.md',
+  'vscode-commands-batch3.md',
+  'vscode-commands-batch4.md',
+  'vscode-format-extended.md',
+  'vscode-keybindings-json.md',
+  'vscode-panel-preferred-themes.md',
+  'vscode-profile.md',
+  'vscode-settings-batch2.md',
+  'vscode-settings-batch3.md',
+  'vscode-settings-batch4.md',
+  'vscode-settings-batch5.md',
+  'vscode-terminal-profiles.md',
+  'vscode-theme-format.md',
+  'vscode-when-clauses.md',
+  'vscode-workbench-behaviour.md',
+  'vscode-workbench-chrome-2.md',
+  'vscode-workbench-chrome.md',
+  'yaml-swap.md',
+];
+
 const DISPOSITION_RE =
   /former plan: ([A-Za-z0-9-]+\.md); disposition: (preserved|semantic-successor)/g;
 
@@ -427,7 +566,7 @@ export function renderPlansCoverage(coverage: PlanCoverage[], existing = ''): st
   const lines = [
     `# Plans to requirements coverage${carriers.get('heading:# Plans to requirements coverage') ? ` ${carriers.get('heading:# Plans to requirements coverage')}` : ''}`,
     '',
-    `Generated by \`.dev/scripts/requirements-live-work.ts\`. Do not edit by hand. Every former plan maps to the requirements files carrying its contract: \`preserved\` means the contract detail is carried verbatim in the named file, \`semantic-successor\` means a successor definition replaces it, \`converted\` means the same-slug requirements file carries it, \`family\` means the family checklist carries it, \`unmapped\` is the conversion remainder. The plans directory is deleted; live plans are owning GitHub issues and contracts are requirements. This map is the evidence surface that the deletion lost no contract content.${carriers.get('intro') ? ` ${carriers.get('intro')}` : ''}`,
+    `Generated by \`.dev/scripts/requirements-live-work.ts\`. Do not edit by hand. Every former plan is mapped by name to the requirements files named as carrying its contract: \`preserved\` means a disposition marker in the named file claims the contract detail is carried verbatim there, \`semantic-successor\` means a marker claims a successor definition replaces it, \`converted\` means the same-slug requirements file exists, \`family\` means the family checklist exists, \`unmapped\` is the conversion remainder. The plans directory is deleted; live plans are owning GitHub issues and contracts are requirements. The former-plan list is pinned in the generator, so this map cannot shrink silently; the gate checks this name mapping and marker presence only and does not compare former-plan content, so this map is not proof that the deletion lost no contract content.${carriers.get('intro') ? ` ${carriers.get('intro')}` : ''}`,
     '',
   ];
   const tableCarrier = carriers.get('table');
@@ -443,15 +582,10 @@ export function renderPlansCoverage(coverage: PlanCoverage[], existing = ''): st
 }
 
 function collectCoverage(): PlanCoverage[] {
-  // The former-plan list survives in the existing coverage map (both
-  // the pre-deletion `.agents/plans/<file>` row form and the current
-  // bare-file form); disposition markers in requirements files add
-  // any former plan the map does not name yet.
-  const coverageFile = path.join(root, '.agents/requirements/plans-coverage.md');
-  const existing = existsSync(coverageFile) ? readFileSync(coverageFile, 'utf8') : '';
-  const plans = [...existing.matchAll(/^\| `(?:\.agents\/plans\/)?([A-Za-z0-9-]+\.md)` \|/gm)].map(
-    (match) => match[1] ?? '',
-  );
+  // The former-plan list is pinned in FORMER_PLANS; disposition
+  // markers in requirements files add any former plan it does not
+  // name yet.
+  const plans = [...FORMER_PLANS];
   // The generated map/live-work files name every plan/issue; they are
   // evidence surfaces, not contract carriers, so they never self-map.
   const requirementFiles = readdirSync(path.join(root, '.agents/requirements')).filter(
