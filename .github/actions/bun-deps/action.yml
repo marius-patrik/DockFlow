@@ -13,6 +13,16 @@
 # `prepare` (git hooks) is skipped on a hit — hooks are a local-dev
 # concern, no CI job uses them.
 #
+# --concurrent-scripts=2: default is 2x cores per job; with
+# ~20 jobs installing at once that is hundreds of lifecycle
+# processes thrashing one disk (measured install 20-30m at
+# 25-30 runners, CPU half idle, disk queue 50-58). The bun
+# install cache itself is already shared per host profile
+# (~/.bun/install/cache persists across ephemeral instances;
+# hardlink backend is Bun's default), so install cost is
+# per-job file metadata, bounded by runner density
+# (.dev/ci-runners/config.json) and this cap.
+#
 # GitHub cache steps run on hosted runners only: a self-hosted
 # runner's disk persists (warm ~/.bun install cache), and
 # actions/cache save fails there anyway (Git tar broken pipe on
@@ -103,7 +113,7 @@ runs:
     - name: Install dependencies
       if: steps.node-modules.outputs.cache-hit != 'true' && runner.os != 'Windows' && runner.environment == 'github-hosted'
       shell: bash
-      run: bun install --frozen-lockfile
+      run: bun install --frozen-lockfile --concurrent-scripts=2
 
     # Genuine runner limitation, verified 2026-12-31: Linux
     # self-hosted runners sit behind an egress proxy that breaks
@@ -113,12 +123,12 @@ runs:
     - name: Install dependencies (Linux self-hosted)
       if: steps.node-modules.outputs.cache-hit != 'true' && runner.os != 'Windows' && runner.environment != 'github-hosted'
       shell: bash
-      run: bun install --frozen-lockfile --ignore-scripts
+      run: bun install --frozen-lockfile --ignore-scripts --concurrent-scripts=2
 
     - name: Install dependencies (Windows)
       if: steps.node-modules.outputs.cache-hit != 'true' && runner.os == 'Windows'
       shell: powershell
-      run: bun install --frozen-lockfile
+      run: bun install --frozen-lockfile --concurrent-scripts=2
 
     - name: Save node_modules cache
       if: runner.environment == 'github-hosted' && steps.node-modules.outputs.cache-hit != 'true'

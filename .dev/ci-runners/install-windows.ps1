@@ -19,6 +19,16 @@ $Launcher = "$InstallDir\launch.ps1"
 $Env.GetEnumerator() | ForEach-Object { "`$env:$($_.Key) = '$($_.Value)'" } | Set-Content $Launcher
 Add-Content $Launcher "& '$Python' '$InstallDir\autoscaler.py'"
 $Action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File $Launcher" -WorkingDirectory $InstallDir
+# Defender exclusions (measured 2027-01-01: zero exclusions,
+# MsMpEng top CPU, disk queue 50-53 at ~64MB/s on NVMe while
+# 25-30 ephemeral runners hardlink node_modules; exclusions
+# raised throughput to 76-107MB/s immediately). Canonical here
+# so a reinstall cannot silently lose them. Instance dir is
+# sibling of the template (autoscaler instances_dir()).
+$InstancesDir = Join-Path (Split-Path -Parent $HostCfg.template) 'runner-instances'
+foreach ($Path in @($InstancesDir, $HostCfg.template, $InstallDir, "$env:USERPROFILE\.bun")) {
+  Add-MpPreference -ExclusionPath $Path -ErrorAction SilentlyContinue
+}
 Register-ScheduledTask -TaskName 'DockFlow-CI-Autoscaler' -Action $Action -Trigger $Trigger -Settings $Settings -User $env:USERNAME -RunLevel Highest -Force | Out-Null
 Start-ScheduledTask -TaskName 'DockFlow-CI-Autoscaler'
 Get-ScheduledTask -TaskName 'DockFlow-CI-Autoscaler' | Select-Object TaskName, State
