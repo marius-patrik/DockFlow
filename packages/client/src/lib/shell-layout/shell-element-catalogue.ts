@@ -237,6 +237,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     description: 'File / Edit / View / panel / Window / Help menus.',
     allowedRegions: BARS,
     settingsKeys: ['window.menuBarVisibility'],
+    defaultFlexShrink: 0,
   },
   {
     id: 'host-switcher',
