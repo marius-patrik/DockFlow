@@ -7,6 +7,7 @@ import type { GreasePencilEvaluation } from './grease-pencil-operator-types';
 import { interpolateStrokes } from './interpolate-strokes';
 import { keyframeAt } from './keyframe-at';
 import { mapPoints } from './map-points';
+import { applyGreasePencilTexture } from './texture-sample';
 
 export function evaluateGreasePencil(
   document: BlenderSceneDocument,
@@ -38,6 +39,7 @@ export function evaluateGreasePencil(
         if (modifier.mute || (modifier.layerId && modifier.layerId !== layer.id)) continue;
         strokes = applyModifier(strokes, modifier, effectiveFrame, document, gp);
       }
+      strokes = applyGreasePencilTexture(strokes);
       return {
         layerId: layer.id,
         name: layer.name,

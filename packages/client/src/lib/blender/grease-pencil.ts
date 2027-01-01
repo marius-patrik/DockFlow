@@ -4,6 +4,11 @@
  * effects, SVG/convert. Pure + deterministic; contract
  * .agents/plans/blender-grease-pencil.md. */
 
+export type {
+  GreasePencilFillOptions,
+  GreasePencilFillResult,
+} from '@dockflow/plugin-3d/functions/grease-pencil/flood-fill';
+export { floodFillGreasePencilRegion } from '@dockflow/plugin-3d/functions/grease-pencil/flood-fill';
 export type { GreasePencilBrush } from '@dockflow/plugin-3d/functions/grease-pencil/part-01';
 /** Split into declaration parts under ./grease-pencil/ so no single file is a god-file. */
 export {
@@ -24,3 +29,8 @@ export {
 } from '@dockflow/plugin-3d/functions/grease-pencil/part-02';
 export { applyGreasePencilOperator } from '@dockflow/plugin-3d/functions/grease-pencil/part-03';
 export { svgToStrokes } from '@dockflow/plugin-3d/functions/grease-pencil/svg-to-strokes';
+export {
+  applyGreasePencilTexture,
+  greasePencilTextureFactor,
+  sampleGreasePencilTexture,
+} from '@dockflow/plugin-3d/functions/grease-pencil/texture-sample';

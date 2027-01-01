@@ -9,6 +9,7 @@ import { noise } from './noise';
 import { point } from './point';
 import { pressureFactor } from './pressure-factor';
 import { strokeFrom } from './stroke-from';
+import { normalizeGreasePencilTexture } from './texture-sample';
 
 /** Capture a drawn stroke: stabilizer smoothing, seeded jitter,
  * pressure radius/opacity, placement offset, auto-merge. */
@@ -20,7 +21,13 @@ export function captureStroke(
   materialId: string,
   options: { offset?: Vec3; autoMerge?: boolean; seed?: number } = {},
 ): BlenderGreasePencilStroke {
-  const brush = { ...GREASE_PENCIL_BRUSHES[brushName], ...settings };
+  const brush = {
+    ...GREASE_PENCIL_BRUSHES[brushName],
+    ...settings,
+    texture: { ...GREASE_PENCIL_BRUSHES[brushName].texture, ...settings.texture },
+  };
+  const textured = brushName === 'texture' || brushName === 'textureFill';
+  const texture = textured ? normalizeGreasePencilTexture(brush.texture) : undefined;
   const offset = options.offset ?? [0, 0, 0];
   const smoothed: Vec3[] = [];
   positions.forEach((position, index) => {
@@ -36,8 +43,17 @@ export function captureStroke(
       );
     }
   });
-  const stroke = strokeFrom(materialId, smoothed, { fill: brushName === 'fill' });
-  stroke.cyclic = brushName === 'fill';
+  const stroke = strokeFrom(materialId, smoothed, {
+    fill: brushName === 'fill' || brushName === 'textureFill',
+  });
+  stroke.cyclic = brushName === 'fill' || brushName === 'textureFill';
+  if (texture) stroke.texture = texture;
+  const arcs: number[] = [0];
+  for (let i = 1; i < smoothed.length; i++) {
+    const a = smoothed[i - 1] as Vec3;
+    const b = smoothed[i] as Vec3;
+    arcs.push((arcs[i - 1] as number) + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]));
+  }
   stroke.points = smoothed.map((position, index) => {
     const pressure = pressureFactor(brush.pressureCurve, pressures[index] ?? 1);
     const entry = point(
@@ -50,7 +66,15 @@ export function captureStroke(
       clamp(brush.strength * (0.3 + 0.7 * pressure), 0, 1),
     );
     entry.rotation = brush.angle;
-    entry.uv = [smoothed.length > 1 ? index / (smoothed.length - 1) : 0, 0];
+    if (texture?.placement === 'world') {
+      entry.uv = [entry.position[0], entry.position[1]];
+    } else if (texture) {
+      // Stroke placement: U is arc length along the stroke, V is 0 on
+      // the centreline, so the pattern follows the drawn path.
+      entry.uv = [arcs[index] as number, 0];
+    } else {
+      entry.uv = [smoothed.length > 1 ? index / (smoothed.length - 1) : 0, 0];
+    }
     return entry;
   });
   if (options.autoMerge && stroke.points.length > 2) {
