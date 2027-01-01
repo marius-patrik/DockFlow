@@ -40,7 +40,10 @@ export function ModelPicker({
     __custom: t('customModel'),
   };
   return (
-    <div className="flex min-w-0 items-center gap-1.5">
+    // shrink-0: the picker must keep its content width in the
+    // composer toolbar; a shrinkable root let the following mic
+    // button overlap the trigger label in frame.
+    <div className="flex shrink-0 items-center gap-1.5">
       <Select
         items={items}
         value={selectValue}
