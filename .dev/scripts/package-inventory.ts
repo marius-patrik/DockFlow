@@ -375,6 +375,7 @@ export const LIB_SEGMENTS = new Set([
   'send-key',
   'session',
   'session-expiry',
+  'session-user-id.ts',
   'setting-key-aliases.ts',
   'settings',
   'settings-defaults.ts',
