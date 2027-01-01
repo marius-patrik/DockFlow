@@ -628,7 +628,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   ),
   color('Tabs', 'tab-active-border-top', 'Active tab top border', 'transparent', 'transparent'),
   length('Tabs', 'tab-active-border-top-width', 'Active tab top border width', '0px', 0, 4, 1),
-  length('Tabs', 'tab-min-width', 'Tab minimum width', '0px', 0, 320, 4),
+  length('Tabs', 'tab-min-width', 'Tab minimum width', '120px', 0, 320, 4),
   length('Tabs', 'tab-fixed-width', 'Tab fixed width (fixed sizing)', '160px', 48, 480, 4),
   {
     group: 'Tabs',
