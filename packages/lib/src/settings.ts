@@ -53,6 +53,7 @@ import { resolveOsNotificationPreferences } from './os-notifications/resolve-os-
 import { resolveCommandPalettePlacement } from './palette/resolve-command-palette-placement';
 import { resolveOmnibarBackdrop } from './palette/resolve-omnibar-backdrop';
 import { resolveSurfaceColorVars } from './resolve-surface-color-vars';
+import { reconcileSettingsValues } from './settings/reconcile-settings-values';
 import { recordSettingsHistory } from './settings-history/settings-history-store';
 import { getShellHost } from './shell-host/get-shell-host';
 import { onShellHostRegistered } from './shell-host/on-shell-host-registered';
@@ -127,6 +128,11 @@ import { resolveWorkbenchOptions } from './workbench-options/resolve-workbench-o
 // single entry point that updates the snapshot, the DOM, and the app store.
 
 let currentValues: SettingsValues = defaultValues();
+// True once an apply has run its side effects: a later apply whose
+// merged record is unchanged must not notify subscribers again (see
+// reconcileSettingsValues), but the first apply always notifies so
+// subscribers mounted against defaults pick up the loaded record.
+let hasAppliedSettings = false;
 // Monotonic apply generation: async profile-layer loads re-apply the
 // values captured when they started, so a stale capture must never
 // overwrite a newer apply (a layout/settings edit made while layers
@@ -303,25 +309,37 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     }
     document.documentElement.dataset.profileApplied = String(profileStackApplied(profileState));
   }
-  const merged = mergeWithDefaults(values);
+  const mergedDraft = mergeWithDefaults(values);
   // A patch that doesn't mention the shell layout (e.g. Settings form state
   // captured before an edit) must not wipe a stored layout.
   if (!('general.shellLayout' in values) && 'general.shellLayout' in currentValues) {
-    merged['general.shellLayout'] = currentValues['general.shellLayout'];
+    mergedDraft['general.shellLayout'] = currentValues['general.shellLayout'];
   }
   // Same for the declarative layout document.
   if (!('general.declarativeLayout' in values) && 'general.declarativeLayout' in currentValues) {
-    merged['general.declarativeLayout'] = currentValues['general.declarativeLayout'];
+    mergedDraft['general.declarativeLayout'] = currentValues['general.declarativeLayout'];
   }
   // Same for the sidebar section view: a patch that doesn't mention it
   // (e.g. Settings form state captured before a switch) must not reset
   // the lower sidebar section back to Files.
   if (!('general.sidebarSection' in values) && 'general.sidebarSection' in currentValues) {
-    merged['general.sidebarSection'] = currentValues['general.sidebarSection'];
+    mergedDraft['general.sidebarSection'] = currentValues['general.sidebarSection'];
   }
   // Snapshot before overwriting: patches that omit density/tabStyle/accent
   // must keep the live choice, not fall back to schema defaults.
   const previousValues = currentValues;
+  // Identity-stable record: unchanged object values keep their previous
+  // reference, and an unchanged re-apply (mount + account effects,
+  // async profile re-apply, second-context sync apply) does not notify
+  // subscribers — effect deps on object settings must not churn when
+  // nothing changed (maximum-update-depth cascade in a restored
+  // many-panel layout).
+  const { values: merged, unchanged: settingsUnchanged } = reconcileSettingsValues(
+    previousValues,
+    mergedDraft,
+  );
+  const notifySettings = !settingsUnchanged || !hasAppliedSettings;
+  hasAppliedSettings = true;
   currentValues = merged;
   // Notification preferences + quiet hours (UX phase 23): the toast
   // gate reads these live from the same merged record.
@@ -873,7 +891,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   setWhenClauseOverrides(
     whenClauses && typeof whenClauses === 'object' ? (whenClauses as Record<string, string>) : {},
   );
-  emitSettings();
+  if (notifySettings) emitSettings();
 }
 
 /**

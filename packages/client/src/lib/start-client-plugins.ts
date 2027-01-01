@@ -12,6 +12,7 @@ import type { AppRouter } from '@dockflow/server/trpc';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { pluginContextHolder } from './plugin-host';
 import { generatedClientPlugins } from './plugins.generated.client';
+import { TRPC_MAX_URL_LENGTH } from './trpc-max-url-length';
 
 export async function startClientPlugins(): Promise<PluginIndexDiagnostic[]> {
   const { authClient } = await import('./auth-client');
@@ -24,7 +25,7 @@ export async function startClientPlugins(): Promise<PluginIndexDiagnostic[]> {
     links: [
       httpBatchLink({
         url: endpointUrl('/api/trpc'),
-        maxURLLength: 2000,
+        maxURLLength: TRPC_MAX_URL_LENGTH,
         fetch: (input, init) => {
           if (!init) return endpointFetch(input);
           const { signal, ...rest } = init;

@@ -169,6 +169,7 @@ import {
 } from '@/lib/theme-stack';
 import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import { TRPCProvider, useTRPCClient } from '@/lib/trpc';
+import { TRPC_MAX_URL_LENGTH } from '@/lib/trpc-max-url-length';
 import { useFileWatch } from '@/lib/watch';
 import { useWindowTitle } from '@/lib/window-title/use-window-title';
 import { useAppStore } from '@/store/app-store';
@@ -947,9 +948,10 @@ function AppProviders() {
       links: [
         httpBatchLink({
           url: endpointUrl('/api/trpc'),
-          // Default is Infinity: with many editor tabs open the
-          // batched GET URL exceeds server header limits (431).
-          maxURLLength: 2000,
+          // Cap batch URLs below the server header limit: restoring a
+          // many-panel layout otherwise batches dozens of GET queries
+          // into one request line and the whole batch fails 431.
+          maxURLLength: TRPC_MAX_URL_LENGTH,
           // FetchEsque's signal is `AbortSignal | undefined`; RequestInit's is
           // `AbortSignal | null` — drop an absent signal instead of passing it.
           fetch: (input, init) => {
