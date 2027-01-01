@@ -68,7 +68,6 @@ export function ConnectionBanner() {
         <Button
           variant="ghost"
           size="icon-sm"
-          className="shrink-0"
           aria-label={t('offlineDismiss', { defaultValue: 'Dismiss offline notice' })}
           onClick={() => setDismissed(true)}
         >
