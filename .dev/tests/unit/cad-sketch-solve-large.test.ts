@@ -1,4 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  CAD_THUMBNAIL_MAX_POINTS,
+  cadDesignThumbnailSvg,
+} from '@dockflow/plugin-cad/functions/cad-design-thumbnail-svg';
 import type { CadConstraint, CadSketchEntity } from '@dockflow/plugin-cad/functions/cad-types';
 import { defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import { autoDimension, inferConstraints } from '@dockflow/plugin-cad/functions/sketch-dimensions';
@@ -228,5 +232,46 @@ describe('cad panel-grown sketch dimension generation stays bounded', () => {
     expect(health.duplicatePairs.length).toBe(260);
     expect(health.selfIntersections.length).toBe(9776);
     expect(health.openEnds.length).toBe(424);
+  });
+});
+
+describe('cad per-click path on the panel-grown sketch stays bounded', () => {
+  test('thumbnail ring is sampled to the point cap, framing exact', () => {
+    const { entities, constraints } = smokeSketch();
+    const design = {
+      ...defaultCadDesign(),
+      features: defaultCadDesign().features.map((feature) =>
+        feature.kind === 'sketch' ? { ...feature, entities, constraints } : feature,
+      ),
+    };
+    const svg = cadDesignThumbnailSvg(design, 'Untitled design');
+    // 776 entities drew ~1,552 ring points / ~44 KB per thumbnail;
+    // a version list renders one per row. Exact bound: at most
+    // CAD_THUMBNAIL_MAX_POINTS points per ring, two rings.
+    const rings = [...svg.matchAll(/<polygon points="([^"]*)"/g)].map((match) =>
+      (match[1] ?? '').split(' ').filter(Boolean),
+    );
+    expect(rings.length).toBe(2);
+    for (const ring of rings) expect(ring.length).toBeLessThanOrEqual(CAD_THUMBNAIL_MAX_POINTS);
+    expect(svg.length).toBeLessThan(16_000);
+    expect(cadDesignThumbnailSvg(design, 'Untitled design')).toBe(svg);
+  });
+
+  test('solve with auto-dimension + inferred constraints completes under 1s', () => {
+    const { entities, constraints } = smokeSketch();
+    const withAuto = [...constraints, ...autoDimension(entities, constraints)];
+    const grown = [
+      ...withAuto,
+      ...inferConstraints(entities, { existing: withAuto }).map((entry) => entry.constraint),
+    ].slice(0, 10_000);
+    expect(grown.length).toBe(4641);
+    const started = performance.now();
+    const result = solveSketch(entities, grown);
+    const elapsedMs = performance.now() - started;
+    // The smoke settle cap is 10s; an ordinary click's solve must be
+    // well under 1s so settle detects idle instead of capping.
+    expect(elapsedMs).toBeLessThan(1_000);
+    expect(result.entities.length).toBe(entities.length);
+    expect(result.conflictingConstraintIds.length).toBe(174);
   });
 });

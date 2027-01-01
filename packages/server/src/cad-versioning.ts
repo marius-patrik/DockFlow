@@ -5,6 +5,7 @@ import {
   normalizeCadDocumentMeta,
 } from '@dockflow/plugin-cad/functions/documents';
 import {
+  CAD_VERSION_PREFIX,
   cadBranchNameError,
   cadDesignContentHash,
   cadReferenceStatus,
@@ -18,7 +19,7 @@ import {
   parseCadVersionRowName,
 } from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, like } from 'drizzle-orm';
+import { and, desc, eq, inArray, like, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { cadDesigns } from './db/schema';
 import { encodeTupleCursor } from './encode-tuple-cursor';
@@ -61,12 +62,31 @@ async function liveRow(userId: string, id: number): Promise<Row> {
   return row;
 }
 
-async function versionRows(userId: string, designId: number): Promise<Row[]> {
+/**
+ * Version rows projected to what listing needs: name, the stored
+ * versionInfo and the feature count. Selecting whole rows loaded
+ * every version's full document (a panel-grown design is ~450 KB,
+ * one version per save) on every list/latest/snapshot read, so the
+ * cost grew with version count until each CAD click's save spent
+ * the smoke settle cap waiting on it. Documents are fetched only
+ * for the page actually returned (thumbnails) or a named version.
+ */
+async function versionInfoRows(userId: string, designId: number) {
   const db = requireDb();
   const rows = await db
-    .select()
+    .select({
+      id: cadDesigns.id,
+      name: cadDesigns.name,
+      versionInfo: sql<unknown>`${cadDesigns.document} -> 'versionInfo'`,
+      featureCount: sql<number>`case when jsonb_typeof(${cadDesigns.document} -> 'features') = 'array' then jsonb_array_length(${cadDesigns.document} -> 'features') else 0 end`,
+    })
     .from(cadDesigns)
-    .where(and(eq(cadDesigns.userId, userId), like(cadDesigns.name, `__version__:${designId}:%`)))
+    .where(
+      and(
+        eq(cadDesigns.userId, userId),
+        like(cadDesigns.name, `${CAD_VERSION_PREFIX}${designId}:%`),
+      ),
+    )
     .orderBy(desc(cadDesigns.id));
   return rows
     .filter((row) => parseCadVersionRowName(row.name)?.designId === designId)
@@ -82,8 +102,23 @@ function infoOf(row: Row): CadVersionInfo | null {
 }
 
 async function latestVersion(userId: string, designId: number): Promise<number | null> {
-  const rows = await versionRows(userId, designId);
-  return rows.length > 0 ? (parseCadVersionRowName(rows[0]!.name)?.version ?? null) : null;
+  const db = requireDb();
+  const rows = await db
+    .select({ name: cadDesigns.name })
+    .from(cadDesigns)
+    .where(
+      and(
+        eq(cadDesigns.userId, userId),
+        like(cadDesigns.name, `${CAD_VERSION_PREFIX}${designId}:%`),
+      ),
+    );
+  let latest: number | null = null;
+  for (const row of rows) {
+    const parsed = parseCadVersionRowName(row.name);
+    if (parsed?.designId === designId && (latest === null || parsed.version > latest))
+      latest = parsed.version;
+  }
+  return latest;
 }
 
 async function versionRow(userId: string, designId: number, version: number): Promise<Row> {
@@ -123,19 +158,25 @@ export async function snapshotCadVersion(
   const db = requireDb();
   const { versionInfo: _stripped, ...content } = design;
   const contentHash = cadDesignContentHash(content as CadDesign);
-  // Latest version only: loading every version row (each a full
+  // Latest version's info only: loading version rows (each a full
   // document) on every save made save cost grow with version count.
   const [latestRow] = await db
-    .select()
+    .select({
+      name: cadDesigns.name,
+      versionInfo: sql<unknown>`${cadDesigns.document} -> 'versionInfo'`,
+    })
     .from(cadDesigns)
     .where(
-      and(eq(cadDesigns.userId, author.id), like(cadDesigns.name, `__version__:${designId}:%`)),
+      and(
+        eq(cadDesigns.userId, author.id),
+        like(cadDesigns.name, `${CAD_VERSION_PREFIX}${designId}:%`),
+      ),
     )
     .orderBy(desc(cadDesigns.id))
     .limit(1);
   const latest =
     latestRow && parseCadVersionRowName(latestRow.name)?.designId === designId
-      ? infoOf(latestRow)
+      ? normalizeCadVersionInfo(latestRow.versionInfo)
       : null;
   if (
     latest &&
@@ -204,21 +245,16 @@ export const cadVersioningRouter = t.router({
     .query(async ({ ctx, input }) => {
       const row = await liveRow(ctx.session.user.id, input.id);
       const design = row.document as CadDesign;
-      const rows = await versionRows(ctx.session.user.id, input.id);
-      // Keyset pagination on version desc (database.md §22).
+      const rows = await versionInfoRows(ctx.session.user.id, input.id);
+      // Keyset pagination on version desc (database.md §22). Page
+      // first, then fetch documents only for the returned page's
+      // thumbnails: thumbnailing every version before paging made
+      // the list cost grow with version count.
       const limit = input.limit ?? 50;
       const cursor = requireTupleCursor(input.cursor);
       const infos = rows.flatMap((version) => {
-        const info = infoOf(version);
-        return info
-          ? [
-              {
-                ...info,
-                featureCount: (version.document as CadDesign).features?.length ?? 0,
-                thumbnailSvg: cadDesignThumbnailSvg(version.document as CadDesign, row.name),
-              },
-            ]
-          : [];
+        const info = normalizeCadVersionInfo(version.versionInfo);
+        return info ? [{ ...info, featureCount: version.featureCount, rowId: version.id }] : [];
       });
       const afterCursor = cursor
         ? infos.filter((info) => info.version < Number(cursor.key))
@@ -229,13 +265,39 @@ export const cadVersioningRouter = t.router({
         (info) => ({ key: String(info.version), id: String(info.version) }),
         encodeTupleCursor,
       );
+      const db = requireDb();
+      const pageDocuments = page.items.length
+        ? await db
+            .select({ id: cadDesigns.id, document: cadDesigns.document })
+            .from(cadDesigns)
+            .where(
+              and(
+                eq(cadDesigns.userId, ctx.session.user.id),
+                inArray(
+                  cadDesigns.id,
+                  page.items.map((info) => info.rowId),
+                ),
+              ),
+            )
+        : [];
+      const documentById = new Map(pageDocuments.map((entry) => [entry.id, entry.document]));
       return {
         designId: input.id,
         name: row.name,
         branch: normalizeCadVersioning(design.versioning).branchName,
         branchedFrom: normalizeCadVersioning(design.versioning).branchedFrom ?? null,
         currentHash: cadDesignContentHash(design),
-        versions: page.items,
+        versions: page.items.map(({ rowId, ...info }) => ({
+          ...info,
+          thumbnailSvg: cadDesignThumbnailSvg(
+            (documentById.get(rowId) as CadDesign | undefined) ?? {
+              version: 1,
+              units: 'mm',
+              features: [],
+            },
+            row.name,
+          ),
+        })),
         nextCursor: page.nextCursor,
       };
     }),
@@ -574,13 +636,33 @@ export const cadVersioningRouter = t.router({
   whereUsed: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
     await liveRow(ctx.session.user.id, input.id);
     const db = requireDb();
+    // Only the two document fields cadWhereUsed reads, version rows
+    // excluded in SQL: selecting whole rows loaded every saved
+    // version document on panel mount.
     const rows = await db
-      .select()
+      .select({
+        id: cadDesigns.id,
+        name: cadDesigns.name,
+        componentDefinitions: sql<unknown>`${cadDesigns.document} -> 'componentDefinitions'`,
+        versioning: sql<unknown>`${cadDesigns.document} -> 'versioning'`,
+      })
       .from(cadDesigns)
-      .where(eq(cadDesigns.userId, ctx.session.user.id));
+      .where(
+        and(
+          eq(cadDesigns.userId, ctx.session.user.id),
+          sql`${cadDesigns.name} !~ ${`^${CAD_VERSION_PREFIX}[0-9]+:[0-9]+$`}`,
+        ),
+      );
     const entries = rows
       .filter((row) => !isCadVersionRowName(row.name))
-      .map((row) => ({ id: row.id, name: row.name, design: row.document as CadDesign }));
+      .map((row) => ({
+        id: row.id,
+        name: row.name,
+        design: {
+          componentDefinitions: row.componentDefinitions,
+          versioning: row.versioning,
+        } as CadDesign,
+      }));
     return { usedBy: cadWhereUsed(input.id, entries) };
   }),
 });
