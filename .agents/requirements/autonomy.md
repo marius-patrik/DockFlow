@@ -229,12 +229,12 @@ and ask on spec/code conflict or budget exhaustion.
   [architecture.md](architecture.md), [code-quality.md](code-quality.md),
   [test-floor.md](test-floor.md)
 
-## Preserved contract detail (former plan: autonomy.md; disposition: preserved) <!-- req:autonomy-0065 -->
+## Contract detail behind the rows (former plan: autonomy.md; disposition: converted) <!-- req:autonomy-0065 -->
 
-Contract detail from the former plan that the rows above do not carry <!-- req:autonomy-0066 -->
-verbatim, preserved here so deleting the plans directory loses no
-contract content. The rows above are the current state; this section
-is the preserved detail behind them.
+This file is a converted checklist, not a verbatim preservation of <!-- req:autonomy-0066 -->
+the former plan: the rows above summarise it, this section keeps
+detail they do not carry, and the former plan text itself survives
+in git history from before the plans directory was deleted.
 
 testing is installed (`@stryker-mutator/core` devDependency, <!-- req:autonomy-0067 -->
 config, adapter, nightly CI; ADR-0038 accepted 2026-12-30).
