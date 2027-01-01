@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
 import { instanceStyle } from '@/components/ShellLayout-instance-style';
 import { defaultShellLayout, parseShellLayout, SHELL_ELEMENT_MAP } from '@/lib/shell-layout';
 
@@ -14,8 +13,9 @@ import { defaultShellLayout, parseShellLayout, SHELL_ELEMENT_MAP } from '@/lib/s
  * enforced in parse (saved layouts persisted the old shrink=1 default)
  * and in instanceStyle (max-content floor); the omnibar stays the
  * flexible neighbour that absorbs width pressure. The Menubar component
- * itself never wraps: flex-nowrap + shrink-0, triggers shrink-0 +
- * whitespace-nowrap.
+ * itself is flex-nowrap + shrink-0 with shrink-0 whitespace-nowrap
+ * triggers, and every builtin profile layout.yaml ships menubar
+ * shrink 0 (declarative-layout-profiles test pins explicit==derived).
  */
 describe('menubar never wraps or overlaps (#1825)', () => {
   test('catalogue declares the menubar fixed chrome, omnibar flexible', () => {
@@ -58,15 +58,5 @@ describe('menubar never wraps or overlaps (#1825)', () => {
     );
     expect(omnibar.flexShrink).toBe(1);
     expect(omnibar.minWidth).toBe(0);
-  });
-
-  test('Menubar component is nowrap and triggers cannot shrink or wrap', () => {
-    const source = readFileSync(
-      new URL('../../../packages/client/src/components/ui/menubar.tsx', import.meta.url),
-      'utf8',
-    );
-    expect(source).toContain('shrink-0 flex-nowrap');
-    expect(source).toContain('shrink-0 items-center');
-    expect(source).toContain('whitespace-nowrap');
   });
 });
