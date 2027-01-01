@@ -9,9 +9,10 @@ this plan replaces it with a product feature, and the
 scaffold is deleted when slice 3 lands.
 
 Already shipped, outside this plan: the Tauri client
-updater (`@tauri-apps/plugin-updater` + `tauri-plugin-updater`,
+updater (`tauri-plugin-updater` driven by Rust commands,
 signed `latest.json` mirrored to the rolling `updater`
-release, pubkey in `apps/native/tauri.conf.json`, private
+release for stable and `updater-dev` for insider, pubkey in
+`apps/native/tauri.conf.json`, private
 key a repo secret only, launch check honouring the
 `update.channel` setting incl. `none`). OS code-signing
 stays unsigned by decision; updater-manifest signing is

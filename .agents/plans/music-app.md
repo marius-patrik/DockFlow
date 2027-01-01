@@ -452,7 +452,7 @@ not in licensed content.
   shell bindings win conflicts; global media keys always active.
 - Explorer integration: open-with for audio files/folders, send-to
   Music library; context-bus item kinds for track/playlist (send to
-  Agent/assistant-bridge/ACP).
+  Agent/assistant/ACP).
 - Persistence: library catalogue/queue/playlists/history in Postgres
   per account + localStorage mirror ("data everywhere"); audio bytes
   live wherever their source lives (client device, server object

@@ -38,7 +38,7 @@ export function buildHostUpdateManifest(input: {
     };
   }
   if (Object.keys(assets).length === 0) {
-    throw new Error('no host assets (dockflow-server-*/dockflow-web-*) to put in the manifest');
+    throw new Error('no host assets (dockflow-headless-*) to put in the manifest');
   }
   return {
     schema: 1,

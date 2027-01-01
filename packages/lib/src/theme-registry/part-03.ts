@@ -42,8 +42,8 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     name: '--palette-radius',
     label: 'Palette radius',
     type: 'text',
-    dark: 'var(--dialog-radius, 0.75rem)',
-    light: 'var(--dialog-radius, 0.75rem)',
+    dark: 'var(--dialog-radius)',
+    light: 'var(--dialog-radius)',
   },
   {
     group: 'Omnibar',
@@ -132,8 +132,8 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     name: '--palette-shortcut-radius',
     label: 'Palette shortcut radius',
     type: 'text',
-    dark: '0.25rem',
-    light: '0.25rem',
+    dark: 'var(--radius-xs)',
+    light: 'var(--radius-xs)',
   },
   {
     group: 'Omnibar',
@@ -277,7 +277,15 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     dark: 'var(--chrome-element-height)',
     light: 'var(--chrome-element-height)',
   },
-  length('Window controls', 'window-control-button-radius', 'Button radius', '999px', 0, 999, 1),
+  length(
+    'Window controls',
+    'window-control-button-radius',
+    'Button radius',
+    'var(--radius-full)',
+    0,
+    999,
+    1,
+  ),
   color(
     'Window controls',
     'window-control-button-background',
@@ -330,7 +338,15 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
       'calc((var(--window-control-disc-size) + var(--window-control-gap) - var(--window-control-button-width)) / 2)',
   },
   length('Window controls', 'window-control-disc-size', 'Disc size', '12px', 0, 48, 1),
-  length('Window controls', 'window-control-disc-radius', 'Disc radius', '999px', 0, 999, 1),
+  length(
+    'Window controls',
+    'window-control-disc-radius',
+    'Disc radius',
+    'var(--radius-full)',
+    0,
+    999,
+    1,
+  ),
   {
     group: 'Window controls',
     name: '--window-control-disc-hover-filter',
@@ -652,6 +668,41 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'var(--tab-border)',
   ),
   length('Tabs', 'tab-group-header-border-width', 'Group header border width', '0px', 0, 4, 1),
+  // Tab close button: one square token sizes both the button and its
+  // slot in DockviewTab, so the glyph pad (--density-tab-close-pad,
+  // per density) is inside the box and the uniform --tab-spacing gaps
+  // measure to the button edge. 0.875rem is the stock small glyph
+  // (--icon-size-sm at the default icon size); the pad absorbs icon
+  // token changes, as on every fixed-size icon button. Radius
+  // defaults to a disc; hover is the standard 10% highlight mix and
+  // pressed (the :active state, not a selected surface) a stronger
+  // mix — both paint only for that reason (index.css
+  // [data-tab-close-button]); at rest the button is transparent.
+  length(
+    'Tabs',
+    'tab-close-size',
+    'Tab close button size',
+    'calc(0.875rem + 2 * var(--density-tab-close-pad))',
+    0.75,
+    2,
+    0.0625,
+    'rem',
+  ),
+  length('Tabs', 'tab-close-radius', 'Tab close button radius', 'var(--radius-full)', 0, 999, 1),
+  color(
+    'Tabs',
+    'tab-close-hover-background',
+    'Tab close hover background',
+    'color-mix(in oklch, var(--highlight-color) 10%, transparent)',
+    'color-mix(in oklch, var(--highlight-color) 10%, transparent)',
+  ),
+  color(
+    'Tabs',
+    'tab-close-pressed-background',
+    'Tab close pressed background',
+    'color-mix(in oklch, var(--highlight-color) 24%, transparent)',
+    'color-mix(in oklch, var(--highlight-color) 24%, transparent)',
+  ),
   // Preview (ephemeral) tab label: stock italic, inherited weight and
   // colour, full opacity — set font-style normal to remove the slant.
   {

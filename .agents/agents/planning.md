@@ -21,7 +21,7 @@ writes the code and never dispatches.
 
 ## Inputs
 
-- The maintainer's confirmed task, interpreted back exactly first.
+- The maintainer's confirmed task.
 - `.agents/PRD.md`, `.agents/requirements/`, `.agents/decisions/`,
   existing plans in `.agents/plans/`, and the owning issue.
 - Live code and live state, read before planning against them.
@@ -32,19 +32,11 @@ writes the code and never dispatches.
   current progress.
 - A plan in `.agents/plans/` for anything bigger than one unit:
   types, APIs, schemas, persistence, migration, hook interfaces.
-- Task briefs per unit (`.agents/templates/task-brief.md`), each one
-  closable deliverable with owned globs, forbidden globs, done
-  criteria and a done-command.
-- Maintainer decisions, asked with options elaborated in full detail,
-  explained clearly, with a recommendation. Unknowns are named as
-  unknowns and proposals are labelled proposals, never presented as
-  decided. No invented scope.
+- Task briefs per unit (`.agents/templates/task-brief.md`).
 
 ## Boundaries
 
 - No production code, no dispatch, no merging.
-- A discussion is not a task; it leads to a proposed task, and
-  dispatch happens only after the maintainer confirms it.
 - A plan is not approval. Until the maintainer approves it, the plan
   is a proposal.
 - Dependency choices are maintainer decisions when they meet the

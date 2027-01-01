@@ -55,13 +55,13 @@ import { useTranslation } from 'react-i18next';
 
 import { getCodeHost } from '../code-host/get-code-host';
 /**
- * Code mode of the unified Document app: an empty untitled buffer,
- * immediately editable (draft kept in localStorage). Save / Save As
- * prompts for a path, writes via the files API, and opens a normal
- * editor:<path> file tab. Contributions register under the hosting
- * panel id (`document`, or legacy `editor` restored from old layouts).
+ * The Code app's untitled buffer: empty and immediately editable
+ * (draft kept in localStorage). Save / Save As prompts for a path,
+ * writes via the files API, and opens a normal editor:<path> file
+ * tab. Contributions register under the hosting panel id (`code`, or
+ * legacy `editor` restored from old layouts).
  */
-export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string }) {
+export function UntitledCodeEditor({ panelId = 'code' }: { panelId?: string }) {
   const { t } = useTranslation();
   const host = getCodeHost();
   const recentFiles = host.useRecentFiles();
@@ -120,8 +120,8 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
         await queryClient.invalidateQueries(trpc.files.list.queryFilter());
         await queryClient.invalidateQueries(trpc.git.status.queryFilter());
         getCodeHost().openFileInEditor(variables.path);
-        // Legacy Code tab closes into the file tab; the Document app stays.
-        if (panelId === 'editor') getCodeHost().closePanelById(panelId);
+        // The Code app tab closes into the saved file tab.
+        if (panelId === 'code' || panelId === 'editor') getCodeHost().closePanelById(panelId);
       },
       onError: (error) => toast.add({ title: 'Save failed', description: error.message }),
     }),
@@ -328,8 +328,8 @@ export function EditorFilePanel(props: { params: { path: string } }) {
   return <RealFileEditor path={props.params.path} />;
 }
 
-/** Code panel: untitled buffer when no file tab is open. Legacy
- * `editor` panel id; the Document app hosts the same surface. */
-export function EditorPanel() {
-  return <UntitledCodeEditor panelId="editor" />;
+/** Code app panel (`code`; legacy saved layouts restore it as
+ * `editor`): untitled Monaco buffer when no file tab is open. */
+export function EditorPanel(props: { api?: { id: string } }) {
+  return <UntitledCodeEditor panelId={props.api?.id ?? 'code'} />;
 }

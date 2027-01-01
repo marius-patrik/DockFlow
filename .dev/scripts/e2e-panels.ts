@@ -1,45 +1,81 @@
+import { PANEL_IDS, type PanelId } from '../../packages/lib/src/panel-ids';
+
 /**
  * Every implemented panel the signed-in e2e flow opens and probes.
- * Ids mirror PANEL_IDS in packages/lib/src/panel-ids.ts (unit test
- * enforces the two lists match, so a new panel cannot skip signed-in
- * verification); titles are the English panel/button names a user
- * clicks. `probe` is text the panel's own host must contain — the
- * shell, sidebar and tab strip carry every panel title, so body text
- * alone never proves a panel rendered (see `panelRenderVerdict`).
+ * Ids derive from PANEL_IDS in packages/lib/src/panel-ids.ts, so a new
+ * panel cannot skip signed-in verification: the title/probe records
+ * below are total over PanelId and fail typecheck until the new panel
+ * gets both. Titles are the English panel/button names a user clicks.
+ * `probe` is text the panel's own host must contain — the shell,
+ * sidebar and tab strip carry every panel title, so body text alone
+ * never proves a panel rendered (see `panelRenderVerdict`).
  */
 export interface E2ePanel {
-  id: string;
+  id: PanelId;
   title: string;
   probe: string;
 }
 
-export const E2E_PANELS: E2ePanel[] = [
-  { id: 'files', title: 'Explorer', probe: 'package.json' },
-  { id: 'git', title: 'Source Control', probe: 'Source Control' },
-  { id: 'github', title: 'Repository', probe: 'Repository' },
-  { id: 'flow', title: 'Diagram', probe: 'Diagram' },
-  { id: 'data', title: 'Database', probe: 'Database' },
-  { id: 'agent', title: 'Agent', probe: 'Agent' },
-  { id: 'browser', title: 'Browser', probe: 'Browser' },
-  { id: 'keychain', title: 'Keychain', probe: 'Keychain' },
-  { id: 'document', title: 'Document', probe: 'Document' },
-  { id: 'image', title: 'Image', probe: 'Image' },
-  { id: 'slide', title: 'Slide', probe: 'Slide' },
-  { id: 'sheet', title: 'Sheet', probe: 'Sheet' },
-  { id: 'illustrator', title: 'Vector', probe: 'Vector' },
-  { id: 'terminal', title: 'Terminal', probe: 'Terminal' },
-  { id: 'problems', title: 'Problems', probe: 'problems' },
-  { id: 'remote', title: 'Remote', probe: 'Remote' },
-  { id: 'blender', title: '3D', probe: '3D' },
-  { id: 'kicad', title: 'PCB', probe: 'PCB' },
-  { id: 'cad', title: 'CAD', probe: 'CAD' },
-  { id: 'music', title: 'Music', probe: 'Music' },
-  { id: 'video', title: 'Video', probe: 'Video' },
-  // One Settings app (issue #1859): the probe is a nav label from the
-  // unified app (Appearance/Layout editor are views inside it), so a
-  // blank panel cannot pass on the panel title alone.
-  { id: 'settings', title: 'Preferences', probe: 'Profiles & themes' },
-];
+const PANEL_TITLES: Record<PanelId, string> = {
+  files: 'Explorer',
+  git: 'Source Control',
+  github: 'Repository',
+  flow: 'Diagram',
+  data: 'Database',
+  agent: 'Agent',
+  browser: 'Browser',
+  keychain: 'Keychain',
+  document: 'Document',
+  code: 'Code',
+  image: 'Image',
+  slide: 'Slide',
+  sheet: 'Sheet',
+  illustrator: 'Vector',
+  terminal: 'Terminal',
+  problems: 'Problems',
+  remote: 'Remote',
+  blender: '3D',
+  kicad: 'PCB',
+  cad: 'CAD',
+  music: 'Music',
+  video: 'Video',
+  settings: 'Preferences',
+};
+
+const PANEL_PROBES: Record<PanelId, string> = {
+  files: 'package.json',
+  git: 'Source Control',
+  github: 'Repository',
+  flow: 'Diagram',
+  data: 'Database',
+  agent: 'Agent',
+  browser: 'Browser',
+  keychain: 'Keychain',
+  document: 'Document',
+  code: 'Code',
+  image: 'Image',
+  slide: 'Slide',
+  sheet: 'Sheet',
+  illustrator: 'Vector',
+  terminal: 'Terminal',
+  problems: 'problems',
+  remote: 'Remote',
+  blender: '3D',
+  kicad: 'PCB',
+  cad: 'CAD',
+  music: 'Music',
+  video: 'Video',
+  // The one Settings app probes its unified nav content: a nav label
+  // only that app owns, so a blank panel or the wrong surface cannot
+  // pass on the panel title alone.
+  settings: 'Profiles & themes',
+};
+
+export const E2E_PANELS: E2ePanel[] = PANEL_IDS.map((id) => ({
+  id,
+  title: PANEL_TITLES[id],
+  probe: PANEL_PROBES[id],
+}));
 
 /** DOM facts the e2e flow collects for one panel host. */
 export interface PanelRenderFacts {

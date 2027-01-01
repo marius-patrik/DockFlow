@@ -9,6 +9,8 @@ This file adds only layout classification; keep it short.
   suites, landing/branch/agent infrastructure and release
   generators, plus host-admin exceptions that run from a checkout
   (`.dev/scripts/AGENTS.md`).
+- `.dev/explorer/` — exhaustive client explorer (issue #1735):
+  registries, generation, oracle, sandbox, live frontier run.
 - `.dev/ops/` — deployment from a checkout: host scaffold,
   systemd templates, backup and tunnel (`.dev/ops/README.md`).
   It does not ship in the packaged server archive.

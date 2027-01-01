@@ -37,6 +37,10 @@ export default {
     notConnectedDescription:
       'Connect with a one-time device code (no OAuth app needed), or link GitHub from the account menu. Repositories, code, issues, pull requests, actions, releases and notifications all open here, in-app.',
     connect: 'Connect GitHub',
+    reconnect: 'Reconnect GitHub',
+    authorizationExpired: 'GitHub authorization expired',
+    authorizationExpiredDescription:
+      'Your GitHub authorization expired or was revoked. Reconnect with a one-time device code to load repositories again.',
     viaCli: 'via GitHub CLI',
     selectRepository: 'Select a repository',
     selectRepositoryDescription:

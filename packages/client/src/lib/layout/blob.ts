@@ -2,10 +2,7 @@
  * Layout blob load/reset + Dockview init wiring. Split from layout.ts.
  */
 
-import {
-  DOCUMENT_APP_MODE_KEY,
-  documentPathFromPanelId,
-} from '@dockflow/plugin-document/functions/document';
+import { documentPathFromPanelId } from '@dockflow/plugin-document/functions/document';
 import type { DockviewApi, DockviewReadyEvent, SerializedDockview } from 'dockview-react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
@@ -13,12 +10,13 @@ import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { rafCoalesce } from '@/lib/drag/raf-coalesce';
 import {
   BROWSER_PAGE_PREFIX,
+  DOCKVIEW_COMPONENT_NAMES,
   PANEL_IDS,
   type PanelId,
   SEARCH_EDITOR_PREFIX,
   TERMINAL_SESSION_PREFIX,
 } from '@/lib/layout/panel-ids';
-import { DOCKVIEW_COMPONENT_NAMES, panelTitle, pathFromPanelId } from '@/lib/layout/panel-registry';
+import { panelTitle, pathFromPanelId } from '@/lib/layout/panel-registry';
 import { parseLayoutHistory } from '@/lib/layout-history/parse-layout-history';
 import { LAYOUT_HISTORY_KEY } from '@/lib/layout-history/record-layout-snapshot';
 import { stepLayoutHistory } from '@/lib/layout-history/step-layout-history';
@@ -422,13 +420,8 @@ export function initLayout(event: DockviewReadyEvent) {
       // Legacy Chat start panel: renamed to Agent.
       openPanel('agent');
     } else if (startPanel === 'editor') {
-      // Legacy Code start panel: Document app in code mode.
-      try {
-        writeScopedMirror(DOCUMENT_APP_MODE_KEY, 'code');
-      } catch {
-        // ignore
-      }
-      openPanel('document');
+      // Legacy Code start panel: the Code app.
+      openPanel('code');
     } else if (
       typeof startPanel === 'string' &&
       startPanel !== 'none' &&

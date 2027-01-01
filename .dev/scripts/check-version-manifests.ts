@@ -10,8 +10,7 @@ import {
 
 /**
  * The version gate: every manifest carries the SAME version, and that
- * version is the one scheme — semver whose parts sum to the commit
- * count. Equality alone is not enough: a tree uniformly stamped with
+ * version is the one scheme — `0.1.<build>`, patch = commit count. Equality alone is not enough: a tree uniformly stamped with
  * the pre-unification release scheme (`0.0.<count>`) or with junk
  * would pass an equality check while shipping a version the Tauri
  * updater orders below every `0.1.<count>` bundle, so the legacy
@@ -30,16 +29,14 @@ export function checkVersionManifests(root: string): VersionManifestCheck {
   }
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(rootVersion);
   if (!match) {
-    problems.push(
-      `version ${rootVersion} is not semver x.y.z (parts must sum to the commit count)`,
-    );
+    problems.push(`version ${rootVersion} is not semver x.y.z (0.1.<build>)`);
   } else if (match[1] === '0' && match[2] === '0') {
     problems.push(
       `version ${rootVersion} is the pre-unification 0.0.<count> release scheme; ` +
-        'stamp the semver-sum scheme (bun run version:stamp)',
+        'stamp the 0.1.<build> scheme (bun run version:stamp)',
     );
-  } else if (Number(match[1]) + Number(match[2]) + Number(match[3]) <= 0) {
-    problems.push(`version ${rootVersion} parts sum to no commit count`);
+  } else if (Number(match[3]) <= 0) {
+    problems.push(`version ${rootVersion} carries no build number`);
   }
   const lockFile = path.join(root, 'bun.lock');
   if (existsSync(lockFile)) {

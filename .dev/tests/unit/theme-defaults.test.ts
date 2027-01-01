@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
-import { GENERATED_THEME_CSS_PATH, renderThemeDefaultsCss } from '../../scripts/generate-theme-css';
+import { GENERATED_THEME_CSS_PATH } from '../../scripts/generate-theme-css';
 
 const read = (file: string) => readFileSync(path.join(import.meta.dir, '../../..', file), 'utf8');
 
@@ -31,10 +31,7 @@ function blockVars(css: string, selector: string): Map<string, string> {
 }
 
 describe('CSS defaults generated from the registry (styling §A)', () => {
-  test('generator output equals the committed generated CSS', () => {
-    expect(read(GENERATED_THEME_CSS_PATH)).toBe(renderThemeDefaultsCss(THEME_VARIABLES));
-  });
-
+  // Generated-file freshness is asserted once, in theme-css-generation.test.ts.
   test(':root carries every dark default, .light only differing light values', () => {
     const css = read(GENERATED_THEME_CSS_PATH);
     const root = blockVars(css, ':root');

@@ -22,8 +22,12 @@ describe('canonical panel menu', () => {
     );
     expect(edgeHint.jsxUsages.some((tag) => tag.startsWith('PanelMenuContent'))).toBe(true);
     for (const surface of [groupHeader, edgeHint]) {
-      expect(surface.jsxTags.filter((tag) => tag === 'DropdownMenuContent')).toEqual([]);
-      expect(surface.jsxTags.filter((tag) => tag === 'DropdownMenuItem')).toEqual([]);
+      // Each surface owns exactly the menu shell + trigger; the
+      // content and rows are PanelMenuContent's alone.
+      expect(surface.jsxTags.filter((tag) => tag.startsWith('DropdownMenu'))).toEqual([
+        'DropdownMenu',
+        'DropdownMenuTrigger',
+      ]);
       expect(surface.stringLiterals.filter((value) => /^w-\d+$/.test(value))).toEqual([]);
     }
   });
@@ -31,6 +35,8 @@ describe('canonical panel menu', () => {
   test('panel picker is a section of the canonical menu, not a renderer', () => {
     const picker = structure('packages/client/src/components/PanelPickerItems.tsx');
     expect(picker.identifiers).toContain('panelPickerSection');
-    expect(picker.jsxTags.filter((tag) => tag === 'DropdownMenuItem')).toEqual([]);
+    // The picker builds section data; its only rendered element is
+    // each panel's icon — rows render in PanelMenuContent.
+    expect(picker.jsxTags).toEqual(['Icon']);
   });
 });

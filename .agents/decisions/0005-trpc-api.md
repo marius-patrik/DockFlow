@@ -9,7 +9,7 @@ Client and Bun server are both TypeScript; the API surface is large (files, git,
 
 ## Decision
 
-tRPC 11 (fetch adapter on Bun) + TanStack Query client; owner-scoped procedures; plain HTTP/WS only where tRPC doesn't fit (chat streaming, terminal WS, ACP SSE, browser transport/wisp, Assistant bridge polling).
+tRPC 11 (fetch adapter on Bun) + TanStack Query client; owner-scoped procedures; plain HTTP/WS only where tRPC doesn't fit (chat streaming, terminal WS, ACP SSE, browser transport/wisp).
 
 ## Consequences
 

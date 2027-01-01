@@ -167,9 +167,9 @@
   --main-background: var(--background);
   --main-foreground: var(--foreground);
   --main-border: var(--border);
-  --main-radius: 0.75rem;
+  --main-radius: calc(var(--radius) + 2px);
   --main-inset: 4px;
-  --floating-radius: 0.75rem;
+  --floating-radius: calc(var(--radius) + 2px);
   --titlebar-background: var(--shell-background);
   --titlebar-foreground: var(--shell-foreground);
   --statusbar-background: var(--shell-background);
@@ -369,6 +369,9 @@
   /* Shell */
   --sidebar-header-height: 24px;
   --sidebar-header-font-size: 12px;
+  --inspector-section-gap: 0.5rem;
+  --inspector-row-gap: 0.5rem;
+  --inspector-label-font-size: 0.75rem;
   --sidebar-min-width: 180px;
   --sidebar-max-width: 480px;
   --sidebar-footer-height: var(--chrome-element-height);
@@ -396,7 +399,7 @@
   --tree-row-height-compact: calc(var(--density-row-height) * 0.75);
   --tree-row-font-size: 0.875rem;
   --tree-row-font-size-compact: 0.8125rem;
-  --tree-row-radius: 0.375rem;
+  --tree-row-radius: var(--radius-sm);
   --tree-row-gap: 0.375rem;
   --tree-row-padding-x: 0.5rem;
   --tree-guide-color: var(--sidebar-border);
@@ -406,6 +409,8 @@
   --secondary-panel-default-width: 320px;
   --secondary-sidebar-default-width: 280px;
   --secondary-panel-min-size: 96px;
+  --panel-min-width: 240px;
+  --panel-min-height: 160px;
   --secondary-panel-max-size: 0px;
   --sash-line-width: 2px;
   --sash-hit-extent: 12px;
@@ -425,12 +430,14 @@
   --panel-sidebar-handle-width: 6px;
   --panel-sidebar-handle-background: transparent;
   --panel-sidebar-handle-hover-background: var(--ring);
+  /* Image */
+  --image-tool-rail-width: 4rem;
   /* Dock */
   --dock-background: var(--popover);
   --dock-foreground: var(--popover-foreground);
   --dock-border: var(--border);
   --dock-border-width: 1px;
-  --dock-radius: 1rem;
+  --dock-radius: calc(var(--radius) + 6px);
   --dock-padding: var(--shell-spacing);
   --dock-gap: var(--shell-spacing);
   --dock-blur: 12px;
@@ -441,7 +448,7 @@
   --dock-indicator-size: 4px;
   --dock-separator: var(--border);
   --pinned-hover-width: 224px;
-  --pinned-hover-radius: 0.75rem;
+  --pinned-hover-radius: calc(var(--radius) + 2px);
   --pinned-hover-padding: 8px;
   --pinned-hover-gap: 8px;
   --pinned-hover-thumbnail-height: 96px;
@@ -465,7 +472,7 @@
   --setup-row-next-background: transparent;
   --setup-row-next-border: transparent;
   --setup-chip-size: 2.25rem;
-  --setup-chip-radius: 999px;
+  --setup-chip-radius: var(--radius-full);
   --setup-chip-background: var(--muted);
   --setup-chip-foreground: color-mix(in oklch, var(--foreground) 85%, transparent);
   --setup-chip-done-background: var(--primary);
@@ -504,7 +511,7 @@
   --palette-row-min-height: 0px;
   --palette-row-padding-x: 0.5rem;
   --palette-row-padding-y: var(--density-list-pad-y);
-  --palette-radius: var(--dialog-radius, 0.75rem);
+  --palette-radius: var(--dialog-radius);
   --palette-shadow: var(--dialog-shadow, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
   --palette-group-header-padding-x: 0.5rem;
   --palette-group-header-padding-y: 0.375rem;
@@ -515,7 +522,7 @@
   --palette-shortcut-color: var(--muted-foreground);
   --palette-shortcut-font-size: var(--text-caption);
   --palette-shortcut-background: transparent;
-  --palette-shortcut-radius: 0.25rem;
+  --palette-shortcut-radius: var(--radius-xs);
   --palette-shortcut-padding-x: 0px;
   --search-clear-size: 1.25rem;
   /* Window manager */
@@ -537,7 +544,7 @@
   --window-control-cluster-align-self: center;
   --window-control-button-width: var(--chrome-element-height);
   --window-control-button-height: var(--chrome-element-height);
-  --window-control-button-radius: 999px;
+  --window-control-button-radius: var(--radius-full);
   --window-control-button-background: transparent;
   --window-control-button-hover-background: transparent;
   --window-control-close-hover-background: transparent;
@@ -546,7 +553,7 @@
   --window-control-close-hover-foreground: var(--window-control-glyph-foreground);
   --window-control-button-margin-inline: calc((var(--window-control-disc-size) + var(--window-control-gap) - var(--window-control-button-width)) / 2);
   --window-control-disc-size: 12px;
-  --window-control-disc-radius: 999px;
+  --window-control-disc-radius: var(--radius-full);
   --window-control-disc-hover-filter: brightness(1.1);
   --window-control-disc-active-filter: brightness(0.92);
   --window-control-disc-shadow: inset 0 0 0 1px oklch(0 0 0 / 14%), inset 0 1px 0 oklch(1 0 0 / 28%);
@@ -600,6 +607,10 @@
   --tab-group-header-foreground: var(--tab-foreground);
   --tab-group-header-border: var(--tab-border);
   --tab-group-header-border-width: 0px;
+  --tab-close-size: calc(0.875rem + 2 * var(--density-tab-close-pad));
+  --tab-close-radius: var(--radius-full);
+  --tab-close-hover-background: color-mix(in oklch, var(--highlight-color) 10%, transparent);
+  --tab-close-pressed-background: color-mix(in oklch, var(--highlight-color) 24%, transparent);
   --tab-preview-font-style: italic;
   --tab-preview-font-weight: inherit;
   --tab-preview-foreground: inherit;
@@ -714,10 +725,10 @@
   --breadcrumb-item-padding-x: 4px;
   --breadcrumb-item-radius: var(--radius-sm);
   /* Terminal */
-  --terminal-background: #0a0a0a;
-  --terminal-foreground: #e5e5e5;
-  --terminal-cursor: #e5e5e5;
-  --terminal-selection: #ffffff33;
+  --terminal-background: var(--background);
+  --terminal-foreground: var(--foreground);
+  --terminal-cursor: var(--highlight-color);
+  --terminal-selection: var(--selection);
   --terminal-black: #000000;
   --terminal-red: #cd3131;
   --terminal-green: #0dbc79;
@@ -769,13 +780,17 @@
   --mermaid-note-text: #333333;
   --mermaid-error-background: #552222;
   --mermaid-error-text: #ffcccc;
+  --diagram-rail-width: 5.5rem;
   /* Shape */
   --radius: 0.625rem;
+  --radius-xs: max(0px, calc(var(--radius) - 6px));
   --radius-sm: max(0px, calc(var(--radius) - 4px));
   --radius-md: max(0px, calc(var(--radius) - 2px));
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
   --radius-full: 999px;
   --menu-radius: var(--radius-lg);
   --menu-padding: calc(var(--density-pad-x) * 0.4);
@@ -808,6 +823,8 @@
   --icon-size-lg: calc(var(--icon-size) * 1.25);
   /* Transient */
   --menu-row-min-height: 0px;
+  --context-menu-min-width: 15rem;
+  --context-menu-max-width: 24rem;
   --menu-row-padding-x: var(--density-menu-item-pad-x);
   --menu-row-padding-y: var(--density-menu-item-pad-y);
   --menu-row-gap: var(--density-gap);
@@ -833,12 +850,12 @@
   --tooltip-arrow-size: 0.625rem;
   --tooltip-kbd-background: color-mix(in srgb, var(--background) 14%, transparent);
   --tooltip-kbd-border: color-mix(in srgb, var(--background) 24%, transparent);
-  --tooltip-kbd-radius: 0.25rem;
+  --tooltip-kbd-radius: var(--radius-xs);
   --tooltip-kbd-padding-x: 0.3125rem;
   --tooltip-kbd-padding-y: 0.0625rem;
   --tooltip-kbd-font-size: 0.625rem;
   --toast-width: 24rem;
-  --toast-radius: 1rem;
+  --toast-radius: calc(var(--radius) + 6px);
   --toast-shadow: var(--shadow-lg);
   --toast-padding: 1rem;
   --toast-gap: 0.75rem;
@@ -863,7 +880,7 @@
   --form-set-gap: 1rem;
   --form-content-gap: 0.125rem;
   --checkbox-size: 1rem;
-  --checkbox-radius: 4px;
+  --checkbox-radius: var(--radius-xs);
   --checkbox-checked-background: var(--primary);
   --checkbox-checked-foreground: var(--primary-foreground);
   --switch-width: 32px;
@@ -965,7 +982,7 @@
   --tooltip-max-width: 20rem;
   --scrollbar-width: 10px;
   --scrollbar-hover-width: 12px;
-  --scrollbar-thumb-radius: 999px;
+  --scrollbar-thumb-radius: var(--radius-full);
   --link-color: var(--primary);
   --link-hover-color: var(--dockflow-accent-hover);
   --link-underline-offset: 2px;
@@ -982,7 +999,7 @@
   /* States */
   --drop-indicator-background: var(--accent);
   --dirty-indicator-size: 0.5rem;
-  --dirty-indicator-radius: 999px;
+  --dirty-indicator-radius: var(--radius-full);
   --dirty-indicator-rotation: 0deg;
   --status-error-background: color-mix(in oklch, var(--destructive) 10%, var(--card));
   --status-error-foreground: color-mix(in oklch, var(--destructive) 45%, var(--foreground));
@@ -1024,6 +1041,8 @@
   --density-sidebar-pad: 0.5rem;
   --density-card-spacing: 1rem;
   --density-card-spacing-sm: 0.75rem;
+  --card-grid-min-width: 15rem;
+  --list-label-column-width: 11rem;
   --density-check-size: 1rem;
   --density-tab-pad-x: 0.5rem;
   --density-tab-gap: 0.375rem;
@@ -1054,13 +1073,13 @@
   --agent-font-size: 0.875rem;
   --agent-line-height: var(--leading-prose);
   --agent-user-bubble-background: color-mix(in oklch, var(--primary) 20%, transparent);
-  --agent-user-bubble-radius: 1rem;
+  --agent-user-bubble-radius: calc(var(--radius) + 6px);
   --agent-user-bubble-padding-x: 0.875rem;
   --agent-user-bubble-padding-y: 0.625rem;
   --agent-user-bubble-max-width: 85%;
   --agent-composer-background: var(--background);
   --agent-composer-border: var(--border);
-  --agent-composer-radius: 1rem;
+  --agent-composer-radius: calc(var(--radius) + 6px);
   --agent-composer-shadow: none;
   --agent-composer-font-size: 0.875rem;
   --agent-sidebar-width: 240px;
@@ -1072,7 +1091,7 @@
   --agent-main-radius: 0px;
   --agent-main-margin: 0px;
   --agent-row-height: 1.75rem;
-  --agent-row-radius: 0.375rem;
+  --agent-row-radius: var(--radius-sm);
   --agent-row-font-size: 0.875rem;
   /* Setup */
   --setup-title-size: 1.375rem;
@@ -1153,10 +1172,6 @@
   --search-match-background: #f8c9ab;
   --editor-find-match-background: #a8ac94;
   /* Terminal */
-  --terminal-background: #ffffff;
-  --terminal-foreground: #171717;
-  --terminal-cursor: #171717;
-  --terminal-selection: #00000022;
   --terminal-green: #00bc00;
   --terminal-yellow: #949800;
   --terminal-blue: #0451a5;

@@ -46,6 +46,7 @@ import {
 } from '@/lib/clipboard';
 import { contextGroupLabel } from '@/lib/context-group-label';
 import { contextGroupOrder } from '@/lib/context-group-order';
+import { contextMenuSectionsForContext } from '@/lib/context-menu-config';
 import type { ContextTarget, MenuContext } from '@/lib/context-target';
 import { customizeContextActions } from '@/lib/customize-context-actions';
 import { dedupeContributionActions } from '@/lib/dedupe-contribution-actions';
@@ -529,77 +530,11 @@ export function GlobalContextMenu({
     }
   };
 
-  const canonicalSections: Record<string, string[]> = {
-    input: ['target', 'send-to', 'provider-extras', 'clipboard', 'shell-element', 'target-groups'],
-    editor: [
-      'target',
-      'send-to',
-      'provider-extras',
-      'clipboard',
-      'primary',
-      'find-in-files',
-      'target-groups',
-      'contributions',
-      'panel',
-      'window',
-      'layout',
-      'view',
-      'app',
-    ],
-    tab: [
-      'target',
-      'send-to',
-      'provider-extras',
-      'primary',
-      'clipboard',
-      'shell-element',
-      'target-groups',
-      'contributions',
-      'panel',
-      'window',
-      'layout',
-      'view',
-      'app',
-    ],
-    generic: [
-      'edit-layout',
-      'target',
-      'send-to',
-      'provider-extras',
-      'primary',
-      'clipboard',
-      'shell-element',
-      'target-groups',
-      'contributions',
-      'panel',
-      'window',
-      'layout',
-      'view',
-      'app',
-    ],
-    chrome: [
-      'edit-layout',
-      'target',
-      'send-to',
-      'provider-extras',
-      'primary',
-      'clipboard',
-      'shell-element',
-      'target-groups',
-      'contributions',
-      'panel',
-      'window',
-      'layout',
-      'view',
-      'app',
-    ],
-  };
-
   const renderedSections = menu
     ? resolveContextMenuSections(
         targetScope,
         menuConfig,
-        canonicalSections[menu.context] ?? canonicalSections.generic ?? [],
+        contextMenuSectionsForContext(menu.context),
       )
         .map((section) => ({ id: section.id, node: sectionNode(section.id, section.root) }))
         .filter((section) => section.node !== null)
@@ -614,7 +549,7 @@ export function GlobalContextMenu({
     >
       {menu ? (
         <DropdownMenuContent
-          className="w-max min-w-60 max-w-(--available-width)"
+          className="w-max min-w-(--context-menu-min-width) max-w-[min(var(--context-menu-max-width),var(--available-width))]"
           side="bottom"
           align="start"
           sideOffset={0}

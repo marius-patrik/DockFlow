@@ -8,7 +8,7 @@ only; this file is the contract the code is built against.
 Anything the maintainer is looking at in Dockflow reaches an agent in one action:
 editor selection, file, git diff, terminal output, DB result, browser page,
 diagram, document selection. One "Send to …" surface routes context to the
-Chat tab (LiteLLM models), the Assistant bridge conversation, or an ACP agent
+Chat tab (LiteLLM models), the Assistant conversation, or an ACP agent
 session. The same loop closes on the way out: Source Control creates pull
 requests, shows PR status/checks, and branches from issues, so work an
 agent produces lands as a reviewable PR without leaving Dockflow.
@@ -74,7 +74,7 @@ Rules:
   explains why in its tooltip.
 - Items render to one canonical markdown block per item (header line with
   label + ref, fenced body) in `renderContextItems()` on the server; the
-  Chat UI chip preview, Assistant bridge text, and ACP prompt all use that
+  Chat UI chip preview, Assistant message text, and ACP prompt all use that
   exact rendering, so every consumer sees identical context.
 
 ### 2. Producers — capture hooks
@@ -127,7 +127,7 @@ export function captureContext(target: ContextTarget): Promise<ContextItem[]>;
   markdown). The maintainer types the instruction and picks the destination:
   current conversation, new Chat conversation (model picker), Assistant, or
   an ACP agent (existing session or new). Destination defaults to the
-  last used; Assistant is first when the bridge is available.
+  last used; Assistant is first when the Assistant is available.
 - `@` in the composer opens file mention search (ripgrep-backed file
   list, same source as omnibar Code mode); selecting inserts a `file`
   item chip. `@selection`, `@diff`, `@terminal`, `@page` insert the
@@ -157,7 +157,7 @@ context.send({
   `data-context` part) to the conversation, then dispatches per kind:
   - `chat`: existing `POST /api/chat` streaming path with the rendered
     context prepended to the user turn.
-  - `assistant`: existing bridge inbox file; `text` = instruction + rendered
+  - `assistant`: persisted conversation message; text = instruction + rendered
     context; bridge protocol gains an optional `context` array field
     (additive; Assistant reads items structurally when present).
   - `acp`: existing `acp.prompt` with rendered context as the prompt
