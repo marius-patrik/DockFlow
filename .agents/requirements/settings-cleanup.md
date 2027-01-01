@@ -4,7 +4,7 @@ Preserved contract detail (former plan: settings-cleanup.md; disposition: preser
 
 Status: implemented. This file is the contract code links to for <!-- req:settings-cleanup-0003 -->
 section grouping, key aliases and dead-key removal; current settings
-behaviour lives in `.agents/notes/requirements/settings.md`.
+behaviour lives in `.agents/requirements/settings.md`.
 
 ## Contract <!-- req:settings-cleanup-0004 -->
 
