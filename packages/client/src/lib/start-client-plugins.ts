@@ -24,6 +24,7 @@ export async function startClientPlugins(): Promise<PluginIndexDiagnostic[]> {
     links: [
       httpBatchLink({
         url: endpointUrl('/api/trpc'),
+        maxURLLength: 2000,
         fetch: (input, init) => {
           if (!init) return endpointFetch(input);
           const { signal, ...rest } = init;

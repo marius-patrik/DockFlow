@@ -418,11 +418,16 @@ try {
           .map((el) => {
             const button = el as HTMLButtonElement;
             const panel = button.closest<HTMLElement>('[data-panel-id]');
-            const scope = panel
-              ? ('panel' as const)
-              : button.closest('[data-shell-element="toolbar-actions"]')
-                ? ('toolbar' as const)
-                : ('shell' as const);
+            // Sidebar file tree is the Explorer surface in shell
+            // chrome, not shell chrome itself: scope it to the
+            // files panel so other shards do not re-open every file.
+            const fileTree = !panel && button.closest('[data-shell-element="file-tree"]');
+            const scope =
+              panel || fileTree
+                ? ('panel' as const)
+                : button.closest('[data-shell-element="toolbar-actions"]')
+                  ? ('toolbar' as const)
+                  : ('shell' as const);
             return {
               label: (
                 button.getAttribute('aria-label') ??
@@ -438,7 +443,11 @@ try {
               visible: true,
               smokeOptOut: button.dataset.smoke === 'skip',
               scope,
-              ...(panel?.dataset.panelId ? { panelId: panel.dataset.panelId } : {}),
+              ...(panel?.dataset.panelId
+                ? { panelId: panel.dataset.panelId }
+                : fileTree
+                  ? { panelId: 'files' }
+                  : {}),
             };
           }),
       )
@@ -482,13 +491,16 @@ try {
                 .slice(0, 80);
               if (text !== want.label) return false;
               const panel = button.closest<HTMLElement>('[data-panel-id]');
-              const scope = panel
-                ? 'panel'
-                : button.closest('[data-shell-element="toolbar-actions"]')
-                  ? 'toolbar'
-                  : 'shell';
+              const fileTree = !panel && button.closest('[data-shell-element="file-tree"]');
+              const scope =
+                panel || fileTree
+                  ? 'panel'
+                  : button.closest('[data-shell-element="toolbar-actions"]')
+                    ? 'toolbar'
+                    : 'shell';
               if (scope !== want.scope) return false;
-              if (want.scope === 'panel' && panel?.dataset.panelId !== want.panelId) return false;
+              const panelId = panel?.dataset.panelId ?? (fileTree ? 'files' : undefined);
+              if (want.scope === 'panel' && panelId !== want.panelId) return false;
               return (
                 button.offsetParent !== null &&
                 !button.disabled &&

@@ -617,7 +617,15 @@ export function SketchSection({
             disabled={!sketch || entities.length === 0}
             onClick={() =>
               setSketchFields({
-                constraints: [...constraints, ...autoDimension(entities, constraints)],
+                // Server schema caps sketch constraints at 10000;
+                // appending past it makes every save fail validation.
+                constraints: [
+                  ...constraints,
+                  ...autoDimension(entities, constraints).slice(
+                    0,
+                    Math.max(0, 10_000 - constraints.length),
+                  ),
+                ],
               })
             }
           >
@@ -632,7 +640,9 @@ export function SketchSection({
               setSketchFields({
                 constraints: [
                   ...constraints,
-                  ...inferConstraints(entities, { existing: constraints }).map((i) => i.constraint),
+                  ...inferConstraints(entities, { existing: constraints })
+                    .slice(0, Math.max(0, 10_000 - constraints.length))
+                    .map((i) => i.constraint),
                 ],
               })
             }

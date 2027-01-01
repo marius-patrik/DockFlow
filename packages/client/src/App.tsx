@@ -947,6 +947,9 @@ function AppProviders() {
       links: [
         httpBatchLink({
           url: endpointUrl('/api/trpc'),
+          // Default is Infinity: with many editor tabs open the
+          // batched GET URL exceeds server header limits (431).
+          maxURLLength: 2000,
           // FetchEsque's signal is `AbortSignal | undefined`; RequestInit's is
           // `AbortSignal | null` — drop an absent signal instead of passing it.
           fetch: (input, init) => {

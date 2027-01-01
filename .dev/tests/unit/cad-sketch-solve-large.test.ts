@@ -174,7 +174,7 @@ describe('cad panel-grown sketch dimension generation stays bounded', () => {
         return typeof c.a === 'number'
           ? `${c.kind}:${[c.a, c.b as number].sort((x, y) => x - y).join(',')}`
           : `${c.kind}:${[ref(c.a as never), ref(c.b as never)].sort().join(',')}`;
-      if ('point' in c) return `${c.kind}:${ref(c.point)}:${c.entity}`;
+      if ('point' in c) return `${c.kind}:${ref(c.point)}:${'entity' in c ? c.entity : ''}`;
       return `${c.kind}:${'entity' in c ? c.entity : ''}`;
     });
     expect(new Set(keys).size).toBe(keys.length);

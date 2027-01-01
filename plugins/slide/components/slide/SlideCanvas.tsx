@@ -120,7 +120,7 @@ export function SlideCanvas(props: SlideCanvasProps) {
       className="relative w-full shadow-lg"
       style={{
         aspectRatio: `${deck.widthIn} / ${deck.heightIn}`,
-        background: target.background,
+        backgroundColor: target.background,
         backgroundImage:
           interactive && showGrid
             ? 'linear-gradient(to right, rgba(128,128,128,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(128,128,128,0.18) 1px, transparent 1px)'
