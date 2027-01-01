@@ -39,6 +39,7 @@ describe('menubar never wraps or overlaps (#1825)', () => {
         ),
       },
     });
+    if (!parsed) throw new Error('saved layout must parse');
     const menubar = parsed.regions.titlebar.find((instance) => instance.elementId === 'menubar');
     expect(menubar?.flexShrink).toBe(0);
     const omnibar = parsed.regions.titlebar.find((instance) => instance.elementId === 'omnibar');
