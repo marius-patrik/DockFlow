@@ -1,0 +1,67 @@
+name: Task
+description: One bounded unit of work — goal, contract checklist, acceptance. One issue is one task.
+title: "[Task] "
+labels: ["Backlog"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        GitHub issues plus project status are the work list
+        (`.agents/skills/issue-planning.md`). One issue is one task;
+        split anything bigger. Do not include secrets, tokens, or
+        `.env` values.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What exists when this is done, in user-visible terms. Non-goals named too.
+    validations:
+      required: true
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Contract checklist
+      description: One row per deliverable; a PR binding names which rows it completes and which remain.
+      placeholder: |
+        - [ ] <row 1>
+        - [ ] <row 2>
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance
+      description: How each row is proven — test, command, canonical screenshot path, or live view.
+    validations:
+      required: true
+  - type: input
+    id: requirements
+    attributes:
+      label: Requirements reference
+      description: The `.agents/requirements/` file and row ids this task implements or updates.
+  - type: input
+    id: parent
+    attributes:
+      label: Parent / related issues
+      description: Parent programme or related issues, e.g. #123.
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Applied as the matching priority/p0..p3 label; exactly one priority label per issue.
+      options:
+        - priority/p0
+        - priority/p1
+        - priority/p2
+        - priority/p3
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: This is one task with a checkable acceptance contract, not a programme.
+          required: true
+        - label: This issue contains no secrets, tokens, or `.env` values.
+          required: true

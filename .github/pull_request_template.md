@@ -1,17 +1,29 @@
 ## Summary
 
-<!-- What changed and why. Link the owning GitHub issue.
+<!-- What changed and why.
 
-     Landing model: internal slices land through the integrator
-     (batch-merged into `dev`, pushed directly — `dev` is the
-     integration branch). PRs are for `dev` -> `main` promotion,
-     external contributions, and risky schema/auth/deps/gate
-     changes needing review. External PRs are never auto-merged
-     or batch-landed; the maintainer approves any outside PR. -->
+     Landing model (defined once in `.agents/skills/book-merge.md`):
+     finished work lands on `dev` only through a PR — this task's own
+     PR, or one book PR folding many finished branches. No direct
+     pushes or integrator batches. External PRs merge only with the
+     maintainer's approval and are never auto-merged. PR #886 must
+     not merge (dfconfig guardrail, `.agents/AGENTS.md`). -->
 
-- Issue:
 - Base branch: `dev` (promotion PRs: `main`)
 - Risk tier (`bun .dev/scripts/risk-tier.ts`, see `.agents/AGENTS.md`):
+
+## Binding
+
+<!-- One binding block per bound issue. A book PR repeats this block
+     per constituent issue and names its constituents and exact
+     counts. `Refs #n` does not bind. -->
+
+Advances #<issue> — or — Closes #<issue>
+
+- Completed by this PR:
+  - [x] <checklist row>
+- Remaining after this PR:
+  - [ ] <checklist row, or "none — Closes">
 
 ## Scope
 
@@ -27,20 +39,20 @@
 - [ ] Targeted tests: `bun test <path>`
 - [ ] `bun run lint` / format on touched files
 - [ ] Code review complete
-- [ ] Contract complete (requirements and owning issue checklist
-      match what this PR actually delivers; remaining rows named)
-- [ ] Ready to merge: contract complete above and CI green on this
-      exact head, mergeable and not behind base. Until both hold
-      this PR stays a draft — ready means ready to merge, not
-      ready for review (`.agents/skills/branch-and-stack.md`).
-- [ ] UI change: screenshots attached (the PR screenshots workflow
-      posts them for same-repo heads; attach manually otherwise),
-      or marked not verified live
-- [ ] UI change: screenshots reviewed (looked at the rendered
-      result, not just attached; defects found are fixed or named)
-- [ ] Owning GitHub issue updated in this change (plan/acceptance/progress)
-- [ ] Docs updated in this change (`README.md` / `.agents/AGENTS.md` /
-      `.agents/requirements/`, owning GitHub issue) where behaviour, architecture, or conventions changed
+- [ ] Ready to merge under the one definition in
+      `.agents/skills/branch-and-stack.md` (contract complete,
+      exact-head CI green, mergeable and not behind base, review
+      complete, screenshots reviewed where UI changed). Until it
+      holds, this PR stays a draft and bound issues stay In Progress.
+- [ ] UI change: canonical screenshots current at
+      `.dev/screenshots/<surface-id>.png` for every changed surface
+      (named here), landed before the exact-head CI run, and
+      reviewed — or marked not verified live
+- [ ] Owning GitHub issue updated in this change (plan/acceptance/progress,
+      checklist rows completed vs remaining matching the binding above)
+- [ ] Docs updated in this change (`.agents/PRD.md` / `.agents/AGENTS.md` /
+      `.agents/requirements/`, owning GitHub issue) where behaviour,
+      architecture, or conventions changed
 - [ ] No secrets, tokens, or `.env` values in the diff
 - [ ] Licence: my contribution is licensed under AGPL-3.0-only, the
       same licence as Dockflow itself (see `LICENSE`; inbound =
@@ -51,4 +63,6 @@
 
 ## Notes
 
-<!-- Risks, follow-ups, decisions needed. No secrets, tokens, or `.env` values. -->
+<!-- Risks, follow-ups, decisions needed (one at a time, context first,
+     Draft decision issue — `.agents/skills/decision-asking.md`).
+     No secrets, tokens, or `.env` values. -->

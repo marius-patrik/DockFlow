@@ -1,7 +1,7 @@
 name: Question
 description: Ask how something works or how to do something in Dockflow.
 title: "[Question] "
-labels: ["question"]
+labels: ["question", "Backlog"]
 body:
   - type: markdown
     attributes:
