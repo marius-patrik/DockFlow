@@ -63,17 +63,60 @@ children = {}  # name -> (proc, spawned_at, dir)
 pending_deletes = set()  # instance dirs whose delete has not succeeded yet
 _deleting = set()  # dirs with a delete thread already running
 _delete_lock = threading.Lock()
+# Bounded file-heavy concurrency: unbounded delete threads plus
+# parallel copytree spawns exhaust the fd limit and thrash the
+# disk (Mac 2027-01-01: EMFILE on every spawn/delete, autoscaler
+# itself at 80% CPU). Two deletes, four spawns at a time.
+_delete_sem = threading.Semaphore(2)
+_spawn_sem = threading.Semaphore(4)
 
 
 def instances_dir():
     return os.path.join(os.path.dirname(TEMPLATE.rstrip("/\\")), "runner-instances")
 
 
-def _chmod_and_retry(func, path, _exc):
+def raise_nofile(target=8192):
+    """Raise the open-file soft limit (returns the new soft limit).
+
+    launchd gives agents/daemons a 256 soft limit; parallel
+    copytree spawns + delete threads then fail every spawn and
+    delete with EMFILE — measured on the Mac 2027-01-01: 0
+    runners online, 138 instance dirs, autoscaler at 80% CPU
+    retrying deletes. The plist also sets SoftResourceLimits;
+    this covers systemd/shell launches with a low limit too."""
+    if WINDOWS:
+        return None
+    try:
+        import resource
+        soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+        want = min(target, hard) if hard > 0 else target
+        if soft < want:
+            resource.setrlimit(resource.RLIMIT_NOFILE, (want, hard))
+            soft = want
+        return soft
+    except Exception:
+        return None
+
+
+def _chmod_and_retry(func, path, exc):
     # Windows read-only files (git objects) refuse unlink until the
-    # read-only bit is cleared.
-    os.chmod(path, stat.S_IRWXU)
-    func(path)
+    # read-only bit is cleared. Only unlink-family funcs can be
+    # retried as func(path): pre-3.12 rmtree also reports os.open /
+    # os.listdir failures here, and calling those with one arg
+    # raised TypeError ("open() missing required argument 'flags'",
+    # Mac log 2027-01-01) masking the real error. For those, clear
+    # the bit and re-raise the original so delete_instance retries
+    # the whole tree.
+    try:
+        os.chmod(path, stat.S_IRWXU)
+    except OSError:
+        pass
+    if func in (os.remove, os.rmdir, getattr(os, "unlink", None)):
+        func(path)
+        return True
+    if exc is not None:
+        raise exc
+    return False
 
 
 def delete_instance(dest, attempts=5, delay=1.0):
@@ -99,7 +142,7 @@ def delete_instance(dest, attempts=5, delay=1.0):
             if sys.version_info >= (3, 12):
                 shutil.rmtree(dest, onexc=_chmod_and_retry)
             else:
-                shutil.rmtree(dest, onerror=lambda f, p, _e: _chmod_and_retry(f, p, None))
+                shutil.rmtree(dest, onerror=lambda f, p, e: _chmod_and_retry(f, p, e[1]))
         except Exception as e:
             print(f"delete {dest} attempt {attempt + 1}/{attempts} failed: {e}",
                   flush=True)
@@ -124,7 +167,9 @@ def queue_delete(dest):
 
     def run():
         try:
-            if delete_instance(dest):
+            with _delete_sem:
+                deleted = delete_instance(dest)
+            if deleted:
                 with _delete_lock:
                     pending_deletes.discard(dest)
                 print(f"deleted instance dir {dest}", flush=True)
@@ -211,6 +256,12 @@ RESERVE_CPU = int(_host_cfg.get("reserveCpu", 2))
 # Canonical density lives in config.json dynamic; hardcoding it here
 # was a second definition that drifted from the documented value.
 RUNNERS_PER_CPU = int(_cfg.get("dynamic", {}).get("runnersPerRemainingCpu", 2))
+# Disk reserve floor (canonical config dynamic.minFreeDiskGb):
+# desktop C: filled to full 2027-01-01 while CPU/RAM gates still
+# allowed spawns — each ephemeral copies the template and checks
+# out the repo plus node_modules, so free disk is a spawn gate
+# of its own, checked per poll and again before each copytree.
+MIN_FREE_DISK_GB = float(_cfg.get("dynamic", {}).get("minFreeDiskGb", 20))
 RESERVE_RAM_GB = float(_host_cfg.get("reserveRamGb", 3))
 RESERVE_FOR = _host_cfg.get("reserveFor", "agents/app")
 _STATE = pathlib.Path(__file__).parent / ".measured-runner-ram.json"
@@ -313,8 +364,23 @@ def load_signal(platform=None):
         return None
 
 
+def free_disk_gb(path=None):
+    """Free GiB on the volume holding runner instances, or None.
+
+    Measured at the instances parent (the volume spawns actually
+    fill; desktop C: full 2027-01-01), falling back to the
+    template parent before instances exist. None = unmeasurable,
+    which does not block (same contract as avail RAM)."""
+    target = path or os.path.dirname(instances_dir())
+    try:
+        return shutil.disk_usage(target).free / 1024**3
+    except Exception:
+        return None
+
+
 def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count,
-                 measured_ram_gb=None, reserve_cpu=None, reserve_ram_gb=None):
+                 measured_ram_gb=None, reserve_cpu=None, reserve_ram_gb=None,
+                 disk_free_gb=None, min_free_disk_gb=None):
     """Runners to spawn this poll (pure; unit-tested).
 
     Reserve agents/app first: CI slots = 2*(cpu - reserve_cpu), IO-bound oversubscription.
@@ -322,12 +388,16 @@ def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count,
     whole CPU; VM measured load1 ~49/4cpu agents, avail 1.9GiB).
     RAM above reserve at measured runner-tree RSS; unmeasured
     hosts spawn at most one probe runner to measure, never an
-    estimated budget.
+    estimated budget. No spawn at or below the free-disk floor
+    (desktop C: filled full while CPU/RAM still allowed spawns).
     """
     want = queued - idle
     if want <= 0:
         return 0
     if load1 is not None and load1 > cpu_count:
+        return 0
+    floor = MIN_FREE_DISK_GB if min_free_disk_gb is None else min_free_disk_gb
+    if disk_free_gb is not None and disk_free_gb <= floor:
         return 0
     rc = RESERVE_CPU if reserve_cpu is None else reserve_cpu
     rr = RESERVE_RAM_GB if reserve_ram_gb is None else reserve_ram_gb
@@ -618,7 +688,7 @@ def host_running(all_runners):
                and r["name"].startswith(f"{HOST}-eph-"))
 
 def stale_spawn_budget(last_queued, idle, running, avail_gb, load1,
-                       cpu_count, measured_ram_gb=None):
+                       cpu_count, measured_ram_gb=None, disk_free_gb=None):
     """Spawn bound from last known queue while API is down (pure).
 
     Same reserve/density/RAM formula as a live poll, fed the
@@ -629,7 +699,8 @@ def stale_spawn_budget(last_queued, idle, running, avail_gb, load1,
     if not last_queued:
         return 0
     return spawn_budget(last_queued, idle, running, avail_gb, load1,
-                        cpu_count, measured_ram_gb)
+                        cpu_count, measured_ram_gb,
+                        disk_free_gb=disk_free_gb)
 
 
 # Last registration token fetched (valid ~1h): stale spawns
@@ -639,6 +710,21 @@ _token_cache = {}
 
 
 def spawn(use_cached_token=False):
+    with _spawn_sem:
+        _spawn(use_cached_token)
+
+
+def _spawn(use_cached_token=False):
+    # Per-spawn disk recheck: a batch approved by spawn_budget
+    # fills the volume as it copies, so later spawns in the same
+    # batch must stop at the floor instead of filling the disk
+    # the poll measured as merely low (desktop C: full).
+    free = free_disk_gb()
+    if free is not None and free <= MIN_FREE_DISK_GB:
+        print(f"disk gate: free_disk_gb={free:.1f} <= "
+              f"min_free_disk_gb={MIN_FREE_DISK_GB}; not spawning",
+              flush=True)
+        return
     name = f"{HOST}-eph-{uuid.uuid4().hex[:8]}"
     token = None
     if use_cached_token and _token_cache.get("token") \
@@ -660,9 +746,15 @@ def spawn(use_cached_token=False):
     for f in os.listdir(dest):
         if f.startswith((".runner", ".credentials")): os.remove(os.path.join(dest, f))
     cfg = os.path.join(dest, "config.cmd") if WINDOWS else "./config.sh"
-    r = subprocess.run([cfg, "--unattended", "--ephemeral", "--url", f"https://github.com/{REPO}",
-                        "--token", token, "--name", name, "--labels", LABEL, "--replace"],
-                       cwd=dest, capture_output=True, text=True, timeout=120)
+    try:
+        r = subprocess.run([cfg, "--unattended", "--ephemeral", "--url", f"https://github.com/{REPO}",
+                            "--token", token, "--name", name, "--labels", LABEL, "--replace"],
+                           cwd=dest, capture_output=True, text=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        # Never let the exception repr reach the log: it carries
+        # the registration token in argv (desktop log 2027-01-01).
+        print(f"config timed out {name} (300s, disk saturation?)", flush=True)
+        queue_delete(dest); return
     if r.returncode != 0:
         print(f"config failed {name}: {r.stdout[-300:]} {r.stderr[-300:]}", flush=True)
         queue_delete(dest); return
@@ -692,7 +784,89 @@ def reap(all_runners):
                 gh("-X", "DELETE", f"repos/{REPO}/actions/runners/{by_name[name]['id']}")
             queue_delete(dest); del children[name]
 
+_caffeinate = None
+
+
+def want_caffeinate(platform, running_children):
+    """Hold idle-sleep off only while runners work (pure; tested).
+
+    Patrik: the Mac is used automatically when it is on
+    (caffeine/open). The autoscaler must not set his power policy
+    while idle, but a job must not be slept mid-run when Caffeine
+    is closed: caffeinate -i runs exactly while children run."""
+    return platform == "darwin" and running_children > 0
+
+
+def manage_caffeinate():
+    global _caffeinate
+    running = sum(1 for proc, _b, _d in children.values() if proc.poll() is None)
+    if want_caffeinate(sys.platform, running):
+        if _caffeinate is None or _caffeinate.poll() is not None:
+            try:
+                _caffeinate = subprocess.Popen(["caffeinate", "-i"],
+                                               stdout=subprocess.DEVNULL,
+                                               stderr=subprocess.DEVNULL)
+                print(f"caffeinate -i on (children={running})", flush=True)
+            except Exception as e:
+                print(f"caffeinate failed: {e}", flush=True)
+    elif _caffeinate is not None and _caffeinate.poll() is None:
+        _caffeinate.terminate()
+        _caffeinate = None
+        print("caffeinate off (no children)", flush=True)
+
+
+def pid_alive(pid):
+    if not pid or pid == os.getpid():
+        return False
+    try:
+        if WINDOWS:
+            import ctypes
+            handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+            if handle:
+                ctypes.windll.kernel32.CloseHandle(handle)
+                return True
+            return False
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+def acquire_singleton(lock_path=None):
+    """One autoscaler per host, enforced by the autoscaler itself.
+
+    Stopping the desktop Scheduled Task killed the PowerShell
+    launcher but orphaned its python child, so two autoscalers
+    polled/spawned on one host (2027-01-01). Supervisor semantics
+    differ per OS; the lock beside the autoscaler does not.
+    Returns True when this process owns the lock."""
+    lock_path = lock_path or str(pathlib.Path(__file__).parent / ".autoscaler.lock")
+    for _ in range(2):
+        try:
+            fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+            return True
+        except FileExistsError:
+            try:
+                holder = int(pathlib.Path(lock_path).read_text().strip())
+            except Exception:
+                holder = None
+            if pid_alive(holder):
+                print(f"another autoscaler holds {lock_path} pid={holder}; exiting",
+                      file=sys.stderr, flush=True)
+                return False
+            try:
+                os.remove(lock_path)
+            except OSError:
+                return False
+    return False
+
+
 def main():
+    if not acquire_singleton():
+        return
+    print(f"nofile soft limit={raise_nofile()}", flush=True)
     print(f"autoscaler host={HOST} class={HOST_CLASS} capacity=dynamic cpu={CPU_COUNT} "
           f"reserve_cpu={RESERVE_CPU} reserve_ram_gb={RESERVE_RAM_GB} reserve_for={RESERVE_FOR} "
           f"measured_ram_gb={MEASURED_RAM_GB} total_ram_gb={_total_gb} label={LABEL}", flush=True)
@@ -715,7 +889,8 @@ def main():
             running = max(len(children), last_known["running"])
             want = stale_spawn_budget(
                 last_known["queued"], last_known["idle"], running,
-                avail_gb, load_signal(), CPU_COUNT, measure_runner_ram())
+                avail_gb, load_signal(), CPU_COUNT, measure_runner_ram(),
+                disk_free_gb=free_disk_gb())
             if want:
                 print(f"{reason}; stale spawn={want} "
                       f"(last queued={last_known['queued']} age={int(age)}s)",
@@ -728,6 +903,7 @@ def main():
             _last_gh_error.get("rate_reset"),
             jitter=random.uniform(0, POLL))
         print(f"{reason}; backoff {wait:.0f}s (failures={failures})", flush=True)
+        manage_caffeinate()
         time.sleep(wait)
 
     while True:
@@ -751,18 +927,23 @@ def main():
             last_known = {"queued": q, "idle": idle,
                           "running": running, "at": time.time()}
             measured = measure_runner_ram()
+            disk_free = free_disk_gb()
             want = spawn_budget(q, idle, running,
-                                avail_gb, load1, CPU_COUNT, measured)
+                                avail_gb, load1, CPU_COUNT, measured,
+                                disk_free_gb=disk_free)
             print(f"queued={q} running={running} avail_gb={avail_gb} "
                   f"load1={load1} reserve_cpu={RESERVE_CPU} reserve_ram_gb={RESERVE_RAM_GB} "
+                  f"free_disk_gb={disk_free} min_free_disk_gb={MIN_FREE_DISK_GB} "
                   f"measured_ram_gb={measured} spawn={want}", flush=True)
             ts=[threading.Thread(target=spawn) for _ in range(want)]
             [t.start() for t in ts]; [t.join() for t in ts]
+            manage_caffeinate()
         except Exception as e:
             print(f"error {e}", flush=True)
-        # Deterministic per-host offset: three hosts on one token
-        # must not poll in lockstep.
-        time.sleep(POLL + (hash(HOST) % 5))
+        # Per-host offset across the whole poll interval: three
+        # hosts on one token must not poll in lockstep (the
+        # secondary-rate-limit trigger, 2027-01-01).
+        time.sleep(POLL + (hash(HOST) % max(1, POLL)))
 
 if __name__ == "__main__":
     main()

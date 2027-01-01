@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
@@ -47,6 +48,23 @@ describe('ci autoscaler dynamic capacity', () => {
     expect(budget('9, 0, 1, 14, None, 12, None, 2, 1')).toBe(0);
     // Reserve RAM never spent.
     expect(budget('7, 0, 1, 0.9, 1, 12, 0.35, 2, 1')).toBe(0);
+    // Disk gate (desktop C: full 2027-01-01): no spawn at or
+    // below the free-disk floor even with CPU/RAM headroom;
+    // above the floor and unmeasurable (None) spawn normally.
+    expect(budget('11, 0, 0, 14, None, 12, 0.35, 2, 1, disk_free_gb=5, min_free_disk_gb=20')).toBe(
+      0,
+    );
+    expect(budget('11, 0, 0, 14, None, 12, 0.35, 2, 1, disk_free_gb=20, min_free_disk_gb=20')).toBe(
+      0,
+    );
+    expect(
+      budget('11, 0, 0, 14, None, 12, 0.35, 2, 1, disk_free_gb=200, min_free_disk_gb=20'),
+    ).toBe(11);
+    expect(budget('11, 0, 0, 14, None, 12, 0.35, 2, 1, disk_free_gb=None')).toBe(11);
+    // Stale-spawn path honours the same disk floor.
+    expect(evaluate('mod.stale_spawn_budget(14, 0, 0, 40, None, 12, 0.35, disk_free_gb=1)')).toBe(
+      0,
+    );
     // Idle runners cover queue.
     expect(budget('2, 2, 0, 20, 1, 4, 0.35, 2, 1.5')).toBe(0);
     // Mac same as desktop (2027-01-01): macOS load1 19-62 at 68%
@@ -209,6 +227,64 @@ describe('ci autoscaler dynamic capacity', () => {
       ].join('\n'),
     );
     expect(result).toEqual([2, 2, 2, 2]);
+  });
+
+  test('delete retry never calls non-unlink funcs with one arg; nofile raised', () => {
+    // Regression (Mac 2027-01-01): launchd soft limit 256 made
+    // every parallel spawn/delete fail EMFILE (0 Mac runners, 138
+    // instance dirs), and pre-3.12 rmtree reporting os.open
+    // failures made _chmod_and_retry raise TypeError masking the
+    // real error. Non-unlink funcs re-raise the original error.
+    const result = evaluateProgram(
+      [
+        'import os, tempfile',
+        'd = tempfile.mkdtemp(prefix="eph-chmod-")',
+        'try:',
+        '    mod._chmod_and_retry(os.open, d, OSError(24, "Too many open files"))',
+        '    outcome = "no-raise"',
+        'except OSError as e:',
+        '    outcome = e.errno',
+        'print(json.dumps([outcome, mod.raise_nofile() >= 1024]))',
+      ].join('\n'),
+    );
+    expect(result).toEqual([24, true]);
+  });
+
+  test('caffeinate held exactly while Mac runners run; poll is economical', () => {
+    // Patrik: Mac used automatically when on (caffeine/open) —
+    // idle-sleep held only while children run, never as a power
+    // policy. Poll 30s/host (was 15s on three hosts, secondary
+    // rate limit) with cache+ETag doing the rest.
+    const want = (args: string) => evaluate(`mod.want_caffeinate(${args})`);
+    expect(want("'darwin', 3")).toBe(true);
+    expect(want("'darwin', 0")).toBe(false);
+    expect(want("'linux', 3")).toBe(false);
+    const cfg = JSON.parse(
+      readFileSync(path.join(import.meta.dir, '../../ci-runners/config.json'), 'utf8'),
+    );
+    for (const host of Object.values(cfg.hosts) as { pollSeconds: number }[]) {
+      expect(host.pollSeconds).toBeGreaterThanOrEqual(30);
+    }
+    expect(cfg.dynamic.runnersPerRemainingCpu).toBe(2);
+  });
+
+  test('singleton lock: live holder blocks, stale lock is taken over', () => {
+    // Regression (desktop 2027-01-01): stopping the Scheduled
+    // Task killed the PowerShell launcher, orphaned its python
+    // child, and two autoscalers polled/spawned on one host.
+    const result = evaluateProgram(
+      [
+        'import os, pathlib, tempfile',
+        'lock = os.path.join(tempfile.mkdtemp(prefix="eph-lock-"), ".autoscaler.lock")',
+        'first = mod.acquire_singleton(lock)',
+        'pathlib.Path(lock).write_text(str(os.getppid()))',
+        'blocked = mod.acquire_singleton(lock)',
+        'pathlib.Path(lock).write_text("999999")',
+        'stale = mod.acquire_singleton(lock)',
+        'print(json.dumps([first, blocked, stale]))',
+      ].join('\n'),
+    );
+    expect(result).toEqual([true, false, true]);
   });
 
   test('queued_jobs is unknown (None), never partial, when a page fails', () => {
