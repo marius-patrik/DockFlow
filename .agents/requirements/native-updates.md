@@ -153,9 +153,10 @@ residue.
 
 ### Commit-count versioning <!-- req:native-updates-0034 -->
 
-- [x] Semver parts sum to the total git commit count, never <!-- req:native-updates-0035 -->
-  resetting; patch is the remainder so parts always add up to the
-  exact count (`packages/client/src/lib/help/version-for-commit-count.ts`).
+- [x] Version is `<major>.<minor>.<build>` exactly, build number = <!-- req:native-updates-0035 -->
+  total git commit count, never resetting (build 7915 is `0.1.7915`
+  everywhere, GitHub tag `v0.1.7915-dev` included)
+  (`packages/client/src/lib/help/version-for-commit-count.ts`).
   The base version in `package.json` carries the chosen major/minor.
 - [x] Exact at runtime, never committed: `rsbuild.config.ts` <!-- req:native-updates-0036 -->
   computes `git rev-list --count HEAD` at dev/build start and

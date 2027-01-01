@@ -4,27 +4,42 @@ Status: implemented. This file is the module contract code links to; parity stat
 
 ## Version contract <!-- req:release-assets-0003 -->
 
-- **Semver parts sum to the total git commit count, never resetting**: commit 6347 can be `3.6340.4`. Major <!-- req:release-assets-0004 -->
-  increments on `main` promotion; dev merges increment minor or
-  patch by PR tag. Contract: `commit-count-versioning.md`.
-- Human/tag form: `v<count>`, naming the same count the version's <!-- req:release-assets-0005 -->
-  parts sum to. Release title: `Dockflow v<count>`.
+- **One canonical version: build number = total git commit count, <!-- req:release-assets-0004 -->
+  version = `<major>.<minor>.<build>` exactly** (build 7915 is
+  `0.1.7915`, never a remainder), never resetting. Major increments
+  on `main` promotion; the base version in `package.json` carries
+  the chosen major/minor. Contract: `commit-count-versioning.md`.
+- GitHub matches the version: tag `v<version>` (`v0.1.7915-dev` on <!-- req:release-assets-0005 -->
+  the dev channel), release title `Dockflow v<version>[-dev]`, asset
+  names carrying `v<version>[-dev]`. A bare `v<build>` tag is not a
+  release tag.
 - `.dev/scripts/release-version.ts` is the single source for release <!-- req:release-assets-0006 -->
   count/version/tag/sha and validates a pushed tag against the
-  count; `--stamp` stamps that version into every manifest
+  canonical version. The version is computed once in the
+  full-history version job; build jobs shallow-checkout and consume
+  it via `--stamp-version <version>` (validated, no git count read)
+  plus `DOCKFLOW_COMMIT_COUNT=<count>` for in-client `APP_VERSION`
+  derivation, stamping every manifest
   (`.dev/scripts/version-manifests.ts`: root + `packages/*`
   package.json, `apps/*` Cargo.toml, Tauri config, bun.lock
-  workspace versions) in the CI checkout only, never committed, so
-  bundle, updater `latest.json` and host manifest all carry the one
-  scheme and compare in commit order.
+  workspace versions) in the CI checkout only, never committed.
+  Count-derived stamping refuses a shallow checkout. The updater
+  manifest refuses to emit when a signature trusted-comment version
+  or the tag disagrees with the manifest version, installer bundle
+  filenames are gated against it at collect time, and the host
+  manifest gates tag against version — bundle, installer,
+  `latest.json`, host manifest, tag/assets and in-client display
+  all carry the identical version or the release fails (issue
+  #1905).
 
 ## Trigger contract <!-- req:release-assets-0007 -->
 
 - `workflow_dispatch` (inputs: `prerelease`, default true; `draft`, <!-- req:release-assets-0008 -->
-  default false) — creates tag `v<count>` at the dispatched commit
+  default false) — creates tag `v<version>` at the dispatched commit
   and publishes the release. Dispatch from `main` for real releases.
-- Push of a tag matching `v[0-9]+` — the tag must equal the commit <!-- req:release-assets-0009 -->
-  count at that commit or the workflow fails before building.
+- Push of a tag matching `v*.*.*` / `v*.*.*-dev` — the tag must equal <!-- req:release-assets-0009 -->
+  `v<major>.<minor>.<build>[-dev]` for the commit count at that
+  commit or the workflow fails before building.
 - Ordinary pushes/PRs never release. `ci.yml` remains the verify gate. <!-- req:release-assets-0010 -->
 - Re-running for the same count re-uploads assets with `--clobber` <!-- req:release-assets-0011 -->
   and refreshes the notes; it never moves the tag.
@@ -58,9 +73,9 @@ not `bun build --compile`):
 | Windows x64 | windows-2025 | `.zip` |
 | Windows arm64 | windows-11-arm | `.zip` |
 
-Plus `dockflow-web-v<count>.tar.gz` (the static web client on its own) <!-- req:release-assets-0017 -->
-and `SHA256SUMS` covering every asset. Names:
-`dockflow-{client,server,web}-v<count>-<platform>-<arch>[.-<kind>].<ext>`.
+Plus `dockflow-web-v<version>[-dev].tar.gz` (the static web client on <!-- req:release-assets-0017 -->
+its own) and `SHA256SUMS` covering every asset. Names:
+`dockflow-{client,server,web}-v<version>[-dev]-<platform>-<arch>[.-<kind>].<ext>`.
 
 ### Server archive contents <!-- req:release-assets-0018 -->
 
@@ -121,7 +136,7 @@ in the release notes, not hidden.
   `contents: write` (+ `id-token`/`attestations` for provenance).
 - `.dev/scripts/release-checksums.ts` writes sorted `SHA256SUMS`. <!-- req:release-assets-0024 -->
 - `.dev/scripts/release-notes.ts` generates notes from the commit <!-- req:release-assets-0025 -->
-  subjects since the previous `v<count>` tag (capped, with count),
+  subjects since the previous `v<version>` tag (capped, with count),
   the asset table with sizes, install/run instructions for server
   and client, checksum verification, and the signing status below.
 - Assets get a GitHub build-provenance attestation <!-- req:release-assets-0026 -->
