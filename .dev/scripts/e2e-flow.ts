@@ -295,9 +295,13 @@ try {
     }
   }
   // Poll for the signed-in shell: the dialog closes before the
-  // session propagates to the sidebar/account surfaces.
+  // session propagates to the sidebar/account surfaces. Button/body
+  // visibility alone can false-pass while signed out (a hidden Sign in
+  // button in a collapsed sidebar), so the session endpoint is the
+  // truth: signed in means the server session is the test account.
   let signedIn = false;
   let signedInBody = '';
+  let sessionEmail: string | undefined;
   for (let waited = 0; waited < 60_000 && !signedIn; waited += 1000) {
     let visibleSignIn = false;
     for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {
@@ -310,7 +314,14 @@ try {
         visibleSignIn = true;
     }
     signedInBody = (await bodyText()).replace(/\s+/g, ' ');
-    signedIn = !visibleSignIn && !signedInBody.includes('Sign in to browse files');
+    sessionEmail = await page
+      .evaluate(async () => {
+        const session = await (await fetch('/api/auth/get-session')).json();
+        return session?.user?.email as string | undefined;
+      })
+      .catch(() => undefined);
+    signedIn =
+      !visibleSignIn && !signedInBody.includes('Sign in to browse files') && sessionEmail === EMAIL;
     if (!signedIn) await page.waitForTimeout(1000);
   }
   if (!signedIn) for (const line of authDiagnostics) console.log(`FAIL diagnostic ${line}`);
@@ -318,7 +329,9 @@ try {
   check(
     'sign in with test account',
     signedIn,
-    signedIn ? '' : `auth=[${authResponses.join(' | ')}] body=${signedInBody.slice(0, 300)}`,
+    signedIn
+      ? ''
+      : `session=${sessionEmail ?? 'none'} auth=[${authResponses.join(' | ')}] body=${signedInBody.slice(0, 300)}`,
   );
 
   await dismissServerDialog();
