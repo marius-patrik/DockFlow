@@ -51,20 +51,20 @@ describe('ci autoscaler dynamic capacity', () => {
     // Disk gate (desktop C: full 2027-01-01): no spawn at or
     // below the free-disk floor even with CPU/RAM headroom;
     // above the floor and unmeasurable (None) spawn normally.
-    expect(
-      budget('11, 0, 0, 14, None, 12, 0.35, 2, 1, disk_free_gb=5, min_free_disk_gb=20'),
-    ).toBe(0);
-    expect(
-      budget('11, 0, 0, 14, None, 12, 0.35, 2, 1, disk_free_gb=20, min_free_disk_gb=20'),
-    ).toBe(0);
+    expect(budget('11, 0, 0, 14, None, 12, 0.35, 2, 1, disk_free_gb=5, min_free_disk_gb=20')).toBe(
+      0,
+    );
+    expect(budget('11, 0, 0, 14, None, 12, 0.35, 2, 1, disk_free_gb=20, min_free_disk_gb=20')).toBe(
+      0,
+    );
     expect(
       budget('11, 0, 0, 14, None, 12, 0.35, 2, 1, disk_free_gb=200, min_free_disk_gb=20'),
     ).toBe(11);
     expect(budget('11, 0, 0, 14, None, 12, 0.35, 2, 1, disk_free_gb=None')).toBe(11);
     // Stale-spawn path honours the same disk floor.
-    expect(
-      evaluate('mod.stale_spawn_budget(14, 0, 0, 40, None, 12, 0.35, disk_free_gb=1)'),
-    ).toBe(0);
+    expect(evaluate('mod.stale_spawn_budget(14, 0, 0, 40, None, 12, 0.35, disk_free_gb=1)')).toBe(
+      0,
+    );
     // Idle runners cover queue.
     expect(budget('2, 2, 0, 20, 1, 4, 0.35, 2, 1.5')).toBe(0);
     // Mac same as desktop (2027-01-01): macOS load1 19-62 at 68%
