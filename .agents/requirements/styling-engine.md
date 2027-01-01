@@ -699,7 +699,9 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Tab bar height, control size/icon/gap/radius, pill height, <!-- req:styling-engine-0243 -->
   tab spacing vars
 - [x] Tab display enum (icon/text), style enum, plus alignment <!-- req:styling-engine-0244 -->
-- [x] Tab min/max width vars (`--tab-min-width`/`--tab-max-width`) <!-- req:styling-engine-0245 -->
+- [x] Tab min/max width vars (`--tab-min-width`/`--tab-max-width`); labelled <!-- req:styling-engine-0245 -->
+  tabs keep the adjustable minimum (default 120px) in fit sizing so short
+  titles are not cramped, icon-only tabs stay compact, overflow scrolls
 - [x] Tab close button visibility mode (`appearance.tabCloseVisibility` <!-- req:styling-engine-0246 -->
   hover/always/never, theme-managed; VS Code profile = hover)
 - [x] Preview-tab italic toggle (`editor.previewTabItalic`, default on, <!-- req:styling-engine-0247 -->
