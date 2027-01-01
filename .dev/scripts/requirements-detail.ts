@@ -157,7 +157,7 @@ export function stripRowDetail(line: string): string {
   // Slice / batch / plan-row references, keeping the behaviour after them.
   text = text.replace(/\bslices?\s+\d+(?:\s*[-–/]\s*\d+)?\s*[:;,]?\s*/gi, '');
   text = text.replace(/\bslices?\d+\b\s*/gi, '');
-  text = text.replace(/\bnext\d+(?:\/\d+(?:-\d+)?)*[:\s,]+/gi, '');
+  text = text.replace(/\bnext\d+(?:\/\d+(?:-\d+)?)*(?:[:\s,]+|$)/gi, '');
   text = text.replace(/\bbatch\s+\d+\s*[:;,]?\s*/gi, '');
   text = text.replace(/\bPLAN row\s+\d+\s*[:;,]?\s*/gi, '');
   text = text.replace(/\(?\bre-audit\)?\s*:?\s*/gi, '');
