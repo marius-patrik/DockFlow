@@ -115,6 +115,14 @@ defaults as data; no profile gets special-case components.
   serve the whole UI; animated icons respect reduced motion.
 - The titlebar carries no decorative window-control buttons, and <!-- req:shell-0024 -->
   shared dialogs are in-app prompt/confirm and DatePicker.
+- Bar width pressure lands on flexible absorbers only: the shell <!-- req:shell-0042 -->
+  element registry declares which elements shrink below content
+  (omnibar, command centre, global toolbar, window title, spacer,
+  file tree); every other element keeps its intrinsic width in the
+  titlebar/statusbar, in stored layouts and in declarative rows, so
+  fixed labels (menubar, repo selector, Dockflow version readout)
+  never truncate or paint over a neighbour, and the omnibar minimum
+  width yields to its allocated width under pressure.
 - Context-menu customisation transforms hook contributions; it never <!-- req:shell-0025 -->
   invents actions, and clipboard actions always render at the root.
 - Shell state is per account: a different account never sees another <!-- req:shell-0026 -->

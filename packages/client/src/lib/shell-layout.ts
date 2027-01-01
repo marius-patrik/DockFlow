@@ -25,6 +25,7 @@ export type {
   ShellRegionId,
 } from './shell-layout/shell-element-catalogue';
 export {
+  isFlexibleShellElement,
   SHELL_ELEMENT_MAP,
   SHELL_ELEMENTS,
   SHELL_REGION_VISIBILITY_KEYS,

@@ -31,7 +31,11 @@ export function parseInstance(
     instanceId,
     elementId,
     flexGrow: num(raw.flexGrow, def.defaultFlexGrow ?? 0),
-    flexShrink: num(raw.flexShrink, def.defaultFlexShrink ?? 1),
+    // Fixed-content elements (no declared shrink) stay intrinsic
+    // even in layouts stored before the contract existed, whose
+    // instances still carry the old flexShrink: 1 default (#1854).
+    flexShrink:
+      def.defaultFlexShrink === undefined ? 0 : num(raw.flexShrink, def.defaultFlexShrink),
     flexBasis: typeof raw.flexBasis === 'string' && raw.flexBasis ? raw.flexBasis : 'auto',
     align:
       raw.align === 'start' ||

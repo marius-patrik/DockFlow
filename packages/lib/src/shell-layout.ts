@@ -18,6 +18,7 @@ export type {
 export {
   createShellInstance,
   defaultShellLayout,
+  isFlexibleShellElement,
   isShellElementVisible,
   isShellRegionHidden,
   SHELL_ELEMENT_MAP,

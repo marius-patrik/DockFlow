@@ -127,6 +127,16 @@ export interface ShellElementDef {
   /** Global settings.yaml keys this element owns; shown by Configure… */
   settingsKeys?: string[];
   defaultFlexGrow?: number;
+  /**
+   * Width-pressure contract, declared once here and derived everywhere
+   * (instance creation, stored-layout parsing, bar rendering, the
+   * layout inspector): only an element whose content is designed to
+   * give up width — truncating text, an overflow partition, empty
+   * space, an internally scrolling section — declares a shrink factor.
+   * Every other element is fixed-content: it keeps its intrinsic
+   * width in a bar and never truncates or paints over a neighbour
+   * (#1854); the flexible elements absorb the shortfall.
+   */
   defaultFlexShrink?: number;
 }
 
@@ -230,6 +240,8 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'general.omnibarLocationSelector',
       'general.appSearchInputs',
     ],
+    // Flexible absorber: the search text truncates inside the bar.
+    defaultFlexShrink: 1,
   },
   {
     id: 'command-centre',
@@ -238,6 +250,8 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'Centred title-bar search box showing the workspace name; click opens quick open / command palette, sparkle opens Agent.',
     allowedRegions: BARS,
     settingsKeys: ['window.commandCenter', 'chat.commandCenterEnabled'],
+    // Flexible absorber: breadcrumb crumbs truncate inside the box.
+    defaultFlexShrink: 1,
   },
   {
     id: 'toolbar-actions',
@@ -250,6 +264,8 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'general.panelToolbar',
       'workbench.editor.editorActionsLocation',
     ],
+    // Flexible absorber: actions partition into the More overflow.
+    defaultFlexShrink: 1,
   },
   {
     id: 'settings-button',
@@ -465,6 +481,12 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
 
 export const SHELL_ELEMENT_MAP = new Map(SHELL_ELEMENTS.map((def) => [def.id, def]));
 
+/** True when the registry declares this element a flexible absorber
+ *  (see defaultFlexShrink); fixed-content elements return false. */
+export function isFlexibleShellElement(elementId: string): boolean {
+  return (SHELL_ELEMENT_MAP.get(elementId)?.defaultFlexShrink ?? 0) > 0;
+}
+
 export let instanceCounter = 0;
 
 export function createShellInstance(
@@ -478,7 +500,7 @@ export function createShellInstance(
     instanceId: `${elementId}-${Date.now().toString(36)}-${instanceCounter}`,
     elementId,
     flexGrow: elementId === 'omnibar' && region === 'titlebar' ? 1 : (def?.defaultFlexGrow ?? 0),
-    flexShrink: def?.defaultFlexShrink ?? 1,
+    flexShrink: def?.defaultFlexShrink ?? 0,
     flexBasis: 'auto',
     align: 'auto',
     ...(elementId === 'label' ? { props: { text: 'Label' } } : {}),
