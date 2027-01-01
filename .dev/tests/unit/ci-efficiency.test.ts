@@ -279,7 +279,7 @@ describe('workflow trigger, concurrency and routing contract', () => {
     ]) {
       expect(ci.jobs[job]?.if).toContain("needs.changes.outputs.docs_only != 'true'");
     }
-    expect(ci.jobs['docs']?.if).not.toContain('docs_only');
+    expect(ci.jobs['docs']?.if).toBe('${{ !github.event.pull_request.draft }}');
     expect(ci.jobs['verify']?.if).toContain('always()');
   });
 });

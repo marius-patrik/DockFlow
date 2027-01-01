@@ -140,8 +140,8 @@ export function isDocsOnly(files: readonly string[]): boolean {
 export async function changedFiles(input: {
   repository: string;
   token: string;
-  baseSha?: string;
-  headSha?: string;
+  baseSha?: string | undefined;
+  headSha?: string | undefined;
   fetchFn?: typeof fetch;
 }): Promise<string[] | undefined> {
   const { baseSha, headSha } = input;
