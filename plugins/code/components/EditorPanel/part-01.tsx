@@ -38,6 +38,7 @@ import {
 } from '@dockflow/lib/workbench-options/match-file-associations';
 import { parseFileAssociations } from '@dockflow/lib/workbench-options/parse-file-associations';
 import { resolveFilesEncoding } from '@dockflow/lib/workbench-options/resolve-files-encoding';
+import { resolveGitBlameEditorDecoration } from '@dockflow/lib/workbench-options/resolve-settings-batch5';
 import { findMatchRanges } from '@dockflow/lib/workspace-search/find-match-ranges';
 import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
 import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/EditorExternalChangeBanner';
@@ -302,7 +303,9 @@ export function RealFileEditor({ path }: { path: string }) {
   const breadcrumbsEnabled = useSetting<boolean>('breadcrumbs.enabled') === true;
   const defaultEncoding = resolveFilesEncoding(useSetting<unknown>('files.encoding'));
   const hotExit = hotExitEnabled(useSetting<unknown>('files.hotExit'));
-  const blameEnabled = useSetting<boolean>('git.blame.editorDecoration.enabled') === true;
+  const blameEnabled = resolveGitBlameEditorDecoration(
+    useSetting<unknown>('git.blame.editorDecoration.enabled'),
+  );
   const toggleReadonlyFile = getCodeHost().toggleReadonlyFile;
   const monacoOptions = useMonacoOptions({
     readOnly: readonly,
@@ -456,6 +459,7 @@ export function RealFileEditor({ path }: { path: string }) {
         setSaveEncoding(null);
         await queryClient.invalidateQueries(trpc.files.read.queryFilter({ path }));
         await queryClient.invalidateQueries(trpc.git.status.queryFilter());
+        await queryClient.invalidateQueries(trpc.git.blame.queryFilter({ path }));
       },
       onError: (error) => toast.add({ title: 'Save failed', description: error.message }),
     }),
@@ -521,9 +525,12 @@ export function RealFileEditor({ path }: { path: string }) {
   }, [autoSave, autoSaveDelay, dirty, readonly, content]);
 
   // git.blame.editorDecoration.enabled: current-line blame annotation.
+  // Server blame reads the saved file, so the decoration hides while
+  // the buffer is dirty and the save handler invalidates the query.
   const blame = useQuery({
     ...trpc.git.blame.queryOptions({ path }),
-    enabled: Boolean(session) && blameEnabled,
+    enabled: Boolean(session) && blameEnabled && !dirty,
+    retry: false,
     staleTime: 30_000,
   });
   const blameDecorations = useRef<{ clear: () => void } | null>(null);
@@ -532,7 +539,7 @@ export function RealFileEditor({ path }: { path: string }) {
     const editor = editorRef.current;
     blameDecorations.current?.clear();
     blameDecorations.current = null;
-    if (!blameEnabled || !editor || !blame.data) return;
+    if (!blameEnabled || dirty || !editor || !blame.data) return;
     const entry = blame.data.lines.find((line) => line.line === cursor.line);
     const text = formatBlameDecoration(
       entry,
@@ -556,7 +563,7 @@ export function RealFileEditor({ path }: { path: string }) {
         },
       },
     ]);
-  }, [blameEnabled, blame.data, cursor.line, content, i18n.language, t]);
+  }, [blameEnabled, blame.data, cursor.line, content, dirty, i18n.language, t]);
 
   // Tools live in the toolbar: Save/Undo/Redo register as contributions
   // for this file's tab (and the legacy 'editor' panel serving it).

@@ -193,6 +193,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'var(--foreground)',
   ),
   color('Editor', 'editor-indent-guide', 'Indent guides', 'var(--border)', 'var(--border)'),
+  color('Editor', 'editor-ruler-foreground', 'Column rulers', 'var(--border)', 'var(--border)'),
   color('Editor', 'editor-widget-background', 'Editor widgets', 'var(--popover)', 'var(--popover)'),
   color(
     'Editor',
