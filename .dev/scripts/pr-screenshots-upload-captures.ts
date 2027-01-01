@@ -28,23 +28,36 @@ export async function uploadCaptures(input: {
     if (!shot.file) continue;
     const content = readFileSync(path.join(input.outDir, shot.file)).toString('base64');
     const filePath = `${input.prefix}/${shot.file}`;
-    const existing = await gh([
-      'api',
-      `repos/${input.repo}/contents/${filePath}?ref=screenshots`,
-      '--jq',
-      '.sha',
-    ]);
-    const body: Record<string, string> = {
-      message: `screenshots: ${input.label} ${shot.id} at ${input.sha.slice(0, 9)}`,
-      content,
-      branch: 'screenshots',
-    };
-    if (existing.code === 0 && existing.out) body.sha = existing.out;
-    const put = await gh(
-      ['api', '--method', 'PUT', `repos/${input.repo}/contents/${filePath}`, '--input', '-'],
-      JSON.stringify(body),
-    );
-    if (put.code !== 0) throw new Error(`upload ${filePath} failed`);
+    // Concurrent PR screenshot jobs write the same branch; a PUT that
+    // loses the race (branch moved / stale blob sha) is retried with a
+    // fresh existing-sha read instead of failing the check.
+    let lastError = '';
+    let uploaded = false;
+    for (let attempt = 0; attempt < 6 && !uploaded; attempt++) {
+      if (attempt > 0) await Bun.sleep(1000 * attempt);
+      const existing = await gh([
+        'api',
+        `repos/${input.repo}/contents/${filePath}?ref=screenshots`,
+        '--jq',
+        '.sha',
+      ]);
+      const body: Record<string, string> = {
+        message: `screenshots: ${input.label} ${shot.id} at ${input.sha.slice(0, 9)}`,
+        content,
+        branch: 'screenshots',
+      };
+      if (existing.code === 0 && existing.out) body.sha = existing.out;
+      const put = await gh(
+        ['api', '--method', 'PUT', `repos/${input.repo}/contents/${filePath}`, '--input', '-'],
+        JSON.stringify(body),
+      );
+      if (put.code === 0) {
+        uploaded = true;
+      } else {
+        lastError = put.err || put.out;
+      }
+    }
+    if (!uploaded) throw new Error(`upload ${filePath} failed: ${lastError}`);
     console.log(`pr-screenshots: uploaded ${filePath}`);
   }
 }
