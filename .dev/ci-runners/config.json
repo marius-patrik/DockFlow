@@ -3,7 +3,7 @@
   "label": "dockflow-ci",
   "hosts": {
     "linux-vm": {
-      "pollSeconds": 15,
+      "pollSeconds": 30,
       "idleTimeoutSeconds": 180,
       "namePrefix": "annie-vm",
       "template": "~/actions-runner-dockflow",
@@ -12,7 +12,7 @@
       "reserveRamGb": 1.5
     },
     "windows-desktop": {
-      "pollSeconds": 15,
+      "pollSeconds": 30,
       "idleTimeoutSeconds": 180,
       "namePrefix": "desktop",
       "template": "C:\\actions-runner-dockflow",
@@ -22,7 +22,7 @@
       "measuredRunnerRamGbSeed": 0.35
     },
     "macos-mac": {
-      "pollSeconds": 15,
+      "pollSeconds": 30,
       "idleTimeoutSeconds": 180,
       "namePrefix": "mac",
       "template": "~/actions-runner-dockflow",
@@ -32,9 +32,9 @@
     }
   },
   "environment": "Jobs set up their own full environment in the workflow; runners provide only OS, git, gh auth for autoscaler registration, and runner binaries in template. No hand-maintained per-machine divergence: install scripts derive unit/task from this file.",
-  "recovery": "VM startup: guest boots minimal default.target, no user manager (bus unavailable, tested), system units in /etc do not survive replacement, persistent-home unit alone is not loaded. Fastest durable trigger is runtime-managed Muse hook polling 15s running ensure-linux.sh; cron watchdog backup (scheduler quota: 200 runs/day limit, 1m cadence impossible). Desktop: Scheduled Task at startup when machine on.",
+  "recovery": "VM: systemd unit enabled (Restart=always) + ensure-linux.sh watchdog via runtime hook/cron survives VM replacement (/etc does not). Desktop: Scheduled Task DockFlow-CI-Autoscaler, S4U principal (runs whether logged on or not), AtStartup + AtLogOn triggers, restart on failure, MultipleInstances=IgnoreNew. Mac: LaunchDaemon eu.marius.dockflow-ci-autoscaler (UserName=owner, RunAtLoad+KeepAlive) so it rejoins at boot before login and survives logout; LaunchAgent fallback only when sudo unavailable (rejoins at login). Mac idle-sleep held by caffeinate -i exactly while runners run; power policy otherwise Patrik's (Caffeine/open).",
   "api": {
-    "design": "Three hosts polling runners + live runs + jobs-per-run every poll on one shared token triggered GitHub secondary rate limit (403, 2027-01-01); fixed 120s sleep stranded an idle Mac (81% idle, 0 runners) while desktop disk saturated (queue 33, CPU 19%). Autoscaler therefore: caches per-run queued-job counts keyed by run updated_at (TTL runJobCacheTtlSeconds), ETag-conditional runners list, exponential backoff honouring Retry-After / X-RateLimit-Reset with per-host jitter, and bounded spawn-on-stale from the last known queue deficit within measured capacity for staleSpawnMaxAgeSeconds (idle ephemerals self-exit; registration token cached ~1h so stale spawns do not POST against the limit).",
+    "design": "Three hosts polling runners + live runs + jobs-per-run every poll on one shared token triggered GitHub secondary rate limit (403, 2027-01-01); fixed 120s sleep stranded an idle Mac (81% idle, 0 runners) while desktop disk saturated (queue 33, CPU 19%). Autoscaler therefore: caches per-run queued-job counts keyed by run updated_at (TTL runJobCacheTtlSeconds), ETag-conditional runners list, exponential backoff honouring Retry-After / X-RateLimit-Reset with per-host jitter, and bounded spawn-on-stale from the last known queue deficit within measured capacity for staleSpawnMaxAgeSeconds (idle ephemerals self-exit; registration token cached ~1h so stale spawns do not POST against the limit). Poll is 30s/host with per-host offset across the interval (was 15s lockstep-ish): with cache+ETag a poll is ~2 runs-list calls + jobs only for runs whose updated_at changed.",
     "backoffBaseSeconds": 15,
     "backoffCapSeconds": 900,
     "staleSpawnMaxAgeSeconds": 900,
@@ -51,6 +51,8 @@
     "loadGate": "Linux only: no spawn while load1 exceeds logical cpu count (VM agents saturate whole CPU). macOS load average counts system-daemon threads (measured 19-62 at 68% idle, 2027-01-01) and Windows has none, so Mac and desktop scale on the same formula: 3*(cpu-reserveCpu)-running slots, RAM above reserveRamGb at measured runner RSS, below-normal priority.",
     "priority": "Runners spawn below-normal priority (Windows BELOW_NORMAL, Unix nice 10) so reserved agents/app preempt CI; CI uses remaining whole CPU.",
     "reasoning": "Patrik 2026-12-31: reserve space for agents; app is not on VM. VM reserve is for agents (measured hatch+git+gh ~3.2GiB RSS, load1 ~49/4cpu, avail ~1.9GiB: CI spawns none, agents responsive first). Desktop reserve is for Patrik app/server+user (WebView2+bun+Chrome several GiB; runner trees measured ~0.24GiB each over 11 runners, not estimated 2GiB). Capacity = queued jobs bounded by cpu-reserveCpu-running, avail RAM above reserveRam at measured runner RAM, load gate. No fixed cap; remaining whole CPU is CI's. Desktop per-runner tree measured 60s/10 runners max 64-1407MB mean-of-maxes ~461MB seed 0.5GiB, runtime mean-of-peaks overrides; 2 runners/remaining cpu. Retune measured: 15 runners CPU44-80% freeRAM2.5-3.5GiB per-tree max293-417MB queue31->15, so 3 runners/remaining cpu, seed0.35 (superseded 2027-01-01: 25-30 runners CPU33-67% disk queue50-58 bun install20-30m, density 2/remaining cpu, Defender exclusions canonical in install-windows.ps1), reserveRam is avail floor for reserved growth (VM agents1.5 desktop app1 Mac2) plus reserveCpu2+below-normal priority.",
+    "diskGate": "No spawn at or below minFreeDiskGb free on the volume holding runner instances, checked per poll in spawn_budget (incl. stale-spawn path) and again before each copytree in _spawn so a batch cannot fill the volume it measured as merely low. Desktop C: filled to full 2027-01-01 while CPU/RAM gates still allowed spawns; each ephemeral copies the template and checks out repo + node_modules. Unmeasurable free disk (None) does not block, same contract as avail RAM.",
+    "minFreeDiskGb": 20,
     "runnersPerRemainingCpu": 2
   }
 }
