@@ -147,6 +147,70 @@ describe('ci autoscaler dynamic capacity', () => {
     expect(result).toBe(101);
   });
 
+  test('backoff honours Retry-After and rate reset, else exponential capped', () => {
+    // Regression (2027-01-01): fixed 120s sleep after a 403
+    // stranded an idle Mac (81% idle, 0 runners) while desktop
+    // disk saturated; three hosts on one token must back off
+    // per server hints with jitter, not retry in lockstep.
+    const backoff = (args: string) => evaluate(`mod.backoff_seconds(${args})`);
+    expect(backoff('1, 300, None, 1000, 15, 900, 0')).toBe(300);
+    expect(backoff('1, None, 1600, 1000, 15, 900, 0')).toBe(600);
+    expect(backoff('1, None, None, 1000, 15, 900, 0')).toBe(15);
+    expect(backoff('3, None, None, 1000, 15, 900, 0')).toBe(60);
+    expect(backoff('20, None, None, 1000, 15, 900, 0')).toBe(900);
+    expect(backoff('1, 5, None, 1000, 15, 900, 2')).toBe(17);
+  });
+
+  test('parse_gh_response extracts status, retry and etag headers', () => {
+    const parsed = evaluateProgram(
+      [
+        'text = \'HTTP/2.0 403 Forbidden\\r\\nRetry-After: 120\\r\\nETag: W/"abc"\\r\\n\\r\\n{"message":"rate"}\'',
+        'status, headers, body = mod.parse_gh_response(text)',
+        'print(json.dumps([status, headers.get("retry-after"), headers.get("etag"), body]))',
+      ].join('\n'),
+    );
+    expect(parsed).toEqual([403, '120', 'W/"abc"', '{"message":"rate"}']);
+  });
+
+  test('stale spawn is bounded by last known deficit and capacity', () => {
+    // API down, last known queued=14 idle=0: Mac 8cpu-2 reserve
+    // density 2 = 12 slots, RAM avail 10.18 reserve 3 (default
+    // host class) measured 0.91 = 7 slots, never unbounded.
+    const stale = (args: string) => evaluate(`mod.stale_spawn_budget(${args})`);
+    expect(stale('14, 0, 0, 10.18, None, 8, 0.91')).toBe(7);
+    expect(stale('0, 0, 0, 10.18, None, 8, 0.91')).toBe(0);
+    expect(stale('None, 0, 0, 10.18, None, 8, 0.91')).toBe(0);
+    // Already at capacity: no stale spawn on top.
+    expect(stale('14, 0, 12, 40, None, 8, 0.35')).toBe(0);
+  });
+
+  test('queued_jobs reuses per-run cache keyed by updated_at', () => {
+    // Second poll with unchanged updated_at must not re-list
+    // jobs (the polling volume behind the secondary limit);
+    // a changed updated_at re-lists exactly that run.
+    const result = evaluateProgram(
+      [
+        'calls = {"jobs": 0}',
+        'state = {"updated": "t1"}',
+        'def fake_gh(path):',
+        '    if "runs?status=queued" in path:',
+        '        return {"total_count": 1, "workflow_runs": [{"id": 7, "updated_at": state["updated"]}]}',
+        '    if "runs?status=in_progress" in path:',
+        '        return {"total_count": 0, "workflow_runs": []}',
+        '    calls["jobs"] += 1',
+        '    return {"total_count": 2, "jobs": [{"status": "queued", "labels": ["dockflow-ci"]}] * 2}',
+        'mod.gh = fake_gh',
+        'mod._mod.gh = fake_gh',
+        'first = mod.queued_jobs()',
+        'second = mod.queued_jobs()',
+        'state["updated"] = "t2"',
+        'third = mod.queued_jobs()',
+        'print(json.dumps([first, second, third, calls["jobs"]]))',
+      ].join('\n'),
+    );
+    expect(result).toEqual([2, 2, 2, 2]);
+  });
+
   test('queued_jobs is unknown (None), never partial, when a page fails', () => {
     const result = evaluateProgram(
       [
