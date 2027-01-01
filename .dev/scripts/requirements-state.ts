@@ -73,6 +73,17 @@ const REMAINDER_PATTERNS: RegExp[] = [
   /\([^()]*\bopen\)/i,
   /;\s*[^;()]*\bopen\s+—/i,
   /\bno [^;()]*\byet\b/i,
+  // Same shorthand with a named home: "; theme recolouring open in
+  // Themes & Styles)", "; SmartArt open §16)".
+  /;\s*[^;()]*\bopen\s+(?:in\s+[^;()]+|§\s*\d+)\s*\)/i,
+  /\b(?:below|box|row|clause|part)\s+stays open\b/i,
+  /\bdoes(?: not|n't) exist yet\b/i,
+  /\bnot tested live\b/i,
+  /\bpartial implementation\b/i,
+  // Deferred/later as a parenthetical remainder, not lazy loading or
+  // move-earlier/later behaviour.
+  /;\s*[^;()]*\b(?:deferred|later)\s*\)/i,
+  /\bvia [^;()]*\blater\s*\)/i,
 ];
 
 /** Noun uses that are behaviour, not hedges: "partial index", "pending review". */
@@ -301,11 +312,11 @@ export function partitionRemainder(body: string): { kept: string; remainder: str
 
   // Parenthetical groups carrying a remainder clause.
   text = text.replace(/\(([^()]*)\)/g, (whole, inner: string) => {
-    if (!hasRemainderClause(inner)) return whole;
+    if (!hasRemainderClause(`(${inner})`)) return whole;
     const parts = splitClauses(inner);
-    const keptParts = parts.filter((part) => !hasRemainderClause(part));
+    const keptParts = parts.filter((part) => !hasRemainderClause(`; ${part})`));
     for (const part of parts) {
-      if (hasRemainderClause(part)) remainder.push(cleanClause(part));
+      if (hasRemainderClause(`; ${part})`)) remainder.push(cleanClause(part));
     }
     if (keptParts.length === 0) return '';
     return `(${keptParts.map(cleanClause).join('; ')})`;

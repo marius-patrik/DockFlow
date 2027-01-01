@@ -344,7 +344,8 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Conditional Formatting entry point (see dedicated section) (Names & rules section; checked) <!-- req:sheet-0154 -->
 - [x] Format as Table gallery (light/medium/dark table styles) (Light 1-21/Medium 1-28/Dark 1-11, header/total/banded rows+columns/first+last column/filter buttons; bound Table object with structured references is the Insert > Tables slice) <!-- req:sheet-0155 -->
 - [x] Custom table styles (create/modify/delete, banded row/col definitions) (workbook tableStyles, applied by name with the same options) <!-- req:sheet-0156 -->
-- [x] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (built-in catalogue + sidebar gallery with preview swatches; theme-driven recolouring open in Themes & Styles) <!-- req:sheet-0157 -->
+- [x] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (built-in catalogue + sidebar gallery with preview swatches) <!-- req:sheet-0157 -->
+- [ ] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (built-in catalogue + sidebar gallery with preview swatches; theme-driven recolouring open in Themes & Styles): remaining part — Remaining: theme-driven recolouring open in Themes & Styles <!-- req:sheet-1020 -->
 - [x] Apply/modify/duplicate/delete cell styles (sheet.applyCellStyle/upsertCellStyle/duplicateCellStyle/deleteCellStyle; modify re-materialises onto assigned cells, delete keeps direct formatting, Normal delete-proof) <!-- req:sheet-0158 -->
 - [x] New cell style from selection (font, fill, border, number format, alignment, protection) (sheet.cellStyleFromSelection captures slice-11 attributes; protection flags stored on the definition, enforcement in Protection section) <!-- req:sheet-0159 -->
 - [x] Merge styles from another workbook (sheet.mergeCellStyles, explicit skip/overwrite/rename conflict policy with per-style report) <!-- req:sheet-0160 -->
@@ -717,7 +718,8 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [ ] Error Checking dialog (step through, help, show calculation steps, ignore, edit) (sidebar findings list, click sets audit ref, Evaluate shows steps; ignore/edit-in-place open): remaining part — Remaining: ignore/edit-in-place open <!-- req:sheet-0999 -->
 - [ ] Error checking rules options (inconsistent formula, unlock cells containing formulas, empty cell refs, number as text, etc.) <!-- req:sheet-0467 -->
 - [ ] Trace Error (precedent arrows to error source) <!-- req:sheet-0468 -->
-- [x] Circular reference detection, status bar indicator, iteration settings (cycle detection with path in error check; status-bar indicator + iteration settings open in Calculation) <!-- req:sheet-0469 -->
+- [x] Circular reference detection, status bar indicator, iteration settings (cycle detection with path in error check) <!-- req:sheet-0469 -->
+- [ ] Circular reference detection, status bar indicator, iteration settings (cycle detection with path in error check; status-bar indicator + iteration settings open in Calculation): remaining part — Remaining: status-bar indicator + iteration settings open in Calculation <!-- req:sheet-1021 -->
 - [x] Evaluate Formula dialog (step in/out, restart, evaluate subexpressions) (subexpression steps with live values in sidebar) <!-- req:sheet-0470 -->
 - [x] Watch Window (add watches, value/formula/address live update, dockable) (workbook watches persisted, sidebar list with sheet/ref/formula/value) <!-- req:sheet-0471 -->
 - [ ] Watch Window (add watches, value/formula/address live update, dockable) (workbook watches persisted, sidebar list with sheet/ref/formula/value; dockable window open): remaining part — Remaining: dockable window open <!-- req:sheet-1000 -->

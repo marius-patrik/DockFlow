@@ -610,7 +610,7 @@ discovery and listening history, for anyone.
 - [ ] Bluetooth output indication and latency compensation — Remaining: live output picker remains. Implemented part: implemented subset: wireless output labelled when the platform exposes it, output-latency compensation applied on transfer <!-- req:music-0451 -->
 - [ ] Multi-room sync playback (server-coordinated, drift correction) <!-- req:music-0452 -->
 - [ ] Headphone detection pause/resume where platform allows — Remaining: resume + unlabelled outputs remain. Implemented part: implemented subset: labelled headphone output disappearing mid-playback pauses <!-- req:music-0453 -->
-- [x] Car mode (large targets, voice-friendly, Android Auto/CarPlay via Tauri mobile later) — large-target transport in the Devices view <!-- req:music-0454 -->
+- [x] Car mode — large-target transport in the Devices view <!-- req:music-0454 -->
 - [ ] Car mode (large targets, voice-friendly, Android Auto/CarPlay via Tauri mobile later): remaining part — Remaining: voice/Android Auto/CarPlay remain Tauri-mobile work <!-- req:music-0575 -->
 
 ## Offline & downloads <!-- req:music-0455 -->

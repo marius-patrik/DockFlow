@@ -24,6 +24,22 @@ describe('requirements checkbox state', () => {
     expect(stateFindings('x.md', nouns)).toEqual([]);
   });
 
+  test('open-in, stays-open and does-not-exist-yet remainders split or clean', () => {
+    const text = [
+      '- [x] Cell styles (catalogue + gallery; theme recolouring open in Themes)',
+      '- [x] SmartArt gallery (layouts; graphic-frame SmartArt open §16)',
+      '- [x] Loft conditions — tangent pins derivative. Closed loft below stays open',
+      '- [x] Setting key — published for the surface that does not exist yet; test reads it',
+      '- [x] Car mode (large targets; Android Auto via mobile later)',
+      '- [x] Open in protected view; move earlier / later in sequence',
+    ].join('\n');
+    const next = reconcileChecklist(text);
+    expect(next).toContain('Remaining: theme recolouring open in Themes');
+    expect(next).toContain('Remaining: graphic-frame SmartArt open §16');
+    expect(next).toContain('- [x] Open in protected view; move earlier / later in sequence');
+    expect(stateFindings('x.md', next)).toEqual([]);
+  });
+
   test('open partial row names what remains and what is implemented', () => {
     const text = '- [ ] Curve add — partial slice 7: presets live; handle dragging remains\n';
     const next = reconcileChecklist(text);

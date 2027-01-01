@@ -421,7 +421,8 @@ pdf-lib. No other dependency decision is recorded in the plan.
 - [x] Shapes gallery (full set, see §13) (gallery, Illustrations search entry) <!-- req:slide-0177 -->
 - [x] Icons: library search, categories, insert as SVG shape, recolour (36-icon categorised library, first-class icon shape, PPTX SVG round-trip) <!-- req:slide-0178 -->
 - [ ] 3D Models: from device, from online sources (see §17) <!-- req:slide-0179 -->
-- [x] SmartArt: gallery by category (list, process, cycle, hierarchy, relationship, matrix, pyramid, picture) (16 layouts, editable items, PPTX preset-shape export; graphic-frame SmartArt open §16) <!-- req:slide-0180 -->
+- [x] SmartArt: gallery by category (list, process, cycle, hierarchy, relationship, matrix, pyramid, picture) (16 layouts, editable items, PPTX preset-shape export) <!-- req:slide-0180 -->
+- [ ] SmartArt: gallery by category (list, process, cycle, hierarchy, relationship, matrix, pyramid, picture) (16 layouts, editable items, PPTX preset-shape export; graphic-frame SmartArt open §16): remaining part — Remaining: graphic-frame SmartArt open §16 <!-- req:slide-0705 -->
 - [x] Chart: gallery (column, line, pie, bar, area, scatter, map, stock, surface, radar, treemap, sunburst, histogram, box & whisker, waterfall, funnel, combo) (18-type gallery, canvas renders 15, stock/surface/map status-noted §15, PPTX native/nearest type) <!-- req:slide-0181 -->
 - [x] Chart data editor (embedded Excel sheet, see §15) (tab-separated category×series grid, add category/series; full sheet object §15) <!-- req:slide-0182 -->
 
