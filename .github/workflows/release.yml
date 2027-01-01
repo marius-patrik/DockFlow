@@ -334,6 +334,15 @@ jobs:
             # any residual reference from failing deployment
             # (runs 53176754184, 53182812296 blocked dev publish).
             export LINUXDEPLOY_EXCLUDED_LIBRARIES="libpython3.6m.so.1.0;libperl.so.5.26;libtcl8.6.so"
+            # linuxdeploy also patchelf --set-rpath rewrites every
+            # ELF under usr/lib, server-bundle sidecars included;
+            # the arm64 Bun binary then fails ldd in the GTK plugin
+            # pass (run 53191437331, Publish skipped). The wrapper
+            # leaves server-bundle ELF byte-identical (their own
+            # rpaths already match their layout, as in the headless
+            # archive and .deb/.rpm) and delegates the rest to the
+            # patchelf installed above.
+            export PATCHELF="$GITHUB_WORKSPACE/.dev/scripts/linuxdeploy-patchelf.sh"
             verbose_args=(--verbose)
           fi
           bun run tauri build --target ${{ matrix.target }} \
