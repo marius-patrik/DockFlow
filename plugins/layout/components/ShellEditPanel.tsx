@@ -56,14 +56,21 @@ import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
 import { useSelectedShellInstance } from '@dockflow/lib/shell-host/use-selected-shell-instance';
 import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
 import {
+  addShellBar,
   createShellInstance,
   findShellInstance,
+  isBuiltinShellBar,
+  isElementAllowedInBar,
+  isFlexibleShellElement,
   isShellElementPlaced,
+  removeShellBar,
+  resolveShellBars,
   SHELL_ELEMENT_MAP,
   SHELL_ELEMENTS,
-  SHELL_REGIONS,
+  type ShellBarPlacement,
   type ShellElementInstance,
   type ShellRegionId,
+  withShellBarPlacement,
   withShellRegionVisible,
 } from '@dockflow/lib/shell-layout';
 import {
@@ -90,8 +97,11 @@ function PaletteItem({ elementId }: { elementId: string }) {
 
   const add = () => {
     const selected = selectedId ? findShellInstance(config, selectedId) : null;
+    const selectedBar = selected
+      ? resolveShellBars(config).find((bar) => bar.id === selected.region)
+      : undefined;
     const region =
-      selected && def.allowedRegions.includes(selected.region)
+      selected && selectedBar && isElementAllowedInBar(elementId, selectedBar)
         ? selected.region
         : def.allowedRegions[0];
     if (region) addShellElement(elementId, region);
@@ -222,7 +232,7 @@ function Inspector() {
                 props: instance.props ? { ...instance.props } : undefined,
               });
               const regions = { ...config.regions };
-              const list = [...regions[region]];
+              const list = [...(regions[region] ?? [])];
               list.splice(found.index + 1, 0, copy);
               regions[region] = list;
               applyShellLayout({ ...config, regions });
@@ -310,9 +320,14 @@ function Inspector() {
       {numberRow('Flex grow', instance.flexGrow ?? 0, 0, 4, 0.25, (value) =>
         updateShellInstance(instance.instanceId, { flexGrow: value }),
       )}
-      {numberRow('Flex shrink', instance.flexShrink ?? 1, 0, 3, 0.25, (value) =>
-        updateShellInstance(instance.instanceId, { flexShrink: value }),
-      )}
+      {/* Shrink is registry-declared (#1854): only flexible absorbers
+          can give up width, so the control exists only for them —
+          a shrink row on a fixed-content element would be dead. */}
+      {isFlexibleShellElement(instance.elementId)
+        ? numberRow('Flex shrink', instance.flexShrink ?? 1, 0, 3, 0.25, (value) =>
+            updateShellInstance(instance.instanceId, { flexShrink: value }),
+          )
+        : null}
       <div className="grid grid-cols-[72px_1fr] items-center gap-2">
         <Label className="text-xs">Flex basis</Label>
         <Input
@@ -407,26 +422,28 @@ function Inspector() {
       </div>
 
       <div className="flex flex-wrap gap-1">
-        {SHELL_REGIONS.filter(
-          (entry) => entry.id !== region && def?.allowedRegions.includes(entry.id),
-        ).map((entry) => (
-          <Button
-            key={entry.id}
-            variant="outline"
-            size="sm"
-            className="h-7 text-xs"
-            onClick={() => {
-              const regions = { ...config.regions };
-              regions[region] = regions[region].filter(
-                (item) => item.instanceId !== instance.instanceId,
-              );
-              regions[entry.id] = [...regions[entry.id], instance];
-              applyShellLayout({ ...config, regions });
-            }}
-          >
-            Move to {entry.label}
-          </Button>
-        ))}
+        {resolveShellBars(config)
+          .filter(
+            (entry) => entry.id !== region && isElementAllowedInBar(instance.elementId, entry),
+          )
+          .map((entry) => (
+            <Button
+              key={entry.id}
+              variant="outline"
+              size="sm"
+              className="h-7 text-xs"
+              onClick={() => {
+                const regions = { ...config.regions };
+                regions[region] = (regions[region] ?? []).filter(
+                  (item) => item.instanceId !== instance.instanceId,
+                );
+                regions[entry.id] = [...(regions[entry.id] ?? []), instance];
+                applyShellLayout({ ...config, regions });
+              }}
+            >
+              Move to {entry.label}
+            </Button>
+          ))}
       </div>
     </div>
   );
@@ -495,10 +512,44 @@ function RegionList() {
       <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
         Regions & elements
       </p>
-      {SHELL_REGIONS.map(({ id, label }) => (
+      {resolveShellBars(config).map(({ id, label, placement }) => (
         <div key={id} className="rounded-lg border border-border">
           <div className="flex items-center gap-2 px-2.5 py-2">
-            <span className="flex-1 text-xs font-medium">{label}</span>
+            <span className="flex-1 text-xs font-medium">
+              {label}
+              <span className="ms-1.5 font-normal text-muted-foreground">{placement}</span>
+            </span>
+            {!isBuiltinShellBar(id) || id === 'activitybar' ? (
+              <Select
+                value={placement}
+                onValueChange={(value) =>
+                  value &&
+                  applyShellLayout(withShellBarPlacement(config, id, value as ShellBarPlacement))
+                }
+              >
+                <SelectTrigger className="h-7 w-24 text-xs" aria-label={`Placement of ${label}`}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="top">Top</SelectItem>
+                  <SelectItem value="bottom">Bottom</SelectItem>
+                  <SelectItem value="left">Left</SelectItem>
+                  <SelectItem value="right">Right</SelectItem>
+                  {id === 'activitybar' ? <SelectItem value="side">Side</SelectItem> : null}
+                </SelectContent>
+              </Select>
+            ) : null}
+            {!isBuiltinShellBar(id) ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-6 shrink-0"
+                aria-label={`Remove ${label}`}
+                onClick={() => applyShellLayout(removeShellBar(config, id))}
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            ) : null}
             {hidden.includes(id) ? (
               <span className="rounded bg-muted px-1.5 py-0.5 text-mini text-muted-foreground">
                 hidden
@@ -516,14 +567,14 @@ function RegionList() {
           </div>
           <div className="grid border-t border-border py-1">
             <SortableContext
-              items={config.regions[id].map((instance) => `row:${instance.instanceId}`)}
+              items={(config.regions[id] ?? []).map((instance) => `row:${instance.instanceId}`)}
               strategy={verticalListSortingStrategy}
             >
-              {config.regions[id].map((instance) => (
+              {(config.regions[id] ?? []).map((instance) => (
                 <RegionElementRow key={instance.instanceId} instance={instance} region={id} />
               ))}
             </SortableContext>
-            {config.regions[id].length === 0 ? (
+            {(config.regions[id] ?? []).length === 0 ? (
               <p className="px-2.5 py-1 text-caption text-muted-foreground italic">
                 No elements — add one below.
               </p>
@@ -531,6 +582,20 @@ function RegionList() {
           </div>
         </div>
       ))}
+      <div className="flex flex-wrap items-center gap-1">
+        <span className="text-xs text-muted-foreground">Add bar:</span>
+        {(['top', 'bottom', 'left', 'right'] as const).map((placement) => (
+          <Button
+            key={placement}
+            variant="outline"
+            size="sm"
+            className="h-7 text-xs"
+            onClick={() => applyShellLayout(addShellBar(config, placement))}
+          >
+            <Plus className="size-3.5" /> {placement}
+          </Button>
+        ))}
+      </div>
       <Button
         variant="default"
         size="sm"

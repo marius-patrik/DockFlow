@@ -20,6 +20,8 @@ import { TAB_BAR_SELECTION_ID } from '@/lib/layout-edit-forms';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
 import {
   findShellInstance,
+  isElementAllowedInBar,
+  resolveShellBars,
   SHELL_ELEMENT_MAP,
   type ShellLayoutConfig,
   type ShellRegionId,
@@ -143,14 +145,14 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
     if (!from) return;
     const targetRegion = regionOfOver(String(over.id));
     if (!targetRegion || targetRegion === from.region) return;
-    const def = SHELL_ELEMENT_MAP.get(from.instance.elementId);
-    if (!def?.allowedRegions.includes(targetRegion)) return;
+    const targetBar = resolveShellBars(config).find((bar) => bar.id === targetRegion);
+    if (!targetBar || !isElementAllowedInBar(from.instance.elementId, targetBar)) return;
     const regions = { ...config.regions };
-    regions[from.region] = regions[from.region].filter(
+    regions[from.region] = (regions[from.region] ?? []).filter(
       (entry) => entry.instanceId !== from.instance.instanceId,
     );
     const overFound = findShellInstance(config, normalizeDragId(String(over.id)));
-    const list = [...regions[targetRegion]];
+    const list = [...(regions[targetRegion] ?? [])];
     list.splice(overFound ? overFound.index : list.length, 0, from.instance);
     regions[targetRegion] = list;
     // Live move only; persisted on drag end.
@@ -178,7 +180,7 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
       const to = findShellInstance(config, normalizeDragId(String(over.id)));
       if (from && to && from.region === to.region) {
         const regions = { ...config.regions };
-        regions[from.region] = arrayMove(regions[from.region], from.index, to.index);
+        regions[from.region] = arrayMove(regions[from.region] ?? [], from.index, to.index);
         applyShellLayout({ ...config, regions });
         return;
       }

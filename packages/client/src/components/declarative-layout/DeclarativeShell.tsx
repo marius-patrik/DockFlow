@@ -6,6 +6,7 @@ import { resolveLayoutProps } from '@/lib/declarative-layout/resolve-layout-prop
 import { SHELL_REGION_CONTAINER_IDS } from '@/lib/declarative-layout/shell-surface-tokens';
 import type { LayoutDocument, LayoutElementNode, LayoutNode } from '@/lib/declarative-layout/types';
 import { whenClauseMatches } from '@/lib/keybinding-when/evaluate-when-clause';
+import { isFlexibleShellElement, SHELL_ELEMENT_MAP } from '@/lib/shell-layout';
 
 /**
  * The shell rendered from the resolved declarative tree (PLAN 27,
@@ -106,11 +107,22 @@ export function DeclarativeShell(props: DeclarativeShellProps) {
       resolveLayoutProps(node.props, { settings: props.settings, context: props.context }),
     );
     if (rendered === null || rendered === undefined) return null;
+    // Same registry width-pressure contract as the region renderer
+    // (#1854): a fixed-content shell element keeps its intrinsic
+    // width in a declarative row too; only flexible absorbers shrink
+    // below content. Non-shell elements keep document sizing as-is.
+    const fixedShellElement =
+      SHELL_ELEMENT_MAP.has(node.element) && !isFlexibleShellElement(node.element);
     return (
       <div
         data-layout-element={node.element}
         className="pointer-events-auto relative flex min-w-0 items-center"
-        style={layoutNodeStyle(node) as CSSProperties}
+        style={
+          {
+            ...layoutNodeStyle(node),
+            ...(fixedShellElement ? { flexShrink: 0, minWidth: 'auto' } : {}),
+          } as CSSProperties
+        }
       >
         {rendered}
       </div>

@@ -19,17 +19,17 @@ import {
 describe('default Dockflow layout', () => {
   test('seed matches the screenshot arrangement', () => {
     const config = defaultShellLayout();
-    const ids = (region: 'titlebar' | 'statusbar' | 'sidebar') =>
+    const ids = (region: 'titlebar' | 'toolbar' | 'statusbar' | 'sidebar') =>
       config.regions[region].map((instance) => instance.elementId);
     expect(ids('titlebar')).toEqual([
       'menubar',
       'repo-selector',
       'separator',
       'omnibar',
-      'toolbar-actions',
       'app-version',
       'layout-controls',
     ]);
+    expect(ids('toolbar')).toEqual(['toolbar-actions']);
     expect(ids('statusbar')).toEqual([
       'git-status',
       'setup-status',
@@ -59,6 +59,8 @@ describe('default Dockflow layout', () => {
     expect(resolved['appearance.sidebarCollapsed']).toBe(false);
     expect(resolved['appearance.sidebarCollapseMode']).toBe('hidden');
     expect(resolved['general.locationSwitcherIconPosition']).toBe('left');
+    expect(resolved['appearance.tabBarVisibility']).toBe('auto-hide-empty');
+    expect(resolved['appearance.toolbarVisible']).toBe(true);
   });
 
   test('chevrons resolve decorative through the action resolver', () => {
@@ -83,9 +85,9 @@ describe('default Dockflow layout', () => {
         sidebar: [{ instanceId: 'account-menu@sidebar', elementId: 'account-menu' }],
       },
     });
-    const ids = (region: 'titlebar' | 'statusbar' | 'sidebar') =>
+    const ids = (region: 'titlebar' | 'toolbar' | 'statusbar' | 'sidebar') =>
       migrated?.regions[region].map((instance) => instance.elementId);
-    expect(migrated?.version).toBe(9);
+    expect(migrated?.version).toBe(11);
     expect(ids('titlebar')).toEqual([
       'menubar',
       'repo-selector',

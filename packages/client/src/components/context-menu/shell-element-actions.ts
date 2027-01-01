@@ -38,9 +38,8 @@ export function buildShellElementActions(
             submenu: [
               ...[
                 ...new Map(
-                  useAppStore
-                    .getState()
-                    .shellLayout.regions.statusbar.filter(
+                  (useAppStore.getState().shellLayout.regions.statusbar ?? [])
+                    .filter(
                       (instance) =>
                         instance.elementId !== 'spacer' && instance.elementId !== 'separator',
                     )

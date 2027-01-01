@@ -71,7 +71,7 @@ settings:
         - instanceId: sidebar-toggle@titlebar
           elementId: sidebar-toggle
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: window-title@titlebar
@@ -95,26 +95,26 @@ settings:
         - instanceId: secondary-sidebar-toggle@titlebar
           elementId: secondary-sidebar-toggle
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
       statusbar:
         - instanceId: git-status@statusbar
           elementId: git-status
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: problems-status@statusbar
           elementId: problems-status
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: sync-status@statusbar
           elementId: sync-status
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: spacer@statusbar
@@ -126,25 +126,25 @@ settings:
         - instanceId: app-version@statusbar
           elementId: app-version
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: panel-status@statusbar
           elementId: panel-status
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: notifications-status@statusbar
           elementId: notifications-status
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: secondary-panel-toggle@statusbar
           elementId: secondary-panel-toggle
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
       sidebar:
@@ -204,10 +204,11 @@ root:
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: window-title
               id: window-title@titlebar
               size:
@@ -217,6 +218,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: spacer
               id: spacer@titlebar
               size:
@@ -226,6 +228,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: toolbar-actions
               id: toolbar-actions@titlebar
               size:
@@ -235,15 +238,17 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: secondary-sidebar-toggle
               id: secondary-sidebar-toggle@titlebar
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
+                region: titlebar
         - split: horizontal
           id: main-split
           panes:
@@ -260,6 +265,7 @@ root:
                     style: {}
                     extra:
                       align: auto
+                      region: sidebar
               size:
                 basis: 240px
               collapsible: true
@@ -288,28 +294,31 @@ root:
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
+                region: statusbar
             - element: problems-status
               id: problems-status@statusbar
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
+                region: statusbar
             - element: sync-status
               id: sync-status@statusbar
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
+                region: statusbar
             - element: spacer
               id: spacer@statusbar
               size:
@@ -319,6 +328,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: statusbar
             - element: app-version
               id: app-version@statusbar
               size:
@@ -328,33 +338,37 @@ root:
               style: {}
               extra:
                 align: auto
+                region: statusbar
             - element: panel-status
               id: panel-status@statusbar
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
+                region: statusbar
             - element: notifications-status
               id: notifications-status@statusbar
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
+                region: statusbar
             - element: secondary-panel-toggle
               id: secondary-panel-toggle@statusbar
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
+                region: statusbar
     - container: overlay
       id: overlay-layer
       children:
@@ -364,3 +378,8 @@ root:
           id: dialog-host
         - element: coach-marks
           id: coach-marks
+detached:
+  - element: pinned-list
+    id: pinned-list
+    props:
+      placement: hidden

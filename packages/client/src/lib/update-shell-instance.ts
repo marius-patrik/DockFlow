@@ -7,7 +7,7 @@ export function updateShellInstance(instanceId: string, patch: Partial<ShellElem
   const found = findShellInstance(config, instanceId);
   if (!found) return;
   const regions = { ...config.regions };
-  regions[found.region] = regions[found.region].map((entry) =>
+  regions[found.region] = (regions[found.region] ?? []).map((entry) =>
     entry.instanceId === instanceId ? { ...entry, ...patch } : entry,
   );
   applyShellLayout({ ...config, regions });

@@ -476,6 +476,11 @@ sections:
         description: Show the titlebar (menubar, window title and global toolbar). Off hides it completely; panels then render their own toolbars. Applies immediately.
         type: boolean
         default: true
+      - key: appearance.toolbarVisible
+        label: Toolbar bar
+        description: Show the second bar below the titlebar (the global toolbar in the Dockflow layout). Off hides it completely; its elements stay placed and reappear when shown again. Applies immediately.
+        type: boolean
+        default: true
       - key: appearance.titlebarPlacement
         label: Titlebar placement
         description: Full width spans over the sidebar; next to sidebar insets it beside the sidebar.
@@ -1958,9 +1963,9 @@ sections:
             value: right
       - key: appearance.tabBarVisibility
         label: Tab bar visibility
-        description: Always show each group's tab bar, or hide it while the group has no tabs. Windows and macOS profiles hide the empty tab bar. Applies immediately.
+        description: Always show each group's tab bar, or hide it while the group has no tabs (the Dockflow default). Applies immediately.
         type: select
-        default: always
+        default: auto-hide-empty
         options:
           - label: Always
             value: always

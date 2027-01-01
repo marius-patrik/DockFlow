@@ -23,7 +23,7 @@ settings:
         - instanceId: titlebar-sidebar-toggle
           elementId: sidebar-toggle
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: titlebar-spacer
@@ -35,7 +35,7 @@ settings:
         - instanceId: titlebar-settings-button
           elementId: settings-button
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: titlebar-toolbar-actions
@@ -54,13 +54,13 @@ settings:
         - instanceId: statusbar-clipboard-button
           elementId: clipboard-button
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: statusbar-secondary-panel-toggle
           elementId: secondary-panel-toggle
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
       sidebar:
@@ -73,7 +73,7 @@ settings:
         - instanceId: sidebar-pinned-list
           elementId: pinned-list
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: sidebar-file-tree
@@ -85,7 +85,7 @@ settings:
         - instanceId: sidebar-account-menu
           elementId: account-menu
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
           style:
@@ -110,10 +110,11 @@ root:
                     size:
                       basis: auto
                       grow: 0
-                      shrink: 1
+                      shrink: 0
                     style: {}
                     extra:
                       align: auto
+                      region: sidebar
                   - element: file-tree
                     id: sidebar-file-tree
                     size:
@@ -123,16 +124,18 @@ root:
                     style: {}
                     extra:
                       align: auto
+                      region: sidebar
                   - element: account-menu
                     id: sidebar-account-menu
                     size:
                       basis: auto
                       grow: 0
-                      shrink: 1
+                      shrink: 0
                     style:
                       marginAuto: true
                     extra:
                       align: auto
+                      region: sidebar
               size:
                 basis: 280px
               collapsible: true
@@ -154,18 +157,20 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         extra:
                           align: auto
+                          region: titlebar
                       - element: sidebar-toggle
                         id: titlebar-sidebar-toggle
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
+                          region: titlebar
                       - element: spacer
                         id: titlebar-spacer
                         size:
@@ -175,23 +180,26 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: titlebar
                       - element: settings-button
                         id: titlebar-settings-button
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
+                          region: titlebar
                       - element: separator
                         id: separator@titlebar
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         extra:
                           align: auto
+                          region: titlebar
                       - element: omnibar
                         id: sidebar-omnibar
                         size:
@@ -201,6 +209,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: titlebar
                       - element: toolbar-actions
                         id: titlebar-toolbar-actions
                         size:
@@ -210,6 +219,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: titlebar
                   - split: vertical
                     id: window-split
                     panes:
@@ -232,48 +242,54 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: statusbar
                       - element: clipboard-button
                         id: statusbar-clipboard-button
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
+                          region: statusbar
                       - element: secondary-panel-toggle
                         id: statusbar-secondary-panel-toggle
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
+                          region: statusbar
                       - element: setup-status
                         id: setup-status@statusbar
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         extra:
                           align: auto
+                          region: statusbar
                       - element: sync-status
                         id: sync-status@statusbar
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         extra:
                           align: auto
+                          region: statusbar
                       - element: layout-controls
                         id: layout-controls@statusbar
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         extra:
                           align: auto
+                          region: statusbar
     - container: overlay
       id: overlay-layer
       children:
