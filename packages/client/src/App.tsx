@@ -48,6 +48,7 @@ import { wholeShellLayoutDocument } from '@/lib/declarative-layout/whole-shell-l
 import { isCurrentAccount } from '@/lib/is-current-account';
 import { resolveEditModeRegion } from '@/lib/layout-edit-forms';
 import { installMotionOriginCapture } from '@/lib/motion-origin/install-motion-origin-capture';
+import { sessionUserId } from '@/lib/session-user-id';
 import { setCurrentAccount } from '@/lib/set-current-account';
 
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
@@ -402,7 +403,7 @@ function DockflowShell() {
   // Account identity for async work + mirrors: on sign-in/out/switch,
   // apply that account's own local settings before any sync write, so
   // values only ever belong to the current account.
-  const shellUserId = session?.user.id ?? null;
+  const shellUserId = sessionUserId(session);
   // Identity is set synchronously during render (idempotent; epoch
   // bumps only on change) so children rendering after this point —
   // panel initialisers reading account-scoped mirrors — already see
