@@ -1,6 +1,6 @@
 # Release assets — requirements <!-- req:release-assets-0001 -->
 
-Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Releases publish from `main` promotion via `.github/workflows/release.yml`; unsigned releases are fine, signing secrets are deferred pending a maintainer decision. This file ships in the server package as `RELEASE.md` (`.dev/scripts/package-server.ts`). <!-- req:release-assets-0002 -->
+Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Releases publish from `main` promotion via `.github/workflows/release.yml` (dev prereleases via `dev-release.yml`); macOS client assets are fail-closed on Apple signing (below), other platforms may ship unsigned with that stated in the notes. This file ships in the server package as `RELEASE.md` (`.dev/scripts/package-server.ts`). <!-- req:release-assets-0002 -->
 
 ## Version contract <!-- req:release-assets-0003 -->
 
@@ -151,12 +151,25 @@ in the release notes, not hidden.
   once per launch and offers Install, then Restart; signatures verify natively
   against the pubkey before install.
 - **macOS**: hardened runtime + `minimumSystemVersion` 11.0 in the <!-- req:release-assets-0030 -->
-  bundle config. Developer ID signing + notarisation activate when
-  `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`,
-  `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`,
-  `APPLE_TEAM_ID` secrets exist (paid Apple Developer account, same
-  blocker as Apple sign-in); until then Gatekeeper warns on first
-  launch (right-click -> Open).
+  bundle config, no entitlements file (none needed yet). Signing is
+  fail-closed (issue #1944): an unsigned bundle is only linker
+  ad-hoc signed with unsealed resources, so Gatekeeper refuses a
+  quarantined download as "damaged" — it never ships. The gate
+  (`.dev/scripts/apple-signing.ts`, the one definition of the
+  secret names and the client matrix) publishes macOS client assets
+  only when all of `APPLE_CERTIFICATE` (base64 Developer ID
+  Application `.p12`), `APPLE_CERTIFICATE_PASSWORD`,
+  `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`
+  (app-specific), `APPLE_TEAM_ID` exist (paid Apple Developer
+  account, same blocker as Apple sign-in). None set = macOS client
+  jobs withheld, other platforms release, notes name the missing
+  secrets; a partial set fails the release early naming them. When
+  configured, Tauri signs + notarises + staples the `.app`,
+  `.dev/scripts/verify-macos-bundle.ts` signs + notarises + staples
+  the `.dmg` and verifies both (`codesign --verify --deep
+  --strict`, Developer ID authority + team + hardened runtime +
+  sealed resources, `spctl --assess`, `stapler validate`) before
+  upload; any failure blocks the macOS assets.
 - **Windows**: Authenticode activates when `WINDOWS_CERTIFICATE` + <!-- req:release-assets-0031 -->
   `WINDOWS_CERTIFICATE_PASSWORD` exist; the workflow imports the
   cert and `.dev/scripts/tauri-release-config.ts` composes thumbprint +
@@ -168,8 +181,8 @@ in the release notes, not hidden.
 
 ## Follow-ups (queued as GitHub issues) <!-- req:release-assets-0034 -->
 
-1. Signing certs: Apple Developer ID + notarisation, Windows <!-- req:release-assets-0035 -->
-   Authenticode (deferred pending a maintainer decision; unsigned
-   releases are fine).
+1. Signing certs: maintainer adds the six `APPLE_*` secrets above <!-- req:release-assets-0035 -->
+   (issue #1944; macOS client withheld until then), Windows
+   Authenticode deferred.
 2. Production serving setup and hosted <!-- req:release-assets-0036 -->
    instance as future work only; self-hosting is primary.
