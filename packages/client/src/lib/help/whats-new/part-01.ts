@@ -3,11 +3,23 @@ import type { WhatsNewEntry } from '../whats-new';
 
 export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
+    date: '2027-01-01',
+    title:
+      'Settings saves from the shell and Preferences now share one save queue, so they no longer conflict with each other',
+    surface: 'Preferences / Appearance',
+  },
+  {
     date: '2026-12-31',
     title:
       'Folders open again: clicking a folder in the sidebar Explorer or the Explorer panel expands it and lists its contents, with the hover preview on',
     surface: 'Explorer, sidebar',
     target: { kind: 'panel', panelId: 'files' },
+  },
+  {
+    date: '2026-12-31',
+    title:
+      'Git blame editor decoration now annotates every line of a commit, hides while the file has unsaved changes, and refreshes after saving',
+    surface: 'Editor / Source Control',
   },
   {
     date: '2026-12-31',

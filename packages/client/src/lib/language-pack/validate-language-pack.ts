@@ -18,13 +18,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function placeholders(message: string): string[] {
-  return [...message.matchAll(/\{([A-Za-z0-9_]+)(?:[,}])/g)].map((match) => match[1] as string);
+  return [...message.matchAll(/\{\{?\s*([A-Za-z0-9_]+)\s*(?:[,}]|\}\})/g)].map(
+    (match) => match[1] as string,
+  );
 }
 
 /** Validate an imported pack; `catalogueKeys` enables coverage counting. */
 export function validateLanguagePack(
   pack: LanguagePack,
   catalogueKeys: readonly string[] = [],
+  catalogueMessages: Record<string, string> = {},
 ): LanguagePackValidation {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -84,13 +87,33 @@ export function validateLanguagePack(
         warnings.push(`${localization.languageId}:${key} is empty and counts as missing`);
         continue;
       }
+      let used: string[];
       if (pack.messageFormat === 'icu') {
         const result = validateIcuMessage(message, localization.languageId);
+        used = result.arguments;
         for (const error of result.errors) {
           errors.push(`${localization.languageId}:${key}: ${error}`);
         }
-      } else if (placeholders(message).length === 0 && /\{\{/.test(message)) {
-        warnings.push(`${localization.languageId}:${key} uses i18next {{ }} placeholders`);
+      } else {
+        used = placeholders(message);
+        if (used.length === 0 && /\{\{/.test(message)) {
+          warnings.push(`${localization.languageId}:${key} uses i18next {{ }} placeholders`);
+        }
+      }
+      // Placeholder inventory must match the source string (plan §5):
+      // a renamed/dropped placeholder renders broken text, so it is
+      // an error for that string, not a warning. Suffix keys check
+      // against their base key.
+      const sourceMessage =
+        catalogueMessages[key] ?? catalogueMessages[key.split('#')[0] as string];
+      if (sourceMessage !== undefined) {
+        const expected = [...new Set(placeholders(sourceMessage))].sort();
+        const actual = [...new Set(used)].sort();
+        if (expected.join(',') !== actual.join(',')) {
+          errors.push(
+            `${localization.languageId}:${key}: placeholders {${actual.join(', ')}} do not match source {${expected.join(', ')}}`,
+          );
+        }
       }
       if (catalogueKeys.length > 0 && !catalogueKeys.includes(key)) {
         warnings.push(`${localization.languageId}:${key} is not in the source catalogue (kept)`);

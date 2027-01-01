@@ -183,7 +183,10 @@ preserved), and no profile gets a special case.
   Direction, script, fallback chain, coverage, source-catalogue
   fingerprint, authors and licence live in `dockflow.localization`;
   region formatting derives from the BCP-47 id via `Intl`, with
-  per-pack overrides where the platform default is wrong.
+  per-pack overrides where the platform default is wrong. Suffix
+  mapping landed in PR #1501 (`key#few` registers as the i18next
+  plural suffix, CS 1/2–4/5+ forms render through `count`); the
+  CS/SK form migration and per-pack formatting overrides remain.
 - [x] ICU MessageFormat: parser, Intl-backed formatter, validator, <!-- req:i18n-help-0039 -->
   configurable `general.icuMissingValue`
   (`packages/client/src/lib/language-pack/`); plain strings remain the
@@ -220,6 +223,10 @@ preserved), and no profile gets a special case.
   resourcepack + English source; the key itself is the final
   fallback and a validator error in shipped packs. Order is
   user-visible and reorderable, same stack model as themes/profiles.
+  The fallback-chain step landed in PR #1501 (truncation, declared
+  pack fallback, English last, exact language beating fallback pack
+  order, in resolution and `fallbackLng`); user overrides,
+  resourcepack layers and reorderable order remain (#1639).
 - [x] Switching is live, no restart: select, load namespace bundles, <!-- req:i18n-help-0045 -->
   i18next resource swap, retitle panels, sync `<html lang>` and
   `<html dir>`, switch `Intl` locale. `general.language` is a BCP-47
@@ -274,11 +281,20 @@ preserved), and no profile gets a special case.
   surfaces; everything unmapped is preserved verbatim and
   re-exported losslessly; the coverage report states plainly what
   fraction of Dockflow the imported pack actually translates.
-- [ ] Importing `l10n` / `package.nls` bundles: <!-- req:i18n-help-0051 -->
+  Foreign-file preservation landed in PR #1501 (non-Dockflow
+  translation ids are kept verbatim, never merged into Dockflow
+  keys, and re-exported); the semantic-equivalence map and the
+  plain-fraction coverage report remain (#1642).
+- [x] Importing `l10n` / `package.nls` bundles: <!-- req:i18n-help-0051 -->
   `bundle.l10n.<locale>.json` (source-as-key) matches source strings
   against the catalogue (exact, then normalised
   whitespace/placeholder form), unmatched entries reported not
   dropped; `package.nls.<locale>.json` imports as manifest strings.
+  Landed with the rows 85/86 completion (PR #1501): harvest runs at
+  install against the English source catalogue on every install
+  path, unmatched entries stay under their source text and surface
+  as unknown-key warnings, and export re-emits
+  `bundle.l10n.<locale>.json` plus per-locale `package.nls` files.
 - [x] Exporting: any installed/built-in pack exports as a <!-- req:i18n-help-0052 -->
   standards-valid `.vsix` (`contributes.localizations`,
   `translations/*.i18n.json` with header, `package.nls.json` +
