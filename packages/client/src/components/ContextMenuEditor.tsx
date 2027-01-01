@@ -316,10 +316,9 @@ export function ContextMenuEditor() {
                 <span className="flex w-16 gap-1">
                   <Tip content="Move up">
                     <Button
-                      size="icon"
+                      size="icon-sm"
                       aria-label="Move up"
                       variant="ghost"
-                      className="size-7"
                       disabled={index === 0}
                       onClick={() => moveRow(row.id, -1)}
                     >
@@ -328,10 +327,9 @@ export function ContextMenuEditor() {
                   </Tip>
                   <Tip content="Move down">
                     <Button
-                      size="icon"
+                      size="icon-sm"
                       aria-label="Move down"
                       variant="ghost"
-                      className="size-7"
                       disabled={index === rows.length - 1}
                       onClick={() => moveRow(row.id, 1)}
                     >
@@ -408,10 +406,9 @@ export function ContextMenuEditor() {
               </span>
               <Tip content="Delete custom action" consequence="Removes it from every context menu.">
                 <Button
-                  size="icon"
+                  size="icon-sm"
                   aria-label="Delete custom action"
                   variant="ghost"
-                  className="size-7"
                   onClick={() =>
                     save({
                       ...config,

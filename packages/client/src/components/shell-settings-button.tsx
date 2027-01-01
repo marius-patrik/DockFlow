@@ -26,8 +26,7 @@ export function ShellSettingsButton({ region }: { region: ShellRegionId }) {
     >
       <Button
         variant="ghost"
-        size="icon"
-        className="size-7"
+        size="icon-sm"
         aria-label="Preferences"
         onClick={() => openPanel('settings')}
       >
