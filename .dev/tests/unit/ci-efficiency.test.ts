@@ -2,8 +2,14 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '@/lib/parse-yaml';
-import { overflowThreshold, queuedPortableJobs } from '../../scripts/ci-changes';
-import { HOSTED_RUNNER, POOL_RUNNER, poolRoute } from '../../scripts/ci-runner-allocator';
+import {
+  changedFiles,
+  evaluateDocsOnlyVerdict,
+  isDocsOnly,
+  overflowThreshold,
+  queuedHostedJobs,
+} from '../../scripts/ci-changes';
+import { HOSTED_RUNNER, POOL_RUNNER, portableRoute } from '../../scripts/ci-runner-allocator';
 import {
   NAMED_JOB_SECTIONS,
   sectionsForShard,
@@ -31,58 +37,62 @@ describe('verify shard partition', () => {
   });
 });
 
-describe('dynamic runner allocation', () => {
+describe('hosted-first runner allocation', () => {
   const base = {
     variable: 'true',
     eventName: 'pull_request',
     headRepo: 'example-org/example-repo',
     repository: 'example-org/example-repo',
   };
-  test('every portable job shares the one pool label, no fixed amount', () => {
-    const route = poolRoute(base);
-    expect(route.runner).toEqual(['self-hosted', 'dockflow-ci']);
-    expect(route.route).toBe('pool');
-    expect(route.reason).toContain('DOCKFLOW_CI_POOL=true');
-    expect(poolRoute({ ...base, eventName: 'push' }).runner).toEqual(POOL_RUNNER);
-  });
-  test('variable off or fork head routes portable jobs hosted, with reason', () => {
-    const off = poolRoute({ ...base, variable: 'false' });
-    expect(off.runner).toEqual(HOSTED_RUNNER);
-    expect(off.route).toBe('hosted');
-    expect(off.reason).toContain('DOCKFLOW_CI_POOL=false');
-    const fork = poolRoute({ ...base, headRepo: 'someone/example-repo' });
-    expect(fork.runner).toEqual(HOSTED_RUNNER);
-    expect(fork.route).toBe('hosted');
-    expect(fork.reason).toContain('fork head');
-  });
-  test('unset variable routes hosted with a loud warning reason', () => {
-    for (const variable of [undefined, '']) {
-      const route = poolRoute({ ...base, variable });
-      expect(route.runner).toEqual(HOSTED_RUNNER);
+  test('portable jobs route hosted first, pool enrolled or not', () => {
+    // Regression (2027-01-01 wave one): pool-first routing pinned
+    // portable jobs to self-hosted while hosted idled and the
+    // desktop disk saturated. Hosted is now the default route.
+    for (const variable of ['true', 'false', undefined, '']) {
+      const route = portableRoute({ ...base, variable });
+      expect(route.runner).toEqual(['ubuntu-24.04']);
       expect(route.route).toBe('hosted');
-      expect(route.reason).toContain('WARNING');
-      expect(route.reason).toContain('DOCKFLOW_CI_POOL is unset');
+      expect(route.reason).toContain('hosted-first');
     }
-  });
-  test('queued portable jobs past canonical threshold overflow hosted', () => {
-    // Regression (2027-01-01): portable jobs pinned
-    // all-or-nothing to the pool; hosted ran 3 jobs while 24
-    // runs queued and desktop disk saturated. Past threshold
-    // this run overflows hosted; at/under it stays pool;
-    // unknown probe (undefined) fails open to pool.
-    const over = poolRoute({ ...base, queuedPortableJobs: 25, overflowThreshold: 24 });
-    expect(over.runner).toEqual(HOSTED_RUNNER);
-    expect(over.reason).toContain('overflow');
-    expect(poolRoute({ ...base, queuedPortableJobs: 24, overflowThreshold: 24 }).runner).toEqual(
-      POOL_RUNNER,
+    expect(portableRoute({ ...base, eventName: 'push' }).runner).toEqual(HOSTED_RUNNER);
+    // At/under the saturation threshold hosted still takes all.
+    expect(portableRoute({ ...base, queuedHostedJobs: 24, overflowThreshold: 24 }).runner).toEqual(
+      HOSTED_RUNNER,
     );
-    expect(poolRoute({ ...base, overflowThreshold: 24 }).runner).toEqual(POOL_RUNNER);
+    // Unknown queue (probe failure) fails to hosted, never pool.
+    expect(portableRoute({ ...base, overflowThreshold: 24 }).runner).toEqual(HOSTED_RUNNER);
+  });
+  test('self-hosted pool engages only as overflow past hosted saturation', () => {
+    const over = portableRoute({ ...base, queuedHostedJobs: 25, overflowThreshold: 24 });
+    expect(over.runner).toEqual(POOL_RUNNER);
+    expect(over.route).toBe('pool');
+    expect(over.reason).toContain('overflow');
+    // Pool not enrolled: saturation alone never routes self-hosted.
+    for (const variable of ['false', undefined, '']) {
+      expect(
+        portableRoute({ ...base, variable, queuedHostedJobs: 99, overflowThreshold: 24 }).runner,
+      ).toEqual(HOSTED_RUNNER);
+    }
     // Threshold is the canonical config value, one definition.
     expect(overflowThreshold()).toBe(24);
   });
-  test('overflow probe counts queued dockflow-ci jobs, early-exits, fails open', async () => {
+  test('fork head never overflows to self-hosted', () => {
+    const fork = portableRoute({
+      ...base,
+      headRepo: 'someone/example-repo',
+      queuedHostedJobs: 99,
+      overflowThreshold: 24,
+    });
+    expect(fork.runner).toEqual(HOSTED_RUNNER);
+    expect(fork.reason).toContain('fork head');
+  });
+  test('hosted-queue probe counts queued ubuntu jobs, early-exits, fails to hosted', async () => {
     const jobs = (n: number) => ({
-      jobs: Array.from({ length: n }, () => ({ status: 'queued', labels: ['dockflow-ci'] })),
+      jobs: [
+        ...Array.from({ length: n }, () => ({ status: 'queued', labels: ['ubuntu-24.04'] })),
+        { status: 'queued', labels: ['self-hosted', 'dockflow-ci'] },
+        { status: 'in_progress', labels: ['ubuntu-24.04'] },
+      ],
     });
     let jobCalls = 0;
     const fetchFn = (async (url: string) => {
@@ -96,7 +106,7 @@ describe('dynamic runner allocation', () => {
     // Run 2 deduped, current run excluded: 20+20 > 24 early-exit
     // after second run's jobs, third run never listed.
     expect(
-      await queuedPortableJobs({
+      await queuedHostedJobs({
         repository: 'o/r',
         token: 't',
         threshold: 24,
@@ -111,32 +121,159 @@ describe('dynamic runner allocation', () => {
       json: async () => ({}),
     })) as unknown as typeof fetch;
     expect(
-      await queuedPortableJobs({ repository: 'o/r', token: 't', threshold: 24, fetchFn: failing }),
+      await queuedHostedJobs({ repository: 'o/r', token: 't', threshold: 24, fetchFn: failing }),
     ).toBeUndefined();
   });
-  test('any other variable value fails instead of silently draining', () => {
+  test('any other variable value fails instead of silently changing routing', () => {
     for (const variable of ['yes', 'True', 'TRUE', '1', ' true', 'false ']) {
-      expect(() => poolRoute({ ...base, variable })).toThrow(
+      expect(() => portableRoute({ ...base, variable })).toThrow(
         `DOCKFLOW_CI_POOL must be exactly "true" or "false" (or unset); got ${JSON.stringify(variable)}`,
       );
     }
   });
 });
 
-describe('stack-child queue guard', () => {
-  test('CI and Up-to-date trigger only for base dev/main, retarget re-runs', () => {
-    for (const wf of ['ci.yml', 'up-to-date.yml']) {
-      const workflow = parseYaml<{
-        on: Record<string, { branches: string[]; types: string[] }>;
-      }>(readFileSync(path.join(import.meta.dir, '../../../.github/workflows', wf), 'utf8'));
-      expect(workflow.on['pull_request']?.branches).toEqual(['dev', 'main']);
-      expect(workflow.on['pull_request']?.types).toEqual([
-        'opened',
-        'synchronize',
-        'reopened',
-        'ready_for_review',
-        'edited',
-      ]);
+describe('docs/skills-only job selection', () => {
+  test('all-Markdown changed set is docs-only, anything else is full CI', () => {
+    expect(isDocsOnly(['README.md'])).toBe(true);
+    expect(isDocsOnly(['.agents/skills/branch-check/SKILL.md', 'docs/guide.md'])).toBe(true);
+    expect(isDocsOnly([])).toBe(false);
+    expect(isDocsOnly(['README.md', 'packages/client/src/app.ts'])).toBe(false);
+    expect(isDocsOnly(['.github/workflows/ci.yml'])).toBe(false);
+    expect(isDocsOnly(['docs/page.mdx'])).toBe(false);
+  });
+  test('changed files come from compare, renames count both paths, unknown fails safe', async () => {
+    const ok = (async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        total_commits: 1,
+        files: [
+          { filename: 'docs/new.md', previous_filename: 'src/old.ts' },
+          { filename: 'README.md' },
+        ],
+      }),
+    })) as unknown as typeof fetch;
+    const files = await changedFiles({
+      repository: 'o/r',
+      token: 't',
+      baseSha: 'aaa',
+      headSha: 'bbb',
+      fetchFn: ok,
+    });
+    expect(files).toEqual(['src/old.ts', 'docs/new.md', 'README.md']);
+    expect(isDocsOnly(files ?? [])).toBe(false);
+    const failing = (async () => ({
+      ok: false,
+      status: 404,
+      json: async () => ({}),
+    })) as unknown as typeof fetch;
+    for (const input of [
+      { baseSha: 'aaa', headSha: 'bbb', fetchFn: failing },
+      { baseSha: undefined, headSha: 'bbb', fetchFn: ok },
+      { baseSha: '0000000', headSha: 'bbb', fetchFn: ok },
+      { baseSha: 'aaa', headSha: 'aaa', fetchFn: ok },
+    ]) {
+      expect(await changedFiles({ repository: 'o/r', token: 't', ...input })).toBeUndefined();
     }
+    const truncated = (async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        total_commits: 1,
+        files: Array.from({ length: 300 }, (_, i) => ({ filename: `docs/${i}.md` })),
+      }),
+    })) as unknown as typeof fetch;
+    expect(
+      await changedFiles({
+        repository: 'o/r',
+        token: 't',
+        baseSha: 'aaa',
+        headSha: 'bbb',
+        fetchFn: truncated,
+      }),
+    ).toBeUndefined();
+  });
+  test('docs-only verdict requires docs green and heavy jobs skipped-or-success', () => {
+    const needs = {
+      changes: { result: 'success' },
+      docs: { result: 'success' },
+      static: { result: 'skipped' },
+      tests: { result: 'skipped' },
+      build: { result: 'skipped' },
+      'smoke-container': { result: 'skipped' },
+      headless: { result: 'skipped' },
+      typecheck: { result: 'skipped' },
+      lint: { result: 'skipped' },
+      format: { result: 'skipped' },
+      'dead-code': { result: 'skipped' },
+    };
+    expect(evaluateDocsOnlyVerdict(needs)).toEqual({ ok: true, failures: [] });
+    expect(evaluateDocsOnlyVerdict({ ...needs, docs: { result: 'failure' } }).ok).toBe(false);
+    expect(evaluateDocsOnlyVerdict({ ...needs, tests: { result: 'cancelled' } }).ok).toBe(false);
+    const { lint: _lint, ...missing } = needs;
+    expect(evaluateDocsOnlyVerdict(missing).ok).toBe(false);
+  });
+});
+
+describe('workflow trigger, concurrency and routing contract', () => {
+  const workflow = (name: string) =>
+    parseYaml<{
+      on: Record<string, { branches?: string[]; types?: string[] }>;
+      concurrency: { group: string; 'cancel-in-progress': string | boolean };
+      jobs: Record<string, { if?: string; 'runs-on'?: string }>;
+    }>(readFileSync(path.join(import.meta.dir, '../../../.github/workflows', name), 'utf8'));
+
+  test('CI triggers only for base dev/main and never on PR body edits', () => {
+    const ci = workflow('ci.yml');
+    expect(ci.on['pull_request']?.branches).toEqual(['dev', 'main']);
+    // No `edited`: title/body edits and checklist ticks must not
+    // retrigger (or cancel) full CI.
+    expect(ci.on['pull_request']?.types).toEqual([
+      'opened',
+      'synchronize',
+      'reopened',
+      'ready_for_review',
+    ]);
+    // Up to date keeps `edited`: it reads contract checkboxes
+    // from the body, so a tick re-evaluates only that cheap check.
+    const upToDate = workflow('up-to-date.yml');
+    expect(upToDate.on['pull_request']?.branches).toEqual(['dev', 'main']);
+    expect(upToDate.on['pull_request']?.types).toContain('edited');
+  });
+
+  test('one live CI run per PR: concurrency group per PR, cancel superseded', () => {
+    const ci = workflow('ci.yml');
+    expect(ci.concurrency.group).toContain('github.event.pull_request.number');
+    expect(String(ci.concurrency['cancel-in-progress'])).toContain("github.base_ref != 'main'");
+  });
+
+  test('portable jobs consume portable_runner; Linux/Docker/service jobs stay hosted', () => {
+    const ci = workflow('ci.yml');
+    for (const job of ['docs', 'static', 'build', 'typecheck', 'lint', 'format', 'dead-code']) {
+      expect(ci.jobs[job]?.['runs-on']).toContain('portable_runner');
+    }
+    for (const job of ['changes', 'tests', 'smoke-container', 'headless', 'verify']) {
+      expect(ci.jobs[job]?.['runs-on']).toBe('ubuntu-24.04');
+    }
+  });
+
+  test('heavy and named jobs skip only on docs-only; docs and verify always gate', () => {
+    const ci = workflow('ci.yml');
+    for (const job of [
+      'static',
+      'tests',
+      'build',
+      'smoke-container',
+      'headless',
+      'typecheck',
+      'lint',
+      'format',
+      'dead-code',
+    ]) {
+      expect(ci.jobs[job]?.if).toContain("needs.changes.outputs.docs_only != 'true'");
+    }
+    expect(ci.jobs['docs']?.if).not.toContain('docs_only');
+    expect(ci.jobs['verify']?.if).toContain('always()');
   });
 });

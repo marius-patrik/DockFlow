@@ -8,8 +8,11 @@ name: Up to date
 
 "on":
   pull_request:
-    # Base dev/main only (stack children cannot land until
-    # retargeted, which fires `edited`); drafts skip below.
+    # Base dev/main only; drafts skip below. `edited` stays here
+    # (unlike CI): this cheap hosted check reads the contract
+    # checkboxes from the PR body, so a checklist tick must
+    # re-evaluate it — body edits retrigger only this workflow,
+    # never full CI.
     branches: [dev, main]
     types: [opened, synchronize, reopened, ready_for_review, edited]
 
