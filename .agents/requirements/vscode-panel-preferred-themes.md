@@ -17,9 +17,9 @@ walkthroughs) branches.
 
 | VS Code key | Dockflow key | Default (stock) | Consumer |
 | --- | --- | --- | --- |
-| `workbench.panel.alignment` | `workbench.panelAlignment` | `justify` | Secondary panel (bottom/top) horizontal extent: `justify` full width (stock), `center`/`left`/`right` inset to 75% aligned accordingly |
-| `workbench.preferredDarkColorTheme` | `workbench.preferredDarkColorTheme` | `''` | Profile id activated when auto-detect colour scheme resolves dark |
-| `workbench.preferredLightColorTheme` | `workbench.preferredLightColorTheme` | `''` | Profile id activated when auto-detect colour scheme resolves light |
+| `workbench.panel.alignment` | `workbench.panelAlignment` | `justify` | Secondary panel (bottom/top) horizontal extent: `justify` full width (stock), `center`/`left`/`right` inset to 75% aligned accordingly | <!-- req:vscode-panel-preferred-themes-0017 -->
+| `workbench.preferredDarkColorTheme` | `workbench.preferredDarkColorTheme` | `''` | Profile id activated when auto-detect colour scheme resolves dark | <!-- req:vscode-panel-preferred-themes-0018 -->
+| `workbench.preferredLightColorTheme` | `workbench.preferredLightColorTheme` | `''` | Profile id activated when auto-detect colour scheme resolves light | <!-- req:vscode-panel-preferred-themes-0019 -->
 
 ## Semantics <!-- req:vscode-panel-preferred-themes-0006 -->
 

@@ -37,12 +37,12 @@ Client (Tauri, `bun run tauri build`, frontend = Rsbuild `dist/`): <!-- req:rele
 
 | Platform | Runner | Target | Assets |
 | --- | --- | --- | --- |
-| macOS arm64 | macos-15-intel (cross-compile; arm64 runners queue-starve) | aarch64-apple-darwin | `.dmg`, `.app.tar.gz` |
-| macOS x64 | macos-15-intel | x86_64-apple-darwin | `.dmg`, `.app.tar.gz` |
-| Windows x64 | windows-2025 | x86_64-pc-windows-msvc | NSIS `.exe`, `.msi` |
-| Windows arm64 | windows-11-arm | aarch64-pc-windows-msvc | NSIS `.exe`, `.msi` |
-| Linux x64 | ubuntu-24.04 | x86_64-unknown-linux-gnu | `.deb`, `.rpm`, `.AppImage` |
-| Linux arm64 | ubuntu-24.04-arm | aarch64-unknown-linux-gnu | `.deb`, `.rpm`, `.AppImage` |
+| macOS arm64 | macos-15-intel (cross-compile; arm64 runners queue-starve) | aarch64-apple-darwin | `.dmg`, `.app.tar.gz` | <!-- req:release-assets-0037 -->
+| macOS x64 | macos-15-intel | x86_64-apple-darwin | `.dmg`, `.app.tar.gz` | <!-- req:release-assets-0038 -->
+| Windows x64 | windows-2025 | x86_64-pc-windows-msvc | NSIS `.exe`, `.msi` | <!-- req:release-assets-0039 -->
+| Windows arm64 | windows-11-arm | aarch64-pc-windows-msvc | NSIS `.exe`, `.msi` | <!-- req:release-assets-0040 -->
+| Linux x64 | ubuntu-24.04 | x86_64-unknown-linux-gnu | `.deb`, `.rpm`, `.AppImage` | <!-- req:release-assets-0041 -->
+| Linux arm64 | ubuntu-24.04-arm | aarch64-unknown-linux-gnu | `.deb`, `.rpm`, `.AppImage` | <!-- req:release-assets-0042 -->
 
 Server (Bun runtime binary + bundled `server.js`; see below for why <!-- req:release-assets-0015 -->
 not `bun build --compile`):
@@ -51,12 +51,12 @@ not `bun build --compile`):
 
 | Platform | Runner | Asset |
 | --- | --- | --- |
-| Linux x64 | ubuntu-24.04 | `.tar.gz` |
-| Linux arm64 | ubuntu-24.04-arm | `.tar.gz` |
-| macOS arm64 | macos-26 | `.tar.gz` |
-| macOS x64 | macos-15-intel | `.tar.gz` |
-| Windows x64 | windows-2025 | `.zip` |
-| Windows arm64 | windows-11-arm | `.zip` |
+| Linux x64 | ubuntu-24.04 | `.tar.gz` | <!-- req:release-assets-0043 -->
+| Linux arm64 | ubuntu-24.04-arm | `.tar.gz` | <!-- req:release-assets-0044 -->
+| macOS arm64 | macos-26 | `.tar.gz` | <!-- req:release-assets-0045 -->
+| macOS x64 | macos-15-intel | `.tar.gz` | <!-- req:release-assets-0046 -->
+| Windows x64 | windows-2025 | `.zip` | <!-- req:release-assets-0047 -->
+| Windows arm64 | windows-11-arm | `.zip` | <!-- req:release-assets-0048 -->
 
 Plus `dockflow-web-v<count>.tar.gz` (the static web client on its own) <!-- req:release-assets-0017 -->
 and `SHA256SUMS` covering every asset. Names:

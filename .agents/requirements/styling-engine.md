@@ -375,7 +375,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Geometry probe asserting equal junction spacing headlessly <!-- req:styling-engine-0099 -->
   (`.dev/scripts/geometry-probe-headless.ts`: e2e sign-in, live rect
   collection, shared §X engine, exit 1 on fail)
-- [ ] Geometry probe: remaining part — Remaining: per-profile runs (§Y). <!-- req:styling-engine-0367 -->
+- [ ] Geometry probe: remaining part — Remaining: per-profile runs (§Y). <!-- req:styling-engine-0394 -->
 
 ## D. Colour & material <!-- req:styling-engine-0100 -->
 

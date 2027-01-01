@@ -102,20 +102,20 @@ exactly what a plugin added:
 
 | Service | Replaces today | Contribution |
 |---|---|---|
-| `ctx.panels` | `packages/client/src/lib/layout/panel-registry.ts` (497 lines, hand-maintained) | panel id/title/icon/lazy component |
-| `ctx.commands` | omnibar + editor-actions lists | command id/title/run/when |
-| `ctx.toolbar` | `packages/client/src/lib/toolbar.ts` | titlebar actions, focus targets |
-| `ctx.contextMenu` | `packages/client/src/lib/context-target.ts` | target-type action providers |
-| `ctx.keybindings` | `packages/client/src/lib/keybindings.ts` | default bindings + when-clauses |
-| `ctx.omnibar` | `packages/client/src/lib/omnibar.ts` | providers |
-| `ctx.settings` | settings.yaml fragments by hand | namespaced schema fragment |
-| `ctx.i18n` | en/cs/sk key files by hand | namespace bundle per pack fallback |
-| `ctx.theme` | theme-var registry | namespaced theme vars |
-| `ctx.api` | hand-assembled tRPC router tree | procedures (→ MCP + links) |
-| `ctx.jobs` | ad-hoc timers/watchers | scheduled/background work |
-| `ctx.storage` | direct db/fs access | scoped tables/blobs per plugin |
-| `ctx.events` | context-bus | typed event map |
-| `ctx.plugins` | — (new) | list/enable/disable/add/remove |
+| `ctx.panels` | `packages/client/src/lib/layout/panel-registry.ts` (497 lines, hand-maintained) | panel id/title/icon/lazy component | <!-- req:cordis-plugin-system-0117 -->
+| `ctx.commands` | omnibar + editor-actions lists | command id/title/run/when | <!-- req:cordis-plugin-system-0118 -->
+| `ctx.toolbar` | `packages/client/src/lib/toolbar.ts` | titlebar actions, focus targets | <!-- req:cordis-plugin-system-0119 -->
+| `ctx.contextMenu` | `packages/client/src/lib/context-target.ts` | target-type action providers | <!-- req:cordis-plugin-system-0120 -->
+| `ctx.keybindings` | `packages/client/src/lib/keybindings.ts` | default bindings + when-clauses | <!-- req:cordis-plugin-system-0121 -->
+| `ctx.omnibar` | `packages/client/src/lib/omnibar.ts` | providers | <!-- req:cordis-plugin-system-0122 -->
+| `ctx.settings` | settings.yaml fragments by hand | namespaced schema fragment | <!-- req:cordis-plugin-system-0123 -->
+| `ctx.i18n` | en/cs/sk key files by hand | namespace bundle per pack fallback | <!-- req:cordis-plugin-system-0124 -->
+| `ctx.theme` | theme-var registry | namespaced theme vars | <!-- req:cordis-plugin-system-0125 -->
+| `ctx.api` | hand-assembled tRPC router tree | procedures (→ MCP + links) | <!-- req:cordis-plugin-system-0126 -->
+| `ctx.jobs` | ad-hoc timers/watchers | scheduled/background work | <!-- req:cordis-plugin-system-0127 -->
+| `ctx.storage` | direct db/fs access | scoped tables/blobs per plugin | <!-- req:cordis-plugin-system-0128 -->
+| `ctx.events` | context-bus | typed event map | <!-- req:cordis-plugin-system-0129 -->
+| `ctx.plugins` | — (new) | list/enable/disable/add/remove | <!-- req:cordis-plugin-system-0130 -->
 
 Core (`packages/client` + `packages/server` + `lib`) imports <!-- req:cordis-plugin-system-0020 -->
 no plugin. Composition is data: the generated plugin index
@@ -615,11 +615,11 @@ starts until the freeze lifts and the maintainer approves.
 
 | # | Decision | Options | Recommendation | While deferred |
 |---|---|---|---|---|
-| D1 | Dependency | Adopt `cordis` core exact-pinned behind the facade after spike numbers / build own subset | **Adopt** | Spike and facade are TODO |
-| D2 | Third-party plugins | In-tree only / runtime drop-in | **Runtime user-editable drop-in plugins in `.data` from the start; no marketplace, sandbox or signing gate** | Same decision as multipackage D4 |
-| D3 | Enable scope | Install-level with per-account override / account-only / install-only | **Both; folder dictates availability, user enable/disable/reorder load order** | TODO |
-| D4 | Composition config | Generated index + persisted state / YAML | **Generated index + persisted state** | TODO |
-| D5 | Cadence | Ride multipackage extraction / separate passes | **Together: extract each app and make it a plugin in the same move** | TODO |
+| D1 | Dependency | Adopt `cordis` core exact-pinned behind the facade after spike numbers / build own subset | **Adopt** | Spike and facade are TODO | <!-- req:cordis-plugin-system-0131 -->
+| D2 | Third-party plugins | In-tree only / runtime drop-in | **Runtime user-editable drop-in plugins in `.data` from the start; no marketplace, sandbox or signing gate** | Same decision as multipackage D4 | <!-- req:cordis-plugin-system-0132 -->
+| D3 | Enable scope | Install-level with per-account override / account-only / install-only | **Both; folder dictates availability, user enable/disable/reorder load order** | TODO | <!-- req:cordis-plugin-system-0133 -->
+| D4 | Composition config | Generated index + persisted state / YAML | **Generated index + persisted state** | TODO | <!-- req:cordis-plugin-system-0134 -->
+| D5 | Cadence | Ride multipackage extraction / separate passes | **Together: extract each app and make it a plugin in the same move** | TODO | <!-- req:cordis-plugin-system-0135 -->
 
 Sequencing with the other reviewed plans: multipackage <!-- req:cordis-plugin-system-0110 -->
 steps 0-2 (inventory, skeleton, `packages/lib`) and the

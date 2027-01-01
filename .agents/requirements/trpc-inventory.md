@@ -14,3227 +14,3227 @@ Namespaces: `acp`, `admin`, `agent`, `assistant`, `authProviders`, `backup`, `bl
 
 | Procedure | Type |
 | --- | --- |
-| `acp.agents` | query |
-| `acp.permission` | mutation |
-| `acp.prompt` | mutation |
-| `acp.start` | mutation |
-| `acp.status` | query |
-| `acp.stop` | mutation |
-| `admin.accountErasurePreview` | query |
-| `admin.capabilityGrants` | query |
-| `admin.eraseMyAccount` | mutation |
-| `admin.eraseMyAccountAsync` | mutation |
-| `admin.grantCapability` | mutation |
-| `admin.revokeCapability` | mutation |
-| `admin.setHostAccess` | mutation |
-| `admin.setRole` | mutation |
-| `admin.status` | query |
-| `admin.transferOwnership` | mutation |
-| `admin.users` | query |
-| `agent.conversations.branch` | mutation |
-| `agent.conversations.create` | mutation |
-| `agent.conversations.delete` | mutation |
-| `agent.conversations.deleteForever` | mutation |
-| `agent.conversations.list` | query |
-| `agent.conversations.participants` | query |
-| `agent.conversations.rename` | mutation |
-| `agent.conversations.restore` | mutation |
-| `agent.conversations.setArchived` | mutation |
-| `agent.conversations.setMuted` | mutation |
-| `agent.conversations.trash` | query |
-| `agent.inlineAssist.` | mutation |
-| `agent.messages.append` | mutation |
-| `agent.messages.list` | query |
-| `agent.messages.markRead` | mutation |
-| `agent.messages.page` | query |
-| `agent.messages.replace` | mutation |
-| `agent.models` | query |
-| `assistant.poll` | query |
-| `assistant.send` | mutation |
-| `assistant.status` | query |
-| `authProviders` | query |
-| `backup.exportWorkspace` | query |
-| `backup.importWorkspace` | mutation |
-| `blender.addConstraint` | mutation |
-| `blender.addModifier` | mutation |
-| `blender.addObject` | mutation |
-| `blender.animation` | query |
-| `blender.animationEvaluate` | query |
-| `blender.animationOperator` | mutation |
-| `blender.applyModifier` | mutation |
-| `blender.armatureEvaluate` | query |
-| `blender.armatureOperator` | mutation |
-| `blender.armatures` | query |
-| `blender.bake` | mutation |
-| `blender.bakeAll` | mutation |
-| `blender.bakeCatalogue` | query |
-| `blender.brushAssetDelete` | mutation |
-| `blender.brushAssets` | query |
-| `blender.brushAssetSave` | mutation |
-| `blender.convertTextToCurve` | mutation |
-| `blender.convertToMesh` | mutation |
-| `blender.create` | mutation |
-| `blender.curveOperator` | mutation |
-| `blender.curveStatistics` | query |
-| `blender.delete` | mutation |
-| `blender.deleteObject` | mutation |
-| `blender.duplicateModifier` | mutation |
-| `blender.duplicateObject` | mutation |
-| `blender.evaluatedObject` | query |
-| `blender.exportGltf` | query |
-| `blender.geometryNodeEvaluate` | query |
-| `blender.geometryNodeGroups` | query |
-| `blender.geometryNodeOperator` | mutation |
-| `blender.get` | query |
-| `blender.greasePencilEvaluate` | query |
-| `blender.greasePencilOperator` | mutation |
-| `blender.greasePencils` | query |
-| `blender.imageCreate` | mutation |
-| `blender.imageOperator` | mutation |
-| `blender.images` | query |
-| `blender.imageSample` | query |
-| `blender.imageUpdate` | mutation |
-| `blender.imageUpload` | mutation |
-| `blender.importGltf` | mutation |
-| `blender.input` | query |
-| `blender.inputEvaluate` | query |
-| `blender.inputOperator` | mutation |
-| `blender.latticeOperator` | mutation |
-| `blender.latticeStatistics` | query |
-| `blender.lightEvaluate` | query |
-| `blender.lightTreeOperator` | mutation |
-| `blender.list` | query |
-| `blender.materialAssignFaces` | mutation |
-| `blender.materialCreate` | mutation |
-| `blender.materialNodeEvaluate` | query |
-| `blender.materialNodeOperator` | mutation |
-| `blender.materialNodePreview` | query |
-| `blender.materialNodeTree` | query |
-| `blender.materialOperator` | mutation |
-| `blender.materialPreview` | query |
-| `blender.materials` | query |
-| `blender.materialSelectFaces` | query |
-| `blender.materialSlot` | mutation |
-| `blender.materialStatistics` | query |
-| `blender.materialUpdate` | mutation |
-| `blender.meshOperator` | mutation |
-| `blender.meshStatistics` | query |
-| `blender.metaballOperator` | mutation |
-| `blender.metaballStatistics` | query |
-| `blender.moveConstraint` | mutation |
-| `blender.moveModifier` | mutation |
-| `blender.nodeGroupExport` | query |
-| `blender.nodeGroupOperator` | mutation |
-| `blender.nodeGroups` | query |
-| `blender.paintChannelSample` | query |
-| `blender.paintOperator` | mutation |
-| `blender.paintSample` | query |
-| `blender.paintSlotOperator` | mutation |
-| `blender.paintStatistics` | query |
-| `blender.paintStroke` | mutation |
-| `blender.particleEvaluate` | query |
-| `blender.particleOperator` | mutation |
-| `blender.particleSystems` | query |
-| `blender.performance` | query |
-| `blender.performanceEvaluate` | query |
-| `blender.performanceOperator` | mutation |
-| `blender.physicsEvaluate` | query |
-| `blender.physicsOperator` | mutation |
-| `blender.physicsWorld` | query |
-| `blender.pointCloudOperator` | mutation |
-| `blender.pointCloudStatistics` | query |
-| `blender.removeConstraint` | mutation |
-| `blender.removeModifier` | mutation |
-| `blender.renderOperator` | mutation |
-| `blender.renderPlan` | query |
-| `blender.renderSettings` | query |
-| `blender.save` | mutation |
-| `blender.sceneObjectStatistics` | query |
-| `blender.scripting` | query |
-| `blender.scriptingEvaluate` | query |
-| `blender.scriptingOperator` | mutation |
-| `blender.sculptFaceSetOperator` | mutation |
-| `blender.sculptFilter` | mutation |
-| `blender.sculptHide` | mutation |
-| `blender.sculptMaskBy` | mutation |
-| `blender.sculptMaskOperator` | mutation |
-| `blender.sculptMultires` | mutation |
-| `blender.sculptRemesh` | mutation |
-| `blender.sculptStatistics` | query |
-| `blender.sculptStroke` | mutation |
-| `blender.sculptTrim` | mutation |
-| `blender.sequencer` | query |
-| `blender.sequencerEvaluate` | query |
-| `blender.sequencerOperator` | mutation |
-| `blender.shaderNodeCatalogue` | query |
-| `blender.surfaceOperator` | mutation |
-| `blender.surfaceStatistics` | query |
-| `blender.textFonts` | query |
-| `blender.textStatistics` | query |
-| `blender.texturePaintStroke` | mutation |
-| `blender.tracking` | query |
-| `blender.trackingEvaluate` | query |
-| `blender.trackingOperator` | mutation |
-| `blender.updateCamera` | mutation |
-| `blender.updateConstraint` | mutation |
-| `blender.updateCurve` | mutation |
-| `blender.updateEmpty` | mutation |
-| `blender.updateLattice` | mutation |
-| `blender.updateLight` | mutation |
-| `blender.updateMetaball` | mutation |
-| `blender.updateModifier` | mutation |
-| `blender.updateObject` | mutation |
-| `blender.updatePointCloud` | mutation |
-| `blender.updateSpeaker` | mutation |
-| `blender.updateSurface` | mutation |
-| `blender.updateText` | mutation |
-| `blender.updateVolume` | mutation |
-| `blender.uvLayout` | query |
-| `blender.uvMap` | mutation |
-| `blender.uvOperator` | mutation |
-| `blender.uvSeams` | mutation |
-| `blender.uvStatistics` | query |
-| `blender.uvUnwrap` | mutation |
-| `blender.vertexGroup` | mutation |
-| `blender.volumeOperator` | mutation |
-| `blender.volumeSlice` | query |
-| `blender.volumeStatistics` | query |
-| `blender.workspaces` | query |
-| `blender.workspacesEvaluate` | query |
-| `blender.workspacesOperator` | mutation |
-| `blender.worldEvaluate` | query |
-| `blender.worldOperator` | mutation |
-| `blender.worlds` | query |
-| `blobs.download` | query |
-| `blobs.multipartAbort` | mutation |
-| `blobs.multipartComplete` | mutation |
-| `blobs.multipartInitiate` | mutation |
-| `blobs.upload` | mutation |
-| `blobs.versions` | query |
-| `browser.bookmarks.add` | mutation |
-| `browser.bookmarks.clear` | mutation |
-| `browser.bookmarks.list` | query |
-| `browser.bookmarks.remove` | mutation |
-| `browser.bookmarks.update` | mutation |
-| `browser.clearData` | mutation |
-| `browser.downloads.clear` | mutation |
-| `browser.downloads.create` | mutation |
-| `browser.downloads.list` | query |
-| `browser.downloads.remove` | mutation |
-| `browser.history.add` | mutation |
-| `browser.history.clear` | mutation |
-| `browser.history.list` | query |
-| `browser.history.remove` | mutation |
-| `browser.session.clear` | mutation |
-| `browser.session.get` | query |
-| `browser.session.save` | mutation |
-| `cad.accessibilityAnnounce` | mutation |
-| `cad.accessibilityCatalogue` | query |
-| `cad.accessibilityContrast` | mutation |
-| `cad.accessibilityFormat` | mutation |
-| `cad.accessibilityNormalize` | mutation |
-| `cad.accessibilityTree` | mutation |
-| `cad.animationCaptureJoint` | mutation |
-| `cad.animationFrame` | mutation |
-| `cad.animationPublish` | mutation |
-| `cad.animationSample` | mutation |
-| `cad.appearanceLibrary` | query |
-| `cad.assemblyAnalysis` | mutation |
-| `cad.assignAppearance` | mutation |
-| `cad.assignMaterial` | mutation |
-| `cad.batchPlan` | mutation |
-| `cad.bodies.activate` | query |
-| `cad.bodies.add` | query |
-| `cad.bodies.appendFeature` | query |
-| `cad.bodies.assignMaterial` | query |
-| `cad.bodies.catalogue` | query |
-| `cad.bodies.componentFromBody` | query |
-| `cad.bodies.componentToBody` | query |
-| `cad.bodies.ground` | query |
-| `cad.bodies.list` | query |
-| `cad.bodies.motionPlayback` | query |
-| `cad.bodies.motionStudyApply` | query |
-| `cad.bodies.motionStudyCatalogue` | query |
-| `cad.bodies.motionStudySample` | query |
-| `cad.bodies.motionStudyValidate` | query |
-| `cad.bodies.originPlanes` | query |
-| `cad.bodies.properties` | query |
-| `cad.bodies.remove` | query |
-| `cad.bodies.rename` | query |
-| `cad.bodies.rigidGroupCreate` | query |
-| `cad.bodies.rigidGroupDelete` | query |
-| `cad.bodies.rigidGroupMove` | query |
-| `cad.bodies.setOrigin` | query |
-| `cad.bodies.setVisible` | query |
-| `cad.bodies.validate` | query |
-| `cad.calibrateCanvas` | mutation |
-| `cad.camAdditive` | mutation |
-| `cad.camCancel` | mutation |
-| `cad.camCutting` | mutation |
-| `cad.camExportTools` | mutation |
-| `cad.camGenerate` | mutation |
-| `cad.camImportTools` | mutation |
-| `cad.camInspection` | mutation |
-| `cad.camJob` | query |
-| `cad.camLibrary` | query |
-| `cad.camPost` | mutation |
-| `cad.camProbeOffset` | mutation |
-| `cad.camSetupSheet` | mutation |
-| `cad.camSimulate` | mutation |
-| `cad.camStart` | mutation |
-| `cad.collaboration.commentAdd` | mutation |
-| `cad.collaboration.commentDelete` | mutation |
-| `cad.collaboration.commentReply` | mutation |
-| `cad.collaboration.commentResolve` | mutation |
-| `cad.collaboration.createLink` | mutation |
-| `cad.collaboration.lockAcquire` | mutation |
-| `cad.collaboration.lockRelease` | mutation |
-| `cad.collaboration.notifications` | query |
-| `cad.collaboration.offlineSync` | mutation |
-| `cad.collaboration.openLink` | query |
-| `cad.collaboration.presence` | mutation |
-| `cad.collaboration.revokeLink` | mutation |
-| `cad.collaboration.revokeShare` | mutation |
-| `cad.collaboration.setShareRole` | mutation |
-| `cad.collaboration.share` | mutation |
-| `cad.collaboration.sharedWithMe` | query |
-| `cad.collaboration.state` | query |
-| `cad.contactSets.solve` | query |
-| `cad.copyAppearance` | mutation |
-| `cad.copyMaterial` | mutation |
-| `cad.cornerSeam.catalogue` | query |
-| `cad.cornerSeam.plan` | query |
-| `cad.cornerSeam.resolve` | query |
-| `cad.create` | mutation |
-| `cad.customisationAddIn` | mutation |
-| `cad.customisationCatalogue` | query |
-| `cad.customisationNormalize` | mutation |
-| `cad.decalChain` | mutation |
-| `cad.delete` | mutation |
-| `cad.deleteFeature` | mutation |
-| `cad.documents.clearRecent` | mutation |
-| `cad.documents.createFromTemplate` | mutation |
-| `cad.documents.folderOp` | mutation |
-| `cad.documents.library` | query |
-| `cad.documents.open` | mutation |
-| `cad.documents.projectOp` | mutation |
-| `cad.documents.purge` | mutation |
-| `cad.documents.recoveryDiscard` | mutation |
-| `cad.documents.recoveryRestore` | mutation |
-| `cad.documents.recoverySave` | mutation |
-| `cad.documents.recoveryStatus` | query |
-| `cad.documents.removeFromRecent` | mutation |
-| `cad.documents.restore` | mutation |
-| `cad.documents.saveAs` | mutation |
-| `cad.documents.saveCopy` | mutation |
-| `cad.documents.setPinned` | mutation |
-| `cad.documents.templates` | query |
-| `cad.documents.trash` | mutation |
-| `cad.documents.updateMeta` | mutation |
-| `cad.drawingExport` | mutation |
-| `cad.drawingGenerate` | mutation |
-| `cad.drawingLibrary` | query |
-| `cad.drawingPrintCheck` | mutation |
-| `cad.drawingRenumberBalloons` | mutation |
-| `cad.dressUp.catalogue` | query |
-| `cad.dressUp.deleteFaceHeal` | query |
-| `cad.dressUp.deleteFaceHealCatalogue` | query |
-| `cad.dressUp.resolveChamfer` | query |
-| `cad.dressUp.resolveFillet` | query |
-| `cad.electronicsCooling` | mutation |
-| `cad.electronicsExchange` | mutation |
-| `cad.electronicsFit` | mutation |
-| `cad.electronicsImportBoard` | mutation |
-| `cad.electronicsOutline` | mutation |
-| `cad.electronicsPullOutline` | mutation |
-| `cad.electronicsScope` | query |
-| `cad.emboss.catalogue` | query |
-| `cad.emboss.resolve` | query |
-| `cad.export.batch` | mutation |
-| `cad.export.bom` | mutation |
-| `cad.export.camSetupSheet` | mutation |
-| `cad.export.catalogue` | query |
-| `cad.export.drawingPdf` | mutation |
-| `cad.export.flatPattern` | mutation |
-| `cad.export.model` | mutation |
-| `cad.export.parameters` | mutation |
-| `cad.export.simulationReport` | mutation |
-| `cad.export.sketchDxf` | mutation |
-| `cad.exportConfigurationsCsv` | query |
-| `cad.exportIges` | mutation |
-| `cad.exportParametersCsv` | query |
-| `cad.exportStep` | mutation |
-| `cad.form.analyze` | query |
-| `cad.form.browser` | query |
-| `cad.form.catalogue` | query |
-| `cad.form.convertFace` | query |
-| `cad.form.edit` | query |
-| `cad.form.interpolate` | query |
-| `cad.form.primitive` | query |
-| `cad.form.pull` | query |
-| `cad.form.resolve` | query |
-| `cad.form.thicken` | query |
-| `cad.form.topology` | query |
-| `cad.form.validate` | query |
-| `cad.generativeCancel` | mutation |
-| `cad.generativeFilter` | query |
-| `cad.generativeJob` | query |
-| `cad.generativeMethods` | query |
-| `cad.generativeOutcomeToDesign` | mutation |
-| `cad.generativeScatter` | query |
-| `cad.generativeSolve` | mutation |
-| `cad.generativeStart` | mutation |
-| `cad.get` | query |
-| `cad.history.applyEdit` | query |
-| `cad.history.capturePosition` | query |
-| `cad.history.catalogue` | query |
-| `cad.history.convert` | query |
-| `cad.history.deletePreview` | query |
-| `cad.history.dependencies` | query |
-| `cad.history.editFields` | query |
-| `cad.history.insertConfigured` | query |
-| `cad.history.lostReferences` | query |
-| `cad.history.reorder` | query |
-| `cad.history.repair` | query |
-| `cad.history.syncLinked` | query |
-| `cad.history.timeline` | query |
-| `cad.holeThread.catalogue` | query |
-| `cad.holeThread.holePlan` | query |
-| `cad.holeThread.resolve` | query |
-| `cad.import.catalogue` | query |
-| `cad.import.insertComponent` | mutation |
-| `cad.import.insertStandardPart` | mutation |
-| `cad.import.inspect` | mutation |
-| `cad.import.intoDesign` | mutation |
-| `cad.import.standardParts` | query |
-| `cad.importConfigurationsCsv` | mutation |
-| `cad.importIges` | mutation |
-| `cad.importParametersCsv` | mutation |
-| `cad.importStep` | mutation |
-| `cad.jointOrigin.snap` | mutation |
-| `cad.jointOriginSnap` | query |
-| `cad.kernelStatus` | query |
-| `cad.list` | query |
-| `cad.loft.sections` | mutation |
-| `cad.macroScript` | mutation |
-| `cad.massAnalysis` | query |
-| `cad.materialLibrary` | query |
-| `cad.modelParameters` | query |
-| `cad.modify.catalogue` | query |
-| `cad.modify.pressPull` | query |
-| `cad.modify.pressPullCatalogue` | query |
-| `cad.modify.resolveAlign` | query |
-| `cad.modify.resolveCombine` | query |
-| `cad.modify.resolveDraft` | query |
-| `cad.modify.resolveMove` | query |
-| `cad.pattern.catalogue` | query |
-| `cad.pattern.flangeCatalogue` | query |
-| `cad.pattern.resolveFlangePattern` | query |
-| `cad.pattern.resolveMirror` | query |
-| `cad.pattern.resolvePattern` | query |
-| `cad.recompute` | mutation |
-| `cad.recomputeAll` | mutation |
-| `cad.renderCancel` | mutation |
-| `cad.renderJob` | query |
-| `cad.renderLibrary` | query |
-| `cad.renderScene` | mutation |
-| `cad.renderStart` | mutation |
-| `cad.renderTurntable` | mutation |
-| `cad.resolveAppearance` | query |
-| `cad.save` | mutation |
-| `cad.scriptRun` | mutation |
-| `cad.sheetMetalCutAcrossBend` | query |
-| `cad.sheetMetalFlatPattern` | mutation |
-| `cad.sheetMetalRules` | query |
-| `cad.simulationCompare` | mutation |
-| `cad.simulationConvergence` | mutation |
-| `cad.simulationProbe` | mutation |
-| `cad.simulationReport` | mutation |
-| `cad.simulationSolve` | mutation |
-| `cad.simulationStudyTypes` | query |
-| `cad.sketch.autoDimension` | mutation |
-| `cad.sketch.build` | mutation |
-| `cad.sketch.catalogue` | query |
-| `cad.sketch.continuity` | mutation |
-| `cad.sketch.curvatureJoin` | mutation |
-| `cad.sketch.dimensions` | mutation |
-| `cad.sketch.frame` | query |
-| `cad.sketch.glyphs` | mutation |
-| `cad.sketch.health` | query |
-| `cad.sketch.history` | mutation |
-| `cad.sketch.importCurves` | mutation |
-| `cad.sketch.inferConstraints` | mutation |
-| `cad.sketch.inference` | mutation |
-| `cad.sketch.intersect` | mutation |
-| `cad.sketch.lifecycle` | mutation |
-| `cad.sketch.project` | mutation |
-| `cad.sketch.revolveExtent` | query |
-| `cad.sketch.roles` | mutation |
-| `cad.sketch.snap` | query |
-| `cad.sketch.text` | mutation |
-| `cad.sketch.transform` | mutation |
-| `cad.snapshotConfiguration` | mutation |
-| `cad.solid.resolveSweep` | query |
-| `cad.solid.sweepCatalogue` | query |
-| `cad.solveSketch` | mutation |
-| `cad.splineHandles.defaults` | mutation |
-| `cad.splineHandles.drag` | mutation |
-| `cad.splineHandles.sample` | mutation |
-| `cad.splineHandles.setMode` | mutation |
-| `cad.surface.boundaryFill` | query |
-| `cad.surface.boundaryFillCatalogue` | query |
-| `cad.surface.boundaryFillCells` | query |
-| `cad.surface.boundaryFillClassify` | query |
-| `cad.surface.browser` | query |
-| `cad.surface.catalogue` | query |
-| `cad.surface.continuity` | query |
-| `cad.surface.creationCatalogue` | query |
-| `cad.surface.project` | query |
-| `cad.surface.projectToSurface` | query |
-| `cad.surface.projectToSurfaceCatalogue` | query |
-| `cad.surface.resolve` | query |
-| `cad.surface.resolveExtend` | query |
-| `cad.surface.resolvePatch` | query |
-| `cad.surface.resolveRuled` | query |
-| `cad.surface.resolveSweep` | query |
-| `cad.surface.resolveTrim` | query |
-| `cad.surface.silhouette` | query |
-| `cad.surface.sweepOrientation` | query |
-| `cad.surface.wrap` | query |
-| `cad.surface.zebra` | query |
-| `cad.tangentPlane.catalogue` | query |
-| `cad.tangentPlane.resolve` | query |
-| `cad.verificationCatalogue` | query |
-| `cad.verificationRun` | mutation |
-| `cad.versioning.annotate` | mutation |
-| `cad.versioning.branch` | mutation |
-| `cad.versioning.compare` | query |
-| `cad.versioning.list` | query |
-| `cad.versioning.merge` | mutation |
-| `cad.versioning.mergePreview` | query |
-| `cad.versioning.pinReference` | mutation |
-| `cad.versioning.preview` | query |
-| `cad.versioning.references` | query |
-| `cad.versioning.restore` | mutation |
-| `cad.versioning.snapshot` | mutation |
-| `cad.versioning.updateReferences` | mutation |
-| `cad.versioning.whereUsed` | query |
-| `cad.viewport.browserOp` | mutation |
-| `cad.viewport.browserTree` | query |
-| `cad.viewport.catalogue` | query |
-| `cad.viewport.closeDesign` | query |
-| `cad.viewport.commands` | query |
-| `cad.viewport.explode` | query |
-| `cad.viewport.explodeTweak` | query |
-| `cad.viewport.explodeTweakCatalogue` | query |
-| `cad.viewport.hover` | query |
-| `cad.viewport.inspectSurface` | query |
-| `cad.viewport.lassoPaint` | query |
-| `cad.viewport.measure` | query |
-| `cad.viewport.namedView` | mutation |
-| `cad.viewport.resolve` | query |
-| `cad.viewport.section` | query |
-| `cad.viewport.selectBy` | query |
-| `cad.viewport.selectionSet` | mutation |
-| `cad.viewport.visibility` | mutation |
-| `chat.conversations.branch` | mutation |
-| `chat.conversations.create` | mutation |
-| `chat.conversations.delete` | mutation |
-| `chat.conversations.deleteForever` | mutation |
-| `chat.conversations.list` | query |
-| `chat.conversations.participants` | query |
-| `chat.conversations.rename` | mutation |
-| `chat.conversations.restore` | mutation |
-| `chat.conversations.setArchived` | mutation |
-| `chat.conversations.setMuted` | mutation |
-| `chat.conversations.trash` | query |
-| `chat.inlineAssist.` | mutation |
-| `chat.messages.append` | mutation |
-| `chat.messages.list` | query |
-| `chat.messages.markRead` | mutation |
-| `chat.messages.page` | query |
-| `chat.messages.replace` | mutation |
-| `chat.models` | query |
-| `clipboard.add` | mutation |
-| `clipboard.clear` | mutation |
-| `clipboard.list` | query |
-| `clipboard.prune` | mutation |
-| `clipboard.remove` | mutation |
-| `clipboard.setPinned` | mutation |
-| `context.capture.` | mutation |
-| `context.mentions.` | query |
-| `context.prepare.` | mutation |
-| `context.send.` | mutation |
-| `db.addColumn` | mutation |
-| `db.connections.create` | mutation |
-| `db.connections.delete` | mutation |
-| `db.connections.list` | query |
-| `db.connections.test` | mutation |
-| `db.connections.update` | mutation |
-| `db.createTable` | mutation |
-| `db.deleteRow` | mutation |
-| `db.dropColumn` | mutation |
-| `db.dropTable` | mutation |
-| `db.erDiagram` | query |
-| `db.exportScheduleDownload` | query |
-| `db.exportSchedules` | query |
-| `db.insertRow` | mutation |
-| `db.observability` | query |
-| `db.query` | mutation |
-| `db.removeExportSchedule` | mutation |
-| `db.renameColumn` | mutation |
-| `db.renameTable` | mutation |
-| `db.roleHealth` | query |
-| `db.rows` | query |
-| `db.schemas` | query |
-| `db.setExportSchedule` | mutation |
-| `db.table` | query |
-| `db.tables` | query |
-| `db.truncateTable` | mutation |
-| `db.updateRow` | mutation |
-| `diagrams.create` | mutation |
-| `diagrams.delete` | mutation |
-| `diagrams.get` | query |
-| `diagrams.list` | query |
-| `diagrams.update` | mutation |
-| `document.accessibility.altTargets` | query |
-| `document.accessibility.announce` | mutation |
-| `document.accessibility.applyAlt` | mutation |
-| `document.accessibility.captions` | mutation |
-| `document.accessibility.catalogue` | query |
-| `document.accessibility.check` | mutation |
-| `document.accessibility.fixTableHeader` | mutation |
-| `document.accessibility.generateAlt` | mutation |
-| `document.arrange.catalogue` | query |
-| `document.arrange.objects` | mutation |
-| `document.arrange.resolve` | mutation |
-| `document.compileTypst` | mutation |
-| `document.contentControls.applyXmlMapping` | mutation |
-| `document.contentControls.catalogue` | query |
-| `document.contentControls.collect` | mutation |
-| `document.contentControls.normalize` | mutation |
-| `document.contentControls.protectCheck` | mutation |
-| `document.convert` | mutation |
-| `document.design.catalogue` | query |
-| `document.design.design` | mutation |
-| `document.design.themeFile` | mutation |
-| `document.dictation.languages` | query |
-| `document.dictation.parse` | mutation |
-| `document.draw.catalogue` | query |
-| `document.draw.drawing` | mutation |
-| `document.draw.inkMl` | mutation |
-| `document.draw.recognize` | mutation |
-| `document.equations.autoCorrect` | mutation |
-| `document.equations.catalogue` | query |
-| `document.equations.convert` | mutation |
-| `document.equations.importMarkup` | mutation |
-| `document.equations.number` | mutation |
-| `document.equations.validate` | query |
-| `document.fields.catalogue` | query |
-| `document.fields.evaluate` | mutation |
-| `document.fields.parse` | query |
-| `document.fields.update` | mutation |
-| `document.insert.bookmarks` | mutation |
-| `document.insert.buildingBlocks` | mutation |
-| `document.insert.chart` | mutation |
-| `document.insert.chartCatalogue` | query |
-| `document.insert.chartRefreshLink` | mutation |
-| `document.insert.convertTableToText` | mutation |
-| `document.insert.convertTextToTable` | mutation |
-| `document.insert.coverPage` | mutation |
-| `document.insert.coverTemplates` | query |
-| `document.insert.crossReferences` | mutation |
-| `document.insert.dateTime` | query |
-| `document.insert.equation` | mutation |
-| `document.insert.headerFooter` | mutation |
-| `document.insert.headerFooterCatalogue` | query |
-| `document.insert.hyperlink` | mutation |
-| `document.insert.icons` | query |
-| `document.insert.inkEquation` | mutation |
-| `document.insert.pictureFormat` | mutation |
-| `document.insert.pictureFormats` | query |
-| `document.insert.picturePrepare` | mutation |
-| `document.insert.quickTable` | mutation |
-| `document.insert.quickTables` | query |
-| `document.insert.shape` | mutation |
-| `document.insert.shapeCatalogue` | query |
-| `document.insert.smartArt` | mutation |
-| `document.insert.smartArtCatalogue` | query |
-| `document.insert.symbolCatalogue` | query |
-| `document.insert.symbols` | query |
-| `document.insert.table` | mutation |
-| `document.insert.textCatalogue` | query |
-| `document.insert.textObject` | mutation |
-| `document.layout.catalogue` | query |
-| `document.layout.hyphenationCandidates` | mutation |
-| `document.layout.resolve` | mutation |
-| `document.lists.abstractNum` | mutation |
-| `document.lists.catalogue` | query |
-| `document.lists.marker` | mutation |
-| `document.lists.numberDocument` | mutation |
-| `document.lists.numberingValue` | mutation |
-| `document.lists.outline` | mutation |
-| `document.lists.parseAbstractNum` | mutation |
-| `document.lists.promoteDemote` | mutation |
-| `document.lists.styleOp` | mutation |
-| `document.mailings.catalogue` | query |
-| `document.mailings.checkErrors` | mutation |
-| `document.mailings.createDataSourceLink` | mutation |
-| `document.mailings.dataSourceCatalogue` | query |
-| `document.mailings.docxFieldCatalogue` | query |
-| `document.mailings.docxRoundTrip` | mutation |
-| `document.mailings.docxToTemplate` | mutation |
-| `document.mailings.editRecipients` | mutation |
-| `document.mailings.envelope` | mutation |
-| `document.mailings.envelopePlan` | mutation |
-| `document.mailings.envelopesLabelsCatalogue` | query |
-| `document.mailings.findRecipient` | mutation |
-| `document.mailings.finish` | mutation |
-| `document.mailings.labels` | mutation |
-| `document.mailings.labelsPlan` | mutation |
-| `document.mailings.merge` | mutation |
-| `document.mailings.mergeWithRules` | mutation |
-| `document.mailings.parseRecipients` | mutation |
-| `document.mailings.preview` | mutation |
-| `document.mailings.prompts` | mutation |
-| `document.mailings.relinkDataSource` | mutation |
-| `document.mailings.removeMergeData` | mutation |
-| `document.mailings.reopenMerge` | mutation |
-| `document.mailings.templateToDocx` | mutation |
-| `document.mailings.updateLabels` | mutation |
-| `document.mailings.validate` | mutation |
-| `document.pdf.extractText` | mutation |
-| `document.pdf.fillForm` | mutation |
-| `document.pdf.inspect` | mutation |
-| `document.pdf.merge` | mutation |
-| `document.pdf.redactCover` | mutation |
-| `document.pdf.redactRasterized` | mutation |
-| `document.pdf.reorder` | mutation |
-| `document.pdf.rotate` | mutation |
-| `document.pdf.split` | mutation |
-| `document.printing.catalogue` | query |
-| `document.printing.parseRange` | query |
-| `document.printing.plan` | query |
-| `document.printing.prepare` | mutation |
-| `document.printing.printWhat` | query |
-| `document.proofing.analyze` | mutation |
-| `document.readFile` | query |
-| `document.references.analyse` | query |
-| `document.references.autoCaption` | mutation |
-| `document.references.bibliography` | mutation |
-| `document.references.catalogue` | query |
-| `document.references.citationEdit` | mutation |
-| `document.references.concordance` | mutation |
-| `document.references.convertNotes` | mutation |
-| `document.references.formatCitation` | query |
-| `document.review.catalogue` | query |
-| `document.review.comments` | mutation |
-| `document.review.compare` | mutation |
-| `document.review.protect` | mutation |
-| `document.review.restrictEditing` | mutation |
-| `document.review.revisions` | mutation |
-| `document.review.thesaurus` | query |
-| `document.review.wordCount` | mutation |
-| `document.sections.applyOp` | mutation |
-| `document.sections.balanceColumns` | query |
-| `document.sections.catalogue` | query |
-| `document.sections.collect` | query |
-| `document.sections.numbering` | query |
-| `document.sections.sectPr` | query |
-| `document.sections.subdocuments` | mutation |
-| `document.snapshot.compact` | mutation |
-| `document.snapshot.load` | query |
-| `document.snapshot.status` | query |
-| `document.state.delete` | mutation |
-| `document.state.get` | query |
-| `document.state.list` | query |
-| `document.state.save` | mutation |
-| `document.styles.applySet` | mutation |
-| `document.styles.catalogue` | query |
-| `document.styles.clearDirect` | mutation |
-| `document.styles.clearStyle` | mutation |
-| `document.styles.nextStyle` | mutation |
-| `document.styles.parseStylesXml` | mutation |
-| `document.styles.resetToSet` | mutation |
-| `document.styles.resolve` | mutation |
-| `document.styles.saveAsSet` | mutation |
-| `document.styles.styleSeparator` | mutation |
-| `document.styles.stylesXml` | mutation |
-| `document.styles.visible` | mutation |
-| `document.tables.formula` | mutation |
-| `document.tables.operate` | mutation |
-| `document.tables.properties` | mutation |
-| `document.tables.styles` | query |
-| `document.tools` | query |
-| `document.typst.applyPreamble` | mutation |
-| `document.typst.parse` | mutation |
-| `document.typst.serialize` | mutation |
-| `document.upload` | mutation |
-| `document.view.catalogue` | query |
-| `document.view.immersive` | mutation |
-| `document.view.normalize` | mutation |
-| `document.view.outline` | mutation |
-| `document.view.status` | mutation |
-| `document.view.zoomFit` | mutation |
-| `document.writeFile` | mutation |
-| `files.copy` | mutation |
-| `files.create` | mutation |
-| `files.delete` | mutation |
-| `files.list` | query |
-| `files.read` | query |
-| `files.readOptional` | query |
-| `files.rename` | mutation |
-| `files.replaceInFiles` | mutation |
-| `files.search` | query |
-| `files.trashList` | query |
-| `files.trashRestore` | mutation |
-| `files.upload` | mutation |
-| `files.write` | mutation |
-| `git.amendCommit` | mutation |
-| `git.applyHunk` | mutation |
-| `git.blame` | query |
-| `git.branchCommits` | query |
-| `git.branches` | query |
-| `git.checkout` | mutation |
-| `git.commit` | mutation |
-| `git.createBranch` | mutation |
-| `git.deleteBranch` | mutation |
-| `git.diff` | query |
-| `git.discard` | mutation |
-| `git.fetch` | mutation |
-| `git.hunks` | query |
-| `git.imageAt` | query |
-| `git.interactiveRebase` | mutation |
-| `git.log` | query |
-| `git.merge` | mutation |
-| `git.pull` | mutation |
-| `git.push` | mutation |
-| `git.pushBranch` | mutation |
-| `git.remotes` | query |
-| `git.show` | query |
-| `git.stage` | mutation |
-| `git.stashApply` | mutation |
-| `git.stashDrop` | mutation |
-| `git.stashList` | query |
-| `git.stashPop` | mutation |
-| `git.stashPush` | mutation |
-| `git.status` | query |
-| `git.undoCommit` | mutation |
-| `git.unstage` | mutation |
-| `githubAuth.cancel` | mutation |
-| `githubAuth.disconnect` | mutation |
-| `githubAuth.me` | query |
-| `githubAuth.startOauth` | mutation |
-| `githubAuth.status` | query |
-| `health` | query |
-| `hosts.active` | query |
-| `hosts.clearCredential` | mutation |
-| `hosts.create` | mutation |
-| `hosts.credentialStatus` | query |
-| `hosts.delete` | mutation |
-| `hosts.deleteSshKey` | mutation |
-| `hosts.exec` | mutation |
-| `hosts.forwardList` | query |
-| `hosts.forwardStart` | mutation |
-| `hosts.forwardStop` | mutation |
-| `hosts.generateSshKey` | mutation |
-| `hosts.importSshConfig` | mutation |
-| `hosts.list` | query |
-| `hosts.listDir` | query |
-| `hosts.readFile` | query |
-| `hosts.setActive` | mutation |
-| `hosts.setCredential` | mutation |
-| `hosts.setSshConfig` | mutation |
-| `hosts.sshConfig` | query |
-| `hosts.sshKeys` | query |
-| `hosts.test` | mutation |
-| `hosts.update` | mutation |
-| `hosts.writeFile` | mutation |
-| `illustrator.accessibility` | mutation |
-| `illustrator.accessibilityCatalogue` | query |
-| `illustrator.accessibilityOp` | mutation |
-| `illustrator.actions` | mutation |
-| `illustrator.addUsedColorsToSwatches` | mutation |
-| `illustrator.adjustShapeSpec` | mutation |
-| `illustrator.alignCatalogue` | mutation |
-| `illustrator.alignOp` | mutation |
-| `illustrator.anchorPoint` | mutation |
-| `illustrator.appearanceCopy` | mutation |
-| `illustrator.appearanceRowOp` | mutation |
-| `illustrator.appearanceRows` | query |
-| `illustrator.appearanceTarget` | mutation |
-| `illustrator.applyBrush` | mutation |
-| `illustrator.applyEffect` | mutation |
-| `illustrator.applyGradient` | mutation |
-| `illustrator.arrangeAvailability` | query |
-| `illustrator.arrangeNode` | mutation |
-| `illustrator.arrangeNodes` | mutation |
-| `illustrator.artboards` | query |
-| `illustrator.averageReverse` | mutation |
-| `illustrator.batchExport` | mutation |
-| `illustrator.batchExportDataSets` | mutation |
-| `illustrator.batchExportStart` | mutation |
-| `illustrator.batchExportStatus` | mutation |
-| `illustrator.blendOptions` | mutation |
-| `illustrator.blendReleaseAvailability` | mutation |
-| `illustrator.blendSpineEdit` | mutation |
-| `illustrator.blendTool` | mutation |
-| `illustrator.blobBrush` | mutation |
-| `illustrator.boolean` | mutation |
-| `illustrator.breakSymbolLink` | mutation |
-| `illustrator.clipboard` | mutation |
-| `illustrator.collectAsset` | mutation |
-| `illustrator.collectInNewLayer` | mutation |
-| `illustrator.colorGroupOp` | mutation |
-| `illustrator.colourDefine` | mutation |
-| `illustrator.colourGuide` | mutation |
-| `illustrator.colourProfile` | mutation |
-| `illustrator.compoundShape` | mutation |
-| `illustrator.contextMenu` | mutation |
-| `illustrator.convertRectangleToArtboard` | mutation |
-| `illustrator.copyAsSvg` | mutation |
-| `illustrator.coreCatalogue` | query |
-| `illustrator.coreOp` | mutation |
-| `illustrator.create` | mutation |
-| `illustrator.createArtboard` | mutation |
-| `illustrator.createBrush` | mutation |
-| `illustrator.createLayer` | mutation |
-| `illustrator.createOutlines` | mutation |
-| `illustrator.createShape` | mutation |
-| `illustrator.createSymbol` | mutation |
-| `illustrator.curvaturePath` | mutation |
-| `illustrator.defaultAppearance` | mutation |
-| `illustrator.delete` | mutation |
-| `illustrator.deleteArtboard` | mutation |
-| `illustrator.deleteLayer` | mutation |
-| `illustrator.deleteSelection` | mutation |
-| `illustrator.deleteUnusedBrushes` | mutation |
-| `illustrator.deleteUnusedSwatches` | mutation |
-| `illustrator.deleteUnusedSymbols` | mutation |
-| `illustrator.directEdit` | mutation |
-| `illustrator.directSelection` | query |
-| `illustrator.documentFonts` | mutation |
-| `illustrator.documentSetup` | mutation |
-| `illustrator.documentSetupFull` | mutation |
-| `illustrator.documentVersion` | mutation |
-| `illustrator.dragShape` | mutation |
-| `illustrator.drawingOptions` | mutation |
-| `illustrator.drawingSnap` | mutation |
-| `illustrator.duplicateArtboard` | mutation |
-| `illustrator.duplicateLayer` | mutation |
-| `illustrator.duplicateSymbol` | mutation |
-| `illustrator.editColors` | mutation |
-| `illustrator.eraserTool` | mutation |
-| `illustrator.expandAppearance` | mutation |
-| `illustrator.expandArtworkPreview` | mutation |
-| `illustrator.expandBrushStrokes` | mutation |
-| `illustrator.expandGradient` | mutation |
-| `illustrator.expandShape` | mutation |
-| `illustrator.expandSymbolSet` | mutation |
-| `illustrator.exportAi` | mutation |
-| `illustrator.exportAnimatedSvg` | mutation |
-| `illustrator.exportAssets` | mutation |
-| `illustrator.exportDxf` | mutation |
-| `illustrator.exportEps` | mutation |
-| `illustrator.exportForScreens` | mutation |
-| `illustrator.exportIcons` | mutation |
-| `illustrator.exportPdf` | mutation |
-| `illustrator.exportRaster` | mutation |
-| `illustrator.exportSlices` | mutation |
-| `illustrator.exportSvg` | mutation |
-| `illustrator.exportSvgz` | mutation |
-| `illustrator.fitArtboard` | mutation |
-| `illustrator.flattenTransparencyPlan` | mutation |
-| `illustrator.fonts` | query |
-| `illustrator.formatFidelityCatalogue` | query |
-| `illustrator.formatFidelityOp` | mutation |
-| `illustrator.freeDistortDialog` | mutation |
-| `illustrator.freeformOp` | mutation |
-| `illustrator.freeTransform` | mutation |
-| `illustrator.freeTransformBox` | mutation |
-| `illustrator.glyphs` | query |
-| `illustrator.gradientOp` | mutation |
-| `illustrator.gradientSample` | mutation |
-| `illustrator.graph` | mutation |
-| `illustrator.graphicStyleLibrary` | mutation |
-| `illustrator.graphicStyleOp` | mutation |
-| `illustrator.groupNodes` | mutation |
-| `illustrator.harmony` | mutation |
-| `illustrator.i18nCatalogue` | query |
-| `illustrator.i18nOp` | mutation |
-| `illustrator.importFile` | mutation |
-| `illustrator.importShortcuts` | mutation |
-| `illustrator.importSvg` | mutation |
-| `illustrator.importWorkspaceFile` | mutation |
-| `illustrator.isolateLayer` | mutation |
-| `illustrator.joinTool` | mutation |
-| `illustrator.knifeTool` | mutation |
-| `illustrator.layerComp` | mutation |
-| `illustrator.layers` | query |
-| `illustrator.layoutText` | mutation |
-| `illustrator.layoutThread` | mutation |
-| `illustrator.lifecycleCatalogue` | query |
-| `illustrator.links` | query |
-| `illustrator.list` | query |
-| `illustrator.livePaintExpand` | mutation |
-| `illustrator.livePaintGap` | mutation |
-| `illustrator.livePaintHit` | mutation |
-| `illustrator.livePaintMake` | mutation |
-| `illustrator.livePaintPaintEdge` | mutation |
-| `illustrator.livePaintPaintFace` | mutation |
-| `illustrator.livePaintRelease` | mutation |
-| `illustrator.lockAllAbove` | mutation |
-| `illustrator.lockHide` | mutation |
-| `illustrator.magicWand` | query |
-| `illustrator.makeBlend` | mutation |
-| `illustrator.makeClippingMask` | mutation |
-| `illustrator.makeEnvelope` | mutation |
-| `illustrator.makeOpacityMask` | mutation |
-| `illustrator.makeRepeat` | mutation |
-| `illustrator.makeSlices` | mutation |
-| `illustrator.measure` | query |
-| `illustrator.mergeLayers` | mutation |
-| `illustrator.meshOp` | mutation |
-| `illustrator.moveArtboard` | mutation |
-| `illustrator.moveEffect` | mutation |
-| `illustrator.navigateArtboard` | mutation |
-| `illustrator.newDocument` | mutation |
-| `illustrator.offset` | mutation |
-| `illustrator.outlineStroke` | mutation |
-| `illustrator.outlineStrokeFull` | mutation |
-| `illustrator.packageDocument` | mutation |
-| `illustrator.paintPick` | mutation |
-| `illustrator.pasteNodes` | mutation |
-| `illustrator.pasteOnAllArtboards` | mutation |
-| `illustrator.pasteSvg` | mutation |
-| `illustrator.pathEraser` | mutation |
-| `illustrator.pathfinder` | mutation |
-| `illustrator.pathfinderOptions` | mutation |
-| `illustrator.pathGuides` | mutation |
-| `illustrator.pathOp` | mutation |
-| `illustrator.patternLibraries` | mutation |
-| `illustrator.patternMaker` | mutation |
-| `illustrator.patternOp` | mutation |
-| `illustrator.pencilPath` | mutation |
-| `illustrator.penPath` | mutation |
-| `illustrator.perspectiveAttach` | mutation |
-| `illustrator.placeImage` | mutation |
-| `illustrator.placeSymbol` | mutation |
-| `illustrator.preferencesCatalogue` | query |
-| `illustrator.preferencesOp` | mutation |
-| `illustrator.preflight` | mutation |
-| `illustrator.printCatalogue` | query |
-| `illustrator.printDocument` | mutation |
-| `illustrator.printOp` | mutation |
-| `illustrator.puppetPin` | mutation |
-| `illustrator.rasterizeApply` | mutation |
-| `illustrator.rasterizePlan` | mutation |
-| `illustrator.rearrangeArtboards` | mutation |
-| `illustrator.recolor` | mutation |
-| `illustrator.recolorArtwork` | mutation |
-| `illustrator.redefineSymbol` | mutation |
-| `illustrator.reExport` | mutation |
-| `illustrator.releaseArtboards` | mutation |
-| `illustrator.releaseBlend` | mutation |
-| `illustrator.releaseClippingMask` | mutation |
-| `illustrator.releaseEnvelope` | mutation |
-| `illustrator.releaseOpacityMask` | mutation |
-| `illustrator.releaseToLayers` | mutation |
-| `illustrator.remapColors` | mutation |
-| `illustrator.removeEffect` | mutation |
-| `illustrator.reorderArtboard` | mutation |
-| `illustrator.repeatCanvasEdit` | mutation |
-| `illustrator.replaceBlendSpine` | mutation |
-| `illustrator.replaceSymbol` | mutation |
-| `illustrator.resizeArtboard` | mutation |
-| `illustrator.reverseBlend` | mutation |
-| `illustrator.runScript` | mutation |
-| `illustrator.savedSelections` | mutation |
-| `illustrator.saveForWeb` | mutation |
-| `illustrator.savePlan` | query |
-| `illustrator.scaleCornersEffects` | mutation |
-| `illustrator.selectionQuery` | query |
-| `illustrator.selectMenu` | query |
-| `illustrator.selectObject` | query |
-| `illustrator.selectRegion` | query |
-| `illustrator.selectSame` | query |
-| `illustrator.sendToLayer` | mutation |
-| `illustrator.separations` | mutation |
-| `illustrator.setOpacityMaskOptions` | mutation |
-| `illustrator.setRasterEffectsResolution` | mutation |
-| `illustrator.setTransparency` | mutation |
-| `illustrator.setWebAttributes` | mutation |
-| `illustrator.shapeBuilder` | mutation |
-| `illustrator.shapeProperties` | query |
-| `illustrator.shaperEdit` | mutation |
-| `illustrator.shaperGroup` | mutation |
-| `illustrator.shaperScribble` | mutation |
-| `illustrator.shapeText` | mutation |
-| `illustrator.shapeWidgetDrag` | mutation |
-| `illustrator.shapeWidgets` | query |
-| `illustrator.simplifyPath` | mutation |
-| `illustrator.smoothPath` | mutation |
-| `illustrator.splitIntoGrid` | mutation |
-| `illustrator.strokePreview` | mutation |
-| `illustrator.strokeProbe` | query |
-| `illustrator.swatchLibrary` | mutation |
-| `illustrator.swatchOp` | mutation |
-| `illustrator.symbolInstanceCount` | mutation |
-| `illustrator.symbolism` | mutation |
-| `illustrator.templateDocument` | mutation |
-| `illustrator.textOp` | mutation |
-| `illustrator.traceImage` | mutation |
-| `illustrator.transformAgain` | mutation |
-| `illustrator.transformAgainSession` | mutation |
-| `illustrator.transformContainer` | mutation |
-| `illustrator.transformDialog` | mutation |
-| `illustrator.transformHints` | mutation |
-| `illustrator.transformOp` | mutation |
-| `illustrator.transformSelection` | mutation |
-| `illustrator.transformShape` | mutation |
-| `illustrator.transformToolDrag` | mutation |
-| `illustrator.trimMarks` | mutation |
-| `illustrator.typeCheck` | mutation |
-| `illustrator.typeLayout` | mutation |
-| `illustrator.typeOp` | mutation |
-| `illustrator.ungroupNode` | mutation |
-| `illustrator.unitExpression` | mutation |
-| `illustrator.unusedBrushIds` | mutation |
-| `illustrator.update` | mutation |
-| `illustrator.updateArtboard` | mutation |
-| `illustrator.updateBlend` | mutation |
-| `illustrator.updateBrush` | mutation |
-| `illustrator.updateEffect` | mutation |
-| `illustrator.updateEnvelope` | mutation |
-| `illustrator.updateLayer` | mutation |
-| `illustrator.updateLink` | mutation |
-| `illustrator.updateRepeat` | mutation |
-| `illustrator.updateShape` | mutation |
-| `illustrator.updateSlice` | mutation |
-| `illustrator.upsertDimension` | mutation |
-| `illustrator.usedColors` | mutation |
-| `illustrator.variables` | mutation |
-| `illustrator.variablesXml` | mutation |
-| `illustrator.verificationCatalogue` | query |
-| `illustrator.verificationOp` | mutation |
-| `illustrator.viewCatalogue` | query |
-| `illustrator.viewInfo` | query |
-| `illustrator.viewOp` | mutation |
-| `illustrator.warpBrush` | mutation |
-| `illustrator.webDepthCatalogue` | query |
-| `illustrator.webDepthOp` | mutation |
-| `illustrator.workspaceData` | mutation |
-| `image.accessibilityPrefs` | query |
-| `image.acquireEditLock` | mutation |
-| `image.activateFont` | mutation |
-| `image.addAdjustmentLayer` | mutation |
-| `image.addColorSampler` | mutation |
-| `image.addComment` | mutation |
-| `image.addCountMark` | mutation |
-| `image.addFillLayer` | mutation |
-| `image.addFrame` | mutation |
-| `image.addFrameLayer` | mutation |
-| `image.addLayer` | mutation |
-| `image.addMask` | mutation |
-| `image.addShapeLayer` | mutation |
-| `image.addTextLayer` | mutation |
-| `image.addVideoClip` | mutation |
-| `image.adjust` | mutation |
-| `image.adjustmentDefaults` | query |
-| `image.adjustmentsCatalogue` | query |
-| `image.adjustmentsPreview` | query |
-| `image.adjustmentsProbe` | query |
-| `image.adjustmentsReport` | query |
-| `image.aiExportWithCredentials` | query |
-| `image.aiGenerativeExpand` | mutation |
-| `image.aiGenerativeFill` | mutation |
-| `image.aiModels` | query |
-| `image.aiNeuralFilter` | mutation |
-| `image.aiProvenance` | query |
-| `image.aiProviderGenerate` | mutation |
-| `image.aiRemoveBackground` | mutation |
-| `image.aiSelect` | mutation |
-| `image.aiSelectVariation` | mutation |
-| `image.aiSkyReplace` | mutation |
-| `image.aiUpscale` | mutation |
-| `image.aiVerifyCredentials` | query |
-| `image.announceLayer` | query |
-| `image.applyComp` | mutation |
-| `image.applyCubeLut` | mutation |
-| `image.applyDataSet` | mutation |
-| `image.applyFilter` | mutation |
-| `image.applyFrame` | mutation |
-| `image.applyMask` | mutation |
-| `image.assignProfile` | mutation |
-| `image.automationState` | query |
-| `image.backgroundExport` | mutation |
-| `image.batchExport` | mutation |
-| `image.batchProcess` | mutation |
-| `image.blendModeForLetter` | query |
-| `image.blendPreview` | query |
-| `image.brushStroke` | mutation |
-| `image.cancelEngineJob` | mutation |
-| `image.clearColorSamplers` | mutation |
-| `image.clearCountGroup` | mutation |
-| `image.clearMeasurements` | mutation |
-| `image.clearSmartFilters` | mutation |
-| `image.clipboardPlan` | query |
-| `image.cloudDocument` | query |
-| `image.collaborationState` | query |
-| `image.colorReadout` | query |
-| `image.colourCatalogue` | query |
-| `image.colourPolicy` | query |
-| `image.colourProbe` | query |
-| `image.colourReport` | query |
-| `image.composite` | query |
-| `image.conflictPlan` | query |
-| `image.contactSheet` | mutation |
-| `image.contentAwareFill` | mutation |
-| `image.contrastCheck` | query |
-| `image.convertMode` | mutation |
-| `image.convertProfile` | mutation |
-| `image.convertToSmartObject` | mutation |
-| `image.convertUnits` | query |
-| `image.copyLayerToDocument` | mutation |
-| `image.countSummary` | query |
-| `image.create` | mutation |
-| `image.createComp` | mutation |
-| `image.createCountGroup` | mutation |
-| `image.createFrameAnimation` | mutation |
-| `image.createShareLink` | mutation |
-| `image.createSnapshot` | mutation |
-| `image.crop` | mutation |
-| `image.cycleBlendMode` | query |
-| `image.cycleTool` | query |
-| `image.defineVariable` | mutation |
-| `image.delete` | mutation |
-| `image.deleteCloudVersion` | mutation |
-| `image.deleteColorSampler` | mutation |
-| `image.deleteComment` | mutation |
-| `image.deleteComp` | mutation |
-| `image.deleteCountGroup` | mutation |
-| `image.deleteCountMark` | mutation |
-| `image.deleteFrame` | mutation |
-| `image.deleteKeyframe` | mutation |
-| `image.deleteLayer` | mutation |
-| `image.deleteMask` | mutation |
-| `image.deleteMeasurement` | mutation |
-| `image.deletePath` | mutation |
-| `image.deleteSmartFilter` | mutation |
-| `image.deleteSnapshot` | mutation |
-| `image.deleteVariable` | mutation |
-| `image.deleteWorkspace` | mutation |
-| `image.describeDocument` | query |
-| `image.detailCatalogue` | query |
-| `image.detailProbe` | query |
-| `image.detailProofPreview` | query |
-| `image.detailReport` | query |
-| `image.detectFormat` | query |
-| `image.dialogCatalogue` | query |
-| `image.dirtyTiles` | query |
-| `image.documentChecksum` | query |
-| `image.documentFonts` | query |
-| `image.documentFromSnapshot` | mutation |
-| `image.documentHealth` | query |
-| `image.dropPlan` | query |
-| `image.duplicateLayer` | mutation |
-| `image.edgeCatalogue` | query |
-| `image.edgeProbe` | query |
-| `image.embedProfileInFile` | mutation |
-| `image.engineJobResult` | query |
-| `image.engineJobs` | query |
-| `image.engineReport` | query |
-| `image.exportActionSet` | mutation |
-| `image.exportArtboards` | mutation |
-| `image.exportAs` | mutation |
-| `image.exportColourLookup` | mutation |
-| `image.exportColourTable` | query |
-| `image.exportCubeLut` | query |
-| `image.exportDataSets` | mutation |
-| `image.exportExtrasCatalogue` | query |
-| `image.exportFormat` | query |
-| `image.exportGif` | mutation |
-| `image.exportImage` | mutation |
-| `image.exportLayerComps` | mutation |
-| `image.exportLayersToFiles` | mutation |
-| `image.exportPaths` | mutation |
-| `image.exportPdf` | mutation |
-| `image.exportPdfX` | mutation |
-| `image.exportPng` | mutation |
-| `image.exportPresetFile` | query |
-| `image.exportShortcutSet` | mutation |
-| `image.exportSwatches` | query |
-| `image.exportVideo` | mutation |
-| `image.exportWithMetadata` | query |
-| `image.exportWithProfile` | query |
-| `image.fidelityReport` | query |
-| `image.fill` | mutation |
-| `image.filterCatalogue` | query |
-| `image.filterProbe` | query |
-| `image.filtersCatalogue` | query |
-| `image.filtersPreview` | query |
-| `image.filtersProbe` | query |
-| `image.filtersReport` | query |
-| `image.flatten` | mutation |
-| `image.flattenFramesIntoLayers` | mutation |
-| `image.flushOfflineQueue` | mutation |
-| `image.focusStack` | mutation |
-| `image.fonts` | query |
-| `image.formatCatalogue` | query |
-| `image.framePreview` | query |
-| `image.generatorCatalogue` | query |
-| `image.generatorHooks` | mutation |
-| `image.generatorPlan` | query |
-| `image.get` | query |
-| `image.glyphs` | query |
-| `image.gradient` | mutation |
-| `image.guestAddComment` | mutation |
-| `image.guestReplyComment` | mutation |
-| `image.halftonePlate` | query |
-| `image.heightfieldObj` | query |
-| `image.highContrastPalette` | query |
-| `image.histogram` | mutation |
-| `image.historyBrush` | mutation |
-| `image.historyCatalogue` | query |
-| `image.historyJump` | mutation |
-| `image.historyPreview` | query |
-| `image.historyProbe` | query |
-| `image.historyReport` | query |
-| `image.historyState` | query |
-| `image.homeScreen` | query |
-| `image.imageSizeEstimate` | query |
-| `image.importActionSet` | mutation |
-| `image.importCatalogue` | query |
-| `image.importColourTable` | query |
-| `image.importDataSets` | mutation |
-| `image.importFormat` | mutation |
-| `image.importImage` | mutation |
-| `image.importImageFromUrl` | mutation |
-| `image.importPresetFile` | mutation |
-| `image.importProbe` | query |
-| `image.importRaw` | mutation |
-| `image.importShortcutSet` | mutation |
-| `image.importSwatches` | query |
-| `image.importVideo` | mutation |
-| `image.interactiveCatalogue` | query |
-| `image.interactiveProbe` | query |
-| `image.interactiveReport` | query |
-| `image.interpretFootage` | mutation |
-| `image.invertMask` | mutation |
-| `image.invertSelection` | mutation |
-| `image.inviteToEdit` | mutation |
-| `image.journal` | query |
-| `image.keyboardCommands` | query |
-| `image.keyframeNav` | query |
-| `image.layersCatalogue` | query |
-| `image.layersProbe` | query |
-| `image.layersReport` | query |
-| `image.licenseStock` | mutation |
-| `image.list` | query |
-| `image.loadIntoStack` | mutation |
-| `image.localeFormat` | query |
-| `image.markMentionsRead` | mutation |
-| `image.measureAngle` | mutation |
-| `image.measureDistance` | mutation |
-| `image.measurementLog` | query |
-| `image.measurePolygon` | mutation |
-| `image.measureSelection` | query |
-| `image.menuCatalogue` | query |
-| `image.mergeDown` | mutation |
-| `image.mergeHdr` | mutation |
-| `image.metadataCatalogue` | query |
-| `image.metadataProbe` | query |
-| `image.metadataReport` | query |
-| `image.mixerStroke` | query |
-| `image.moveLayer` | mutation |
-| `image.moveSmartFilter` | mutation |
-| `image.nextFocusRegion` | query |
-| `image.normalMapLayer` | mutation |
-| `image.numberKeyPercent` | query |
-| `image.openPsd` | mutation |
-| `image.openSample` | mutation |
-| `image.optimizeAnimation` | mutation |
-| `image.packageDocument` | mutation |
-| `image.paintingCatalogue` | query |
-| `image.paintingPreview` | query |
-| `image.paintingProbe` | query |
-| `image.paintingReport` | query |
-| `image.parseMetadata` | query |
-| `image.parseProfile` | query |
-| `image.parseSvgPaste` | query |
-| `image.pasteClipboardImage` | mutation |
-| `image.patch` | mutation |
-| `image.pathToSelection` | mutation |
-| `image.pdfPresentation` | mutation |
-| `image.performanceReadout` | query |
-| `image.photomerge` | mutation |
-| `image.picturePackage` | mutation |
-| `image.placeImage` | mutation |
-| `image.placeStock` | mutation |
-| `image.playAction` | mutation |
-| `image.pluginLifecycle` | mutation |
-| `image.preferences` | query |
-| `image.prepressCatalogue` | query |
-| `image.prepressProbe` | query |
-| `image.prepressReport` | query |
-| `image.presenceHeartbeat` | mutation |
-| `image.presetApplyPlan` | query |
-| `image.presetCatalogue` | query |
-| `image.presetContentOp` | mutation |
-| `image.presetContentState` | query |
-| `image.presetLibrary` | query |
-| `image.presetManager` | mutation |
-| `image.proofPreview` | mutation |
-| `image.purgeHistory` | mutation |
-| `image.queueOfflineOperation` | mutation |
-| `image.quickExport` | mutation |
-| `image.rasterizeLayer` | mutation |
-| `image.rawApplySnapshot` | mutation |
-| `image.rawClipping` | query |
-| `image.rawDevelop` | mutation |
-| `image.rawExportXmp` | query |
-| `image.rawHistogram` | query |
-| `image.rawImportXmp` | mutation |
-| `image.rawPanelCatalogue` | query |
-| `image.rawPanelProbe` | query |
-| `image.rawPresets` | query |
-| `image.rawReset` | mutation |
-| `image.rawSavePreset` | mutation |
-| `image.rawSnapshot` | mutation |
-| `image.recordJournal` | mutation |
-| `image.recordMeasurement` | mutation |
-| `image.recordSelectionMeasurement` | mutation |
-| `image.recoverOpen` | mutation |
-| `image.redeemShareLink` | mutation |
-| `image.redo` | mutation |
-| `image.refineSelection` | query |
-| `image.registerPlugin` | mutation |
-| `image.releaseEditLock` | mutation |
-| `image.removeClip` | mutation |
-| `image.renameSnapshot` | mutation |
-| `image.renderMip` | query |
-| `image.renderTile` | query |
-| `image.reorderFrame` | mutation |
-| `image.replaceFootage` | mutation |
-| `image.replacePlacedContents` | mutation |
-| `image.replyComment` | mutation |
-| `image.resetPreferences` | mutation |
-| `image.resetToolOptions` | mutation |
-| `image.resetWorkspace` | mutation |
-| `image.resizeCanvas` | mutation |
-| `image.resizeImage` | mutation |
-| `image.resolutionPlan` | query |
-| `image.resolveComment` | mutation |
-| `image.respondToInvite` | mutation |
-| `image.restoreCloudVersion` | mutation |
-| `image.restoreSnapshot` | mutation |
-| `image.retouchCatalogue` | query |
-| `image.retouchPreview` | query |
-| `image.retouchProbe` | query |
-| `image.retouchReport` | query |
-| `image.retouchStroke` | mutation |
-| `image.reverseFrames` | mutation |
-| `image.revokeInvite` | mutation |
-| `image.revokeShareLink` | mutation |
-| `image.rotate` | mutation |
-| `image.rtlPlan` | query |
-| `image.rulerTicks` | query |
-| `image.runAction` | mutation |
-| `image.runDroplet` | mutation |
-| `image.runGenerators` | mutation |
-| `image.runPlugin` | mutation |
-| `image.runScript` | mutation |
-| `image.sampleColor` | query |
-| `image.sampleContent` | query |
-| `image.samplerReadouts` | query |
-| `image.saveAccessibilityPrefs` | mutation |
-| `image.saveAdjustmentDefaults` | mutation |
-| `image.saveAutomation` | mutation |
-| `image.saveCloudVersion` | mutation |
-| `image.saveColourPolicy` | mutation |
-| `image.saveForWeb` | mutation |
-| `image.saveMenuCustomisation` | mutation |
-| `image.savePath` | mutation |
-| `image.savePreferences` | mutation |
-| `image.savePsd` | mutation |
-| `image.saveShortcutSet` | mutation |
-| `image.saveToolOptions` | mutation |
-| `image.saveWorkspace` | mutation |
-| `image.scriptApiCatalogue` | query |
-| `image.scriptApiProbe` | query |
-| `image.searchStock` | query |
-| `image.selectionCatalogue` | query |
-| `image.selectionProbe` | query |
-| `image.selectionReport` | query |
-| `image.selectionToPath` | mutation |
-| `image.separations` | mutation |
-| `image.setActiveWorkspace` | mutation |
-| `image.setAltText` | mutation |
-| `image.setAudioTrack` | mutation |
-| `image.setBitDepth` | mutation |
-| `image.setFrameDelay` | mutation |
-| `image.setGeneratorsEnabled` | mutation |
-| `image.setHistoryOptions` | mutation |
-| `image.setKeyframe` | mutation |
-| `image.setLayerStyle` | mutation |
-| `image.setMeasurementScale` | mutation |
-| `image.setOfflineMode` | mutation |
-| `image.setProof` | mutation |
-| `image.setSelection` | mutation |
-| `image.setTimeline` | mutation |
-| `image.setWorkspaceFlags` | mutation |
-| `image.shapeExport` | query |
-| `image.sharedLibraries` | query |
-| `image.sharedWithMe` | query |
-| `image.shareLibrary` | mutation |
-| `image.shortcutCatalogue` | query |
-| `image.simulateColourVision` | query |
-| `image.splitClipAt` | mutation |
-| `image.stackStatistics` | mutation |
-| `image.stampVisible` | mutation |
-| `image.stockLicenseStatus` | query |
-| `image.stockPreview` | query |
-| `image.stripProfileFromFile` | mutation |
-| `image.strokePath` | mutation |
-| `image.teamWorkspace` | query |
-| `image.timelineState` | query |
-| `image.toggleWorkspacePanel` | mutation |
-| `image.toolBehaviour` | query |
-| `image.toolInventory` | query |
-| `image.toolOptionsCatalogue` | query |
-| `image.toolOptionsState` | query |
-| `image.toolProbe` | query |
-| `image.toolTooltip` | query |
-| `image.transformCatalogue` | query |
-| `image.transformLayer` | mutation |
-| `image.transformProbe` | query |
-| `image.transformReport` | query |
-| `image.trapPreview` | query |
-| `image.triggerScriptEvent` | mutation |
-| `image.trim` | mutation |
-| `image.trimClip` | mutation |
-| `image.tweenFrames` | mutation |
-| `image.typeShapeCatalogue` | query |
-| `image.typeShapePreview` | query |
-| `image.typeShapeProbe` | query |
-| `image.typeShapeReport` | query |
-| `image.undo` | mutation |
-| `image.updateAdjustment` | mutation |
-| `image.updateCountGroup` | mutation |
-| `image.updateFill` | mutation |
-| `image.updateFrame` | mutation |
-| `image.updateLayer` | mutation |
-| `image.updateShape` | mutation |
-| `image.updateSmartFilter` | mutation |
-| `image.updateText` | mutation |
-| `image.validatePdf` | query |
-| `image.validateShortcutSet` | query |
-| `image.verificationCatalogue` | query |
-| `image.verifyAdjustments` | query |
-| `image.verifyColour` | query |
-| `image.verifyDetail` | query |
-| `image.verifyEdgeStates` | query |
-| `image.verifyFilters` | query |
-| `image.verifyFiltersCases` | query |
-| `image.verifyHistory` | query |
-| `image.verifyImport` | query |
-| `image.verifyInteractive` | query |
-| `image.verifyLayers` | query |
-| `image.verifyMatrices` | query |
-| `image.verifyMetadata` | query |
-| `image.verifyPainting` | query |
-| `image.verifyPrepress` | query |
-| `image.verifyRawPanels` | query |
-| `image.verifyRetouch` | query |
-| `image.verifyScriptApi` | query |
-| `image.verifySelection` | query |
-| `image.verifyTools` | query |
-| `image.verifyTransform` | query |
-| `image.verifyTypeShape` | query |
-| `image.videoFramesToLayers` | mutation |
-| `image.warpPreview` | query |
-| `image.webCompanionStatus` | query |
-| `image.windowLevel` | mutation |
-| `image.workspaceState` | query |
-| `integrations.githubActionRun` | query |
-| `integrations.githubActionRuns` | query |
-| `integrations.githubActionsCaches` | query |
-| `integrations.githubActionsPermissions` | query |
-| `integrations.githubActionsSecrets` | query |
-| `integrations.githubActionsUsage` | query |
-| `integrations.githubActionsVariables` | query |
-| `integrations.githubAddCollaborator` | mutation |
-| `integrations.githubAddEmail` | mutation |
-| `integrations.githubAddGpgKey` | mutation |
-| `integrations.githubAddProjectDraft` | mutation |
-| `integrations.githubAddProjectItem` | mutation |
-| `integrations.githubAddSocialAccount` | mutation |
-| `integrations.githubAddSshKey` | mutation |
-| `integrations.githubAddSubIssue` | mutation |
-| `integrations.githubAddTeamMember` | mutation |
-| `integrations.githubAdvisories` | query |
-| `integrations.githubApplySuggestion` | mutation |
-| `integrations.githubArchiveProjectItem` | mutation |
-| `integrations.githubAssignableUsers` | query |
-| `integrations.githubAssignActors` | mutation |
-| `integrations.githubBlockedUsers` | query |
-| `integrations.githubBlockUser` | mutation |
-| `integrations.githubBranches` | query |
-| `integrations.githubBranchProtection` | query |
-| `integrations.githubBranchPullRequest` | query |
-| `integrations.githubBypassRequests` | query |
-| `integrations.githubCancelWorkflowRun` | mutation |
-| `integrations.githubCheckDetail` | query |
-| `integrations.githubCherryPickCommit` | mutation |
-| `integrations.githubCodeqlSetup` | query |
-| `integrations.githubCodeSearch` | query |
-| `integrations.githubCodespaceAction` | mutation |
-| `integrations.githubCodespaceMachines` | query |
-| `integrations.githubCodespaces` | query |
-| `integrations.githubCodespaceSecrets` | query |
-| `integrations.githubCollaborators` | query |
-| `integrations.githubComment` | mutation |
-| `integrations.githubCommentDiscussion` | mutation |
-| `integrations.githubCommentGist` | mutation |
-| `integrations.githubCommit` | query |
-| `integrations.githubCommitComments` | query |
-| `integrations.githubCommits` | query |
-| `integrations.githubCompare` | query |
-| `integrations.githubConvertIssueToDiscussion` | mutation |
-| `integrations.githubConvertProjectDraft` | mutation |
-| `integrations.githubCopilotOrgs` | query |
-| `integrations.githubCopilotSeatAction` | mutation |
-| `integrations.githubCopilotSeats` | query |
-| `integrations.githubCopyProject` | mutation |
-| `integrations.githubCreateAdvisory` | mutation |
-| `integrations.githubCreateBranch` | mutation |
-| `integrations.githubCreateCodespace` | mutation |
-| `integrations.githubCreateCommitComment` | mutation |
-| `integrations.githubCreateDeployKey` | mutation |
-| `integrations.githubCreateDiscussion` | mutation |
-| `integrations.githubCreateGist` | mutation |
-| `integrations.githubCreateIssue` | mutation |
-| `integrations.githubCreateLabel` | mutation |
-| `integrations.githubCreateLinkedBranch` | mutation |
-| `integrations.githubCreateMilestone` | mutation |
-| `integrations.githubCreatePendingReview` | mutation |
-| `integrations.githubCreateProject` | mutation |
-| `integrations.githubCreateProjectField` | mutation |
-| `integrations.githubCreateProjectStatusUpdate` | mutation |
-| `integrations.githubCreatePullRequest` | mutation |
-| `integrations.githubCreateRelease` | mutation |
-| `integrations.githubCreateRepo` | mutation |
-| `integrations.githubCreateRuleset` | mutation |
-| `integrations.githubCreateSubIssue` | mutation |
-| `integrations.githubCreateTag` | mutation |
-| `integrations.githubCreateTeam` | mutation |
-| `integrations.githubCreateWebhook` | mutation |
-| `integrations.githubDeleteActionsCache` | mutation |
-| `integrations.githubDeleteActionsSecret` | mutation |
-| `integrations.githubDeleteActionsVariable` | mutation |
-| `integrations.githubDeleteArtifact` | mutation |
-| `integrations.githubDeleteBranch` | mutation |
-| `integrations.githubDeleteCodespaceSecret` | mutation |
-| `integrations.githubDeleteComment` | mutation |
-| `integrations.githubDeleteDeployKey` | mutation |
-| `integrations.githubDeleteDiscussionComment` | mutation |
-| `integrations.githubDeleteEmail` | mutation |
-| `integrations.githubDeleteEnvironment` | mutation |
-| `integrations.githubDeleteFile` | mutation |
-| `integrations.githubDeleteGist` | mutation |
-| `integrations.githubDeleteGpgKey` | mutation |
-| `integrations.githubDeleteInvitation` | mutation |
-| `integrations.githubDeleteLabel` | mutation |
-| `integrations.githubDeleteMilestone` | mutation |
-| `integrations.githubDeleteNotificationSubscription` | mutation |
-| `integrations.githubDeletePackage` | mutation |
-| `integrations.githubDeletePackageVersion` | mutation |
-| `integrations.githubDeletePages` | mutation |
-| `integrations.githubDeletePendingReview` | mutation |
-| `integrations.githubDeleteProject` | mutation |
-| `integrations.githubDeleteProjectField` | mutation |
-| `integrations.githubDeleteProjectItem` | mutation |
-| `integrations.githubDeleteProjectStatusUpdate` | mutation |
-| `integrations.githubDeleteProjectWorkflow` | mutation |
-| `integrations.githubDeleteRelease` | mutation |
-| `integrations.githubDeleteReleaseAsset` | mutation |
-| `integrations.githubDeleteRepo` | mutation |
-| `integrations.githubDeleteRepoSubscription` | mutation |
-| `integrations.githubDeleteReviewComment` | mutation |
-| `integrations.githubDeleteRuleset` | mutation |
-| `integrations.githubDeleteSocialAccount` | mutation |
-| `integrations.githubDeleteSshKey` | mutation |
-| `integrations.githubDeleteTag` | mutation |
-| `integrations.githubDeleteTeam` | mutation |
-| `integrations.githubDeleteWebhook` | mutation |
-| `integrations.githubDeleteWorkflowRun` | mutation |
-| `integrations.githubDependabotConfig` | query |
-| `integrations.githubDependabotCreateFixPr` | mutation |
-| `integrations.githubDependencyGraph` | query |
-| `integrations.githubDependencyReview` | query |
-| `integrations.githubDeployKeys` | query |
-| `integrations.githubDiscussion` | query |
-| `integrations.githubDiscussionLabelOptions` | query |
-| `integrations.githubDiscussionPollVote` | mutation |
-| `integrations.githubDiscussionReaction` | mutation |
-| `integrations.githubDiscussions` | query |
-| `integrations.githubDiscussionState` | mutation |
-| `integrations.githubDiscussionUpvote` | mutation |
-| `integrations.githubDismissSecurityAlert` | mutation |
-| `integrations.githubDispatchWorkflow` | mutation |
-| `integrations.githubDownloadArtifact` | mutation |
-| `integrations.githubDownloadReleaseAsset` | mutation |
-| `integrations.githubEmails` | query |
-| `integrations.githubEnvironments` | query |
-| `integrations.githubExplore` | query |
-| `integrations.githubFileBlame` | query |
-| `integrations.githubFilePreviewBytes` | query |
-| `integrations.githubFollowers` | query |
-| `integrations.githubFollowing` | query |
-| `integrations.githubForkGist` | mutation |
-| `integrations.githubForkRepo` | mutation |
-| `integrations.githubGenerateReleaseNotes` | mutation |
-| `integrations.githubGist` | query |
-| `integrations.githubGists` | query |
-| `integrations.githubGlobalSearch` | query |
-| `integrations.githubGpgKeys` | query |
-| `integrations.githubImportRepository` | mutation |
-| `integrations.githubInsights` | query |
-| `integrations.githubInteractionLimits` | query |
-| `integrations.githubIssue` | query |
-| `integrations.githubIssueDependencies` | query |
-| `integrations.githubIssueRelations` | query |
-| `integrations.githubIssues` | query |
-| `integrations.githubJobAnnotations` | query |
-| `integrations.githubJobLogs` | query |
-| `integrations.githubLabels` | query |
-| `integrations.githubLinkProjectRepository` | mutation |
-| `integrations.githubMarkAllNotificationsRead` | mutation |
-| `integrations.githubMarkDiscussionAnswer` | mutation |
-| `integrations.githubMarketplace` | query |
-| `integrations.githubMarkNotificationDone` | mutation |
-| `integrations.githubMarkNotificationRead` | mutation |
-| `integrations.githubMergePullRequest` | mutation |
-| `integrations.githubMilestones` | query |
-| `integrations.githubMinimizeComment` | mutation |
-| `integrations.githubNotifications` | query |
-| `integrations.githubNotificationSubscription` | query |
-| `integrations.githubOrg` | query |
-| `integrations.githubOrgAuditLog` | query |
-| `integrations.githubOrgMemberRole` | mutation |
-| `integrations.githubOrgs` | query |
-| `integrations.githubOrgSettings` | query |
-| `integrations.githubPackage` | query |
-| `integrations.githubPackages` | query |
-| `integrations.githubPackageVersions` | query |
-| `integrations.githubPages` | query |
-| `integrations.githubPendingDeployments` | query |
-| `integrations.githubPingWebhook` | mutation |
-| `integrations.githubProfile` | query |
-| `integrations.githubProject` | query |
-| `integrations.githubProjects` | query |
-| `integrations.githubPrProjects` | query |
-| `integrations.githubPrSetFileViewed` | mutation |
-| `integrations.githubPrSetProject` | mutation |
-| `integrations.githubPrViewedFiles` | query |
-| `integrations.githubPullRequest` | query |
-| `integrations.githubPullRequestReadiness` | query |
-| `integrations.githubPullRequests` | query |
-| `integrations.githubRateLimit` | query |
-| `integrations.githubReactCommitComment` | mutation |
-| `integrations.githubReactions` | query |
-| `integrations.githubRedeliverWebhook` | mutation |
-| `integrations.githubRelease` | query |
-| `integrations.githubReleases` | query |
-| `integrations.githubRemoveCollaborator` | mutation |
-| `integrations.githubRemoveOrgMember` | mutation |
-| `integrations.githubRemoveSubIssue` | mutation |
-| `integrations.githubRemoveTeamMember` | mutation |
-| `integrations.githubRemoveTeamRepo` | mutation |
-| `integrations.githubRenameBranch` | mutation |
-| `integrations.githubRenameFile` | mutation |
-| `integrations.githubReplyReviewComment` | mutation |
-| `integrations.githubRepo` | query |
-| `integrations.githubRepoArchive` | mutation |
-| `integrations.githubRepoContents` | query |
-| `integrations.githubRepoHome` | query |
-| `integrations.githubRepoMeta` | query |
-| `integrations.githubRepos` | query |
-| `integrations.githubRepoSettings` | query |
-| `integrations.githubRepoSocial` | query |
-| `integrations.githubRepoSubscription` | query |
-| `integrations.githubRequestAdvisoryCve` | mutation |
-| `integrations.githubRequestCopilotReview` | mutation |
-| `integrations.githubRequestPagesBuild` | mutation |
-| `integrations.githubRequestReviewers` | mutation |
-| `integrations.githubRerunCheck` | mutation |
-| `integrations.githubRerunWorkflowRun` | mutation |
-| `integrations.githubResolveReviewThread` | mutation |
-| `integrations.githubRestorePackage` | mutation |
-| `integrations.githubRestorePackageVersion` | mutation |
-| `integrations.githubRevertCommit` | mutation |
-| `integrations.githubReviewBypassRequest` | mutation |
-| `integrations.githubReviewCommentReaction` | mutation |
-| `integrations.githubReviewComments` | query |
-| `integrations.githubReviewPendingDeployments` | mutation |
-| `integrations.githubRuleset` | query |
-| `integrations.githubRulesets` | query |
-| `integrations.githubRunArtifacts` | query |
-| `integrations.githubRunners` | query |
-| `integrations.githubSaveDependabotConfig` | mutation |
-| `integrations.githubSaveSecurityPolicy` | mutation |
-| `integrations.githubSaveWorkflowFile` | mutation |
-| `integrations.githubSearch` | query |
-| `integrations.githubSecurityAlerts` | query |
-| `integrations.githubSecurityPolicy` | query |
-| `integrations.githubSessions` | query |
-| `integrations.githubSetActionsPermissions` | mutation |
-| `integrations.githubSetActionsSecret` | mutation |
-| `integrations.githubSetActionsVariable` | mutation |
-| `integrations.githubSetAssignees` | mutation |
-| `integrations.githubSetCodespaceSecret` | mutation |
-| `integrations.githubSetDiscussionLabels` | mutation |
-| `integrations.githubSetFollowing` | mutation |
-| `integrations.githubSetInteractionLimits` | mutation |
-| `integrations.githubSetIssueDependency` | mutation |
-| `integrations.githubSetIssuePinned` | mutation |
-| `integrations.githubSetIssueType` | mutation |
-| `integrations.githubSetNotificationSubscription` | mutation |
-| `integrations.githubSetOrgActionsPermissions` | mutation |
-| `integrations.githubSetOrgAllowedActions` | mutation |
-| `integrations.githubSetOrgWorkflowPermissions` | mutation |
-| `integrations.githubSetPrimaryEmailVisibility` | mutation |
-| `integrations.githubSetPrivateVulnerabilityReporting` | mutation |
-| `integrations.githubSetProjectItemField` | mutation |
-| `integrations.githubSetPullDraft` | mutation |
-| `integrations.githubSetPullHeadBranch` | mutation |
-| `integrations.githubSetPullRequestAutoMerge` | mutation |
-| `integrations.githubSetPullRequestMergeQueue` | mutation |
-| `integrations.githubSetReaction` | mutation |
-| `integrations.githubSetRepoSubscription` | mutation |
-| `integrations.githubSetStarred` | mutation |
-| `integrations.githubSetTeamRepo` | mutation |
-| `integrations.githubSetThreadLabels` | mutation |
-| `integrations.githubSetThreadLocked` | mutation |
-| `integrations.githubSetThreadMilestone` | mutation |
-| `integrations.githubSetWatching` | mutation |
-| `integrations.githubSetWorkflowPermissions` | mutation |
-| `integrations.githubSetWorkflowState` | mutation |
-| `integrations.githubSocialAccounts` | query |
-| `integrations.githubSponsors` | query |
-| `integrations.githubSshKeys` | query |
-| `integrations.githubStarGist` | mutation |
-| `integrations.githubStarred` | query |
-| `integrations.githubStarterWorkflows` | query |
-| `integrations.githubSubmitPendingReview` | mutation |
-| `integrations.githubSubmitReview` | mutation |
-| `integrations.githubSuggestedActors` | query |
-| `integrations.githubTags` | query |
-| `integrations.githubTeamMembers` | query |
-| `integrations.githubTeamRepos` | query |
-| `integrations.githubTemplates` | query |
-| `integrations.githubThreadSearch` | query |
-| `integrations.githubThreadTimeline` | query |
-| `integrations.githubTopics` | query |
-| `integrations.githubTransferIssue` | mutation |
-| `integrations.githubTransferRepo` | mutation |
-| `integrations.githubUnblockUser` | mutation |
-| `integrations.githubUnminimizeComment` | mutation |
-| `integrations.githubUnreadNotificationCount` | query |
-| `integrations.githubUnresolveReviewThread` | mutation |
-| `integrations.githubUpdateAdvisory` | mutation |
-| `integrations.githubUpdateBranchProtection` | mutation |
-| `integrations.githubUpdateCodeqlSetup` | mutation |
-| `integrations.githubUpdateCodespace` | mutation |
-| `integrations.githubUpdateComment` | mutation |
-| `integrations.githubUpdateDiscussion` | mutation |
-| `integrations.githubUpdateDiscussionComment` | mutation |
-| `integrations.githubUpdateGist` | mutation |
-| `integrations.githubUpdateInvitation` | mutation |
-| `integrations.githubUpdateIssue` | mutation |
-| `integrations.githubUpdateLabel` | mutation |
-| `integrations.githubUpdateMilestone` | mutation |
-| `integrations.githubUpdateOrgSettings` | mutation |
-| `integrations.githubUpdateProject` | mutation |
-| `integrations.githubUpdateProjectDraft` | mutation |
-| `integrations.githubUpdateProjectField` | mutation |
-| `integrations.githubUpdatePullRequest` | mutation |
-| `integrations.githubUpdatePullRequestBranch` | mutation |
-| `integrations.githubUpdateRelease` | mutation |
-| `integrations.githubUpdateRepoAbout` | mutation |
-| `integrations.githubUpdateRepoSettings` | mutation |
-| `integrations.githubUpdateReviewComment` | mutation |
-| `integrations.githubUpdateRulesetEnforcement` | mutation |
-| `integrations.githubUpdateTeam` | mutation |
-| `integrations.githubUpdateTopics` | mutation |
-| `integrations.githubUpdateWebhook` | mutation |
-| `integrations.githubUploadFile` | mutation |
-| `integrations.githubUpsertEnvironment` | mutation |
-| `integrations.githubUpsertPages` | mutation |
-| `integrations.githubViewer` | query |
-| `integrations.githubWatching` | query |
-| `integrations.githubWebhookDeliveries` | query |
-| `integrations.githubWebhooks` | query |
-| `integrations.githubWiki` | query |
-| `integrations.githubWikiDeletePage` | mutation |
-| `integrations.githubWikiHistory` | query |
-| `integrations.githubWikiPage` | query |
-| `integrations.githubWikiSavePage` | mutation |
-| `integrations.githubWikiSearch` | query |
-| `integrations.githubWorkflowDispatchInputs` | query |
-| `integrations.githubWorkflowFile` | query |
-| `integrations.githubWorkflows` | query |
-| `integrations.githubWriteFile` | mutation |
-| `integrations.googleDriveFiles` | query |
-| `integrations.status` | query |
-| `keychain.hibp.range` | query |
-| `keychain.items.bulkCreate` | mutation |
-| `keychain.items.create` | mutation |
-| `keychain.items.deleteForever` | mutation |
-| `keychain.items.emptyTrash` | mutation |
-| `keychain.items.list` | query |
-| `keychain.items.restore` | mutation |
-| `keychain.items.trash` | mutation |
-| `keychain.items.update` | mutation |
-| `keychain.serviceKeys.list` | query |
-| `keychain.serviceKeys.remove` | mutation |
-| `keychain.serviceKeys.scrobbleAuthFinish` | mutation |
-| `keychain.serviceKeys.scrobbleAuthStart` | mutation |
-| `keychain.serviceKeys.set` | mutation |
-| `keychain.serviceKeys.test` | mutation |
-| `keychain.shares.create` | mutation |
-| `keychain.shares.list` | query |
-| `keychain.shares.redeem` | mutation |
-| `keychain.shares.revoke` | mutation |
-| `keychain.vault.create` | mutation |
-| `keychain.vault.delete` | mutation |
-| `keychain.vault.get` | query |
-| `keychain.vault.updateWrapped` | mutation |
-| `kicad.board.addVia` | mutation |
-| `kicad.board.addZone` | mutation |
-| `kicad.board.create` | mutation |
-| `kicad.board.drc` | mutation |
-| `kicad.board.footprints` | query |
-| `kicad.board.fromSchematic` | mutation |
-| `kicad.board.parse` | mutation |
-| `kicad.board.placeFootprint` | mutation |
-| `kicad.board.ratsnest` | mutation |
-| `kicad.board.route` | mutation |
-| `kicad.board.serialize` | mutation |
-| `kicad.board.updateFromSchematic` | mutation |
-| `kicad.boardSync.applyForward` | mutation |
-| `kicad.boardSync.backAnnotate` | mutation |
-| `kicad.boardSync.crossProbe` | mutation |
-| `kicad.boardSync.planForward` | mutation |
-| `kicad.calculator.attenuator` | mutation |
-| `kicad.calculator.boardProperties` | mutation |
-| `kicad.calculator.chipLandPattern` | mutation |
-| `kicad.calculator.coax` | mutation |
-| `kicad.calculator.coplanarWaveguide` | mutation |
-| `kicad.calculator.electricalSpacing` | mutation |
-| `kicad.calculator.eSeriesFinder` | mutation |
-| `kicad.calculator.fixedRegulator` | mutation |
-| `kicad.calculator.microstrip` | mutation |
-| `kicad.calculator.rectangularWaveguide` | mutation |
-| `kicad.calculator.reflection` | mutation |
-| `kicad.calculator.regulatorDivider` | mutation |
-| `kicad.calculator.resistorColourDecode` | mutation |
-| `kicad.calculator.resistorColourEncode` | mutation |
-| `kicad.calculator.rfConversions` | mutation |
-| `kicad.calculator.stripline` | mutation |
-| `kicad.calculator.trackCurrentCapacity` | mutation |
-| `kicad.calculator.trackWidth` | mutation |
-| `kicad.calculator.twistedPair` | mutation |
-| `kicad.calculator.via` | mutation |
-| `kicad.customisation.announce` | query |
-| `kicad.customisation.commands` | query |
-| `kicad.customisation.contextActions` | query |
-| `kicad.customisation.defaultPreferences` | query |
-| `kicad.customisation.formatMeasurement` | query |
-| `kicad.customisation.helpSearch` | query |
-| `kicad.customisation.keymap` | query |
-| `kicad.customisation.normalizePreferences` | mutation |
-| `kicad.customisation.omnibarSearch` | query |
-| `kicad.customisation.parseMeasurement` | query |
-| `kicad.customisation.themeContrast` | query |
-| `kicad.customisation.themes` | query |
-| `kicad.customisation.validateBinding` | query |
-| `kicad.designBlocks.cleanup` | mutation |
-| `kicad.designBlocks.create` | mutation |
-| `kicad.designBlocks.gridAlignment` | mutation |
-| `kicad.designBlocks.library` | mutation |
-| `kicad.designBlocks.place` | mutation |
-| `kicad.files.defaultWorksheet` | query |
-| `kicad.files.paperSizes` | query |
-| `kicad.files.parseDesignRules` | mutation |
-| `kicad.files.parseFootprint` | mutation |
-| `kicad.files.parsePrettyLibrary` | mutation |
-| `kicad.files.parseSymbolLibrary` | mutation |
-| `kicad.files.parseTitleBlock` | mutation |
-| `kicad.files.parseWorksheet` | mutation |
-| `kicad.files.serializeDesignRules` | mutation |
-| `kicad.files.serializeFootprint` | mutation |
-| `kicad.files.serializePrettyLibrary` | mutation |
-| `kicad.files.serializeSymbolLibrary` | mutation |
-| `kicad.files.serializeTitleBlock` | mutation |
-| `kicad.files.serializeWorksheet` | mutation |
-| `kicad.footprint.applyPadTable` | mutation |
-| `kicad.footprint.ballMap` | query |
-| `kicad.footprint.bounds` | query |
-| `kicad.footprint.check` | query |
-| `kicad.footprint.copyToLibrary` | mutation |
-| `kicad.footprint.courtyard` | mutation |
-| `kicad.footprint.create` | mutation |
-| `kicad.footprint.depopulate` | mutation |
-| `kicad.footprint.exportFootprint` | query |
-| `kicad.footprint.exportLibrary` | query |
-| `kicad.footprint.importFootprint` | mutation |
-| `kicad.footprint.importFromBoard` | mutation |
-| `kicad.footprint.importLibrary` | mutation |
-| `kicad.footprint.ipc7351Name` | query |
-| `kicad.footprint.padArray` | mutation |
-| `kicad.footprint.padTable` | query |
-| `kicad.footprint.pinPadMapping` | query |
-| `kicad.footprint.polarity` | mutation |
-| `kicad.footprint.search` | query |
-| `kicad.footprint.silkscreen` | mutation |
-| `kicad.footprint.tree` | query |
-| `kicad.footprint.wizard` | mutation |
-| `kicad.graphics.add` | mutation |
-| `kicad.graphics.barcode` | query |
-| `kicad.graphics.catalogue` | query |
-| `kicad.graphics.convertToOutline` | mutation |
-| `kicad.graphics.create` | mutation |
-| `kicad.graphics.dimension` | query |
-| `kicad.graphics.origins` | mutation |
-| `kicad.graphics.outline` | query |
-| `kicad.graphics.outlineFromDxf` | mutation |
-| `kicad.graphics.outlineFromFootprint` | mutation |
-| `kicad.graphics.table` | mutation |
-| `kicad.libraries.addFromSource` | mutation |
-| `kicad.libraries.applyPackage` | mutation |
-| `kicad.libraries.catalogue` | query |
-| `kicad.libraries.checkUpdates` | query |
-| `kicad.libraries.embed` | query |
-| `kicad.libraries.fetchRepository` | mutation |
-| `kicad.libraries.fetchSymbolLibrary` | mutation |
-| `kicad.libraries.integrity` | query |
-| `kicad.libraries.migrateLegacy` | mutation |
-| `kicad.libraries.officialIndex` | query |
-| `kicad.libraries.parseRepository` | mutation |
-| `kicad.libraries.parseTable` | mutation |
-| `kicad.libraries.planPackage` | query |
-| `kicad.libraries.recordRecent` | mutation |
-| `kicad.libraries.removeEntry` | mutation |
-| `kicad.libraries.resolveTables` | query |
-| `kicad.libraries.search` | query |
-| `kicad.libraries.serializeTable` | mutation |
-| `kicad.libraries.toggleFavourite` | mutation |
-| `kicad.libraries.upsertEntry` | mutation |
-| `kicad.library.parse` | mutation |
-| `kicad.library.search` | query |
-| `kicad.navigation.boxSelect` | query |
-| `kicad.navigation.catalogue` | query |
-| `kicad.navigation.cycle` | query |
-| `kicad.navigation.filter` | query |
-| `kicad.navigation.find` | query |
-| `kicad.navigation.inspectClearance` | query |
-| `kicad.navigation.inspectLength` | query |
-| `kicad.navigation.inspectNet` | query |
-| `kicad.navigation.measure` | query |
-| `kicad.navigation.zoomFit` | query |
-| `kicad.output.bom` | mutation |
-| `kicad.output.drawings` | mutation |
-| `kicad.output.drill` | mutation |
-| `kicad.output.fabBundle` | mutation |
-| `kicad.output.fabPresets` | query |
-| `kicad.output.fabricationBundle` | mutation |
-| `kicad.output.gerbers` | mutation |
-| `kicad.output.interactiveBom` | mutation |
-| `kicad.output.ipc2581` | mutation |
-| `kicad.output.ipc356` | mutation |
-| `kicad.output.jobFile` | mutation |
-| `kicad.output.odbPlus` | mutation |
-| `kicad.output.plotLayer` | mutation |
-| `kicad.output.position` | mutation |
-| `kicad.output.preflight` | mutation |
-| `kicad.output.runJob` | mutation |
-| `kicad.output.variantBundle` | mutation |
-| `kicad.placement.align` | mutation |
-| `kicad.placement.arrangeCircle` | mutation |
-| `kicad.placement.arrangeGrid` | mutation |
-| `kicad.placement.array` | mutation |
-| `kicad.placement.bounds` | mutation |
-| `kicad.placement.courtyardHalos` | mutation |
-| `kicad.placement.distribute` | mutation |
-| `kicad.placement.dragConnected` | mutation |
-| `kicad.placement.duplicate` | mutation |
-| `kicad.placement.group` | mutation |
-| `kicad.placement.properties` | mutation |
-| `kicad.placement.ratsnestView` | mutation |
-| `kicad.placement.setItemsLocked` | mutation |
-| `kicad.placement.setLocked` | mutation |
-| `kicad.placement.setPosition` | mutation |
-| `kicad.placement.swapFootprint` | mutation |
-| `kicad.placement.updateFromLibrary` | mutation |
-| `kicad.project.archive` | mutation |
-| `kicad.project.archiveManifest` | mutation |
-| `kicad.project.create` | mutation |
-| `kicad.project.expandPath` | mutation |
-| `kicad.project.instantiateTemplate` | mutation |
-| `kicad.project.lifecycle.autosave` | mutation |
-| `kicad.project.lifecycle.changeLog` | mutation |
-| `kicad.project.lifecycle.embedded` | mutation |
-| `kicad.project.lifecycle.externalChange` | mutation |
-| `kicad.project.lifecycle.hash` | mutation |
-| `kicad.project.lifecycle.legacyMigration` | mutation |
-| `kicad.project.lifecycle.lock` | mutation |
-| `kicad.project.lifecycle.notes` | mutation |
-| `kicad.project.lifecycle.openMode` | mutation |
-| `kicad.project.lifecycle.pathVariables` | mutation |
-| `kicad.project.lifecycle.planBackup` | mutation |
-| `kicad.project.lifecycle.planNew` | mutation |
-| `kicad.project.lifecycle.planSaveAll` | mutation |
-| `kicad.project.lifecycle.planSaveAs` | mutation |
-| `kicad.project.lifecycle.recovery` | mutation |
-| `kicad.project.lifecycle.revisionDiff` | mutation |
-| `kicad.project.lifecycle.saveCopyPath` | mutation |
-| `kicad.project.lifecycle.snapshot` | mutation |
-| `kicad.project.lifecycle.snapshotRestore` | mutation |
-| `kicad.project.parse` | mutation |
-| `kicad.project.parseLocal` | mutation |
-| `kicad.project.parseUserTemplate` | mutation |
-| `kicad.project.recent` | mutation |
-| `kicad.project.saveAsTemplate` | mutation |
-| `kicad.project.serialize` | mutation |
-| `kicad.project.serializeLocal` | mutation |
-| `kicad.project.setTextVariable` | mutation |
-| `kicad.project.substitute` | mutation |
-| `kicad.project.templates` | query |
-| `kicad.project.tree` | query |
-| `kicad.project.unarchive` | mutation |
-| `kicad.projectHome.gallery` | query |
-| `kicad.projectHome.recent` | query |
-| `kicad.projectHome.scanUserTemplates` | mutation |
-| `kicad.projectHome.titleBlock` | mutation |
-| `kicad.projectHome.tree` | query |
-| `kicad.projectSettings.libraryTables` | query |
-| `kicad.projectSettings.read` | query |
-| `kicad.projectSettings.resolvePaths` | query |
-| `kicad.projectSettings.validate` | query |
-| `kicad.projectSettings.write` | mutation |
-| `kicad.routing.arc` | query |
-| `kicad.routing.breakTrack` | mutation |
-| `kicad.routing.chain` | mutation |
-| `kicad.routing.cleanup` | mutation |
-| `kicad.routing.cleanupReport` | mutation |
-| `kicad.routing.collisions` | mutation |
-| `kicad.routing.diffPair` | mutation |
-| `kicad.routing.dragCorner` | mutation |
-| `kicad.routing.dragSegment` | mutation |
-| `kicad.routing.dragVia` | mutation |
-| `kicad.routing.editTracks` | mutation |
-| `kicad.routing.fanout` | mutation |
-| `kicad.routing.heal` | mutation |
-| `kicad.routing.meander` | query |
-| `kicad.routing.midRouteVia` | mutation |
-| `kicad.routing.netHighlight` | mutation |
-| `kicad.routing.netLength` | mutation |
-| `kicad.routing.optimizePath` | mutation |
-| `kicad.routing.options` | query |
-| `kicad.routing.path` | query |
-| `kicad.routing.placeVia` | mutation |
-| `kicad.routing.predefinedSizes` | mutation |
-| `kicad.routing.route` | mutation |
-| `kicad.routing.routeLayerSwitch` | mutation |
-| `kicad.routing.shielding` | mutation |
-| `kicad.routing.shove` | mutation |
-| `kicad.routing.skewReport` | mutation |
-| `kicad.routing.stitching` | mutation |
-| `kicad.routing.swapPolarity` | mutation |
-| `kicad.routing.teardrop` | query |
-| `kicad.routing.tuneLength` | mutation |
-| `kicad.routing.tuneSkew` | mutation |
-| `kicad.routing.unroute` | mutation |
-| `kicad.routing.viaTypes` | mutation |
-| `kicad.routing.walkAround` | mutation |
-| `kicad.routing.widthChoices` | mutation |
-| `kicad.schematic.addLabel` | mutation |
-| `kicad.schematic.addWire` | mutation |
-| `kicad.schematic.annotate` | mutation |
-| `kicad.schematic.create` | mutation |
-| `kicad.schematic.erc` | mutation |
-| `kicad.schematic.fields.applyVariant` | mutation |
-| `kicad.schematic.fields.bom` | mutation |
-| `kicad.schematic.fields.bomPresets` | query |
-| `kicad.schematic.fields.bulkEdit` | mutation |
-| `kicad.schematic.fields.groups` | query |
-| `kicad.schematic.fields.supplierLinks` | query |
-| `kicad.schematic.fields.table` | query |
-| `kicad.schematic.fields.variantSummary` | query |
-| `kicad.schematic.netlist` | mutation |
-| `kicad.schematic.netlistExport` | mutation |
-| `kicad.schematic.parse` | mutation |
-| `kicad.schematic.placeSymbol` | mutation |
-| `kicad.schematic.serialize` | mutation |
-| `kicad.schematicCanvas.cursor` | query |
-| `kicad.schematicCanvas.grid` | query |
-| `kicad.schematicCanvas.pan` | query |
-| `kicad.schematicCanvas.pinch` | query |
-| `kicad.schematicCanvas.readout` | query |
-| `kicad.schematicCanvas.rulers` | query |
-| `kicad.schematicCanvas.snap` | query |
-| `kicad.schematicCanvas.wheel` | query |
-| `kicad.schematicCanvas.zoomAt` | query |
-| `kicad.schematicChecks.annotateProject` | mutation |
-| `kicad.schematicChecks.ercProject` | mutation |
-| `kicad.schematicChecks.pinConflictMatrix` | query |
-| `kicad.schematicChecks.setReference` | mutation |
-| `kicad.schematicChecks.updateErcSettings` | mutation |
-| `kicad.schematicClipboard.copy` | query |
-| `kicad.schematicClipboard.cut` | mutation |
-| `kicad.schematicClipboard.drag` | mutation |
-| `kicad.schematicClipboard.parse` | query |
-| `kicad.schematicClipboard.paste` | mutation |
-| `kicad.schematicDirectives.assignments` | query |
-| `kicad.schematicDirectives.autoPlaceUnits` | mutation |
-| `kicad.schematicDirectives.classify` | query |
-| `kicad.schematicDirectives.clearPinSwaps` | mutation |
-| `kicad.schematicDirectives.inventory` | query |
-| `kicad.schematicDirectives.pinGroups` | query |
-| `kicad.schematicDirectives.placeDirective` | mutation |
-| `kicad.schematicDirectives.removeDirective` | mutation |
-| `kicad.schematicDirectives.swapPins` | mutation |
-| `kicad.schematicDirectives.updateDirective` | mutation |
-| `kicad.schematicEditor.applyEdit` | mutation |
-| `kicad.schematicEditor.block` | mutation |
-| `kicad.schematicEditor.boxSelect` | query |
-| `kicad.schematicEditor.find` | query |
-| `kicad.schematicEditor.fitView` | query |
-| `kicad.schematicEditor.inspect` | query |
-| `kicad.schematicEditor.items` | query |
-| `kicad.schematicEditor.netHighlight` | query |
-| `kicad.schematicEditor.replaceFields` | mutation |
-| `kicad.schematicGraphics.hyperlinks` | mutation |
-| `kicad.schematicGraphics.list` | mutation |
-| `kicad.schematicGraphics.op` | mutation |
-| `kicad.schematicGraphics.pageSetup` | mutation |
-| `kicad.schematicGraphics.plot` | mutation |
-| `kicad.schematicHierarchy.addPin` | mutation |
-| `kicad.schematicHierarchy.addSheet` | mutation |
-| `kicad.schematicHierarchy.annotateInstances` | mutation |
-| `kicad.schematicHierarchy.createFromSelection` | mutation |
-| `kicad.schematicHierarchy.importSheet` | mutation |
-| `kicad.schematicHierarchy.intersheetRefs` | query |
-| `kicad.schematicHierarchy.issues` | query |
-| `kicad.schematicHierarchy.netHighlight` | query |
-| `kicad.schematicHierarchy.projectNets` | query |
-| `kicad.schematicHierarchy.removePin` | mutation |
-| `kicad.schematicHierarchy.removeSheet` | mutation |
-| `kicad.schematicHierarchy.renameLabel` | mutation |
-| `kicad.schematicHierarchy.renamePin` | mutation |
-| `kicad.schematicHierarchy.reorderPins` | mutation |
-| `kicad.schematicHierarchy.syncPins` | mutation |
-| `kicad.schematicHierarchy.tree` | query |
-| `kicad.schematicHierarchy.updateSheet` | mutation |
-| `kicad.schematicSymbols.applyProperties` | mutation |
-| `kicad.schematicSymbols.catalogue` | query |
-| `kicad.schematicSymbols.change` | mutation |
-| `kicad.schematicSymbols.chooser` | query |
-| `kicad.schematicSymbols.linkStatus` | query |
-| `kicad.schematicSymbols.pinTable` | query |
-| `kicad.schematicSymbols.place` | mutation |
-| `kicad.schematicSymbols.properties` | query |
-| `kicad.schematicSymbols.swapUnits` | mutation |
-| `kicad.schematicSymbols.updateFromLibrary` | mutation |
-| `kicad.schematicWiring.addBusEntry` | mutation |
-| `kicad.schematicWiring.addWire` | mutation |
-| `kicad.schematicWiring.assignNetColor` | mutation |
-| `kicad.schematicWiring.breakWire` | mutation |
-| `kicad.schematicWiring.busMembersAt` | query |
-| `kicad.schematicWiring.busName` | query |
-| `kicad.schematicWiring.deleteWire` | mutation |
-| `kicad.schematicWiring.dragEndpoint` | mutation |
-| `kicad.schematicWiring.dragSegment` | mutation |
-| `kicad.schematicWiring.netAtPoint` | query |
-| `kicad.schematicWiring.placeLabel` | mutation |
-| `kicad.schematicWiring.route` | query |
-| `kicad.schematicWiring.setBusAlias` | mutation |
-| `kicad.schematicWiring.snap` | query |
-| `kicad.schematicWiring.toggleJunction` | mutation |
-| `kicad.schematicWiring.toggleNoConnect` | mutation |
-| `kicad.scripting.apiSurface` | query |
-| `kicad.scripting.cli` | mutation |
-| `kicad.scripting.cliCatalogue` | query |
-| `kicad.scripting.discoverPlugins` | query |
-| `kicad.scripting.examples` | query |
-| `kicad.scripting.parsePlugin` | query |
-| `kicad.scripting.run` | mutation |
-| `kicad.scripting.scan` | query |
-| `kicad.setup.appearanceCatalogue` | query |
-| `kicad.setup.applyPreset` | mutation |
-| `kicad.setup.customRulesCatalogue` | query |
-| `kicad.setup.customRulesParse` | mutation |
-| `kicad.setup.customRulesResolve` | mutation |
-| `kicad.setup.customRulesTest` | mutation |
-| `kicad.setup.defaults` | query |
-| `kicad.setup.designRulesCatalogue` | query |
-| `kicad.setup.designRulesReport` | mutation |
-| `kicad.setup.designRulesResolve` | mutation |
-| `kicad.setup.drc` | mutation |
-| `kicad.setup.effectiveClearance` | mutation |
-| `kicad.setup.layerPreset` | mutation |
-| `kicad.setup.layers` | mutation |
-| `kicad.setup.magneticSnap` | mutation |
-| `kicad.setup.parseLength` | mutation |
-| `kicad.setup.parseStackup` | mutation |
-| `kicad.setup.resolveDisplay` | mutation |
-| `kicad.setup.resolveNetClass` | mutation |
-| `kicad.setup.serializeStackup` | mutation |
-| `kicad.setup.stackupOp` | mutation |
-| `kicad.setup.statistics` | mutation |
-| `kicad.setup.themeExport` | mutation |
-| `kicad.setup.themeImport` | mutation |
-| `kicad.setup.validate` | mutation |
-| `kicad.spice.exportCsv` | mutation |
-| `kicad.spice.models` | query |
-| `kicad.spice.netlist` | mutation |
-| `kicad.spice.run` | mutation |
-| `kicad.spice.status` | query |
-| `kicad.spice.sweep` | mutation |
-| `kicad.spice.symbols` | query |
-| `kicad.symbol.applyPinTable` | mutation |
-| `kicad.symbol.bounds` | query |
-| `kicad.symbol.check` | query |
-| `kicad.symbol.copyToLibrary` | mutation |
-| `kicad.symbol.create` | mutation |
-| `kicad.symbol.derive` | mutation |
-| `kicad.symbol.exportLibrary` | query |
-| `kicad.symbol.fieldsTable` | query |
-| `kicad.symbol.fromPinList` | mutation |
-| `kicad.symbol.importLibrary` | mutation |
-| `kicad.symbol.parsePinList` | query |
-| `kicad.symbol.pinTable` | query |
-| `kicad.symbol.resolve` | query |
-| `kicad.symbol.search` | query |
-| `kicad.symbol.sortPins` | mutation |
-| `kicad.symbol.tree` | query |
-| `kicad.symbol.wizard` | mutation |
-| `kicad.transfer.detect` | query |
-| `kicad.transfer.exportDxf` | mutation |
-| `kicad.transfer.exportIdf` | mutation |
-| `kicad.transfer.exportStep` | mutation |
-| `kicad.transfer.exportSvg` | mutation |
-| `kicad.transfer.importAltiumProject` | mutation |
-| `kicad.transfer.importDxf` | mutation |
-| `kicad.transfer.importEagleBoard` | mutation |
-| `kicad.transfer.importEagleLibrary` | mutation |
-| `kicad.transfer.importEagleSchematic` | mutation |
-| `kicad.transfer.importEasyEda` | mutation |
-| `kicad.transfer.importGedaSchematic` | mutation |
-| `kicad.transfer.importIdf` | mutation |
-| `kicad.transfer.importImage` | mutation |
-| `kicad.transfer.importNetlist` | mutation |
-| `kicad.transfer.importPadsBoard` | mutation |
-| `kicad.transfer.importStep` | mutation |
-| `kicad.verify.compareGolden` | query |
-| `kicad.verify.detect` | query |
-| `kicad.verify.fixtures` | query |
-| `kicad.verify.roundTrip` | mutation |
-| `kicad.verify.run` | mutation |
-| `kicad.verify.semanticDiff` | query |
-| `kicad.verify.svgDiff` | query |
-| `kicad.view3d.collisions` | query |
-| `kicad.view3d.crossProbe` | query |
-| `kicad.view3d.measure` | query |
-| `kicad.view3d.model` | query |
-| `kicad.view3d.presentation` | query |
-| `kicad.view3d.presetViews` | query |
-| `kicad.view3d.resolveModel` | query |
-| `kicad.view3d.scene` | query |
-| `kicad.zones.copperShape` | mutation |
-| `kicad.zones.copySettings` | mutation |
-| `kicad.zones.create` | mutation |
-| `kicad.zones.drc` | mutation |
-| `kicad.zones.fillLayer` | mutation |
-| `kicad.zones.keepoutViolations` | query |
-| `kicad.zones.layers` | query |
-| `kicad.zones.manager` | query |
-| `kicad.zones.netTie` | query |
-| `kicad.zones.refill` | mutation |
-| `kicad.zones.refillPolicy` | query |
-| `kicad.zones.reorder` | mutation |
-| `kicad.zones.settings` | query |
-| `kicad.zones.smooth` | query |
-| `kicad.zones.thermalSpokes` | query |
-| `layouts.delete` | mutation |
-| `layouts.get` | query |
-| `layouts.list` | query |
-| `layouts.rename` | mutation |
-| `layouts.save` | mutation |
-| `lsp.applyCodeAction` | mutation |
-| `lsp.codeActions` | query |
-| `lsp.completion` | query |
-| `lsp.definition` | query |
-| `lsp.diagnostics` | query |
-| `lsp.format` | mutation |
-| `lsp.hover` | query |
-| `lsp.implementation` | query |
-| `lsp.install` | mutation |
-| `lsp.prepareRename` | query |
-| `lsp.references` | query |
-| `lsp.rename` | mutation |
-| `lsp.restart` | mutation |
-| `lsp.servers` | query |
-| `lsp.stop` | mutation |
-| `lsp.symbols` | query |
-| `lsp.typeDefinition` | query |
-| `lsp.workspaceSymbols` | query |
-| `mcp.ackUiCommand` | mutation |
-| `mcp.createToken` | mutation |
-| `mcp.listGrants` | query |
-| `mcp.listTokens` | query |
-| `mcp.pendingUiCommands` | query |
-| `mcp.revokeGrant` | mutation |
-| `mcp.revokeToken` | mutation |
-| `mcp.status` | query |
-| `me` | query |
-| `music.accessibilityCatalogue` | query |
-| `music.acquireFromLink` | mutation |
-| `music.acquisitionLicence` | query |
-| `music.acquisitionPlan` | query |
-| `music.acquisitions` | query |
-| `music.acquisitionYoutubeMatch` | query |
-| `music.adaptiveProfile` | query |
-| `music.addToLibrary` | mutation |
-| `music.addToPlaylist` | mutation |
-| `music.addToPlaylistSelection` | mutation |
-| `music.addTrackLocation` | mutation |
-| `music.albumCredits` | query |
-| `music.albumPage` | query |
-| `music.alignLyricsTranslation` | query |
-| `music.analysisOverview` | query |
-| `music.analysisQueue` | query |
-| `music.analysisQueueControl` | mutation |
-| `music.analyzeLibrary` | mutation |
-| `music.analyzeTrack` | mutation |
-| `music.artistPage` | query |
-| `music.artistTopTracks` | query |
-| `music.artworkThumbnail` | query |
-| `music.audiobookPlan` | query |
-| `music.audioNeighbours` | query |
-| `music.automationEvents` | query |
-| `music.automationHooks` | query |
-| `music.automixPlan` | query |
-| `music.automixSavePlaylist` | mutation |
-| `music.autoplaySimilar` | query |
-| `music.backupLibrary` | query |
-| `music.blockAccount` | mutation |
-| `music.browsingArtists` | query |
-| `music.browsingColumns` | query |
-| `music.catalogueActions` | query |
-| `music.catalogueAlbum` | query |
-| `music.catalogueArtist` | query |
-| `music.catalogueProviders` | query |
-| `music.catalogueSearch` | query |
-| `music.chunkedUploadPlan` | query |
-| `music.chunkedUploadProgress` | query |
-| `music.classifyIngest` | query |
-| `music.clearTranscodeCache` | mutation |
-| `music.clientManifestDiff` | query |
-| `music.clientSourceCapability` | query |
-| `music.clientSourceSync` | mutation |
-| `music.clipExport` | mutation |
-| `music.collaborativePlaylists` | query |
-| `music.commentShare` | mutation |
-| `music.composerPage` | query |
-| `music.convertTrack` | mutation |
-| `music.copyMovePlan` | query |
-| `music.createAutomationHook` | mutation |
-| `music.createPlaylist` | mutation |
-| `music.createShare` | mutation |
-| `music.createSmartPlaylist` | mutation |
-| `music.dedupePlaylist` | mutation |
-| `music.deleteAutomationHook` | mutation |
-| `music.deleteCopyPlan` | query |
-| `music.deleteHistory` | mutation |
-| `music.deleteMyMusicData` | mutation |
-| `music.deletePlaylist` | mutation |
-| `music.deleteShareComment` | mutation |
-| `music.deviceCommand` | mutation |
-| `music.deviceForget` | mutation |
-| `music.deviceHeartbeat` | mutation |
-| `music.devices` | query |
-| `music.deviceSources` | query |
-| `music.duplicatePlaylist` | mutation |
-| `music.dynamicMix` | query |
-| `music.dynamicMixCatalogue` | query |
-| `music.dynamicMixes` | query |
-| `music.embeddedLyrics` | query |
-| `music.enhancePlaylist` | query |
-| `music.enrichmentArtistPage` | query |
-| `music.enrichmentOverview` | query |
-| `music.episodeCaptions` | query |
-| `music.episodeQueue` | query |
-| `music.exportHistory` | mutation |
-| `music.exportLibrary` | mutation |
-| `music.exportMyData` | query |
-| `music.exportPlaylist` | mutation |
-| `music.exportPlaylistFile` | mutation |
-| `music.folderTree` | query |
-| `music.followAccount` | mutation |
-| `music.followedNewReleases` | query |
-| `music.formatCatalogue` | query |
-| `music.genrePage` | query |
-| `music.globalSearch` | query |
-| `music.harmonicNext` | query |
-| `music.history` | query |
-| `music.home` | query |
-| `music.identifyTrack` | mutation |
-| `music.importFromHost` | mutation |
-| `music.importPlaylistFile` | mutation |
-| `music.library` | query |
-| `music.libraryHealth` | query |
-| `music.libraryPage` | query |
-| `music.libraryRootStatus` | query |
-| `music.libraryShareAccess` | query |
-| `music.librarySourceCatalogue` | query |
-| `music.likeShare` | mutation |
-| `music.lyrics` | query |
-| `music.lyricsAvailability` | query |
-| `music.mergePlaylists` | mutation |
-| `music.metadataFacets` | query |
-| `music.mixtapeExport` | mutation |
-| `music.movePlaylistPositions` | mutation |
-| `music.movePlaylistTrack` | mutation |
-| `music.myShares` | query |
-| `music.nowPlaying` | query |
-| `music.offlineCollections` | query |
-| `music.offlinePlan` | query |
-| `music.offlineStorage` | query |
-| `music.parseCaptions` | mutation |
-| `music.parseCueSheet` | query |
-| `music.parseLyrics` | query |
-| `music.performanceCatalogue` | query |
-| `music.planLibraryScan` | query |
-| `music.planLyricsSave` | mutation |
-| `music.playbackCatalogue` | query |
-| `music.playbackControl` | mutation |
-| `music.playbackRecovery` | query |
-| `music.playbackResolve` | query |
-| `music.playlistFolders` | query |
-| `music.playlistHistory` | query |
-| `music.playlistPage` | query |
-| `music.playlistRadio` | query |
-| `music.playlists` | query |
-| `music.playlistsContainingTrack` | query |
-| `music.playlistStats` | query |
-| `music.playTracks` | mutation |
-| `music.podcastAutoDownload` | query |
-| `music.podcastChapters` | query |
-| `music.podcastRetention` | query |
-| `music.podcastSearch` | mutation |
-| `music.podcastSubscriptions` | query |
-| `music.podcastTranscript` | query |
-| `music.portableExport` | query |
-| `music.previewPlaylistImport` | mutation |
-| `music.previewSmartPlaylist` | mutation |
-| `music.privacyCatalogue` | query |
-| `music.purgePlaylist` | mutation |
-| `music.queue` | query |
-| `music.queueClearQueued` | query |
-| `music.queueContextBuild` | query |
-| `music.queueInsert` | query |
-| `music.queueTiming` | query |
-| `music.radioAddStation` | mutation |
-| `music.radioNowPlaying` | query |
-| `music.radioNowPlayingArtwork` | query |
-| `music.radioRecordingPlan` | query |
-| `music.radioRecordPlay` | mutation |
-| `music.radioRemoveStation` | mutation |
-| `music.radioSearch` | query |
-| `music.radioSeeded` | query |
-| `music.radioStations` | query |
-| `music.radioToggleFavourite` | mutation |
-| `music.recommendations` | query |
-| `music.recordPlay` | mutation |
-| `music.refreshTrackFileMetadata` | mutation |
-| `music.registerClientTrack` | mutation |
-| `music.relayPlan` | query |
-| `music.relinkTrack` | mutation |
-| `music.remoteBrowse` | query |
-| `music.remoteResolve` | mutation |
-| `music.remoteSearch` | query |
-| `music.remoteSources` | query |
-| `music.removeFromLibrary` | mutation |
-| `music.removePlaylistPositions` | mutation |
-| `music.removeQuarantined` | mutation |
-| `music.removeTrackLocation` | mutation |
-| `music.renamePlaylist` | mutation |
-| `music.reportShare` | mutation |
-| `music.residencyCatalogue` | query |
-| `music.residencyDepthCatalogue` | query |
-| `music.residencyRecovery` | query |
-| `music.residencySummary` | query |
-| `music.residencyUnifiedRows` | query |
-| `music.resolveDuplicates` | mutation |
-| `music.resolvePlayback` | query |
-| `music.resolveShare` | query |
-| `music.restoreLibrary` | mutation |
-| `music.restorePlaylist` | mutation |
-| `music.restorePlaylistVersion` | mutation |
-| `music.revokeShare` | mutation |
-| `music.romaniseLyrics` | query |
-| `music.saveDynamicMix` | mutation |
-| `music.saveSharedToLibrary` | mutation |
-| `music.scanProgress` | query |
-| `music.setPlaylistCollaborators` | mutation |
-| `music.setPlaylistTracks` | mutation |
-| `music.setPreferredLocation` | mutation |
-| `music.setQueue` | mutation |
-| `music.setTrackArtwork` | mutation |
-| `music.shareCard` | mutation |
-| `music.shareLyricSnippet` | query |
-| `music.sidecarLyrics` | query |
-| `music.similarArtists` | query |
-| `music.smartPlaylistFromText` | mutation |
-| `music.smartPlaylistTemplates` | query |
-| `music.snapshotSmartPlaylist` | mutation |
-| `music.socialDirectory` | query |
-| `music.socialProfile` | query |
-| `music.socialProfilePage` | query |
-| `music.sortPlaylist` | mutation |
-| `music.speechPlan` | query |
-| `music.statistics` | query |
-| `music.syncManifest` | query |
-| `music.tagWritebackPlan` | query |
-| `music.tasteProfile` | query |
-| `music.testAutomationHook` | mutation |
-| `music.toggleFavourite` | mutation |
-| `music.trackFormatInfo` | query |
-| `music.trackLocations` | query |
-| `music.trackMetadataDetail` | query |
-| `music.transcriptSearch` | query |
-| `music.transferPlayback` | mutation |
-| `music.transientTranscodePlan` | query |
-| `music.trashedPlaylists` | query |
-| `music.trashPlaylist` | mutation |
-| `music.undoMetadataEdit` | mutation |
-| `music.undoPlaylistSort` | mutation |
-| `music.updatePlaylistDetails` | mutation |
-| `music.updateSmartPlaylistRules` | mutation |
-| `music.updateSocialProfile` | mutation |
-| `music.updateTrackMetadata` | mutation |
-| `music.uploadPlan` | query |
-| `music.uploadToLibrary` | mutation |
-| `music.validateRemoteSource` | mutation |
-| `music.validateUpload` | query |
-| `music.voiceCommand` | mutation |
-| `music.watchPlan` | query |
-| `music.waveform` | query |
-| `music.wishlistCheck` | query |
-| `music.writeTrackTags` | mutation |
-| `music.youtubeMatch` | query |
-| `nodes.access` | query |
-| `nodes.addComment` | mutation |
-| `nodes.assignTag` | mutation |
-| `nodes.comments` | query |
-| `nodes.createShareLink` | mutation |
-| `nodes.deleteComment` | mutation |
-| `nodes.deleteTag` | mutation |
-| `nodes.editComment` | mutation |
-| `nodes.grantShare` | mutation |
-| `nodes.purge` | mutation |
-| `nodes.purgeAll` | mutation |
-| `nodes.resolveComment` | mutation |
-| `nodes.resolveShareLink` | query |
-| `nodes.restore` | mutation |
-| `nodes.revokeShare` | mutation |
-| `nodes.revokeShareLink` | mutation |
-| `nodes.shareLinks` | query |
-| `nodes.shareRole` | query |
-| `nodes.shares` | query |
-| `nodes.tagNode` | mutation |
-| `nodes.tags` | query |
-| `nodes.trash` | mutation |
-| `nodes.trashList` | query |
-| `nodes.unassignTag` | mutation |
-| `nodes.untagNode` | mutation |
-| `nodes.workspaceTags` | query |
-| `pdf.annotations.create` | mutation |
-| `pdf.annotations.delete` | mutation |
-| `pdf.annotations.list` | query |
-| `pdf.annotations.update` | mutation |
-| `pdf.readFile` | query |
-| `pdf.upload` | mutation |
-| `plugins.move` | mutation |
-| `plugins.reset` | mutation |
-| `plugins.setEnabled` | mutation |
-| `plugins.setOrder` | mutation |
-| `plugins.state` | query |
-| `presentations.animationOp` | mutation |
-| `presentations.animationsCatalogue` | query |
-| `presentations.applyCharacterFormat` | mutation |
-| `presentations.applyParagraphFormat` | mutation |
-| `presentations.applyShapeStyle` | mutation |
-| `presentations.arrangeShapes` | mutation |
-| `presentations.autoCorrect` | query |
-| `presentations.changeCase` | mutation |
-| `presentations.clean` | mutation |
-| `presentations.clearFormatting` | mutation |
-| `presentations.clearRecent` | mutation |
-| `presentations.clipboardProbe` | query |
-| `presentations.convertFromSmartArt` | mutation |
-| `presentations.convertToSmartArt` | mutation |
-| `presentations.create` | mutation |
-| `presentations.createFromTemplate` | mutation |
-| `presentations.delete` | mutation |
-| `presentations.designCatalogue` | query |
-| `presentations.designOp` | mutation |
-| `presentations.duplicate` | mutation |
-| `presentations.editingCatalogue` | query |
-| `presentations.exportPdf` | mutation |
-| `presentations.exportPptx` | mutation |
-| `presentations.findText` | query |
-| `presentations.fontCatalogue` | query |
-| `presentations.get` | query |
-| `presentations.importPptx` | mutation |
-| `presentations.importTheme` | mutation |
-| `presentations.info` | query |
-| `presentations.insertCatalogue` | query |
-| `presentations.insertPicture` | mutation |
-| `presentations.insertShape` | mutation |
-| `presentations.insertTable` | mutation |
-| `presentations.inspect` | query |
-| `presentations.list` | query |
-| `presentations.listMarkers` | query |
-| `presentations.masterCatalogue` | query |
-| `presentations.masterOp` | mutation |
-| `presentations.mediaOp` | query |
-| `presentations.missingFonts` | query |
-| `presentations.onlinePictures` | mutation |
-| `presentations.paragraphCatalogue` | query |
-| `presentations.paste` | mutation |
-| `presentations.photoAlbum` | mutation |
-| `presentations.recordCatalogue` | query |
-| `presentations.recordOp` | mutation |
-| `presentations.rename` | mutation |
-| `presentations.replaceText` | mutation |
-| `presentations.reviewCatalogue` | query |
-| `presentations.reviewOp` | mutation |
-| `presentations.saveAs` | mutation |
-| `presentations.setListLevel` | mutation |
-| `presentations.setPinned` | mutation |
-| `presentations.shapeGallery` | query |
-| `presentations.showCatalogue` | query |
-| `presentations.showOp` | mutation |
-| `presentations.statistics` | query |
-| `presentations.stepFontSize` | query |
-| `presentations.templates` | query |
-| `presentations.transitionOp` | mutation |
-| `presentations.transitionsCatalogue` | query |
-| `presentations.update` | mutation |
-| `presentations.viewCatalogue` | query |
-| `presentations.viewOp` | mutation |
-| `profiles.list` | query |
-| `profiles.sync` | mutation |
-| `remote.tailscaleAdvertiseExitNode` | mutation |
-| `remote.tailscaleDnsStatus` | mutation |
-| `remote.tailscaleDown` | mutation |
-| `remote.tailscaleFunnel` | mutation |
-| `remote.tailscaleInstall` | mutation |
-| `remote.tailscaleLoginUrl` | mutation |
-| `remote.tailscaleLogout` | mutation |
-| `remote.tailscalePing` | mutation |
-| `remote.tailscalePrefs` | mutation |
-| `remote.tailscaleServe` | mutation |
-| `remote.tailscaleServeMapping` | mutation |
-| `remote.tailscaleSetExitNode` | mutation |
-| `remote.tailscaleSetRoutes` | mutation |
-| `remote.tailscaleStatus` | query |
-| `remote.tailscaleUp` | mutation |
-| `repos.active` | query |
-| `repos.clone` | mutation |
-| `repos.local` | query |
-| `repos.mine` | query |
-| `repos.search` | query |
-| `repos.setActive` | mutation |
-| `search.index` | mutation |
-| `search.query` | query |
-| `search.remove` | mutation |
-| `search.stats` | query |
-| `settings.debugLaunch` | mutation |
-| `settings.extensionsColors` | mutation |
-| `settings.extensionsUpdatePlan` | mutation |
-| `settings.get` | query |
-| `settings.lightModernAudit` | mutation |
-| `settings.resolve` | query |
-| `settings.save` | mutation |
-| `settings.tokenStyle` | mutation |
-| `settings.workspaceGet` | query |
-| `settings.workspaceSave` | mutation |
-| `setup.status` | query |
-| `sheet.accessibility` | mutation |
-| `sheet.addChartSeries` | mutation |
-| `sheet.addComment` | mutation |
-| `sheet.addCustomView` | mutation |
-| `sheet.addNote` | mutation |
-| `sheet.addWatch` | mutation |
-| `sheet.advancedFilter` | mutation |
-| `sheet.applyCellStyle` | mutation |
-| `sheet.applyFilter` | mutation |
-| `sheet.applyMarginPreset` | mutation |
-| `sheet.applyNamedCellStyle` | mutation |
-| `sheet.applySheetView` | mutation |
-| `sheet.applySubtotals` | mutation |
-| `sheet.applyTableStyle` | mutation |
-| `sheet.applyTheme` | mutation |
-| `sheet.arrangeWindows` | mutation |
-| `sheet.autoFilter` | mutation |
-| `sheet.autoOutline` | mutation |
-| `sheet.autoSum` | mutation |
-| `sheet.calculate` | mutation |
-| `sheet.calculateFull` | mutation |
-| `sheet.calculateNow` | mutation |
-| `sheet.calculateSheet` | mutation |
-| `sheet.calculationSettings` | query |
-| `sheet.calculationStatus` | mutation |
-| `sheet.cellStyleCatalogue` | query |
-| `sheet.cellStyleFromSelection` | mutation |
-| `sheet.cellStyles` | query |
-| `sheet.chartData` | mutation |
-| `sheet.charts` | query |
-| `sheet.clearFilter` | mutation |
-| `sheet.clearOutline` | mutation |
-| `sheet.clearRange` | mutation |
-| `sheet.columnWidth` | mutation |
-| `sheet.commentNavigation` | mutation |
-| `sheet.compatibility` | mutation |
-| `sheet.consolidate` | mutation |
-| `sheet.convertNotesToComments` | mutation |
-| `sheet.convertTableToRange` | mutation |
-| `sheet.copy` | mutation |
-| `sheet.copyPageSetup` | mutation |
-| `sheet.copySheet` | mutation |
-| `sheet.create` | mutation |
-| `sheet.createChart` | mutation |
-| `sheet.createForecastSheet` | mutation |
-| `sheet.createFromTemplate` | mutation |
-| `sheet.createSheetView` | mutation |
-| `sheet.createTable` | mutation |
-| `sheet.cut` | mutation |
-| `sheet.dataTable` | mutation |
-| `sheet.delete` | mutation |
-| `sheet.deleteCells` | mutation |
-| `sheet.deleteCellStyle` | mutation |
-| `sheet.deleteChart` | mutation |
-| `sheet.deleteColumns` | mutation |
-| `sheet.deleteComment` | mutation |
-| `sheet.deleteCustomTheme` | mutation |
-| `sheet.deleteCustomView` | mutation |
-| `sheet.deleteNamedCellStyle` | mutation |
-| `sheet.deleteNote` | mutation |
-| `sheet.deleteRows` | mutation |
-| `sheet.deleteScenario` | mutation |
-| `sheet.deleteSheet` | mutation |
-| `sheet.deleteSheetView` | mutation |
-| `sheet.deleteTableStyle` | mutation |
-| `sheet.detectHyperlinks` | mutation |
-| `sheet.duplicate` | mutation |
-| `sheet.duplicateCellStyle` | mutation |
-| `sheet.duplicateNamedCellStyle` | mutation |
-| `sheet.editCommentMessage` | mutation |
-| `sheet.editNote` | mutation |
-| `sheet.errorCheck` | mutation |
-| `sheet.evaluateFormulaSteps` | mutation |
-| `sheet.evaluateRules` | mutation |
-| `sheet.exitSheetView` | mutation |
-| `sheet.exportDelimited` | mutation |
-| `sheet.exportTheme` | mutation |
-| `sheet.exportWorkspace` | mutation |
-| `sheet.exportXlsx` | mutation |
-| `sheet.fill` | mutation |
-| `sheet.filterValues` | mutation |
-| `sheet.find` | mutation |
-| `sheet.flashFill` | mutation |
-| `sheet.forecastPreview` | mutation |
-| `sheet.format` | mutation |
-| `sheet.formatCatalogue` | query |
-| `sheet.freezePanes` | mutation |
-| `sheet.functionCatalogue` | query |
-| `sheet.get` | query |
-| `sheet.goalSeek` | mutation |
-| `sheet.goTo` | mutation |
-| `sheet.goToSpecial` | mutation |
-| `sheet.groupRange` | mutation |
-| `sheet.hyperlinks` | query |
-| `sheet.importDelimited` | mutation |
-| `sheet.importTheme` | mutation |
-| `sheet.importWorkspace` | mutation |
-| `sheet.importXlsx` | mutation |
-| `sheet.insertCells` | mutation |
-| `sheet.insertColumns` | mutation |
-| `sheet.insertRows` | mutation |
-| `sheet.insertSheet` | mutation |
-| `sheet.insertSymbol` | mutation |
-| `sheet.inspect` | mutation |
-| `sheet.keepSheetView` | mutation |
-| `sheet.list` | query |
-| `sheet.mergeCells` | mutation |
-| `sheet.mergeCellStyles` | mutation |
-| `sheet.mergeNamedCellStyles` | mutation |
-| `sheet.mergeScenarios` | mutation |
-| `sheet.moveSheet` | mutation |
-| `sheet.navigationPane` | mutation |
-| `sheet.newWindow` | mutation |
-| `sheet.numberFormatPreview` | query |
-| `sheet.openFile` | query |
-| `sheet.outline` | query |
-| `sheet.pageBreakPreview` | mutation |
-| `sheet.pageSetup` | query |
-| `sheet.paste` | mutation |
-| `sheet.recommendedCharts` | mutation |
-| `sheet.removeChartSeries` | mutation |
-| `sheet.removeDuplicates` | mutation |
-| `sheet.removeHyperlinks` | mutation |
-| `sheet.removePersonalInfo` | mutation |
-| `sheet.removeSplit` | mutation |
-| `sheet.removeSubtotals` | mutation |
-| `sheet.removeTableDuplicates` | mutation |
-| `sheet.removeWatch` | mutation |
-| `sheet.renameSheet` | mutation |
-| `sheet.renameSheetView` | mutation |
-| `sheet.renameTable` | mutation |
-| `sheet.renderHeaderFooter` | query |
-| `sheet.replace` | mutation |
-| `sheet.replyComment` | mutation |
-| `sheet.resetPageBreaks` | mutation |
-| `sheet.resetWindowPosition` | mutation |
-| `sheet.resizeTable` | mutation |
-| `sheet.resolveHyperlink` | mutation |
-| `sheet.reviewAccessibility` | mutation |
-| `sheet.rowHeight` | mutation |
-| `sheet.saveAs` | mutation |
-| `sheet.saveCustomTheme` | mutation |
-| `sheet.saveFile` | mutation |
-| `sheet.scenarioSummary` | mutation |
-| `sheet.selectionSummary` | mutation |
-| `sheet.series` | mutation |
-| `sheet.setBackgroundPicture` | mutation |
-| `sheet.setCalculatedColumn` | mutation |
-| `sheet.setCalculationSettings` | mutation |
-| `sheet.setChartAltText` | mutation |
-| `sheet.setChartSeries` | mutation |
-| `sheet.setCommentResolved` | mutation |
-| `sheet.setFinal` | mutation |
-| `sheet.setGroupCollapsed` | mutation |
-| `sheet.setHeaderFooter` | mutation |
-| `sheet.setHidden` | mutation |
-| `sheet.setHyperlink` | mutation |
-| `sheet.setOutlineSettings` | mutation |
-| `sheet.setPageBreak` | mutation |
-| `sheet.setPageSetup` | mutation |
-| `sheet.setPrintArea` | mutation |
-| `sheet.setPrintTitles` | mutation |
-| `sheet.setReviewSettings` | mutation |
-| `sheet.setShowFormulas` | mutation |
-| `sheet.setSideBySide` | mutation |
-| `sheet.setTableOptions` | mutation |
-| `sheet.setTableTotal` | mutation |
-| `sheet.setThemeColors` | mutation |
-| `sheet.setThemeEffects` | mutation |
-| `sheet.setThemeFonts` | mutation |
-| `sheet.setViewMode` | mutation |
-| `sheet.setViewToggles` | mutation |
-| `sheet.setWindowHidden` | mutation |
-| `sheet.setZoom` | mutation |
-| `sheet.sheetHidden` | mutation |
-| `sheet.sheetTabColor` | mutation |
-| `sheet.showCustomView` | mutation |
-| `sheet.showOutlineLevel` | mutation |
-| `sheet.showScenario` | mutation |
-| `sheet.sort` | mutation |
-| `sheet.splitWindow` | mutation |
-| `sheet.statistics` | query |
-| `sheet.switchChartRowColumn` | mutation |
-| `sheet.switchWindow` | mutation |
-| `sheet.symbols` | query |
-| `sheet.tables` | query |
-| `sheet.tableStyles` | query |
-| `sheet.templates` | query |
-| `sheet.textToColumns` | mutation |
-| `sheet.theme` | query |
-| `sheet.traceDependents` | mutation |
-| `sheet.tracePrecedents` | mutation |
-| `sheet.ungroupRange` | mutation |
-| `sheet.unmergeCells` | mutation |
-| `sheet.update` | mutation |
-| `sheet.updateChart` | mutation |
-| `sheet.upsertCellStyle` | mutation |
-| `sheet.upsertNamedCellStyle` | mutation |
-| `sheet.upsertScenario` | mutation |
-| `sheet.upsertTableStyle` | mutation |
-| `sheet.watches` | query |
-| `sheet.workbookStatistics` | mutation |
-| `sheet.zoomToSelection` | mutation |
-| `versionHistory.list` | query |
-| `versionHistory.prune` | mutation |
-| `versionHistory.restore` | mutation |
-| `video.accessCatalogue` | query |
-| `video.accessClassify` | query |
-| `video.accessError` | query |
-| `video.analytics` | query |
-| `video.audioCatalogue` | query |
-| `video.audioCdLookup` | mutation |
-| `video.audioChannelLayout` | query |
-| `video.audioCodecClassify` | query |
-| `video.audioCodecPlan` | query |
-| `video.audioCodecsCatalogue` | query |
-| `video.audioExternalPlan` | query |
-| `video.audioReplayGainPlan` | query |
-| `video.audioTrackSelect` | query |
-| `video.bookmarkAdd` | mutation |
-| `video.bookmarkDelete` | mutation |
-| `video.bookmarks` | query |
-| `video.browseOpenable` | query |
-| `video.cachePolicy` | query |
-| `video.capabilities` | query |
-| `video.castCatalogue` | query |
-| `video.chaptersEditions` | query |
-| `video.chaptersExport` | query |
-| `video.chaptersHotkeys` | query |
-| `video.chaptersImportFfmetadata` | query |
-| `video.chaptersNavigation` | query |
-| `video.chaptersNormalize` | query |
-| `video.chaptersOrderedTimeline` | query |
-| `video.chaptersSceneIndex` | query |
-| `video.chaptersSearch` | query |
-| `video.chaptersSkipExport` | query |
-| `video.chaptersSkipImport` | query |
-| `video.chaptersSkipMerge` | query |
-| `video.chaptersSkipUpsert` | query |
-| `video.checksum` | query |
-| `video.clearWatchHistory` | mutation |
-| `video.clipExport` | mutation |
-| `video.close` | mutation |
-| `video.codecClassify` | query |
-| `video.codecGeometry` | query |
-| `video.codecHdr` | query |
-| `video.codecPlan` | query |
-| `video.codecsCatalogue` | query |
-| `video.containerAnimated` | query |
-| `video.containerClassify` | query |
-| `video.containerImageSequence` | query |
-| `video.containerPlan` | query |
-| `video.containersCatalogue` | query |
-| `video.continueWatching` | query |
-| `video.convert` | mutation |
-| `video.convertProfiles` | query |
-| `video.customProfileValidate` | query |
-| `video.dialogueFilter` | mutation |
-| `video.digestProbe` | mutation |
-| `video.discExtractTitle` | mutation |
-| `video.discInspect` | mutation |
-| `video.discNavigation` | mutation |
-| `video.displayCatalogue` | query |
-| `video.dlnaShareCreate` | mutation |
-| `video.dlnaShareRevoke` | mutation |
-| `video.dlnaShareStatus` | query |
-| `video.dualSubtitles` | mutation |
-| `video.duplicates` | query |
-| `video.editTags` | mutation |
-| `video.effectsCatalogue` | query |
-| `video.effectsChainEvaluate` | query |
-| `video.encodingCatalogue` | query |
-| `video.extensionCatalogue` | query |
-| `video.extensionMetadata` | mutation |
-| `video.extensionResolve` | mutation |
-| `video.extensionValidate` | mutation |
-| `video.externalSubtitle` | mutation |
-| `video.extract` | mutation |
-| `video.extractAttachment` | mutation |
-| `video.frameExtraction` | mutation |
-| `video.hardLimitsAssess` | query |
-| `video.hardLimitsCatalogue` | query |
-| `video.homeRemove` | mutation |
-| `video.homeRow` | query |
-| `video.hotkeyCatalogue` | query |
-| `video.hotkeyConflicts` | mutation |
-| `video.inspectSource` | mutation |
-| `video.interfaceCatalogue` | query |
-| `video.interfaceResolve` | mutation |
-| `video.jobCancel` | mutation |
-| `video.jobRetry` | mutation |
-| `video.jobs` | query |
-| `video.ladderFallback` | query |
-| `video.library` | query |
-| `video.libraryBrowse` | query |
-| `video.libraryExport` | query |
-| `video.libraryImport` | mutation |
-| `video.libraryRebuild` | mutation |
-| `video.libraryRemove` | mutation |
-| `video.libraryScan` | mutation |
-| `video.libraryStats` | query |
-| `video.libraryUpdate` | mutation |
-| `video.libraryViews` | query |
-| `video.loudnessScan` | mutation |
-| `video.mediaInfo` | query |
-| `video.menusCatalogue` | query |
-| `video.menusEvaluate` | query |
-| `video.merge` | mutation |
-| `video.moreHdr` | query |
-| `video.moreMultiView` | query |
-| `video.morePhoneRemote` | query |
-| `video.moreProfileDefaults` | query |
-| `video.moreReleaseCalendar` | query |
-| `video.moreRemoteCommand` | query |
-| `video.moreSmartDownload` | query |
-| `video.moreTheatre` | query |
-| `video.networkClassify` | query |
-| `video.networkOpen` | mutation |
-| `video.networkProbe` | mutation |
-| `video.networkSessions` | query |
-| `video.networkStop` | mutation |
-| `video.open` | mutation |
-| `video.pageUrlProbe` | mutation |
-| `video.parentalPinClear` | mutation |
-| `video.parentalPinSet` | mutation |
-| `video.parentalPinStatus` | query |
-| `video.parentalPinVerify` | mutation |
-| `video.performanceAssess` | query |
-| `video.performanceStatus` | query |
-| `video.pipelineCachePlan` | query |
-| `video.pipelineCatalogue` | query |
-| `video.pipelineContextPayload` | query |
-| `video.pipelineDecide` | query |
-| `video.pipelineJobsPlan` | query |
-| `video.pipelineRangeResolve` | query |
-| `video.pipelineSignedUrl` | query |
-| `video.pipelineSignedVerify` | query |
-| `video.pipelineWatchMerge` | query |
-| `video.playbackBookmarks` | query |
-| `video.playbackLiveDvr` | query |
-| `video.playbackMasterVolume` | query |
-| `video.playbackNearestBookmark` | query |
-| `video.playbackOsd` | query |
-| `video.playbackOsdStyle` | query |
-| `video.playbackQueueNext` | query |
-| `video.playbackRenderer` | query |
-| `video.playbackSeekStrategy` | query |
-| `video.playbackShuffleOrder` | query |
-| `video.playbackStatistics` | query |
-| `video.playbackStopPlan` | query |
-| `video.playbackTimeshift` | query |
-| `video.playlistAddItems` | mutation |
-| `video.playlistClean` | mutation |
-| `video.playlistClear` | mutation |
-| `video.playlistCreate` | mutation |
-| `video.playlistDelete` | mutation |
-| `video.playlistExport` | query |
-| `video.playlistExportM3u` | query |
-| `video.playlistImport` | mutation |
-| `video.playlistImportM3u` | mutation |
-| `video.playlistItemMetadata` | mutation |
-| `video.playlistMoveItem` | mutation |
-| `video.playlistRemoveEntries` | mutation |
-| `video.playlistReorder` | mutation |
-| `video.playlists` | query |
-| `video.playlistsContainingItem` | query |
-| `video.playlistSortEntries` | mutation |
-| `video.playlistTable` | query |
-| `video.playlistUpdate` | mutation |
-| `video.posterArt` | query |
-| `video.preferencesCatalogue` | query |
-| `video.preferencesExport` | mutation |
-| `video.preferencesImport` | mutation |
-| `video.preferencesReset` | mutation |
-| `video.preferencesSearch` | query |
-| `video.preferencesValidate` | mutation |
-| `video.privacyStatus` | query |
-| `video.probe` | mutation |
-| `video.purgeMissing` | mutation |
-| `video.qualitySelect` | query |
-| `video.radioDirectory` | mutation |
-| `video.ratingCheck` | query |
-| `video.recordingNamePreview` | query |
-| `video.recordStart` | mutation |
-| `video.recoveryPlan` | query |
-| `video.redactStreamUrl` | mutation |
-| `video.remoteCommand` | mutation |
-| `video.remoteCreate` | mutation |
-| `video.remotePoll` | mutation |
-| `video.remoteRevoke` | mutation |
-| `video.remoteStatus` | query |
-| `video.rendererControl` | mutation |
-| `video.rendererPlay` | mutation |
-| `video.rendererProtocolInfo` | mutation |
-| `video.replayGainScan` | mutation |
-| `video.resolveOpenTargets` | mutation |
-| `video.sapParse` | mutation |
-| `video.sapPreview` | query |
-| `video.sceneChapters` | mutation |
-| `video.scheduleCancel` | mutation |
-| `video.scheduleRecord` | mutation |
-| `video.schedules` | query |
-| `video.session` | query |
-| `video.sessionExport` | query |
-| `video.sessionFocus` | query |
-| `video.sessionHealth` | query |
-| `video.sessionImport` | query |
-| `video.sessionRecover` | query |
-| `video.sessionSleepTimer` | query |
-| `video.sessionStateKey` | query |
-| `video.sessionWake` | query |
-| `video.skipSegments` | query |
-| `video.snapshot` | mutation |
-| `video.snapshotCatalogue` | query |
-| `video.soutCatalogue` | query |
-| `video.soutStart` | mutation |
-| `video.state` | mutation |
-| `video.storagePolicy` | mutation |
-| `video.storagePrune` | mutation |
-| `video.storageUsage` | query |
-| `video.storyboard` | mutation |
-| `video.streamingCatalogue` | query |
-| `video.subtitleAutoLoad` | mutation |
-| `video.subtitleExtract` | mutation |
-| `video.subtitleExtractCaptions` | mutation |
-| `video.subtitleFile` | mutation |
-| `video.subtitleInfo` | mutation |
-| `video.thumbnail` | query |
-| `video.timeshiftExport` | mutation |
-| `video.timeshiftStart` | mutation |
-| `video.timeshiftStatus` | query |
-| `video.timeshiftStop` | mutation |
-| `video.transcodeCost` | query |
-| `video.transcodeQueuePlan` | query |
-| `video.transcript` | mutation |
-| `video.upnpBrowse` | mutation |
-| `video.upnpDiscover` | mutation |
-| `video.watchRoomAgent` | mutation |
-| `video.watchRoomCommand` | mutation |
-| `video.watchRoomCreate` | mutation |
-| `video.watchRoomJoin` | mutation |
-| `video.watchRoomLeave` | mutation |
-| `video.watchRoomState` | query |
-| `video.watchState` | mutation |
-| `wallpaper.upload` | mutation |
-| `workspaces.acceptInvite` | mutation |
-| `workspaces.checkPathAccess` | query |
-| `workspaces.claimInviteForSignup` | mutation |
-| `workspaces.create` | mutation |
-| `workspaces.createInvite` | mutation |
-| `workspaces.erase` | mutation |
-| `workspaces.eraseAsync` | mutation |
-| `workspaces.exportArtefactDownload` | mutation |
-| `workspaces.exportArtefacts` | query |
-| `workspaces.exportData` | mutation |
-| `workspaces.exportDataAsync` | mutation |
-| `workspaces.invitePreview` | query |
-| `workspaces.list` | query |
-| `workspaces.listInvites` | query |
-| `workspaces.members` | query |
-| `workspaces.myData` | query |
-| `workspaces.nodeAccess` | query |
-| `workspaces.revokeInvite` | mutation |
-| `workspaces.transferOwnership` | mutation |
+| `acp.agents` | query | <!-- req:trpc-inventory-0005 -->
+| `acp.permission` | mutation | <!-- req:trpc-inventory-0006 -->
+| `acp.prompt` | mutation | <!-- req:trpc-inventory-0007 -->
+| `acp.start` | mutation | <!-- req:trpc-inventory-0008 -->
+| `acp.status` | query | <!-- req:trpc-inventory-0009 -->
+| `acp.stop` | mutation | <!-- req:trpc-inventory-0010 -->
+| `admin.accountErasurePreview` | query | <!-- req:trpc-inventory-0011 -->
+| `admin.capabilityGrants` | query | <!-- req:trpc-inventory-0012 -->
+| `admin.eraseMyAccount` | mutation | <!-- req:trpc-inventory-0013 -->
+| `admin.eraseMyAccountAsync` | mutation | <!-- req:trpc-inventory-0014 -->
+| `admin.grantCapability` | mutation | <!-- req:trpc-inventory-0015 -->
+| `admin.revokeCapability` | mutation | <!-- req:trpc-inventory-0016 -->
+| `admin.setHostAccess` | mutation | <!-- req:trpc-inventory-0017 -->
+| `admin.setRole` | mutation | <!-- req:trpc-inventory-0018 -->
+| `admin.status` | query | <!-- req:trpc-inventory-0019 -->
+| `admin.transferOwnership` | mutation | <!-- req:trpc-inventory-0020 -->
+| `admin.users` | query | <!-- req:trpc-inventory-0021 -->
+| `agent.conversations.branch` | mutation | <!-- req:trpc-inventory-0022 -->
+| `agent.conversations.create` | mutation | <!-- req:trpc-inventory-0023 -->
+| `agent.conversations.delete` | mutation | <!-- req:trpc-inventory-0024 -->
+| `agent.conversations.deleteForever` | mutation | <!-- req:trpc-inventory-0025 -->
+| `agent.conversations.list` | query | <!-- req:trpc-inventory-0026 -->
+| `agent.conversations.participants` | query | <!-- req:trpc-inventory-0027 -->
+| `agent.conversations.rename` | mutation | <!-- req:trpc-inventory-0028 -->
+| `agent.conversations.restore` | mutation | <!-- req:trpc-inventory-0029 -->
+| `agent.conversations.setArchived` | mutation | <!-- req:trpc-inventory-0030 -->
+| `agent.conversations.setMuted` | mutation | <!-- req:trpc-inventory-0031 -->
+| `agent.conversations.trash` | query | <!-- req:trpc-inventory-0032 -->
+| `agent.inlineAssist.` | mutation | <!-- req:trpc-inventory-0033 -->
+| `agent.messages.append` | mutation | <!-- req:trpc-inventory-0034 -->
+| `agent.messages.list` | query | <!-- req:trpc-inventory-0035 -->
+| `agent.messages.markRead` | mutation | <!-- req:trpc-inventory-0036 -->
+| `agent.messages.page` | query | <!-- req:trpc-inventory-0037 -->
+| `agent.messages.replace` | mutation | <!-- req:trpc-inventory-0038 -->
+| `agent.models` | query | <!-- req:trpc-inventory-0039 -->
+| `assistant.poll` | query | <!-- req:trpc-inventory-0040 -->
+| `assistant.send` | mutation | <!-- req:trpc-inventory-0041 -->
+| `assistant.status` | query | <!-- req:trpc-inventory-0042 -->
+| `authProviders` | query | <!-- req:trpc-inventory-0043 -->
+| `backup.exportWorkspace` | query | <!-- req:trpc-inventory-0044 -->
+| `backup.importWorkspace` | mutation | <!-- req:trpc-inventory-0045 -->
+| `blender.addConstraint` | mutation | <!-- req:trpc-inventory-0046 -->
+| `blender.addModifier` | mutation | <!-- req:trpc-inventory-0047 -->
+| `blender.addObject` | mutation | <!-- req:trpc-inventory-0048 -->
+| `blender.animation` | query | <!-- req:trpc-inventory-0049 -->
+| `blender.animationEvaluate` | query | <!-- req:trpc-inventory-0050 -->
+| `blender.animationOperator` | mutation | <!-- req:trpc-inventory-0051 -->
+| `blender.applyModifier` | mutation | <!-- req:trpc-inventory-0052 -->
+| `blender.armatureEvaluate` | query | <!-- req:trpc-inventory-0053 -->
+| `blender.armatureOperator` | mutation | <!-- req:trpc-inventory-0054 -->
+| `blender.armatures` | query | <!-- req:trpc-inventory-0055 -->
+| `blender.bake` | mutation | <!-- req:trpc-inventory-0056 -->
+| `blender.bakeAll` | mutation | <!-- req:trpc-inventory-0057 -->
+| `blender.bakeCatalogue` | query | <!-- req:trpc-inventory-0058 -->
+| `blender.brushAssetDelete` | mutation | <!-- req:trpc-inventory-0059 -->
+| `blender.brushAssets` | query | <!-- req:trpc-inventory-0060 -->
+| `blender.brushAssetSave` | mutation | <!-- req:trpc-inventory-0061 -->
+| `blender.convertTextToCurve` | mutation | <!-- req:trpc-inventory-0062 -->
+| `blender.convertToMesh` | mutation | <!-- req:trpc-inventory-0063 -->
+| `blender.create` | mutation | <!-- req:trpc-inventory-0064 -->
+| `blender.curveOperator` | mutation | <!-- req:trpc-inventory-0065 -->
+| `blender.curveStatistics` | query | <!-- req:trpc-inventory-0066 -->
+| `blender.delete` | mutation | <!-- req:trpc-inventory-0067 -->
+| `blender.deleteObject` | mutation | <!-- req:trpc-inventory-0068 -->
+| `blender.duplicateModifier` | mutation | <!-- req:trpc-inventory-0069 -->
+| `blender.duplicateObject` | mutation | <!-- req:trpc-inventory-0070 -->
+| `blender.evaluatedObject` | query | <!-- req:trpc-inventory-0071 -->
+| `blender.exportGltf` | query | <!-- req:trpc-inventory-0072 -->
+| `blender.geometryNodeEvaluate` | query | <!-- req:trpc-inventory-0073 -->
+| `blender.geometryNodeGroups` | query | <!-- req:trpc-inventory-0074 -->
+| `blender.geometryNodeOperator` | mutation | <!-- req:trpc-inventory-0075 -->
+| `blender.get` | query | <!-- req:trpc-inventory-0076 -->
+| `blender.greasePencilEvaluate` | query | <!-- req:trpc-inventory-0077 -->
+| `blender.greasePencilOperator` | mutation | <!-- req:trpc-inventory-0078 -->
+| `blender.greasePencils` | query | <!-- req:trpc-inventory-0079 -->
+| `blender.imageCreate` | mutation | <!-- req:trpc-inventory-0080 -->
+| `blender.imageOperator` | mutation | <!-- req:trpc-inventory-0081 -->
+| `blender.images` | query | <!-- req:trpc-inventory-0082 -->
+| `blender.imageSample` | query | <!-- req:trpc-inventory-0083 -->
+| `blender.imageUpdate` | mutation | <!-- req:trpc-inventory-0084 -->
+| `blender.imageUpload` | mutation | <!-- req:trpc-inventory-0085 -->
+| `blender.importGltf` | mutation | <!-- req:trpc-inventory-0086 -->
+| `blender.input` | query | <!-- req:trpc-inventory-0087 -->
+| `blender.inputEvaluate` | query | <!-- req:trpc-inventory-0088 -->
+| `blender.inputOperator` | mutation | <!-- req:trpc-inventory-0089 -->
+| `blender.latticeOperator` | mutation | <!-- req:trpc-inventory-0090 -->
+| `blender.latticeStatistics` | query | <!-- req:trpc-inventory-0091 -->
+| `blender.lightEvaluate` | query | <!-- req:trpc-inventory-0092 -->
+| `blender.lightTreeOperator` | mutation | <!-- req:trpc-inventory-0093 -->
+| `blender.list` | query | <!-- req:trpc-inventory-0094 -->
+| `blender.materialAssignFaces` | mutation | <!-- req:trpc-inventory-0095 -->
+| `blender.materialCreate` | mutation | <!-- req:trpc-inventory-0096 -->
+| `blender.materialNodeEvaluate` | query | <!-- req:trpc-inventory-0097 -->
+| `blender.materialNodeOperator` | mutation | <!-- req:trpc-inventory-0098 -->
+| `blender.materialNodePreview` | query | <!-- req:trpc-inventory-0099 -->
+| `blender.materialNodeTree` | query | <!-- req:trpc-inventory-0100 -->
+| `blender.materialOperator` | mutation | <!-- req:trpc-inventory-0101 -->
+| `blender.materialPreview` | query | <!-- req:trpc-inventory-0102 -->
+| `blender.materials` | query | <!-- req:trpc-inventory-0103 -->
+| `blender.materialSelectFaces` | query | <!-- req:trpc-inventory-0104 -->
+| `blender.materialSlot` | mutation | <!-- req:trpc-inventory-0105 -->
+| `blender.materialStatistics` | query | <!-- req:trpc-inventory-0106 -->
+| `blender.materialUpdate` | mutation | <!-- req:trpc-inventory-0107 -->
+| `blender.meshOperator` | mutation | <!-- req:trpc-inventory-0108 -->
+| `blender.meshStatistics` | query | <!-- req:trpc-inventory-0109 -->
+| `blender.metaballOperator` | mutation | <!-- req:trpc-inventory-0110 -->
+| `blender.metaballStatistics` | query | <!-- req:trpc-inventory-0111 -->
+| `blender.moveConstraint` | mutation | <!-- req:trpc-inventory-0112 -->
+| `blender.moveModifier` | mutation | <!-- req:trpc-inventory-0113 -->
+| `blender.nodeGroupExport` | query | <!-- req:trpc-inventory-0114 -->
+| `blender.nodeGroupOperator` | mutation | <!-- req:trpc-inventory-0115 -->
+| `blender.nodeGroups` | query | <!-- req:trpc-inventory-0116 -->
+| `blender.paintChannelSample` | query | <!-- req:trpc-inventory-0117 -->
+| `blender.paintOperator` | mutation | <!-- req:trpc-inventory-0118 -->
+| `blender.paintSample` | query | <!-- req:trpc-inventory-0119 -->
+| `blender.paintSlotOperator` | mutation | <!-- req:trpc-inventory-0120 -->
+| `blender.paintStatistics` | query | <!-- req:trpc-inventory-0121 -->
+| `blender.paintStroke` | mutation | <!-- req:trpc-inventory-0122 -->
+| `blender.particleEvaluate` | query | <!-- req:trpc-inventory-0123 -->
+| `blender.particleOperator` | mutation | <!-- req:trpc-inventory-0124 -->
+| `blender.particleSystems` | query | <!-- req:trpc-inventory-0125 -->
+| `blender.performance` | query | <!-- req:trpc-inventory-0126 -->
+| `blender.performanceEvaluate` | query | <!-- req:trpc-inventory-0127 -->
+| `blender.performanceOperator` | mutation | <!-- req:trpc-inventory-0128 -->
+| `blender.physicsEvaluate` | query | <!-- req:trpc-inventory-0129 -->
+| `blender.physicsOperator` | mutation | <!-- req:trpc-inventory-0130 -->
+| `blender.physicsWorld` | query | <!-- req:trpc-inventory-0131 -->
+| `blender.pointCloudOperator` | mutation | <!-- req:trpc-inventory-0132 -->
+| `blender.pointCloudStatistics` | query | <!-- req:trpc-inventory-0133 -->
+| `blender.removeConstraint` | mutation | <!-- req:trpc-inventory-0134 -->
+| `blender.removeModifier` | mutation | <!-- req:trpc-inventory-0135 -->
+| `blender.renderOperator` | mutation | <!-- req:trpc-inventory-0136 -->
+| `blender.renderPlan` | query | <!-- req:trpc-inventory-0137 -->
+| `blender.renderSettings` | query | <!-- req:trpc-inventory-0138 -->
+| `blender.save` | mutation | <!-- req:trpc-inventory-0139 -->
+| `blender.sceneObjectStatistics` | query | <!-- req:trpc-inventory-0140 -->
+| `blender.scripting` | query | <!-- req:trpc-inventory-0141 -->
+| `blender.scriptingEvaluate` | query | <!-- req:trpc-inventory-0142 -->
+| `blender.scriptingOperator` | mutation | <!-- req:trpc-inventory-0143 -->
+| `blender.sculptFaceSetOperator` | mutation | <!-- req:trpc-inventory-0144 -->
+| `blender.sculptFilter` | mutation | <!-- req:trpc-inventory-0145 -->
+| `blender.sculptHide` | mutation | <!-- req:trpc-inventory-0146 -->
+| `blender.sculptMaskBy` | mutation | <!-- req:trpc-inventory-0147 -->
+| `blender.sculptMaskOperator` | mutation | <!-- req:trpc-inventory-0148 -->
+| `blender.sculptMultires` | mutation | <!-- req:trpc-inventory-0149 -->
+| `blender.sculptRemesh` | mutation | <!-- req:trpc-inventory-0150 -->
+| `blender.sculptStatistics` | query | <!-- req:trpc-inventory-0151 -->
+| `blender.sculptStroke` | mutation | <!-- req:trpc-inventory-0152 -->
+| `blender.sculptTrim` | mutation | <!-- req:trpc-inventory-0153 -->
+| `blender.sequencer` | query | <!-- req:trpc-inventory-0154 -->
+| `blender.sequencerEvaluate` | query | <!-- req:trpc-inventory-0155 -->
+| `blender.sequencerOperator` | mutation | <!-- req:trpc-inventory-0156 -->
+| `blender.shaderNodeCatalogue` | query | <!-- req:trpc-inventory-0157 -->
+| `blender.surfaceOperator` | mutation | <!-- req:trpc-inventory-0158 -->
+| `blender.surfaceStatistics` | query | <!-- req:trpc-inventory-0159 -->
+| `blender.textFonts` | query | <!-- req:trpc-inventory-0160 -->
+| `blender.textStatistics` | query | <!-- req:trpc-inventory-0161 -->
+| `blender.texturePaintStroke` | mutation | <!-- req:trpc-inventory-0162 -->
+| `blender.tracking` | query | <!-- req:trpc-inventory-0163 -->
+| `blender.trackingEvaluate` | query | <!-- req:trpc-inventory-0164 -->
+| `blender.trackingOperator` | mutation | <!-- req:trpc-inventory-0165 -->
+| `blender.updateCamera` | mutation | <!-- req:trpc-inventory-0166 -->
+| `blender.updateConstraint` | mutation | <!-- req:trpc-inventory-0167 -->
+| `blender.updateCurve` | mutation | <!-- req:trpc-inventory-0168 -->
+| `blender.updateEmpty` | mutation | <!-- req:trpc-inventory-0169 -->
+| `blender.updateLattice` | mutation | <!-- req:trpc-inventory-0170 -->
+| `blender.updateLight` | mutation | <!-- req:trpc-inventory-0171 -->
+| `blender.updateMetaball` | mutation | <!-- req:trpc-inventory-0172 -->
+| `blender.updateModifier` | mutation | <!-- req:trpc-inventory-0173 -->
+| `blender.updateObject` | mutation | <!-- req:trpc-inventory-0174 -->
+| `blender.updatePointCloud` | mutation | <!-- req:trpc-inventory-0175 -->
+| `blender.updateSpeaker` | mutation | <!-- req:trpc-inventory-0176 -->
+| `blender.updateSurface` | mutation | <!-- req:trpc-inventory-0177 -->
+| `blender.updateText` | mutation | <!-- req:trpc-inventory-0178 -->
+| `blender.updateVolume` | mutation | <!-- req:trpc-inventory-0179 -->
+| `blender.uvLayout` | query | <!-- req:trpc-inventory-0180 -->
+| `blender.uvMap` | mutation | <!-- req:trpc-inventory-0181 -->
+| `blender.uvOperator` | mutation | <!-- req:trpc-inventory-0182 -->
+| `blender.uvSeams` | mutation | <!-- req:trpc-inventory-0183 -->
+| `blender.uvStatistics` | query | <!-- req:trpc-inventory-0184 -->
+| `blender.uvUnwrap` | mutation | <!-- req:trpc-inventory-0185 -->
+| `blender.vertexGroup` | mutation | <!-- req:trpc-inventory-0186 -->
+| `blender.volumeOperator` | mutation | <!-- req:trpc-inventory-0187 -->
+| `blender.volumeSlice` | query | <!-- req:trpc-inventory-0188 -->
+| `blender.volumeStatistics` | query | <!-- req:trpc-inventory-0189 -->
+| `blender.workspaces` | query | <!-- req:trpc-inventory-0190 -->
+| `blender.workspacesEvaluate` | query | <!-- req:trpc-inventory-0191 -->
+| `blender.workspacesOperator` | mutation | <!-- req:trpc-inventory-0192 -->
+| `blender.worldEvaluate` | query | <!-- req:trpc-inventory-0193 -->
+| `blender.worldOperator` | mutation | <!-- req:trpc-inventory-0194 -->
+| `blender.worlds` | query | <!-- req:trpc-inventory-0195 -->
+| `blobs.download` | query | <!-- req:trpc-inventory-0196 -->
+| `blobs.multipartAbort` | mutation | <!-- req:trpc-inventory-0197 -->
+| `blobs.multipartComplete` | mutation | <!-- req:trpc-inventory-0198 -->
+| `blobs.multipartInitiate` | mutation | <!-- req:trpc-inventory-0199 -->
+| `blobs.upload` | mutation | <!-- req:trpc-inventory-0200 -->
+| `blobs.versions` | query | <!-- req:trpc-inventory-0201 -->
+| `browser.bookmarks.add` | mutation | <!-- req:trpc-inventory-0202 -->
+| `browser.bookmarks.clear` | mutation | <!-- req:trpc-inventory-0203 -->
+| `browser.bookmarks.list` | query | <!-- req:trpc-inventory-0204 -->
+| `browser.bookmarks.remove` | mutation | <!-- req:trpc-inventory-0205 -->
+| `browser.bookmarks.update` | mutation | <!-- req:trpc-inventory-0206 -->
+| `browser.clearData` | mutation | <!-- req:trpc-inventory-0207 -->
+| `browser.downloads.clear` | mutation | <!-- req:trpc-inventory-0208 -->
+| `browser.downloads.create` | mutation | <!-- req:trpc-inventory-0209 -->
+| `browser.downloads.list` | query | <!-- req:trpc-inventory-0210 -->
+| `browser.downloads.remove` | mutation | <!-- req:trpc-inventory-0211 -->
+| `browser.history.add` | mutation | <!-- req:trpc-inventory-0212 -->
+| `browser.history.clear` | mutation | <!-- req:trpc-inventory-0213 -->
+| `browser.history.list` | query | <!-- req:trpc-inventory-0214 -->
+| `browser.history.remove` | mutation | <!-- req:trpc-inventory-0215 -->
+| `browser.session.clear` | mutation | <!-- req:trpc-inventory-0216 -->
+| `browser.session.get` | query | <!-- req:trpc-inventory-0217 -->
+| `browser.session.save` | mutation | <!-- req:trpc-inventory-0218 -->
+| `cad.accessibilityAnnounce` | mutation | <!-- req:trpc-inventory-0219 -->
+| `cad.accessibilityCatalogue` | query | <!-- req:trpc-inventory-0220 -->
+| `cad.accessibilityContrast` | mutation | <!-- req:trpc-inventory-0221 -->
+| `cad.accessibilityFormat` | mutation | <!-- req:trpc-inventory-0222 -->
+| `cad.accessibilityNormalize` | mutation | <!-- req:trpc-inventory-0223 -->
+| `cad.accessibilityTree` | mutation | <!-- req:trpc-inventory-0224 -->
+| `cad.animationCaptureJoint` | mutation | <!-- req:trpc-inventory-0225 -->
+| `cad.animationFrame` | mutation | <!-- req:trpc-inventory-0226 -->
+| `cad.animationPublish` | mutation | <!-- req:trpc-inventory-0227 -->
+| `cad.animationSample` | mutation | <!-- req:trpc-inventory-0228 -->
+| `cad.appearanceLibrary` | query | <!-- req:trpc-inventory-0229 -->
+| `cad.assemblyAnalysis` | mutation | <!-- req:trpc-inventory-0230 -->
+| `cad.assignAppearance` | mutation | <!-- req:trpc-inventory-0231 -->
+| `cad.assignMaterial` | mutation | <!-- req:trpc-inventory-0232 -->
+| `cad.batchPlan` | mutation | <!-- req:trpc-inventory-0233 -->
+| `cad.bodies.activate` | query | <!-- req:trpc-inventory-0234 -->
+| `cad.bodies.add` | query | <!-- req:trpc-inventory-0235 -->
+| `cad.bodies.appendFeature` | query | <!-- req:trpc-inventory-0236 -->
+| `cad.bodies.assignMaterial` | query | <!-- req:trpc-inventory-0237 -->
+| `cad.bodies.catalogue` | query | <!-- req:trpc-inventory-0238 -->
+| `cad.bodies.componentFromBody` | query | <!-- req:trpc-inventory-0239 -->
+| `cad.bodies.componentToBody` | query | <!-- req:trpc-inventory-0240 -->
+| `cad.bodies.ground` | query | <!-- req:trpc-inventory-0241 -->
+| `cad.bodies.list` | query | <!-- req:trpc-inventory-0242 -->
+| `cad.bodies.motionPlayback` | query | <!-- req:trpc-inventory-0243 -->
+| `cad.bodies.motionStudyApply` | query | <!-- req:trpc-inventory-0244 -->
+| `cad.bodies.motionStudyCatalogue` | query | <!-- req:trpc-inventory-0245 -->
+| `cad.bodies.motionStudySample` | query | <!-- req:trpc-inventory-0246 -->
+| `cad.bodies.motionStudyValidate` | query | <!-- req:trpc-inventory-0247 -->
+| `cad.bodies.originPlanes` | query | <!-- req:trpc-inventory-0248 -->
+| `cad.bodies.properties` | query | <!-- req:trpc-inventory-0249 -->
+| `cad.bodies.remove` | query | <!-- req:trpc-inventory-0250 -->
+| `cad.bodies.rename` | query | <!-- req:trpc-inventory-0251 -->
+| `cad.bodies.rigidGroupCreate` | query | <!-- req:trpc-inventory-0252 -->
+| `cad.bodies.rigidGroupDelete` | query | <!-- req:trpc-inventory-0253 -->
+| `cad.bodies.rigidGroupMove` | query | <!-- req:trpc-inventory-0254 -->
+| `cad.bodies.setOrigin` | query | <!-- req:trpc-inventory-0255 -->
+| `cad.bodies.setVisible` | query | <!-- req:trpc-inventory-0256 -->
+| `cad.bodies.validate` | query | <!-- req:trpc-inventory-0257 -->
+| `cad.calibrateCanvas` | mutation | <!-- req:trpc-inventory-0258 -->
+| `cad.camAdditive` | mutation | <!-- req:trpc-inventory-0259 -->
+| `cad.camCancel` | mutation | <!-- req:trpc-inventory-0260 -->
+| `cad.camCutting` | mutation | <!-- req:trpc-inventory-0261 -->
+| `cad.camExportTools` | mutation | <!-- req:trpc-inventory-0262 -->
+| `cad.camGenerate` | mutation | <!-- req:trpc-inventory-0263 -->
+| `cad.camImportTools` | mutation | <!-- req:trpc-inventory-0264 -->
+| `cad.camInspection` | mutation | <!-- req:trpc-inventory-0265 -->
+| `cad.camJob` | query | <!-- req:trpc-inventory-0266 -->
+| `cad.camLibrary` | query | <!-- req:trpc-inventory-0267 -->
+| `cad.camPost` | mutation | <!-- req:trpc-inventory-0268 -->
+| `cad.camProbeOffset` | mutation | <!-- req:trpc-inventory-0269 -->
+| `cad.camSetupSheet` | mutation | <!-- req:trpc-inventory-0270 -->
+| `cad.camSimulate` | mutation | <!-- req:trpc-inventory-0271 -->
+| `cad.camStart` | mutation | <!-- req:trpc-inventory-0272 -->
+| `cad.collaboration.commentAdd` | mutation | <!-- req:trpc-inventory-0273 -->
+| `cad.collaboration.commentDelete` | mutation | <!-- req:trpc-inventory-0274 -->
+| `cad.collaboration.commentReply` | mutation | <!-- req:trpc-inventory-0275 -->
+| `cad.collaboration.commentResolve` | mutation | <!-- req:trpc-inventory-0276 -->
+| `cad.collaboration.createLink` | mutation | <!-- req:trpc-inventory-0277 -->
+| `cad.collaboration.lockAcquire` | mutation | <!-- req:trpc-inventory-0278 -->
+| `cad.collaboration.lockRelease` | mutation | <!-- req:trpc-inventory-0279 -->
+| `cad.collaboration.notifications` | query | <!-- req:trpc-inventory-0280 -->
+| `cad.collaboration.offlineSync` | mutation | <!-- req:trpc-inventory-0281 -->
+| `cad.collaboration.openLink` | query | <!-- req:trpc-inventory-0282 -->
+| `cad.collaboration.presence` | mutation | <!-- req:trpc-inventory-0283 -->
+| `cad.collaboration.revokeLink` | mutation | <!-- req:trpc-inventory-0284 -->
+| `cad.collaboration.revokeShare` | mutation | <!-- req:trpc-inventory-0285 -->
+| `cad.collaboration.setShareRole` | mutation | <!-- req:trpc-inventory-0286 -->
+| `cad.collaboration.share` | mutation | <!-- req:trpc-inventory-0287 -->
+| `cad.collaboration.sharedWithMe` | query | <!-- req:trpc-inventory-0288 -->
+| `cad.collaboration.state` | query | <!-- req:trpc-inventory-0289 -->
+| `cad.contactSets.solve` | query | <!-- req:trpc-inventory-0290 -->
+| `cad.copyAppearance` | mutation | <!-- req:trpc-inventory-0291 -->
+| `cad.copyMaterial` | mutation | <!-- req:trpc-inventory-0292 -->
+| `cad.cornerSeam.catalogue` | query | <!-- req:trpc-inventory-0293 -->
+| `cad.cornerSeam.plan` | query | <!-- req:trpc-inventory-0294 -->
+| `cad.cornerSeam.resolve` | query | <!-- req:trpc-inventory-0295 -->
+| `cad.create` | mutation | <!-- req:trpc-inventory-0296 -->
+| `cad.customisationAddIn` | mutation | <!-- req:trpc-inventory-0297 -->
+| `cad.customisationCatalogue` | query | <!-- req:trpc-inventory-0298 -->
+| `cad.customisationNormalize` | mutation | <!-- req:trpc-inventory-0299 -->
+| `cad.decalChain` | mutation | <!-- req:trpc-inventory-0300 -->
+| `cad.delete` | mutation | <!-- req:trpc-inventory-0301 -->
+| `cad.deleteFeature` | mutation | <!-- req:trpc-inventory-0302 -->
+| `cad.documents.clearRecent` | mutation | <!-- req:trpc-inventory-0303 -->
+| `cad.documents.createFromTemplate` | mutation | <!-- req:trpc-inventory-0304 -->
+| `cad.documents.folderOp` | mutation | <!-- req:trpc-inventory-0305 -->
+| `cad.documents.library` | query | <!-- req:trpc-inventory-0306 -->
+| `cad.documents.open` | mutation | <!-- req:trpc-inventory-0307 -->
+| `cad.documents.projectOp` | mutation | <!-- req:trpc-inventory-0308 -->
+| `cad.documents.purge` | mutation | <!-- req:trpc-inventory-0309 -->
+| `cad.documents.recoveryDiscard` | mutation | <!-- req:trpc-inventory-0310 -->
+| `cad.documents.recoveryRestore` | mutation | <!-- req:trpc-inventory-0311 -->
+| `cad.documents.recoverySave` | mutation | <!-- req:trpc-inventory-0312 -->
+| `cad.documents.recoveryStatus` | query | <!-- req:trpc-inventory-0313 -->
+| `cad.documents.removeFromRecent` | mutation | <!-- req:trpc-inventory-0314 -->
+| `cad.documents.restore` | mutation | <!-- req:trpc-inventory-0315 -->
+| `cad.documents.saveAs` | mutation | <!-- req:trpc-inventory-0316 -->
+| `cad.documents.saveCopy` | mutation | <!-- req:trpc-inventory-0317 -->
+| `cad.documents.setPinned` | mutation | <!-- req:trpc-inventory-0318 -->
+| `cad.documents.templates` | query | <!-- req:trpc-inventory-0319 -->
+| `cad.documents.trash` | mutation | <!-- req:trpc-inventory-0320 -->
+| `cad.documents.updateMeta` | mutation | <!-- req:trpc-inventory-0321 -->
+| `cad.drawingExport` | mutation | <!-- req:trpc-inventory-0322 -->
+| `cad.drawingGenerate` | mutation | <!-- req:trpc-inventory-0323 -->
+| `cad.drawingLibrary` | query | <!-- req:trpc-inventory-0324 -->
+| `cad.drawingPrintCheck` | mutation | <!-- req:trpc-inventory-0325 -->
+| `cad.drawingRenumberBalloons` | mutation | <!-- req:trpc-inventory-0326 -->
+| `cad.dressUp.catalogue` | query | <!-- req:trpc-inventory-0327 -->
+| `cad.dressUp.deleteFaceHeal` | query | <!-- req:trpc-inventory-0328 -->
+| `cad.dressUp.deleteFaceHealCatalogue` | query | <!-- req:trpc-inventory-0329 -->
+| `cad.dressUp.resolveChamfer` | query | <!-- req:trpc-inventory-0330 -->
+| `cad.dressUp.resolveFillet` | query | <!-- req:trpc-inventory-0331 -->
+| `cad.electronicsCooling` | mutation | <!-- req:trpc-inventory-0332 -->
+| `cad.electronicsExchange` | mutation | <!-- req:trpc-inventory-0333 -->
+| `cad.electronicsFit` | mutation | <!-- req:trpc-inventory-0334 -->
+| `cad.electronicsImportBoard` | mutation | <!-- req:trpc-inventory-0335 -->
+| `cad.electronicsOutline` | mutation | <!-- req:trpc-inventory-0336 -->
+| `cad.electronicsPullOutline` | mutation | <!-- req:trpc-inventory-0337 -->
+| `cad.electronicsScope` | query | <!-- req:trpc-inventory-0338 -->
+| `cad.emboss.catalogue` | query | <!-- req:trpc-inventory-0339 -->
+| `cad.emboss.resolve` | query | <!-- req:trpc-inventory-0340 -->
+| `cad.export.batch` | mutation | <!-- req:trpc-inventory-0341 -->
+| `cad.export.bom` | mutation | <!-- req:trpc-inventory-0342 -->
+| `cad.export.camSetupSheet` | mutation | <!-- req:trpc-inventory-0343 -->
+| `cad.export.catalogue` | query | <!-- req:trpc-inventory-0344 -->
+| `cad.export.drawingPdf` | mutation | <!-- req:trpc-inventory-0345 -->
+| `cad.export.flatPattern` | mutation | <!-- req:trpc-inventory-0346 -->
+| `cad.export.model` | mutation | <!-- req:trpc-inventory-0347 -->
+| `cad.export.parameters` | mutation | <!-- req:trpc-inventory-0348 -->
+| `cad.export.simulationReport` | mutation | <!-- req:trpc-inventory-0349 -->
+| `cad.export.sketchDxf` | mutation | <!-- req:trpc-inventory-0350 -->
+| `cad.exportConfigurationsCsv` | query | <!-- req:trpc-inventory-0351 -->
+| `cad.exportIges` | mutation | <!-- req:trpc-inventory-0352 -->
+| `cad.exportParametersCsv` | query | <!-- req:trpc-inventory-0353 -->
+| `cad.exportStep` | mutation | <!-- req:trpc-inventory-0354 -->
+| `cad.form.analyze` | query | <!-- req:trpc-inventory-0355 -->
+| `cad.form.browser` | query | <!-- req:trpc-inventory-0356 -->
+| `cad.form.catalogue` | query | <!-- req:trpc-inventory-0357 -->
+| `cad.form.convertFace` | query | <!-- req:trpc-inventory-0358 -->
+| `cad.form.edit` | query | <!-- req:trpc-inventory-0359 -->
+| `cad.form.interpolate` | query | <!-- req:trpc-inventory-0360 -->
+| `cad.form.primitive` | query | <!-- req:trpc-inventory-0361 -->
+| `cad.form.pull` | query | <!-- req:trpc-inventory-0362 -->
+| `cad.form.resolve` | query | <!-- req:trpc-inventory-0363 -->
+| `cad.form.thicken` | query | <!-- req:trpc-inventory-0364 -->
+| `cad.form.topology` | query | <!-- req:trpc-inventory-0365 -->
+| `cad.form.validate` | query | <!-- req:trpc-inventory-0366 -->
+| `cad.generativeCancel` | mutation | <!-- req:trpc-inventory-0367 -->
+| `cad.generativeFilter` | query | <!-- req:trpc-inventory-0368 -->
+| `cad.generativeJob` | query | <!-- req:trpc-inventory-0369 -->
+| `cad.generativeMethods` | query | <!-- req:trpc-inventory-0370 -->
+| `cad.generativeOutcomeToDesign` | mutation | <!-- req:trpc-inventory-0371 -->
+| `cad.generativeScatter` | query | <!-- req:trpc-inventory-0372 -->
+| `cad.generativeSolve` | mutation | <!-- req:trpc-inventory-0373 -->
+| `cad.generativeStart` | mutation | <!-- req:trpc-inventory-0374 -->
+| `cad.get` | query | <!-- req:trpc-inventory-0375 -->
+| `cad.history.applyEdit` | query | <!-- req:trpc-inventory-0376 -->
+| `cad.history.capturePosition` | query | <!-- req:trpc-inventory-0377 -->
+| `cad.history.catalogue` | query | <!-- req:trpc-inventory-0378 -->
+| `cad.history.convert` | query | <!-- req:trpc-inventory-0379 -->
+| `cad.history.deletePreview` | query | <!-- req:trpc-inventory-0380 -->
+| `cad.history.dependencies` | query | <!-- req:trpc-inventory-0381 -->
+| `cad.history.editFields` | query | <!-- req:trpc-inventory-0382 -->
+| `cad.history.insertConfigured` | query | <!-- req:trpc-inventory-0383 -->
+| `cad.history.lostReferences` | query | <!-- req:trpc-inventory-0384 -->
+| `cad.history.reorder` | query | <!-- req:trpc-inventory-0385 -->
+| `cad.history.repair` | query | <!-- req:trpc-inventory-0386 -->
+| `cad.history.syncLinked` | query | <!-- req:trpc-inventory-0387 -->
+| `cad.history.timeline` | query | <!-- req:trpc-inventory-0388 -->
+| `cad.holeThread.catalogue` | query | <!-- req:trpc-inventory-0389 -->
+| `cad.holeThread.holePlan` | query | <!-- req:trpc-inventory-0390 -->
+| `cad.holeThread.resolve` | query | <!-- req:trpc-inventory-0391 -->
+| `cad.import.catalogue` | query | <!-- req:trpc-inventory-0392 -->
+| `cad.import.insertComponent` | mutation | <!-- req:trpc-inventory-0393 -->
+| `cad.import.insertStandardPart` | mutation | <!-- req:trpc-inventory-0394 -->
+| `cad.import.inspect` | mutation | <!-- req:trpc-inventory-0395 -->
+| `cad.import.intoDesign` | mutation | <!-- req:trpc-inventory-0396 -->
+| `cad.import.standardParts` | query | <!-- req:trpc-inventory-0397 -->
+| `cad.importConfigurationsCsv` | mutation | <!-- req:trpc-inventory-0398 -->
+| `cad.importIges` | mutation | <!-- req:trpc-inventory-0399 -->
+| `cad.importParametersCsv` | mutation | <!-- req:trpc-inventory-0400 -->
+| `cad.importStep` | mutation | <!-- req:trpc-inventory-0401 -->
+| `cad.jointOrigin.snap` | mutation | <!-- req:trpc-inventory-0402 -->
+| `cad.jointOriginSnap` | query | <!-- req:trpc-inventory-0403 -->
+| `cad.kernelStatus` | query | <!-- req:trpc-inventory-0404 -->
+| `cad.list` | query | <!-- req:trpc-inventory-0405 -->
+| `cad.loft.sections` | mutation | <!-- req:trpc-inventory-0406 -->
+| `cad.macroScript` | mutation | <!-- req:trpc-inventory-0407 -->
+| `cad.massAnalysis` | query | <!-- req:trpc-inventory-0408 -->
+| `cad.materialLibrary` | query | <!-- req:trpc-inventory-0409 -->
+| `cad.modelParameters` | query | <!-- req:trpc-inventory-0410 -->
+| `cad.modify.catalogue` | query | <!-- req:trpc-inventory-0411 -->
+| `cad.modify.pressPull` | query | <!-- req:trpc-inventory-0412 -->
+| `cad.modify.pressPullCatalogue` | query | <!-- req:trpc-inventory-0413 -->
+| `cad.modify.resolveAlign` | query | <!-- req:trpc-inventory-0414 -->
+| `cad.modify.resolveCombine` | query | <!-- req:trpc-inventory-0415 -->
+| `cad.modify.resolveDraft` | query | <!-- req:trpc-inventory-0416 -->
+| `cad.modify.resolveMove` | query | <!-- req:trpc-inventory-0417 -->
+| `cad.pattern.catalogue` | query | <!-- req:trpc-inventory-0418 -->
+| `cad.pattern.flangeCatalogue` | query | <!-- req:trpc-inventory-0419 -->
+| `cad.pattern.resolveFlangePattern` | query | <!-- req:trpc-inventory-0420 -->
+| `cad.pattern.resolveMirror` | query | <!-- req:trpc-inventory-0421 -->
+| `cad.pattern.resolvePattern` | query | <!-- req:trpc-inventory-0422 -->
+| `cad.recompute` | mutation | <!-- req:trpc-inventory-0423 -->
+| `cad.recomputeAll` | mutation | <!-- req:trpc-inventory-0424 -->
+| `cad.renderCancel` | mutation | <!-- req:trpc-inventory-0425 -->
+| `cad.renderJob` | query | <!-- req:trpc-inventory-0426 -->
+| `cad.renderLibrary` | query | <!-- req:trpc-inventory-0427 -->
+| `cad.renderScene` | mutation | <!-- req:trpc-inventory-0428 -->
+| `cad.renderStart` | mutation | <!-- req:trpc-inventory-0429 -->
+| `cad.renderTurntable` | mutation | <!-- req:trpc-inventory-0430 -->
+| `cad.resolveAppearance` | query | <!-- req:trpc-inventory-0431 -->
+| `cad.save` | mutation | <!-- req:trpc-inventory-0432 -->
+| `cad.scriptRun` | mutation | <!-- req:trpc-inventory-0433 -->
+| `cad.sheetMetalCutAcrossBend` | query | <!-- req:trpc-inventory-0434 -->
+| `cad.sheetMetalFlatPattern` | mutation | <!-- req:trpc-inventory-0435 -->
+| `cad.sheetMetalRules` | query | <!-- req:trpc-inventory-0436 -->
+| `cad.simulationCompare` | mutation | <!-- req:trpc-inventory-0437 -->
+| `cad.simulationConvergence` | mutation | <!-- req:trpc-inventory-0438 -->
+| `cad.simulationProbe` | mutation | <!-- req:trpc-inventory-0439 -->
+| `cad.simulationReport` | mutation | <!-- req:trpc-inventory-0440 -->
+| `cad.simulationSolve` | mutation | <!-- req:trpc-inventory-0441 -->
+| `cad.simulationStudyTypes` | query | <!-- req:trpc-inventory-0442 -->
+| `cad.sketch.autoDimension` | mutation | <!-- req:trpc-inventory-0443 -->
+| `cad.sketch.build` | mutation | <!-- req:trpc-inventory-0444 -->
+| `cad.sketch.catalogue` | query | <!-- req:trpc-inventory-0445 -->
+| `cad.sketch.continuity` | mutation | <!-- req:trpc-inventory-0446 -->
+| `cad.sketch.curvatureJoin` | mutation | <!-- req:trpc-inventory-0447 -->
+| `cad.sketch.dimensions` | mutation | <!-- req:trpc-inventory-0448 -->
+| `cad.sketch.frame` | query | <!-- req:trpc-inventory-0449 -->
+| `cad.sketch.glyphs` | mutation | <!-- req:trpc-inventory-0450 -->
+| `cad.sketch.health` | query | <!-- req:trpc-inventory-0451 -->
+| `cad.sketch.history` | mutation | <!-- req:trpc-inventory-0452 -->
+| `cad.sketch.importCurves` | mutation | <!-- req:trpc-inventory-0453 -->
+| `cad.sketch.inferConstraints` | mutation | <!-- req:trpc-inventory-0454 -->
+| `cad.sketch.inference` | mutation | <!-- req:trpc-inventory-0455 -->
+| `cad.sketch.intersect` | mutation | <!-- req:trpc-inventory-0456 -->
+| `cad.sketch.lifecycle` | mutation | <!-- req:trpc-inventory-0457 -->
+| `cad.sketch.project` | mutation | <!-- req:trpc-inventory-0458 -->
+| `cad.sketch.revolveExtent` | query | <!-- req:trpc-inventory-0459 -->
+| `cad.sketch.roles` | mutation | <!-- req:trpc-inventory-0460 -->
+| `cad.sketch.snap` | query | <!-- req:trpc-inventory-0461 -->
+| `cad.sketch.text` | mutation | <!-- req:trpc-inventory-0462 -->
+| `cad.sketch.transform` | mutation | <!-- req:trpc-inventory-0463 -->
+| `cad.snapshotConfiguration` | mutation | <!-- req:trpc-inventory-0464 -->
+| `cad.solid.resolveSweep` | query | <!-- req:trpc-inventory-0465 -->
+| `cad.solid.sweepCatalogue` | query | <!-- req:trpc-inventory-0466 -->
+| `cad.solveSketch` | mutation | <!-- req:trpc-inventory-0467 -->
+| `cad.splineHandles.defaults` | mutation | <!-- req:trpc-inventory-0468 -->
+| `cad.splineHandles.drag` | mutation | <!-- req:trpc-inventory-0469 -->
+| `cad.splineHandles.sample` | mutation | <!-- req:trpc-inventory-0470 -->
+| `cad.splineHandles.setMode` | mutation | <!-- req:trpc-inventory-0471 -->
+| `cad.surface.boundaryFill` | query | <!-- req:trpc-inventory-0472 -->
+| `cad.surface.boundaryFillCatalogue` | query | <!-- req:trpc-inventory-0473 -->
+| `cad.surface.boundaryFillCells` | query | <!-- req:trpc-inventory-0474 -->
+| `cad.surface.boundaryFillClassify` | query | <!-- req:trpc-inventory-0475 -->
+| `cad.surface.browser` | query | <!-- req:trpc-inventory-0476 -->
+| `cad.surface.catalogue` | query | <!-- req:trpc-inventory-0477 -->
+| `cad.surface.continuity` | query | <!-- req:trpc-inventory-0478 -->
+| `cad.surface.creationCatalogue` | query | <!-- req:trpc-inventory-0479 -->
+| `cad.surface.project` | query | <!-- req:trpc-inventory-0480 -->
+| `cad.surface.projectToSurface` | query | <!-- req:trpc-inventory-0481 -->
+| `cad.surface.projectToSurfaceCatalogue` | query | <!-- req:trpc-inventory-0482 -->
+| `cad.surface.resolve` | query | <!-- req:trpc-inventory-0483 -->
+| `cad.surface.resolveExtend` | query | <!-- req:trpc-inventory-0484 -->
+| `cad.surface.resolvePatch` | query | <!-- req:trpc-inventory-0485 -->
+| `cad.surface.resolveRuled` | query | <!-- req:trpc-inventory-0486 -->
+| `cad.surface.resolveSweep` | query | <!-- req:trpc-inventory-0487 -->
+| `cad.surface.resolveTrim` | query | <!-- req:trpc-inventory-0488 -->
+| `cad.surface.silhouette` | query | <!-- req:trpc-inventory-0489 -->
+| `cad.surface.sweepOrientation` | query | <!-- req:trpc-inventory-0490 -->
+| `cad.surface.wrap` | query | <!-- req:trpc-inventory-0491 -->
+| `cad.surface.zebra` | query | <!-- req:trpc-inventory-0492 -->
+| `cad.tangentPlane.catalogue` | query | <!-- req:trpc-inventory-0493 -->
+| `cad.tangentPlane.resolve` | query | <!-- req:trpc-inventory-0494 -->
+| `cad.verificationCatalogue` | query | <!-- req:trpc-inventory-0495 -->
+| `cad.verificationRun` | mutation | <!-- req:trpc-inventory-0496 -->
+| `cad.versioning.annotate` | mutation | <!-- req:trpc-inventory-0497 -->
+| `cad.versioning.branch` | mutation | <!-- req:trpc-inventory-0498 -->
+| `cad.versioning.compare` | query | <!-- req:trpc-inventory-0499 -->
+| `cad.versioning.list` | query | <!-- req:trpc-inventory-0500 -->
+| `cad.versioning.merge` | mutation | <!-- req:trpc-inventory-0501 -->
+| `cad.versioning.mergePreview` | query | <!-- req:trpc-inventory-0502 -->
+| `cad.versioning.pinReference` | mutation | <!-- req:trpc-inventory-0503 -->
+| `cad.versioning.preview` | query | <!-- req:trpc-inventory-0504 -->
+| `cad.versioning.references` | query | <!-- req:trpc-inventory-0505 -->
+| `cad.versioning.restore` | mutation | <!-- req:trpc-inventory-0506 -->
+| `cad.versioning.snapshot` | mutation | <!-- req:trpc-inventory-0507 -->
+| `cad.versioning.updateReferences` | mutation | <!-- req:trpc-inventory-0508 -->
+| `cad.versioning.whereUsed` | query | <!-- req:trpc-inventory-0509 -->
+| `cad.viewport.browserOp` | mutation | <!-- req:trpc-inventory-0510 -->
+| `cad.viewport.browserTree` | query | <!-- req:trpc-inventory-0511 -->
+| `cad.viewport.catalogue` | query | <!-- req:trpc-inventory-0512 -->
+| `cad.viewport.closeDesign` | query | <!-- req:trpc-inventory-0513 -->
+| `cad.viewport.commands` | query | <!-- req:trpc-inventory-0514 -->
+| `cad.viewport.explode` | query | <!-- req:trpc-inventory-0515 -->
+| `cad.viewport.explodeTweak` | query | <!-- req:trpc-inventory-0516 -->
+| `cad.viewport.explodeTweakCatalogue` | query | <!-- req:trpc-inventory-0517 -->
+| `cad.viewport.hover` | query | <!-- req:trpc-inventory-0518 -->
+| `cad.viewport.inspectSurface` | query | <!-- req:trpc-inventory-0519 -->
+| `cad.viewport.lassoPaint` | query | <!-- req:trpc-inventory-0520 -->
+| `cad.viewport.measure` | query | <!-- req:trpc-inventory-0521 -->
+| `cad.viewport.namedView` | mutation | <!-- req:trpc-inventory-0522 -->
+| `cad.viewport.resolve` | query | <!-- req:trpc-inventory-0523 -->
+| `cad.viewport.section` | query | <!-- req:trpc-inventory-0524 -->
+| `cad.viewport.selectBy` | query | <!-- req:trpc-inventory-0525 -->
+| `cad.viewport.selectionSet` | mutation | <!-- req:trpc-inventory-0526 -->
+| `cad.viewport.visibility` | mutation | <!-- req:trpc-inventory-0527 -->
+| `chat.conversations.branch` | mutation | <!-- req:trpc-inventory-0528 -->
+| `chat.conversations.create` | mutation | <!-- req:trpc-inventory-0529 -->
+| `chat.conversations.delete` | mutation | <!-- req:trpc-inventory-0530 -->
+| `chat.conversations.deleteForever` | mutation | <!-- req:trpc-inventory-0531 -->
+| `chat.conversations.list` | query | <!-- req:trpc-inventory-0532 -->
+| `chat.conversations.participants` | query | <!-- req:trpc-inventory-0533 -->
+| `chat.conversations.rename` | mutation | <!-- req:trpc-inventory-0534 -->
+| `chat.conversations.restore` | mutation | <!-- req:trpc-inventory-0535 -->
+| `chat.conversations.setArchived` | mutation | <!-- req:trpc-inventory-0536 -->
+| `chat.conversations.setMuted` | mutation | <!-- req:trpc-inventory-0537 -->
+| `chat.conversations.trash` | query | <!-- req:trpc-inventory-0538 -->
+| `chat.inlineAssist.` | mutation | <!-- req:trpc-inventory-0539 -->
+| `chat.messages.append` | mutation | <!-- req:trpc-inventory-0540 -->
+| `chat.messages.list` | query | <!-- req:trpc-inventory-0541 -->
+| `chat.messages.markRead` | mutation | <!-- req:trpc-inventory-0542 -->
+| `chat.messages.page` | query | <!-- req:trpc-inventory-0543 -->
+| `chat.messages.replace` | mutation | <!-- req:trpc-inventory-0544 -->
+| `chat.models` | query | <!-- req:trpc-inventory-0545 -->
+| `clipboard.add` | mutation | <!-- req:trpc-inventory-0546 -->
+| `clipboard.clear` | mutation | <!-- req:trpc-inventory-0547 -->
+| `clipboard.list` | query | <!-- req:trpc-inventory-0548 -->
+| `clipboard.prune` | mutation | <!-- req:trpc-inventory-0549 -->
+| `clipboard.remove` | mutation | <!-- req:trpc-inventory-0550 -->
+| `clipboard.setPinned` | mutation | <!-- req:trpc-inventory-0551 -->
+| `context.capture.` | mutation | <!-- req:trpc-inventory-0552 -->
+| `context.mentions.` | query | <!-- req:trpc-inventory-0553 -->
+| `context.prepare.` | mutation | <!-- req:trpc-inventory-0554 -->
+| `context.send.` | mutation | <!-- req:trpc-inventory-0555 -->
+| `db.addColumn` | mutation | <!-- req:trpc-inventory-0556 -->
+| `db.connections.create` | mutation | <!-- req:trpc-inventory-0557 -->
+| `db.connections.delete` | mutation | <!-- req:trpc-inventory-0558 -->
+| `db.connections.list` | query | <!-- req:trpc-inventory-0559 -->
+| `db.connections.test` | mutation | <!-- req:trpc-inventory-0560 -->
+| `db.connections.update` | mutation | <!-- req:trpc-inventory-0561 -->
+| `db.createTable` | mutation | <!-- req:trpc-inventory-0562 -->
+| `db.deleteRow` | mutation | <!-- req:trpc-inventory-0563 -->
+| `db.dropColumn` | mutation | <!-- req:trpc-inventory-0564 -->
+| `db.dropTable` | mutation | <!-- req:trpc-inventory-0565 -->
+| `db.erDiagram` | query | <!-- req:trpc-inventory-0566 -->
+| `db.exportScheduleDownload` | query | <!-- req:trpc-inventory-0567 -->
+| `db.exportSchedules` | query | <!-- req:trpc-inventory-0568 -->
+| `db.insertRow` | mutation | <!-- req:trpc-inventory-0569 -->
+| `db.observability` | query | <!-- req:trpc-inventory-0570 -->
+| `db.query` | mutation | <!-- req:trpc-inventory-0571 -->
+| `db.removeExportSchedule` | mutation | <!-- req:trpc-inventory-0572 -->
+| `db.renameColumn` | mutation | <!-- req:trpc-inventory-0573 -->
+| `db.renameTable` | mutation | <!-- req:trpc-inventory-0574 -->
+| `db.roleHealth` | query | <!-- req:trpc-inventory-0575 -->
+| `db.rows` | query | <!-- req:trpc-inventory-0576 -->
+| `db.schemas` | query | <!-- req:trpc-inventory-0577 -->
+| `db.setExportSchedule` | mutation | <!-- req:trpc-inventory-0578 -->
+| `db.table` | query | <!-- req:trpc-inventory-0579 -->
+| `db.tables` | query | <!-- req:trpc-inventory-0580 -->
+| `db.truncateTable` | mutation | <!-- req:trpc-inventory-0581 -->
+| `db.updateRow` | mutation | <!-- req:trpc-inventory-0582 -->
+| `diagrams.create` | mutation | <!-- req:trpc-inventory-0583 -->
+| `diagrams.delete` | mutation | <!-- req:trpc-inventory-0584 -->
+| `diagrams.get` | query | <!-- req:trpc-inventory-0585 -->
+| `diagrams.list` | query | <!-- req:trpc-inventory-0586 -->
+| `diagrams.update` | mutation | <!-- req:trpc-inventory-0587 -->
+| `document.accessibility.altTargets` | query | <!-- req:trpc-inventory-0588 -->
+| `document.accessibility.announce` | mutation | <!-- req:trpc-inventory-0589 -->
+| `document.accessibility.applyAlt` | mutation | <!-- req:trpc-inventory-0590 -->
+| `document.accessibility.captions` | mutation | <!-- req:trpc-inventory-0591 -->
+| `document.accessibility.catalogue` | query | <!-- req:trpc-inventory-0592 -->
+| `document.accessibility.check` | mutation | <!-- req:trpc-inventory-0593 -->
+| `document.accessibility.fixTableHeader` | mutation | <!-- req:trpc-inventory-0594 -->
+| `document.accessibility.generateAlt` | mutation | <!-- req:trpc-inventory-0595 -->
+| `document.arrange.catalogue` | query | <!-- req:trpc-inventory-0596 -->
+| `document.arrange.objects` | mutation | <!-- req:trpc-inventory-0597 -->
+| `document.arrange.resolve` | mutation | <!-- req:trpc-inventory-0598 -->
+| `document.compileTypst` | mutation | <!-- req:trpc-inventory-0599 -->
+| `document.contentControls.applyXmlMapping` | mutation | <!-- req:trpc-inventory-0600 -->
+| `document.contentControls.catalogue` | query | <!-- req:trpc-inventory-0601 -->
+| `document.contentControls.collect` | mutation | <!-- req:trpc-inventory-0602 -->
+| `document.contentControls.normalize` | mutation | <!-- req:trpc-inventory-0603 -->
+| `document.contentControls.protectCheck` | mutation | <!-- req:trpc-inventory-0604 -->
+| `document.convert` | mutation | <!-- req:trpc-inventory-0605 -->
+| `document.design.catalogue` | query | <!-- req:trpc-inventory-0606 -->
+| `document.design.design` | mutation | <!-- req:trpc-inventory-0607 -->
+| `document.design.themeFile` | mutation | <!-- req:trpc-inventory-0608 -->
+| `document.dictation.languages` | query | <!-- req:trpc-inventory-0609 -->
+| `document.dictation.parse` | mutation | <!-- req:trpc-inventory-0610 -->
+| `document.draw.catalogue` | query | <!-- req:trpc-inventory-0611 -->
+| `document.draw.drawing` | mutation | <!-- req:trpc-inventory-0612 -->
+| `document.draw.inkMl` | mutation | <!-- req:trpc-inventory-0613 -->
+| `document.draw.recognize` | mutation | <!-- req:trpc-inventory-0614 -->
+| `document.equations.autoCorrect` | mutation | <!-- req:trpc-inventory-0615 -->
+| `document.equations.catalogue` | query | <!-- req:trpc-inventory-0616 -->
+| `document.equations.convert` | mutation | <!-- req:trpc-inventory-0617 -->
+| `document.equations.importMarkup` | mutation | <!-- req:trpc-inventory-0618 -->
+| `document.equations.number` | mutation | <!-- req:trpc-inventory-0619 -->
+| `document.equations.validate` | query | <!-- req:trpc-inventory-0620 -->
+| `document.fields.catalogue` | query | <!-- req:trpc-inventory-0621 -->
+| `document.fields.evaluate` | mutation | <!-- req:trpc-inventory-0622 -->
+| `document.fields.parse` | query | <!-- req:trpc-inventory-0623 -->
+| `document.fields.update` | mutation | <!-- req:trpc-inventory-0624 -->
+| `document.insert.bookmarks` | mutation | <!-- req:trpc-inventory-0625 -->
+| `document.insert.buildingBlocks` | mutation | <!-- req:trpc-inventory-0626 -->
+| `document.insert.chart` | mutation | <!-- req:trpc-inventory-0627 -->
+| `document.insert.chartCatalogue` | query | <!-- req:trpc-inventory-0628 -->
+| `document.insert.chartRefreshLink` | mutation | <!-- req:trpc-inventory-0629 -->
+| `document.insert.convertTableToText` | mutation | <!-- req:trpc-inventory-0630 -->
+| `document.insert.convertTextToTable` | mutation | <!-- req:trpc-inventory-0631 -->
+| `document.insert.coverPage` | mutation | <!-- req:trpc-inventory-0632 -->
+| `document.insert.coverTemplates` | query | <!-- req:trpc-inventory-0633 -->
+| `document.insert.crossReferences` | mutation | <!-- req:trpc-inventory-0634 -->
+| `document.insert.dateTime` | query | <!-- req:trpc-inventory-0635 -->
+| `document.insert.equation` | mutation | <!-- req:trpc-inventory-0636 -->
+| `document.insert.headerFooter` | mutation | <!-- req:trpc-inventory-0637 -->
+| `document.insert.headerFooterCatalogue` | query | <!-- req:trpc-inventory-0638 -->
+| `document.insert.hyperlink` | mutation | <!-- req:trpc-inventory-0639 -->
+| `document.insert.icons` | query | <!-- req:trpc-inventory-0640 -->
+| `document.insert.inkEquation` | mutation | <!-- req:trpc-inventory-0641 -->
+| `document.insert.pictureFormat` | mutation | <!-- req:trpc-inventory-0642 -->
+| `document.insert.pictureFormats` | query | <!-- req:trpc-inventory-0643 -->
+| `document.insert.picturePrepare` | mutation | <!-- req:trpc-inventory-0644 -->
+| `document.insert.quickTable` | mutation | <!-- req:trpc-inventory-0645 -->
+| `document.insert.quickTables` | query | <!-- req:trpc-inventory-0646 -->
+| `document.insert.shape` | mutation | <!-- req:trpc-inventory-0647 -->
+| `document.insert.shapeCatalogue` | query | <!-- req:trpc-inventory-0648 -->
+| `document.insert.smartArt` | mutation | <!-- req:trpc-inventory-0649 -->
+| `document.insert.smartArtCatalogue` | query | <!-- req:trpc-inventory-0650 -->
+| `document.insert.symbolCatalogue` | query | <!-- req:trpc-inventory-0651 -->
+| `document.insert.symbols` | query | <!-- req:trpc-inventory-0652 -->
+| `document.insert.table` | mutation | <!-- req:trpc-inventory-0653 -->
+| `document.insert.textCatalogue` | query | <!-- req:trpc-inventory-0654 -->
+| `document.insert.textObject` | mutation | <!-- req:trpc-inventory-0655 -->
+| `document.layout.catalogue` | query | <!-- req:trpc-inventory-0656 -->
+| `document.layout.hyphenationCandidates` | mutation | <!-- req:trpc-inventory-0657 -->
+| `document.layout.resolve` | mutation | <!-- req:trpc-inventory-0658 -->
+| `document.lists.abstractNum` | mutation | <!-- req:trpc-inventory-0659 -->
+| `document.lists.catalogue` | query | <!-- req:trpc-inventory-0660 -->
+| `document.lists.marker` | mutation | <!-- req:trpc-inventory-0661 -->
+| `document.lists.numberDocument` | mutation | <!-- req:trpc-inventory-0662 -->
+| `document.lists.numberingValue` | mutation | <!-- req:trpc-inventory-0663 -->
+| `document.lists.outline` | mutation | <!-- req:trpc-inventory-0664 -->
+| `document.lists.parseAbstractNum` | mutation | <!-- req:trpc-inventory-0665 -->
+| `document.lists.promoteDemote` | mutation | <!-- req:trpc-inventory-0666 -->
+| `document.lists.styleOp` | mutation | <!-- req:trpc-inventory-0667 -->
+| `document.mailings.catalogue` | query | <!-- req:trpc-inventory-0668 -->
+| `document.mailings.checkErrors` | mutation | <!-- req:trpc-inventory-0669 -->
+| `document.mailings.createDataSourceLink` | mutation | <!-- req:trpc-inventory-0670 -->
+| `document.mailings.dataSourceCatalogue` | query | <!-- req:trpc-inventory-0671 -->
+| `document.mailings.docxFieldCatalogue` | query | <!-- req:trpc-inventory-0672 -->
+| `document.mailings.docxRoundTrip` | mutation | <!-- req:trpc-inventory-0673 -->
+| `document.mailings.docxToTemplate` | mutation | <!-- req:trpc-inventory-0674 -->
+| `document.mailings.editRecipients` | mutation | <!-- req:trpc-inventory-0675 -->
+| `document.mailings.envelope` | mutation | <!-- req:trpc-inventory-0676 -->
+| `document.mailings.envelopePlan` | mutation | <!-- req:trpc-inventory-0677 -->
+| `document.mailings.envelopesLabelsCatalogue` | query | <!-- req:trpc-inventory-0678 -->
+| `document.mailings.findRecipient` | mutation | <!-- req:trpc-inventory-0679 -->
+| `document.mailings.finish` | mutation | <!-- req:trpc-inventory-0680 -->
+| `document.mailings.labels` | mutation | <!-- req:trpc-inventory-0681 -->
+| `document.mailings.labelsPlan` | mutation | <!-- req:trpc-inventory-0682 -->
+| `document.mailings.merge` | mutation | <!-- req:trpc-inventory-0683 -->
+| `document.mailings.mergeWithRules` | mutation | <!-- req:trpc-inventory-0684 -->
+| `document.mailings.parseRecipients` | mutation | <!-- req:trpc-inventory-0685 -->
+| `document.mailings.preview` | mutation | <!-- req:trpc-inventory-0686 -->
+| `document.mailings.prompts` | mutation | <!-- req:trpc-inventory-0687 -->
+| `document.mailings.relinkDataSource` | mutation | <!-- req:trpc-inventory-0688 -->
+| `document.mailings.removeMergeData` | mutation | <!-- req:trpc-inventory-0689 -->
+| `document.mailings.reopenMerge` | mutation | <!-- req:trpc-inventory-0690 -->
+| `document.mailings.templateToDocx` | mutation | <!-- req:trpc-inventory-0691 -->
+| `document.mailings.updateLabels` | mutation | <!-- req:trpc-inventory-0692 -->
+| `document.mailings.validate` | mutation | <!-- req:trpc-inventory-0693 -->
+| `document.pdf.extractText` | mutation | <!-- req:trpc-inventory-0694 -->
+| `document.pdf.fillForm` | mutation | <!-- req:trpc-inventory-0695 -->
+| `document.pdf.inspect` | mutation | <!-- req:trpc-inventory-0696 -->
+| `document.pdf.merge` | mutation | <!-- req:trpc-inventory-0697 -->
+| `document.pdf.redactCover` | mutation | <!-- req:trpc-inventory-0698 -->
+| `document.pdf.redactRasterized` | mutation | <!-- req:trpc-inventory-0699 -->
+| `document.pdf.reorder` | mutation | <!-- req:trpc-inventory-0700 -->
+| `document.pdf.rotate` | mutation | <!-- req:trpc-inventory-0701 -->
+| `document.pdf.split` | mutation | <!-- req:trpc-inventory-0702 -->
+| `document.printing.catalogue` | query | <!-- req:trpc-inventory-0703 -->
+| `document.printing.parseRange` | query | <!-- req:trpc-inventory-0704 -->
+| `document.printing.plan` | query | <!-- req:trpc-inventory-0705 -->
+| `document.printing.prepare` | mutation | <!-- req:trpc-inventory-0706 -->
+| `document.printing.printWhat` | query | <!-- req:trpc-inventory-0707 -->
+| `document.proofing.analyze` | mutation | <!-- req:trpc-inventory-0708 -->
+| `document.readFile` | query | <!-- req:trpc-inventory-0709 -->
+| `document.references.analyse` | query | <!-- req:trpc-inventory-0710 -->
+| `document.references.autoCaption` | mutation | <!-- req:trpc-inventory-0711 -->
+| `document.references.bibliography` | mutation | <!-- req:trpc-inventory-0712 -->
+| `document.references.catalogue` | query | <!-- req:trpc-inventory-0713 -->
+| `document.references.citationEdit` | mutation | <!-- req:trpc-inventory-0714 -->
+| `document.references.concordance` | mutation | <!-- req:trpc-inventory-0715 -->
+| `document.references.convertNotes` | mutation | <!-- req:trpc-inventory-0716 -->
+| `document.references.formatCitation` | query | <!-- req:trpc-inventory-0717 -->
+| `document.review.catalogue` | query | <!-- req:trpc-inventory-0718 -->
+| `document.review.comments` | mutation | <!-- req:trpc-inventory-0719 -->
+| `document.review.compare` | mutation | <!-- req:trpc-inventory-0720 -->
+| `document.review.protect` | mutation | <!-- req:trpc-inventory-0721 -->
+| `document.review.restrictEditing` | mutation | <!-- req:trpc-inventory-0722 -->
+| `document.review.revisions` | mutation | <!-- req:trpc-inventory-0723 -->
+| `document.review.thesaurus` | query | <!-- req:trpc-inventory-0724 -->
+| `document.review.wordCount` | mutation | <!-- req:trpc-inventory-0725 -->
+| `document.sections.applyOp` | mutation | <!-- req:trpc-inventory-0726 -->
+| `document.sections.balanceColumns` | query | <!-- req:trpc-inventory-0727 -->
+| `document.sections.catalogue` | query | <!-- req:trpc-inventory-0728 -->
+| `document.sections.collect` | query | <!-- req:trpc-inventory-0729 -->
+| `document.sections.numbering` | query | <!-- req:trpc-inventory-0730 -->
+| `document.sections.sectPr` | query | <!-- req:trpc-inventory-0731 -->
+| `document.sections.subdocuments` | mutation | <!-- req:trpc-inventory-0732 -->
+| `document.snapshot.compact` | mutation | <!-- req:trpc-inventory-0733 -->
+| `document.snapshot.load` | query | <!-- req:trpc-inventory-0734 -->
+| `document.snapshot.status` | query | <!-- req:trpc-inventory-0735 -->
+| `document.state.delete` | mutation | <!-- req:trpc-inventory-0736 -->
+| `document.state.get` | query | <!-- req:trpc-inventory-0737 -->
+| `document.state.list` | query | <!-- req:trpc-inventory-0738 -->
+| `document.state.save` | mutation | <!-- req:trpc-inventory-0739 -->
+| `document.styles.applySet` | mutation | <!-- req:trpc-inventory-0740 -->
+| `document.styles.catalogue` | query | <!-- req:trpc-inventory-0741 -->
+| `document.styles.clearDirect` | mutation | <!-- req:trpc-inventory-0742 -->
+| `document.styles.clearStyle` | mutation | <!-- req:trpc-inventory-0743 -->
+| `document.styles.nextStyle` | mutation | <!-- req:trpc-inventory-0744 -->
+| `document.styles.parseStylesXml` | mutation | <!-- req:trpc-inventory-0745 -->
+| `document.styles.resetToSet` | mutation | <!-- req:trpc-inventory-0746 -->
+| `document.styles.resolve` | mutation | <!-- req:trpc-inventory-0747 -->
+| `document.styles.saveAsSet` | mutation | <!-- req:trpc-inventory-0748 -->
+| `document.styles.styleSeparator` | mutation | <!-- req:trpc-inventory-0749 -->
+| `document.styles.stylesXml` | mutation | <!-- req:trpc-inventory-0750 -->
+| `document.styles.visible` | mutation | <!-- req:trpc-inventory-0751 -->
+| `document.tables.formula` | mutation | <!-- req:trpc-inventory-0752 -->
+| `document.tables.operate` | mutation | <!-- req:trpc-inventory-0753 -->
+| `document.tables.properties` | mutation | <!-- req:trpc-inventory-0754 -->
+| `document.tables.styles` | query | <!-- req:trpc-inventory-0755 -->
+| `document.tools` | query | <!-- req:trpc-inventory-0756 -->
+| `document.typst.applyPreamble` | mutation | <!-- req:trpc-inventory-0757 -->
+| `document.typst.parse` | mutation | <!-- req:trpc-inventory-0758 -->
+| `document.typst.serialize` | mutation | <!-- req:trpc-inventory-0759 -->
+| `document.upload` | mutation | <!-- req:trpc-inventory-0760 -->
+| `document.view.catalogue` | query | <!-- req:trpc-inventory-0761 -->
+| `document.view.immersive` | mutation | <!-- req:trpc-inventory-0762 -->
+| `document.view.normalize` | mutation | <!-- req:trpc-inventory-0763 -->
+| `document.view.outline` | mutation | <!-- req:trpc-inventory-0764 -->
+| `document.view.status` | mutation | <!-- req:trpc-inventory-0765 -->
+| `document.view.zoomFit` | mutation | <!-- req:trpc-inventory-0766 -->
+| `document.writeFile` | mutation | <!-- req:trpc-inventory-0767 -->
+| `files.copy` | mutation | <!-- req:trpc-inventory-0768 -->
+| `files.create` | mutation | <!-- req:trpc-inventory-0769 -->
+| `files.delete` | mutation | <!-- req:trpc-inventory-0770 -->
+| `files.list` | query | <!-- req:trpc-inventory-0771 -->
+| `files.read` | query | <!-- req:trpc-inventory-0772 -->
+| `files.readOptional` | query | <!-- req:trpc-inventory-0773 -->
+| `files.rename` | mutation | <!-- req:trpc-inventory-0774 -->
+| `files.replaceInFiles` | mutation | <!-- req:trpc-inventory-0775 -->
+| `files.search` | query | <!-- req:trpc-inventory-0776 -->
+| `files.trashList` | query | <!-- req:trpc-inventory-0777 -->
+| `files.trashRestore` | mutation | <!-- req:trpc-inventory-0778 -->
+| `files.upload` | mutation | <!-- req:trpc-inventory-0779 -->
+| `files.write` | mutation | <!-- req:trpc-inventory-0780 -->
+| `git.amendCommit` | mutation | <!-- req:trpc-inventory-0781 -->
+| `git.applyHunk` | mutation | <!-- req:trpc-inventory-0782 -->
+| `git.blame` | query | <!-- req:trpc-inventory-0783 -->
+| `git.branchCommits` | query | <!-- req:trpc-inventory-0784 -->
+| `git.branches` | query | <!-- req:trpc-inventory-0785 -->
+| `git.checkout` | mutation | <!-- req:trpc-inventory-0786 -->
+| `git.commit` | mutation | <!-- req:trpc-inventory-0787 -->
+| `git.createBranch` | mutation | <!-- req:trpc-inventory-0788 -->
+| `git.deleteBranch` | mutation | <!-- req:trpc-inventory-0789 -->
+| `git.diff` | query | <!-- req:trpc-inventory-0790 -->
+| `git.discard` | mutation | <!-- req:trpc-inventory-0791 -->
+| `git.fetch` | mutation | <!-- req:trpc-inventory-0792 -->
+| `git.hunks` | query | <!-- req:trpc-inventory-0793 -->
+| `git.imageAt` | query | <!-- req:trpc-inventory-0794 -->
+| `git.interactiveRebase` | mutation | <!-- req:trpc-inventory-0795 -->
+| `git.log` | query | <!-- req:trpc-inventory-0796 -->
+| `git.merge` | mutation | <!-- req:trpc-inventory-0797 -->
+| `git.pull` | mutation | <!-- req:trpc-inventory-0798 -->
+| `git.push` | mutation | <!-- req:trpc-inventory-0799 -->
+| `git.pushBranch` | mutation | <!-- req:trpc-inventory-0800 -->
+| `git.remotes` | query | <!-- req:trpc-inventory-0801 -->
+| `git.show` | query | <!-- req:trpc-inventory-0802 -->
+| `git.stage` | mutation | <!-- req:trpc-inventory-0803 -->
+| `git.stashApply` | mutation | <!-- req:trpc-inventory-0804 -->
+| `git.stashDrop` | mutation | <!-- req:trpc-inventory-0805 -->
+| `git.stashList` | query | <!-- req:trpc-inventory-0806 -->
+| `git.stashPop` | mutation | <!-- req:trpc-inventory-0807 -->
+| `git.stashPush` | mutation | <!-- req:trpc-inventory-0808 -->
+| `git.status` | query | <!-- req:trpc-inventory-0809 -->
+| `git.undoCommit` | mutation | <!-- req:trpc-inventory-0810 -->
+| `git.unstage` | mutation | <!-- req:trpc-inventory-0811 -->
+| `githubAuth.cancel` | mutation | <!-- req:trpc-inventory-0812 -->
+| `githubAuth.disconnect` | mutation | <!-- req:trpc-inventory-0813 -->
+| `githubAuth.me` | query | <!-- req:trpc-inventory-0814 -->
+| `githubAuth.startOauth` | mutation | <!-- req:trpc-inventory-0815 -->
+| `githubAuth.status` | query | <!-- req:trpc-inventory-0816 -->
+| `health` | query | <!-- req:trpc-inventory-0817 -->
+| `hosts.active` | query | <!-- req:trpc-inventory-0818 -->
+| `hosts.clearCredential` | mutation | <!-- req:trpc-inventory-0819 -->
+| `hosts.create` | mutation | <!-- req:trpc-inventory-0820 -->
+| `hosts.credentialStatus` | query | <!-- req:trpc-inventory-0821 -->
+| `hosts.delete` | mutation | <!-- req:trpc-inventory-0822 -->
+| `hosts.deleteSshKey` | mutation | <!-- req:trpc-inventory-0823 -->
+| `hosts.exec` | mutation | <!-- req:trpc-inventory-0824 -->
+| `hosts.forwardList` | query | <!-- req:trpc-inventory-0825 -->
+| `hosts.forwardStart` | mutation | <!-- req:trpc-inventory-0826 -->
+| `hosts.forwardStop` | mutation | <!-- req:trpc-inventory-0827 -->
+| `hosts.generateSshKey` | mutation | <!-- req:trpc-inventory-0828 -->
+| `hosts.importSshConfig` | mutation | <!-- req:trpc-inventory-0829 -->
+| `hosts.list` | query | <!-- req:trpc-inventory-0830 -->
+| `hosts.listDir` | query | <!-- req:trpc-inventory-0831 -->
+| `hosts.readFile` | query | <!-- req:trpc-inventory-0832 -->
+| `hosts.setActive` | mutation | <!-- req:trpc-inventory-0833 -->
+| `hosts.setCredential` | mutation | <!-- req:trpc-inventory-0834 -->
+| `hosts.setSshConfig` | mutation | <!-- req:trpc-inventory-0835 -->
+| `hosts.sshConfig` | query | <!-- req:trpc-inventory-0836 -->
+| `hosts.sshKeys` | query | <!-- req:trpc-inventory-0837 -->
+| `hosts.test` | mutation | <!-- req:trpc-inventory-0838 -->
+| `hosts.update` | mutation | <!-- req:trpc-inventory-0839 -->
+| `hosts.writeFile` | mutation | <!-- req:trpc-inventory-0840 -->
+| `illustrator.accessibility` | mutation | <!-- req:trpc-inventory-0841 -->
+| `illustrator.accessibilityCatalogue` | query | <!-- req:trpc-inventory-0842 -->
+| `illustrator.accessibilityOp` | mutation | <!-- req:trpc-inventory-0843 -->
+| `illustrator.actions` | mutation | <!-- req:trpc-inventory-0844 -->
+| `illustrator.addUsedColorsToSwatches` | mutation | <!-- req:trpc-inventory-0845 -->
+| `illustrator.adjustShapeSpec` | mutation | <!-- req:trpc-inventory-0846 -->
+| `illustrator.alignCatalogue` | mutation | <!-- req:trpc-inventory-0847 -->
+| `illustrator.alignOp` | mutation | <!-- req:trpc-inventory-0848 -->
+| `illustrator.anchorPoint` | mutation | <!-- req:trpc-inventory-0849 -->
+| `illustrator.appearanceCopy` | mutation | <!-- req:trpc-inventory-0850 -->
+| `illustrator.appearanceRowOp` | mutation | <!-- req:trpc-inventory-0851 -->
+| `illustrator.appearanceRows` | query | <!-- req:trpc-inventory-0852 -->
+| `illustrator.appearanceTarget` | mutation | <!-- req:trpc-inventory-0853 -->
+| `illustrator.applyBrush` | mutation | <!-- req:trpc-inventory-0854 -->
+| `illustrator.applyEffect` | mutation | <!-- req:trpc-inventory-0855 -->
+| `illustrator.applyGradient` | mutation | <!-- req:trpc-inventory-0856 -->
+| `illustrator.arrangeAvailability` | query | <!-- req:trpc-inventory-0857 -->
+| `illustrator.arrangeNode` | mutation | <!-- req:trpc-inventory-0858 -->
+| `illustrator.arrangeNodes` | mutation | <!-- req:trpc-inventory-0859 -->
+| `illustrator.artboards` | query | <!-- req:trpc-inventory-0860 -->
+| `illustrator.averageReverse` | mutation | <!-- req:trpc-inventory-0861 -->
+| `illustrator.batchExport` | mutation | <!-- req:trpc-inventory-0862 -->
+| `illustrator.batchExportDataSets` | mutation | <!-- req:trpc-inventory-0863 -->
+| `illustrator.batchExportStart` | mutation | <!-- req:trpc-inventory-0864 -->
+| `illustrator.batchExportStatus` | mutation | <!-- req:trpc-inventory-0865 -->
+| `illustrator.blendOptions` | mutation | <!-- req:trpc-inventory-0866 -->
+| `illustrator.blendReleaseAvailability` | mutation | <!-- req:trpc-inventory-0867 -->
+| `illustrator.blendSpineEdit` | mutation | <!-- req:trpc-inventory-0868 -->
+| `illustrator.blendTool` | mutation | <!-- req:trpc-inventory-0869 -->
+| `illustrator.blobBrush` | mutation | <!-- req:trpc-inventory-0870 -->
+| `illustrator.boolean` | mutation | <!-- req:trpc-inventory-0871 -->
+| `illustrator.breakSymbolLink` | mutation | <!-- req:trpc-inventory-0872 -->
+| `illustrator.clipboard` | mutation | <!-- req:trpc-inventory-0873 -->
+| `illustrator.collectAsset` | mutation | <!-- req:trpc-inventory-0874 -->
+| `illustrator.collectInNewLayer` | mutation | <!-- req:trpc-inventory-0875 -->
+| `illustrator.colorGroupOp` | mutation | <!-- req:trpc-inventory-0876 -->
+| `illustrator.colourDefine` | mutation | <!-- req:trpc-inventory-0877 -->
+| `illustrator.colourGuide` | mutation | <!-- req:trpc-inventory-0878 -->
+| `illustrator.colourProfile` | mutation | <!-- req:trpc-inventory-0879 -->
+| `illustrator.compoundShape` | mutation | <!-- req:trpc-inventory-0880 -->
+| `illustrator.contextMenu` | mutation | <!-- req:trpc-inventory-0881 -->
+| `illustrator.convertRectangleToArtboard` | mutation | <!-- req:trpc-inventory-0882 -->
+| `illustrator.copyAsSvg` | mutation | <!-- req:trpc-inventory-0883 -->
+| `illustrator.coreCatalogue` | query | <!-- req:trpc-inventory-0884 -->
+| `illustrator.coreOp` | mutation | <!-- req:trpc-inventory-0885 -->
+| `illustrator.create` | mutation | <!-- req:trpc-inventory-0886 -->
+| `illustrator.createArtboard` | mutation | <!-- req:trpc-inventory-0887 -->
+| `illustrator.createBrush` | mutation | <!-- req:trpc-inventory-0888 -->
+| `illustrator.createLayer` | mutation | <!-- req:trpc-inventory-0889 -->
+| `illustrator.createOutlines` | mutation | <!-- req:trpc-inventory-0890 -->
+| `illustrator.createShape` | mutation | <!-- req:trpc-inventory-0891 -->
+| `illustrator.createSymbol` | mutation | <!-- req:trpc-inventory-0892 -->
+| `illustrator.curvaturePath` | mutation | <!-- req:trpc-inventory-0893 -->
+| `illustrator.defaultAppearance` | mutation | <!-- req:trpc-inventory-0894 -->
+| `illustrator.delete` | mutation | <!-- req:trpc-inventory-0895 -->
+| `illustrator.deleteArtboard` | mutation | <!-- req:trpc-inventory-0896 -->
+| `illustrator.deleteLayer` | mutation | <!-- req:trpc-inventory-0897 -->
+| `illustrator.deleteSelection` | mutation | <!-- req:trpc-inventory-0898 -->
+| `illustrator.deleteUnusedBrushes` | mutation | <!-- req:trpc-inventory-0899 -->
+| `illustrator.deleteUnusedSwatches` | mutation | <!-- req:trpc-inventory-0900 -->
+| `illustrator.deleteUnusedSymbols` | mutation | <!-- req:trpc-inventory-0901 -->
+| `illustrator.directEdit` | mutation | <!-- req:trpc-inventory-0902 -->
+| `illustrator.directSelection` | query | <!-- req:trpc-inventory-0903 -->
+| `illustrator.documentFonts` | mutation | <!-- req:trpc-inventory-0904 -->
+| `illustrator.documentSetup` | mutation | <!-- req:trpc-inventory-0905 -->
+| `illustrator.documentSetupFull` | mutation | <!-- req:trpc-inventory-0906 -->
+| `illustrator.documentVersion` | mutation | <!-- req:trpc-inventory-0907 -->
+| `illustrator.dragShape` | mutation | <!-- req:trpc-inventory-0908 -->
+| `illustrator.drawingOptions` | mutation | <!-- req:trpc-inventory-0909 -->
+| `illustrator.drawingSnap` | mutation | <!-- req:trpc-inventory-0910 -->
+| `illustrator.duplicateArtboard` | mutation | <!-- req:trpc-inventory-0911 -->
+| `illustrator.duplicateLayer` | mutation | <!-- req:trpc-inventory-0912 -->
+| `illustrator.duplicateSymbol` | mutation | <!-- req:trpc-inventory-0913 -->
+| `illustrator.editColors` | mutation | <!-- req:trpc-inventory-0914 -->
+| `illustrator.eraserTool` | mutation | <!-- req:trpc-inventory-0915 -->
+| `illustrator.expandAppearance` | mutation | <!-- req:trpc-inventory-0916 -->
+| `illustrator.expandArtworkPreview` | mutation | <!-- req:trpc-inventory-0917 -->
+| `illustrator.expandBrushStrokes` | mutation | <!-- req:trpc-inventory-0918 -->
+| `illustrator.expandGradient` | mutation | <!-- req:trpc-inventory-0919 -->
+| `illustrator.expandShape` | mutation | <!-- req:trpc-inventory-0920 -->
+| `illustrator.expandSymbolSet` | mutation | <!-- req:trpc-inventory-0921 -->
+| `illustrator.exportAi` | mutation | <!-- req:trpc-inventory-0922 -->
+| `illustrator.exportAnimatedSvg` | mutation | <!-- req:trpc-inventory-0923 -->
+| `illustrator.exportAssets` | mutation | <!-- req:trpc-inventory-0924 -->
+| `illustrator.exportDxf` | mutation | <!-- req:trpc-inventory-0925 -->
+| `illustrator.exportEps` | mutation | <!-- req:trpc-inventory-0926 -->
+| `illustrator.exportForScreens` | mutation | <!-- req:trpc-inventory-0927 -->
+| `illustrator.exportIcons` | mutation | <!-- req:trpc-inventory-0928 -->
+| `illustrator.exportPdf` | mutation | <!-- req:trpc-inventory-0929 -->
+| `illustrator.exportRaster` | mutation | <!-- req:trpc-inventory-0930 -->
+| `illustrator.exportSlices` | mutation | <!-- req:trpc-inventory-0931 -->
+| `illustrator.exportSvg` | mutation | <!-- req:trpc-inventory-0932 -->
+| `illustrator.exportSvgz` | mutation | <!-- req:trpc-inventory-0933 -->
+| `illustrator.fitArtboard` | mutation | <!-- req:trpc-inventory-0934 -->
+| `illustrator.flattenTransparencyPlan` | mutation | <!-- req:trpc-inventory-0935 -->
+| `illustrator.fonts` | query | <!-- req:trpc-inventory-0936 -->
+| `illustrator.formatFidelityCatalogue` | query | <!-- req:trpc-inventory-0937 -->
+| `illustrator.formatFidelityOp` | mutation | <!-- req:trpc-inventory-0938 -->
+| `illustrator.freeDistortDialog` | mutation | <!-- req:trpc-inventory-0939 -->
+| `illustrator.freeformOp` | mutation | <!-- req:trpc-inventory-0940 -->
+| `illustrator.freeTransform` | mutation | <!-- req:trpc-inventory-0941 -->
+| `illustrator.freeTransformBox` | mutation | <!-- req:trpc-inventory-0942 -->
+| `illustrator.glyphs` | query | <!-- req:trpc-inventory-0943 -->
+| `illustrator.gradientOp` | mutation | <!-- req:trpc-inventory-0944 -->
+| `illustrator.gradientSample` | mutation | <!-- req:trpc-inventory-0945 -->
+| `illustrator.graph` | mutation | <!-- req:trpc-inventory-0946 -->
+| `illustrator.graphicStyleLibrary` | mutation | <!-- req:trpc-inventory-0947 -->
+| `illustrator.graphicStyleOp` | mutation | <!-- req:trpc-inventory-0948 -->
+| `illustrator.groupNodes` | mutation | <!-- req:trpc-inventory-0949 -->
+| `illustrator.harmony` | mutation | <!-- req:trpc-inventory-0950 -->
+| `illustrator.i18nCatalogue` | query | <!-- req:trpc-inventory-0951 -->
+| `illustrator.i18nOp` | mutation | <!-- req:trpc-inventory-0952 -->
+| `illustrator.importFile` | mutation | <!-- req:trpc-inventory-0953 -->
+| `illustrator.importShortcuts` | mutation | <!-- req:trpc-inventory-0954 -->
+| `illustrator.importSvg` | mutation | <!-- req:trpc-inventory-0955 -->
+| `illustrator.importWorkspaceFile` | mutation | <!-- req:trpc-inventory-0956 -->
+| `illustrator.isolateLayer` | mutation | <!-- req:trpc-inventory-0957 -->
+| `illustrator.joinTool` | mutation | <!-- req:trpc-inventory-0958 -->
+| `illustrator.knifeTool` | mutation | <!-- req:trpc-inventory-0959 -->
+| `illustrator.layerComp` | mutation | <!-- req:trpc-inventory-0960 -->
+| `illustrator.layers` | query | <!-- req:trpc-inventory-0961 -->
+| `illustrator.layoutText` | mutation | <!-- req:trpc-inventory-0962 -->
+| `illustrator.layoutThread` | mutation | <!-- req:trpc-inventory-0963 -->
+| `illustrator.lifecycleCatalogue` | query | <!-- req:trpc-inventory-0964 -->
+| `illustrator.links` | query | <!-- req:trpc-inventory-0965 -->
+| `illustrator.list` | query | <!-- req:trpc-inventory-0966 -->
+| `illustrator.livePaintExpand` | mutation | <!-- req:trpc-inventory-0967 -->
+| `illustrator.livePaintGap` | mutation | <!-- req:trpc-inventory-0968 -->
+| `illustrator.livePaintHit` | mutation | <!-- req:trpc-inventory-0969 -->
+| `illustrator.livePaintMake` | mutation | <!-- req:trpc-inventory-0970 -->
+| `illustrator.livePaintPaintEdge` | mutation | <!-- req:trpc-inventory-0971 -->
+| `illustrator.livePaintPaintFace` | mutation | <!-- req:trpc-inventory-0972 -->
+| `illustrator.livePaintRelease` | mutation | <!-- req:trpc-inventory-0973 -->
+| `illustrator.lockAllAbove` | mutation | <!-- req:trpc-inventory-0974 -->
+| `illustrator.lockHide` | mutation | <!-- req:trpc-inventory-0975 -->
+| `illustrator.magicWand` | query | <!-- req:trpc-inventory-0976 -->
+| `illustrator.makeBlend` | mutation | <!-- req:trpc-inventory-0977 -->
+| `illustrator.makeClippingMask` | mutation | <!-- req:trpc-inventory-0978 -->
+| `illustrator.makeEnvelope` | mutation | <!-- req:trpc-inventory-0979 -->
+| `illustrator.makeOpacityMask` | mutation | <!-- req:trpc-inventory-0980 -->
+| `illustrator.makeRepeat` | mutation | <!-- req:trpc-inventory-0981 -->
+| `illustrator.makeSlices` | mutation | <!-- req:trpc-inventory-0982 -->
+| `illustrator.measure` | query | <!-- req:trpc-inventory-0983 -->
+| `illustrator.mergeLayers` | mutation | <!-- req:trpc-inventory-0984 -->
+| `illustrator.meshOp` | mutation | <!-- req:trpc-inventory-0985 -->
+| `illustrator.moveArtboard` | mutation | <!-- req:trpc-inventory-0986 -->
+| `illustrator.moveEffect` | mutation | <!-- req:trpc-inventory-0987 -->
+| `illustrator.navigateArtboard` | mutation | <!-- req:trpc-inventory-0988 -->
+| `illustrator.newDocument` | mutation | <!-- req:trpc-inventory-0989 -->
+| `illustrator.offset` | mutation | <!-- req:trpc-inventory-0990 -->
+| `illustrator.outlineStroke` | mutation | <!-- req:trpc-inventory-0991 -->
+| `illustrator.outlineStrokeFull` | mutation | <!-- req:trpc-inventory-0992 -->
+| `illustrator.packageDocument` | mutation | <!-- req:trpc-inventory-0993 -->
+| `illustrator.paintPick` | mutation | <!-- req:trpc-inventory-0994 -->
+| `illustrator.pasteNodes` | mutation | <!-- req:trpc-inventory-0995 -->
+| `illustrator.pasteOnAllArtboards` | mutation | <!-- req:trpc-inventory-0996 -->
+| `illustrator.pasteSvg` | mutation | <!-- req:trpc-inventory-0997 -->
+| `illustrator.pathEraser` | mutation | <!-- req:trpc-inventory-0998 -->
+| `illustrator.pathfinder` | mutation | <!-- req:trpc-inventory-0999 -->
+| `illustrator.pathfinderOptions` | mutation | <!-- req:trpc-inventory-1000 -->
+| `illustrator.pathGuides` | mutation | <!-- req:trpc-inventory-1001 -->
+| `illustrator.pathOp` | mutation | <!-- req:trpc-inventory-1002 -->
+| `illustrator.patternLibraries` | mutation | <!-- req:trpc-inventory-1003 -->
+| `illustrator.patternMaker` | mutation | <!-- req:trpc-inventory-1004 -->
+| `illustrator.patternOp` | mutation | <!-- req:trpc-inventory-1005 -->
+| `illustrator.pencilPath` | mutation | <!-- req:trpc-inventory-1006 -->
+| `illustrator.penPath` | mutation | <!-- req:trpc-inventory-1007 -->
+| `illustrator.perspectiveAttach` | mutation | <!-- req:trpc-inventory-1008 -->
+| `illustrator.placeImage` | mutation | <!-- req:trpc-inventory-1009 -->
+| `illustrator.placeSymbol` | mutation | <!-- req:trpc-inventory-1010 -->
+| `illustrator.preferencesCatalogue` | query | <!-- req:trpc-inventory-1011 -->
+| `illustrator.preferencesOp` | mutation | <!-- req:trpc-inventory-1012 -->
+| `illustrator.preflight` | mutation | <!-- req:trpc-inventory-1013 -->
+| `illustrator.printCatalogue` | query | <!-- req:trpc-inventory-1014 -->
+| `illustrator.printDocument` | mutation | <!-- req:trpc-inventory-1015 -->
+| `illustrator.printOp` | mutation | <!-- req:trpc-inventory-1016 -->
+| `illustrator.puppetPin` | mutation | <!-- req:trpc-inventory-1017 -->
+| `illustrator.rasterizeApply` | mutation | <!-- req:trpc-inventory-1018 -->
+| `illustrator.rasterizePlan` | mutation | <!-- req:trpc-inventory-1019 -->
+| `illustrator.rearrangeArtboards` | mutation | <!-- req:trpc-inventory-1020 -->
+| `illustrator.recolor` | mutation | <!-- req:trpc-inventory-1021 -->
+| `illustrator.recolorArtwork` | mutation | <!-- req:trpc-inventory-1022 -->
+| `illustrator.redefineSymbol` | mutation | <!-- req:trpc-inventory-1023 -->
+| `illustrator.reExport` | mutation | <!-- req:trpc-inventory-1024 -->
+| `illustrator.releaseArtboards` | mutation | <!-- req:trpc-inventory-1025 -->
+| `illustrator.releaseBlend` | mutation | <!-- req:trpc-inventory-1026 -->
+| `illustrator.releaseClippingMask` | mutation | <!-- req:trpc-inventory-1027 -->
+| `illustrator.releaseEnvelope` | mutation | <!-- req:trpc-inventory-1028 -->
+| `illustrator.releaseOpacityMask` | mutation | <!-- req:trpc-inventory-1029 -->
+| `illustrator.releaseToLayers` | mutation | <!-- req:trpc-inventory-1030 -->
+| `illustrator.remapColors` | mutation | <!-- req:trpc-inventory-1031 -->
+| `illustrator.removeEffect` | mutation | <!-- req:trpc-inventory-1032 -->
+| `illustrator.reorderArtboard` | mutation | <!-- req:trpc-inventory-1033 -->
+| `illustrator.repeatCanvasEdit` | mutation | <!-- req:trpc-inventory-1034 -->
+| `illustrator.replaceBlendSpine` | mutation | <!-- req:trpc-inventory-1035 -->
+| `illustrator.replaceSymbol` | mutation | <!-- req:trpc-inventory-1036 -->
+| `illustrator.resizeArtboard` | mutation | <!-- req:trpc-inventory-1037 -->
+| `illustrator.reverseBlend` | mutation | <!-- req:trpc-inventory-1038 -->
+| `illustrator.runScript` | mutation | <!-- req:trpc-inventory-1039 -->
+| `illustrator.savedSelections` | mutation | <!-- req:trpc-inventory-1040 -->
+| `illustrator.saveForWeb` | mutation | <!-- req:trpc-inventory-1041 -->
+| `illustrator.savePlan` | query | <!-- req:trpc-inventory-1042 -->
+| `illustrator.scaleCornersEffects` | mutation | <!-- req:trpc-inventory-1043 -->
+| `illustrator.selectionQuery` | query | <!-- req:trpc-inventory-1044 -->
+| `illustrator.selectMenu` | query | <!-- req:trpc-inventory-1045 -->
+| `illustrator.selectObject` | query | <!-- req:trpc-inventory-1046 -->
+| `illustrator.selectRegion` | query | <!-- req:trpc-inventory-1047 -->
+| `illustrator.selectSame` | query | <!-- req:trpc-inventory-1048 -->
+| `illustrator.sendToLayer` | mutation | <!-- req:trpc-inventory-1049 -->
+| `illustrator.separations` | mutation | <!-- req:trpc-inventory-1050 -->
+| `illustrator.setOpacityMaskOptions` | mutation | <!-- req:trpc-inventory-1051 -->
+| `illustrator.setRasterEffectsResolution` | mutation | <!-- req:trpc-inventory-1052 -->
+| `illustrator.setTransparency` | mutation | <!-- req:trpc-inventory-1053 -->
+| `illustrator.setWebAttributes` | mutation | <!-- req:trpc-inventory-1054 -->
+| `illustrator.shapeBuilder` | mutation | <!-- req:trpc-inventory-1055 -->
+| `illustrator.shapeProperties` | query | <!-- req:trpc-inventory-1056 -->
+| `illustrator.shaperEdit` | mutation | <!-- req:trpc-inventory-1057 -->
+| `illustrator.shaperGroup` | mutation | <!-- req:trpc-inventory-1058 -->
+| `illustrator.shaperScribble` | mutation | <!-- req:trpc-inventory-1059 -->
+| `illustrator.shapeText` | mutation | <!-- req:trpc-inventory-1060 -->
+| `illustrator.shapeWidgetDrag` | mutation | <!-- req:trpc-inventory-1061 -->
+| `illustrator.shapeWidgets` | query | <!-- req:trpc-inventory-1062 -->
+| `illustrator.simplifyPath` | mutation | <!-- req:trpc-inventory-1063 -->
+| `illustrator.smoothPath` | mutation | <!-- req:trpc-inventory-1064 -->
+| `illustrator.splitIntoGrid` | mutation | <!-- req:trpc-inventory-1065 -->
+| `illustrator.strokePreview` | mutation | <!-- req:trpc-inventory-1066 -->
+| `illustrator.strokeProbe` | query | <!-- req:trpc-inventory-1067 -->
+| `illustrator.swatchLibrary` | mutation | <!-- req:trpc-inventory-1068 -->
+| `illustrator.swatchOp` | mutation | <!-- req:trpc-inventory-1069 -->
+| `illustrator.symbolInstanceCount` | mutation | <!-- req:trpc-inventory-1070 -->
+| `illustrator.symbolism` | mutation | <!-- req:trpc-inventory-1071 -->
+| `illustrator.templateDocument` | mutation | <!-- req:trpc-inventory-1072 -->
+| `illustrator.textOp` | mutation | <!-- req:trpc-inventory-1073 -->
+| `illustrator.traceImage` | mutation | <!-- req:trpc-inventory-1074 -->
+| `illustrator.transformAgain` | mutation | <!-- req:trpc-inventory-1075 -->
+| `illustrator.transformAgainSession` | mutation | <!-- req:trpc-inventory-1076 -->
+| `illustrator.transformContainer` | mutation | <!-- req:trpc-inventory-1077 -->
+| `illustrator.transformDialog` | mutation | <!-- req:trpc-inventory-1078 -->
+| `illustrator.transformHints` | mutation | <!-- req:trpc-inventory-1079 -->
+| `illustrator.transformOp` | mutation | <!-- req:trpc-inventory-1080 -->
+| `illustrator.transformSelection` | mutation | <!-- req:trpc-inventory-1081 -->
+| `illustrator.transformShape` | mutation | <!-- req:trpc-inventory-1082 -->
+| `illustrator.transformToolDrag` | mutation | <!-- req:trpc-inventory-1083 -->
+| `illustrator.trimMarks` | mutation | <!-- req:trpc-inventory-1084 -->
+| `illustrator.typeCheck` | mutation | <!-- req:trpc-inventory-1085 -->
+| `illustrator.typeLayout` | mutation | <!-- req:trpc-inventory-1086 -->
+| `illustrator.typeOp` | mutation | <!-- req:trpc-inventory-1087 -->
+| `illustrator.ungroupNode` | mutation | <!-- req:trpc-inventory-1088 -->
+| `illustrator.unitExpression` | mutation | <!-- req:trpc-inventory-1089 -->
+| `illustrator.unusedBrushIds` | mutation | <!-- req:trpc-inventory-1090 -->
+| `illustrator.update` | mutation | <!-- req:trpc-inventory-1091 -->
+| `illustrator.updateArtboard` | mutation | <!-- req:trpc-inventory-1092 -->
+| `illustrator.updateBlend` | mutation | <!-- req:trpc-inventory-1093 -->
+| `illustrator.updateBrush` | mutation | <!-- req:trpc-inventory-1094 -->
+| `illustrator.updateEffect` | mutation | <!-- req:trpc-inventory-1095 -->
+| `illustrator.updateEnvelope` | mutation | <!-- req:trpc-inventory-1096 -->
+| `illustrator.updateLayer` | mutation | <!-- req:trpc-inventory-1097 -->
+| `illustrator.updateLink` | mutation | <!-- req:trpc-inventory-1098 -->
+| `illustrator.updateRepeat` | mutation | <!-- req:trpc-inventory-1099 -->
+| `illustrator.updateShape` | mutation | <!-- req:trpc-inventory-1100 -->
+| `illustrator.updateSlice` | mutation | <!-- req:trpc-inventory-1101 -->
+| `illustrator.upsertDimension` | mutation | <!-- req:trpc-inventory-1102 -->
+| `illustrator.usedColors` | mutation | <!-- req:trpc-inventory-1103 -->
+| `illustrator.variables` | mutation | <!-- req:trpc-inventory-1104 -->
+| `illustrator.variablesXml` | mutation | <!-- req:trpc-inventory-1105 -->
+| `illustrator.verificationCatalogue` | query | <!-- req:trpc-inventory-1106 -->
+| `illustrator.verificationOp` | mutation | <!-- req:trpc-inventory-1107 -->
+| `illustrator.viewCatalogue` | query | <!-- req:trpc-inventory-1108 -->
+| `illustrator.viewInfo` | query | <!-- req:trpc-inventory-1109 -->
+| `illustrator.viewOp` | mutation | <!-- req:trpc-inventory-1110 -->
+| `illustrator.warpBrush` | mutation | <!-- req:trpc-inventory-1111 -->
+| `illustrator.webDepthCatalogue` | query | <!-- req:trpc-inventory-1112 -->
+| `illustrator.webDepthOp` | mutation | <!-- req:trpc-inventory-1113 -->
+| `illustrator.workspaceData` | mutation | <!-- req:trpc-inventory-1114 -->
+| `image.accessibilityPrefs` | query | <!-- req:trpc-inventory-1115 -->
+| `image.acquireEditLock` | mutation | <!-- req:trpc-inventory-1116 -->
+| `image.activateFont` | mutation | <!-- req:trpc-inventory-1117 -->
+| `image.addAdjustmentLayer` | mutation | <!-- req:trpc-inventory-1118 -->
+| `image.addColorSampler` | mutation | <!-- req:trpc-inventory-1119 -->
+| `image.addComment` | mutation | <!-- req:trpc-inventory-1120 -->
+| `image.addCountMark` | mutation | <!-- req:trpc-inventory-1121 -->
+| `image.addFillLayer` | mutation | <!-- req:trpc-inventory-1122 -->
+| `image.addFrame` | mutation | <!-- req:trpc-inventory-1123 -->
+| `image.addFrameLayer` | mutation | <!-- req:trpc-inventory-1124 -->
+| `image.addLayer` | mutation | <!-- req:trpc-inventory-1125 -->
+| `image.addMask` | mutation | <!-- req:trpc-inventory-1126 -->
+| `image.addShapeLayer` | mutation | <!-- req:trpc-inventory-1127 -->
+| `image.addTextLayer` | mutation | <!-- req:trpc-inventory-1128 -->
+| `image.addVideoClip` | mutation | <!-- req:trpc-inventory-1129 -->
+| `image.adjust` | mutation | <!-- req:trpc-inventory-1130 -->
+| `image.adjustmentDefaults` | query | <!-- req:trpc-inventory-1131 -->
+| `image.adjustmentsCatalogue` | query | <!-- req:trpc-inventory-1132 -->
+| `image.adjustmentsPreview` | query | <!-- req:trpc-inventory-1133 -->
+| `image.adjustmentsProbe` | query | <!-- req:trpc-inventory-1134 -->
+| `image.adjustmentsReport` | query | <!-- req:trpc-inventory-1135 -->
+| `image.aiExportWithCredentials` | query | <!-- req:trpc-inventory-1136 -->
+| `image.aiGenerativeExpand` | mutation | <!-- req:trpc-inventory-1137 -->
+| `image.aiGenerativeFill` | mutation | <!-- req:trpc-inventory-1138 -->
+| `image.aiModels` | query | <!-- req:trpc-inventory-1139 -->
+| `image.aiNeuralFilter` | mutation | <!-- req:trpc-inventory-1140 -->
+| `image.aiProvenance` | query | <!-- req:trpc-inventory-1141 -->
+| `image.aiProviderGenerate` | mutation | <!-- req:trpc-inventory-1142 -->
+| `image.aiRemoveBackground` | mutation | <!-- req:trpc-inventory-1143 -->
+| `image.aiSelect` | mutation | <!-- req:trpc-inventory-1144 -->
+| `image.aiSelectVariation` | mutation | <!-- req:trpc-inventory-1145 -->
+| `image.aiSkyReplace` | mutation | <!-- req:trpc-inventory-1146 -->
+| `image.aiUpscale` | mutation | <!-- req:trpc-inventory-1147 -->
+| `image.aiVerifyCredentials` | query | <!-- req:trpc-inventory-1148 -->
+| `image.announceLayer` | query | <!-- req:trpc-inventory-1149 -->
+| `image.applyComp` | mutation | <!-- req:trpc-inventory-1150 -->
+| `image.applyCubeLut` | mutation | <!-- req:trpc-inventory-1151 -->
+| `image.applyDataSet` | mutation | <!-- req:trpc-inventory-1152 -->
+| `image.applyFilter` | mutation | <!-- req:trpc-inventory-1153 -->
+| `image.applyFrame` | mutation | <!-- req:trpc-inventory-1154 -->
+| `image.applyMask` | mutation | <!-- req:trpc-inventory-1155 -->
+| `image.assignProfile` | mutation | <!-- req:trpc-inventory-1156 -->
+| `image.automationState` | query | <!-- req:trpc-inventory-1157 -->
+| `image.backgroundExport` | mutation | <!-- req:trpc-inventory-1158 -->
+| `image.batchExport` | mutation | <!-- req:trpc-inventory-1159 -->
+| `image.batchProcess` | mutation | <!-- req:trpc-inventory-1160 -->
+| `image.blendModeForLetter` | query | <!-- req:trpc-inventory-1161 -->
+| `image.blendPreview` | query | <!-- req:trpc-inventory-1162 -->
+| `image.brushStroke` | mutation | <!-- req:trpc-inventory-1163 -->
+| `image.cancelEngineJob` | mutation | <!-- req:trpc-inventory-1164 -->
+| `image.clearColorSamplers` | mutation | <!-- req:trpc-inventory-1165 -->
+| `image.clearCountGroup` | mutation | <!-- req:trpc-inventory-1166 -->
+| `image.clearMeasurements` | mutation | <!-- req:trpc-inventory-1167 -->
+| `image.clearSmartFilters` | mutation | <!-- req:trpc-inventory-1168 -->
+| `image.clipboardPlan` | query | <!-- req:trpc-inventory-1169 -->
+| `image.cloudDocument` | query | <!-- req:trpc-inventory-1170 -->
+| `image.collaborationState` | query | <!-- req:trpc-inventory-1171 -->
+| `image.colorReadout` | query | <!-- req:trpc-inventory-1172 -->
+| `image.colourCatalogue` | query | <!-- req:trpc-inventory-1173 -->
+| `image.colourPolicy` | query | <!-- req:trpc-inventory-1174 -->
+| `image.colourProbe` | query | <!-- req:trpc-inventory-1175 -->
+| `image.colourReport` | query | <!-- req:trpc-inventory-1176 -->
+| `image.composite` | query | <!-- req:trpc-inventory-1177 -->
+| `image.conflictPlan` | query | <!-- req:trpc-inventory-1178 -->
+| `image.contactSheet` | mutation | <!-- req:trpc-inventory-1179 -->
+| `image.contentAwareFill` | mutation | <!-- req:trpc-inventory-1180 -->
+| `image.contrastCheck` | query | <!-- req:trpc-inventory-1181 -->
+| `image.convertMode` | mutation | <!-- req:trpc-inventory-1182 -->
+| `image.convertProfile` | mutation | <!-- req:trpc-inventory-1183 -->
+| `image.convertToSmartObject` | mutation | <!-- req:trpc-inventory-1184 -->
+| `image.convertUnits` | query | <!-- req:trpc-inventory-1185 -->
+| `image.copyLayerToDocument` | mutation | <!-- req:trpc-inventory-1186 -->
+| `image.countSummary` | query | <!-- req:trpc-inventory-1187 -->
+| `image.create` | mutation | <!-- req:trpc-inventory-1188 -->
+| `image.createComp` | mutation | <!-- req:trpc-inventory-1189 -->
+| `image.createCountGroup` | mutation | <!-- req:trpc-inventory-1190 -->
+| `image.createFrameAnimation` | mutation | <!-- req:trpc-inventory-1191 -->
+| `image.createShareLink` | mutation | <!-- req:trpc-inventory-1192 -->
+| `image.createSnapshot` | mutation | <!-- req:trpc-inventory-1193 -->
+| `image.crop` | mutation | <!-- req:trpc-inventory-1194 -->
+| `image.cycleBlendMode` | query | <!-- req:trpc-inventory-1195 -->
+| `image.cycleTool` | query | <!-- req:trpc-inventory-1196 -->
+| `image.defineVariable` | mutation | <!-- req:trpc-inventory-1197 -->
+| `image.delete` | mutation | <!-- req:trpc-inventory-1198 -->
+| `image.deleteCloudVersion` | mutation | <!-- req:trpc-inventory-1199 -->
+| `image.deleteColorSampler` | mutation | <!-- req:trpc-inventory-1200 -->
+| `image.deleteComment` | mutation | <!-- req:trpc-inventory-1201 -->
+| `image.deleteComp` | mutation | <!-- req:trpc-inventory-1202 -->
+| `image.deleteCountGroup` | mutation | <!-- req:trpc-inventory-1203 -->
+| `image.deleteCountMark` | mutation | <!-- req:trpc-inventory-1204 -->
+| `image.deleteFrame` | mutation | <!-- req:trpc-inventory-1205 -->
+| `image.deleteKeyframe` | mutation | <!-- req:trpc-inventory-1206 -->
+| `image.deleteLayer` | mutation | <!-- req:trpc-inventory-1207 -->
+| `image.deleteMask` | mutation | <!-- req:trpc-inventory-1208 -->
+| `image.deleteMeasurement` | mutation | <!-- req:trpc-inventory-1209 -->
+| `image.deletePath` | mutation | <!-- req:trpc-inventory-1210 -->
+| `image.deleteSmartFilter` | mutation | <!-- req:trpc-inventory-1211 -->
+| `image.deleteSnapshot` | mutation | <!-- req:trpc-inventory-1212 -->
+| `image.deleteVariable` | mutation | <!-- req:trpc-inventory-1213 -->
+| `image.deleteWorkspace` | mutation | <!-- req:trpc-inventory-1214 -->
+| `image.describeDocument` | query | <!-- req:trpc-inventory-1215 -->
+| `image.detailCatalogue` | query | <!-- req:trpc-inventory-1216 -->
+| `image.detailProbe` | query | <!-- req:trpc-inventory-1217 -->
+| `image.detailProofPreview` | query | <!-- req:trpc-inventory-1218 -->
+| `image.detailReport` | query | <!-- req:trpc-inventory-1219 -->
+| `image.detectFormat` | query | <!-- req:trpc-inventory-1220 -->
+| `image.dialogCatalogue` | query | <!-- req:trpc-inventory-1221 -->
+| `image.dirtyTiles` | query | <!-- req:trpc-inventory-1222 -->
+| `image.documentChecksum` | query | <!-- req:trpc-inventory-1223 -->
+| `image.documentFonts` | query | <!-- req:trpc-inventory-1224 -->
+| `image.documentFromSnapshot` | mutation | <!-- req:trpc-inventory-1225 -->
+| `image.documentHealth` | query | <!-- req:trpc-inventory-1226 -->
+| `image.dropPlan` | query | <!-- req:trpc-inventory-1227 -->
+| `image.duplicateLayer` | mutation | <!-- req:trpc-inventory-1228 -->
+| `image.edgeCatalogue` | query | <!-- req:trpc-inventory-1229 -->
+| `image.edgeProbe` | query | <!-- req:trpc-inventory-1230 -->
+| `image.embedProfileInFile` | mutation | <!-- req:trpc-inventory-1231 -->
+| `image.engineJobResult` | query | <!-- req:trpc-inventory-1232 -->
+| `image.engineJobs` | query | <!-- req:trpc-inventory-1233 -->
+| `image.engineReport` | query | <!-- req:trpc-inventory-1234 -->
+| `image.exportActionSet` | mutation | <!-- req:trpc-inventory-1235 -->
+| `image.exportArtboards` | mutation | <!-- req:trpc-inventory-1236 -->
+| `image.exportAs` | mutation | <!-- req:trpc-inventory-1237 -->
+| `image.exportColourLookup` | mutation | <!-- req:trpc-inventory-1238 -->
+| `image.exportColourTable` | query | <!-- req:trpc-inventory-1239 -->
+| `image.exportCubeLut` | query | <!-- req:trpc-inventory-1240 -->
+| `image.exportDataSets` | mutation | <!-- req:trpc-inventory-1241 -->
+| `image.exportExtrasCatalogue` | query | <!-- req:trpc-inventory-1242 -->
+| `image.exportFormat` | query | <!-- req:trpc-inventory-1243 -->
+| `image.exportGif` | mutation | <!-- req:trpc-inventory-1244 -->
+| `image.exportImage` | mutation | <!-- req:trpc-inventory-1245 -->
+| `image.exportLayerComps` | mutation | <!-- req:trpc-inventory-1246 -->
+| `image.exportLayersToFiles` | mutation | <!-- req:trpc-inventory-1247 -->
+| `image.exportPaths` | mutation | <!-- req:trpc-inventory-1248 -->
+| `image.exportPdf` | mutation | <!-- req:trpc-inventory-1249 -->
+| `image.exportPdfX` | mutation | <!-- req:trpc-inventory-1250 -->
+| `image.exportPng` | mutation | <!-- req:trpc-inventory-1251 -->
+| `image.exportPresetFile` | query | <!-- req:trpc-inventory-1252 -->
+| `image.exportShortcutSet` | mutation | <!-- req:trpc-inventory-1253 -->
+| `image.exportSwatches` | query | <!-- req:trpc-inventory-1254 -->
+| `image.exportVideo` | mutation | <!-- req:trpc-inventory-1255 -->
+| `image.exportWithMetadata` | query | <!-- req:trpc-inventory-1256 -->
+| `image.exportWithProfile` | query | <!-- req:trpc-inventory-1257 -->
+| `image.fidelityReport` | query | <!-- req:trpc-inventory-1258 -->
+| `image.fill` | mutation | <!-- req:trpc-inventory-1259 -->
+| `image.filterCatalogue` | query | <!-- req:trpc-inventory-1260 -->
+| `image.filterProbe` | query | <!-- req:trpc-inventory-1261 -->
+| `image.filtersCatalogue` | query | <!-- req:trpc-inventory-1262 -->
+| `image.filtersPreview` | query | <!-- req:trpc-inventory-1263 -->
+| `image.filtersProbe` | query | <!-- req:trpc-inventory-1264 -->
+| `image.filtersReport` | query | <!-- req:trpc-inventory-1265 -->
+| `image.flatten` | mutation | <!-- req:trpc-inventory-1266 -->
+| `image.flattenFramesIntoLayers` | mutation | <!-- req:trpc-inventory-1267 -->
+| `image.flushOfflineQueue` | mutation | <!-- req:trpc-inventory-1268 -->
+| `image.focusStack` | mutation | <!-- req:trpc-inventory-1269 -->
+| `image.fonts` | query | <!-- req:trpc-inventory-1270 -->
+| `image.formatCatalogue` | query | <!-- req:trpc-inventory-1271 -->
+| `image.framePreview` | query | <!-- req:trpc-inventory-1272 -->
+| `image.generatorCatalogue` | query | <!-- req:trpc-inventory-1273 -->
+| `image.generatorHooks` | mutation | <!-- req:trpc-inventory-1274 -->
+| `image.generatorPlan` | query | <!-- req:trpc-inventory-1275 -->
+| `image.get` | query | <!-- req:trpc-inventory-1276 -->
+| `image.glyphs` | query | <!-- req:trpc-inventory-1277 -->
+| `image.gradient` | mutation | <!-- req:trpc-inventory-1278 -->
+| `image.guestAddComment` | mutation | <!-- req:trpc-inventory-1279 -->
+| `image.guestReplyComment` | mutation | <!-- req:trpc-inventory-1280 -->
+| `image.halftonePlate` | query | <!-- req:trpc-inventory-1281 -->
+| `image.heightfieldObj` | query | <!-- req:trpc-inventory-1282 -->
+| `image.highContrastPalette` | query | <!-- req:trpc-inventory-1283 -->
+| `image.histogram` | mutation | <!-- req:trpc-inventory-1284 -->
+| `image.historyBrush` | mutation | <!-- req:trpc-inventory-1285 -->
+| `image.historyCatalogue` | query | <!-- req:trpc-inventory-1286 -->
+| `image.historyJump` | mutation | <!-- req:trpc-inventory-1287 -->
+| `image.historyPreview` | query | <!-- req:trpc-inventory-1288 -->
+| `image.historyProbe` | query | <!-- req:trpc-inventory-1289 -->
+| `image.historyReport` | query | <!-- req:trpc-inventory-1290 -->
+| `image.historyState` | query | <!-- req:trpc-inventory-1291 -->
+| `image.homeScreen` | query | <!-- req:trpc-inventory-1292 -->
+| `image.imageSizeEstimate` | query | <!-- req:trpc-inventory-1293 -->
+| `image.importActionSet` | mutation | <!-- req:trpc-inventory-1294 -->
+| `image.importCatalogue` | query | <!-- req:trpc-inventory-1295 -->
+| `image.importColourTable` | query | <!-- req:trpc-inventory-1296 -->
+| `image.importDataSets` | mutation | <!-- req:trpc-inventory-1297 -->
+| `image.importFormat` | mutation | <!-- req:trpc-inventory-1298 -->
+| `image.importImage` | mutation | <!-- req:trpc-inventory-1299 -->
+| `image.importImageFromUrl` | mutation | <!-- req:trpc-inventory-1300 -->
+| `image.importPresetFile` | mutation | <!-- req:trpc-inventory-1301 -->
+| `image.importProbe` | query | <!-- req:trpc-inventory-1302 -->
+| `image.importRaw` | mutation | <!-- req:trpc-inventory-1303 -->
+| `image.importShortcutSet` | mutation | <!-- req:trpc-inventory-1304 -->
+| `image.importSwatches` | query | <!-- req:trpc-inventory-1305 -->
+| `image.importVideo` | mutation | <!-- req:trpc-inventory-1306 -->
+| `image.interactiveCatalogue` | query | <!-- req:trpc-inventory-1307 -->
+| `image.interactiveProbe` | query | <!-- req:trpc-inventory-1308 -->
+| `image.interactiveReport` | query | <!-- req:trpc-inventory-1309 -->
+| `image.interpretFootage` | mutation | <!-- req:trpc-inventory-1310 -->
+| `image.invertMask` | mutation | <!-- req:trpc-inventory-1311 -->
+| `image.invertSelection` | mutation | <!-- req:trpc-inventory-1312 -->
+| `image.inviteToEdit` | mutation | <!-- req:trpc-inventory-1313 -->
+| `image.journal` | query | <!-- req:trpc-inventory-1314 -->
+| `image.keyboardCommands` | query | <!-- req:trpc-inventory-1315 -->
+| `image.keyframeNav` | query | <!-- req:trpc-inventory-1316 -->
+| `image.layersCatalogue` | query | <!-- req:trpc-inventory-1317 -->
+| `image.layersProbe` | query | <!-- req:trpc-inventory-1318 -->
+| `image.layersReport` | query | <!-- req:trpc-inventory-1319 -->
+| `image.licenseStock` | mutation | <!-- req:trpc-inventory-1320 -->
+| `image.list` | query | <!-- req:trpc-inventory-1321 -->
+| `image.loadIntoStack` | mutation | <!-- req:trpc-inventory-1322 -->
+| `image.localeFormat` | query | <!-- req:trpc-inventory-1323 -->
+| `image.markMentionsRead` | mutation | <!-- req:trpc-inventory-1324 -->
+| `image.measureAngle` | mutation | <!-- req:trpc-inventory-1325 -->
+| `image.measureDistance` | mutation | <!-- req:trpc-inventory-1326 -->
+| `image.measurementLog` | query | <!-- req:trpc-inventory-1327 -->
+| `image.measurePolygon` | mutation | <!-- req:trpc-inventory-1328 -->
+| `image.measureSelection` | query | <!-- req:trpc-inventory-1329 -->
+| `image.menuCatalogue` | query | <!-- req:trpc-inventory-1330 -->
+| `image.mergeDown` | mutation | <!-- req:trpc-inventory-1331 -->
+| `image.mergeHdr` | mutation | <!-- req:trpc-inventory-1332 -->
+| `image.metadataCatalogue` | query | <!-- req:trpc-inventory-1333 -->
+| `image.metadataProbe` | query | <!-- req:trpc-inventory-1334 -->
+| `image.metadataReport` | query | <!-- req:trpc-inventory-1335 -->
+| `image.mixerStroke` | query | <!-- req:trpc-inventory-1336 -->
+| `image.moveLayer` | mutation | <!-- req:trpc-inventory-1337 -->
+| `image.moveSmartFilter` | mutation | <!-- req:trpc-inventory-1338 -->
+| `image.nextFocusRegion` | query | <!-- req:trpc-inventory-1339 -->
+| `image.normalMapLayer` | mutation | <!-- req:trpc-inventory-1340 -->
+| `image.numberKeyPercent` | query | <!-- req:trpc-inventory-1341 -->
+| `image.openPsd` | mutation | <!-- req:trpc-inventory-1342 -->
+| `image.openSample` | mutation | <!-- req:trpc-inventory-1343 -->
+| `image.optimizeAnimation` | mutation | <!-- req:trpc-inventory-1344 -->
+| `image.packageDocument` | mutation | <!-- req:trpc-inventory-1345 -->
+| `image.paintingCatalogue` | query | <!-- req:trpc-inventory-1346 -->
+| `image.paintingPreview` | query | <!-- req:trpc-inventory-1347 -->
+| `image.paintingProbe` | query | <!-- req:trpc-inventory-1348 -->
+| `image.paintingReport` | query | <!-- req:trpc-inventory-1349 -->
+| `image.parseMetadata` | query | <!-- req:trpc-inventory-1350 -->
+| `image.parseProfile` | query | <!-- req:trpc-inventory-1351 -->
+| `image.parseSvgPaste` | query | <!-- req:trpc-inventory-1352 -->
+| `image.pasteClipboardImage` | mutation | <!-- req:trpc-inventory-1353 -->
+| `image.patch` | mutation | <!-- req:trpc-inventory-1354 -->
+| `image.pathToSelection` | mutation | <!-- req:trpc-inventory-1355 -->
+| `image.pdfPresentation` | mutation | <!-- req:trpc-inventory-1356 -->
+| `image.performanceReadout` | query | <!-- req:trpc-inventory-1357 -->
+| `image.photomerge` | mutation | <!-- req:trpc-inventory-1358 -->
+| `image.picturePackage` | mutation | <!-- req:trpc-inventory-1359 -->
+| `image.placeImage` | mutation | <!-- req:trpc-inventory-1360 -->
+| `image.placeStock` | mutation | <!-- req:trpc-inventory-1361 -->
+| `image.playAction` | mutation | <!-- req:trpc-inventory-1362 -->
+| `image.pluginLifecycle` | mutation | <!-- req:trpc-inventory-1363 -->
+| `image.preferences` | query | <!-- req:trpc-inventory-1364 -->
+| `image.prepressCatalogue` | query | <!-- req:trpc-inventory-1365 -->
+| `image.prepressProbe` | query | <!-- req:trpc-inventory-1366 -->
+| `image.prepressReport` | query | <!-- req:trpc-inventory-1367 -->
+| `image.presenceHeartbeat` | mutation | <!-- req:trpc-inventory-1368 -->
+| `image.presetApplyPlan` | query | <!-- req:trpc-inventory-1369 -->
+| `image.presetCatalogue` | query | <!-- req:trpc-inventory-1370 -->
+| `image.presetContentOp` | mutation | <!-- req:trpc-inventory-1371 -->
+| `image.presetContentState` | query | <!-- req:trpc-inventory-1372 -->
+| `image.presetLibrary` | query | <!-- req:trpc-inventory-1373 -->
+| `image.presetManager` | mutation | <!-- req:trpc-inventory-1374 -->
+| `image.proofPreview` | mutation | <!-- req:trpc-inventory-1375 -->
+| `image.purgeHistory` | mutation | <!-- req:trpc-inventory-1376 -->
+| `image.queueOfflineOperation` | mutation | <!-- req:trpc-inventory-1377 -->
+| `image.quickExport` | mutation | <!-- req:trpc-inventory-1378 -->
+| `image.rasterizeLayer` | mutation | <!-- req:trpc-inventory-1379 -->
+| `image.rawApplySnapshot` | mutation | <!-- req:trpc-inventory-1380 -->
+| `image.rawClipping` | query | <!-- req:trpc-inventory-1381 -->
+| `image.rawDevelop` | mutation | <!-- req:trpc-inventory-1382 -->
+| `image.rawExportXmp` | query | <!-- req:trpc-inventory-1383 -->
+| `image.rawHistogram` | query | <!-- req:trpc-inventory-1384 -->
+| `image.rawImportXmp` | mutation | <!-- req:trpc-inventory-1385 -->
+| `image.rawPanelCatalogue` | query | <!-- req:trpc-inventory-1386 -->
+| `image.rawPanelProbe` | query | <!-- req:trpc-inventory-1387 -->
+| `image.rawPresets` | query | <!-- req:trpc-inventory-1388 -->
+| `image.rawReset` | mutation | <!-- req:trpc-inventory-1389 -->
+| `image.rawSavePreset` | mutation | <!-- req:trpc-inventory-1390 -->
+| `image.rawSnapshot` | mutation | <!-- req:trpc-inventory-1391 -->
+| `image.recordJournal` | mutation | <!-- req:trpc-inventory-1392 -->
+| `image.recordMeasurement` | mutation | <!-- req:trpc-inventory-1393 -->
+| `image.recordSelectionMeasurement` | mutation | <!-- req:trpc-inventory-1394 -->
+| `image.recoverOpen` | mutation | <!-- req:trpc-inventory-1395 -->
+| `image.redeemShareLink` | mutation | <!-- req:trpc-inventory-1396 -->
+| `image.redo` | mutation | <!-- req:trpc-inventory-1397 -->
+| `image.refineSelection` | query | <!-- req:trpc-inventory-1398 -->
+| `image.registerPlugin` | mutation | <!-- req:trpc-inventory-1399 -->
+| `image.releaseEditLock` | mutation | <!-- req:trpc-inventory-1400 -->
+| `image.removeClip` | mutation | <!-- req:trpc-inventory-1401 -->
+| `image.renameSnapshot` | mutation | <!-- req:trpc-inventory-1402 -->
+| `image.renderMip` | query | <!-- req:trpc-inventory-1403 -->
+| `image.renderTile` | query | <!-- req:trpc-inventory-1404 -->
+| `image.reorderFrame` | mutation | <!-- req:trpc-inventory-1405 -->
+| `image.replaceFootage` | mutation | <!-- req:trpc-inventory-1406 -->
+| `image.replacePlacedContents` | mutation | <!-- req:trpc-inventory-1407 -->
+| `image.replyComment` | mutation | <!-- req:trpc-inventory-1408 -->
+| `image.resetPreferences` | mutation | <!-- req:trpc-inventory-1409 -->
+| `image.resetToolOptions` | mutation | <!-- req:trpc-inventory-1410 -->
+| `image.resetWorkspace` | mutation | <!-- req:trpc-inventory-1411 -->
+| `image.resizeCanvas` | mutation | <!-- req:trpc-inventory-1412 -->
+| `image.resizeImage` | mutation | <!-- req:trpc-inventory-1413 -->
+| `image.resolutionPlan` | query | <!-- req:trpc-inventory-1414 -->
+| `image.resolveComment` | mutation | <!-- req:trpc-inventory-1415 -->
+| `image.respondToInvite` | mutation | <!-- req:trpc-inventory-1416 -->
+| `image.restoreCloudVersion` | mutation | <!-- req:trpc-inventory-1417 -->
+| `image.restoreSnapshot` | mutation | <!-- req:trpc-inventory-1418 -->
+| `image.retouchCatalogue` | query | <!-- req:trpc-inventory-1419 -->
+| `image.retouchPreview` | query | <!-- req:trpc-inventory-1420 -->
+| `image.retouchProbe` | query | <!-- req:trpc-inventory-1421 -->
+| `image.retouchReport` | query | <!-- req:trpc-inventory-1422 -->
+| `image.retouchStroke` | mutation | <!-- req:trpc-inventory-1423 -->
+| `image.reverseFrames` | mutation | <!-- req:trpc-inventory-1424 -->
+| `image.revokeInvite` | mutation | <!-- req:trpc-inventory-1425 -->
+| `image.revokeShareLink` | mutation | <!-- req:trpc-inventory-1426 -->
+| `image.rotate` | mutation | <!-- req:trpc-inventory-1427 -->
+| `image.rtlPlan` | query | <!-- req:trpc-inventory-1428 -->
+| `image.rulerTicks` | query | <!-- req:trpc-inventory-1429 -->
+| `image.runAction` | mutation | <!-- req:trpc-inventory-1430 -->
+| `image.runDroplet` | mutation | <!-- req:trpc-inventory-1431 -->
+| `image.runGenerators` | mutation | <!-- req:trpc-inventory-1432 -->
+| `image.runPlugin` | mutation | <!-- req:trpc-inventory-1433 -->
+| `image.runScript` | mutation | <!-- req:trpc-inventory-1434 -->
+| `image.sampleColor` | query | <!-- req:trpc-inventory-1435 -->
+| `image.sampleContent` | query | <!-- req:trpc-inventory-1436 -->
+| `image.samplerReadouts` | query | <!-- req:trpc-inventory-1437 -->
+| `image.saveAccessibilityPrefs` | mutation | <!-- req:trpc-inventory-1438 -->
+| `image.saveAdjustmentDefaults` | mutation | <!-- req:trpc-inventory-1439 -->
+| `image.saveAutomation` | mutation | <!-- req:trpc-inventory-1440 -->
+| `image.saveCloudVersion` | mutation | <!-- req:trpc-inventory-1441 -->
+| `image.saveColourPolicy` | mutation | <!-- req:trpc-inventory-1442 -->
+| `image.saveForWeb` | mutation | <!-- req:trpc-inventory-1443 -->
+| `image.saveMenuCustomisation` | mutation | <!-- req:trpc-inventory-1444 -->
+| `image.savePath` | mutation | <!-- req:trpc-inventory-1445 -->
+| `image.savePreferences` | mutation | <!-- req:trpc-inventory-1446 -->
+| `image.savePsd` | mutation | <!-- req:trpc-inventory-1447 -->
+| `image.saveShortcutSet` | mutation | <!-- req:trpc-inventory-1448 -->
+| `image.saveToolOptions` | mutation | <!-- req:trpc-inventory-1449 -->
+| `image.saveWorkspace` | mutation | <!-- req:trpc-inventory-1450 -->
+| `image.scriptApiCatalogue` | query | <!-- req:trpc-inventory-1451 -->
+| `image.scriptApiProbe` | query | <!-- req:trpc-inventory-1452 -->
+| `image.searchStock` | query | <!-- req:trpc-inventory-1453 -->
+| `image.selectionCatalogue` | query | <!-- req:trpc-inventory-1454 -->
+| `image.selectionProbe` | query | <!-- req:trpc-inventory-1455 -->
+| `image.selectionReport` | query | <!-- req:trpc-inventory-1456 -->
+| `image.selectionToPath` | mutation | <!-- req:trpc-inventory-1457 -->
+| `image.separations` | mutation | <!-- req:trpc-inventory-1458 -->
+| `image.setActiveWorkspace` | mutation | <!-- req:trpc-inventory-1459 -->
+| `image.setAltText` | mutation | <!-- req:trpc-inventory-1460 -->
+| `image.setAudioTrack` | mutation | <!-- req:trpc-inventory-1461 -->
+| `image.setBitDepth` | mutation | <!-- req:trpc-inventory-1462 -->
+| `image.setFrameDelay` | mutation | <!-- req:trpc-inventory-1463 -->
+| `image.setGeneratorsEnabled` | mutation | <!-- req:trpc-inventory-1464 -->
+| `image.setHistoryOptions` | mutation | <!-- req:trpc-inventory-1465 -->
+| `image.setKeyframe` | mutation | <!-- req:trpc-inventory-1466 -->
+| `image.setLayerStyle` | mutation | <!-- req:trpc-inventory-1467 -->
+| `image.setMeasurementScale` | mutation | <!-- req:trpc-inventory-1468 -->
+| `image.setOfflineMode` | mutation | <!-- req:trpc-inventory-1469 -->
+| `image.setProof` | mutation | <!-- req:trpc-inventory-1470 -->
+| `image.setSelection` | mutation | <!-- req:trpc-inventory-1471 -->
+| `image.setTimeline` | mutation | <!-- req:trpc-inventory-1472 -->
+| `image.setWorkspaceFlags` | mutation | <!-- req:trpc-inventory-1473 -->
+| `image.shapeExport` | query | <!-- req:trpc-inventory-1474 -->
+| `image.sharedLibraries` | query | <!-- req:trpc-inventory-1475 -->
+| `image.sharedWithMe` | query | <!-- req:trpc-inventory-1476 -->
+| `image.shareLibrary` | mutation | <!-- req:trpc-inventory-1477 -->
+| `image.shortcutCatalogue` | query | <!-- req:trpc-inventory-1478 -->
+| `image.simulateColourVision` | query | <!-- req:trpc-inventory-1479 -->
+| `image.splitClipAt` | mutation | <!-- req:trpc-inventory-1480 -->
+| `image.stackStatistics` | mutation | <!-- req:trpc-inventory-1481 -->
+| `image.stampVisible` | mutation | <!-- req:trpc-inventory-1482 -->
+| `image.stockLicenseStatus` | query | <!-- req:trpc-inventory-1483 -->
+| `image.stockPreview` | query | <!-- req:trpc-inventory-1484 -->
+| `image.stripProfileFromFile` | mutation | <!-- req:trpc-inventory-1485 -->
+| `image.strokePath` | mutation | <!-- req:trpc-inventory-1486 -->
+| `image.teamWorkspace` | query | <!-- req:trpc-inventory-1487 -->
+| `image.timelineState` | query | <!-- req:trpc-inventory-1488 -->
+| `image.toggleWorkspacePanel` | mutation | <!-- req:trpc-inventory-1489 -->
+| `image.toolBehaviour` | query | <!-- req:trpc-inventory-1490 -->
+| `image.toolInventory` | query | <!-- req:trpc-inventory-1491 -->
+| `image.toolOptionsCatalogue` | query | <!-- req:trpc-inventory-1492 -->
+| `image.toolOptionsState` | query | <!-- req:trpc-inventory-1493 -->
+| `image.toolProbe` | query | <!-- req:trpc-inventory-1494 -->
+| `image.toolTooltip` | query | <!-- req:trpc-inventory-1495 -->
+| `image.transformCatalogue` | query | <!-- req:trpc-inventory-1496 -->
+| `image.transformLayer` | mutation | <!-- req:trpc-inventory-1497 -->
+| `image.transformProbe` | query | <!-- req:trpc-inventory-1498 -->
+| `image.transformReport` | query | <!-- req:trpc-inventory-1499 -->
+| `image.trapPreview` | query | <!-- req:trpc-inventory-1500 -->
+| `image.triggerScriptEvent` | mutation | <!-- req:trpc-inventory-1501 -->
+| `image.trim` | mutation | <!-- req:trpc-inventory-1502 -->
+| `image.trimClip` | mutation | <!-- req:trpc-inventory-1503 -->
+| `image.tweenFrames` | mutation | <!-- req:trpc-inventory-1504 -->
+| `image.typeShapeCatalogue` | query | <!-- req:trpc-inventory-1505 -->
+| `image.typeShapePreview` | query | <!-- req:trpc-inventory-1506 -->
+| `image.typeShapeProbe` | query | <!-- req:trpc-inventory-1507 -->
+| `image.typeShapeReport` | query | <!-- req:trpc-inventory-1508 -->
+| `image.undo` | mutation | <!-- req:trpc-inventory-1509 -->
+| `image.updateAdjustment` | mutation | <!-- req:trpc-inventory-1510 -->
+| `image.updateCountGroup` | mutation | <!-- req:trpc-inventory-1511 -->
+| `image.updateFill` | mutation | <!-- req:trpc-inventory-1512 -->
+| `image.updateFrame` | mutation | <!-- req:trpc-inventory-1513 -->
+| `image.updateLayer` | mutation | <!-- req:trpc-inventory-1514 -->
+| `image.updateShape` | mutation | <!-- req:trpc-inventory-1515 -->
+| `image.updateSmartFilter` | mutation | <!-- req:trpc-inventory-1516 -->
+| `image.updateText` | mutation | <!-- req:trpc-inventory-1517 -->
+| `image.validatePdf` | query | <!-- req:trpc-inventory-1518 -->
+| `image.validateShortcutSet` | query | <!-- req:trpc-inventory-1519 -->
+| `image.verificationCatalogue` | query | <!-- req:trpc-inventory-1520 -->
+| `image.verifyAdjustments` | query | <!-- req:trpc-inventory-1521 -->
+| `image.verifyColour` | query | <!-- req:trpc-inventory-1522 -->
+| `image.verifyDetail` | query | <!-- req:trpc-inventory-1523 -->
+| `image.verifyEdgeStates` | query | <!-- req:trpc-inventory-1524 -->
+| `image.verifyFilters` | query | <!-- req:trpc-inventory-1525 -->
+| `image.verifyFiltersCases` | query | <!-- req:trpc-inventory-1526 -->
+| `image.verifyHistory` | query | <!-- req:trpc-inventory-1527 -->
+| `image.verifyImport` | query | <!-- req:trpc-inventory-1528 -->
+| `image.verifyInteractive` | query | <!-- req:trpc-inventory-1529 -->
+| `image.verifyLayers` | query | <!-- req:trpc-inventory-1530 -->
+| `image.verifyMatrices` | query | <!-- req:trpc-inventory-1531 -->
+| `image.verifyMetadata` | query | <!-- req:trpc-inventory-1532 -->
+| `image.verifyPainting` | query | <!-- req:trpc-inventory-1533 -->
+| `image.verifyPrepress` | query | <!-- req:trpc-inventory-1534 -->
+| `image.verifyRawPanels` | query | <!-- req:trpc-inventory-1535 -->
+| `image.verifyRetouch` | query | <!-- req:trpc-inventory-1536 -->
+| `image.verifyScriptApi` | query | <!-- req:trpc-inventory-1537 -->
+| `image.verifySelection` | query | <!-- req:trpc-inventory-1538 -->
+| `image.verifyTools` | query | <!-- req:trpc-inventory-1539 -->
+| `image.verifyTransform` | query | <!-- req:trpc-inventory-1540 -->
+| `image.verifyTypeShape` | query | <!-- req:trpc-inventory-1541 -->
+| `image.videoFramesToLayers` | mutation | <!-- req:trpc-inventory-1542 -->
+| `image.warpPreview` | query | <!-- req:trpc-inventory-1543 -->
+| `image.webCompanionStatus` | query | <!-- req:trpc-inventory-1544 -->
+| `image.windowLevel` | mutation | <!-- req:trpc-inventory-1545 -->
+| `image.workspaceState` | query | <!-- req:trpc-inventory-1546 -->
+| `integrations.githubActionRun` | query | <!-- req:trpc-inventory-1547 -->
+| `integrations.githubActionRuns` | query | <!-- req:trpc-inventory-1548 -->
+| `integrations.githubActionsCaches` | query | <!-- req:trpc-inventory-1549 -->
+| `integrations.githubActionsPermissions` | query | <!-- req:trpc-inventory-1550 -->
+| `integrations.githubActionsSecrets` | query | <!-- req:trpc-inventory-1551 -->
+| `integrations.githubActionsUsage` | query | <!-- req:trpc-inventory-1552 -->
+| `integrations.githubActionsVariables` | query | <!-- req:trpc-inventory-1553 -->
+| `integrations.githubAddCollaborator` | mutation | <!-- req:trpc-inventory-1554 -->
+| `integrations.githubAddEmail` | mutation | <!-- req:trpc-inventory-1555 -->
+| `integrations.githubAddGpgKey` | mutation | <!-- req:trpc-inventory-1556 -->
+| `integrations.githubAddProjectDraft` | mutation | <!-- req:trpc-inventory-1557 -->
+| `integrations.githubAddProjectItem` | mutation | <!-- req:trpc-inventory-1558 -->
+| `integrations.githubAddSocialAccount` | mutation | <!-- req:trpc-inventory-1559 -->
+| `integrations.githubAddSshKey` | mutation | <!-- req:trpc-inventory-1560 -->
+| `integrations.githubAddSubIssue` | mutation | <!-- req:trpc-inventory-1561 -->
+| `integrations.githubAddTeamMember` | mutation | <!-- req:trpc-inventory-1562 -->
+| `integrations.githubAdvisories` | query | <!-- req:trpc-inventory-1563 -->
+| `integrations.githubApplySuggestion` | mutation | <!-- req:trpc-inventory-1564 -->
+| `integrations.githubArchiveProjectItem` | mutation | <!-- req:trpc-inventory-1565 -->
+| `integrations.githubAssignableUsers` | query | <!-- req:trpc-inventory-1566 -->
+| `integrations.githubAssignActors` | mutation | <!-- req:trpc-inventory-1567 -->
+| `integrations.githubBlockedUsers` | query | <!-- req:trpc-inventory-1568 -->
+| `integrations.githubBlockUser` | mutation | <!-- req:trpc-inventory-1569 -->
+| `integrations.githubBranches` | query | <!-- req:trpc-inventory-1570 -->
+| `integrations.githubBranchProtection` | query | <!-- req:trpc-inventory-1571 -->
+| `integrations.githubBranchPullRequest` | query | <!-- req:trpc-inventory-1572 -->
+| `integrations.githubBypassRequests` | query | <!-- req:trpc-inventory-1573 -->
+| `integrations.githubCancelWorkflowRun` | mutation | <!-- req:trpc-inventory-1574 -->
+| `integrations.githubCheckDetail` | query | <!-- req:trpc-inventory-1575 -->
+| `integrations.githubCherryPickCommit` | mutation | <!-- req:trpc-inventory-1576 -->
+| `integrations.githubCodeqlSetup` | query | <!-- req:trpc-inventory-1577 -->
+| `integrations.githubCodeSearch` | query | <!-- req:trpc-inventory-1578 -->
+| `integrations.githubCodespaceAction` | mutation | <!-- req:trpc-inventory-1579 -->
+| `integrations.githubCodespaceMachines` | query | <!-- req:trpc-inventory-1580 -->
+| `integrations.githubCodespaces` | query | <!-- req:trpc-inventory-1581 -->
+| `integrations.githubCodespaceSecrets` | query | <!-- req:trpc-inventory-1582 -->
+| `integrations.githubCollaborators` | query | <!-- req:trpc-inventory-1583 -->
+| `integrations.githubComment` | mutation | <!-- req:trpc-inventory-1584 -->
+| `integrations.githubCommentDiscussion` | mutation | <!-- req:trpc-inventory-1585 -->
+| `integrations.githubCommentGist` | mutation | <!-- req:trpc-inventory-1586 -->
+| `integrations.githubCommit` | query | <!-- req:trpc-inventory-1587 -->
+| `integrations.githubCommitComments` | query | <!-- req:trpc-inventory-1588 -->
+| `integrations.githubCommits` | query | <!-- req:trpc-inventory-1589 -->
+| `integrations.githubCompare` | query | <!-- req:trpc-inventory-1590 -->
+| `integrations.githubConvertIssueToDiscussion` | mutation | <!-- req:trpc-inventory-1591 -->
+| `integrations.githubConvertProjectDraft` | mutation | <!-- req:trpc-inventory-1592 -->
+| `integrations.githubCopilotOrgs` | query | <!-- req:trpc-inventory-1593 -->
+| `integrations.githubCopilotSeatAction` | mutation | <!-- req:trpc-inventory-1594 -->
+| `integrations.githubCopilotSeats` | query | <!-- req:trpc-inventory-1595 -->
+| `integrations.githubCopyProject` | mutation | <!-- req:trpc-inventory-1596 -->
+| `integrations.githubCreateAdvisory` | mutation | <!-- req:trpc-inventory-1597 -->
+| `integrations.githubCreateBranch` | mutation | <!-- req:trpc-inventory-1598 -->
+| `integrations.githubCreateCodespace` | mutation | <!-- req:trpc-inventory-1599 -->
+| `integrations.githubCreateCommitComment` | mutation | <!-- req:trpc-inventory-1600 -->
+| `integrations.githubCreateDeployKey` | mutation | <!-- req:trpc-inventory-1601 -->
+| `integrations.githubCreateDiscussion` | mutation | <!-- req:trpc-inventory-1602 -->
+| `integrations.githubCreateGist` | mutation | <!-- req:trpc-inventory-1603 -->
+| `integrations.githubCreateIssue` | mutation | <!-- req:trpc-inventory-1604 -->
+| `integrations.githubCreateLabel` | mutation | <!-- req:trpc-inventory-1605 -->
+| `integrations.githubCreateLinkedBranch` | mutation | <!-- req:trpc-inventory-1606 -->
+| `integrations.githubCreateMilestone` | mutation | <!-- req:trpc-inventory-1607 -->
+| `integrations.githubCreatePendingReview` | mutation | <!-- req:trpc-inventory-1608 -->
+| `integrations.githubCreateProject` | mutation | <!-- req:trpc-inventory-1609 -->
+| `integrations.githubCreateProjectField` | mutation | <!-- req:trpc-inventory-1610 -->
+| `integrations.githubCreateProjectStatusUpdate` | mutation | <!-- req:trpc-inventory-1611 -->
+| `integrations.githubCreatePullRequest` | mutation | <!-- req:trpc-inventory-1612 -->
+| `integrations.githubCreateRelease` | mutation | <!-- req:trpc-inventory-1613 -->
+| `integrations.githubCreateRepo` | mutation | <!-- req:trpc-inventory-1614 -->
+| `integrations.githubCreateRuleset` | mutation | <!-- req:trpc-inventory-1615 -->
+| `integrations.githubCreateSubIssue` | mutation | <!-- req:trpc-inventory-1616 -->
+| `integrations.githubCreateTag` | mutation | <!-- req:trpc-inventory-1617 -->
+| `integrations.githubCreateTeam` | mutation | <!-- req:trpc-inventory-1618 -->
+| `integrations.githubCreateWebhook` | mutation | <!-- req:trpc-inventory-1619 -->
+| `integrations.githubDeleteActionsCache` | mutation | <!-- req:trpc-inventory-1620 -->
+| `integrations.githubDeleteActionsSecret` | mutation | <!-- req:trpc-inventory-1621 -->
+| `integrations.githubDeleteActionsVariable` | mutation | <!-- req:trpc-inventory-1622 -->
+| `integrations.githubDeleteArtifact` | mutation | <!-- req:trpc-inventory-1623 -->
+| `integrations.githubDeleteBranch` | mutation | <!-- req:trpc-inventory-1624 -->
+| `integrations.githubDeleteCodespaceSecret` | mutation | <!-- req:trpc-inventory-1625 -->
+| `integrations.githubDeleteComment` | mutation | <!-- req:trpc-inventory-1626 -->
+| `integrations.githubDeleteDeployKey` | mutation | <!-- req:trpc-inventory-1627 -->
+| `integrations.githubDeleteDiscussionComment` | mutation | <!-- req:trpc-inventory-1628 -->
+| `integrations.githubDeleteEmail` | mutation | <!-- req:trpc-inventory-1629 -->
+| `integrations.githubDeleteEnvironment` | mutation | <!-- req:trpc-inventory-1630 -->
+| `integrations.githubDeleteFile` | mutation | <!-- req:trpc-inventory-1631 -->
+| `integrations.githubDeleteGist` | mutation | <!-- req:trpc-inventory-1632 -->
+| `integrations.githubDeleteGpgKey` | mutation | <!-- req:trpc-inventory-1633 -->
+| `integrations.githubDeleteInvitation` | mutation | <!-- req:trpc-inventory-1634 -->
+| `integrations.githubDeleteLabel` | mutation | <!-- req:trpc-inventory-1635 -->
+| `integrations.githubDeleteMilestone` | mutation | <!-- req:trpc-inventory-1636 -->
+| `integrations.githubDeleteNotificationSubscription` | mutation | <!-- req:trpc-inventory-1637 -->
+| `integrations.githubDeletePackage` | mutation | <!-- req:trpc-inventory-1638 -->
+| `integrations.githubDeletePackageVersion` | mutation | <!-- req:trpc-inventory-1639 -->
+| `integrations.githubDeletePages` | mutation | <!-- req:trpc-inventory-1640 -->
+| `integrations.githubDeletePendingReview` | mutation | <!-- req:trpc-inventory-1641 -->
+| `integrations.githubDeleteProject` | mutation | <!-- req:trpc-inventory-1642 -->
+| `integrations.githubDeleteProjectField` | mutation | <!-- req:trpc-inventory-1643 -->
+| `integrations.githubDeleteProjectItem` | mutation | <!-- req:trpc-inventory-1644 -->
+| `integrations.githubDeleteProjectStatusUpdate` | mutation | <!-- req:trpc-inventory-1645 -->
+| `integrations.githubDeleteProjectWorkflow` | mutation | <!-- req:trpc-inventory-1646 -->
+| `integrations.githubDeleteRelease` | mutation | <!-- req:trpc-inventory-1647 -->
+| `integrations.githubDeleteReleaseAsset` | mutation | <!-- req:trpc-inventory-1648 -->
+| `integrations.githubDeleteRepo` | mutation | <!-- req:trpc-inventory-1649 -->
+| `integrations.githubDeleteRepoSubscription` | mutation | <!-- req:trpc-inventory-1650 -->
+| `integrations.githubDeleteReviewComment` | mutation | <!-- req:trpc-inventory-1651 -->
+| `integrations.githubDeleteRuleset` | mutation | <!-- req:trpc-inventory-1652 -->
+| `integrations.githubDeleteSocialAccount` | mutation | <!-- req:trpc-inventory-1653 -->
+| `integrations.githubDeleteSshKey` | mutation | <!-- req:trpc-inventory-1654 -->
+| `integrations.githubDeleteTag` | mutation | <!-- req:trpc-inventory-1655 -->
+| `integrations.githubDeleteTeam` | mutation | <!-- req:trpc-inventory-1656 -->
+| `integrations.githubDeleteWebhook` | mutation | <!-- req:trpc-inventory-1657 -->
+| `integrations.githubDeleteWorkflowRun` | mutation | <!-- req:trpc-inventory-1658 -->
+| `integrations.githubDependabotConfig` | query | <!-- req:trpc-inventory-1659 -->
+| `integrations.githubDependabotCreateFixPr` | mutation | <!-- req:trpc-inventory-1660 -->
+| `integrations.githubDependencyGraph` | query | <!-- req:trpc-inventory-1661 -->
+| `integrations.githubDependencyReview` | query | <!-- req:trpc-inventory-1662 -->
+| `integrations.githubDeployKeys` | query | <!-- req:trpc-inventory-1663 -->
+| `integrations.githubDiscussion` | query | <!-- req:trpc-inventory-1664 -->
+| `integrations.githubDiscussionLabelOptions` | query | <!-- req:trpc-inventory-1665 -->
+| `integrations.githubDiscussionPollVote` | mutation | <!-- req:trpc-inventory-1666 -->
+| `integrations.githubDiscussionReaction` | mutation | <!-- req:trpc-inventory-1667 -->
+| `integrations.githubDiscussions` | query | <!-- req:trpc-inventory-1668 -->
+| `integrations.githubDiscussionState` | mutation | <!-- req:trpc-inventory-1669 -->
+| `integrations.githubDiscussionUpvote` | mutation | <!-- req:trpc-inventory-1670 -->
+| `integrations.githubDismissSecurityAlert` | mutation | <!-- req:trpc-inventory-1671 -->
+| `integrations.githubDispatchWorkflow` | mutation | <!-- req:trpc-inventory-1672 -->
+| `integrations.githubDownloadArtifact` | mutation | <!-- req:trpc-inventory-1673 -->
+| `integrations.githubDownloadReleaseAsset` | mutation | <!-- req:trpc-inventory-1674 -->
+| `integrations.githubEmails` | query | <!-- req:trpc-inventory-1675 -->
+| `integrations.githubEnvironments` | query | <!-- req:trpc-inventory-1676 -->
+| `integrations.githubExplore` | query | <!-- req:trpc-inventory-1677 -->
+| `integrations.githubFileBlame` | query | <!-- req:trpc-inventory-1678 -->
+| `integrations.githubFilePreviewBytes` | query | <!-- req:trpc-inventory-1679 -->
+| `integrations.githubFollowers` | query | <!-- req:trpc-inventory-1680 -->
+| `integrations.githubFollowing` | query | <!-- req:trpc-inventory-1681 -->
+| `integrations.githubForkGist` | mutation | <!-- req:trpc-inventory-1682 -->
+| `integrations.githubForkRepo` | mutation | <!-- req:trpc-inventory-1683 -->
+| `integrations.githubGenerateReleaseNotes` | mutation | <!-- req:trpc-inventory-1684 -->
+| `integrations.githubGist` | query | <!-- req:trpc-inventory-1685 -->
+| `integrations.githubGists` | query | <!-- req:trpc-inventory-1686 -->
+| `integrations.githubGlobalSearch` | query | <!-- req:trpc-inventory-1687 -->
+| `integrations.githubGpgKeys` | query | <!-- req:trpc-inventory-1688 -->
+| `integrations.githubImportRepository` | mutation | <!-- req:trpc-inventory-1689 -->
+| `integrations.githubInsights` | query | <!-- req:trpc-inventory-1690 -->
+| `integrations.githubInteractionLimits` | query | <!-- req:trpc-inventory-1691 -->
+| `integrations.githubIssue` | query | <!-- req:trpc-inventory-1692 -->
+| `integrations.githubIssueDependencies` | query | <!-- req:trpc-inventory-1693 -->
+| `integrations.githubIssueRelations` | query | <!-- req:trpc-inventory-1694 -->
+| `integrations.githubIssues` | query | <!-- req:trpc-inventory-1695 -->
+| `integrations.githubJobAnnotations` | query | <!-- req:trpc-inventory-1696 -->
+| `integrations.githubJobLogs` | query | <!-- req:trpc-inventory-1697 -->
+| `integrations.githubLabels` | query | <!-- req:trpc-inventory-1698 -->
+| `integrations.githubLinkProjectRepository` | mutation | <!-- req:trpc-inventory-1699 -->
+| `integrations.githubMarkAllNotificationsRead` | mutation | <!-- req:trpc-inventory-1700 -->
+| `integrations.githubMarkDiscussionAnswer` | mutation | <!-- req:trpc-inventory-1701 -->
+| `integrations.githubMarketplace` | query | <!-- req:trpc-inventory-1702 -->
+| `integrations.githubMarkNotificationDone` | mutation | <!-- req:trpc-inventory-1703 -->
+| `integrations.githubMarkNotificationRead` | mutation | <!-- req:trpc-inventory-1704 -->
+| `integrations.githubMergePullRequest` | mutation | <!-- req:trpc-inventory-1705 -->
+| `integrations.githubMilestones` | query | <!-- req:trpc-inventory-1706 -->
+| `integrations.githubMinimizeComment` | mutation | <!-- req:trpc-inventory-1707 -->
+| `integrations.githubNotifications` | query | <!-- req:trpc-inventory-1708 -->
+| `integrations.githubNotificationSubscription` | query | <!-- req:trpc-inventory-1709 -->
+| `integrations.githubOrg` | query | <!-- req:trpc-inventory-1710 -->
+| `integrations.githubOrgAuditLog` | query | <!-- req:trpc-inventory-1711 -->
+| `integrations.githubOrgMemberRole` | mutation | <!-- req:trpc-inventory-1712 -->
+| `integrations.githubOrgs` | query | <!-- req:trpc-inventory-1713 -->
+| `integrations.githubOrgSettings` | query | <!-- req:trpc-inventory-1714 -->
+| `integrations.githubPackage` | query | <!-- req:trpc-inventory-1715 -->
+| `integrations.githubPackages` | query | <!-- req:trpc-inventory-1716 -->
+| `integrations.githubPackageVersions` | query | <!-- req:trpc-inventory-1717 -->
+| `integrations.githubPages` | query | <!-- req:trpc-inventory-1718 -->
+| `integrations.githubPendingDeployments` | query | <!-- req:trpc-inventory-1719 -->
+| `integrations.githubPingWebhook` | mutation | <!-- req:trpc-inventory-1720 -->
+| `integrations.githubProfile` | query | <!-- req:trpc-inventory-1721 -->
+| `integrations.githubProject` | query | <!-- req:trpc-inventory-1722 -->
+| `integrations.githubProjects` | query | <!-- req:trpc-inventory-1723 -->
+| `integrations.githubPrProjects` | query | <!-- req:trpc-inventory-1724 -->
+| `integrations.githubPrSetFileViewed` | mutation | <!-- req:trpc-inventory-1725 -->
+| `integrations.githubPrSetProject` | mutation | <!-- req:trpc-inventory-1726 -->
+| `integrations.githubPrViewedFiles` | query | <!-- req:trpc-inventory-1727 -->
+| `integrations.githubPullRequest` | query | <!-- req:trpc-inventory-1728 -->
+| `integrations.githubPullRequestReadiness` | query | <!-- req:trpc-inventory-1729 -->
+| `integrations.githubPullRequests` | query | <!-- req:trpc-inventory-1730 -->
+| `integrations.githubRateLimit` | query | <!-- req:trpc-inventory-1731 -->
+| `integrations.githubReactCommitComment` | mutation | <!-- req:trpc-inventory-1732 -->
+| `integrations.githubReactions` | query | <!-- req:trpc-inventory-1733 -->
+| `integrations.githubRedeliverWebhook` | mutation | <!-- req:trpc-inventory-1734 -->
+| `integrations.githubRelease` | query | <!-- req:trpc-inventory-1735 -->
+| `integrations.githubReleases` | query | <!-- req:trpc-inventory-1736 -->
+| `integrations.githubRemoveCollaborator` | mutation | <!-- req:trpc-inventory-1737 -->
+| `integrations.githubRemoveOrgMember` | mutation | <!-- req:trpc-inventory-1738 -->
+| `integrations.githubRemoveSubIssue` | mutation | <!-- req:trpc-inventory-1739 -->
+| `integrations.githubRemoveTeamMember` | mutation | <!-- req:trpc-inventory-1740 -->
+| `integrations.githubRemoveTeamRepo` | mutation | <!-- req:trpc-inventory-1741 -->
+| `integrations.githubRenameBranch` | mutation | <!-- req:trpc-inventory-1742 -->
+| `integrations.githubRenameFile` | mutation | <!-- req:trpc-inventory-1743 -->
+| `integrations.githubReplyReviewComment` | mutation | <!-- req:trpc-inventory-1744 -->
+| `integrations.githubRepo` | query | <!-- req:trpc-inventory-1745 -->
+| `integrations.githubRepoArchive` | mutation | <!-- req:trpc-inventory-1746 -->
+| `integrations.githubRepoContents` | query | <!-- req:trpc-inventory-1747 -->
+| `integrations.githubRepoHome` | query | <!-- req:trpc-inventory-1748 -->
+| `integrations.githubRepoMeta` | query | <!-- req:trpc-inventory-1749 -->
+| `integrations.githubRepos` | query | <!-- req:trpc-inventory-1750 -->
+| `integrations.githubRepoSettings` | query | <!-- req:trpc-inventory-1751 -->
+| `integrations.githubRepoSocial` | query | <!-- req:trpc-inventory-1752 -->
+| `integrations.githubRepoSubscription` | query | <!-- req:trpc-inventory-1753 -->
+| `integrations.githubRequestAdvisoryCve` | mutation | <!-- req:trpc-inventory-1754 -->
+| `integrations.githubRequestCopilotReview` | mutation | <!-- req:trpc-inventory-1755 -->
+| `integrations.githubRequestPagesBuild` | mutation | <!-- req:trpc-inventory-1756 -->
+| `integrations.githubRequestReviewers` | mutation | <!-- req:trpc-inventory-1757 -->
+| `integrations.githubRerunCheck` | mutation | <!-- req:trpc-inventory-1758 -->
+| `integrations.githubRerunWorkflowRun` | mutation | <!-- req:trpc-inventory-1759 -->
+| `integrations.githubResolveReviewThread` | mutation | <!-- req:trpc-inventory-1760 -->
+| `integrations.githubRestorePackage` | mutation | <!-- req:trpc-inventory-1761 -->
+| `integrations.githubRestorePackageVersion` | mutation | <!-- req:trpc-inventory-1762 -->
+| `integrations.githubRevertCommit` | mutation | <!-- req:trpc-inventory-1763 -->
+| `integrations.githubReviewBypassRequest` | mutation | <!-- req:trpc-inventory-1764 -->
+| `integrations.githubReviewCommentReaction` | mutation | <!-- req:trpc-inventory-1765 -->
+| `integrations.githubReviewComments` | query | <!-- req:trpc-inventory-1766 -->
+| `integrations.githubReviewPendingDeployments` | mutation | <!-- req:trpc-inventory-1767 -->
+| `integrations.githubRuleset` | query | <!-- req:trpc-inventory-1768 -->
+| `integrations.githubRulesets` | query | <!-- req:trpc-inventory-1769 -->
+| `integrations.githubRunArtifacts` | query | <!-- req:trpc-inventory-1770 -->
+| `integrations.githubRunners` | query | <!-- req:trpc-inventory-1771 -->
+| `integrations.githubSaveDependabotConfig` | mutation | <!-- req:trpc-inventory-1772 -->
+| `integrations.githubSaveSecurityPolicy` | mutation | <!-- req:trpc-inventory-1773 -->
+| `integrations.githubSaveWorkflowFile` | mutation | <!-- req:trpc-inventory-1774 -->
+| `integrations.githubSearch` | query | <!-- req:trpc-inventory-1775 -->
+| `integrations.githubSecurityAlerts` | query | <!-- req:trpc-inventory-1776 -->
+| `integrations.githubSecurityPolicy` | query | <!-- req:trpc-inventory-1777 -->
+| `integrations.githubSessions` | query | <!-- req:trpc-inventory-1778 -->
+| `integrations.githubSetActionsPermissions` | mutation | <!-- req:trpc-inventory-1779 -->
+| `integrations.githubSetActionsSecret` | mutation | <!-- req:trpc-inventory-1780 -->
+| `integrations.githubSetActionsVariable` | mutation | <!-- req:trpc-inventory-1781 -->
+| `integrations.githubSetAssignees` | mutation | <!-- req:trpc-inventory-1782 -->
+| `integrations.githubSetCodespaceSecret` | mutation | <!-- req:trpc-inventory-1783 -->
+| `integrations.githubSetDiscussionLabels` | mutation | <!-- req:trpc-inventory-1784 -->
+| `integrations.githubSetFollowing` | mutation | <!-- req:trpc-inventory-1785 -->
+| `integrations.githubSetInteractionLimits` | mutation | <!-- req:trpc-inventory-1786 -->
+| `integrations.githubSetIssueDependency` | mutation | <!-- req:trpc-inventory-1787 -->
+| `integrations.githubSetIssuePinned` | mutation | <!-- req:trpc-inventory-1788 -->
+| `integrations.githubSetIssueType` | mutation | <!-- req:trpc-inventory-1789 -->
+| `integrations.githubSetNotificationSubscription` | mutation | <!-- req:trpc-inventory-1790 -->
+| `integrations.githubSetOrgActionsPermissions` | mutation | <!-- req:trpc-inventory-1791 -->
+| `integrations.githubSetOrgAllowedActions` | mutation | <!-- req:trpc-inventory-1792 -->
+| `integrations.githubSetOrgWorkflowPermissions` | mutation | <!-- req:trpc-inventory-1793 -->
+| `integrations.githubSetPrimaryEmailVisibility` | mutation | <!-- req:trpc-inventory-1794 -->
+| `integrations.githubSetPrivateVulnerabilityReporting` | mutation | <!-- req:trpc-inventory-1795 -->
+| `integrations.githubSetProjectItemField` | mutation | <!-- req:trpc-inventory-1796 -->
+| `integrations.githubSetPullDraft` | mutation | <!-- req:trpc-inventory-1797 -->
+| `integrations.githubSetPullHeadBranch` | mutation | <!-- req:trpc-inventory-1798 -->
+| `integrations.githubSetPullRequestAutoMerge` | mutation | <!-- req:trpc-inventory-1799 -->
+| `integrations.githubSetPullRequestMergeQueue` | mutation | <!-- req:trpc-inventory-1800 -->
+| `integrations.githubSetReaction` | mutation | <!-- req:trpc-inventory-1801 -->
+| `integrations.githubSetRepoSubscription` | mutation | <!-- req:trpc-inventory-1802 -->
+| `integrations.githubSetStarred` | mutation | <!-- req:trpc-inventory-1803 -->
+| `integrations.githubSetTeamRepo` | mutation | <!-- req:trpc-inventory-1804 -->
+| `integrations.githubSetThreadLabels` | mutation | <!-- req:trpc-inventory-1805 -->
+| `integrations.githubSetThreadLocked` | mutation | <!-- req:trpc-inventory-1806 -->
+| `integrations.githubSetThreadMilestone` | mutation | <!-- req:trpc-inventory-1807 -->
+| `integrations.githubSetWatching` | mutation | <!-- req:trpc-inventory-1808 -->
+| `integrations.githubSetWorkflowPermissions` | mutation | <!-- req:trpc-inventory-1809 -->
+| `integrations.githubSetWorkflowState` | mutation | <!-- req:trpc-inventory-1810 -->
+| `integrations.githubSocialAccounts` | query | <!-- req:trpc-inventory-1811 -->
+| `integrations.githubSponsors` | query | <!-- req:trpc-inventory-1812 -->
+| `integrations.githubSshKeys` | query | <!-- req:trpc-inventory-1813 -->
+| `integrations.githubStarGist` | mutation | <!-- req:trpc-inventory-1814 -->
+| `integrations.githubStarred` | query | <!-- req:trpc-inventory-1815 -->
+| `integrations.githubStarterWorkflows` | query | <!-- req:trpc-inventory-1816 -->
+| `integrations.githubSubmitPendingReview` | mutation | <!-- req:trpc-inventory-1817 -->
+| `integrations.githubSubmitReview` | mutation | <!-- req:trpc-inventory-1818 -->
+| `integrations.githubSuggestedActors` | query | <!-- req:trpc-inventory-1819 -->
+| `integrations.githubTags` | query | <!-- req:trpc-inventory-1820 -->
+| `integrations.githubTeamMembers` | query | <!-- req:trpc-inventory-1821 -->
+| `integrations.githubTeamRepos` | query | <!-- req:trpc-inventory-1822 -->
+| `integrations.githubTemplates` | query | <!-- req:trpc-inventory-1823 -->
+| `integrations.githubThreadSearch` | query | <!-- req:trpc-inventory-1824 -->
+| `integrations.githubThreadTimeline` | query | <!-- req:trpc-inventory-1825 -->
+| `integrations.githubTopics` | query | <!-- req:trpc-inventory-1826 -->
+| `integrations.githubTransferIssue` | mutation | <!-- req:trpc-inventory-1827 -->
+| `integrations.githubTransferRepo` | mutation | <!-- req:trpc-inventory-1828 -->
+| `integrations.githubUnblockUser` | mutation | <!-- req:trpc-inventory-1829 -->
+| `integrations.githubUnminimizeComment` | mutation | <!-- req:trpc-inventory-1830 -->
+| `integrations.githubUnreadNotificationCount` | query | <!-- req:trpc-inventory-1831 -->
+| `integrations.githubUnresolveReviewThread` | mutation | <!-- req:trpc-inventory-1832 -->
+| `integrations.githubUpdateAdvisory` | mutation | <!-- req:trpc-inventory-1833 -->
+| `integrations.githubUpdateBranchProtection` | mutation | <!-- req:trpc-inventory-1834 -->
+| `integrations.githubUpdateCodeqlSetup` | mutation | <!-- req:trpc-inventory-1835 -->
+| `integrations.githubUpdateCodespace` | mutation | <!-- req:trpc-inventory-1836 -->
+| `integrations.githubUpdateComment` | mutation | <!-- req:trpc-inventory-1837 -->
+| `integrations.githubUpdateDiscussion` | mutation | <!-- req:trpc-inventory-1838 -->
+| `integrations.githubUpdateDiscussionComment` | mutation | <!-- req:trpc-inventory-1839 -->
+| `integrations.githubUpdateGist` | mutation | <!-- req:trpc-inventory-1840 -->
+| `integrations.githubUpdateInvitation` | mutation | <!-- req:trpc-inventory-1841 -->
+| `integrations.githubUpdateIssue` | mutation | <!-- req:trpc-inventory-1842 -->
+| `integrations.githubUpdateLabel` | mutation | <!-- req:trpc-inventory-1843 -->
+| `integrations.githubUpdateMilestone` | mutation | <!-- req:trpc-inventory-1844 -->
+| `integrations.githubUpdateOrgSettings` | mutation | <!-- req:trpc-inventory-1845 -->
+| `integrations.githubUpdateProject` | mutation | <!-- req:trpc-inventory-1846 -->
+| `integrations.githubUpdateProjectDraft` | mutation | <!-- req:trpc-inventory-1847 -->
+| `integrations.githubUpdateProjectField` | mutation | <!-- req:trpc-inventory-1848 -->
+| `integrations.githubUpdatePullRequest` | mutation | <!-- req:trpc-inventory-1849 -->
+| `integrations.githubUpdatePullRequestBranch` | mutation | <!-- req:trpc-inventory-1850 -->
+| `integrations.githubUpdateRelease` | mutation | <!-- req:trpc-inventory-1851 -->
+| `integrations.githubUpdateRepoAbout` | mutation | <!-- req:trpc-inventory-1852 -->
+| `integrations.githubUpdateRepoSettings` | mutation | <!-- req:trpc-inventory-1853 -->
+| `integrations.githubUpdateReviewComment` | mutation | <!-- req:trpc-inventory-1854 -->
+| `integrations.githubUpdateRulesetEnforcement` | mutation | <!-- req:trpc-inventory-1855 -->
+| `integrations.githubUpdateTeam` | mutation | <!-- req:trpc-inventory-1856 -->
+| `integrations.githubUpdateTopics` | mutation | <!-- req:trpc-inventory-1857 -->
+| `integrations.githubUpdateWebhook` | mutation | <!-- req:trpc-inventory-1858 -->
+| `integrations.githubUploadFile` | mutation | <!-- req:trpc-inventory-1859 -->
+| `integrations.githubUpsertEnvironment` | mutation | <!-- req:trpc-inventory-1860 -->
+| `integrations.githubUpsertPages` | mutation | <!-- req:trpc-inventory-1861 -->
+| `integrations.githubViewer` | query | <!-- req:trpc-inventory-1862 -->
+| `integrations.githubWatching` | query | <!-- req:trpc-inventory-1863 -->
+| `integrations.githubWebhookDeliveries` | query | <!-- req:trpc-inventory-1864 -->
+| `integrations.githubWebhooks` | query | <!-- req:trpc-inventory-1865 -->
+| `integrations.githubWiki` | query | <!-- req:trpc-inventory-1866 -->
+| `integrations.githubWikiDeletePage` | mutation | <!-- req:trpc-inventory-1867 -->
+| `integrations.githubWikiHistory` | query | <!-- req:trpc-inventory-1868 -->
+| `integrations.githubWikiPage` | query | <!-- req:trpc-inventory-1869 -->
+| `integrations.githubWikiSavePage` | mutation | <!-- req:trpc-inventory-1870 -->
+| `integrations.githubWikiSearch` | query | <!-- req:trpc-inventory-1871 -->
+| `integrations.githubWorkflowDispatchInputs` | query | <!-- req:trpc-inventory-1872 -->
+| `integrations.githubWorkflowFile` | query | <!-- req:trpc-inventory-1873 -->
+| `integrations.githubWorkflows` | query | <!-- req:trpc-inventory-1874 -->
+| `integrations.githubWriteFile` | mutation | <!-- req:trpc-inventory-1875 -->
+| `integrations.googleDriveFiles` | query | <!-- req:trpc-inventory-1876 -->
+| `integrations.status` | query | <!-- req:trpc-inventory-1877 -->
+| `keychain.hibp.range` | query | <!-- req:trpc-inventory-1878 -->
+| `keychain.items.bulkCreate` | mutation | <!-- req:trpc-inventory-1879 -->
+| `keychain.items.create` | mutation | <!-- req:trpc-inventory-1880 -->
+| `keychain.items.deleteForever` | mutation | <!-- req:trpc-inventory-1881 -->
+| `keychain.items.emptyTrash` | mutation | <!-- req:trpc-inventory-1882 -->
+| `keychain.items.list` | query | <!-- req:trpc-inventory-1883 -->
+| `keychain.items.restore` | mutation | <!-- req:trpc-inventory-1884 -->
+| `keychain.items.trash` | mutation | <!-- req:trpc-inventory-1885 -->
+| `keychain.items.update` | mutation | <!-- req:trpc-inventory-1886 -->
+| `keychain.serviceKeys.list` | query | <!-- req:trpc-inventory-1887 -->
+| `keychain.serviceKeys.remove` | mutation | <!-- req:trpc-inventory-1888 -->
+| `keychain.serviceKeys.scrobbleAuthFinish` | mutation | <!-- req:trpc-inventory-1889 -->
+| `keychain.serviceKeys.scrobbleAuthStart` | mutation | <!-- req:trpc-inventory-1890 -->
+| `keychain.serviceKeys.set` | mutation | <!-- req:trpc-inventory-1891 -->
+| `keychain.serviceKeys.test` | mutation | <!-- req:trpc-inventory-1892 -->
+| `keychain.shares.create` | mutation | <!-- req:trpc-inventory-1893 -->
+| `keychain.shares.list` | query | <!-- req:trpc-inventory-1894 -->
+| `keychain.shares.redeem` | mutation | <!-- req:trpc-inventory-1895 -->
+| `keychain.shares.revoke` | mutation | <!-- req:trpc-inventory-1896 -->
+| `keychain.vault.create` | mutation | <!-- req:trpc-inventory-1897 -->
+| `keychain.vault.delete` | mutation | <!-- req:trpc-inventory-1898 -->
+| `keychain.vault.get` | query | <!-- req:trpc-inventory-1899 -->
+| `keychain.vault.updateWrapped` | mutation | <!-- req:trpc-inventory-1900 -->
+| `kicad.board.addVia` | mutation | <!-- req:trpc-inventory-1901 -->
+| `kicad.board.addZone` | mutation | <!-- req:trpc-inventory-1902 -->
+| `kicad.board.create` | mutation | <!-- req:trpc-inventory-1903 -->
+| `kicad.board.drc` | mutation | <!-- req:trpc-inventory-1904 -->
+| `kicad.board.footprints` | query | <!-- req:trpc-inventory-1905 -->
+| `kicad.board.fromSchematic` | mutation | <!-- req:trpc-inventory-1906 -->
+| `kicad.board.parse` | mutation | <!-- req:trpc-inventory-1907 -->
+| `kicad.board.placeFootprint` | mutation | <!-- req:trpc-inventory-1908 -->
+| `kicad.board.ratsnest` | mutation | <!-- req:trpc-inventory-1909 -->
+| `kicad.board.route` | mutation | <!-- req:trpc-inventory-1910 -->
+| `kicad.board.serialize` | mutation | <!-- req:trpc-inventory-1911 -->
+| `kicad.board.updateFromSchematic` | mutation | <!-- req:trpc-inventory-1912 -->
+| `kicad.boardSync.applyForward` | mutation | <!-- req:trpc-inventory-1913 -->
+| `kicad.boardSync.backAnnotate` | mutation | <!-- req:trpc-inventory-1914 -->
+| `kicad.boardSync.crossProbe` | mutation | <!-- req:trpc-inventory-1915 -->
+| `kicad.boardSync.planForward` | mutation | <!-- req:trpc-inventory-1916 -->
+| `kicad.calculator.attenuator` | mutation | <!-- req:trpc-inventory-1917 -->
+| `kicad.calculator.boardProperties` | mutation | <!-- req:trpc-inventory-1918 -->
+| `kicad.calculator.chipLandPattern` | mutation | <!-- req:trpc-inventory-1919 -->
+| `kicad.calculator.coax` | mutation | <!-- req:trpc-inventory-1920 -->
+| `kicad.calculator.coplanarWaveguide` | mutation | <!-- req:trpc-inventory-1921 -->
+| `kicad.calculator.electricalSpacing` | mutation | <!-- req:trpc-inventory-1922 -->
+| `kicad.calculator.eSeriesFinder` | mutation | <!-- req:trpc-inventory-1923 -->
+| `kicad.calculator.fixedRegulator` | mutation | <!-- req:trpc-inventory-1924 -->
+| `kicad.calculator.microstrip` | mutation | <!-- req:trpc-inventory-1925 -->
+| `kicad.calculator.rectangularWaveguide` | mutation | <!-- req:trpc-inventory-1926 -->
+| `kicad.calculator.reflection` | mutation | <!-- req:trpc-inventory-1927 -->
+| `kicad.calculator.regulatorDivider` | mutation | <!-- req:trpc-inventory-1928 -->
+| `kicad.calculator.resistorColourDecode` | mutation | <!-- req:trpc-inventory-1929 -->
+| `kicad.calculator.resistorColourEncode` | mutation | <!-- req:trpc-inventory-1930 -->
+| `kicad.calculator.rfConversions` | mutation | <!-- req:trpc-inventory-1931 -->
+| `kicad.calculator.stripline` | mutation | <!-- req:trpc-inventory-1932 -->
+| `kicad.calculator.trackCurrentCapacity` | mutation | <!-- req:trpc-inventory-1933 -->
+| `kicad.calculator.trackWidth` | mutation | <!-- req:trpc-inventory-1934 -->
+| `kicad.calculator.twistedPair` | mutation | <!-- req:trpc-inventory-1935 -->
+| `kicad.calculator.via` | mutation | <!-- req:trpc-inventory-1936 -->
+| `kicad.customisation.announce` | query | <!-- req:trpc-inventory-1937 -->
+| `kicad.customisation.commands` | query | <!-- req:trpc-inventory-1938 -->
+| `kicad.customisation.contextActions` | query | <!-- req:trpc-inventory-1939 -->
+| `kicad.customisation.defaultPreferences` | query | <!-- req:trpc-inventory-1940 -->
+| `kicad.customisation.formatMeasurement` | query | <!-- req:trpc-inventory-1941 -->
+| `kicad.customisation.helpSearch` | query | <!-- req:trpc-inventory-1942 -->
+| `kicad.customisation.keymap` | query | <!-- req:trpc-inventory-1943 -->
+| `kicad.customisation.normalizePreferences` | mutation | <!-- req:trpc-inventory-1944 -->
+| `kicad.customisation.omnibarSearch` | query | <!-- req:trpc-inventory-1945 -->
+| `kicad.customisation.parseMeasurement` | query | <!-- req:trpc-inventory-1946 -->
+| `kicad.customisation.themeContrast` | query | <!-- req:trpc-inventory-1947 -->
+| `kicad.customisation.themes` | query | <!-- req:trpc-inventory-1948 -->
+| `kicad.customisation.validateBinding` | query | <!-- req:trpc-inventory-1949 -->
+| `kicad.designBlocks.cleanup` | mutation | <!-- req:trpc-inventory-1950 -->
+| `kicad.designBlocks.create` | mutation | <!-- req:trpc-inventory-1951 -->
+| `kicad.designBlocks.gridAlignment` | mutation | <!-- req:trpc-inventory-1952 -->
+| `kicad.designBlocks.library` | mutation | <!-- req:trpc-inventory-1953 -->
+| `kicad.designBlocks.place` | mutation | <!-- req:trpc-inventory-1954 -->
+| `kicad.files.defaultWorksheet` | query | <!-- req:trpc-inventory-1955 -->
+| `kicad.files.paperSizes` | query | <!-- req:trpc-inventory-1956 -->
+| `kicad.files.parseDesignRules` | mutation | <!-- req:trpc-inventory-1957 -->
+| `kicad.files.parseFootprint` | mutation | <!-- req:trpc-inventory-1958 -->
+| `kicad.files.parsePrettyLibrary` | mutation | <!-- req:trpc-inventory-1959 -->
+| `kicad.files.parseSymbolLibrary` | mutation | <!-- req:trpc-inventory-1960 -->
+| `kicad.files.parseTitleBlock` | mutation | <!-- req:trpc-inventory-1961 -->
+| `kicad.files.parseWorksheet` | mutation | <!-- req:trpc-inventory-1962 -->
+| `kicad.files.serializeDesignRules` | mutation | <!-- req:trpc-inventory-1963 -->
+| `kicad.files.serializeFootprint` | mutation | <!-- req:trpc-inventory-1964 -->
+| `kicad.files.serializePrettyLibrary` | mutation | <!-- req:trpc-inventory-1965 -->
+| `kicad.files.serializeSymbolLibrary` | mutation | <!-- req:trpc-inventory-1966 -->
+| `kicad.files.serializeTitleBlock` | mutation | <!-- req:trpc-inventory-1967 -->
+| `kicad.files.serializeWorksheet` | mutation | <!-- req:trpc-inventory-1968 -->
+| `kicad.footprint.applyPadTable` | mutation | <!-- req:trpc-inventory-1969 -->
+| `kicad.footprint.ballMap` | query | <!-- req:trpc-inventory-1970 -->
+| `kicad.footprint.bounds` | query | <!-- req:trpc-inventory-1971 -->
+| `kicad.footprint.check` | query | <!-- req:trpc-inventory-1972 -->
+| `kicad.footprint.copyToLibrary` | mutation | <!-- req:trpc-inventory-1973 -->
+| `kicad.footprint.courtyard` | mutation | <!-- req:trpc-inventory-1974 -->
+| `kicad.footprint.create` | mutation | <!-- req:trpc-inventory-1975 -->
+| `kicad.footprint.depopulate` | mutation | <!-- req:trpc-inventory-1976 -->
+| `kicad.footprint.exportFootprint` | query | <!-- req:trpc-inventory-1977 -->
+| `kicad.footprint.exportLibrary` | query | <!-- req:trpc-inventory-1978 -->
+| `kicad.footprint.importFootprint` | mutation | <!-- req:trpc-inventory-1979 -->
+| `kicad.footprint.importFromBoard` | mutation | <!-- req:trpc-inventory-1980 -->
+| `kicad.footprint.importLibrary` | mutation | <!-- req:trpc-inventory-1981 -->
+| `kicad.footprint.ipc7351Name` | query | <!-- req:trpc-inventory-1982 -->
+| `kicad.footprint.padArray` | mutation | <!-- req:trpc-inventory-1983 -->
+| `kicad.footprint.padTable` | query | <!-- req:trpc-inventory-1984 -->
+| `kicad.footprint.pinPadMapping` | query | <!-- req:trpc-inventory-1985 -->
+| `kicad.footprint.polarity` | mutation | <!-- req:trpc-inventory-1986 -->
+| `kicad.footprint.search` | query | <!-- req:trpc-inventory-1987 -->
+| `kicad.footprint.silkscreen` | mutation | <!-- req:trpc-inventory-1988 -->
+| `kicad.footprint.tree` | query | <!-- req:trpc-inventory-1989 -->
+| `kicad.footprint.wizard` | mutation | <!-- req:trpc-inventory-1990 -->
+| `kicad.graphics.add` | mutation | <!-- req:trpc-inventory-1991 -->
+| `kicad.graphics.barcode` | query | <!-- req:trpc-inventory-1992 -->
+| `kicad.graphics.catalogue` | query | <!-- req:trpc-inventory-1993 -->
+| `kicad.graphics.convertToOutline` | mutation | <!-- req:trpc-inventory-1994 -->
+| `kicad.graphics.create` | mutation | <!-- req:trpc-inventory-1995 -->
+| `kicad.graphics.dimension` | query | <!-- req:trpc-inventory-1996 -->
+| `kicad.graphics.origins` | mutation | <!-- req:trpc-inventory-1997 -->
+| `kicad.graphics.outline` | query | <!-- req:trpc-inventory-1998 -->
+| `kicad.graphics.outlineFromDxf` | mutation | <!-- req:trpc-inventory-1999 -->
+| `kicad.graphics.outlineFromFootprint` | mutation | <!-- req:trpc-inventory-2000 -->
+| `kicad.graphics.table` | mutation | <!-- req:trpc-inventory-2001 -->
+| `kicad.libraries.addFromSource` | mutation | <!-- req:trpc-inventory-2002 -->
+| `kicad.libraries.applyPackage` | mutation | <!-- req:trpc-inventory-2003 -->
+| `kicad.libraries.catalogue` | query | <!-- req:trpc-inventory-2004 -->
+| `kicad.libraries.checkUpdates` | query | <!-- req:trpc-inventory-2005 -->
+| `kicad.libraries.embed` | query | <!-- req:trpc-inventory-2006 -->
+| `kicad.libraries.fetchRepository` | mutation | <!-- req:trpc-inventory-2007 -->
+| `kicad.libraries.fetchSymbolLibrary` | mutation | <!-- req:trpc-inventory-2008 -->
+| `kicad.libraries.integrity` | query | <!-- req:trpc-inventory-2009 -->
+| `kicad.libraries.migrateLegacy` | mutation | <!-- req:trpc-inventory-2010 -->
+| `kicad.libraries.officialIndex` | query | <!-- req:trpc-inventory-2011 -->
+| `kicad.libraries.parseRepository` | mutation | <!-- req:trpc-inventory-2012 -->
+| `kicad.libraries.parseTable` | mutation | <!-- req:trpc-inventory-2013 -->
+| `kicad.libraries.planPackage` | query | <!-- req:trpc-inventory-2014 -->
+| `kicad.libraries.recordRecent` | mutation | <!-- req:trpc-inventory-2015 -->
+| `kicad.libraries.removeEntry` | mutation | <!-- req:trpc-inventory-2016 -->
+| `kicad.libraries.resolveTables` | query | <!-- req:trpc-inventory-2017 -->
+| `kicad.libraries.search` | query | <!-- req:trpc-inventory-2018 -->
+| `kicad.libraries.serializeTable` | mutation | <!-- req:trpc-inventory-2019 -->
+| `kicad.libraries.toggleFavourite` | mutation | <!-- req:trpc-inventory-2020 -->
+| `kicad.libraries.upsertEntry` | mutation | <!-- req:trpc-inventory-2021 -->
+| `kicad.library.parse` | mutation | <!-- req:trpc-inventory-2022 -->
+| `kicad.library.search` | query | <!-- req:trpc-inventory-2023 -->
+| `kicad.navigation.boxSelect` | query | <!-- req:trpc-inventory-2024 -->
+| `kicad.navigation.catalogue` | query | <!-- req:trpc-inventory-2025 -->
+| `kicad.navigation.cycle` | query | <!-- req:trpc-inventory-2026 -->
+| `kicad.navigation.filter` | query | <!-- req:trpc-inventory-2027 -->
+| `kicad.navigation.find` | query | <!-- req:trpc-inventory-2028 -->
+| `kicad.navigation.inspectClearance` | query | <!-- req:trpc-inventory-2029 -->
+| `kicad.navigation.inspectLength` | query | <!-- req:trpc-inventory-2030 -->
+| `kicad.navigation.inspectNet` | query | <!-- req:trpc-inventory-2031 -->
+| `kicad.navigation.measure` | query | <!-- req:trpc-inventory-2032 -->
+| `kicad.navigation.zoomFit` | query | <!-- req:trpc-inventory-2033 -->
+| `kicad.output.bom` | mutation | <!-- req:trpc-inventory-2034 -->
+| `kicad.output.drawings` | mutation | <!-- req:trpc-inventory-2035 -->
+| `kicad.output.drill` | mutation | <!-- req:trpc-inventory-2036 -->
+| `kicad.output.fabBundle` | mutation | <!-- req:trpc-inventory-2037 -->
+| `kicad.output.fabPresets` | query | <!-- req:trpc-inventory-2038 -->
+| `kicad.output.fabricationBundle` | mutation | <!-- req:trpc-inventory-2039 -->
+| `kicad.output.gerbers` | mutation | <!-- req:trpc-inventory-2040 -->
+| `kicad.output.interactiveBom` | mutation | <!-- req:trpc-inventory-2041 -->
+| `kicad.output.ipc2581` | mutation | <!-- req:trpc-inventory-2042 -->
+| `kicad.output.ipc356` | mutation | <!-- req:trpc-inventory-2043 -->
+| `kicad.output.jobFile` | mutation | <!-- req:trpc-inventory-2044 -->
+| `kicad.output.odbPlus` | mutation | <!-- req:trpc-inventory-2045 -->
+| `kicad.output.plotLayer` | mutation | <!-- req:trpc-inventory-2046 -->
+| `kicad.output.position` | mutation | <!-- req:trpc-inventory-2047 -->
+| `kicad.output.preflight` | mutation | <!-- req:trpc-inventory-2048 -->
+| `kicad.output.runJob` | mutation | <!-- req:trpc-inventory-2049 -->
+| `kicad.output.variantBundle` | mutation | <!-- req:trpc-inventory-2050 -->
+| `kicad.placement.align` | mutation | <!-- req:trpc-inventory-2051 -->
+| `kicad.placement.arrangeCircle` | mutation | <!-- req:trpc-inventory-2052 -->
+| `kicad.placement.arrangeGrid` | mutation | <!-- req:trpc-inventory-2053 -->
+| `kicad.placement.array` | mutation | <!-- req:trpc-inventory-2054 -->
+| `kicad.placement.bounds` | mutation | <!-- req:trpc-inventory-2055 -->
+| `kicad.placement.courtyardHalos` | mutation | <!-- req:trpc-inventory-2056 -->
+| `kicad.placement.distribute` | mutation | <!-- req:trpc-inventory-2057 -->
+| `kicad.placement.dragConnected` | mutation | <!-- req:trpc-inventory-2058 -->
+| `kicad.placement.duplicate` | mutation | <!-- req:trpc-inventory-2059 -->
+| `kicad.placement.group` | mutation | <!-- req:trpc-inventory-2060 -->
+| `kicad.placement.properties` | mutation | <!-- req:trpc-inventory-2061 -->
+| `kicad.placement.ratsnestView` | mutation | <!-- req:trpc-inventory-2062 -->
+| `kicad.placement.setItemsLocked` | mutation | <!-- req:trpc-inventory-2063 -->
+| `kicad.placement.setLocked` | mutation | <!-- req:trpc-inventory-2064 -->
+| `kicad.placement.setPosition` | mutation | <!-- req:trpc-inventory-2065 -->
+| `kicad.placement.swapFootprint` | mutation | <!-- req:trpc-inventory-2066 -->
+| `kicad.placement.updateFromLibrary` | mutation | <!-- req:trpc-inventory-2067 -->
+| `kicad.project.archive` | mutation | <!-- req:trpc-inventory-2068 -->
+| `kicad.project.archiveManifest` | mutation | <!-- req:trpc-inventory-2069 -->
+| `kicad.project.create` | mutation | <!-- req:trpc-inventory-2070 -->
+| `kicad.project.expandPath` | mutation | <!-- req:trpc-inventory-2071 -->
+| `kicad.project.instantiateTemplate` | mutation | <!-- req:trpc-inventory-2072 -->
+| `kicad.project.lifecycle.autosave` | mutation | <!-- req:trpc-inventory-2073 -->
+| `kicad.project.lifecycle.changeLog` | mutation | <!-- req:trpc-inventory-2074 -->
+| `kicad.project.lifecycle.embedded` | mutation | <!-- req:trpc-inventory-2075 -->
+| `kicad.project.lifecycle.externalChange` | mutation | <!-- req:trpc-inventory-2076 -->
+| `kicad.project.lifecycle.hash` | mutation | <!-- req:trpc-inventory-2077 -->
+| `kicad.project.lifecycle.legacyMigration` | mutation | <!-- req:trpc-inventory-2078 -->
+| `kicad.project.lifecycle.lock` | mutation | <!-- req:trpc-inventory-2079 -->
+| `kicad.project.lifecycle.notes` | mutation | <!-- req:trpc-inventory-2080 -->
+| `kicad.project.lifecycle.openMode` | mutation | <!-- req:trpc-inventory-2081 -->
+| `kicad.project.lifecycle.pathVariables` | mutation | <!-- req:trpc-inventory-2082 -->
+| `kicad.project.lifecycle.planBackup` | mutation | <!-- req:trpc-inventory-2083 -->
+| `kicad.project.lifecycle.planNew` | mutation | <!-- req:trpc-inventory-2084 -->
+| `kicad.project.lifecycle.planSaveAll` | mutation | <!-- req:trpc-inventory-2085 -->
+| `kicad.project.lifecycle.planSaveAs` | mutation | <!-- req:trpc-inventory-2086 -->
+| `kicad.project.lifecycle.recovery` | mutation | <!-- req:trpc-inventory-2087 -->
+| `kicad.project.lifecycle.revisionDiff` | mutation | <!-- req:trpc-inventory-2088 -->
+| `kicad.project.lifecycle.saveCopyPath` | mutation | <!-- req:trpc-inventory-2089 -->
+| `kicad.project.lifecycle.snapshot` | mutation | <!-- req:trpc-inventory-2090 -->
+| `kicad.project.lifecycle.snapshotRestore` | mutation | <!-- req:trpc-inventory-2091 -->
+| `kicad.project.parse` | mutation | <!-- req:trpc-inventory-2092 -->
+| `kicad.project.parseLocal` | mutation | <!-- req:trpc-inventory-2093 -->
+| `kicad.project.parseUserTemplate` | mutation | <!-- req:trpc-inventory-2094 -->
+| `kicad.project.recent` | mutation | <!-- req:trpc-inventory-2095 -->
+| `kicad.project.saveAsTemplate` | mutation | <!-- req:trpc-inventory-2096 -->
+| `kicad.project.serialize` | mutation | <!-- req:trpc-inventory-2097 -->
+| `kicad.project.serializeLocal` | mutation | <!-- req:trpc-inventory-2098 -->
+| `kicad.project.setTextVariable` | mutation | <!-- req:trpc-inventory-2099 -->
+| `kicad.project.substitute` | mutation | <!-- req:trpc-inventory-2100 -->
+| `kicad.project.templates` | query | <!-- req:trpc-inventory-2101 -->
+| `kicad.project.tree` | query | <!-- req:trpc-inventory-2102 -->
+| `kicad.project.unarchive` | mutation | <!-- req:trpc-inventory-2103 -->
+| `kicad.projectHome.gallery` | query | <!-- req:trpc-inventory-2104 -->
+| `kicad.projectHome.recent` | query | <!-- req:trpc-inventory-2105 -->
+| `kicad.projectHome.scanUserTemplates` | mutation | <!-- req:trpc-inventory-2106 -->
+| `kicad.projectHome.titleBlock` | mutation | <!-- req:trpc-inventory-2107 -->
+| `kicad.projectHome.tree` | query | <!-- req:trpc-inventory-2108 -->
+| `kicad.projectSettings.libraryTables` | query | <!-- req:trpc-inventory-2109 -->
+| `kicad.projectSettings.read` | query | <!-- req:trpc-inventory-2110 -->
+| `kicad.projectSettings.resolvePaths` | query | <!-- req:trpc-inventory-2111 -->
+| `kicad.projectSettings.validate` | query | <!-- req:trpc-inventory-2112 -->
+| `kicad.projectSettings.write` | mutation | <!-- req:trpc-inventory-2113 -->
+| `kicad.routing.arc` | query | <!-- req:trpc-inventory-2114 -->
+| `kicad.routing.breakTrack` | mutation | <!-- req:trpc-inventory-2115 -->
+| `kicad.routing.chain` | mutation | <!-- req:trpc-inventory-2116 -->
+| `kicad.routing.cleanup` | mutation | <!-- req:trpc-inventory-2117 -->
+| `kicad.routing.cleanupReport` | mutation | <!-- req:trpc-inventory-2118 -->
+| `kicad.routing.collisions` | mutation | <!-- req:trpc-inventory-2119 -->
+| `kicad.routing.diffPair` | mutation | <!-- req:trpc-inventory-2120 -->
+| `kicad.routing.dragCorner` | mutation | <!-- req:trpc-inventory-2121 -->
+| `kicad.routing.dragSegment` | mutation | <!-- req:trpc-inventory-2122 -->
+| `kicad.routing.dragVia` | mutation | <!-- req:trpc-inventory-2123 -->
+| `kicad.routing.editTracks` | mutation | <!-- req:trpc-inventory-2124 -->
+| `kicad.routing.fanout` | mutation | <!-- req:trpc-inventory-2125 -->
+| `kicad.routing.heal` | mutation | <!-- req:trpc-inventory-2126 -->
+| `kicad.routing.meander` | query | <!-- req:trpc-inventory-2127 -->
+| `kicad.routing.midRouteVia` | mutation | <!-- req:trpc-inventory-2128 -->
+| `kicad.routing.netHighlight` | mutation | <!-- req:trpc-inventory-2129 -->
+| `kicad.routing.netLength` | mutation | <!-- req:trpc-inventory-2130 -->
+| `kicad.routing.optimizePath` | mutation | <!-- req:trpc-inventory-2131 -->
+| `kicad.routing.options` | query | <!-- req:trpc-inventory-2132 -->
+| `kicad.routing.path` | query | <!-- req:trpc-inventory-2133 -->
+| `kicad.routing.placeVia` | mutation | <!-- req:trpc-inventory-2134 -->
+| `kicad.routing.predefinedSizes` | mutation | <!-- req:trpc-inventory-2135 -->
+| `kicad.routing.route` | mutation | <!-- req:trpc-inventory-2136 -->
+| `kicad.routing.routeLayerSwitch` | mutation | <!-- req:trpc-inventory-2137 -->
+| `kicad.routing.shielding` | mutation | <!-- req:trpc-inventory-2138 -->
+| `kicad.routing.shove` | mutation | <!-- req:trpc-inventory-2139 -->
+| `kicad.routing.skewReport` | mutation | <!-- req:trpc-inventory-2140 -->
+| `kicad.routing.stitching` | mutation | <!-- req:trpc-inventory-2141 -->
+| `kicad.routing.swapPolarity` | mutation | <!-- req:trpc-inventory-2142 -->
+| `kicad.routing.teardrop` | query | <!-- req:trpc-inventory-2143 -->
+| `kicad.routing.tuneLength` | mutation | <!-- req:trpc-inventory-2144 -->
+| `kicad.routing.tuneSkew` | mutation | <!-- req:trpc-inventory-2145 -->
+| `kicad.routing.unroute` | mutation | <!-- req:trpc-inventory-2146 -->
+| `kicad.routing.viaTypes` | mutation | <!-- req:trpc-inventory-2147 -->
+| `kicad.routing.walkAround` | mutation | <!-- req:trpc-inventory-2148 -->
+| `kicad.routing.widthChoices` | mutation | <!-- req:trpc-inventory-2149 -->
+| `kicad.schematic.addLabel` | mutation | <!-- req:trpc-inventory-2150 -->
+| `kicad.schematic.addWire` | mutation | <!-- req:trpc-inventory-2151 -->
+| `kicad.schematic.annotate` | mutation | <!-- req:trpc-inventory-2152 -->
+| `kicad.schematic.create` | mutation | <!-- req:trpc-inventory-2153 -->
+| `kicad.schematic.erc` | mutation | <!-- req:trpc-inventory-2154 -->
+| `kicad.schematic.fields.applyVariant` | mutation | <!-- req:trpc-inventory-2155 -->
+| `kicad.schematic.fields.bom` | mutation | <!-- req:trpc-inventory-2156 -->
+| `kicad.schematic.fields.bomPresets` | query | <!-- req:trpc-inventory-2157 -->
+| `kicad.schematic.fields.bulkEdit` | mutation | <!-- req:trpc-inventory-2158 -->
+| `kicad.schematic.fields.groups` | query | <!-- req:trpc-inventory-2159 -->
+| `kicad.schematic.fields.supplierLinks` | query | <!-- req:trpc-inventory-2160 -->
+| `kicad.schematic.fields.table` | query | <!-- req:trpc-inventory-2161 -->
+| `kicad.schematic.fields.variantSummary` | query | <!-- req:trpc-inventory-2162 -->
+| `kicad.schematic.netlist` | mutation | <!-- req:trpc-inventory-2163 -->
+| `kicad.schematic.netlistExport` | mutation | <!-- req:trpc-inventory-2164 -->
+| `kicad.schematic.parse` | mutation | <!-- req:trpc-inventory-2165 -->
+| `kicad.schematic.placeSymbol` | mutation | <!-- req:trpc-inventory-2166 -->
+| `kicad.schematic.serialize` | mutation | <!-- req:trpc-inventory-2167 -->
+| `kicad.schematicCanvas.cursor` | query | <!-- req:trpc-inventory-2168 -->
+| `kicad.schematicCanvas.grid` | query | <!-- req:trpc-inventory-2169 -->
+| `kicad.schematicCanvas.pan` | query | <!-- req:trpc-inventory-2170 -->
+| `kicad.schematicCanvas.pinch` | query | <!-- req:trpc-inventory-2171 -->
+| `kicad.schematicCanvas.readout` | query | <!-- req:trpc-inventory-2172 -->
+| `kicad.schematicCanvas.rulers` | query | <!-- req:trpc-inventory-2173 -->
+| `kicad.schematicCanvas.snap` | query | <!-- req:trpc-inventory-2174 -->
+| `kicad.schematicCanvas.wheel` | query | <!-- req:trpc-inventory-2175 -->
+| `kicad.schematicCanvas.zoomAt` | query | <!-- req:trpc-inventory-2176 -->
+| `kicad.schematicChecks.annotateProject` | mutation | <!-- req:trpc-inventory-2177 -->
+| `kicad.schematicChecks.ercProject` | mutation | <!-- req:trpc-inventory-2178 -->
+| `kicad.schematicChecks.pinConflictMatrix` | query | <!-- req:trpc-inventory-2179 -->
+| `kicad.schematicChecks.setReference` | mutation | <!-- req:trpc-inventory-2180 -->
+| `kicad.schematicChecks.updateErcSettings` | mutation | <!-- req:trpc-inventory-2181 -->
+| `kicad.schematicClipboard.copy` | query | <!-- req:trpc-inventory-2182 -->
+| `kicad.schematicClipboard.cut` | mutation | <!-- req:trpc-inventory-2183 -->
+| `kicad.schematicClipboard.drag` | mutation | <!-- req:trpc-inventory-2184 -->
+| `kicad.schematicClipboard.parse` | query | <!-- req:trpc-inventory-2185 -->
+| `kicad.schematicClipboard.paste` | mutation | <!-- req:trpc-inventory-2186 -->
+| `kicad.schematicDirectives.assignments` | query | <!-- req:trpc-inventory-2187 -->
+| `kicad.schematicDirectives.autoPlaceUnits` | mutation | <!-- req:trpc-inventory-2188 -->
+| `kicad.schematicDirectives.classify` | query | <!-- req:trpc-inventory-2189 -->
+| `kicad.schematicDirectives.clearPinSwaps` | mutation | <!-- req:trpc-inventory-2190 -->
+| `kicad.schematicDirectives.inventory` | query | <!-- req:trpc-inventory-2191 -->
+| `kicad.schematicDirectives.pinGroups` | query | <!-- req:trpc-inventory-2192 -->
+| `kicad.schematicDirectives.placeDirective` | mutation | <!-- req:trpc-inventory-2193 -->
+| `kicad.schematicDirectives.removeDirective` | mutation | <!-- req:trpc-inventory-2194 -->
+| `kicad.schematicDirectives.swapPins` | mutation | <!-- req:trpc-inventory-2195 -->
+| `kicad.schematicDirectives.updateDirective` | mutation | <!-- req:trpc-inventory-2196 -->
+| `kicad.schematicEditor.applyEdit` | mutation | <!-- req:trpc-inventory-2197 -->
+| `kicad.schematicEditor.block` | mutation | <!-- req:trpc-inventory-2198 -->
+| `kicad.schematicEditor.boxSelect` | query | <!-- req:trpc-inventory-2199 -->
+| `kicad.schematicEditor.find` | query | <!-- req:trpc-inventory-2200 -->
+| `kicad.schematicEditor.fitView` | query | <!-- req:trpc-inventory-2201 -->
+| `kicad.schematicEditor.inspect` | query | <!-- req:trpc-inventory-2202 -->
+| `kicad.schematicEditor.items` | query | <!-- req:trpc-inventory-2203 -->
+| `kicad.schematicEditor.netHighlight` | query | <!-- req:trpc-inventory-2204 -->
+| `kicad.schematicEditor.replaceFields` | mutation | <!-- req:trpc-inventory-2205 -->
+| `kicad.schematicGraphics.hyperlinks` | mutation | <!-- req:trpc-inventory-2206 -->
+| `kicad.schematicGraphics.list` | mutation | <!-- req:trpc-inventory-2207 -->
+| `kicad.schematicGraphics.op` | mutation | <!-- req:trpc-inventory-2208 -->
+| `kicad.schematicGraphics.pageSetup` | mutation | <!-- req:trpc-inventory-2209 -->
+| `kicad.schematicGraphics.plot` | mutation | <!-- req:trpc-inventory-2210 -->
+| `kicad.schematicHierarchy.addPin` | mutation | <!-- req:trpc-inventory-2211 -->
+| `kicad.schematicHierarchy.addSheet` | mutation | <!-- req:trpc-inventory-2212 -->
+| `kicad.schematicHierarchy.annotateInstances` | mutation | <!-- req:trpc-inventory-2213 -->
+| `kicad.schematicHierarchy.createFromSelection` | mutation | <!-- req:trpc-inventory-2214 -->
+| `kicad.schematicHierarchy.importSheet` | mutation | <!-- req:trpc-inventory-2215 -->
+| `kicad.schematicHierarchy.intersheetRefs` | query | <!-- req:trpc-inventory-2216 -->
+| `kicad.schematicHierarchy.issues` | query | <!-- req:trpc-inventory-2217 -->
+| `kicad.schematicHierarchy.netHighlight` | query | <!-- req:trpc-inventory-2218 -->
+| `kicad.schematicHierarchy.projectNets` | query | <!-- req:trpc-inventory-2219 -->
+| `kicad.schematicHierarchy.removePin` | mutation | <!-- req:trpc-inventory-2220 -->
+| `kicad.schematicHierarchy.removeSheet` | mutation | <!-- req:trpc-inventory-2221 -->
+| `kicad.schematicHierarchy.renameLabel` | mutation | <!-- req:trpc-inventory-2222 -->
+| `kicad.schematicHierarchy.renamePin` | mutation | <!-- req:trpc-inventory-2223 -->
+| `kicad.schematicHierarchy.reorderPins` | mutation | <!-- req:trpc-inventory-2224 -->
+| `kicad.schematicHierarchy.syncPins` | mutation | <!-- req:trpc-inventory-2225 -->
+| `kicad.schematicHierarchy.tree` | query | <!-- req:trpc-inventory-2226 -->
+| `kicad.schematicHierarchy.updateSheet` | mutation | <!-- req:trpc-inventory-2227 -->
+| `kicad.schematicSymbols.applyProperties` | mutation | <!-- req:trpc-inventory-2228 -->
+| `kicad.schematicSymbols.catalogue` | query | <!-- req:trpc-inventory-2229 -->
+| `kicad.schematicSymbols.change` | mutation | <!-- req:trpc-inventory-2230 -->
+| `kicad.schematicSymbols.chooser` | query | <!-- req:trpc-inventory-2231 -->
+| `kicad.schematicSymbols.linkStatus` | query | <!-- req:trpc-inventory-2232 -->
+| `kicad.schematicSymbols.pinTable` | query | <!-- req:trpc-inventory-2233 -->
+| `kicad.schematicSymbols.place` | mutation | <!-- req:trpc-inventory-2234 -->
+| `kicad.schematicSymbols.properties` | query | <!-- req:trpc-inventory-2235 -->
+| `kicad.schematicSymbols.swapUnits` | mutation | <!-- req:trpc-inventory-2236 -->
+| `kicad.schematicSymbols.updateFromLibrary` | mutation | <!-- req:trpc-inventory-2237 -->
+| `kicad.schematicWiring.addBusEntry` | mutation | <!-- req:trpc-inventory-2238 -->
+| `kicad.schematicWiring.addWire` | mutation | <!-- req:trpc-inventory-2239 -->
+| `kicad.schematicWiring.assignNetColor` | mutation | <!-- req:trpc-inventory-2240 -->
+| `kicad.schematicWiring.breakWire` | mutation | <!-- req:trpc-inventory-2241 -->
+| `kicad.schematicWiring.busMembersAt` | query | <!-- req:trpc-inventory-2242 -->
+| `kicad.schematicWiring.busName` | query | <!-- req:trpc-inventory-2243 -->
+| `kicad.schematicWiring.deleteWire` | mutation | <!-- req:trpc-inventory-2244 -->
+| `kicad.schematicWiring.dragEndpoint` | mutation | <!-- req:trpc-inventory-2245 -->
+| `kicad.schematicWiring.dragSegment` | mutation | <!-- req:trpc-inventory-2246 -->
+| `kicad.schematicWiring.netAtPoint` | query | <!-- req:trpc-inventory-2247 -->
+| `kicad.schematicWiring.placeLabel` | mutation | <!-- req:trpc-inventory-2248 -->
+| `kicad.schematicWiring.route` | query | <!-- req:trpc-inventory-2249 -->
+| `kicad.schematicWiring.setBusAlias` | mutation | <!-- req:trpc-inventory-2250 -->
+| `kicad.schematicWiring.snap` | query | <!-- req:trpc-inventory-2251 -->
+| `kicad.schematicWiring.toggleJunction` | mutation | <!-- req:trpc-inventory-2252 -->
+| `kicad.schematicWiring.toggleNoConnect` | mutation | <!-- req:trpc-inventory-2253 -->
+| `kicad.scripting.apiSurface` | query | <!-- req:trpc-inventory-2254 -->
+| `kicad.scripting.cli` | mutation | <!-- req:trpc-inventory-2255 -->
+| `kicad.scripting.cliCatalogue` | query | <!-- req:trpc-inventory-2256 -->
+| `kicad.scripting.discoverPlugins` | query | <!-- req:trpc-inventory-2257 -->
+| `kicad.scripting.examples` | query | <!-- req:trpc-inventory-2258 -->
+| `kicad.scripting.parsePlugin` | query | <!-- req:trpc-inventory-2259 -->
+| `kicad.scripting.run` | mutation | <!-- req:trpc-inventory-2260 -->
+| `kicad.scripting.scan` | query | <!-- req:trpc-inventory-2261 -->
+| `kicad.setup.appearanceCatalogue` | query | <!-- req:trpc-inventory-2262 -->
+| `kicad.setup.applyPreset` | mutation | <!-- req:trpc-inventory-2263 -->
+| `kicad.setup.customRulesCatalogue` | query | <!-- req:trpc-inventory-2264 -->
+| `kicad.setup.customRulesParse` | mutation | <!-- req:trpc-inventory-2265 -->
+| `kicad.setup.customRulesResolve` | mutation | <!-- req:trpc-inventory-2266 -->
+| `kicad.setup.customRulesTest` | mutation | <!-- req:trpc-inventory-2267 -->
+| `kicad.setup.defaults` | query | <!-- req:trpc-inventory-2268 -->
+| `kicad.setup.designRulesCatalogue` | query | <!-- req:trpc-inventory-2269 -->
+| `kicad.setup.designRulesReport` | mutation | <!-- req:trpc-inventory-2270 -->
+| `kicad.setup.designRulesResolve` | mutation | <!-- req:trpc-inventory-2271 -->
+| `kicad.setup.drc` | mutation | <!-- req:trpc-inventory-2272 -->
+| `kicad.setup.effectiveClearance` | mutation | <!-- req:trpc-inventory-2273 -->
+| `kicad.setup.layerPreset` | mutation | <!-- req:trpc-inventory-2274 -->
+| `kicad.setup.layers` | mutation | <!-- req:trpc-inventory-2275 -->
+| `kicad.setup.magneticSnap` | mutation | <!-- req:trpc-inventory-2276 -->
+| `kicad.setup.parseLength` | mutation | <!-- req:trpc-inventory-2277 -->
+| `kicad.setup.parseStackup` | mutation | <!-- req:trpc-inventory-2278 -->
+| `kicad.setup.resolveDisplay` | mutation | <!-- req:trpc-inventory-2279 -->
+| `kicad.setup.resolveNetClass` | mutation | <!-- req:trpc-inventory-2280 -->
+| `kicad.setup.serializeStackup` | mutation | <!-- req:trpc-inventory-2281 -->
+| `kicad.setup.stackupOp` | mutation | <!-- req:trpc-inventory-2282 -->
+| `kicad.setup.statistics` | mutation | <!-- req:trpc-inventory-2283 -->
+| `kicad.setup.themeExport` | mutation | <!-- req:trpc-inventory-2284 -->
+| `kicad.setup.themeImport` | mutation | <!-- req:trpc-inventory-2285 -->
+| `kicad.setup.validate` | mutation | <!-- req:trpc-inventory-2286 -->
+| `kicad.spice.exportCsv` | mutation | <!-- req:trpc-inventory-2287 -->
+| `kicad.spice.models` | query | <!-- req:trpc-inventory-2288 -->
+| `kicad.spice.netlist` | mutation | <!-- req:trpc-inventory-2289 -->
+| `kicad.spice.run` | mutation | <!-- req:trpc-inventory-2290 -->
+| `kicad.spice.status` | query | <!-- req:trpc-inventory-2291 -->
+| `kicad.spice.sweep` | mutation | <!-- req:trpc-inventory-2292 -->
+| `kicad.spice.symbols` | query | <!-- req:trpc-inventory-2293 -->
+| `kicad.symbol.applyPinTable` | mutation | <!-- req:trpc-inventory-2294 -->
+| `kicad.symbol.bounds` | query | <!-- req:trpc-inventory-2295 -->
+| `kicad.symbol.check` | query | <!-- req:trpc-inventory-2296 -->
+| `kicad.symbol.copyToLibrary` | mutation | <!-- req:trpc-inventory-2297 -->
+| `kicad.symbol.create` | mutation | <!-- req:trpc-inventory-2298 -->
+| `kicad.symbol.derive` | mutation | <!-- req:trpc-inventory-2299 -->
+| `kicad.symbol.exportLibrary` | query | <!-- req:trpc-inventory-2300 -->
+| `kicad.symbol.fieldsTable` | query | <!-- req:trpc-inventory-2301 -->
+| `kicad.symbol.fromPinList` | mutation | <!-- req:trpc-inventory-2302 -->
+| `kicad.symbol.importLibrary` | mutation | <!-- req:trpc-inventory-2303 -->
+| `kicad.symbol.parsePinList` | query | <!-- req:trpc-inventory-2304 -->
+| `kicad.symbol.pinTable` | query | <!-- req:trpc-inventory-2305 -->
+| `kicad.symbol.resolve` | query | <!-- req:trpc-inventory-2306 -->
+| `kicad.symbol.search` | query | <!-- req:trpc-inventory-2307 -->
+| `kicad.symbol.sortPins` | mutation | <!-- req:trpc-inventory-2308 -->
+| `kicad.symbol.tree` | query | <!-- req:trpc-inventory-2309 -->
+| `kicad.symbol.wizard` | mutation | <!-- req:trpc-inventory-2310 -->
+| `kicad.transfer.detect` | query | <!-- req:trpc-inventory-2311 -->
+| `kicad.transfer.exportDxf` | mutation | <!-- req:trpc-inventory-2312 -->
+| `kicad.transfer.exportIdf` | mutation | <!-- req:trpc-inventory-2313 -->
+| `kicad.transfer.exportStep` | mutation | <!-- req:trpc-inventory-2314 -->
+| `kicad.transfer.exportSvg` | mutation | <!-- req:trpc-inventory-2315 -->
+| `kicad.transfer.importAltiumProject` | mutation | <!-- req:trpc-inventory-2316 -->
+| `kicad.transfer.importDxf` | mutation | <!-- req:trpc-inventory-2317 -->
+| `kicad.transfer.importEagleBoard` | mutation | <!-- req:trpc-inventory-2318 -->
+| `kicad.transfer.importEagleLibrary` | mutation | <!-- req:trpc-inventory-2319 -->
+| `kicad.transfer.importEagleSchematic` | mutation | <!-- req:trpc-inventory-2320 -->
+| `kicad.transfer.importEasyEda` | mutation | <!-- req:trpc-inventory-2321 -->
+| `kicad.transfer.importGedaSchematic` | mutation | <!-- req:trpc-inventory-2322 -->
+| `kicad.transfer.importIdf` | mutation | <!-- req:trpc-inventory-2323 -->
+| `kicad.transfer.importImage` | mutation | <!-- req:trpc-inventory-2324 -->
+| `kicad.transfer.importNetlist` | mutation | <!-- req:trpc-inventory-2325 -->
+| `kicad.transfer.importPadsBoard` | mutation | <!-- req:trpc-inventory-2326 -->
+| `kicad.transfer.importStep` | mutation | <!-- req:trpc-inventory-2327 -->
+| `kicad.verify.compareGolden` | query | <!-- req:trpc-inventory-2328 -->
+| `kicad.verify.detect` | query | <!-- req:trpc-inventory-2329 -->
+| `kicad.verify.fixtures` | query | <!-- req:trpc-inventory-2330 -->
+| `kicad.verify.roundTrip` | mutation | <!-- req:trpc-inventory-2331 -->
+| `kicad.verify.run` | mutation | <!-- req:trpc-inventory-2332 -->
+| `kicad.verify.semanticDiff` | query | <!-- req:trpc-inventory-2333 -->
+| `kicad.verify.svgDiff` | query | <!-- req:trpc-inventory-2334 -->
+| `kicad.view3d.collisions` | query | <!-- req:trpc-inventory-2335 -->
+| `kicad.view3d.crossProbe` | query | <!-- req:trpc-inventory-2336 -->
+| `kicad.view3d.measure` | query | <!-- req:trpc-inventory-2337 -->
+| `kicad.view3d.model` | query | <!-- req:trpc-inventory-2338 -->
+| `kicad.view3d.presentation` | query | <!-- req:trpc-inventory-2339 -->
+| `kicad.view3d.presetViews` | query | <!-- req:trpc-inventory-2340 -->
+| `kicad.view3d.resolveModel` | query | <!-- req:trpc-inventory-2341 -->
+| `kicad.view3d.scene` | query | <!-- req:trpc-inventory-2342 -->
+| `kicad.zones.copperShape` | mutation | <!-- req:trpc-inventory-2343 -->
+| `kicad.zones.copySettings` | mutation | <!-- req:trpc-inventory-2344 -->
+| `kicad.zones.create` | mutation | <!-- req:trpc-inventory-2345 -->
+| `kicad.zones.drc` | mutation | <!-- req:trpc-inventory-2346 -->
+| `kicad.zones.fillLayer` | mutation | <!-- req:trpc-inventory-2347 -->
+| `kicad.zones.keepoutViolations` | query | <!-- req:trpc-inventory-2348 -->
+| `kicad.zones.layers` | query | <!-- req:trpc-inventory-2349 -->
+| `kicad.zones.manager` | query | <!-- req:trpc-inventory-2350 -->
+| `kicad.zones.netTie` | query | <!-- req:trpc-inventory-2351 -->
+| `kicad.zones.refill` | mutation | <!-- req:trpc-inventory-2352 -->
+| `kicad.zones.refillPolicy` | query | <!-- req:trpc-inventory-2353 -->
+| `kicad.zones.reorder` | mutation | <!-- req:trpc-inventory-2354 -->
+| `kicad.zones.settings` | query | <!-- req:trpc-inventory-2355 -->
+| `kicad.zones.smooth` | query | <!-- req:trpc-inventory-2356 -->
+| `kicad.zones.thermalSpokes` | query | <!-- req:trpc-inventory-2357 -->
+| `layouts.delete` | mutation | <!-- req:trpc-inventory-2358 -->
+| `layouts.get` | query | <!-- req:trpc-inventory-2359 -->
+| `layouts.list` | query | <!-- req:trpc-inventory-2360 -->
+| `layouts.rename` | mutation | <!-- req:trpc-inventory-2361 -->
+| `layouts.save` | mutation | <!-- req:trpc-inventory-2362 -->
+| `lsp.applyCodeAction` | mutation | <!-- req:trpc-inventory-2363 -->
+| `lsp.codeActions` | query | <!-- req:trpc-inventory-2364 -->
+| `lsp.completion` | query | <!-- req:trpc-inventory-2365 -->
+| `lsp.definition` | query | <!-- req:trpc-inventory-2366 -->
+| `lsp.diagnostics` | query | <!-- req:trpc-inventory-2367 -->
+| `lsp.format` | mutation | <!-- req:trpc-inventory-2368 -->
+| `lsp.hover` | query | <!-- req:trpc-inventory-2369 -->
+| `lsp.implementation` | query | <!-- req:trpc-inventory-2370 -->
+| `lsp.install` | mutation | <!-- req:trpc-inventory-2371 -->
+| `lsp.prepareRename` | query | <!-- req:trpc-inventory-2372 -->
+| `lsp.references` | query | <!-- req:trpc-inventory-2373 -->
+| `lsp.rename` | mutation | <!-- req:trpc-inventory-2374 -->
+| `lsp.restart` | mutation | <!-- req:trpc-inventory-2375 -->
+| `lsp.servers` | query | <!-- req:trpc-inventory-2376 -->
+| `lsp.stop` | mutation | <!-- req:trpc-inventory-2377 -->
+| `lsp.symbols` | query | <!-- req:trpc-inventory-2378 -->
+| `lsp.typeDefinition` | query | <!-- req:trpc-inventory-2379 -->
+| `lsp.workspaceSymbols` | query | <!-- req:trpc-inventory-2380 -->
+| `mcp.ackUiCommand` | mutation | <!-- req:trpc-inventory-2381 -->
+| `mcp.createToken` | mutation | <!-- req:trpc-inventory-2382 -->
+| `mcp.listGrants` | query | <!-- req:trpc-inventory-2383 -->
+| `mcp.listTokens` | query | <!-- req:trpc-inventory-2384 -->
+| `mcp.pendingUiCommands` | query | <!-- req:trpc-inventory-2385 -->
+| `mcp.revokeGrant` | mutation | <!-- req:trpc-inventory-2386 -->
+| `mcp.revokeToken` | mutation | <!-- req:trpc-inventory-2387 -->
+| `mcp.status` | query | <!-- req:trpc-inventory-2388 -->
+| `me` | query | <!-- req:trpc-inventory-2389 -->
+| `music.accessibilityCatalogue` | query | <!-- req:trpc-inventory-2390 -->
+| `music.acquireFromLink` | mutation | <!-- req:trpc-inventory-2391 -->
+| `music.acquisitionLicence` | query | <!-- req:trpc-inventory-2392 -->
+| `music.acquisitionPlan` | query | <!-- req:trpc-inventory-2393 -->
+| `music.acquisitions` | query | <!-- req:trpc-inventory-2394 -->
+| `music.acquisitionYoutubeMatch` | query | <!-- req:trpc-inventory-2395 -->
+| `music.adaptiveProfile` | query | <!-- req:trpc-inventory-2396 -->
+| `music.addToLibrary` | mutation | <!-- req:trpc-inventory-2397 -->
+| `music.addToPlaylist` | mutation | <!-- req:trpc-inventory-2398 -->
+| `music.addToPlaylistSelection` | mutation | <!-- req:trpc-inventory-2399 -->
+| `music.addTrackLocation` | mutation | <!-- req:trpc-inventory-2400 -->
+| `music.albumCredits` | query | <!-- req:trpc-inventory-2401 -->
+| `music.albumPage` | query | <!-- req:trpc-inventory-2402 -->
+| `music.alignLyricsTranslation` | query | <!-- req:trpc-inventory-2403 -->
+| `music.analysisOverview` | query | <!-- req:trpc-inventory-2404 -->
+| `music.analysisQueue` | query | <!-- req:trpc-inventory-2405 -->
+| `music.analysisQueueControl` | mutation | <!-- req:trpc-inventory-2406 -->
+| `music.analyzeLibrary` | mutation | <!-- req:trpc-inventory-2407 -->
+| `music.analyzeTrack` | mutation | <!-- req:trpc-inventory-2408 -->
+| `music.artistPage` | query | <!-- req:trpc-inventory-2409 -->
+| `music.artistTopTracks` | query | <!-- req:trpc-inventory-2410 -->
+| `music.artworkThumbnail` | query | <!-- req:trpc-inventory-2411 -->
+| `music.audiobookPlan` | query | <!-- req:trpc-inventory-2412 -->
+| `music.audioNeighbours` | query | <!-- req:trpc-inventory-2413 -->
+| `music.automationEvents` | query | <!-- req:trpc-inventory-2414 -->
+| `music.automationHooks` | query | <!-- req:trpc-inventory-2415 -->
+| `music.automixPlan` | query | <!-- req:trpc-inventory-2416 -->
+| `music.automixSavePlaylist` | mutation | <!-- req:trpc-inventory-2417 -->
+| `music.autoplaySimilar` | query | <!-- req:trpc-inventory-2418 -->
+| `music.backupLibrary` | query | <!-- req:trpc-inventory-2419 -->
+| `music.blockAccount` | mutation | <!-- req:trpc-inventory-2420 -->
+| `music.browsingArtists` | query | <!-- req:trpc-inventory-2421 -->
+| `music.browsingColumns` | query | <!-- req:trpc-inventory-2422 -->
+| `music.catalogueActions` | query | <!-- req:trpc-inventory-2423 -->
+| `music.catalogueAlbum` | query | <!-- req:trpc-inventory-2424 -->
+| `music.catalogueArtist` | query | <!-- req:trpc-inventory-2425 -->
+| `music.catalogueProviders` | query | <!-- req:trpc-inventory-2426 -->
+| `music.catalogueSearch` | query | <!-- req:trpc-inventory-2427 -->
+| `music.chunkedUploadPlan` | query | <!-- req:trpc-inventory-2428 -->
+| `music.chunkedUploadProgress` | query | <!-- req:trpc-inventory-2429 -->
+| `music.classifyIngest` | query | <!-- req:trpc-inventory-2430 -->
+| `music.clearTranscodeCache` | mutation | <!-- req:trpc-inventory-2431 -->
+| `music.clientManifestDiff` | query | <!-- req:trpc-inventory-2432 -->
+| `music.clientSourceCapability` | query | <!-- req:trpc-inventory-2433 -->
+| `music.clientSourceSync` | mutation | <!-- req:trpc-inventory-2434 -->
+| `music.clipExport` | mutation | <!-- req:trpc-inventory-2435 -->
+| `music.collaborativePlaylists` | query | <!-- req:trpc-inventory-2436 -->
+| `music.commentShare` | mutation | <!-- req:trpc-inventory-2437 -->
+| `music.composerPage` | query | <!-- req:trpc-inventory-2438 -->
+| `music.convertTrack` | mutation | <!-- req:trpc-inventory-2439 -->
+| `music.copyMovePlan` | query | <!-- req:trpc-inventory-2440 -->
+| `music.createAutomationHook` | mutation | <!-- req:trpc-inventory-2441 -->
+| `music.createPlaylist` | mutation | <!-- req:trpc-inventory-2442 -->
+| `music.createShare` | mutation | <!-- req:trpc-inventory-2443 -->
+| `music.createSmartPlaylist` | mutation | <!-- req:trpc-inventory-2444 -->
+| `music.dedupePlaylist` | mutation | <!-- req:trpc-inventory-2445 -->
+| `music.deleteAutomationHook` | mutation | <!-- req:trpc-inventory-2446 -->
+| `music.deleteCopyPlan` | query | <!-- req:trpc-inventory-2447 -->
+| `music.deleteHistory` | mutation | <!-- req:trpc-inventory-2448 -->
+| `music.deleteMyMusicData` | mutation | <!-- req:trpc-inventory-2449 -->
+| `music.deletePlaylist` | mutation | <!-- req:trpc-inventory-2450 -->
+| `music.deleteShareComment` | mutation | <!-- req:trpc-inventory-2451 -->
+| `music.deviceCommand` | mutation | <!-- req:trpc-inventory-2452 -->
+| `music.deviceForget` | mutation | <!-- req:trpc-inventory-2453 -->
+| `music.deviceHeartbeat` | mutation | <!-- req:trpc-inventory-2454 -->
+| `music.devices` | query | <!-- req:trpc-inventory-2455 -->
+| `music.deviceSources` | query | <!-- req:trpc-inventory-2456 -->
+| `music.duplicatePlaylist` | mutation | <!-- req:trpc-inventory-2457 -->
+| `music.dynamicMix` | query | <!-- req:trpc-inventory-2458 -->
+| `music.dynamicMixCatalogue` | query | <!-- req:trpc-inventory-2459 -->
+| `music.dynamicMixes` | query | <!-- req:trpc-inventory-2460 -->
+| `music.embeddedLyrics` | query | <!-- req:trpc-inventory-2461 -->
+| `music.enhancePlaylist` | query | <!-- req:trpc-inventory-2462 -->
+| `music.enrichmentArtistPage` | query | <!-- req:trpc-inventory-2463 -->
+| `music.enrichmentOverview` | query | <!-- req:trpc-inventory-2464 -->
+| `music.episodeCaptions` | query | <!-- req:trpc-inventory-2465 -->
+| `music.episodeQueue` | query | <!-- req:trpc-inventory-2466 -->
+| `music.exportHistory` | mutation | <!-- req:trpc-inventory-2467 -->
+| `music.exportLibrary` | mutation | <!-- req:trpc-inventory-2468 -->
+| `music.exportMyData` | query | <!-- req:trpc-inventory-2469 -->
+| `music.exportPlaylist` | mutation | <!-- req:trpc-inventory-2470 -->
+| `music.exportPlaylistFile` | mutation | <!-- req:trpc-inventory-2471 -->
+| `music.folderTree` | query | <!-- req:trpc-inventory-2472 -->
+| `music.followAccount` | mutation | <!-- req:trpc-inventory-2473 -->
+| `music.followedNewReleases` | query | <!-- req:trpc-inventory-2474 -->
+| `music.formatCatalogue` | query | <!-- req:trpc-inventory-2475 -->
+| `music.genrePage` | query | <!-- req:trpc-inventory-2476 -->
+| `music.globalSearch` | query | <!-- req:trpc-inventory-2477 -->
+| `music.harmonicNext` | query | <!-- req:trpc-inventory-2478 -->
+| `music.history` | query | <!-- req:trpc-inventory-2479 -->
+| `music.home` | query | <!-- req:trpc-inventory-2480 -->
+| `music.identifyTrack` | mutation | <!-- req:trpc-inventory-2481 -->
+| `music.importFromHost` | mutation | <!-- req:trpc-inventory-2482 -->
+| `music.importPlaylistFile` | mutation | <!-- req:trpc-inventory-2483 -->
+| `music.library` | query | <!-- req:trpc-inventory-2484 -->
+| `music.libraryHealth` | query | <!-- req:trpc-inventory-2485 -->
+| `music.libraryPage` | query | <!-- req:trpc-inventory-2486 -->
+| `music.libraryRootStatus` | query | <!-- req:trpc-inventory-2487 -->
+| `music.libraryShareAccess` | query | <!-- req:trpc-inventory-2488 -->
+| `music.librarySourceCatalogue` | query | <!-- req:trpc-inventory-2489 -->
+| `music.likeShare` | mutation | <!-- req:trpc-inventory-2490 -->
+| `music.lyrics` | query | <!-- req:trpc-inventory-2491 -->
+| `music.lyricsAvailability` | query | <!-- req:trpc-inventory-2492 -->
+| `music.mergePlaylists` | mutation | <!-- req:trpc-inventory-2493 -->
+| `music.metadataFacets` | query | <!-- req:trpc-inventory-2494 -->
+| `music.mixtapeExport` | mutation | <!-- req:trpc-inventory-2495 -->
+| `music.movePlaylistPositions` | mutation | <!-- req:trpc-inventory-2496 -->
+| `music.movePlaylistTrack` | mutation | <!-- req:trpc-inventory-2497 -->
+| `music.myShares` | query | <!-- req:trpc-inventory-2498 -->
+| `music.nowPlaying` | query | <!-- req:trpc-inventory-2499 -->
+| `music.offlineCollections` | query | <!-- req:trpc-inventory-2500 -->
+| `music.offlinePlan` | query | <!-- req:trpc-inventory-2501 -->
+| `music.offlineStorage` | query | <!-- req:trpc-inventory-2502 -->
+| `music.parseCaptions` | mutation | <!-- req:trpc-inventory-2503 -->
+| `music.parseCueSheet` | query | <!-- req:trpc-inventory-2504 -->
+| `music.parseLyrics` | query | <!-- req:trpc-inventory-2505 -->
+| `music.performanceCatalogue` | query | <!-- req:trpc-inventory-2506 -->
+| `music.planLibraryScan` | query | <!-- req:trpc-inventory-2507 -->
+| `music.planLyricsSave` | mutation | <!-- req:trpc-inventory-2508 -->
+| `music.playbackCatalogue` | query | <!-- req:trpc-inventory-2509 -->
+| `music.playbackControl` | mutation | <!-- req:trpc-inventory-2510 -->
+| `music.playbackRecovery` | query | <!-- req:trpc-inventory-2511 -->
+| `music.playbackResolve` | query | <!-- req:trpc-inventory-2512 -->
+| `music.playlistFolders` | query | <!-- req:trpc-inventory-2513 -->
+| `music.playlistHistory` | query | <!-- req:trpc-inventory-2514 -->
+| `music.playlistPage` | query | <!-- req:trpc-inventory-2515 -->
+| `music.playlistRadio` | query | <!-- req:trpc-inventory-2516 -->
+| `music.playlists` | query | <!-- req:trpc-inventory-2517 -->
+| `music.playlistsContainingTrack` | query | <!-- req:trpc-inventory-2518 -->
+| `music.playlistStats` | query | <!-- req:trpc-inventory-2519 -->
+| `music.playTracks` | mutation | <!-- req:trpc-inventory-2520 -->
+| `music.podcastAutoDownload` | query | <!-- req:trpc-inventory-2521 -->
+| `music.podcastChapters` | query | <!-- req:trpc-inventory-2522 -->
+| `music.podcastRetention` | query | <!-- req:trpc-inventory-2523 -->
+| `music.podcastSearch` | mutation | <!-- req:trpc-inventory-2524 -->
+| `music.podcastSubscriptions` | query | <!-- req:trpc-inventory-2525 -->
+| `music.podcastTranscript` | query | <!-- req:trpc-inventory-2526 -->
+| `music.portableExport` | query | <!-- req:trpc-inventory-2527 -->
+| `music.previewPlaylistImport` | mutation | <!-- req:trpc-inventory-2528 -->
+| `music.previewSmartPlaylist` | mutation | <!-- req:trpc-inventory-2529 -->
+| `music.privacyCatalogue` | query | <!-- req:trpc-inventory-2530 -->
+| `music.purgePlaylist` | mutation | <!-- req:trpc-inventory-2531 -->
+| `music.queue` | query | <!-- req:trpc-inventory-2532 -->
+| `music.queueClearQueued` | query | <!-- req:trpc-inventory-2533 -->
+| `music.queueContextBuild` | query | <!-- req:trpc-inventory-2534 -->
+| `music.queueInsert` | query | <!-- req:trpc-inventory-2535 -->
+| `music.queueTiming` | query | <!-- req:trpc-inventory-2536 -->
+| `music.radioAddStation` | mutation | <!-- req:trpc-inventory-2537 -->
+| `music.radioNowPlaying` | query | <!-- req:trpc-inventory-2538 -->
+| `music.radioNowPlayingArtwork` | query | <!-- req:trpc-inventory-2539 -->
+| `music.radioRecordingPlan` | query | <!-- req:trpc-inventory-2540 -->
+| `music.radioRecordPlay` | mutation | <!-- req:trpc-inventory-2541 -->
+| `music.radioRemoveStation` | mutation | <!-- req:trpc-inventory-2542 -->
+| `music.radioSearch` | query | <!-- req:trpc-inventory-2543 -->
+| `music.radioSeeded` | query | <!-- req:trpc-inventory-2544 -->
+| `music.radioStations` | query | <!-- req:trpc-inventory-2545 -->
+| `music.radioToggleFavourite` | mutation | <!-- req:trpc-inventory-2546 -->
+| `music.recommendations` | query | <!-- req:trpc-inventory-2547 -->
+| `music.recordPlay` | mutation | <!-- req:trpc-inventory-2548 -->
+| `music.refreshTrackFileMetadata` | mutation | <!-- req:trpc-inventory-2549 -->
+| `music.registerClientTrack` | mutation | <!-- req:trpc-inventory-2550 -->
+| `music.relayPlan` | query | <!-- req:trpc-inventory-2551 -->
+| `music.relinkTrack` | mutation | <!-- req:trpc-inventory-2552 -->
+| `music.remoteBrowse` | query | <!-- req:trpc-inventory-2553 -->
+| `music.remoteResolve` | mutation | <!-- req:trpc-inventory-2554 -->
+| `music.remoteSearch` | query | <!-- req:trpc-inventory-2555 -->
+| `music.remoteSources` | query | <!-- req:trpc-inventory-2556 -->
+| `music.removeFromLibrary` | mutation | <!-- req:trpc-inventory-2557 -->
+| `music.removePlaylistPositions` | mutation | <!-- req:trpc-inventory-2558 -->
+| `music.removeQuarantined` | mutation | <!-- req:trpc-inventory-2559 -->
+| `music.removeTrackLocation` | mutation | <!-- req:trpc-inventory-2560 -->
+| `music.renamePlaylist` | mutation | <!-- req:trpc-inventory-2561 -->
+| `music.reportShare` | mutation | <!-- req:trpc-inventory-2562 -->
+| `music.residencyCatalogue` | query | <!-- req:trpc-inventory-2563 -->
+| `music.residencyDepthCatalogue` | query | <!-- req:trpc-inventory-2564 -->
+| `music.residencyRecovery` | query | <!-- req:trpc-inventory-2565 -->
+| `music.residencySummary` | query | <!-- req:trpc-inventory-2566 -->
+| `music.residencyUnifiedRows` | query | <!-- req:trpc-inventory-2567 -->
+| `music.resolveDuplicates` | mutation | <!-- req:trpc-inventory-2568 -->
+| `music.resolvePlayback` | query | <!-- req:trpc-inventory-2569 -->
+| `music.resolveShare` | query | <!-- req:trpc-inventory-2570 -->
+| `music.restoreLibrary` | mutation | <!-- req:trpc-inventory-2571 -->
+| `music.restorePlaylist` | mutation | <!-- req:trpc-inventory-2572 -->
+| `music.restorePlaylistVersion` | mutation | <!-- req:trpc-inventory-2573 -->
+| `music.revokeShare` | mutation | <!-- req:trpc-inventory-2574 -->
+| `music.romaniseLyrics` | query | <!-- req:trpc-inventory-2575 -->
+| `music.saveDynamicMix` | mutation | <!-- req:trpc-inventory-2576 -->
+| `music.saveSharedToLibrary` | mutation | <!-- req:trpc-inventory-2577 -->
+| `music.scanProgress` | query | <!-- req:trpc-inventory-2578 -->
+| `music.setPlaylistCollaborators` | mutation | <!-- req:trpc-inventory-2579 -->
+| `music.setPlaylistTracks` | mutation | <!-- req:trpc-inventory-2580 -->
+| `music.setPreferredLocation` | mutation | <!-- req:trpc-inventory-2581 -->
+| `music.setQueue` | mutation | <!-- req:trpc-inventory-2582 -->
+| `music.setTrackArtwork` | mutation | <!-- req:trpc-inventory-2583 -->
+| `music.shareCard` | mutation | <!-- req:trpc-inventory-2584 -->
+| `music.shareLyricSnippet` | query | <!-- req:trpc-inventory-2585 -->
+| `music.sidecarLyrics` | query | <!-- req:trpc-inventory-2586 -->
+| `music.similarArtists` | query | <!-- req:trpc-inventory-2587 -->
+| `music.smartPlaylistFromText` | mutation | <!-- req:trpc-inventory-2588 -->
+| `music.smartPlaylistTemplates` | query | <!-- req:trpc-inventory-2589 -->
+| `music.snapshotSmartPlaylist` | mutation | <!-- req:trpc-inventory-2590 -->
+| `music.socialDirectory` | query | <!-- req:trpc-inventory-2591 -->
+| `music.socialProfile` | query | <!-- req:trpc-inventory-2592 -->
+| `music.socialProfilePage` | query | <!-- req:trpc-inventory-2593 -->
+| `music.sortPlaylist` | mutation | <!-- req:trpc-inventory-2594 -->
+| `music.speechPlan` | query | <!-- req:trpc-inventory-2595 -->
+| `music.statistics` | query | <!-- req:trpc-inventory-2596 -->
+| `music.syncManifest` | query | <!-- req:trpc-inventory-2597 -->
+| `music.tagWritebackPlan` | query | <!-- req:trpc-inventory-2598 -->
+| `music.tasteProfile` | query | <!-- req:trpc-inventory-2599 -->
+| `music.testAutomationHook` | mutation | <!-- req:trpc-inventory-2600 -->
+| `music.toggleFavourite` | mutation | <!-- req:trpc-inventory-2601 -->
+| `music.trackFormatInfo` | query | <!-- req:trpc-inventory-2602 -->
+| `music.trackLocations` | query | <!-- req:trpc-inventory-2603 -->
+| `music.trackMetadataDetail` | query | <!-- req:trpc-inventory-2604 -->
+| `music.transcriptSearch` | query | <!-- req:trpc-inventory-2605 -->
+| `music.transferPlayback` | mutation | <!-- req:trpc-inventory-2606 -->
+| `music.transientTranscodePlan` | query | <!-- req:trpc-inventory-2607 -->
+| `music.trashedPlaylists` | query | <!-- req:trpc-inventory-2608 -->
+| `music.trashPlaylist` | mutation | <!-- req:trpc-inventory-2609 -->
+| `music.undoMetadataEdit` | mutation | <!-- req:trpc-inventory-2610 -->
+| `music.undoPlaylistSort` | mutation | <!-- req:trpc-inventory-2611 -->
+| `music.updatePlaylistDetails` | mutation | <!-- req:trpc-inventory-2612 -->
+| `music.updateSmartPlaylistRules` | mutation | <!-- req:trpc-inventory-2613 -->
+| `music.updateSocialProfile` | mutation | <!-- req:trpc-inventory-2614 -->
+| `music.updateTrackMetadata` | mutation | <!-- req:trpc-inventory-2615 -->
+| `music.uploadPlan` | query | <!-- req:trpc-inventory-2616 -->
+| `music.uploadToLibrary` | mutation | <!-- req:trpc-inventory-2617 -->
+| `music.validateRemoteSource` | mutation | <!-- req:trpc-inventory-2618 -->
+| `music.validateUpload` | query | <!-- req:trpc-inventory-2619 -->
+| `music.voiceCommand` | mutation | <!-- req:trpc-inventory-2620 -->
+| `music.watchPlan` | query | <!-- req:trpc-inventory-2621 -->
+| `music.waveform` | query | <!-- req:trpc-inventory-2622 -->
+| `music.wishlistCheck` | query | <!-- req:trpc-inventory-2623 -->
+| `music.writeTrackTags` | mutation | <!-- req:trpc-inventory-2624 -->
+| `music.youtubeMatch` | query | <!-- req:trpc-inventory-2625 -->
+| `nodes.access` | query | <!-- req:trpc-inventory-2626 -->
+| `nodes.addComment` | mutation | <!-- req:trpc-inventory-2627 -->
+| `nodes.assignTag` | mutation | <!-- req:trpc-inventory-2628 -->
+| `nodes.comments` | query | <!-- req:trpc-inventory-2629 -->
+| `nodes.createShareLink` | mutation | <!-- req:trpc-inventory-2630 -->
+| `nodes.deleteComment` | mutation | <!-- req:trpc-inventory-2631 -->
+| `nodes.deleteTag` | mutation | <!-- req:trpc-inventory-2632 -->
+| `nodes.editComment` | mutation | <!-- req:trpc-inventory-2633 -->
+| `nodes.grantShare` | mutation | <!-- req:trpc-inventory-2634 -->
+| `nodes.purge` | mutation | <!-- req:trpc-inventory-2635 -->
+| `nodes.purgeAll` | mutation | <!-- req:trpc-inventory-2636 -->
+| `nodes.resolveComment` | mutation | <!-- req:trpc-inventory-2637 -->
+| `nodes.resolveShareLink` | query | <!-- req:trpc-inventory-2638 -->
+| `nodes.restore` | mutation | <!-- req:trpc-inventory-2639 -->
+| `nodes.revokeShare` | mutation | <!-- req:trpc-inventory-2640 -->
+| `nodes.revokeShareLink` | mutation | <!-- req:trpc-inventory-2641 -->
+| `nodes.shareLinks` | query | <!-- req:trpc-inventory-2642 -->
+| `nodes.shareRole` | query | <!-- req:trpc-inventory-2643 -->
+| `nodes.shares` | query | <!-- req:trpc-inventory-2644 -->
+| `nodes.tagNode` | mutation | <!-- req:trpc-inventory-2645 -->
+| `nodes.tags` | query | <!-- req:trpc-inventory-2646 -->
+| `nodes.trash` | mutation | <!-- req:trpc-inventory-2647 -->
+| `nodes.trashList` | query | <!-- req:trpc-inventory-2648 -->
+| `nodes.unassignTag` | mutation | <!-- req:trpc-inventory-2649 -->
+| `nodes.untagNode` | mutation | <!-- req:trpc-inventory-2650 -->
+| `nodes.workspaceTags` | query | <!-- req:trpc-inventory-2651 -->
+| `pdf.annotations.create` | mutation | <!-- req:trpc-inventory-2652 -->
+| `pdf.annotations.delete` | mutation | <!-- req:trpc-inventory-2653 -->
+| `pdf.annotations.list` | query | <!-- req:trpc-inventory-2654 -->
+| `pdf.annotations.update` | mutation | <!-- req:trpc-inventory-2655 -->
+| `pdf.readFile` | query | <!-- req:trpc-inventory-2656 -->
+| `pdf.upload` | mutation | <!-- req:trpc-inventory-2657 -->
+| `plugins.move` | mutation | <!-- req:trpc-inventory-2658 -->
+| `plugins.reset` | mutation | <!-- req:trpc-inventory-2659 -->
+| `plugins.setEnabled` | mutation | <!-- req:trpc-inventory-2660 -->
+| `plugins.setOrder` | mutation | <!-- req:trpc-inventory-2661 -->
+| `plugins.state` | query | <!-- req:trpc-inventory-2662 -->
+| `presentations.animationOp` | mutation | <!-- req:trpc-inventory-2663 -->
+| `presentations.animationsCatalogue` | query | <!-- req:trpc-inventory-2664 -->
+| `presentations.applyCharacterFormat` | mutation | <!-- req:trpc-inventory-2665 -->
+| `presentations.applyParagraphFormat` | mutation | <!-- req:trpc-inventory-2666 -->
+| `presentations.applyShapeStyle` | mutation | <!-- req:trpc-inventory-2667 -->
+| `presentations.arrangeShapes` | mutation | <!-- req:trpc-inventory-2668 -->
+| `presentations.autoCorrect` | query | <!-- req:trpc-inventory-2669 -->
+| `presentations.changeCase` | mutation | <!-- req:trpc-inventory-2670 -->
+| `presentations.clean` | mutation | <!-- req:trpc-inventory-2671 -->
+| `presentations.clearFormatting` | mutation | <!-- req:trpc-inventory-2672 -->
+| `presentations.clearRecent` | mutation | <!-- req:trpc-inventory-2673 -->
+| `presentations.clipboardProbe` | query | <!-- req:trpc-inventory-2674 -->
+| `presentations.convertFromSmartArt` | mutation | <!-- req:trpc-inventory-2675 -->
+| `presentations.convertToSmartArt` | mutation | <!-- req:trpc-inventory-2676 -->
+| `presentations.create` | mutation | <!-- req:trpc-inventory-2677 -->
+| `presentations.createFromTemplate` | mutation | <!-- req:trpc-inventory-2678 -->
+| `presentations.delete` | mutation | <!-- req:trpc-inventory-2679 -->
+| `presentations.designCatalogue` | query | <!-- req:trpc-inventory-2680 -->
+| `presentations.designOp` | mutation | <!-- req:trpc-inventory-2681 -->
+| `presentations.duplicate` | mutation | <!-- req:trpc-inventory-2682 -->
+| `presentations.editingCatalogue` | query | <!-- req:trpc-inventory-2683 -->
+| `presentations.exportPdf` | mutation | <!-- req:trpc-inventory-2684 -->
+| `presentations.exportPptx` | mutation | <!-- req:trpc-inventory-2685 -->
+| `presentations.findText` | query | <!-- req:trpc-inventory-2686 -->
+| `presentations.fontCatalogue` | query | <!-- req:trpc-inventory-2687 -->
+| `presentations.get` | query | <!-- req:trpc-inventory-2688 -->
+| `presentations.importPptx` | mutation | <!-- req:trpc-inventory-2689 -->
+| `presentations.importTheme` | mutation | <!-- req:trpc-inventory-2690 -->
+| `presentations.info` | query | <!-- req:trpc-inventory-2691 -->
+| `presentations.insertCatalogue` | query | <!-- req:trpc-inventory-2692 -->
+| `presentations.insertPicture` | mutation | <!-- req:trpc-inventory-2693 -->
+| `presentations.insertShape` | mutation | <!-- req:trpc-inventory-2694 -->
+| `presentations.insertTable` | mutation | <!-- req:trpc-inventory-2695 -->
+| `presentations.inspect` | query | <!-- req:trpc-inventory-2696 -->
+| `presentations.list` | query | <!-- req:trpc-inventory-2697 -->
+| `presentations.listMarkers` | query | <!-- req:trpc-inventory-2698 -->
+| `presentations.masterCatalogue` | query | <!-- req:trpc-inventory-2699 -->
+| `presentations.masterOp` | mutation | <!-- req:trpc-inventory-2700 -->
+| `presentations.mediaOp` | query | <!-- req:trpc-inventory-2701 -->
+| `presentations.missingFonts` | query | <!-- req:trpc-inventory-2702 -->
+| `presentations.onlinePictures` | mutation | <!-- req:trpc-inventory-2703 -->
+| `presentations.paragraphCatalogue` | query | <!-- req:trpc-inventory-2704 -->
+| `presentations.paste` | mutation | <!-- req:trpc-inventory-2705 -->
+| `presentations.photoAlbum` | mutation | <!-- req:trpc-inventory-2706 -->
+| `presentations.recordCatalogue` | query | <!-- req:trpc-inventory-2707 -->
+| `presentations.recordOp` | mutation | <!-- req:trpc-inventory-2708 -->
+| `presentations.rename` | mutation | <!-- req:trpc-inventory-2709 -->
+| `presentations.replaceText` | mutation | <!-- req:trpc-inventory-2710 -->
+| `presentations.reviewCatalogue` | query | <!-- req:trpc-inventory-2711 -->
+| `presentations.reviewOp` | mutation | <!-- req:trpc-inventory-2712 -->
+| `presentations.saveAs` | mutation | <!-- req:trpc-inventory-2713 -->
+| `presentations.setListLevel` | mutation | <!-- req:trpc-inventory-2714 -->
+| `presentations.setPinned` | mutation | <!-- req:trpc-inventory-2715 -->
+| `presentations.shapeGallery` | query | <!-- req:trpc-inventory-2716 -->
+| `presentations.showCatalogue` | query | <!-- req:trpc-inventory-2717 -->
+| `presentations.showOp` | mutation | <!-- req:trpc-inventory-2718 -->
+| `presentations.statistics` | query | <!-- req:trpc-inventory-2719 -->
+| `presentations.stepFontSize` | query | <!-- req:trpc-inventory-2720 -->
+| `presentations.templates` | query | <!-- req:trpc-inventory-2721 -->
+| `presentations.transitionOp` | mutation | <!-- req:trpc-inventory-2722 -->
+| `presentations.transitionsCatalogue` | query | <!-- req:trpc-inventory-2723 -->
+| `presentations.update` | mutation | <!-- req:trpc-inventory-2724 -->
+| `presentations.viewCatalogue` | query | <!-- req:trpc-inventory-2725 -->
+| `presentations.viewOp` | mutation | <!-- req:trpc-inventory-2726 -->
+| `profiles.list` | query | <!-- req:trpc-inventory-2727 -->
+| `profiles.sync` | mutation | <!-- req:trpc-inventory-2728 -->
+| `remote.tailscaleAdvertiseExitNode` | mutation | <!-- req:trpc-inventory-2729 -->
+| `remote.tailscaleDnsStatus` | mutation | <!-- req:trpc-inventory-2730 -->
+| `remote.tailscaleDown` | mutation | <!-- req:trpc-inventory-2731 -->
+| `remote.tailscaleFunnel` | mutation | <!-- req:trpc-inventory-2732 -->
+| `remote.tailscaleInstall` | mutation | <!-- req:trpc-inventory-2733 -->
+| `remote.tailscaleLoginUrl` | mutation | <!-- req:trpc-inventory-2734 -->
+| `remote.tailscaleLogout` | mutation | <!-- req:trpc-inventory-2735 -->
+| `remote.tailscalePing` | mutation | <!-- req:trpc-inventory-2736 -->
+| `remote.tailscalePrefs` | mutation | <!-- req:trpc-inventory-2737 -->
+| `remote.tailscaleServe` | mutation | <!-- req:trpc-inventory-2738 -->
+| `remote.tailscaleServeMapping` | mutation | <!-- req:trpc-inventory-2739 -->
+| `remote.tailscaleSetExitNode` | mutation | <!-- req:trpc-inventory-2740 -->
+| `remote.tailscaleSetRoutes` | mutation | <!-- req:trpc-inventory-2741 -->
+| `remote.tailscaleStatus` | query | <!-- req:trpc-inventory-2742 -->
+| `remote.tailscaleUp` | mutation | <!-- req:trpc-inventory-2743 -->
+| `repos.active` | query | <!-- req:trpc-inventory-2744 -->
+| `repos.clone` | mutation | <!-- req:trpc-inventory-2745 -->
+| `repos.local` | query | <!-- req:trpc-inventory-2746 -->
+| `repos.mine` | query | <!-- req:trpc-inventory-2747 -->
+| `repos.search` | query | <!-- req:trpc-inventory-2748 -->
+| `repos.setActive` | mutation | <!-- req:trpc-inventory-2749 -->
+| `search.index` | mutation | <!-- req:trpc-inventory-2750 -->
+| `search.query` | query | <!-- req:trpc-inventory-2751 -->
+| `search.remove` | mutation | <!-- req:trpc-inventory-2752 -->
+| `search.stats` | query | <!-- req:trpc-inventory-2753 -->
+| `settings.debugLaunch` | mutation | <!-- req:trpc-inventory-2754 -->
+| `settings.extensionsColors` | mutation | <!-- req:trpc-inventory-2755 -->
+| `settings.extensionsUpdatePlan` | mutation | <!-- req:trpc-inventory-2756 -->
+| `settings.get` | query | <!-- req:trpc-inventory-2757 -->
+| `settings.lightModernAudit` | mutation | <!-- req:trpc-inventory-2758 -->
+| `settings.resolve` | query | <!-- req:trpc-inventory-2759 -->
+| `settings.save` | mutation | <!-- req:trpc-inventory-2760 -->
+| `settings.tokenStyle` | mutation | <!-- req:trpc-inventory-2761 -->
+| `settings.workspaceGet` | query | <!-- req:trpc-inventory-2762 -->
+| `settings.workspaceSave` | mutation | <!-- req:trpc-inventory-2763 -->
+| `setup.status` | query | <!-- req:trpc-inventory-2764 -->
+| `sheet.accessibility` | mutation | <!-- req:trpc-inventory-2765 -->
+| `sheet.addChartSeries` | mutation | <!-- req:trpc-inventory-2766 -->
+| `sheet.addComment` | mutation | <!-- req:trpc-inventory-2767 -->
+| `sheet.addCustomView` | mutation | <!-- req:trpc-inventory-2768 -->
+| `sheet.addNote` | mutation | <!-- req:trpc-inventory-2769 -->
+| `sheet.addWatch` | mutation | <!-- req:trpc-inventory-2770 -->
+| `sheet.advancedFilter` | mutation | <!-- req:trpc-inventory-2771 -->
+| `sheet.applyCellStyle` | mutation | <!-- req:trpc-inventory-2772 -->
+| `sheet.applyFilter` | mutation | <!-- req:trpc-inventory-2773 -->
+| `sheet.applyMarginPreset` | mutation | <!-- req:trpc-inventory-2774 -->
+| `sheet.applyNamedCellStyle` | mutation | <!-- req:trpc-inventory-2775 -->
+| `sheet.applySheetView` | mutation | <!-- req:trpc-inventory-2776 -->
+| `sheet.applySubtotals` | mutation | <!-- req:trpc-inventory-2777 -->
+| `sheet.applyTableStyle` | mutation | <!-- req:trpc-inventory-2778 -->
+| `sheet.applyTheme` | mutation | <!-- req:trpc-inventory-2779 -->
+| `sheet.arrangeWindows` | mutation | <!-- req:trpc-inventory-2780 -->
+| `sheet.autoFilter` | mutation | <!-- req:trpc-inventory-2781 -->
+| `sheet.autoOutline` | mutation | <!-- req:trpc-inventory-2782 -->
+| `sheet.autoSum` | mutation | <!-- req:trpc-inventory-2783 -->
+| `sheet.calculate` | mutation | <!-- req:trpc-inventory-2784 -->
+| `sheet.calculateFull` | mutation | <!-- req:trpc-inventory-2785 -->
+| `sheet.calculateNow` | mutation | <!-- req:trpc-inventory-2786 -->
+| `sheet.calculateSheet` | mutation | <!-- req:trpc-inventory-2787 -->
+| `sheet.calculationSettings` | query | <!-- req:trpc-inventory-2788 -->
+| `sheet.calculationStatus` | mutation | <!-- req:trpc-inventory-2789 -->
+| `sheet.cellStyleCatalogue` | query | <!-- req:trpc-inventory-2790 -->
+| `sheet.cellStyleFromSelection` | mutation | <!-- req:trpc-inventory-2791 -->
+| `sheet.cellStyles` | query | <!-- req:trpc-inventory-2792 -->
+| `sheet.chartData` | mutation | <!-- req:trpc-inventory-2793 -->
+| `sheet.charts` | query | <!-- req:trpc-inventory-2794 -->
+| `sheet.clearFilter` | mutation | <!-- req:trpc-inventory-2795 -->
+| `sheet.clearOutline` | mutation | <!-- req:trpc-inventory-2796 -->
+| `sheet.clearRange` | mutation | <!-- req:trpc-inventory-2797 -->
+| `sheet.columnWidth` | mutation | <!-- req:trpc-inventory-2798 -->
+| `sheet.commentNavigation` | mutation | <!-- req:trpc-inventory-2799 -->
+| `sheet.compatibility` | mutation | <!-- req:trpc-inventory-2800 -->
+| `sheet.consolidate` | mutation | <!-- req:trpc-inventory-2801 -->
+| `sheet.convertNotesToComments` | mutation | <!-- req:trpc-inventory-2802 -->
+| `sheet.convertTableToRange` | mutation | <!-- req:trpc-inventory-2803 -->
+| `sheet.copy` | mutation | <!-- req:trpc-inventory-2804 -->
+| `sheet.copyPageSetup` | mutation | <!-- req:trpc-inventory-2805 -->
+| `sheet.copySheet` | mutation | <!-- req:trpc-inventory-2806 -->
+| `sheet.create` | mutation | <!-- req:trpc-inventory-2807 -->
+| `sheet.createChart` | mutation | <!-- req:trpc-inventory-2808 -->
+| `sheet.createForecastSheet` | mutation | <!-- req:trpc-inventory-2809 -->
+| `sheet.createFromTemplate` | mutation | <!-- req:trpc-inventory-2810 -->
+| `sheet.createSheetView` | mutation | <!-- req:trpc-inventory-2811 -->
+| `sheet.createTable` | mutation | <!-- req:trpc-inventory-2812 -->
+| `sheet.cut` | mutation | <!-- req:trpc-inventory-2813 -->
+| `sheet.dataTable` | mutation | <!-- req:trpc-inventory-2814 -->
+| `sheet.delete` | mutation | <!-- req:trpc-inventory-2815 -->
+| `sheet.deleteCells` | mutation | <!-- req:trpc-inventory-2816 -->
+| `sheet.deleteCellStyle` | mutation | <!-- req:trpc-inventory-2817 -->
+| `sheet.deleteChart` | mutation | <!-- req:trpc-inventory-2818 -->
+| `sheet.deleteColumns` | mutation | <!-- req:trpc-inventory-2819 -->
+| `sheet.deleteComment` | mutation | <!-- req:trpc-inventory-2820 -->
+| `sheet.deleteCustomTheme` | mutation | <!-- req:trpc-inventory-2821 -->
+| `sheet.deleteCustomView` | mutation | <!-- req:trpc-inventory-2822 -->
+| `sheet.deleteNamedCellStyle` | mutation | <!-- req:trpc-inventory-2823 -->
+| `sheet.deleteNote` | mutation | <!-- req:trpc-inventory-2824 -->
+| `sheet.deleteRows` | mutation | <!-- req:trpc-inventory-2825 -->
+| `sheet.deleteScenario` | mutation | <!-- req:trpc-inventory-2826 -->
+| `sheet.deleteSheet` | mutation | <!-- req:trpc-inventory-2827 -->
+| `sheet.deleteSheetView` | mutation | <!-- req:trpc-inventory-2828 -->
+| `sheet.deleteTableStyle` | mutation | <!-- req:trpc-inventory-2829 -->
+| `sheet.detectHyperlinks` | mutation | <!-- req:trpc-inventory-2830 -->
+| `sheet.duplicate` | mutation | <!-- req:trpc-inventory-2831 -->
+| `sheet.duplicateCellStyle` | mutation | <!-- req:trpc-inventory-2832 -->
+| `sheet.duplicateNamedCellStyle` | mutation | <!-- req:trpc-inventory-2833 -->
+| `sheet.editCommentMessage` | mutation | <!-- req:trpc-inventory-2834 -->
+| `sheet.editNote` | mutation | <!-- req:trpc-inventory-2835 -->
+| `sheet.errorCheck` | mutation | <!-- req:trpc-inventory-2836 -->
+| `sheet.evaluateFormulaSteps` | mutation | <!-- req:trpc-inventory-2837 -->
+| `sheet.evaluateRules` | mutation | <!-- req:trpc-inventory-2838 -->
+| `sheet.exitSheetView` | mutation | <!-- req:trpc-inventory-2839 -->
+| `sheet.exportDelimited` | mutation | <!-- req:trpc-inventory-2840 -->
+| `sheet.exportTheme` | mutation | <!-- req:trpc-inventory-2841 -->
+| `sheet.exportWorkspace` | mutation | <!-- req:trpc-inventory-2842 -->
+| `sheet.exportXlsx` | mutation | <!-- req:trpc-inventory-2843 -->
+| `sheet.fill` | mutation | <!-- req:trpc-inventory-2844 -->
+| `sheet.filterValues` | mutation | <!-- req:trpc-inventory-2845 -->
+| `sheet.find` | mutation | <!-- req:trpc-inventory-2846 -->
+| `sheet.flashFill` | mutation | <!-- req:trpc-inventory-2847 -->
+| `sheet.forecastPreview` | mutation | <!-- req:trpc-inventory-2848 -->
+| `sheet.format` | mutation | <!-- req:trpc-inventory-2849 -->
+| `sheet.formatCatalogue` | query | <!-- req:trpc-inventory-2850 -->
+| `sheet.freezePanes` | mutation | <!-- req:trpc-inventory-2851 -->
+| `sheet.functionCatalogue` | query | <!-- req:trpc-inventory-2852 -->
+| `sheet.get` | query | <!-- req:trpc-inventory-2853 -->
+| `sheet.goalSeek` | mutation | <!-- req:trpc-inventory-2854 -->
+| `sheet.goTo` | mutation | <!-- req:trpc-inventory-2855 -->
+| `sheet.goToSpecial` | mutation | <!-- req:trpc-inventory-2856 -->
+| `sheet.groupRange` | mutation | <!-- req:trpc-inventory-2857 -->
+| `sheet.hyperlinks` | query | <!-- req:trpc-inventory-2858 -->
+| `sheet.importDelimited` | mutation | <!-- req:trpc-inventory-2859 -->
+| `sheet.importTheme` | mutation | <!-- req:trpc-inventory-2860 -->
+| `sheet.importWorkspace` | mutation | <!-- req:trpc-inventory-2861 -->
+| `sheet.importXlsx` | mutation | <!-- req:trpc-inventory-2862 -->
+| `sheet.insertCells` | mutation | <!-- req:trpc-inventory-2863 -->
+| `sheet.insertColumns` | mutation | <!-- req:trpc-inventory-2864 -->
+| `sheet.insertRows` | mutation | <!-- req:trpc-inventory-2865 -->
+| `sheet.insertSheet` | mutation | <!-- req:trpc-inventory-2866 -->
+| `sheet.insertSymbol` | mutation | <!-- req:trpc-inventory-2867 -->
+| `sheet.inspect` | mutation | <!-- req:trpc-inventory-2868 -->
+| `sheet.keepSheetView` | mutation | <!-- req:trpc-inventory-2869 -->
+| `sheet.list` | query | <!-- req:trpc-inventory-2870 -->
+| `sheet.mergeCells` | mutation | <!-- req:trpc-inventory-2871 -->
+| `sheet.mergeCellStyles` | mutation | <!-- req:trpc-inventory-2872 -->
+| `sheet.mergeNamedCellStyles` | mutation | <!-- req:trpc-inventory-2873 -->
+| `sheet.mergeScenarios` | mutation | <!-- req:trpc-inventory-2874 -->
+| `sheet.moveSheet` | mutation | <!-- req:trpc-inventory-2875 -->
+| `sheet.navigationPane` | mutation | <!-- req:trpc-inventory-2876 -->
+| `sheet.newWindow` | mutation | <!-- req:trpc-inventory-2877 -->
+| `sheet.numberFormatPreview` | query | <!-- req:trpc-inventory-2878 -->
+| `sheet.openFile` | query | <!-- req:trpc-inventory-2879 -->
+| `sheet.outline` | query | <!-- req:trpc-inventory-2880 -->
+| `sheet.pageBreakPreview` | mutation | <!-- req:trpc-inventory-2881 -->
+| `sheet.pageSetup` | query | <!-- req:trpc-inventory-2882 -->
+| `sheet.paste` | mutation | <!-- req:trpc-inventory-2883 -->
+| `sheet.recommendedCharts` | mutation | <!-- req:trpc-inventory-2884 -->
+| `sheet.removeChartSeries` | mutation | <!-- req:trpc-inventory-2885 -->
+| `sheet.removeDuplicates` | mutation | <!-- req:trpc-inventory-2886 -->
+| `sheet.removeHyperlinks` | mutation | <!-- req:trpc-inventory-2887 -->
+| `sheet.removePersonalInfo` | mutation | <!-- req:trpc-inventory-2888 -->
+| `sheet.removeSplit` | mutation | <!-- req:trpc-inventory-2889 -->
+| `sheet.removeSubtotals` | mutation | <!-- req:trpc-inventory-2890 -->
+| `sheet.removeTableDuplicates` | mutation | <!-- req:trpc-inventory-2891 -->
+| `sheet.removeWatch` | mutation | <!-- req:trpc-inventory-2892 -->
+| `sheet.renameSheet` | mutation | <!-- req:trpc-inventory-2893 -->
+| `sheet.renameSheetView` | mutation | <!-- req:trpc-inventory-2894 -->
+| `sheet.renameTable` | mutation | <!-- req:trpc-inventory-2895 -->
+| `sheet.renderHeaderFooter` | query | <!-- req:trpc-inventory-2896 -->
+| `sheet.replace` | mutation | <!-- req:trpc-inventory-2897 -->
+| `sheet.replyComment` | mutation | <!-- req:trpc-inventory-2898 -->
+| `sheet.resetPageBreaks` | mutation | <!-- req:trpc-inventory-2899 -->
+| `sheet.resetWindowPosition` | mutation | <!-- req:trpc-inventory-2900 -->
+| `sheet.resizeTable` | mutation | <!-- req:trpc-inventory-2901 -->
+| `sheet.resolveHyperlink` | mutation | <!-- req:trpc-inventory-2902 -->
+| `sheet.reviewAccessibility` | mutation | <!-- req:trpc-inventory-2903 -->
+| `sheet.rowHeight` | mutation | <!-- req:trpc-inventory-2904 -->
+| `sheet.saveAs` | mutation | <!-- req:trpc-inventory-2905 -->
+| `sheet.saveCustomTheme` | mutation | <!-- req:trpc-inventory-2906 -->
+| `sheet.saveFile` | mutation | <!-- req:trpc-inventory-2907 -->
+| `sheet.scenarioSummary` | mutation | <!-- req:trpc-inventory-2908 -->
+| `sheet.selectionSummary` | mutation | <!-- req:trpc-inventory-2909 -->
+| `sheet.series` | mutation | <!-- req:trpc-inventory-2910 -->
+| `sheet.setBackgroundPicture` | mutation | <!-- req:trpc-inventory-2911 -->
+| `sheet.setCalculatedColumn` | mutation | <!-- req:trpc-inventory-2912 -->
+| `sheet.setCalculationSettings` | mutation | <!-- req:trpc-inventory-2913 -->
+| `sheet.setChartAltText` | mutation | <!-- req:trpc-inventory-2914 -->
+| `sheet.setChartSeries` | mutation | <!-- req:trpc-inventory-2915 -->
+| `sheet.setCommentResolved` | mutation | <!-- req:trpc-inventory-2916 -->
+| `sheet.setFinal` | mutation | <!-- req:trpc-inventory-2917 -->
+| `sheet.setGroupCollapsed` | mutation | <!-- req:trpc-inventory-2918 -->
+| `sheet.setHeaderFooter` | mutation | <!-- req:trpc-inventory-2919 -->
+| `sheet.setHidden` | mutation | <!-- req:trpc-inventory-2920 -->
+| `sheet.setHyperlink` | mutation | <!-- req:trpc-inventory-2921 -->
+| `sheet.setOutlineSettings` | mutation | <!-- req:trpc-inventory-2922 -->
+| `sheet.setPageBreak` | mutation | <!-- req:trpc-inventory-2923 -->
+| `sheet.setPageSetup` | mutation | <!-- req:trpc-inventory-2924 -->
+| `sheet.setPrintArea` | mutation | <!-- req:trpc-inventory-2925 -->
+| `sheet.setPrintTitles` | mutation | <!-- req:trpc-inventory-2926 -->
+| `sheet.setReviewSettings` | mutation | <!-- req:trpc-inventory-2927 -->
+| `sheet.setShowFormulas` | mutation | <!-- req:trpc-inventory-2928 -->
+| `sheet.setSideBySide` | mutation | <!-- req:trpc-inventory-2929 -->
+| `sheet.setTableOptions` | mutation | <!-- req:trpc-inventory-2930 -->
+| `sheet.setTableTotal` | mutation | <!-- req:trpc-inventory-2931 -->
+| `sheet.setThemeColors` | mutation | <!-- req:trpc-inventory-2932 -->
+| `sheet.setThemeEffects` | mutation | <!-- req:trpc-inventory-2933 -->
+| `sheet.setThemeFonts` | mutation | <!-- req:trpc-inventory-2934 -->
+| `sheet.setViewMode` | mutation | <!-- req:trpc-inventory-2935 -->
+| `sheet.setViewToggles` | mutation | <!-- req:trpc-inventory-2936 -->
+| `sheet.setWindowHidden` | mutation | <!-- req:trpc-inventory-2937 -->
+| `sheet.setZoom` | mutation | <!-- req:trpc-inventory-2938 -->
+| `sheet.sheetHidden` | mutation | <!-- req:trpc-inventory-2939 -->
+| `sheet.sheetTabColor` | mutation | <!-- req:trpc-inventory-2940 -->
+| `sheet.showCustomView` | mutation | <!-- req:trpc-inventory-2941 -->
+| `sheet.showOutlineLevel` | mutation | <!-- req:trpc-inventory-2942 -->
+| `sheet.showScenario` | mutation | <!-- req:trpc-inventory-2943 -->
+| `sheet.sort` | mutation | <!-- req:trpc-inventory-2944 -->
+| `sheet.splitWindow` | mutation | <!-- req:trpc-inventory-2945 -->
+| `sheet.statistics` | query | <!-- req:trpc-inventory-2946 -->
+| `sheet.switchChartRowColumn` | mutation | <!-- req:trpc-inventory-2947 -->
+| `sheet.switchWindow` | mutation | <!-- req:trpc-inventory-2948 -->
+| `sheet.symbols` | query | <!-- req:trpc-inventory-2949 -->
+| `sheet.tables` | query | <!-- req:trpc-inventory-2950 -->
+| `sheet.tableStyles` | query | <!-- req:trpc-inventory-2951 -->
+| `sheet.templates` | query | <!-- req:trpc-inventory-2952 -->
+| `sheet.textToColumns` | mutation | <!-- req:trpc-inventory-2953 -->
+| `sheet.theme` | query | <!-- req:trpc-inventory-2954 -->
+| `sheet.traceDependents` | mutation | <!-- req:trpc-inventory-2955 -->
+| `sheet.tracePrecedents` | mutation | <!-- req:trpc-inventory-2956 -->
+| `sheet.ungroupRange` | mutation | <!-- req:trpc-inventory-2957 -->
+| `sheet.unmergeCells` | mutation | <!-- req:trpc-inventory-2958 -->
+| `sheet.update` | mutation | <!-- req:trpc-inventory-2959 -->
+| `sheet.updateChart` | mutation | <!-- req:trpc-inventory-2960 -->
+| `sheet.upsertCellStyle` | mutation | <!-- req:trpc-inventory-2961 -->
+| `sheet.upsertNamedCellStyle` | mutation | <!-- req:trpc-inventory-2962 -->
+| `sheet.upsertScenario` | mutation | <!-- req:trpc-inventory-2963 -->
+| `sheet.upsertTableStyle` | mutation | <!-- req:trpc-inventory-2964 -->
+| `sheet.watches` | query | <!-- req:trpc-inventory-2965 -->
+| `sheet.workbookStatistics` | mutation | <!-- req:trpc-inventory-2966 -->
+| `sheet.zoomToSelection` | mutation | <!-- req:trpc-inventory-2967 -->
+| `versionHistory.list` | query | <!-- req:trpc-inventory-2968 -->
+| `versionHistory.prune` | mutation | <!-- req:trpc-inventory-2969 -->
+| `versionHistory.restore` | mutation | <!-- req:trpc-inventory-2970 -->
+| `video.accessCatalogue` | query | <!-- req:trpc-inventory-2971 -->
+| `video.accessClassify` | query | <!-- req:trpc-inventory-2972 -->
+| `video.accessError` | query | <!-- req:trpc-inventory-2973 -->
+| `video.analytics` | query | <!-- req:trpc-inventory-2974 -->
+| `video.audioCatalogue` | query | <!-- req:trpc-inventory-2975 -->
+| `video.audioCdLookup` | mutation | <!-- req:trpc-inventory-2976 -->
+| `video.audioChannelLayout` | query | <!-- req:trpc-inventory-2977 -->
+| `video.audioCodecClassify` | query | <!-- req:trpc-inventory-2978 -->
+| `video.audioCodecPlan` | query | <!-- req:trpc-inventory-2979 -->
+| `video.audioCodecsCatalogue` | query | <!-- req:trpc-inventory-2980 -->
+| `video.audioExternalPlan` | query | <!-- req:trpc-inventory-2981 -->
+| `video.audioReplayGainPlan` | query | <!-- req:trpc-inventory-2982 -->
+| `video.audioTrackSelect` | query | <!-- req:trpc-inventory-2983 -->
+| `video.bookmarkAdd` | mutation | <!-- req:trpc-inventory-2984 -->
+| `video.bookmarkDelete` | mutation | <!-- req:trpc-inventory-2985 -->
+| `video.bookmarks` | query | <!-- req:trpc-inventory-2986 -->
+| `video.browseOpenable` | query | <!-- req:trpc-inventory-2987 -->
+| `video.cachePolicy` | query | <!-- req:trpc-inventory-2988 -->
+| `video.capabilities` | query | <!-- req:trpc-inventory-2989 -->
+| `video.castCatalogue` | query | <!-- req:trpc-inventory-2990 -->
+| `video.chaptersEditions` | query | <!-- req:trpc-inventory-2991 -->
+| `video.chaptersExport` | query | <!-- req:trpc-inventory-2992 -->
+| `video.chaptersHotkeys` | query | <!-- req:trpc-inventory-2993 -->
+| `video.chaptersImportFfmetadata` | query | <!-- req:trpc-inventory-2994 -->
+| `video.chaptersNavigation` | query | <!-- req:trpc-inventory-2995 -->
+| `video.chaptersNormalize` | query | <!-- req:trpc-inventory-2996 -->
+| `video.chaptersOrderedTimeline` | query | <!-- req:trpc-inventory-2997 -->
+| `video.chaptersSceneIndex` | query | <!-- req:trpc-inventory-2998 -->
+| `video.chaptersSearch` | query | <!-- req:trpc-inventory-2999 -->
+| `video.chaptersSkipExport` | query | <!-- req:trpc-inventory-3000 -->
+| `video.chaptersSkipImport` | query | <!-- req:trpc-inventory-3001 -->
+| `video.chaptersSkipMerge` | query | <!-- req:trpc-inventory-3002 -->
+| `video.chaptersSkipUpsert` | query | <!-- req:trpc-inventory-3003 -->
+| `video.checksum` | query | <!-- req:trpc-inventory-3004 -->
+| `video.clearWatchHistory` | mutation | <!-- req:trpc-inventory-3005 -->
+| `video.clipExport` | mutation | <!-- req:trpc-inventory-3006 -->
+| `video.close` | mutation | <!-- req:trpc-inventory-3007 -->
+| `video.codecClassify` | query | <!-- req:trpc-inventory-3008 -->
+| `video.codecGeometry` | query | <!-- req:trpc-inventory-3009 -->
+| `video.codecHdr` | query | <!-- req:trpc-inventory-3010 -->
+| `video.codecPlan` | query | <!-- req:trpc-inventory-3011 -->
+| `video.codecsCatalogue` | query | <!-- req:trpc-inventory-3012 -->
+| `video.containerAnimated` | query | <!-- req:trpc-inventory-3013 -->
+| `video.containerClassify` | query | <!-- req:trpc-inventory-3014 -->
+| `video.containerImageSequence` | query | <!-- req:trpc-inventory-3015 -->
+| `video.containerPlan` | query | <!-- req:trpc-inventory-3016 -->
+| `video.containersCatalogue` | query | <!-- req:trpc-inventory-3017 -->
+| `video.continueWatching` | query | <!-- req:trpc-inventory-3018 -->
+| `video.convert` | mutation | <!-- req:trpc-inventory-3019 -->
+| `video.convertProfiles` | query | <!-- req:trpc-inventory-3020 -->
+| `video.customProfileValidate` | query | <!-- req:trpc-inventory-3021 -->
+| `video.dialogueFilter` | mutation | <!-- req:trpc-inventory-3022 -->
+| `video.digestProbe` | mutation | <!-- req:trpc-inventory-3023 -->
+| `video.discExtractTitle` | mutation | <!-- req:trpc-inventory-3024 -->
+| `video.discInspect` | mutation | <!-- req:trpc-inventory-3025 -->
+| `video.discNavigation` | mutation | <!-- req:trpc-inventory-3026 -->
+| `video.displayCatalogue` | query | <!-- req:trpc-inventory-3027 -->
+| `video.dlnaShareCreate` | mutation | <!-- req:trpc-inventory-3028 -->
+| `video.dlnaShareRevoke` | mutation | <!-- req:trpc-inventory-3029 -->
+| `video.dlnaShareStatus` | query | <!-- req:trpc-inventory-3030 -->
+| `video.dualSubtitles` | mutation | <!-- req:trpc-inventory-3031 -->
+| `video.duplicates` | query | <!-- req:trpc-inventory-3032 -->
+| `video.editTags` | mutation | <!-- req:trpc-inventory-3033 -->
+| `video.effectsCatalogue` | query | <!-- req:trpc-inventory-3034 -->
+| `video.effectsChainEvaluate` | query | <!-- req:trpc-inventory-3035 -->
+| `video.encodingCatalogue` | query | <!-- req:trpc-inventory-3036 -->
+| `video.extensionCatalogue` | query | <!-- req:trpc-inventory-3037 -->
+| `video.extensionMetadata` | mutation | <!-- req:trpc-inventory-3038 -->
+| `video.extensionResolve` | mutation | <!-- req:trpc-inventory-3039 -->
+| `video.extensionValidate` | mutation | <!-- req:trpc-inventory-3040 -->
+| `video.externalSubtitle` | mutation | <!-- req:trpc-inventory-3041 -->
+| `video.extract` | mutation | <!-- req:trpc-inventory-3042 -->
+| `video.extractAttachment` | mutation | <!-- req:trpc-inventory-3043 -->
+| `video.frameExtraction` | mutation | <!-- req:trpc-inventory-3044 -->
+| `video.hardLimitsAssess` | query | <!-- req:trpc-inventory-3045 -->
+| `video.hardLimitsCatalogue` | query | <!-- req:trpc-inventory-3046 -->
+| `video.homeRemove` | mutation | <!-- req:trpc-inventory-3047 -->
+| `video.homeRow` | query | <!-- req:trpc-inventory-3048 -->
+| `video.hotkeyCatalogue` | query | <!-- req:trpc-inventory-3049 -->
+| `video.hotkeyConflicts` | mutation | <!-- req:trpc-inventory-3050 -->
+| `video.inspectSource` | mutation | <!-- req:trpc-inventory-3051 -->
+| `video.interfaceCatalogue` | query | <!-- req:trpc-inventory-3052 -->
+| `video.interfaceResolve` | mutation | <!-- req:trpc-inventory-3053 -->
+| `video.jobCancel` | mutation | <!-- req:trpc-inventory-3054 -->
+| `video.jobRetry` | mutation | <!-- req:trpc-inventory-3055 -->
+| `video.jobs` | query | <!-- req:trpc-inventory-3056 -->
+| `video.ladderFallback` | query | <!-- req:trpc-inventory-3057 -->
+| `video.library` | query | <!-- req:trpc-inventory-3058 -->
+| `video.libraryBrowse` | query | <!-- req:trpc-inventory-3059 -->
+| `video.libraryExport` | query | <!-- req:trpc-inventory-3060 -->
+| `video.libraryImport` | mutation | <!-- req:trpc-inventory-3061 -->
+| `video.libraryRebuild` | mutation | <!-- req:trpc-inventory-3062 -->
+| `video.libraryRemove` | mutation | <!-- req:trpc-inventory-3063 -->
+| `video.libraryScan` | mutation | <!-- req:trpc-inventory-3064 -->
+| `video.libraryStats` | query | <!-- req:trpc-inventory-3065 -->
+| `video.libraryUpdate` | mutation | <!-- req:trpc-inventory-3066 -->
+| `video.libraryViews` | query | <!-- req:trpc-inventory-3067 -->
+| `video.loudnessScan` | mutation | <!-- req:trpc-inventory-3068 -->
+| `video.mediaInfo` | query | <!-- req:trpc-inventory-3069 -->
+| `video.menusCatalogue` | query | <!-- req:trpc-inventory-3070 -->
+| `video.menusEvaluate` | query | <!-- req:trpc-inventory-3071 -->
+| `video.merge` | mutation | <!-- req:trpc-inventory-3072 -->
+| `video.moreHdr` | query | <!-- req:trpc-inventory-3073 -->
+| `video.moreMultiView` | query | <!-- req:trpc-inventory-3074 -->
+| `video.morePhoneRemote` | query | <!-- req:trpc-inventory-3075 -->
+| `video.moreProfileDefaults` | query | <!-- req:trpc-inventory-3076 -->
+| `video.moreReleaseCalendar` | query | <!-- req:trpc-inventory-3077 -->
+| `video.moreRemoteCommand` | query | <!-- req:trpc-inventory-3078 -->
+| `video.moreSmartDownload` | query | <!-- req:trpc-inventory-3079 -->
+| `video.moreTheatre` | query | <!-- req:trpc-inventory-3080 -->
+| `video.networkClassify` | query | <!-- req:trpc-inventory-3081 -->
+| `video.networkOpen` | mutation | <!-- req:trpc-inventory-3082 -->
+| `video.networkProbe` | mutation | <!-- req:trpc-inventory-3083 -->
+| `video.networkSessions` | query | <!-- req:trpc-inventory-3084 -->
+| `video.networkStop` | mutation | <!-- req:trpc-inventory-3085 -->
+| `video.open` | mutation | <!-- req:trpc-inventory-3086 -->
+| `video.pageUrlProbe` | mutation | <!-- req:trpc-inventory-3087 -->
+| `video.parentalPinClear` | mutation | <!-- req:trpc-inventory-3088 -->
+| `video.parentalPinSet` | mutation | <!-- req:trpc-inventory-3089 -->
+| `video.parentalPinStatus` | query | <!-- req:trpc-inventory-3090 -->
+| `video.parentalPinVerify` | mutation | <!-- req:trpc-inventory-3091 -->
+| `video.performanceAssess` | query | <!-- req:trpc-inventory-3092 -->
+| `video.performanceStatus` | query | <!-- req:trpc-inventory-3093 -->
+| `video.pipelineCachePlan` | query | <!-- req:trpc-inventory-3094 -->
+| `video.pipelineCatalogue` | query | <!-- req:trpc-inventory-3095 -->
+| `video.pipelineContextPayload` | query | <!-- req:trpc-inventory-3096 -->
+| `video.pipelineDecide` | query | <!-- req:trpc-inventory-3097 -->
+| `video.pipelineJobsPlan` | query | <!-- req:trpc-inventory-3098 -->
+| `video.pipelineRangeResolve` | query | <!-- req:trpc-inventory-3099 -->
+| `video.pipelineSignedUrl` | query | <!-- req:trpc-inventory-3100 -->
+| `video.pipelineSignedVerify` | query | <!-- req:trpc-inventory-3101 -->
+| `video.pipelineWatchMerge` | query | <!-- req:trpc-inventory-3102 -->
+| `video.playbackBookmarks` | query | <!-- req:trpc-inventory-3103 -->
+| `video.playbackLiveDvr` | query | <!-- req:trpc-inventory-3104 -->
+| `video.playbackMasterVolume` | query | <!-- req:trpc-inventory-3105 -->
+| `video.playbackNearestBookmark` | query | <!-- req:trpc-inventory-3106 -->
+| `video.playbackOsd` | query | <!-- req:trpc-inventory-3107 -->
+| `video.playbackOsdStyle` | query | <!-- req:trpc-inventory-3108 -->
+| `video.playbackQueueNext` | query | <!-- req:trpc-inventory-3109 -->
+| `video.playbackRenderer` | query | <!-- req:trpc-inventory-3110 -->
+| `video.playbackSeekStrategy` | query | <!-- req:trpc-inventory-3111 -->
+| `video.playbackShuffleOrder` | query | <!-- req:trpc-inventory-3112 -->
+| `video.playbackStatistics` | query | <!-- req:trpc-inventory-3113 -->
+| `video.playbackStopPlan` | query | <!-- req:trpc-inventory-3114 -->
+| `video.playbackTimeshift` | query | <!-- req:trpc-inventory-3115 -->
+| `video.playlistAddItems` | mutation | <!-- req:trpc-inventory-3116 -->
+| `video.playlistClean` | mutation | <!-- req:trpc-inventory-3117 -->
+| `video.playlistClear` | mutation | <!-- req:trpc-inventory-3118 -->
+| `video.playlistCreate` | mutation | <!-- req:trpc-inventory-3119 -->
+| `video.playlistDelete` | mutation | <!-- req:trpc-inventory-3120 -->
+| `video.playlistExport` | query | <!-- req:trpc-inventory-3121 -->
+| `video.playlistExportM3u` | query | <!-- req:trpc-inventory-3122 -->
+| `video.playlistImport` | mutation | <!-- req:trpc-inventory-3123 -->
+| `video.playlistImportM3u` | mutation | <!-- req:trpc-inventory-3124 -->
+| `video.playlistItemMetadata` | mutation | <!-- req:trpc-inventory-3125 -->
+| `video.playlistMoveItem` | mutation | <!-- req:trpc-inventory-3126 -->
+| `video.playlistRemoveEntries` | mutation | <!-- req:trpc-inventory-3127 -->
+| `video.playlistReorder` | mutation | <!-- req:trpc-inventory-3128 -->
+| `video.playlists` | query | <!-- req:trpc-inventory-3129 -->
+| `video.playlistsContainingItem` | query | <!-- req:trpc-inventory-3130 -->
+| `video.playlistSortEntries` | mutation | <!-- req:trpc-inventory-3131 -->
+| `video.playlistTable` | query | <!-- req:trpc-inventory-3132 -->
+| `video.playlistUpdate` | mutation | <!-- req:trpc-inventory-3133 -->
+| `video.posterArt` | query | <!-- req:trpc-inventory-3134 -->
+| `video.preferencesCatalogue` | query | <!-- req:trpc-inventory-3135 -->
+| `video.preferencesExport` | mutation | <!-- req:trpc-inventory-3136 -->
+| `video.preferencesImport` | mutation | <!-- req:trpc-inventory-3137 -->
+| `video.preferencesReset` | mutation | <!-- req:trpc-inventory-3138 -->
+| `video.preferencesSearch` | query | <!-- req:trpc-inventory-3139 -->
+| `video.preferencesValidate` | mutation | <!-- req:trpc-inventory-3140 -->
+| `video.privacyStatus` | query | <!-- req:trpc-inventory-3141 -->
+| `video.probe` | mutation | <!-- req:trpc-inventory-3142 -->
+| `video.purgeMissing` | mutation | <!-- req:trpc-inventory-3143 -->
+| `video.qualitySelect` | query | <!-- req:trpc-inventory-3144 -->
+| `video.radioDirectory` | mutation | <!-- req:trpc-inventory-3145 -->
+| `video.ratingCheck` | query | <!-- req:trpc-inventory-3146 -->
+| `video.recordingNamePreview` | query | <!-- req:trpc-inventory-3147 -->
+| `video.recordStart` | mutation | <!-- req:trpc-inventory-3148 -->
+| `video.recoveryPlan` | query | <!-- req:trpc-inventory-3149 -->
+| `video.redactStreamUrl` | mutation | <!-- req:trpc-inventory-3150 -->
+| `video.remoteCommand` | mutation | <!-- req:trpc-inventory-3151 -->
+| `video.remoteCreate` | mutation | <!-- req:trpc-inventory-3152 -->
+| `video.remotePoll` | mutation | <!-- req:trpc-inventory-3153 -->
+| `video.remoteRevoke` | mutation | <!-- req:trpc-inventory-3154 -->
+| `video.remoteStatus` | query | <!-- req:trpc-inventory-3155 -->
+| `video.rendererControl` | mutation | <!-- req:trpc-inventory-3156 -->
+| `video.rendererPlay` | mutation | <!-- req:trpc-inventory-3157 -->
+| `video.rendererProtocolInfo` | mutation | <!-- req:trpc-inventory-3158 -->
+| `video.replayGainScan` | mutation | <!-- req:trpc-inventory-3159 -->
+| `video.resolveOpenTargets` | mutation | <!-- req:trpc-inventory-3160 -->
+| `video.sapParse` | mutation | <!-- req:trpc-inventory-3161 -->
+| `video.sapPreview` | query | <!-- req:trpc-inventory-3162 -->
+| `video.sceneChapters` | mutation | <!-- req:trpc-inventory-3163 -->
+| `video.scheduleCancel` | mutation | <!-- req:trpc-inventory-3164 -->
+| `video.scheduleRecord` | mutation | <!-- req:trpc-inventory-3165 -->
+| `video.schedules` | query | <!-- req:trpc-inventory-3166 -->
+| `video.session` | query | <!-- req:trpc-inventory-3167 -->
+| `video.sessionExport` | query | <!-- req:trpc-inventory-3168 -->
+| `video.sessionFocus` | query | <!-- req:trpc-inventory-3169 -->
+| `video.sessionHealth` | query | <!-- req:trpc-inventory-3170 -->
+| `video.sessionImport` | query | <!-- req:trpc-inventory-3171 -->
+| `video.sessionRecover` | query | <!-- req:trpc-inventory-3172 -->
+| `video.sessionSleepTimer` | query | <!-- req:trpc-inventory-3173 -->
+| `video.sessionStateKey` | query | <!-- req:trpc-inventory-3174 -->
+| `video.sessionWake` | query | <!-- req:trpc-inventory-3175 -->
+| `video.skipSegments` | query | <!-- req:trpc-inventory-3176 -->
+| `video.snapshot` | mutation | <!-- req:trpc-inventory-3177 -->
+| `video.snapshotCatalogue` | query | <!-- req:trpc-inventory-3178 -->
+| `video.soutCatalogue` | query | <!-- req:trpc-inventory-3179 -->
+| `video.soutStart` | mutation | <!-- req:trpc-inventory-3180 -->
+| `video.state` | mutation | <!-- req:trpc-inventory-3181 -->
+| `video.storagePolicy` | mutation | <!-- req:trpc-inventory-3182 -->
+| `video.storagePrune` | mutation | <!-- req:trpc-inventory-3183 -->
+| `video.storageUsage` | query | <!-- req:trpc-inventory-3184 -->
+| `video.storyboard` | mutation | <!-- req:trpc-inventory-3185 -->
+| `video.streamingCatalogue` | query | <!-- req:trpc-inventory-3186 -->
+| `video.subtitleAutoLoad` | mutation | <!-- req:trpc-inventory-3187 -->
+| `video.subtitleExtract` | mutation | <!-- req:trpc-inventory-3188 -->
+| `video.subtitleExtractCaptions` | mutation | <!-- req:trpc-inventory-3189 -->
+| `video.subtitleFile` | mutation | <!-- req:trpc-inventory-3190 -->
+| `video.subtitleInfo` | mutation | <!-- req:trpc-inventory-3191 -->
+| `video.thumbnail` | query | <!-- req:trpc-inventory-3192 -->
+| `video.timeshiftExport` | mutation | <!-- req:trpc-inventory-3193 -->
+| `video.timeshiftStart` | mutation | <!-- req:trpc-inventory-3194 -->
+| `video.timeshiftStatus` | query | <!-- req:trpc-inventory-3195 -->
+| `video.timeshiftStop` | mutation | <!-- req:trpc-inventory-3196 -->
+| `video.transcodeCost` | query | <!-- req:trpc-inventory-3197 -->
+| `video.transcodeQueuePlan` | query | <!-- req:trpc-inventory-3198 -->
+| `video.transcript` | mutation | <!-- req:trpc-inventory-3199 -->
+| `video.upnpBrowse` | mutation | <!-- req:trpc-inventory-3200 -->
+| `video.upnpDiscover` | mutation | <!-- req:trpc-inventory-3201 -->
+| `video.watchRoomAgent` | mutation | <!-- req:trpc-inventory-3202 -->
+| `video.watchRoomCommand` | mutation | <!-- req:trpc-inventory-3203 -->
+| `video.watchRoomCreate` | mutation | <!-- req:trpc-inventory-3204 -->
+| `video.watchRoomJoin` | mutation | <!-- req:trpc-inventory-3205 -->
+| `video.watchRoomLeave` | mutation | <!-- req:trpc-inventory-3206 -->
+| `video.watchRoomState` | query | <!-- req:trpc-inventory-3207 -->
+| `video.watchState` | mutation | <!-- req:trpc-inventory-3208 -->
+| `wallpaper.upload` | mutation | <!-- req:trpc-inventory-3209 -->
+| `workspaces.acceptInvite` | mutation | <!-- req:trpc-inventory-3210 -->
+| `workspaces.checkPathAccess` | query | <!-- req:trpc-inventory-3211 -->
+| `workspaces.claimInviteForSignup` | mutation | <!-- req:trpc-inventory-3212 -->
+| `workspaces.create` | mutation | <!-- req:trpc-inventory-3213 -->
+| `workspaces.createInvite` | mutation | <!-- req:trpc-inventory-3214 -->
+| `workspaces.erase` | mutation | <!-- req:trpc-inventory-3215 -->
+| `workspaces.eraseAsync` | mutation | <!-- req:trpc-inventory-3216 -->
+| `workspaces.exportArtefactDownload` | mutation | <!-- req:trpc-inventory-3217 -->
+| `workspaces.exportArtefacts` | query | <!-- req:trpc-inventory-3218 -->
+| `workspaces.exportData` | mutation | <!-- req:trpc-inventory-3219 -->
+| `workspaces.exportDataAsync` | mutation | <!-- req:trpc-inventory-3220 -->
+| `workspaces.invitePreview` | query | <!-- req:trpc-inventory-3221 -->
+| `workspaces.list` | query | <!-- req:trpc-inventory-3222 -->
+| `workspaces.listInvites` | query | <!-- req:trpc-inventory-3223 -->
+| `workspaces.members` | query | <!-- req:trpc-inventory-3224 -->
+| `workspaces.myData` | query | <!-- req:trpc-inventory-3225 -->
+| `workspaces.nodeAccess` | query | <!-- req:trpc-inventory-3226 -->
+| `workspaces.revokeInvite` | mutation | <!-- req:trpc-inventory-3227 -->
+| `workspaces.transferOwnership` | mutation | <!-- req:trpc-inventory-3228 -->

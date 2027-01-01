@@ -33,21 +33,21 @@ Verified in the current checkout (`dev`, 2026-12-28): <!-- req:game-dev-0013 -->
 
 | Capability | Existing base | Game-dev use |
 |---|---|---|
-| 3D scene/render | `three`, `@react-three/fiber`, `@react-three/drei`, `plugins/3d/components/BlenderPanel.tsx` | viewport, play-in-editor, scene preview |
-| 3D modelling | `packages/client/src/lib/blender/*`: mesh operators, sculpt, UV, materials, shader nodes, geometry nodes | props, characters, environments |
-| Rig/animation | armature, constraints, animation, particles, physics modules | skeletal animation, VFX, simulation authoring |
-| 3D interchange | `export-gltf.ts`, `import-gltf.ts` | canonical runtime asset format |
-| 2D physics | `matter-js` (+ types) | 2D rigid bodies/colliders prototype path |
-| 2D art | Image + Vector panels, sharp server-side | sprites, textures, UI art, atlases |
-| Audio | Music panel, creation/analysis tooling | music, SFX editing, mixing, loops |
-| Video | Video panel, ffmpeg-class pipeline | cutscenes, trailers, capture |
-| Code | Document/Code app, Monaco, LSP, Problems | gameplay scripting, shaders, tools |
-| Level/data design | Sheet, Database, Diagram | balance tables, dialogue graphs, quest/state graphs |
-| Project infra | Explorer, Source Control, Repository, Terminal, Remote, Browser | git, builds, CI, device/remote testing |
-| Automation | tRPC API auto-projected to MCP | agents/scripts can create scenes, assets, builds |
-| Persistence | PostgreSQL + per-account settings, files on disk | project metadata, collaboration, cloud saves |
-| Desktop shell | Tauri | desktop export target and native file/device access |
-| Customisation | resource packs: languages/layouts/profiles/icons/themes | editor layouts, game UI themes, localisation packs |
+| 3D scene/render | `three`, `@react-three/fiber`, `@react-three/drei`, `plugins/3d/components/BlenderPanel.tsx` | viewport, play-in-editor, scene preview | <!-- req:game-dev-0117 -->
+| 3D modelling | `packages/client/src/lib/blender/*`: mesh operators, sculpt, UV, materials, shader nodes, geometry nodes | props, characters, environments | <!-- req:game-dev-0118 -->
+| Rig/animation | armature, constraints, animation, particles, physics modules | skeletal animation, VFX, simulation authoring | <!-- req:game-dev-0119 -->
+| 3D interchange | `export-gltf.ts`, `import-gltf.ts` | canonical runtime asset format | <!-- req:game-dev-0120 -->
+| 2D physics | `matter-js` (+ types) | 2D rigid bodies/colliders prototype path | <!-- req:game-dev-0121 -->
+| 2D art | Image + Vector panels, sharp server-side | sprites, textures, UI art, atlases | <!-- req:game-dev-0122 -->
+| Audio | Music panel, creation/analysis tooling | music, SFX editing, mixing, loops | <!-- req:game-dev-0123 -->
+| Video | Video panel, ffmpeg-class pipeline | cutscenes, trailers, capture | <!-- req:game-dev-0124 -->
+| Code | Document/Code app, Monaco, LSP, Problems | gameplay scripting, shaders, tools | <!-- req:game-dev-0125 -->
+| Level/data design | Sheet, Database, Diagram | balance tables, dialogue graphs, quest/state graphs | <!-- req:game-dev-0126 -->
+| Project infra | Explorer, Source Control, Repository, Terminal, Remote, Browser | git, builds, CI, device/remote testing | <!-- req:game-dev-0127 -->
+| Automation | tRPC API auto-projected to MCP | agents/scripts can create scenes, assets, builds | <!-- req:game-dev-0128 -->
+| Persistence | PostgreSQL + per-account settings, files on disk | project metadata, collaboration, cloud saves | <!-- req:game-dev-0129 -->
+| Desktop shell | Tauri | desktop export target and native file/device access | <!-- req:game-dev-0130 -->
+| Customisation | resource packs: languages/layouts/profiles/icons/themes | editor layouts, game UI themes, localisation packs | <!-- req:game-dev-0131 -->
 
 Conclusion: the missing piece is **not** another renderer or modelling <!-- req:game-dev-0015 -->
 suite. It is the connective tissue: project model, scene/entity model,

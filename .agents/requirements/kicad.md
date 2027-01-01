@@ -683,7 +683,7 @@ documented) and does not link KiCad code.
 - [x] Import footprints from schematic update (§2 sync) — verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0336 -->
 - [x] Place footprint manually from library browser — verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0337 -->
 - [x] Move, drag (with connected tracks), rotate (any angle), flip side — drag/any-angle/flip + connected-track drag engine/`kicad.placement.dragConnected`; canvas drag wiring landed (`dragFootprintTo` per pointer-move step in BoardEditor, pointer capture, locked tracks announced left-behind; successive-step composition verified .dev/tests/unit/kicad-placement.test.ts) <!-- req:kicad-0338 -->
-- [ ] Move/drag/rotate/flip: remaining part — Remaining: live canvas verification. <!-- req:kicad-0657 -->
+- [ ] Move/drag/rotate/flip: remaining part — Remaining: live canvas verification. <!-- req:kicad-0668 -->
 - [x] Position dialog: X/Y, orientation, side, locked flag — Placement sidebar (exact X/Y/any-angle/side/lock), verified .dev/tests/unit/kicad-placement.test.ts <!-- req:kicad-0339 -->
 - [x] Align/distribute footprints, arrange in grid/circle — (courtyard-edge align, equal-centre distribute, grid by reference, circle radial/tangent), verified .dev/tests/unit/kicad-placement.test.ts <!-- req:kicad-0340 -->
 - [x] Footprint properties: reference, value, fields, DNP, exclude flags — verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts slice-37 checks <!-- req:kicad-0341 -->
@@ -817,7 +817,7 @@ documented) and does not link KiCad code.
 - [x] Orbit, pan, zoom, preset views (top/bottom/iso/front/side) — orbit/zoom/presets + pan (shift/right-drag or pan toggle) in 3D tab <!-- req:kicad-0454 -->
 - [ ] Raytraced-quality render mode vs fast shaded mode — Remaining: true raytracing remains. Implemented part: fast vs high-quality shaded mode with shadow/AO approximation + specular reflections, named as such in UI <!-- req:kicad-0455 -->
 - [x] Lighting, shadows, reflections, background colour/gradient — light azimuth/intensity, ambient, soft shadows, specular reflections, background colour + gradient, presentation syncs per account via `kicad.view3dPresentation` in the Postgres settings record with local mirror (profile-sync tranche verified .dev/tests/unit/profile-sync.test.ts); verified unit normalisation + 3D tab controls <!-- req:kicad-0456 -->
-- [ ] Lighting, shadows, reflections, background: remaining part — Remaining: live view verification. <!-- req:kicad-0658 -->
+- [ ] Lighting, shadows, reflections, background: remaining part — Remaining: live view verification. <!-- req:kicad-0669 -->
 - [x] Toggle: models, silk, copper, board body, axes, bounding boxes — toggles + axes/bounding-box overlays <!-- req:kicad-0457 -->
 - [x] Solder mask / finish colour from stackup settings — mask colour + HASL/ENIG/OSP finish pickers <!-- req:kicad-0458 -->
 - [x] Cross-probe: click model highlights footprint and symbol — click sets probe footprint + schematic symbol selection, crossProbeTarget verified .dev/tests/unit/kicad-step-vrml.test.ts <!-- req:kicad-0459 -->

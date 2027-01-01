@@ -14,9 +14,9 @@ engines. No profile branches, no new dependencies.
 
 | VS Code key | Dockflow key | Default (stock) | VS Code profile | Consumer |
 | --- | --- | --- | --- | --- |
-| `terminal.integrated.profiles.linux` | `terminal.profiles` | `""` | — (user data) | Terminal panel profile resolution + panel-menu launcher |
-| `terminal.integrated.defaultProfile.linux` | `terminal.defaultProfile` | `""` | — (user data) | Terminal panel: named profile wins over `terminal.shell` |
-| `terminal.integrated.shellIntegration.enabled` | `terminal.shellIntegration` | `false` | `true` | Server prompt-hook injection (bash/zsh/fish) + client OSC 633/7 parsing with cwd/exit readout |
+| `terminal.integrated.profiles.linux` | `terminal.profiles` | `""` | — (user data) | Terminal panel profile resolution + panel-menu launcher | <!-- req:vscode-terminal-profiles-0020 -->
+| `terminal.integrated.defaultProfile.linux` | `terminal.defaultProfile` | `""` | — (user data) | Terminal panel: named profile wins over `terminal.shell` | <!-- req:vscode-terminal-profiles-0021 -->
+| `terminal.integrated.shellIntegration.enabled` | `terminal.shellIntegration` | `false` | `true` | Server prompt-hook injection (bash/zsh/fish) + client OSC 633/7 parsing with cwd/exit readout | <!-- req:vscode-terminal-profiles-0022 -->
 
 ## Profile format <!-- req:vscode-terminal-profiles-0006 -->
 

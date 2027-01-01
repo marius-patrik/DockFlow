@@ -65,10 +65,10 @@ The device flow itself is plain HTTPS and needs no binary: <!-- req:github-witho
 
 | Option | For | Against |
 |---|---|---|
-| **A. Register a Dockflow OAuth app** (recommended) | Legitimate, own rate limits/branding, device flow enabled on the app, works on any origin (no callback needed for device flow), GHES supported per-host | the maintainer creates the app once; client_id is public (device flow needs no secret), ships in config/env; anyone self-hosting registers their own or sets `GITHUB_CLIENT_ID` |
-| B. Reuse gh's client_id directly | Zero setup, identical scopes/UX to today | Impersonates another app; against GitHub ToS spirit, can be revoked/rate-limited, tokens attributed to "GitHub CLI" |
-| C. GitHub App | Fine-grained permissions, installation tokens | Per-repo installation UX, private key custody, user-to-server tokens expire/refresh; heavy for a personal forge panel |
-| D. PAT paste only | Trivial, no app | Bad UX, broad classic tokens, contradicts "login must just work" |
+| **A. Register a Dockflow OAuth app** (recommended) | Legitimate, own rate limits/branding, device flow enabled on the app, works on any origin (no callback needed for device flow), GHES supported per-host | the maintainer creates the app once; client_id is public (device flow needs no secret), ships in config/env; anyone self-hosting registers their own or sets `GITHUB_CLIENT_ID` | <!-- req:github-without-gh-cli-0036 -->
+| B. Reuse gh's client_id directly | Zero setup, identical scopes/UX to today | Impersonates another app; against GitHub ToS spirit, can be revoked/rate-limited, tokens attributed to "GitHub CLI" | <!-- req:github-without-gh-cli-0037 -->
+| C. GitHub App | Fine-grained permissions, installation tokens | Per-repo installation UX, private key custody, user-to-server tokens expire/refresh; heavy for a personal forge panel | <!-- req:github-without-gh-cli-0038 -->
+| D. PAT paste only | Trivial, no app | Bad UX, broad classic tokens, contradicts "login must just work" | <!-- req:github-without-gh-cli-0039 -->
 
 Recommendation: **A**, with D kept as a fallback field (paste a token) <!-- req:github-without-gh-cli-0015 -->
 for GHES/self-hosters without an app, and B explicitly rejected.

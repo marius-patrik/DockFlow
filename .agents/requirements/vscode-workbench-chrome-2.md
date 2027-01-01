@@ -17,11 +17,11 @@ exclude / blame) branches.
 
 | VS Code key | Dockflow key | Default (stock) | Consumer |
 | --- | --- | --- | --- |
-| `window.titleBarStyle` | `window.titleBarStyle` | `custom` | `native` hides the custom title bar (the OS/Tauri frame owns it); shell-layout edit mode still shows it |
-| `workbench.editor.showTabs` | `workbench.editorShowTabs` | `multiple` | `single` shows only the active tab in each group; `none` hides the tab strip (group header actions stay reachable via palette/menus) |
-| `workbench.editor.editorActionsLocation` | `workbench.editorActionsLocation` | `default` | `titleBar` keeps panel actions only in the global toolbar (no per-panel fallback); `hidden` hides editor actions in both surfaces |
-| `workbench.productIconTheme` | `workbench.productIconTheme` | `default` | `animated` / `static` product (UI) icon pack, overriding `appearance.uiIconPack`; `default` follows it |
-| `workbench.welcomePage.walkthroughs.openOnInstall` | `workbench.walkthroughsOpenOnInstall` | `true` | Off: the empty workspace skips the onboarding profile picker + setup checklist |
+| `window.titleBarStyle` | `window.titleBarStyle` | `custom` | `native` hides the custom title bar (the OS/Tauri frame owns it); shell-layout edit mode still shows it | <!-- req:vscode-workbench-chrome-2-0018 -->
+| `workbench.editor.showTabs` | `workbench.editorShowTabs` | `multiple` | `single` shows only the active tab in each group; `none` hides the tab strip (group header actions stay reachable via palette/menus) | <!-- req:vscode-workbench-chrome-2-0019 -->
+| `workbench.editor.editorActionsLocation` | `workbench.editorActionsLocation` | `default` | `titleBar` keeps panel actions only in the global toolbar (no per-panel fallback); `hidden` hides editor actions in both surfaces | <!-- req:vscode-workbench-chrome-2-0020 -->
+| `workbench.productIconTheme` | `workbench.productIconTheme` | `default` | `animated` / `static` product (UI) icon pack, overriding `appearance.uiIconPack`; `default` follows it | <!-- req:vscode-workbench-chrome-2-0021 -->
+| `workbench.welcomePage.walkthroughs.openOnInstall` | `workbench.walkthroughsOpenOnInstall` | `true` | Off: the empty workspace skips the onboarding profile picker + setup checklist | <!-- req:vscode-workbench-chrome-2-0022 -->
 
 ## Semantics <!-- req:vscode-workbench-chrome-2-0006 -->
 

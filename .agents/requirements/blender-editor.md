@@ -431,16 +431,16 @@ dependency, its adoption is still-open implementation work in
   are list/link-picker surfaces with canvas drag-links open, so
   the evaluation is still open.
 
-## Preserved contract detail (former plan: blender-editor.md; disposition: preserved) <!-- req:blender-editor-0077 -->
+## Preserved contract detail (former plan: blender-editor.md; disposition: preserved) <!-- req:blender-editor-0190 -->
 
-Contract detail from the former plan that the rows above do not carry <!-- req:blender-editor-0078 -->
+Contract detail from the former plan that the rows above do not carry <!-- req:blender-editor-0191 -->
 verbatim, preserved here so deleting the plans directory loses no
 contract content. The rows above are the current state; this section
 is the preserved detail behind them.
 
-### Plan + contract: Blender-parity 3D editor panel <!-- req:blender-editor-0079 -->
+### Plan + contract: Blender-parity 3D editor panel <!-- req:blender-editor-0192 -->
 
-Status: slice 28 implemented 2026-12-27 (§10 particles & hair core. <!-- req:blender-editor-0080 -->
+Status: slice 28 implemented 2026-12-27 (§10 particles & hair core. <!-- req:blender-editor-0193 -->
 Contract: `.agents/requirements/blender-particles.md` — per-object
 emitter/hair particle systems, deterministic seeded emission +
 Newtonian/keyed physics, children/kink, groom brushes, bake cache,
@@ -522,8 +522,8 @@ fakeUser, filepath, packed RGBA pixels as base64; generated
 images compute pixels deterministically until painted/uploaded,
 then materialise packed). Materials carry
 `paintSlots: [{id,name,channel,imageId,blendMode,opacity,uvMap}]`
-+ `activePaintSlot`, channels baseColor|roughness|metallic| <!-- req:blender-editor-0081 -->
-normal|emission, blend mix|multiply|add|subtract|overlay| <!-- req:blender-editor-0082 -->
++ `activePaintSlot`, channels baseColor|roughness|metallic| <!-- req:blender-editor-0194 -->
+normal|emission, blend mix|multiply|add|subtract|overlay| <!-- req:blender-editor-0195 -->
 screen|darken|lighten. Engine `packages/client/src/lib/blender/images.ts`:
 junk-tolerant normalisation (unique ids/names, dangling paint
 slots nulled), generated pixel patterns, sampling with
@@ -617,8 +617,8 @@ panel (mouse adjusts, click/Enter confirms, Esc restores) for
 sculpt + paint; falloff curve editor UI (draggable points +
 presets, custom curve) and pressure response curve editor;
 texture-masked brushes — procedural checker/stripes/rings/noise
-+ uploaded image (bounded grayscale grid, bilinear), tiled / <!-- req:blender-editor-0083 -->
-stencil / 3D mapping, rotation/offset/strength/invert, applied <!-- req:blender-editor-0084 -->
++ uploaded image (bounded grayscale grid, bilinear), tiled / <!-- req:blender-editor-0196 -->
+stencil / 3D mapping, rotation/offset/strength/invert, applied <!-- req:blender-editor-0197 -->
 server-side to sculpt + vertex/weight paint weight; normal
 radius (averaged dab normal), stroke stabilizer (exponential
 lag, exact endpoint); brush assets — built-in starters +
@@ -739,8 +739,8 @@ viewport echo, evaluatedObject, applyModifier and glTF export;
 LatticeProperties sidebar + always-visible cage, Add > Lattice; all
 auto-MCP). Slice 10 implemented 2026-12-27 (NURBS surface objects §5:
 tensor-product rational B-spline control net, U/V order + resolution
-+ cyclic + endpoint interpolation + per-point weights, patch/ <!-- req:blender-editor-0085 -->
-cylinder/sphere/torus presets (evaluated radii/areas analytic- <!-- req:blender-editor-0086 -->
++ cyclic + endpoint interpolation + per-point weights, patch/ <!-- req:blender-editor-0198 -->
+cylinder/sphere/torus presets (evaluated radii/areas analytic- <!-- req:blender-editor-0199 -->
 verified), operators move/weight/switch-direction/transpose/toggle-
 cyclic/extrude/subdivide/delete-row, convert-to-mesh, statistics,
 selected control-cage viewport overlay, SurfaceProperties sidebar;
@@ -757,8 +757,8 @@ capsule / plane / ellipsoid / cube elements with radius, stiffness
 falloff exponent, size, rotation, negative influence; implicit field
 summed and polygonised server-side by marching tetrahedra with
 gradient-oriented winding (analytic ball volume verified), threshold
-+ viewport/render resolution, name-prefix family sharing with the <!-- req:blender-editor-0087 -->
-basis object owning the surface, wire/bounds display, element <!-- req:blender-editor-0088 -->
++ viewport/render resolution, name-prefix family sharing with the <!-- req:blender-editor-0200 -->
+basis object owning the surface, wire/bounds display, element <!-- req:blender-editor-0201 -->
 operators add/delete/duplicate/retype/move, convert-to-mesh, glTF
 export of the family basis at render resolution, MetaballProperties
 sidebar; all auto-MCP). Slice 7 implemented 2026-12-27 (curve objects §5: Bézier /
@@ -809,11 +809,11 @@ objects, curve pen/draw tools, multi-object editing. Parity checklist: `.agents/
 slice-1/2 items partial, none flipped until full parity behaviour
 verifies).
 
-- Panel id `blender:<sceneId>`; one panel per open scene, several panels <!-- req:blender-editor-0089 -->
+- Panel id `blender:<sceneId>`; one panel per open scene, several panels <!-- req:blender-editor-0202 -->
   may view one scene (viewport + shader editor + outliner) and stay in
   sync through the server scene session (§4).
 
-interface SceneDocument { <!-- req:blender-editor-0090 -->
+interface SceneDocument { <!-- req:blender-editor-0203 -->
   schemaVersion: number            // migrates forward, one step per version
   id: string; name: string
   scenes: Scene[]; activeSceneId: string

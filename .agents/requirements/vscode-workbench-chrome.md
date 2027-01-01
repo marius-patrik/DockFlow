@@ -17,12 +17,12 @@ exclude / blame) branches.
 
 | VS Code key | Dockflow key | Default (stock) | VS Code profile | Consumer |
 | --- | --- | --- | --- | --- |
-| `window.menuBarVisibility` | `window.menuBarVisibility` | `classic` | — (same) | Menubar shell element: classic row / compact single menu / toggle (Alt shows/hides) / hidden |
-| `window.commandCenter` | `window.commandCenter` | `true` | — (same) | Command-centre shell element renders only when on (placement stays shell-layout data) |
-| `workbench.statusBar.visible` | `workbench.statusBarVisible` | `true` | — (same) | Status bar footer renders only when on; shell-layout edit mode still shows it |
-| `workbench.tree.expandMode` | `workbench.treeExpandMode` | `singleClick` | — (same) | Explorer folders: single click toggles, or double click toggles (twistie always single-click) |
-| `workbench.list.horizontalScrolling` | `workbench.listHorizontalScrolling` | `false` | — (same) | Explorer list scrolls horizontally with untruncated names instead of truncating |
-| `explorer.incrementalNaming` | `explorer.incrementalNaming` | `smart` | `simple` | New file/folder prefill: smart sibling inference (stock), simple `untitled`/`new-folder` uniquified, disabled = empty |
+| `window.menuBarVisibility` | `window.menuBarVisibility` | `classic` | — (same) | Menubar shell element: classic row / compact single menu / toggle (Alt shows/hides) / hidden | <!-- req:vscode-workbench-chrome-0018 -->
+| `window.commandCenter` | `window.commandCenter` | `true` | — (same) | Command-centre shell element renders only when on (placement stays shell-layout data) | <!-- req:vscode-workbench-chrome-0019 -->
+| `workbench.statusBar.visible` | `workbench.statusBarVisible` | `true` | — (same) | Status bar footer renders only when on; shell-layout edit mode still shows it | <!-- req:vscode-workbench-chrome-0020 -->
+| `workbench.tree.expandMode` | `workbench.treeExpandMode` | `singleClick` | — (same) | Explorer folders: single click toggles, or double click toggles (twistie always single-click) | <!-- req:vscode-workbench-chrome-0021 -->
+| `workbench.list.horizontalScrolling` | `workbench.listHorizontalScrolling` | `false` | — (same) | Explorer list scrolls horizontally with untruncated names instead of truncating | <!-- req:vscode-workbench-chrome-0022 -->
+| `explorer.incrementalNaming` | `explorer.incrementalNaming` | `smart` | `simple` | New file/folder prefill: smart sibling inference (stock), simple `untitled`/`new-folder` uniquified, disabled = empty | <!-- req:vscode-workbench-chrome-0023 -->
 
 ## Semantics <!-- req:vscode-workbench-chrome-0006 -->
 

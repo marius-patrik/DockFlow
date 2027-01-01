@@ -12,12 +12,12 @@ Code profile ships VS Code's own defaults as layout-layer data.
 
 | Key | Type | Stock default | VS Code profile |
 |---|---|---|---|
-| `files.associations` | text | `''` | inherited |
-| `files.encoding` | select | `utf8` | `utf8` (VS Code default) |
-| `window.titleBarStyle` | select `custom`/`native` | `custom` | `custom` (VS Code default) |
-| `workbench.editor.showTabs` | select `multiple`/`single`/`none` | `multiple` | `multiple` (VS Code default) |
-| `git.autofetch` | boolean | `false` | `true` (VS Code default) |
-| `git.autofetchPeriod` | number (seconds) | `180` | `180` (VS Code default) |
+| `files.associations` | text | `''` | inherited | <!-- req:vscode-settings-batch2-0030 -->
+| `files.encoding` | select | `utf8` | `utf8` (VS Code default) | <!-- req:vscode-settings-batch2-0031 -->
+| `window.titleBarStyle` | select `custom`/`native` | `custom` | `custom` (VS Code default) | <!-- req:vscode-settings-batch2-0032 -->
+| `workbench.editor.showTabs` | select `multiple`/`single`/`none` | `multiple` | `multiple` (VS Code default) | <!-- req:vscode-settings-batch2-0033 -->
+| `git.autofetch` | boolean | `false` | `true` (VS Code default) | <!-- req:vscode-settings-batch2-0034 -->
+| `git.autofetchPeriod` | number (seconds) | `180` | `180` (VS Code default) | <!-- req:vscode-settings-batch2-0035 -->
 
 All six are theme-managed workspace setting keys (schema field in <!-- req:vscode-settings-batch2-0006 -->
 `settings.json`, default in `settings-defaults.ts`, listed in

@@ -125,8 +125,8 @@ by D1 and the auto-update default by D2 (below).
 
 | # | Decision | Options | Recommendation | While deferred |
 |---|---|---|---|---|
-| D1 | Manifest signing custody | Same CI-secret key as shipped client updater / separate offline key | **Reuse the shipped client updater key for host update manifests** | Implemented: release workflow signs + verifies `host-manifest.json` with that key |
-| D2 | Auto-update defaults | Stable default auto-on, dev opt-in, `none` wins | **Decided 2026-12-30: stable is the default channel and auto-update is on by default; dev/insider is opt-in only; `update.channel: none` wins whenever set** | Implemented in the shipped client defaults (`settings.yaml`, `SETTING_DEFAULTS`, `resolveUpdateChannel`: unset/junk → `stable`, explicit `none`/`insider` honoured); host apply slices inherit the same defaults |
+| D1 | Manifest signing custody | Same CI-secret key as shipped client updater / separate offline key | **Reuse the shipped client updater key for host update manifests** | Implemented: release workflow signs + verifies `host-manifest.json` with that key | <!-- req:update-and-version-switching-0029 -->
+| D2 | Auto-update defaults | Stable default auto-on, dev opt-in, `none` wins | **Decided 2026-12-30: stable is the default channel and auto-update is on by default; dev/insider is opt-in only; `update.channel: none` wins whenever set** | Implemented in the shipped client defaults (`settings.yaml`, `SETTING_DEFAULTS`, `resolveUpdateChannel`: unset/junk → `stable`, explicit `none`/`insider` honoured); host apply slices inherit the same defaults | <!-- req:update-and-version-switching-0030 -->
 
 Sequencing: independent of Cordis/multipackage and deep <!-- req:update-and-version-switching-0024 -->
 links; slices 1-2 can land before multipackage step 4

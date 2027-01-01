@@ -642,10 +642,10 @@ Interactive path editing is the latency-critical surface; tiers: <!-- req:illust
 
 | Tier | Interactions | Contract |
 |---|---|---|
-| T0 local echo | anchor/handle drag, object move/transform drag, pen/pencil stroke in progress, marquee, pan/zoom | Client renders the gesture from the last server display list + local transform/geometry echo at frame rate; no server round-trip in the gesture loop. Gesture end (or throttled 50–100 ms during long drags) sends one coalesced command. |
-| T1 optimistic command | discrete edits: add/delete anchor, apply swatch, nudge, group, align, style apply | Client applies the predicted display-list change immediately, sends the command, reconciles on ack; server diff replaces prediction where they differ. |
-| T2 server-evaluated | boolean/pathfinder, offset, outline stroke, simplify, recolour, envelope/blend/repeat re-evaluation, text reflow | Client shows progress state on the affected objects (never a frozen canvas); result arrives as display-list diff. Target < 300 ms for typical selections on the VM; heavy cases stream partial results. |
-| T3 batch job | image trace, raster effects at full resolution, 3D render, separations/flattener preview, import/export, package, data-set batch | Background job with progress, cancel, and completion diff/notification; canvas stays fully editable meanwhile. |
+| T0 local echo | anchor/handle drag, object move/transform drag, pen/pencil stroke in progress, marquee, pan/zoom | Client renders the gesture from the last server display list + local transform/geometry echo at frame rate; no server round-trip in the gesture loop. Gesture end (or throttled 50–100 ms during long drags) sends one coalesced command. | <!-- req:illustrator-editor-0118 -->
+| T1 optimistic command | discrete edits: add/delete anchor, apply swatch, nudge, group, align, style apply | Client applies the predicted display-list change immediately, sends the command, reconciles on ack; server diff replaces prediction where they differ. | <!-- req:illustrator-editor-0119 -->
+| T2 server-evaluated | boolean/pathfinder, offset, outline stroke, simplify, recolour, envelope/blend/repeat re-evaluation, text reflow | Client shows progress state on the affected objects (never a frozen canvas); result arrives as display-list diff. Target < 300 ms for typical selections on the VM; heavy cases stream partial results. | <!-- req:illustrator-editor-0120 -->
+| T3 batch job | image trace, raster effects at full resolution, 3D render, separations/flattener preview, import/export, package, data-set batch | Background job with progress, cancel, and completion diff/notification; canvas stays fully editable meanwhile. | <!-- req:illustrator-editor-0121 -->
 
 - Offline = queued commands replayed on reconnect with server-side <!-- req:illustrator-editor-0051 -->
   conflict resolution; the client holds no independent document engine.
@@ -667,9 +667,9 @@ panel chunk (lazy, prefetched; shell budget untouched).
 
 | Option | Strengths | Costs |
 |---|---|---|
-| SVG DOM | Free hit testing, accessibility tree, CSS blend modes, text rendering; display list maps 1:1 | DOM node count caps practical object counts (~5–10k nodes before interaction jank); per-frame attribute churn during drags; gradient/mesh/pattern fidelity quirks per browser |
-| Canvas2D | Fast enough for 10k+ paths, full control of paint order/blend, easy tiles/overlays, no DOM weight | Hit testing, text, and accessibility are hand-built (planned anyway: spatial index + glyph runs + a11y tree); blend modes via `globalCompositeOperation` subset; colour management manual |
-| WebGL (custom or via a 2D engine) | Highest path counts, GPU gradients/blurs, smooth zoom on huge art; matches xterm WebGL precedent | Largest build: tessellation of Bézier fills/strokes (stencil-and-cover or earcut-style), text atlas, pattern/mesh shaders; driver variance; longest path to first slice |
+| SVG DOM | Free hit testing, accessibility tree, CSS blend modes, text rendering; display list maps 1:1 | DOM node count caps practical object counts (~5–10k nodes before interaction jank); per-frame attribute churn during drags; gradient/mesh/pattern fidelity quirks per browser | <!-- req:illustrator-editor-0122 -->
+| Canvas2D | Fast enough for 10k+ paths, full control of paint order/blend, easy tiles/overlays, no DOM weight | Hit testing, text, and accessibility are hand-built (planned anyway: spatial index + glyph runs + a11y tree); blend modes via `globalCompositeOperation` subset; colour management manual | <!-- req:illustrator-editor-0123 -->
+| WebGL (custom or via a 2D engine) | Highest path counts, GPU gradients/blurs, smooth zoom on huge art; matches xterm WebGL precedent | Largest build: tessellation of Bézier fills/strokes (stencil-and-cover or earcut-style), text atlas, pattern/mesh shaders; driver variance; longest path to first slice | <!-- req:illustrator-editor-0124 -->
 
 Recommendation: **Canvas2D first** (fastest correct slice, overlay/hit <!-- req:illustrator-editor-0058 -->
 machinery is renderer-agnostic), renderer behind an interface so a
@@ -682,9 +682,9 @@ only if the maintainer values free a11y/hit-testing over scale.
 
 | Option | Strengths | Costs |
 |---|---|---|
-| Custom scene graph (this contract) | Model matches Illustrator semantics exactly (appearance stacks, live effects, spot colour, artboards); server owns the same model in TypeScript; no licence/maintenance surprise | Most code: geometry, hit testing, text layout integration all ours (mitigated by kernel choices §5.3/§5.6) |
-| Paper.js | Mature Bézier geometry, boolean ops, SVG import/export, scene graph, hit testing | Client-centric model fights server-authoritative split; appearance stacks/spot/artboards/text are foreign concepts layered on top; project pace slow; would run on server too (node-canvas shims) |
-| Fabric.js / Konva | Polished canvas object models, transforms, selection UX out of the box | Raster-design-tool semantics (no Bézier anchor editing depth, no appearance stacks, no print colour); model mismatch means fighting the framework at parity depth |
+| Custom scene graph (this contract) | Model matches Illustrator semantics exactly (appearance stacks, live effects, spot colour, artboards); server owns the same model in TypeScript; no licence/maintenance surprise | Most code: geometry, hit testing, text layout integration all ours (mitigated by kernel choices §5.3/§5.6) | <!-- req:illustrator-editor-0125 -->
+| Paper.js | Mature Bézier geometry, boolean ops, SVG import/export, scene graph, hit testing | Client-centric model fights server-authoritative split; appearance stacks/spot/artboards/text are foreign concepts layered on top; project pace slow; would run on server too (node-canvas shims) | <!-- req:illustrator-editor-0126 -->
+| Fabric.js / Konva | Polished canvas object models, transforms, selection UX out of the box | Raster-design-tool semantics (no Bézier anchor editing depth, no appearance stacks, no print colour); model mismatch means fighting the framework at parity depth | <!-- req:illustrator-editor-0127 -->
 
 Recommendation: **custom scene graph** shared client/server (one <!-- req:illustrator-editor-0061 -->
 TypeScript model package inside the repo), borrowing algorithms, not
@@ -697,10 +697,10 @@ The maintainer wants a faster first demo over model fidelity.
 
 | Option | Strengths | Costs |
 |---|---|---|
-| Paper.js geometry (server-side use) | Booleans + offset-adjacent ops proven on Bézier curves | Same adoption cost as §5.2; curve-boolean robustness edge cases documented |
-| Clipper2 (WASM build) | Extremely robust integer-coordinate clipping/offsetting, fast, MIT | Polygonal: curves flattened to polylines (precision vs point-count trade-off, re-fitting needed for clean anchors); WASM payload + build pipeline |
-| path-bool / kurbo-style curve booleans (Rust→WASM or TS ports) | True curve booleans, clean anchor output | Younger libraries; WASM toolchain on VM (no Rust currently — build on Mac or prebuilt artefact); smaller community |
-| Custom kernel | Exact control, integer-scaled robustness choices ours | Boolean robustness is a research-grade time sink; parity checklist §6 is unforgiving |
+| Paper.js geometry (server-side use) | Booleans + offset-adjacent ops proven on Bézier curves | Same adoption cost as §5.2; curve-boolean robustness edge cases documented | <!-- req:illustrator-editor-0128 -->
+| Clipper2 (WASM build) | Extremely robust integer-coordinate clipping/offsetting, fast, MIT | Polygonal: curves flattened to polylines (precision vs point-count trade-off, re-fitting needed for clean anchors); WASM payload + build pipeline | <!-- req:illustrator-editor-0129 -->
+| path-bool / kurbo-style curve booleans (Rust→WASM or TS ports) | True curve booleans, clean anchor output | Younger libraries; WASM toolchain on VM (no Rust currently — build on Mac or prebuilt artefact); smaller community | <!-- req:illustrator-editor-0130 -->
+| Custom kernel | Exact control, integer-scaled robustness choices ours | Boolean robustness is a research-grade time sink; parity checklist §6 is unforgiving | <!-- req:illustrator-editor-0131 -->
 
 Recommendation: **Clipper2 WASM on the server** for booleans/offset with <!-- req:illustrator-editor-0064 -->
 adaptive curve flattening + anchor re-fitting, behind a kernel interface
@@ -714,11 +714,11 @@ fixtures (§8).
 
 | Option | Strengths | Costs |
 |---|---|---|
-| Ghostscript | Full PostScript/EPS interpretation, PDF rendering, separations, ink coverage; the prepress reference | AGPL licence — distribution/commercial terms need the maintainer's call; heavyweight binary; output is rendered/converted, editable-artwork extraction is indirect (via PDF intermediate) |
-| Poppler (`pdftocairo`/`pdftohtml`/`pdftotext`) | PDF rendering + text/vector extraction paths, widely packaged | GPL; extraction fidelity for editable artwork is partial; no PostScript |
-| MuPDF (`mutool draw`) | Fast, high-quality PDF/EPS/XPS rendering, structured text/vector output (`stext`/SVG) | AGPL/commercial dual licence — same maintainer call as Ghostscript |
-| pdf.js (already in stack) | In-repo precedent, text extraction server-side today | Rendering/extraction depth below prepress tools; no EPS/PostScript; spot/overprint handling limited |
-| qpdf / pdf-lib (pdf-lib already server-side) | Structural PDF manipulation, page boxes, metadata, write path | No rendering/interpretation; complements, never replaces, an interpreter |
+| Ghostscript | Full PostScript/EPS interpretation, PDF rendering, separations, ink coverage; the prepress reference | AGPL licence — distribution/commercial terms need the maintainer's call; heavyweight binary; output is rendered/converted, editable-artwork extraction is indirect (via PDF intermediate) | <!-- req:illustrator-editor-0132 -->
+| Poppler (`pdftocairo`/`pdftohtml`/`pdftotext`) | PDF rendering + text/vector extraction paths, widely packaged | GPL; extraction fidelity for editable artwork is partial; no PostScript | <!-- req:illustrator-editor-0133 -->
+| MuPDF (`mutool draw`) | Fast, high-quality PDF/EPS/XPS rendering, structured text/vector output (`stext`/SVG) | AGPL/commercial dual licence — same maintainer call as Ghostscript | <!-- req:illustrator-editor-0134 -->
+| pdf.js (already in stack) | In-repo precedent, text extraction server-side today | Rendering/extraction depth below prepress tools; no EPS/PostScript; spot/overprint handling limited | <!-- req:illustrator-editor-0135 -->
+| qpdf / pdf-lib (pdf-lib already server-side) | Structural PDF manipulation, page boxes, metadata, write path | No rendering/interpretation; complements, never replaces, an interpreter | <!-- req:illustrator-editor-0136 -->
 
 Recommendation: **MuPDF or Ghostscript as the server interpreter** <!-- req:illustrator-editor-0067 -->
 (licence decision is the maintainer's; both AGPL — fine for personal use,
@@ -758,9 +758,9 @@ requirement (§26), not a nicety.
 
 | Option | Strengths | Costs |
 |---|---|---|
-| HarfBuzz WASM (server) | Reference OpenType shaping, variable fonts, complex scripts; same engine family as browsers/Adobe-class layout | WASM payload on server only (client receives glyph runs — no client cost); line-breaking/hyphenation still ours (or ICU) |
-| Browser text layout (client) | Zero deps, native shaping | Violates server-processing rule; layout differs per client; export/print would diverge from screen |
-| opentype.js + custom shaping | Pure TS, font parsing/glyph outlines for Create Outlines | Shaping correctness for complex scripts/OpenType features is a deep hole |
+| HarfBuzz WASM (server) | Reference OpenType shaping, variable fonts, complex scripts; same engine family as browsers/Adobe-class layout | WASM payload on server only (client receives glyph runs — no client cost); line-breaking/hyphenation still ours (or ICU) | <!-- req:illustrator-editor-0137 -->
+| Browser text layout (client) | Zero deps, native shaping | Violates server-processing rule; layout differs per client; export/print would diverge from screen | <!-- req:illustrator-editor-0138 -->
+| opentype.js + custom shaping | Pure TS, font parsing/glyph outlines for Create Outlines | Shaping correctness for complex scripts/OpenType features is a deep hole | <!-- req:illustrator-editor-0139 -->
 
 Recommendation: **HarfBuzz WASM server-side** for shaping, plus <!-- req:illustrator-editor-0076 -->
 server hyphenation dictionaries (EN/CS/SK) and our paragraph composer;

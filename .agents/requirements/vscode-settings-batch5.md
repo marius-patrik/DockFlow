@@ -24,13 +24,13 @@ those surfaces will read. Parity annotations say exactly this.
 
 | Key | Stock/VS Code default |
 |---|---|
-| `git.openRepositoryInParentFolders` | `never` |
-| `debug.toolBarLocation` | `floating` |
-| `debug.openDebug` | `openOnDebugBreak` |
-| `security.workspace.trust.enabled` | `true` |
-| `remote.autoForwardPorts` | `true` |
-| `inlineChat.enabled` | `true` |
-| `files.simpleDialog.enable` | `false` |
+| `git.openRepositoryInParentFolders` | `never` | <!-- req:vscode-settings-batch5-0009 -->
+| `debug.toolBarLocation` | `floating` | <!-- req:vscode-settings-batch5-0010 -->
+| `debug.openDebug` | `openOnDebugBreak` | <!-- req:vscode-settings-batch5-0011 -->
+| `security.workspace.trust.enabled` | `true` | <!-- req:vscode-settings-batch5-0012 -->
+| `remote.autoForwardPorts` | `true` | <!-- req:vscode-settings-batch5-0013 -->
+| `inlineChat.enabled` | `true` | <!-- req:vscode-settings-batch5-0014 -->
+| `files.simpleDialog.enable` | `false` | <!-- req:vscode-settings-batch5-0015 -->
 
 Seven colour keys get dedicated general vars + `VSCODE_COLOR_MAP` <!-- req:vscode-settings-batch5-0006 -->
 entries + registry entries + stock aliases (invisible by default) +

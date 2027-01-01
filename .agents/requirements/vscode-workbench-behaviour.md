@@ -17,12 +17,12 @@ watcher exclude / blame) branches.
 
 | VS Code key | Dockflow key | Default (stock) | VS Code profile | Consumer |
 | --- | --- | --- | --- | --- |
-| `workbench.activityBar.compact` | `workbench.activityBarCompact` | `false` | — (same) | Vertical + horizontal activity bars shrink width/button/icon geometry by a fixed factor |
-| `workbench.list.keyboardNavigation` | `workbench.listKeyboardNavigation` | `highlight` | — (same) | Explorer type-ahead: `simple` jumps to first name match, `highlight` jumps and marks the match, `filter` puts the typed text in the file search |
-| `workbench.secondarySideBar.defaultVisibility` | `workbench.secondarySideBarDefaultVisibility` | `hidden` | — (same) | Changing the setting shows/hides the secondary sidebar; restored layout wins on load |
-| `workbench.view.alwaysShowHeaderActions` | `workbench.viewAlwaysShowHeaderActions` | `false` | — (same) | Hover-revealed view actions (Open Editors close, Source Control row action, Clipboard row actions) stay visible |
-| `chat.commandCenter.enabled` | `chat.commandCenterEnabled` | `true` | — (same) | Chat sparkle beside the command centre renders only when on |
-| `window.customTitleBarVisibility` | `window.customTitleBarVisibility` | `auto` | — (same) | Title bar: `auto` stock, `never` hidden, `windowed` hidden while fullscreen; shell-layout edit mode always shows it |
+| `workbench.activityBar.compact` | `workbench.activityBarCompact` | `false` | — (same) | Vertical + horizontal activity bars shrink width/button/icon geometry by a fixed factor | <!-- req:vscode-workbench-behaviour-0019 -->
+| `workbench.list.keyboardNavigation` | `workbench.listKeyboardNavigation` | `highlight` | — (same) | Explorer type-ahead: `simple` jumps to first name match, `highlight` jumps and marks the match, `filter` puts the typed text in the file search | <!-- req:vscode-workbench-behaviour-0020 -->
+| `workbench.secondarySideBar.defaultVisibility` | `workbench.secondarySideBarDefaultVisibility` | `hidden` | — (same) | Changing the setting shows/hides the secondary sidebar; restored layout wins on load | <!-- req:vscode-workbench-behaviour-0021 -->
+| `workbench.view.alwaysShowHeaderActions` | `workbench.viewAlwaysShowHeaderActions` | `false` | — (same) | Hover-revealed view actions (Open Editors close, Source Control row action, Clipboard row actions) stay visible | <!-- req:vscode-workbench-behaviour-0022 -->
+| `chat.commandCenter.enabled` | `chat.commandCenterEnabled` | `true` | — (same) | Chat sparkle beside the command centre renders only when on | <!-- req:vscode-workbench-behaviour-0023 -->
+| `window.customTitleBarVisibility` | `window.customTitleBarVisibility` | `auto` | — (same) | Title bar: `auto` stock, `never` hidden, `windowed` hidden while fullscreen; shell-layout edit mode always shows it | <!-- req:vscode-workbench-behaviour-0024 -->
 
 ## Semantics <!-- req:vscode-workbench-behaviour-0006 -->
 

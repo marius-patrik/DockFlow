@@ -719,16 +719,16 @@ or rebuilt here.
   supported path is the named-error/last-good-geometry behaviour
   above.
 
-## Preserved contract detail (former plan: fusion360-editor.md; disposition: preserved) <!-- req:fusion360-editor-0131 -->
+## Preserved contract detail (former plan: fusion360-editor.md; disposition: preserved) <!-- req:fusion360-editor-0219 -->
 
-Contract detail from the former plan that the rows above do not carry <!-- req:fusion360-editor-0132 -->
+Contract detail from the former plan that the rows above do not carry <!-- req:fusion360-editor-0220 -->
 verbatim, preserved here so deleting the plans directory loses no
 contract content. The rows above are the current state; this section
 is the preserved detail behind them.
 
-### Plan + contract: CAD editor (Fusion 360 parity) <!-- req:fusion360-editor-0133 -->
+### Plan + contract: CAD editor (Fusion 360 parity) <!-- req:fusion360-editor-0221 -->
 
-Status: slice 1 landed 2026-12-27 (sketch+extrude, OCCT worker, STEP, <!-- req:fusion360-editor-0134 -->
+Status: slice 1 landed 2026-12-27 (sketch+extrude, OCCT worker, STEP, <!-- req:fusion360-editor-0222 -->
 panel, MCP tools; ADR-0029); slice 2 landed 2026-12-27 (constraint
 solver: LM over entity parameters in `packages/client/src/lib/cad/solve-sketch.ts`,
 `cad.solveSketch`, solve-before-recompute, diagnostics, dimensions);
@@ -889,8 +889,8 @@ PrintCheck` auto-MCP; 269 parity boxes checked, unit tests + cad-smoke
 drawing checks); slice 15 landed 2026-12-27 (Render & Animation §15:
 render scenes + storyboards persist with the design; deterministic
 server rasterizer — physical appearance/per-face overrides, procedural
-+ custom-image environments, rotation/exposure/background, ground <!-- req:fusion360-editor-0135 -->
-shadow catcher + planar reflections, focal-length camera + depth of <!-- req:fusion360-editor-0136 -->
++ custom-image environments, rotation/exposure/background, ground <!-- req:fusion360-editor-0223 -->
+shadow catcher + planar reflections, focal-length camera + depth of <!-- req:fusion360-editor-0224 -->
 field, resolution presets/custom, transparent background,
 supersampling, textured decal/canvas quads; batch render queue with
 progress/cancel, turntable MP4/WebM/PNG-sequence, render gallery;
@@ -914,8 +914,8 @@ viewport colours follow theme stack with CAD overrides;
 `cad.electronics*`/`cad.customisation*`/`cad.scriptRun`/
 `cad.macroScript`/`cad.batchPlan` auto-MCP; panel Electronics +
 Customisation sections; 317 parity boxes checked, unit tests 15/15
-+ cad-smoke checks); slice 17 landed 2026-12-27 (Accessibility §18 <!-- req:fusion360-editor-0137 -->
-complete + i18n §19 core, contract <!-- req:fusion360-editor-0138 -->
++ cad-smoke checks); slice 17 landed 2026-12-27 (Accessibility §18 <!-- req:fusion360-editor-0225 -->
+complete + i18n §19 core, contract <!-- req:fusion360-editor-0226 -->
 `.agents/requirements/cad-accessibility-i18n.md`: prefs + design/component/
 render alt text persist with the design, colour-independent state
 descriptors, viridis/cividis/monochrome colour maps with labelled
@@ -944,10 +944,10 @@ face/profile picking, body-mesh additive slicing.
 Implementation tracked in
 `.agents/requirements/fusion360.md` (720 items). Positive statements only;
 
-choice below is flagged for the maintainer** — recommendations carry trade-offs and <!-- req:fusion360-editor-0139 -->
+choice below is flagged for the maintainer** — recommendations carry trade-offs and <!-- req:fusion360-editor-0227 -->
 land only after that decision (repo rule: discuss dependencies first).
 
-- Panel id `cad`, per-design tabs `cad:<designId>` (Document-panel pattern: <!-- req:fusion360-editor-0140 -->
+- Panel id `cad`, per-design tabs `cad:<designId>` (Document-panel pattern: <!-- req:fusion360-editor-0228 -->
   `document:<path>`). Lazy chunk + idle prefetch like every panel; the 3D
 
 - Content-focused panel, no secondary header (maintainer rule). Tools live in <!-- req:fusion360-editor-0141 -->

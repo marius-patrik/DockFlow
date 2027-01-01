@@ -252,11 +252,11 @@ Document panel's mode handling:
 
 | Sub-editor tab | Document | Canvas |
 | --- | --- | --- |
-| Schematic | `.kicad_sch` sheet set | Canvas2D vector |
-| PCB | `.kicad_pcb` board | WebGL (Canvas2D fallback) |
-| Symbol | `.kicad_sym` library entry | Canvas2D vector |
-| Footprint | `.kicad_mod` library entry | WebGL/Canvas2D shared with PCB |
-| 3D | board + models | WebGL 3D (§7.4) |
+| Schematic | `.kicad_sch` sheet set | Canvas2D vector | <!-- req:kicad-editor-0125 -->
+| PCB | `.kicad_pcb` board | WebGL (Canvas2D fallback) | <!-- req:kicad-editor-0126 -->
+| Symbol | `.kicad_sym` library entry | Canvas2D vector | <!-- req:kicad-editor-0127 -->
+| Footprint | `.kicad_mod` library entry | WebGL/Canvas2D shared with PCB | <!-- req:kicad-editor-0128 -->
+| 3D | board + models | WebGL 3D (§7.4) | <!-- req:kicad-editor-0129 -->
 
 - Project home is the panel's empty state: recent projects, templates, <!-- req:kicad-editor-0022 -->
   project tree (sheets, board, libraries, outputs). Opening a
@@ -416,20 +416,20 @@ tiers cover dragging footprints with connected tracks and length tuning.
 
 | Procedure | Shape |
 | --- | --- |
-| `kicad.openProject` | path → project summary, sheet tree, board summary |
-| `kicad.schematic.view` | sheet uuid → view model + connectivity digest |
-| `kicad.schematic.applyEdits` | edit ops[] → diff + ERC markers |
-| `kicad.schematic.erc` | scope → markers, exclusions honoured |
-| `kicad.schematic.annotate` | options → annotation diff |
-| `kicad.board.view` | viewport/layers → geometry chunks + ratsnest |
-| `kicad.board.applyEdits` | edit ops[] → diff + DRC markers |
-| `kicad.board.routeAssist` | proposed path + mode → resolved geometry |
-| `kicad.board.drc` | scope → markers, connectivity summary |
-| `kicad.sync.forward` / `.back` | options → change report; `.apply` commits |
-| `kicad.library.search` | query + filters → symbols/footprints page |
-| `kicad.simulate.run` | analysis setup → waveform traces |
-| `kicad.export.run` | job set → output files + preflight report |
-| `kicad.import.run` | source format + file → project + conversion report |
+| `kicad.openProject` | path → project summary, sheet tree, board summary | <!-- req:kicad-editor-0130 -->
+| `kicad.schematic.view` | sheet uuid → view model + connectivity digest | <!-- req:kicad-editor-0131 -->
+| `kicad.schematic.applyEdits` | edit ops[] → diff + ERC markers | <!-- req:kicad-editor-0132 -->
+| `kicad.schematic.erc` | scope → markers, exclusions honoured | <!-- req:kicad-editor-0133 -->
+| `kicad.schematic.annotate` | options → annotation diff | <!-- req:kicad-editor-0134 -->
+| `kicad.board.view` | viewport/layers → geometry chunks + ratsnest | <!-- req:kicad-editor-0135 -->
+| `kicad.board.applyEdits` | edit ops[] → diff + DRC markers | <!-- req:kicad-editor-0136 -->
+| `kicad.board.routeAssist` | proposed path + mode → resolved geometry | <!-- req:kicad-editor-0137 -->
+| `kicad.board.drc` | scope → markers, connectivity summary | <!-- req:kicad-editor-0138 -->
+| `kicad.sync.forward` / `.back` | options → change report; `.apply` commits | <!-- req:kicad-editor-0139 -->
+| `kicad.library.search` | query + filters → symbols/footprints page | <!-- req:kicad-editor-0140 -->
+| `kicad.simulate.run` | analysis setup → waveform traces | <!-- req:kicad-editor-0141 -->
+| `kicad.export.run` | job set → output files + preflight report | <!-- req:kicad-editor-0142 -->
+| `kicad.import.run` | source format + file → project + conversion report | <!-- req:kicad-editor-0143 -->
 
 Inputs are zod-validated; edit ops are a discriminated union per document <!-- req:kicad-editor-0058 -->
 type; every mutation returns the authoritative diff plus fresh check
@@ -462,9 +462,9 @@ below follows the reimplementation path.
 
 | Option | Gains | Costs |
 | --- | --- | --- |
-| **Clipper2 (WASM, server)** — recommended | Battle-tested integer polygon clipping/offsetting, exactly the operations zone fill and clearance halos need; nanometre-integer model maps 1:1; small, permissively licensed (BSL) | WASM build step on the server; API is C++-shaped, needs a thin typed wrapper (one function per file) |
-| Custom TypeScript geometry | Full control, debuggable, matches codebase style | Polygon boolean + offsetting is the hardest code in the whole panel; months of edge cases (self-intersection, holes, arcs) before DRC is trustworthy |
-| `polygon-clipping` / `martinez` (JS) | Pure JS, quick start | Float coordinates fight the integer-nanometre model; performance and robustness trail Clipper2 on dense zone fills |
+| **Clipper2 (WASM, server)** — recommended | Battle-tested integer polygon clipping/offsetting, exactly the operations zone fill and clearance halos need; nanometre-integer model maps 1:1; small, permissively licensed (BSL) | WASM build step on the server; API is C++-shaped, needs a thin typed wrapper (one function per file) | <!-- req:kicad-editor-0144 -->
+| Custom TypeScript geometry | Full control, debuggable, matches codebase style | Polygon boolean + offsetting is the hardest code in the whole panel; months of edge cases (self-intersection, holes, arcs) before DRC is trustworthy | <!-- req:kicad-editor-0145 -->
+| `polygon-clipping` / `martinez` (JS) | Pure JS, quick start | Float coordinates fight the integer-nanometre model; performance and robustness trail Clipper2 on dense zone fills | <!-- req:kicad-editor-0146 -->
 
 ### 7.2 Interactive router + autorouter strategy <!-- req:kicad-editor-0067 -->
 
@@ -472,10 +472,10 @@ below follows the reimplementation path.
 
 | Option | Gains | Costs |
 | --- | --- | --- |
-| **Custom push-and-shove on the server** — recommended for interactive routing | Matches KiCad behaviour (shove/walk-around/highlight), fits the latency tiers in §4, builds on the §7.1 kernel | The single largest engine piece after DRC; sequenced as its own slice (§9) |
-| Freerouting (Java, server subprocess) for autorouting | Mature Specctra autorouter, DSN/SES interchange is standard | JVM on the VM, GPL-3.0 (subprocess boundary keeps it arm's-length; still a licence conversation), autoroute quality varies by board |
-| Custom autorouter | One engine, one language | Research-grade problem; parity bar is KiCad + Freerouting-class results |
-| Interactive-only first, autorouter as a later slice | Ships a usable designer sooner; autorouter slots behind the same API | Autorouting boxes in the parity list wait for that slice |
+| **Custom push-and-shove on the server** — recommended for interactive routing | Matches KiCad behaviour (shove/walk-around/highlight), fits the latency tiers in §4, builds on the §7.1 kernel | The single largest engine piece after DRC; sequenced as its own slice (§9) | <!-- req:kicad-editor-0147 -->
+| Freerouting (Java, server subprocess) for autorouting | Mature Specctra autorouter, DSN/SES interchange is standard | JVM on the VM, GPL-3.0 (subprocess boundary keeps it arm's-length; still a licence conversation), autoroute quality varies by board | <!-- req:kicad-editor-0148 -->
+| Custom autorouter | One engine, one language | Research-grade problem; parity bar is KiCad + Freerouting-class results | <!-- req:kicad-editor-0149 -->
+| Interactive-only first, autorouter as a later slice | Ships a usable designer sooner; autorouter slots behind the same API | Autorouting boxes in the parity list wait for that slice | <!-- req:kicad-editor-0150 -->
 
 Recommendation: custom interactive router; autorouter decision deferred to <!-- req:kicad-editor-0069 -->
 its slice, with Freerouting-behind-DSN as the leading candidate.
@@ -486,9 +486,9 @@ its slice, with Freerouting-behind-DSN as the leading candidate.
 
 | Option | Gains | Costs |
 | --- | --- | --- |
-| **ngspice server binary** — recommended | The reference engine KiCad itself embeds; full analyses (OP/DC/AC/transient/noise/Monte Carlo); models behave identically | Native binary in `~/workspace/tools/` (same pattern as typst/pandoc); process management + output parsing |
-| ngspice WASM in browser | Zero server load | Conflicts with the server-processing rule; large download in the panel chunk; model library handling duplicates server state |
-| Custom MNA solver in TypeScript | Educational, small | Convergence and device-model coverage trail ngspice by decades; parity unreachable |
+| **ngspice server binary** — recommended | The reference engine KiCad itself embeds; full analyses (OP/DC/AC/transient/noise/Monte Carlo); models behave identically | Native binary in `~/workspace/tools/` (same pattern as typst/pandoc); process management + output parsing | <!-- req:kicad-editor-0151 -->
+| ngspice WASM in browser | Zero server load | Conflicts with the server-processing rule; large download in the panel chunk; model library handling duplicates server state | <!-- req:kicad-editor-0152 -->
+| Custom MNA solver in TypeScript | Educational, small | Convergence and device-model coverage trail ngspice by decades; parity unreachable | <!-- req:kicad-editor-0153 -->
 
 ### 7.4 3D viewer + STEP handling <!-- req:kicad-editor-0072 -->
 
@@ -496,9 +496,9 @@ its slice, with Freerouting-behind-DSN as the leading candidate.
 
 | Option | Gains | Costs |
 | --- | --- | --- |
-| **three.js client + OCCT server tessellation** — recommended | three.js is the standard WebGL scene library (orbit, materials, raycast picking); OpenCascade reads STEP properly and tessellates to glTF/binary meshes the client streams | OCCT is a large native dependency on the server; three.js adds panel-chunk weight (lazy-loaded with the 3D tab) |
-| three.js + client-side STEP parser (occt-import-js WASM) | One less server binary | Multi-MB WASM in the browser, tessellation CPU on the client — against the server rule; large assemblies strain tab memory |
-| Custom WebGL renderer | Smallest bundle, full control | Rebuilding scene graph, materials, picking, and loaders that three.js already provides |
+| **three.js client + OCCT server tessellation** — recommended | three.js is the standard WebGL scene library (orbit, materials, raycast picking); OpenCascade reads STEP properly and tessellates to glTF/binary meshes the client streams | OCCT is a large native dependency on the server; three.js adds panel-chunk weight (lazy-loaded with the 3D tab) | <!-- req:kicad-editor-0154 -->
+| three.js + client-side STEP parser (occt-import-js WASM) | One less server binary | Multi-MB WASM in the browser, tessellation CPU on the client — against the server rule; large assemblies strain tab memory | <!-- req:kicad-editor-0155 -->
+| Custom WebGL renderer | Smallest bundle, full control | Rebuilding scene graph, materials, picking, and loaders that three.js already provides | <!-- req:kicad-editor-0156 -->
 
 VRML (`.wrl`) models parse server-side into the same mesh stream, so the <!-- req:kicad-editor-0074 -->
 client sees one geometry format regardless of source.
@@ -509,9 +509,9 @@ client sees one geometry format regardless of source.
 
 | Option | Gains | Costs |
 | --- | --- | --- |
-| **Custom s-expression parser/serialiser (TypeScript, server)** — recommended | Grammar is small and documented; unknown-node preservation (§8) is a first-class feature; typed AST per document type; unit-testable against fixtures | Ours to maintain as KiCad formats evolve (fixture corpus catches drift) |
-| Shell out to `kicad-cli` | Official parsing, official exports | GPL binary dependency, coarse API (files in/out), interactive editing still needs our own model — the parser work happens anyway |
-| Existing JS KiCad parsers (npm) | Quick start | Coverage is partial (mostly board readers), maintenance varies, round-trip fidelity is the core requirement here |
+| **Custom s-expression parser/serialiser (TypeScript, server)** — recommended | Grammar is small and documented; unknown-node preservation (§8) is a first-class feature; typed AST per document type; unit-testable against fixtures | Ours to maintain as KiCad formats evolve (fixture corpus catches drift) | <!-- req:kicad-editor-0157 -->
+| Shell out to `kicad-cli` | Official parsing, official exports | GPL binary dependency, coarse API (files in/out), interactive editing still needs our own model — the parser work happens anyway | <!-- req:kicad-editor-0158 -->
+| Existing JS KiCad parsers (npm) | Quick start | Coverage is partial (mostly board readers), maintenance varies, round-trip fidelity is the core requirement here | <!-- req:kicad-editor-0159 -->
 
 ### 7.6 Library format and content <!-- req:kicad-editor-0077 -->
 
@@ -519,8 +519,8 @@ client sees one geometry format regardless of source.
 
 | Option | Gains | Costs |
 | --- | --- | --- |
-| **Native KiCad libraries** — recommended | Official symbol/footprint/3D libraries drop in unchanged; PCM packages install as-is; projects stay portable to KiCad | Library sizes are large (server-side storage + index, streamed chooser results) |
-| Dockflow-native library format with KiCad import/export | Schema freedom | A second format to keep in sync forever; portability becomes a conversion instead of a property |
+| **Native KiCad libraries** — recommended | Official symbol/footprint/3D libraries drop in unchanged; PCM packages install as-is; projects stay portable to KiCad | Library sizes are large (server-side storage + index, streamed chooser results) | <!-- req:kicad-editor-0160 -->
+| Dockflow-native library format with KiCad import/export | Schema freedom | A second format to keep in sync forever; portability becomes a conversion instead of a property | <!-- req:kicad-editor-0161 -->
 
 ### 7.7 Smaller choices bundled for the same decision pass <!-- req:kicad-editor-0079 -->
 

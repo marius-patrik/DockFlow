@@ -12,12 +12,12 @@ Stacked on `agent/vscode-next18` (colour keys batch 5, 370 checked /
 
 | Key | Type | Stock default | VS Code profile |
 |---|---|---|---|
-| `files.watcherExclude` | text (comma-separated globs) | `""` | `**/.git/objects/**,**/.git/subtree-cache/**,**/node_modules/*/**` |
-| `workbench.welcomePage.walkthroughs.openOnInstall` | boolean | `true` | `true` |
-| `telemetry.telemetryLevel` | select `off`/`error`/`crash`/`all` | `off` | `all` (VS Code default) |
-| `update.channel` | select `none`/`stable`/`insider` | `stable` | `stable` |
-| `extensions.autoUpdate` | select `true`/`false`/`onlyEnabledExtensions` | `true` | `true` |
-| `extensions.ignoreRecommendations` | boolean | `false` | `false` |
+| `files.watcherExclude` | text (comma-separated globs) | `""` | `**/.git/objects/**,**/.git/subtree-cache/**,**/node_modules/*/**` | <!-- req:vscode-settings-batch4-0014 -->
+| `workbench.welcomePage.walkthroughs.openOnInstall` | boolean | `true` | `true` | <!-- req:vscode-settings-batch4-0015 -->
+| `telemetry.telemetryLevel` | select `off`/`error`/`crash`/`all` | `off` | `all` (VS Code default) | <!-- req:vscode-settings-batch4-0016 -->
+| `update.channel` | select `none`/`stable`/`insider` | `stable` | `stable` | <!-- req:vscode-settings-batch4-0017 -->
+| `extensions.autoUpdate` | select `true`/`false`/`onlyEnabledExtensions` | `true` | `true` | <!-- req:vscode-settings-batch4-0018 -->
+| `extensions.ignoreRecommendations` | boolean | `false` | `false` | <!-- req:vscode-settings-batch4-0019 -->
 
 All six are theme-managed workspace setting keys (schema field in <!-- req:vscode-settings-batch4-0005 -->
 `settings.json`, default in `settings-defaults.ts`, listed in

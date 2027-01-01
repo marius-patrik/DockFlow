@@ -10,12 +10,12 @@ Code profile ships VS Code's own defaults as layout-layer data.
 
 | Key | Type | Stock default | VS Code profile |
 |---|---|---|---|
-| `workbench.panel.alignment` | select `left`/`center`/`right`/`justify` | `justify` | `center` (VS Code default) |
-| `workbench.preferredDarkColorTheme` | text | `''` (profile id) | account-level, not layer-set |
-| `workbench.preferredLightColorTheme` | text | `''` (profile id) | account-level, not layer-set |
-| `workbench.editor.editorActionsLocation` | select `default`/`titleBar`/`hidden` | `default` | `default` |
-| `terminal.integrated.tabs.enabled` | boolean | `true` | `true` |
-| `files.hotExit` | select `off`/`onExit`/`onExitAndWindowClose` | `onExit` | `onExit` |
+| `workbench.panel.alignment` | select `left`/`center`/`right`/`justify` | `justify` | `center` (VS Code default) | <!-- req:vscode-settings-batch3-0014 -->
+| `workbench.preferredDarkColorTheme` | text | `''` (profile id) | account-level, not layer-set | <!-- req:vscode-settings-batch3-0015 -->
+| `workbench.preferredLightColorTheme` | text | `''` (profile id) | account-level, not layer-set | <!-- req:vscode-settings-batch3-0016 -->
+| `workbench.editor.editorActionsLocation` | select `default`/`titleBar`/`hidden` | `default` | `default` | <!-- req:vscode-settings-batch3-0017 -->
+| `terminal.integrated.tabs.enabled` | boolean | `true` | `true` | <!-- req:vscode-settings-batch3-0018 -->
+| `files.hotExit` | select `off`/`onExit`/`onExitAndWindowClose` | `onExit` | `onExit` | <!-- req:vscode-settings-batch3-0019 -->
 
 Four are theme-managed workspace setting keys (schema field in <!-- req:vscode-settings-batch3-0005 -->
 `settings.yaml`, default in `settings-defaults.ts`, listed in

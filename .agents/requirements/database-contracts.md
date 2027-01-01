@@ -144,11 +144,11 @@ Rules: <!-- req:database-contracts-0023 -->
 
 | Class | Tables | Contract |
 |---|---|---|
-| Workspace-owned, becomes node subtype (§3) | `diagrams`, `illustrator_documents`, `presentations`, `sheet_workbooks`, `blender_scenes`, `cad_designs`, `document_states`, `music_playlists`, `video_playlists` | `node_id` PK/FK replaces `id+user_id+name`; payload stays jsonb (§5) |
-| Workspace-owned, normalized | `music_tracks` (+podcasts/episodes/stations/history/queue), `video_library_items` (+bookmarks), `conversations`/`chat_messages` (AI chat, §11), `db_connections`, `ssh_hosts` | gain `workspace_id`; media rows link to a node when they appear in Explorer (§3) |
-| User-owned (identity follows the person across workspaces) | `user_settings`, `layouts` (gains optional `workspace_id`: layout per user per workspace), `browser_history/bookmarks/downloads/sessions`, `clipboard_items`, `keychain_vaults/items`, `user_active_host`, `music_social_profiles/follows/blocks` | keep `user_id`; RLS policy keys on `app.user_id` (§4) |
-| Social/public surfaces | `music_shares/share_likes/share_comments/reports` | keep `user_id`; share tokens hashed at rest (§3 shares), visibility enforced in app + policy |
-| Auth/system | `user`, `session`, `account`, `verification`, `github_connections` | Better Auth owns shape; app role access only through auth paths (§4) |
+| Workspace-owned, becomes node subtype (§3) | `diagrams`, `illustrator_documents`, `presentations`, `sheet_workbooks`, `blender_scenes`, `cad_designs`, `document_states`, `music_playlists`, `video_playlists` | `node_id` PK/FK replaces `id+user_id+name`; payload stays jsonb (§5) | <!-- req:database-contracts-0115 -->
+| Workspace-owned, normalized | `music_tracks` (+podcasts/episodes/stations/history/queue), `video_library_items` (+bookmarks), `conversations`/`chat_messages` (AI chat, §11), `db_connections`, `ssh_hosts` | gain `workspace_id`; media rows link to a node when they appear in Explorer (§3) | <!-- req:database-contracts-0116 -->
+| User-owned (identity follows the person across workspaces) | `user_settings`, `layouts` (gains optional `workspace_id`: layout per user per workspace), `browser_history/bookmarks/downloads/sessions`, `clipboard_items`, `keychain_vaults/items`, `user_active_host`, `music_social_profiles/follows/blocks` | keep `user_id`; RLS policy keys on `app.user_id` (§4) | <!-- req:database-contracts-0117 -->
+| Social/public surfaces | `music_shares/share_likes/share_comments/reports` | keep `user_id`; share tokens hashed at rest (§3 shares), visibility enforced in app + policy | <!-- req:database-contracts-0118 -->
+| Auth/system | `user`, `session`, `account`, `verification`, `github_connections` | Better Auth owns shape; app role access only through auth paths (§4) | <!-- req:database-contracts-0119 -->
 
 `host_access` (machine-touch permission) stays a user property, <!-- req:database-contracts-0031 -->
 orthogonal to workspace role: workspace `editor` never implies host
@@ -377,20 +377,20 @@ Payload registry (owner = the panel/app contract that versions it): <!-- req:dat
 
 | Payload | Table.column | Versioning |
 |---|---|---|
-| Dockview layout | `layouts.data` | `v` inside; per user+workspace (§2.1) |
-| Settings values | `user_settings.data` | settings.json schema version |
-| Document editor state | `document_states.content/settings` → `documents` subtype | Tiptap JSON + page setup/comments |
-| Sheet workbook | `sheet_workbooks.workbook` → `sheets` | SheetWorkbook snapshot; cells projection §11 |
-| Slide deck | `presentations.deck` → `slides` | SlideDeck model |
-| Vector scene | `illustrator_documents.document` | illustrator-editor §2 scene model |
-| 3D scene | `blender_scenes.document` | blender-editor §2 scene document |
-| CAD feature program | `cad_designs.document` | fusion360-editor program; geometry derived, never stored |
-| Diagram code | `diagrams.code` (text) | Mermaid source, stays text |
-| Chat message parts | `chat_messages.parts` | AI SDK UIMessage parts |
-| Music extensions | `music_tracks.extended_metadata/file_metadata/analysis/external_refs`, `music_playlists.track_ids/rules/details`, `music_queue.items` | normalize-on-read repair functions stay the migration path |
-| Video tags/rules | `video_library_items.tags`, `video_playlists.item_ids/smart_rules` | id arrays become join tables when playlists become nodes (§13 DB-6) |
-| Browser session | `browser_sessions.tabs` | private tabs excluded by construction |
-| Keychain | `keychain_vaults.kdf_params`, `keychain_items.urls/tags` | ciphertext columns stay text; metadata jsonb only |
+| Dockview layout | `layouts.data` | `v` inside; per user+workspace (§2.1) | <!-- req:database-contracts-0120 -->
+| Settings values | `user_settings.data` | settings.json schema version | <!-- req:database-contracts-0121 -->
+| Document editor state | `document_states.content/settings` → `documents` subtype | Tiptap JSON + page setup/comments | <!-- req:database-contracts-0122 -->
+| Sheet workbook | `sheet_workbooks.workbook` → `sheets` | SheetWorkbook snapshot; cells projection §11 | <!-- req:database-contracts-0123 -->
+| Slide deck | `presentations.deck` → `slides` | SlideDeck model | <!-- req:database-contracts-0124 -->
+| Vector scene | `illustrator_documents.document` | illustrator-editor §2 scene model | <!-- req:database-contracts-0125 -->
+| 3D scene | `blender_scenes.document` | blender-editor §2 scene document | <!-- req:database-contracts-0126 -->
+| CAD feature program | `cad_designs.document` | fusion360-editor program; geometry derived, never stored | <!-- req:database-contracts-0127 -->
+| Diagram code | `diagrams.code` (text) | Mermaid source, stays text | <!-- req:database-contracts-0128 -->
+| Chat message parts | `chat_messages.parts` | AI SDK UIMessage parts | <!-- req:database-contracts-0129 -->
+| Music extensions | `music_tracks.extended_metadata/file_metadata/analysis/external_refs`, `music_playlists.track_ids/rules/details`, `music_queue.items` | normalize-on-read repair functions stay the migration path | <!-- req:database-contracts-0130 -->
+| Video tags/rules | `video_library_items.tags`, `video_playlists.item_ids/smart_rules` | id arrays become join tables when playlists become nodes (§13 DB-6) | <!-- req:database-contracts-0131 -->
+| Browser session | `browser_sessions.tabs` | private tabs excluded by construction | <!-- req:database-contracts-0132 -->
+| Keychain | `keychain_vaults.kdf_params`, `keychain_items.urls/tags` | ciphertext columns stay text; metadata jsonb only | <!-- req:database-contracts-0133 -->
 
 Playlist `track_ids`/`item_ids` jsonb arrays are the known <!-- req:database-contracts-0064 -->
 transitional shape: they become ordered join tables
@@ -731,18 +731,18 @@ every step).
 
 | Slice | Scope | Acceptance |
 |---|---|---|
-| DB-1 Migrations baseline | `packages/server/src/db/migrations/` baseline from current schema; advisory-lock migrator; `ensure-stack` runs migrate; `pg_stat_statements`; auth timestamps → timestamptz; `updated_at` trigger; roles created (app still connects as today until DB-3) | Fresh cluster + live cluster converge; schema-only dump diff empty; CI migrate-from-empty |
-| DB-2 Workspaces | `workspaces`/`workspace_members`; personal workspace per user (hook + backfill); `workspace_id` added nullable → backfilled → `NOT NULL` on workspace-owned tables (§2.1); composite-FK uniques where parents exist | Every existing row owned by its user's personal workspace; counts reconcile; export/erasure job skeleton tested |
-| DB-3 RLS | `withWorkspace` helper; app connects as `dockflow_app`; policies on all tenant + user tables; auth-path definer function; CI isolation suite | Cross-workspace attempts fail in CI; unset context returns zero rows; live client unaffected |
-| DB-4 Nodes core | `nodes` + root folders; node registry (kinds/extractors); Explorer/desktop read nodes; trash/restore/purge; `node_versions` | Folder tree CRUD + trash lifecycle end-to-end; sibling-name + cycle guards tested |
-| DB-5 Subtype migration I | `diagrams`, `document_states`, `presentations`, `sheet_workbooks` become node subtypes (dual-write → read-switch → contract drop of `id/user_id/name`); `version` replaces `baseUpdatedAt` per procedure | Existing documents open unchanged; ids stable via node UUID mapping table during transition |
-| DB-6 Subtype migration II + media | `illustrator_documents`, `blender_scenes`, `cad_designs`; playlists → nodes + ordered join tables; music/video rows gain `workspace_id` + optional node link | Same as DB-5 per app; playlist order survives migration |
-| DB-7 Outbox/jobs/audit/idempotency | §8 tables + relay + NOTIFY poke; settings/layout/node events; realtime invalidation replaces polling where present; audit on share/token/host-access; idempotency on MCP mutations | Rollback leaves no event; reconnect catch-up by cursor; audit rows for security actions |
-| DB-8 Blobs | `blobs`/`file_versions`/`media_derivatives`; `BlobStore` local impl; upload flow + quota; register music/video bytes; GC job | Dedup verified; purge+GC reclaim; quota counter reconciles |
-| DB-9 Search | `search_chunks` + extractors + FTS/trigram; quick-open + global search read it; permission-filtered queries | Rebuild-from-scratch job reproduces index; trashed content unfindable; cross-workspace leakage test |
-| DB-10 Shares + tokens | `node_shares` (user/workspace subjects), effective-role resolution, `api_tokens` + scopes; MCP auth on tokens | Share grant/revoke audited; token cannot exceed user; revocation immediate |
-| DB-11 Collaboration logs | Yjs (D8) `doc_snapshots`/`doc_updates` for document first; presence channel; compaction job | Two-client edit convergence; load = snapshot+tail; plaintext projection feeds DB-9 |
-| DB-12 Human chat | §11 chat tables + seq/cursors + attachments via blobs | Per-conversation seq gapless under concurrency; unread counts from cursors |
+| DB-1 Migrations baseline | `packages/server/src/db/migrations/` baseline from current schema; advisory-lock migrator; `ensure-stack` runs migrate; `pg_stat_statements`; auth timestamps → timestamptz; `updated_at` trigger; roles created (app still connects as today until DB-3) | Fresh cluster + live cluster converge; schema-only dump diff empty; CI migrate-from-empty | <!-- req:database-contracts-0134 -->
+| DB-2 Workspaces | `workspaces`/`workspace_members`; personal workspace per user (hook + backfill); `workspace_id` added nullable → backfilled → `NOT NULL` on workspace-owned tables (§2.1); composite-FK uniques where parents exist | Every existing row owned by its user's personal workspace; counts reconcile; export/erasure job skeleton tested | <!-- req:database-contracts-0135 -->
+| DB-3 RLS | `withWorkspace` helper; app connects as `dockflow_app`; policies on all tenant + user tables; auth-path definer function; CI isolation suite | Cross-workspace attempts fail in CI; unset context returns zero rows; live client unaffected | <!-- req:database-contracts-0136 -->
+| DB-4 Nodes core | `nodes` + root folders; node registry (kinds/extractors); Explorer/desktop read nodes; trash/restore/purge; `node_versions` | Folder tree CRUD + trash lifecycle end-to-end; sibling-name + cycle guards tested | <!-- req:database-contracts-0137 -->
+| DB-5 Subtype migration I | `diagrams`, `document_states`, `presentations`, `sheet_workbooks` become node subtypes (dual-write → read-switch → contract drop of `id/user_id/name`); `version` replaces `baseUpdatedAt` per procedure | Existing documents open unchanged; ids stable via node UUID mapping table during transition | <!-- req:database-contracts-0138 -->
+| DB-6 Subtype migration II + media | `illustrator_documents`, `blender_scenes`, `cad_designs`; playlists → nodes + ordered join tables; music/video rows gain `workspace_id` + optional node link | Same as DB-5 per app; playlist order survives migration | <!-- req:database-contracts-0139 -->
+| DB-7 Outbox/jobs/audit/idempotency | §8 tables + relay + NOTIFY poke; settings/layout/node events; realtime invalidation replaces polling where present; audit on share/token/host-access; idempotency on MCP mutations | Rollback leaves no event; reconnect catch-up by cursor; audit rows for security actions | <!-- req:database-contracts-0140 -->
+| DB-8 Blobs | `blobs`/`file_versions`/`media_derivatives`; `BlobStore` local impl; upload flow + quota; register music/video bytes; GC job | Dedup verified; purge+GC reclaim; quota counter reconciles | <!-- req:database-contracts-0141 -->
+| DB-9 Search | `search_chunks` + extractors + FTS/trigram; quick-open + global search read it; permission-filtered queries | Rebuild-from-scratch job reproduces index; trashed content unfindable; cross-workspace leakage test | <!-- req:database-contracts-0142 -->
+| DB-10 Shares + tokens | `node_shares` (user/workspace subjects), effective-role resolution, `api_tokens` + scopes; MCP auth on tokens | Share grant/revoke audited; token cannot exceed user; revocation immediate | <!-- req:database-contracts-0143 -->
+| DB-11 Collaboration logs | Yjs (D8) `doc_snapshots`/`doc_updates` for document first; presence channel; compaction job | Two-client edit convergence; load = snapshot+tail; plaintext projection feeds DB-9 | <!-- req:database-contracts-0144 -->
+| DB-12 Human chat | §11 chat tables + seq/cursors + attachments via blobs | Per-conversation seq gapless under concurrency; unread counts from cursors | <!-- req:database-contracts-0145 -->
 
 Deferred by design (measured need or decision): pgvector arm (D2), <!-- req:database-contracts-0111 -->
 link shares (D4), S3 blob backend (D1), sheet cells projection,
@@ -754,17 +754,17 @@ partitioning, replicas, PgBouncer, Redis.
 
 | # | Decision | Proposed default |
 |---|---|---|
-| D1 | Blob backend: local filesystem only, or S3-compatible (R2/MinIO/S3) and when | Local `BlobStore` first (DB-8); S3 impl when serving beyond the VM |
-| D2 | Vector search: pgvector + embedding provider (dependency + cost pick) | FTS+trigram in DB-9; vectors as a follow-up slice after provider pick |
-| D3 | Human chat vs AI `conversations` | Separate `chat_*` tables; AI chat unchanged |
-| D4 | Public link shares | User/workspace shares first (DB-10); link shares same table, later |
-| D5 | Sibling filename case sensitivity | Case-insensitive uniqueness, display case preserved |
-| D6 | Trash retention before purge | 30 days |
-| D7 | Workspace UI visibility | Invisible personal workspace until DB-10 sharing; switcher arrives with shares |
-| D8 | Collaboration CRDT dependency | Yjs, discussed before install per dependency rule |
-| D9 | Storage quota rule + limits | Logical bytes per version; limit unset (counted, not enforced) until product call |
-| D10 | Audit retention | 1 year hot |
-| D11 | `nodes.kind` extensibility | CHECK for built-in kinds + app registry for extension kinds |
+| D1 | Blob backend: local filesystem only, or S3-compatible (R2/MinIO/S3) and when | Local `BlobStore` first (DB-8); S3 impl when serving beyond the VM | <!-- req:database-contracts-0146 -->
+| D2 | Vector search: pgvector + embedding provider (dependency + cost pick) | FTS+trigram in DB-9; vectors as a follow-up slice after provider pick | <!-- req:database-contracts-0147 -->
+| D3 | Human chat vs AI `conversations` | Separate `chat_*` tables; AI chat unchanged | <!-- req:database-contracts-0148 -->
+| D4 | Public link shares | User/workspace shares first (DB-10); link shares same table, later | <!-- req:database-contracts-0149 -->
+| D5 | Sibling filename case sensitivity | Case-insensitive uniqueness, display case preserved | <!-- req:database-contracts-0150 -->
+| D6 | Trash retention before purge | 30 days | <!-- req:database-contracts-0151 -->
+| D7 | Workspace UI visibility | Invisible personal workspace until DB-10 sharing; switcher arrives with shares | <!-- req:database-contracts-0152 -->
+| D8 | Collaboration CRDT dependency | Yjs, discussed before install per dependency rule | <!-- req:database-contracts-0153 -->
+| D9 | Storage quota rule + limits | Logical bytes per version; limit unset (counted, not enforced) until product call | <!-- req:database-contracts-0154 -->
+| D10 | Audit retention | 1 year hot | <!-- req:database-contracts-0155 -->
+| D11 | `nodes.kind` extensibility | CHECK for built-in kinds + app registry for extension kinds | <!-- req:database-contracts-0156 -->
 
 Dependency picks embedded above (Yjs, pgvector/embedding provider, <!-- req:database-contracts-0114 -->
 S3 client if D1 goes that way) get the standing trade-off

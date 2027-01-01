@@ -203,9 +203,9 @@ recommendation. Sizes/licences are as known 2026-12; verify at pick time.
 
 | Option | Trade-offs |
 |---|---|
-| **Canvas2D** (recommended) | Zero deps; draws tiles + overlay easily; pan/zoom transforms fine; huge viewports at 12800% need care but tiles bound the work. |
-| WebGL2 | Faster tile compositing/zoom smoothing; shader code to maintain; context limits with many panels. |
-| WebGPU | Modern, compute available — but client compute is out by ADR-0017, so benefit is rendering only; browser support still uneven. |
+| **Canvas2D** (recommended) | Zero deps; draws tiles + overlay easily; pan/zoom transforms fine; huge viewports at 12800% need care but tiles bound the work. | <!-- req:photoshop-editor-0106 -->
+| WebGL2 | Faster tile compositing/zoom smoothing; shader code to maintain; context limits with many panels. | <!-- req:photoshop-editor-0107 -->
+| WebGPU | Modern, compute available — but client compute is out by ADR-0017, so benefit is rendering only; browser support still uneven. | <!-- req:photoshop-editor-0108 -->
 Recommendation: Canvas2D; revisit only if profiling shows tile-draw cost. <!-- req:photoshop-editor-0044 -->
 
 ### D2. PSD/PSB read/write <!-- req:photoshop-editor-0045 -->
@@ -213,10 +213,10 @@ Recommendation: Canvas2D; revisit only if profiling shows tile-draw cost. <!-- r
 
 | Option | Trade-offs |
 |---|---|
-| **ag-psd** (recommended starting point) | TypeScript, actively maintained, reads/writes layers, text, smart objects, adjustment layers (partial), layer effects (partial); runs in Bun server-side; MIT. Gaps need upstream PRs or local patches. |
-| psd.js | Older, read-mostly, CoffeeScript heritage, weak write support. |
-| Custom PSD codec | Full control incl. opaque tagged-block pass-through; large effort (RLE/ZIP layer data, descriptors, text engine data); the only route to guaranteed round-trip of unknown features. |
-| libvips via sharp (D3) | Reads PSD composite + layers via ImageMagick delegate in some builds; no layered write. |
+| **ag-psd** (recommended starting point) | TypeScript, actively maintained, reads/writes layers, text, smart objects, adjustment layers (partial), layer effects (partial); runs in Bun server-side; MIT. Gaps need upstream PRs or local patches. | <!-- req:photoshop-editor-0109 -->
+| psd.js | Older, read-mostly, CoffeeScript heritage, weak write support. | <!-- req:photoshop-editor-0110 -->
+| Custom PSD codec | Full control incl. opaque tagged-block pass-through; large effort (RLE/ZIP layer data, descriptors, text engine data); the only route to guaranteed round-trip of unknown features. | <!-- req:photoshop-editor-0111 -->
+| libvips via sharp (D3) | Reads PSD composite + layers via ImageMagick delegate in some builds; no layered write. | <!-- req:photoshop-editor-0112 -->
 Recommendation: ag-psd first, with a fixture corpus (§9) measuring <!-- req:photoshop-editor-0047 -->
 round-trip loss; custom codec only for the gaps the corpus proves matter.
 
@@ -225,11 +225,11 @@ round-trip loss; custom codec only for the gaps the corpus proves matter.
 
 | Option | Trade-offs |
 |---|---|
-| **libvips via sharp** (recommended) | Very fast tiled/streaming ops, huge format coverage (JPEG/PNG/WebP/TIFF/AVIF/HEIC via libheif, JPEG XL, OpenEXR), ICC via lcms, 16-bit; native binary dependency on the VM; blend/adjustment coverage partial — custom ops still needed. |
-| ImageMagick (magick CLI/library) | Broadest format/filter coverage incl. some PSD; slower, security surface, licence fine (Apache-like); shelling out per op is clunky. |
-| OpenCV native (C++/Python) | Best for inpainting/seamless clone/features; heavy; colour management weak. |
-| Pure TypeScript/Bun custom | No native deps, full determinism control; every codec/filter hand-built — years of work for parity breadth. |
-| Rust image crates (image, resvg, ravif…) via napi/CLI | Fast, safe; another toolchain on the VM (no Rust currently; Tauri builds on Mac). |
+| **libvips via sharp** (recommended) | Very fast tiled/streaming ops, huge format coverage (JPEG/PNG/WebP/TIFF/AVIF/HEIC via libheif, JPEG XL, OpenEXR), ICC via lcms, 16-bit; native binary dependency on the VM; blend/adjustment coverage partial — custom ops still needed. | <!-- req:photoshop-editor-0113 -->
+| ImageMagick (magick CLI/library) | Broadest format/filter coverage incl. some PSD; slower, security surface, licence fine (Apache-like); shelling out per op is clunky. | <!-- req:photoshop-editor-0114 -->
+| OpenCV native (C++/Python) | Best for inpainting/seamless clone/features; heavy; colour management weak. | <!-- req:photoshop-editor-0115 -->
+| Pure TypeScript/Bun custom | No native deps, full determinism control; every codec/filter hand-built — years of work for parity breadth. | <!-- req:photoshop-editor-0116 -->
+| Rust image crates (image, resvg, ravif…) via napi/CLI | Fast, safe; another toolchain on the VM (no Rust currently; Tauri builds on Mac). | <!-- req:photoshop-editor-0117 -->
 Recommendation: sharp/libvips as codec + resize/convert engine; custom <!-- req:photoshop-editor-0050 -->
 tile compositor + brush/adjustment math in TypeScript (Bun) over raw
 tile buffers; OpenCV only if retouch quality demands it (D4).
@@ -239,9 +239,9 @@ tile buffers; OpenCV only if retouch quality demands it (D4).
 
 | Option | Trade-offs |
 |---|---|
-| **Server models via existing LiteLLM gateway + local models** (recommended split) | Generative fill/remove/upscale via hosted image models through the gateway (cost, network, content policy); select subject/sky/background, denoise, depth via local ONNX models on server (rembg/BiRefNet-class, Real-ESRGAN-class) — deterministic, offline, no per-call cost. |
-| OpenCV WASM (client) | Violates ADR-0017; rejected. |
-| OpenCV native (server) | Classical inpainting/seamless-clone/Poisson, feature alignment for photomerge; native dep; quality below modern models for generative tasks. |
+| **Server models via existing LiteLLM gateway + local models** (recommended split) | Generative fill/remove/upscale via hosted image models through the gateway (cost, network, content policy); select subject/sky/background, denoise, depth via local ONNX models on server (rembg/BiRefNet-class, Real-ESRGAN-class) — deterministic, offline, no per-call cost. | <!-- req:photoshop-editor-0118 -->
+| OpenCV WASM (client) | Violates ADR-0017; rejected. | <!-- req:photoshop-editor-0119 -->
+| OpenCV native (server) | Classical inpainting/seamless-clone/Poisson, feature alignment for photomerge; native dep; quality below modern models for generative tasks. | <!-- req:photoshop-editor-0120 -->
 Recommendation: local ONNX (onnxruntime-node) for segmentation/denoise/ <!-- req:photoshop-editor-0053 -->
 upscale; gateway models for generative fill/expand; OpenCV native only
 for photomerge alignment + Poisson blending if custom proves weak.
@@ -251,9 +251,9 @@ for photomerge alignment + Poisson blending if custom proves weak.
 
 | Option | Trade-offs |
 |---|---|
-| **Custom TypeScript brush engine** (recommended) | Dynamics/scatter/texture/dual/mixer semantics are Photoshop-specific; no library matches; tile-local dab stamping is tractable and deterministic; performance via typed arrays + tile bounds. |
-| libmypaint (C, via FFI) | Proven dynamics engine (MyPaint brushes); brush model differs from Photoshop's (no dual/texture parity); FFI/native build on VM. |
-| Krita brush engines | GPL, C++/Qt — licence + embedding both blockers. |
+| **Custom TypeScript brush engine** (recommended) | Dynamics/scatter/texture/dual/mixer semantics are Photoshop-specific; no library matches; tile-local dab stamping is tractable and deterministic; performance via typed arrays + tile bounds. | <!-- req:photoshop-editor-0121 -->
+| libmypaint (C, via FFI) | Proven dynamics engine (MyPaint brushes); brush model differs from Photoshop's (no dual/texture parity); FFI/native build on VM. | <!-- req:photoshop-editor-0122 -->
+| Krita brush engines | GPL, C++/Qt — licence + embedding both blockers. | <!-- req:photoshop-editor-0123 -->
 Recommendation: custom; tip sprites + dab math are the core, dynamics <!-- req:photoshop-editor-0056 -->
 layered per parity §7 order.
 
@@ -262,9 +262,9 @@ layered per parity §7 order.
 
 | Option | Trade-offs |
 |---|---|
-| **LittleCMS (lcms2) via libvips/sharp + wasm build for gaps** (recommended) | Industry-standard ICC engine (what Photoshop-class tools use); sharp already links it; direct bindings needed for proofing/CMYK separation control. |
-| Custom ICC profile parser/transforms | sRGB/AdobeRGB matrix profiles easy; LUT profiles, CMYK, rendering intents are a research project. |
-| colour-science (Python) | Excellent colour math; Python service on the VM for conversions only. |
+| **LittleCMS (lcms2) via libvips/sharp + wasm build for gaps** (recommended) | Industry-standard ICC engine (what Photoshop-class tools use); sharp already links it; direct bindings needed for proofing/CMYK separation control. | <!-- req:photoshop-editor-0124 -->
+| Custom ICC profile parser/transforms | sRGB/AdobeRGB matrix profiles easy; LUT profiles, CMYK, rendering intents are a research project. | <!-- req:photoshop-editor-0125 -->
+| colour-science (Python) | Excellent colour math; Python service on the VM for conversions only. | <!-- req:photoshop-editor-0126 -->
 Recommendation: lcms2 everywhere; bundle ICC profiles (sRGB, Adobe RGB, <!-- req:photoshop-editor-0059 -->
 ProPhoto, Display P3, common CMYK coated/uncoated) as server assets —
 note Adobe's own CMYK profiles are not redistributable (§10).
@@ -274,9 +274,9 @@ note Adobe's own CMYK profiles are not redistributable (§10).
 
 | Option | Trade-offs |
 |---|---|
-| **LibRaw** (recommended) | De-facto open RAW decoder (DNG + all camera formats), demosaic algorithms, metadata; native lib; Camera Raw *look* (profiles, local adjustments) is ours to build on top. |
-| rawtherapee-cli / darktable-cli | Full develop pipelines headless; heavy, look differs from ACR, GPL. |
-| dcraw | Unmaintained ancestor of LibRaw. |
+| **LibRaw** (recommended) | De-facto open RAW decoder (DNG + all camera formats), demosaic algorithms, metadata; native lib; Camera Raw *look* (profiles, local adjustments) is ours to build on top. | <!-- req:photoshop-editor-0127 -->
+| rawtherapee-cli / darktable-cli | Full develop pipelines headless; heavy, look differs from ACR, GPL. | <!-- req:photoshop-editor-0128 -->
+| dcraw | Unmaintained ancestor of LibRaw. | <!-- req:photoshop-editor-0129 -->
 Recommendation: LibRaw decode + our adjustment pipeline = Camera Raw <!-- req:photoshop-editor-0062 -->
 workspace (parity §16).
 
@@ -285,9 +285,9 @@ workspace (parity §16).
 
 | Option | Trade-offs |
 |---|---|
-| **HarfBuzz + FreeType** (via existing Typst/font stack or node-canvas/skia) | Correct shaping/OpenType/variable/colour fonts; native deps; text layout (paragraph composer) still custom. |
-| CanvasKit (Skia WASM, server-side in Bun) | One library: shaping, rasterising, paths, gradients, blend modes — could double as compositor; WASM size, Skia semantics ≠ Photoshop semantics in places. |
-| resvg/usvg (Rust) | SVG/shape rendering excellent; type layout limited. |
+| **HarfBuzz + FreeType** (via existing Typst/font stack or node-canvas/skia) | Correct shaping/OpenType/variable/colour fonts; native deps; text layout (paragraph composer) still custom. | <!-- req:photoshop-editor-0130 -->
+| CanvasKit (Skia WASM, server-side in Bun) | One library: shaping, rasterising, paths, gradients, blend modes — could double as compositor; WASM size, Skia semantics ≠ Photoshop semantics in places. | <!-- req:photoshop-editor-0131 -->
+| resvg/usvg (Rust) | SVG/shape rendering excellent; type layout limited. | <!-- req:photoshop-editor-0132 -->
 Recommendation: decide with D3 — if CanvasKit is adopted server-side it <!-- req:photoshop-editor-0065 -->
 covers type + shapes + some compositing; otherwise HarfBuzz/FreeType.
 

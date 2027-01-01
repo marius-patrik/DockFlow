@@ -675,13 +675,13 @@ only if affected/cached runs measurably matter.
 
 | Today | Target |
 | --- | --- |
-| `apps/native` | stays |
-| `packages/client/src/App.tsx`, `packages/client/src/index.*`, `packages/client/src/store`, `packages/client/src/hooks`, panel registry, `rsbuild.config.ts`, `public/` | `packages/client` |
-| `packages/server/src/**`, `packages/client/src/db/**`, `drizzle.config.ts` | `packages/server` (db inside) |
-| `packages/client/src/components/**` (shell, ui primitives, vendor hairline/react-bits), `packages/client/src/lib/**` shared (shell layout, theme/settings engine, contracts/zod, i18n init, toolbar/context/keybinding registries) | `packages/lib` |
-| `packages/client/src/panels/<X>Panel*` + `packages/client/src/lib/<domain>/**` + `packages/server/src/<domain>*` + domain components | `plugins/<domain>` (`components/` + `functions/`) |
-| `.data/resourcepacks/<pack>` + `packages/client/src/i18n/{en,cs,sk}` strings | `resourcepacks/<pack>` (strings split per pack) |
-| `.dev/scripts/`, `.dev/ops/`, `.dev/tests/acceptance`, `.agents/` | stay root |
+| `apps/native` | stays | <!-- req:multipackage-workspace-0085 -->
+| `packages/client/src/App.tsx`, `packages/client/src/index.*`, `packages/client/src/store`, `packages/client/src/hooks`, panel registry, `rsbuild.config.ts`, `public/` | `packages/client` | <!-- req:multipackage-workspace-0086 -->
+| `packages/server/src/**`, `packages/client/src/db/**`, `drizzle.config.ts` | `packages/server` (db inside) | <!-- req:multipackage-workspace-0087 -->
+| `packages/client/src/components/**` (shell, ui primitives, vendor hairline/react-bits), `packages/client/src/lib/**` shared (shell layout, theme/settings engine, contracts/zod, i18n init, toolbar/context/keybinding registries) | `packages/lib` | <!-- req:multipackage-workspace-0088 -->
+| `packages/client/src/panels/<X>Panel*` + `packages/client/src/lib/<domain>/**` + `packages/server/src/<domain>*` + domain components | `plugins/<domain>` (`components/` + `functions/`) | <!-- req:multipackage-workspace-0089 -->
+| `.data/resourcepacks/<pack>` + `packages/client/src/i18n/{en,cs,sk}` strings | `resourcepacks/<pack>` (strings split per pack) | <!-- req:multipackage-workspace-0090 -->
+| `.dev/scripts/`, `.dev/ops/`, `.dev/tests/acceptance`, `.agents/` | stay root | <!-- req:multipackage-workspace-0091 -->
 
 Plugin inventory (24) covers every current panel <!-- req:multipackage-workspace-0038 -->
 (`PANEL_IDS` in `packages/client/src/lib/layout/panel-ids.ts`): explorer
@@ -882,11 +882,11 @@ freeze lifts and the maintainer approves.
 
 | # | Decision | Options | Recommendation | While deferred |
 |---|---|---|---|---|
-| D1 | Linker | Bun isolated linker / default hoisted | **Isolated, spike-proven** | TODO |
-| D2 | Cadence | Strangler riding other work / big-bang | **Strangler, extraction and plugin conversion together** | TODO |
-| D3 | Publishing | Private / publish now | **Private now, exports publishable-clean** | TODO |
-| D4 | Third-party plugins/packs | In-tree only / runtime drop-in | **Runtime user-editable drop-in plugins in `.data` from the start; no marketplace, sandbox or signing gate** | Same decision as Cordis D2 |
-| — | Whole plan | Approve / defer / reject | **Approved 2026-12-29** | TODO implementation |
+| D1 | Linker | Bun isolated linker / default hoisted | **Isolated, spike-proven** | TODO | <!-- req:multipackage-workspace-0092 -->
+| D2 | Cadence | Strangler riding other work / big-bang | **Strangler, extraction and plugin conversion together** | TODO | <!-- req:multipackage-workspace-0093 -->
+| D3 | Publishing | Private / publish now | **Private now, exports publishable-clean** | TODO | <!-- req:multipackage-workspace-0094 -->
+| D4 | Third-party plugins/packs | In-tree only / runtime drop-in | **Runtime user-editable drop-in plugins in `.data` from the start; no marketplace, sandbox or signing gate** | Same decision as Cordis D2 | <!-- req:multipackage-workspace-0095 -->
+| — | Whole plan | Approve / defer / reject | **Approved 2026-12-29** | TODO implementation | <!-- req:multipackage-workspace-0096 -->
 
 Sequencing: Cordis spike/facade rides steps 0-2 and its <!-- req:multipackage-workspace-0076 -->
 pilot is step 6's pilot (one programme, two plans). Deep

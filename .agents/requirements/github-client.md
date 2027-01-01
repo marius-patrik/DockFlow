@@ -33,27 +33,27 @@ Procedures (slice 1 ✅, later slices in parity checklist): <!-- req:github-clie
 
 | Procedure | Shape |
 | --- | --- |
-| `githubViewer` ✅ | login, name, avatar, counts (repos/followers/following) |
-| `githubRepos` ✅ | **all** accessible repos via pagination (affiliation owner/collaborator/organization_member), sort/direction/visibility inputs, rich row fields (description, language, stars, forks, open issues, default branch, pushedAt, topics, archived/fork/template flags, owner avatar) |
-| `githubRepo` ✅ | repo detail + README markdown (null when absent) + license/topics/homepage/counts |
-| `githubRepoContents` ✅ | directory listing or file content (base64 decoded server-side, 512 KiB cap, binary flagged) at optional ref |
-| `githubBranches` ✅ | all branches, protected flag, head sha |
-| `githubCommits` ✅ | paged commits for ref/path, author, message, verification |
-| `githubIssues` ✅ | paged, state filter, labels/assignees/comments count |
-| `githubIssue` ✅ | issue detail + all comments (paginated, capped) |
-| `githubCreateIssue` ✅ | title/body/labels/assignees |
-| `githubComment` ✅ | comment on issue or PR (same endpoint) |
-| `githubUpdateIssue` ✅ | state/title/body |
-| `githubPullRequests` ✅ | paged, state filter, head/base refs, draft |
-| `githubPullRequest` ✅ | PR detail + comments + reviews + changed files (patch capped) + check runs for head sha |
-| `githubCreatePullRequest` ✅ | title/body/head/base/draft |
-| `githubMergePullRequest` ✅ | merge/squash/rebase |
-| `githubActionRuns` ✅ | workflow runs for repo, status/conclusion/branch/event |
-| `githubActionRun` ✅ | run detail + jobs + steps |
-| `githubReleases` ✅ | releases with assets, draft/prerelease flags |
-| `githubNotifications` ✅ | paged notifications, unread/participating filters, subject type/repo/reason |
-| `githubMarkNotificationRead` ✅ / `githubMarkAllNotificationsRead` ✅ | thread / all |
-| `githubSearch` ✅ | repositories + issues/PRs search (GitHub search API) |
+| `githubViewer` ✅ | login, name, avatar, counts (repos/followers/following) | <!-- req:github-client-0050 -->
+| `githubRepos` ✅ | **all** accessible repos via pagination (affiliation owner/collaborator/organization_member), sort/direction/visibility inputs, rich row fields (description, language, stars, forks, open issues, default branch, pushedAt, topics, archived/fork/template flags, owner avatar) | <!-- req:github-client-0051 -->
+| `githubRepo` ✅ | repo detail + README markdown (null when absent) + license/topics/homepage/counts | <!-- req:github-client-0052 -->
+| `githubRepoContents` ✅ | directory listing or file content (base64 decoded server-side, 512 KiB cap, binary flagged) at optional ref | <!-- req:github-client-0053 -->
+| `githubBranches` ✅ | all branches, protected flag, head sha | <!-- req:github-client-0054 -->
+| `githubCommits` ✅ | paged commits for ref/path, author, message, verification | <!-- req:github-client-0055 -->
+| `githubIssues` ✅ | paged, state filter, labels/assignees/comments count | <!-- req:github-client-0056 -->
+| `githubIssue` ✅ | issue detail + all comments (paginated, capped) | <!-- req:github-client-0057 -->
+| `githubCreateIssue` ✅ | title/body/labels/assignees | <!-- req:github-client-0058 -->
+| `githubComment` ✅ | comment on issue or PR (same endpoint) | <!-- req:github-client-0059 -->
+| `githubUpdateIssue` ✅ | state/title/body | <!-- req:github-client-0060 -->
+| `githubPullRequests` ✅ | paged, state filter, head/base refs, draft | <!-- req:github-client-0061 -->
+| `githubPullRequest` ✅ | PR detail + comments + reviews + changed files (patch capped) + check runs for head sha | <!-- req:github-client-0062 -->
+| `githubCreatePullRequest` ✅ | title/body/head/base/draft | <!-- req:github-client-0063 -->
+| `githubMergePullRequest` ✅ | merge/squash/rebase | <!-- req:github-client-0064 -->
+| `githubActionRuns` ✅ | workflow runs for repo, status/conclusion/branch/event | <!-- req:github-client-0065 -->
+| `githubActionRun` ✅ | run detail + jobs + steps | <!-- req:github-client-0066 -->
+| `githubReleases` ✅ | releases with assets, draft/prerelease flags | <!-- req:github-client-0067 -->
+| `githubNotifications` ✅ | paged notifications, unread/participating filters, subject type/repo/reason | <!-- req:github-client-0068 -->
+| `githubMarkNotificationRead` ✅ / `githubMarkAllNotificationsRead` ✅ | thread / all | <!-- req:github-client-0069 -->
+| `githubSearch` ✅ | repositories + issues/PRs search (GitHub search API) | <!-- req:github-client-0070 -->
 
 Slice 2 procedures: githubSubmitReview/CreatePendingReview/SubmitPendingReview/DeletePendingReview/RequestReviewers/ReviewComments/ReplyReviewComment/ResolveReviewThread; githubGists/Gist/CreateGist/UpdateGist/DeleteGist/StarGist/ForkGist/CommentGist; githubOrgs/Org/CreateTeam/UpdateTeam/DeleteTeam/TeamMembers/AddTeamMember/RemoveTeamMember/TeamRepos/SetTeamRepo/RemoveTeamRepo/OrgMemberRole/RemoveOrgMember; githubDiscussions/Discussion/CreateDiscussion/CommentDiscussion/MarkDiscussionAnswer/UpdateDiscussion (GraphQL); githubSecurityAlerts/DismissSecurityAlert (dependabot/code-scanning/secret-scanning unified, unavailable state). Routes add gists/gist/orgs/org/discussion + repo discussions/security tabs. <!-- req:github-client-0011 -->
 

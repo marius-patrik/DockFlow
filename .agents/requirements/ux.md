@@ -335,16 +335,16 @@ State matrix — shared surface per state (total in <!-- req:ux-0051 -->
 
 | State | Shared surface | Recovery |
 | --- | --- | --- |
-| empty | `TeachEmptyState` | primary + secondary action, shortcut hint | <!-- req:ux-0299 -->
-| loading | `PanelSkeleton` | stage label, cancel, >10 s explanation | <!-- req:ux-0300 -->
-| error | `PanelError` + `PanelErrorBoundary` | retry, details, copy report | <!-- req:ux-0301 -->
-| success | success toast (`buildSuccessToast`) | Undo when reversible | <!-- req:ux-0302 -->
-| offline | `ConnectionBanner` + `StaleDataBadge` | queued sync on reconnect | <!-- req:ux-0303 -->
-| signed-out | `SignInRequired` | inline sign-in, local work continues | <!-- req:ux-0304 -->
-| no-permission | `PanelError` | plain cause + exact recovery action | <!-- req:ux-0305 -->
-| too-large | `PanelError` | size limit named + smaller-file action | <!-- req:ux-0306 -->
-| corrupt | `PanelErrorBoundary` | retry panel, copy report, shell survives | <!-- req:ux-0307 -->
-| partial-failure | `reportBatchOutcome` | per-item results + retry failed only | <!-- req:ux-0308 -->
+| empty | `TeachEmptyState` | primary + secondary action, shortcut hint | <!-- req:ux-0329 -->
+| loading | `PanelSkeleton` | stage label, cancel, >10 s explanation | <!-- req:ux-0330 -->
+| error | `PanelError` + `PanelErrorBoundary` | retry, details, copy report | <!-- req:ux-0331 -->
+| success | success toast (`buildSuccessToast`) | Undo when reversible | <!-- req:ux-0332 -->
+| offline | `ConnectionBanner` + `StaleDataBadge` | queued sync on reconnect | <!-- req:ux-0333 -->
+| signed-out | `SignInRequired` | inline sign-in, local work continues | <!-- req:ux-0334 -->
+| no-permission | `PanelError` | plain cause + exact recovery action | <!-- req:ux-0335 -->
+| too-large | `PanelError` | size limit named + smaller-file action | <!-- req:ux-0336 -->
+| corrupt | `PanelErrorBoundary` | retry panel, copy report, shell survives | <!-- req:ux-0337 -->
+| partial-failure | `reportBatchOutcome` | per-item results + retry failed only | <!-- req:ux-0338 -->
 | conflict | `ConflictChooser` | both versions shown, user chooses | <!-- req:ux-0309 -->
 
 ## 4. Microcopy & voice <!-- req:ux-0053 -->
@@ -480,7 +480,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   density passes on the default profile, screenshot per pass,
   `.dev/scripts/geometry-probe-headless.ts` in verify; placements are the
   ones the profiles ship.)
-- [ ] One spacing token: remaining part — Remaining: live verification in the client. <!-- req:ux-0309 -->
+- [ ] One spacing token: remaining part — Remaining: live verification in the client. <!-- req:ux-0339 -->
 - [x] **P0** Alignment: shared baselines/edges across titlebar, tab bars, <!-- req:ux-0075 -->
   sidebar, statusbar; icon optical alignment per icon set. (Shell
   spacing single-source — one `--shell-spacing` owner per junction,
@@ -2306,14 +2306,14 @@ stay with the account across profile switches):
 
 | Key | Type | Default |
 | --- | --- | --- |
-| `general.notifySuccess` / `notifyInfo` / `notifyWarning` / `notifyError` | boolean | `true` | <!-- req:ux-0310 -->
-| `general.quietHours` | boolean | `false` | <!-- req:ux-0311 -->
-| `general.quietHoursStart` / `general.quietHoursEnd` | slider 0–23 | 22 / 7 | <!-- req:ux-0312 -->
-| `general.soundEnabled` | boolean | `false` | <!-- req:ux-0313 -->
-| `general.soundVolume` | slider 0–100 | 50 | <!-- req:ux-0314 -->
-| `general.soundSuccess` / `soundMessage` / `soundWarning` / `soundError` | boolean | `true` | <!-- req:ux-0315 -->
-| `general.osNotificationsEnabled` | boolean | `false` | <!-- req:ux-0316 -->
-| `general.osNotificationsOnlyWhenAway` | boolean | `true` | <!-- req:ux-0317 -->
+| `general.notifySuccess` / `notifyInfo` / `notifyWarning` / `notifyError` | boolean | `true` | <!-- req:ux-0340 -->
+| `general.quietHours` | boolean | `false` | <!-- req:ux-0341 -->
+| `general.quietHoursStart` / `general.quietHoursEnd` | slider 0–23 | 22 / 7 | <!-- req:ux-0342 -->
+| `general.soundEnabled` | boolean | `false` | <!-- req:ux-0324 -->
+| `general.soundVolume` | slider 0–100 | 50 | <!-- req:ux-0325 -->
+| `general.soundSuccess` / `soundMessage` / `soundWarning` / `soundError` | boolean | `true` | <!-- req:ux-0326 -->
+| `general.osNotificationsEnabled` | boolean | `false` | <!-- req:ux-0327 -->
+| `general.osNotificationsOnlyWhenAway` | boolean | `true` | <!-- req:ux-0328 -->
 
 - Categories key off toast type (`success`, `info`, `warning`, <!-- req:ux-0285 -->
   `error`, `loading`, untyped) with no call-site changes; untyped and
