@@ -806,7 +806,12 @@ try {
         // Reload so both contexts start from the same fresh shell;
         // the save snapshot below is taken after the reload settles,
         // so a reload flush never counts as the exercised save.
-        await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 });
+        // One reload retry, as openPanel does: after the diff-switch
+        // tour the dev server can starve a single reload past 60s on
+        // a loaded shard; the layouts.save asserts below are unchanged.
+        await page
+          .reload({ waitUntil: 'domcontentloaded', timeout: 60_000 })
+          .catch(() => page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 }));
         await page.waitForTimeout(3_000);
         await dismissServerDialog();
         await settle();

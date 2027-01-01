@@ -43,7 +43,9 @@ export async function remoteGitStatus(host: HostInfo) {
       }
     } else if (line.startsWith('? ')) {
       const p = line.slice(2);
-      if (!isEnvFile(p)) untracked.push(p);
+      // Trailing slash = directory entry (nested repo): not a
+      // diffable file, same filter as the local status procedure.
+      if (!isEnvFile(p) && !p.endsWith('/')) untracked.push(p);
     } else if (line.startsWith('1 ') || line.startsWith('2 ') || line.startsWith('u ')) {
       const parts = line.split(' ');
       const xy = parts[1] ?? '..';
