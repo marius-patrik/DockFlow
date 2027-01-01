@@ -1,21 +1,33 @@
 # Preferences (settings) — panel requirements <!-- req:settings-0001 -->
 
 Status: done (PRD §5.23, §4). Panel id `settings`, user-visible name <!-- req:settings-0002 -->
-Preferences, component `plugins/preferences/components/SettingsPanel.tsx`. Appearance
-owns every appearance setting; Preferences owns everything else.
+Preferences, component `plugins/preferences/components/SettingsPanel.tsx`.
+This is the one Settings app: Appearance and the Layout editor are
+sections/views inside it ([appearance.md](appearance.md),
+[layout.md](layout.md)), enumerated once in the canonical definition
+`packages/lib/src/settings-app.ts`.
 
 ## Purpose <!-- req:settings-0003 -->
 
-The one place every non-appearance preference is edited: a <!-- req:settings-0004 -->
-schema-driven form system that makes Dockflow ultracustomizable
-through general mechanisms, identical for every profile and user.
+The one place every preference is edited — appearance and shell <!-- req:settings-0004 -->
+layout included: a schema-driven form system that makes Dockflow
+ultracustomizable through general mechanisms, identical for every
+profile and user.
 
 ## Behaviour <!-- req:settings-0005 -->
 
-- Sections today: general, labs, editor, workspace, terminal, <!-- req:settings-0006 -->
-  browser, agent, document, diagram, database, keychain, clipboard,
-  music and video, plus keybindings, context-menu, host-access,
-  remote-servers, language-servers, history and JSON views.
+- Sections today: general, layout, appearance, labs, editor, <!-- req:settings-0006 -->
+  workspace, terminal, browser, agent, document, diagram, database,
+  keychain, clipboard, music and video, plus profiles, theme, pinned,
+  layout-editor, window-rules, keybindings, context-menu, workspaces,
+  host-access, account, remote-servers, language-servers, plugins,
+  history and JSON views — all derived from the canonical definition,
+  search covering every section in the one app. The navigation column
+  is adjustable (drag its edge, arrow keys, double-click resets) and
+  persists as `general.settingsNavWidth`; grouping is
+  `general.settingsNavGrouping`. Legacy `appearance`/`layout` tabs,
+  pins, start-panel values and deep links restore into this app at
+  the matching section/view.
 - The form renders from the `settings.yaml` schema with a custom <!-- req:settings-0007 -->
   renderer, in-panel section navigation, search, modified indicators
   and per-key reset; sections load lazily so the panel opens
@@ -60,9 +72,11 @@ through general mechanisms, identical for every profile and user.
 
 ## Invariants <!-- req:settings-0019 -->
 
-- The Appearance/Preferences partition is total and disjoint <!-- req:settings-0020 -->
-  (`packages/client/src/lib/settings-surface.ts`, gate-tested): no setting appears
-  in both panels.
+- One app, one definition: `settings` is the only registered <!-- req:settings-0020 -->
+  settings panel and `SETTINGS_APP_VIEWS`
+  (`packages/lib/src/settings-app.ts`, gate-tested) is the only view
+  enumeration — navigation, omnibar, toolbar and deep links derive
+  from it, and no setting or view is duplicated.
 - Every schema key has a live consumer; a setting that changes <!-- req:settings-0021 -->
   nothing is a bug, and one token applies identically on every
   surface it governs.

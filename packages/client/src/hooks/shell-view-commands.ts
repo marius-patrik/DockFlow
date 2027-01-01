@@ -327,8 +327,9 @@ export function registerShellViewCommands(deps: {
         defaultBinding: '',
         handler: () => {
           requestSettingsTab(tab);
-          // Profiles & themes live in Appearance, not Preferences.
-          openPanel(tab === 'profiles' ? 'appearance' : 'settings');
+          // Every view (Profiles & themes included) lives in the one
+          // Settings app.
+          openPanel('settings');
         },
       }),
     ),

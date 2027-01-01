@@ -20,7 +20,6 @@ export const CONTEXTUAL_HELP_TOPICS: ContextualHelpTopic[] = [
   { panelId: 'data', pointCount: 3 },
   { panelId: 'flow', pointCount: 3 },
   { panelId: 'settings', pointCount: 3 },
-  { panelId: 'appearance', pointCount: 3 },
   { panelId: 'files', pointCount: 3 },
   { panelId: 'git', pointCount: 3 },
   { panelId: 'github', pointCount: 3 },
@@ -40,7 +39,6 @@ export const CONTEXTUAL_HELP_TOPICS: ContextualHelpTopic[] = [
   { panelId: 'cad', pointCount: 3 },
   { panelId: 'music', pointCount: 3 },
   { panelId: 'video', pointCount: 3 },
-  { panelId: 'layout', pointCount: 3 },
 ];
 
 /**

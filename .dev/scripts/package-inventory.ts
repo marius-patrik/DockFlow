@@ -148,7 +148,6 @@ export const DOMAIN_PLUGIN: Record<string, string> = {
 /** Panel file/dir name prefix to plugin (panel ids stay frozen). */
 export const PANEL_PLUGIN: Record<string, string> = {
   AgentPanel: 'agent',
-  AppearancePanel: 'appearance',
   Blender: '3d',
   BrowserPanel: 'browser',
   Cad: 'cad',
@@ -384,7 +383,7 @@ export const LIB_SEGMENTS = new Set([
   'settings-save-queue.ts',
   'settings-schema.ts',
   'settings-search',
-  'settings-surface.ts',
+  'settings-app.ts',
   'settings-validation.ts',
   'settings-values.ts',
   'settings.ts',

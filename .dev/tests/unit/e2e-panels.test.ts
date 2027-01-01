@@ -26,12 +26,13 @@ describe('e2e signed-in panel coverage', () => {
     }
   });
 
-  test('Preferences and Appearance probe surface-owned nav content', () => {
+  test('the one Settings app probes its unified nav content', () => {
     const byId = new Map(E2E_PANELS.map((panel) => [panel.id, panel]));
-    // Keybindings is a Preferences view, Profiles & themes an Appearance
-    // view (settings-surface partition): each probe proves that surface
-    // rendered its own nav, not just its title in the shell.
-    expect(byId.get('settings')?.probe).toBe('Keybindings');
-    expect(byId.get('appearance')?.probe).toBe('Profiles & themes');
+    // Profiles & themes was an Appearance-only view; inside the one
+    // Settings app its nav label proves the unified app rendered, not
+    // just its title in the shell. No separate appearance/layout apps.
+    expect(byId.get('settings')?.probe).toBe('Profiles & themes');
+    expect(byId.has('appearance')).toBe(false);
+    expect(byId.has('layout')).toBe(false);
   });
 });

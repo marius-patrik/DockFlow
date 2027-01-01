@@ -17,11 +17,11 @@ describe('panel copy-link affordance (PLAN row 26)', () => {
   });
 
   test('the copied link carries the serving origin, not a hardcoded host', () => {
-    expect(buildPanelDeepLink('appearance', 'http://127.0.0.1:5173')).toBe(
-      'http://127.0.0.1:5173/link/ui.openPanel?panelId=appearance',
+    expect(buildPanelDeepLink('settings', 'http://127.0.0.1:5173')).toBe(
+      'http://127.0.0.1:5173/link/ui.openPanel?panelId=settings',
     );
-    expect(buildPanelDeepLink('appearance', 'https://other.example')).toBe(
-      'https://other.example/link/ui.openPanel?panelId=appearance',
+    expect(buildPanelDeepLink('settings', 'https://other.example')).toBe(
+      'https://other.example/link/ui.openPanel?panelId=settings',
     );
   });
 
@@ -29,5 +29,10 @@ describe('panel copy-link affordance (PLAN row 26)', () => {
     expect(buildPanelDeepLink('editor:packages/client/src/app.ts', 'https://h.example')).toBeNull();
     expect(buildPanelDeepLink('not-a-panel', 'https://h.example')).toBeNull();
     expect(buildPanelDeepLink('', 'https://h.example')).toBeNull();
+    // Appearance and the Layout editor are views of the one Settings
+    // app, not registered panels, so no new link is minted for them
+    // (legacy links still restore into Preferences).
+    expect(buildPanelDeepLink('appearance', 'https://h.example')).toBeNull();
+    expect(buildPanelDeepLink('layout', 'https://h.example')).toBeNull();
   });
 });

@@ -5,7 +5,6 @@ import { Alert, AlertDescription, AlertTitle } from '@dockflow/lib/components/ui
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { loadSettingsHistory } from '@dockflow/lib/settings-history/settings-history-store';
-import type { SettingsSurface } from '@dockflow/lib/settings-surface';
 import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { isEditableTarget } from '@dockflow/lib/undo/is-editable-target';
 import { isUndoShortcut } from '@dockflow/lib/undo/is-undo-shortcut';
@@ -15,6 +14,7 @@ import { KeybindingsEditor } from './KeybindingsEditor';
 import {
   ContextMenuEditor,
   LanguageServersSettings,
+  LayoutEditorView,
   ProfileStackEditor,
   ThemeEditor,
 } from './lazy-editors';
@@ -42,14 +42,25 @@ function ViewFallback({ label }: { label: string }) {
 }
 
 /**
- * Preferences / Appearance panels: the form is rendered dynamically from `settings.yaml`
- * (project root). Values persist in localStorage instantly and, when
- * signed in, per-account in Postgres via the `settings` tRPC router.
- * On sign-in the newer copy (by updatedAt) wins.
+ * The one Settings app (user-visible name Preferences): every setting,
+ * the Appearance sections/views and the Layout editor live here as
+ * sections/views of this single panel, enumerated by the canonical
+ * definition in `@dockflow/lib/settings-app`. The form is rendered dynamically
+ * from `settings.yaml` (project root). Values persist in localStorage
+ * instantly and, when signed in, per-account in Postgres via the
+ * `settings` tRPC router. On sign-in the newer copy (by updatedAt)
+ * wins. `initialSectionId`/`initialView` are how legacy Appearance /
+ * Layout editor tabs restore into this app.
  */
-export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsSurface } = {}) {
+export interface SettingsPanelProps {
+  initialSectionId?: string;
+  initialView?: string;
+}
+
+export function SettingsPanel(props: SettingsPanelProps = {}) {
+  const { initialSectionId, initialView } = props;
   const showSearchInput = useAppSearchInputVisible();
-  const core = useSettingsPanel(surface);
+  const core = useSettingsPanel(initialSectionId, initialView);
   const {
     t,
     title,
@@ -71,6 +82,8 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
     resetField,
     sectionsToRender,
     navItems,
+    navWidth,
+    setNavWidth,
     displayValues,
     searchResultCount,
     activeResultIndex,
@@ -79,8 +92,8 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
   } = core;
   const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    // mod+z scope is the focused surface (§12): in Preferences/
-    // Appearance it reverts the last recorded settings change;
+    // mod+z scope is the focused surface (§12): in Preferences it
+    // reverts the last recorded settings change;
     // editable targets keep their native text undo.
     const onKeyDown = (event: KeyboardEvent) => {
       if (!panelRef.current?.contains(event.target as Node)) return;
@@ -96,7 +109,7 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
   }, [t, updateValue]);
   return (
     <div ref={panelRef} className="flex h-full min-h-0">
-      <SettingsNav items={navItems} />
+      <SettingsNav items={navItems} width={navWidth} onWidthChange={setNavWidth} />
       {/* min-h-0: without it this column's min-content height can exceed
           the panel, pushing the scroll container past the bottom
           edge so the last row stays clipped even at max scroll. */}
@@ -216,6 +229,12 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
           <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <Suspense fallback={<ViewFallback label="Loading theme editor…" />}>
               <ThemeEditor />
+            </Suspense>
+          </div>
+        ) : tab === 'layout-editor' ? (
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+            <Suspense fallback={<ViewFallback label="Loading layout editor…" />}>
+              <LayoutEditorView />
             </Suspense>
           </div>
         ) : tab === 'pinned' ? (

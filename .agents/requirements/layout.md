@@ -1,8 +1,10 @@
-# Layout editor — panel requirements <!-- req:layout-0001 -->
+# Layout editor — Settings app view requirements <!-- req:layout-0001 -->
 
-Status: done (PRD §5.23, §4). Panel id `layout`, component <!-- req:layout-0002 -->
-`plugins/layout/components/LayoutEditorPanel.tsx` rendering `ShellEditPanel` inside
-the shell-layout provider. The declarative whole-shell tree
+Status: done (PRD §5.23, §4). The Layout editor is not a panel: it is <!-- req:layout-0002 -->
+the `layout-editor` view of the one Settings app (`settings`,
+[settings.md](settings.md)), rendering `LayoutEditorPanel` /
+`ShellEditPanel` (`plugins/layout/`) inside the shell-layout
+provider. The declarative whole-shell tree
 (`packages/client/src/lib/declarative-layout/`) expresses the full
 composition as data: schema, parser, diagnostics, renderer,
 edit mode on the tree, profiles-as-trees and shell rendering from
@@ -23,10 +25,11 @@ peers — one general layout system for every profile and user.
   add-element palette and reset. Edit mode renders every region
   expanded and selectable regardless of zen/hidden/collapsed state,
   which shows as a badge; exiting restores persisted visibility. Reachable from the View menu,
-  `Cmd+Shift+L`, Appearance, the account menu, right-click on
-  chrome, and the command palette. Entering edit mode opens the
-  Layout editor as a floating window by default; it docks, splits
-  and pins like any tab.
+  `Cmd+Shift+L`, Preferences → Layout editor, the account menu,
+  right-click on chrome, and the command palette. Entering edit mode
+  opens the one Settings app at its Layout editor view — floating
+  when it was not already open, revealed in place when it was;
+  leaving edit mode closes it only when edit mode opened it.
 - Default Dockflow layout: titlebar menubar, repo selector, <!-- req:layout-0007 -->
   separator, omnibar (location selector and chevron inside it), then
   the global toolbar, version and layout controls; pinned apps and
@@ -71,7 +74,7 @@ peers — one general layout system for every profile and user.
   choices override, and an edited shell layout wins over the seed
   settings it replaces.
 - Window rules (panel glob → floating/tiled/snap/always-on-top/ <!-- req:layout-0018 -->
-  workspace) edit in Appearance with a match tester.
+  workspace) edit in Preferences with a match tester.
 
 ## Invariants <!-- req:layout-0019 -->
 

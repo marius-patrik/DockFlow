@@ -7,7 +7,7 @@ updated: 2026-12-29
 
 # Settings and theme <!-- req:settings-theme-0002 -->
 
-Status: implemented. The schema-driven Preferences/Appearance system, <!-- req:settings-theme-0003 -->
+Status: implemented. The schema-driven one-Settings-app (Preferences) system, <!-- req:settings-theme-0003 -->
 parametric theming, and stacking profiles are live (PRD §4, §5.23);
 data/profiles folder mirroring awaits a server restart on the serving
 host. The declarative layout tree (schema, renderer,
@@ -24,15 +24,18 @@ responsiveness are user choices.
 
 ## Behaviour and interfaces <!-- req:settings-theme-0006 -->
 
-- Appearance owns all appearance settings (layout and appearance, <!-- req:settings-theme-0007 -->
-  profiles and themes, theme variables, pinned panels, window rules,
-  shell-layout editing); Preferences — the user-visible name for
-  settings — owns everything else (general, labs, editor, workspace,
-  terminal, browser, agent, document, diagram, database, keychain,
-  clipboard, music, video, keybindings, context-menu, host-access,
-  remote-servers, language-servers, history, JSON). The partition in
-  `packages/client/src/lib/settings-surface.ts` is total and disjoint: no setting
-  appears in both.
+- One Settings app owns every setting: Preferences — the user-visible <!-- req:settings-theme-0007 -->
+  name for settings — is the only registered settings panel, and the
+  appearance settings (layout and appearance sections, profiles and
+  themes, theme variables, pinned panels, window rules, shell-layout
+  editing) are sections and views inside it alongside everything else
+  (general, labs, editor, workspace, terminal, browser, agent,
+  document, diagram, database, keychain, clipboard, music, video,
+  keybindings, context-menu, host-access, remote-servers,
+  language-servers, history, JSON). There is no Appearance/Preferences
+  partition: search covers every section, and the canonical app
+  definition in `packages/lib/src/settings-app.ts` enumerates its
+  views once for navigation, menus and deep links.
 - The system is schema-driven from `settings.yaml` with a custom <!-- req:settings-theme-0008 -->
   renderer, in-panel section navigation, a JSON view, a pinned editor,
   rebindable keybindings (including a VS Code-format keybindings.json
@@ -107,7 +110,8 @@ change.
 
 ## Verification <!-- req:settings-theme-0022 -->
 
-`bun run verify` gate-tests the Appearance/Preferences partition, <!-- req:settings-theme-0023 -->
+`bun run verify` gate-tests the one Settings app, <!-- req:settings-theme-0023 -->
+with no separate Appearance panel or Layout editor app,
 highlight and icon-size tokens, standards (theme and responsive
 layout as user choices), dead settings, and the geometry probe per
 built-in profile; UI changes carry screenshots across profiles and

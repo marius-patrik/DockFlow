@@ -74,9 +74,9 @@ export const SCREENSHOT_SURFACES: ScreenshotSurface[] = [
   { id: 'cad', label: 'CAD', aliases: [] },
   { id: 'music', label: 'Music', aliases: [] },
   { id: 'video', label: 'Video', aliases: [] },
-  { id: 'preferences', label: 'Preferences', aliases: ['Settings'] },
-  { id: 'appearance', label: 'Appearance', aliases: [] },
-  { id: 'layout', label: 'Layout', aliases: ['Layout editor', 'Edit shell layout'] },
+  // One Settings app: Appearance and the Layout editor are views
+  // inside Preferences, captured through that one surface.
+  { id: 'preferences', label: 'Preferences', aliases: ['Settings', 'Appearance', 'Layout editor'] },
 ];
 
 export const MAX_SURFACES = 6;
@@ -104,7 +104,7 @@ export function surfacePanel(surface: ScreenshotSurface) {
 /**
  * Path-prefix rules: first match wins per file. Panel areas map to
  * their panel; shell/theme/design-system changes map to shell (plus
- * Appearance where the change is appearance-owned); everything else
+ * Preferences where the change is appearance-owned); everything else
  * under packages/client/src/components is a shell surface. Server/db/.dev/scripts/.dev/tests/
  * docs map to nothing — except this mechanism's own files, which map
  * to shell so the PR that changes screenshot capture proves itself.
@@ -112,7 +112,7 @@ export function surfacePanel(surface: ScreenshotSurface) {
 export const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: '.github/workflows/pr-screenshots.yml', surfaces: ['shell'] },
   { prefix: '.dev/scripts/pr-screenshots.ts', surfaces: ['shell'] },
-  { prefix: 'plugins/appearance/', surfaces: ['appearance'] },
+  { prefix: 'plugins/appearance/', surfaces: ['preferences'] },
   { prefix: 'plugins/preferences/components/SettingsPanel', surfaces: ['preferences'] },
   { prefix: 'plugins/explorer/components/FileExplorerPanel', surfaces: ['explorer'] },
   { prefix: 'plugins/forge/components/GitHubPanel', surfaces: ['repository'] },
@@ -140,7 +140,7 @@ export const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'packages/client/src/panels/VideoPanel', surfaces: ['video'] },
   { prefix: 'packages/client/src/panels/EditorPanel', surfaces: ['explorer'] },
   { prefix: 'plugins/explorer/components/SearchEditorPanel', surfaces: ['explorer'] },
-  { prefix: 'plugins/preferences/components/', surfaces: ['preferences', 'appearance'] },
+  { prefix: 'plugins/preferences/components/', surfaces: ['preferences'] },
   { prefix: 'plugins/forge/components/github/', surfaces: ['repository'] },
   { prefix: 'plugins/document/components/document/', surfaces: ['document'] },
   { prefix: 'plugins/keychain/components/', surfaces: ['keychain'] },
@@ -169,7 +169,7 @@ export const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'plugins/keychain/functions/', surfaces: ['keychain'] },
   { prefix: 'plugins/vector/functions/', surfaces: ['vector'] },
   { prefix: 'plugins/diagram/', surfaces: ['diagram'] },
-  { prefix: 'plugins/layout/', surfaces: ['layout'] },
+  { prefix: 'plugins/layout/', surfaces: ['preferences'] },
   { prefix: 'plugins/document/', surfaces: ['document'] },
   { prefix: 'packages/client/src/lib/database/', surfaces: ['database'] },
   { prefix: 'plugins/database/functions/', surfaces: ['database'] },
@@ -183,11 +183,11 @@ export const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'plugins/remote/', surfaces: ['remote'] },
   { prefix: 'plugins/explorer/', surfaces: ['explorer'] },
   { prefix: 'plugins/agent/functions/', surfaces: ['agent'] },
-  { prefix: 'packages/client/src/lib/layout/', surfaces: ['shell', 'layout'] },
-  { prefix: '.data/resourcepacks/', surfaces: ['shell', 'appearance'] },
-  { prefix: 'packages/client/src/lib/theme', surfaces: ['shell', 'appearance'] },
-  { prefix: 'packages/client/src/theme', surfaces: ['shell', 'appearance'] },
-  { prefix: 'packages/client/src/index.css', surfaces: ['shell', 'appearance'] },
+  { prefix: 'packages/client/src/lib/layout/', surfaces: ['shell', 'preferences'] },
+  { prefix: '.data/resourcepacks/', surfaces: ['shell', 'preferences'] },
+  { prefix: 'packages/client/src/lib/theme', surfaces: ['shell', 'preferences'] },
+  { prefix: 'packages/client/src/theme', surfaces: ['shell', 'preferences'] },
+  { prefix: 'packages/client/src/index.css', surfaces: ['shell', 'preferences'] },
   { prefix: 'packages/client/src/i18n/', surfaces: ['shell'] },
   { prefix: 'packages/client/src/components/ui/', surfaces: ['shell'] },
   { prefix: 'packages/client/src/components/hairline/', surfaces: ['shell'] },
@@ -580,20 +580,33 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
       if (await panelRendered(surface)) return true;
       // Direct pinned-panel button first, as a user would.
       for (const name of [surface.label, ...surface.aliases]) {
-        let button = page.getByRole('button', { name, exact: true }).first();
-        if ((await button.count().catch(() => 0)) === 0)
-          button = page.locator(`button[aria-label="${name}"]`).first();
-        if ((await button.count().catch(() => 0)) > 0) {
-          await domClick(button);
-          if (await waitRendered(surface)) return true;
-        }
+        // Never a same-named button inside an open panel: the one
+        // Settings app's nav carries Terminal/Browser/Database/...
+        // sections, which switch the form instead of opening a panel.
+        // The panel's own button lives in the shell chrome, outside
+        // every panel host.
+        const clicked = await page
+          .evaluate((panelName: string) => {
+            const candidates = [...document.querySelectorAll<HTMLButtonElement>('button')].filter(
+              (element) =>
+                !element.closest('[data-panel-id]') &&
+                (element.getAttribute('aria-label') === panelName ||
+                  element.textContent?.trim().replace(/\s+/g, ' ') === panelName),
+            );
+            const target =
+              candidates.find((element) => element.getClientRects().length > 0) ?? candidates[0];
+            target?.click();
+            return Boolean(target);
+          }, name)
+          .catch(() => false);
+        if (clicked && (await waitRendered(surface))) return true;
       }
       // Unpinned panels (CAD, PCB, ...) have no direct button: open
       // through the command palette, the same route the e2e flow
       // uses; the View > Panels hover submenu does not open
       // reliably headless.
       if (await openViaPalette(surface)) return true;
-      // Account/View menus last (Preferences/Appearance live there).
+      // Account/View menus last (Preferences lives there).
       for (const menuName of ['Account', 'View']) {
         const menu = page.getByRole('button', { name: menuName, exact: true }).first();
         if ((await menu.count().catch(() => 0)) === 0) continue;

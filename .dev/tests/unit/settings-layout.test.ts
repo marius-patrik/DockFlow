@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { SettingsForm as CanonicalSettingsForm } from '@dockflow/plugin-preferences/components/SettingsForm';
+import { SettingsNav } from '@dockflow/plugin-preferences/components/SettingsNav';
 import { KeybindingsEditor } from '@dockflow/plugin-preferences/components/settings/KeybindingsEditor';
 import { SettingsForm } from '@dockflow/plugin-preferences/components/settings/SettingsForm';
-import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
@@ -28,6 +28,8 @@ describe('preferences layout', () => {
             onSelect: () => {},
           },
         ],
+        width: 176,
+        onWidthChange: () => {},
       }),
     );
     // Column width is the adjustable --settings-nav-width theme token,
