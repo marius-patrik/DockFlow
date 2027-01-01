@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { resolveGitBlameEditorDecoration } from '@dockflow/lib/workbench-options/resolve-settings-batch5';
 import { formatBlameDecoration } from '@dockflow/plugin-git/functions/git-blame/format-blame-decoration';
 import { parseBlamePorcelain } from '@dockflow/plugin-git/functions/git-blame/parse-blame-porcelain';
 import {
@@ -73,7 +74,9 @@ const PORCELAIN = [
   'summary first commit',
   'filename src/a.ts',
   '\tline one',
-  `${'a'.repeat(40)} 2 2 1`,
+  // Real porcelain: group size and author fields appear only on the
+  // first line of a commit group; later lines carry three header fields.
+  `${'a'.repeat(40)} 2 2`,
   '\tline two',
   `${'0'.repeat(40)} 3 3 1`,
   'author Not Committed Yet',
@@ -92,6 +95,14 @@ describe('git blame', () => {
     expect(lines[2]?.hash).toBe('0'.repeat(40));
     expect(parseBlamePorcelain('')).toEqual([]);
     expect(parseBlamePorcelain('garbage\n\tnope')).toEqual([]);
+  });
+
+  test('editor decoration resolver: only true enables, junk is stock off', () => {
+    expect(resolveGitBlameEditorDecoration(true)).toBe(true);
+    expect(resolveGitBlameEditorDecoration(false)).toBe(false);
+    expect(resolveGitBlameEditorDecoration(undefined)).toBe(false);
+    expect(resolveGitBlameEditorDecoration('true')).toBe(false);
+    expect(resolveGitBlameEditorDecoration(1)).toBe(false);
   });
 
   test('formats decoration text', () => {
