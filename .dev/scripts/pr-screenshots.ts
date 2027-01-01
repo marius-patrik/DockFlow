@@ -682,11 +682,12 @@ async function postToDevLanding(input: {
   captured: CapturedSurface[];
   omitted: string[];
 }): Promise<void> {
-  await uploadCaptures({
-    ...input,
-    branch: 'dev',
-    label: `dev landing ${input.sha.slice(0, 9)}`,
-  });
+  // No upload on dev landing: dev is PR-protected, so a direct
+  // canonical commit is rejected. It is also unnecessary — every
+  // change reaches dev through a PR whose branch already replaced
+  // the canonical screenshots in place before merge, and missing
+  // surfaces are force-planned on PRs. The dev run only publishes
+  // the summary pointing at the canonical files on dev.
   const summary = screenshotSummary(input);
   writeFileSync(path.join(input.outDir, 'summary.md'), summary);
   if (process.env.GITHUB_STEP_SUMMARY) {
