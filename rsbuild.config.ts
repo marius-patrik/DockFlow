@@ -29,10 +29,12 @@ export default defineConfig({
   source: {
     entry: { index: './packages/client/src/index.tsx' },
     define: {
+      // biome-ignore lint/style/useNamingConvention: build-time define name is the contract
       __DOCKFLOW_APP_VERSION__: JSON.stringify(appVersion()),
       // Integrated desktop build pairs with its bundled local server
       // automatically (issue #1900); brainless builds leave this empty
       // and pair with a configurable, persisted remote API base.
+      // biome-ignore lint/style/useNamingConvention: build-time define name is the contract
       __DOCKFLOW_INTEGRATED_ORIGIN__: JSON.stringify(
         process.env.DOCKFLOW_INTEGRATED === '1' ? 'http://127.0.0.1:3001' : '',
       ),
