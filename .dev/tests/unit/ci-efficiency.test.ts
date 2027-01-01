@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '@/lib/parse-yaml';
+import { REQUIRED_CHECKS } from '../../scripts/branch-protection';
 import {
   changedFiles,
   evaluateDocsOnlyVerdict,
@@ -292,5 +293,62 @@ describe('workflow trigger, concurrency and routing contract', () => {
     }
     expect(ci.jobs['docs']?.if).toBe('${{ !github.event.pull_request.draft }}');
     expect(ci.jobs['verify']?.if).toContain('always()');
+  });
+});
+
+describe('canonical CI definition (wave three)', () => {
+  const workflowsDir = path.join(import.meta.dir, '../../../.github/workflows');
+  const workflowFiles = readdirSync(workflowsDir).filter((name) => name.endsWith('.yml'));
+  const read = (name: string) => readFileSync(path.join(workflowsDir, name), 'utf8');
+
+  test('hosted runner is the canonical label, never a floating one', () => {
+    // HOSTED_RUNNER (.dev/scripts/ci-runner-allocator.ts) is the one
+    // definition; YAML cannot import it, so this enumerates every
+    // workflow and fails on any other ubuntu label (ubuntu-latest
+    // was the last outlier, in ci-failure-comment.yml).
+    for (const name of workflowFiles) {
+      for (const label of read(name).match(/ubuntu-[\w.-]+/g) ?? []) {
+        expect([HOSTED_RUNNER[0], `${HOSTED_RUNNER[0]}-arm`]).toContain(label);
+      }
+    }
+  });
+
+  test('Bun version and dependency install are defined once', () => {
+    // package.json "packageManager" is the version definition;
+    // .github/actions/bun-deps is the install/cache definition.
+    // A workflow restating either is a second definition.
+    for (const name of workflowFiles) {
+      const text = read(name);
+      expect(text).not.toMatch(/BUN_VERSION|bun-version:/);
+      expect(text).not.toMatch(/^\s+(?:- run: )?bun install/m);
+      for (const setup of text.match(
+        /oven-sh\/setup-bun@v2\n(?:.*\n)*?\s*bun-version-file: (\S+)/g,
+      ) ?? []) {
+        expect(setup).toContain('bun-version-file: package.json');
+      }
+    }
+    const action = readFileSync(
+      path.join(import.meta.dir, '../../../.github/actions/bun-deps/action.yml'),
+      'utf8',
+    );
+    expect(action).toContain('bun-version-file: package.json');
+    expect(action).not.toMatch(/bun-version:/);
+  });
+
+  test('required status checks exist as job names', () => {
+    // REQUIRED_CHECKS (.dev/scripts/branch-protection.ts) is the
+    // status definition branch protection applies; every name it
+    // lists must be a job some workflow actually reports, or the
+    // required check can never go green.
+    const jobNames = new Set<string>();
+    for (const name of workflowFiles) {
+      const parsed = parseYaml<{ jobs: Record<string, { name?: string }> }>(read(name));
+      for (const job of Object.values(parsed.jobs)) {
+        if (job.name) jobNames.add(job.name);
+      }
+    }
+    for (const check of REQUIRED_CHECKS) {
+      expect(jobNames).toContain(check);
+    }
   });
 });

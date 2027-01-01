@@ -52,8 +52,6 @@ jobs:
       # dependency cost on every branch update (wave two, #1950).
       - name: Bun + dependencies
         uses: ./.github/actions/bun-deps
-        with:
-          bun-version: 1.4.4
 
       - name: Rebase the PR branch and bot-push formatting
         env:
