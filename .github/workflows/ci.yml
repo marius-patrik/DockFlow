@@ -96,6 +96,9 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           CI_POOL_VAR: ${{ vars.DOCKFLOW_CI_POOL }}
+          # actions:read (top-level permissions) lets the overflow
+          # probe count queued dockflow-ci jobs; fail-open to pool.
+          GITHUB_TOKEN: ${{ github.token }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
         run: bun .dev/scripts/ci-changes.ts
 

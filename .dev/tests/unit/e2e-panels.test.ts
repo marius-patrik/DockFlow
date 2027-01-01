@@ -32,7 +32,7 @@ describe('e2e signed-in panel coverage', () => {
     // Settings app its nav label proves the unified app rendered, not
     // just its title in the shell. No separate appearance/layout apps.
     expect(byId.get('settings')?.probe).toBe('Profiles & themes');
-    expect(byId.has('appearance')).toBe(false);
-    expect(byId.has('layout')).toBe(false);
+    expect([...byId.keys()]).not.toContain('appearance');
+    expect([...byId.keys()]).not.toContain('layout');
   });
 });
