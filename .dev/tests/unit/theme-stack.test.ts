@@ -97,7 +97,7 @@ describe('builtin profiles', () => {
   });
 
   test('layers only set theme-managed keys', () => {
-    const managed = new Set(THEME_MANAGED_KEYS);
+    const managed = new Set<string>(THEME_MANAGED_KEYS);
     for (const profile of BUILTIN_PROFILES) {
       for (const doc of Object.values(profile.layers)) {
         for (const key of Object.keys(doc?.settings ?? {})) {

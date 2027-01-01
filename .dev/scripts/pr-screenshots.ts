@@ -712,11 +712,23 @@ if (import.meta.main) {
         .filter(Boolean)
     : gitFiles(base, head);
   const behind = !filesArg && !isAncestor(base, head);
-  const plan = behind
-    ? { surfaces: [], omitted: [], uiFiles: [], keepTour: false }
-    : planScreenshots(files, existingCanonicalScreenshotIds(process.cwd()));
+  // A canonical-screenshot commit re-triggers this workflow via the
+  // dispatched CI/synchronize; planning from the whole PR diff
+  // would re-capture the same surfaces, commit differing image
+  // bytes, and loop forever, resetting exact-head checks each time.
+  const headSubject = Bun.spawnSync(['git', 'log', '-1', '--format=%s', head], {
+    stdout: 'pipe',
+    stderr: 'pipe',
+  })
+    .stdout.toString()
+    .trim();
+  const screenshotCommit = headSubject.startsWith('screenshots:');
+  const plan =
+    behind || screenshotCommit
+      ? { surfaces: [], omitted: [], uiFiles: [], keepTour: false }
+      : planScreenshots(files, existingCanonicalScreenshotIds(process.cwd()));
   console.log(
-    `pr-screenshots: ${files.length} changed file(s), ${plan.uiFiles.length} UI, surfaces=[${plan.surfaces.map((s) => s.id).join(', ')}]${plan.omitted.length ? ` omitted=[${plan.omitted.join(', ')}]` : ''}${behind ? ' (behind base: skipped)' : ''}`,
+    `pr-screenshots: ${files.length} changed file(s), ${plan.uiFiles.length} UI, surfaces=[${plan.surfaces.map((s) => s.id).join(', ')}]${plan.omitted.length ? ` omitted=[${plan.omitted.join(', ')}]` : ''}${behind ? ' (behind base: skipped)' : ''}${screenshotCommit ? ' (screenshot commit: skipped)' : ''}`,
   );
   if (process.env.GITHUB_OUTPUT) {
     const { appendFileSync } = await import('node:fs');

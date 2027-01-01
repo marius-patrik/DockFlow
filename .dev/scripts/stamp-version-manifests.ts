@@ -37,7 +37,10 @@ export function stampVersionManifests(root: string, version: string): string[] {
     // removed without `bun install`): stamping only the entries the
     // lock happens to record would leave the rest silently unstamped.
     const lockVersions = lockWorkspaceVersions(lock);
-    const workspaceManifests = workspaceManifestPaths(planned.map(({ manifest }) => manifest.path));
+    const workspaceManifests = workspaceManifestPaths(
+      root,
+      planned.map(({ manifest }) => manifest.path),
+    );
     if (lockVersions.length !== workspaceManifests.length) {
       throw new Error(
         `${lockCountProblem(lockVersions.length, workspaceManifests.length)}; ` +
