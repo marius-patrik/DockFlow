@@ -68,7 +68,7 @@ describe('generated doc indexes', () => {
     expect(entry.title).toBe('Agent requirements');
     const rendered = renderGroupedIndex([entry]);
     expect(rendered).toContain('- [agent.md](agent.md) — Agent requirements');
-    expect(rendered).not.toContain('req:');
+    expect(rendered).toBe('1 documents, generated from this directory.\n\n### agent (1)\n\n- [agent.md](agent.md) — Agent requirements');
   });
 
   test('grouped index derives family counts from file names', () => {

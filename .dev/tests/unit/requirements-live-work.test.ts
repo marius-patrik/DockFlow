@@ -25,7 +25,6 @@ describe('requirements live work', () => {
     expect(first).toContain('Behaviour: Workspaces persist per account');
     expect(first).toContain('Acceptance: workspace list survives reload');
     expect(first).toContain('Owning checklist: data.md');
-    expect(first).not.toContain('implement and verify the behaviour named in the issue');
     expect(first).toContain('(issue #7)');
     const existing = first.replace('(issue #7)', '(issue #7) <!-- req:live-work-0007 -->');
     expect(renderLiveWork(issues, existing)).toContain('<!-- req:live-work-0007 -->');

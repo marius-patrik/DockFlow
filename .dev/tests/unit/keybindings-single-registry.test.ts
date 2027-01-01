@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import * as lib from '@dockflow/lib/keybindings';
-import { registerOmnibarFocusHandler } from '@dockflow/lib/omnibar';
+import { registerOmnibarFocusHandler } from '@/lib/register-omnibar-focus-handler';
 import * as client from '@/lib/keybindings';
 
 // #1730 P0: two live registries diverged — settings wrote overrides to

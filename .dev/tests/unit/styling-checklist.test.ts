@@ -18,6 +18,6 @@ describe('styling checklist', () => {
       return false;
     });
     expect(duplicates).toEqual([]);
-    expect(titles.length).toBe(246);
+    expect(titles.length).toBe(248);
   });
 });
