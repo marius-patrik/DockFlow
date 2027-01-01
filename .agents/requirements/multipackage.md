@@ -173,7 +173,7 @@ get DOM types and no Bun types, server/plugin-functions the reverse.
   (unmapped = 0 required; new domain segments fail by name until
   classified). Anything not in a plugin, client, server, or lib does
   not exist; the unmapped count is a gate that only shrinks.
-- [x] Plugin packages extracted so far: <!-- req:multipackage-0033 -->
+- [x] Plugin packages extracted: <!-- req:multipackage-0033 -->
   (functions, then components/panel, importing `@dockflow/lib/...`
   directly; session, server diagrams API, open-diagram requests and
   lazy Monaco reach the panel through a diagram-host registry the

@@ -7,7 +7,9 @@
  *
  * A checked row therefore never carries a remainder clause ("X remains",
  * "Remaining: …", "Y pending", "partial: …", "box stays open", "not
- * verified" / "unverified", "status-only" for a non-status behaviour),
+ * verified" / "unverified", "status-only" for a non-status behaviour)
+ * and never hedges the claim ("partially", "so far", "for now",
+ * "still to be done", "will be added", "in a later migration"),
  * anywhere in its full block: a row is its checkbox line plus every
  * indented continuation line, so a remainder parked on a wrapped line
  * counts exactly as one on the first line:
@@ -84,6 +86,36 @@ const REMAINDER_PATTERNS: RegExp[] = [
   // move-earlier/later behaviour.
   /;\s*[^;()]*\b(?:deferred|later)\s*\)/i,
   /\bvia [^;()]*\blater\s*\)/i,
+  // Hedge words: a checked row is done, so wording that scopes the
+  // claim to part of the behaviour, to the present moment, or to a
+  // future change names a remainder however it is phrased. Domain
+  // nouns stay exempt through stripNounUses below.
+  /\bpartially\b/i,
+  /\bmostly (done|implemented|complete|live)\b/i,
+  /\blargely (done|implemented|complete)\b/i,
+  /\bso far\b/i,
+  // "for now" the hedge, not "words for now/yesterday" the behaviour.
+  /\bfor now(?=\s*[,.;:)])/i,
+  /\bcurrent exception\b/i,
+  /\bexceptions? to (rename|bless|fix|remove)\b/i,
+  /\bstill to (be )?(done|implemented|added|wired|built|verified)\b/i,
+  /\bstill needs? to\b/i,
+  /\bto be (done|implemented|added|wired|built)\b/i,
+  /\bwill be (added|implemented|done|wired|built)\b/i,
+  /\bcoming soon\b/i,
+  /\bin a later\b/i,
+  /\bat a later (date|stage|point)\b/i,
+  /\bdeferred (to|until|for)\b/i,
+  /\bnot (done|finished|complete|ready)\b/i,
+  /\bunfinished\b/i,
+  /\bimplementation (is )?incomplete\b/i,
+  /\bincomplete implementation\b/i,
+  /\bwork[ -]in[ -]progress\b/i,
+  /\bWIP\b/,
+  /\bstubbed\b/i,
+  /\bplaceholder (implementation|only)\b/i,
+  /\bmissing implementation\b/i,
+  /\bimplementation missing\b/i,
 ];
 
 /** Noun uses that are behaviour, not hedges: "partial index", "pending review". */
@@ -130,14 +162,28 @@ function stripNounUses(text: string): string {
   );
 }
 
+/** One combined scan per row; the arrays above stay the readable
+ * definition each combined expression is derived from. */
+function combinePatterns(patterns: RegExp[]): (text: string) => boolean {
+  // Case-sensitive patterns (TODO, WIP, Remaining:) keep their case:
+  // ".todo" and "todo-ux" are identifiers, not remainder wording.
+  const insensitive = patterns.filter((pattern) => pattern.flags.includes('i'));
+  const sensitive = patterns.filter((pattern) => !pattern.flags.includes('i'));
+  const combined = new RegExp(insensitive.map((pattern) => `(?:${pattern.source})`).join('|'), 'i');
+  return (text) => combined.test(text) || sensitive.some((pattern) => pattern.test(text));
+}
+
+const matchesRemainder = combinePatterns(REMAINDER_PATTERNS);
+
 export function hasRemainderClause(text: string): boolean {
-  const cleaned = stripNounUses(text);
-  return REMAINDER_PATTERNS.some((pattern) => pattern.test(cleaned));
+  // Fast path: no remainder wording at all, no noun stripping needed.
+  if (!matchesRemainder(text)) return false;
+  return matchesRemainder(stripNounUses(text));
 }
 
 /** Remainder patterns other than the status-surface ones. */
-const NON_STATUS_REMAINDER_PATTERNS = REMAINDER_PATTERNS.filter(
-  (pattern) => !/status-only|guidance-only/.test(pattern.source),
+const matchesNonStatusRemainder = combinePatterns(
+  REMAINDER_PATTERNS.filter((pattern) => !/status-only|guidance-only/.test(pattern.source)),
 );
 
 /** Annotation text after the ` — ` separator, or a trailing `(slice …)` group. */
@@ -165,7 +211,25 @@ const SUBSET_PATTERNS: RegExp[] = [
   /\bon branch\b/i,
 ];
 
+/**
+ * Strong subset markers count anywhere in the block, not only after
+ * the ` — ` separator: "(all live — …)" and "(partial: X landed)"
+ * parked in the head parenthetical describe an implemented subset
+ * exactly as an annotation does, and an open row carrying one must
+ * still name what remains. Weaker markers ("<word> live") stay
+ * annotation-only, because live-preview behaviour names them in the
+ * head of rows that are simply unbuilt.
+ */
+const STRONG_SUBSET_PATTERNS: RegExp[] = [
+  /\ball live\b/i,
+  /\bpartial\s*:/i,
+  /\blanded\b/i,
+  /\bimplemented subset\b/i,
+  /\bon branch\b/i,
+];
+
 export function hasImplementedSubset(text: string): boolean {
+  if (STRONG_SUBSET_PATTERNS.some((pattern) => pattern.test(text))) return true;
   const annotation = rowAnnotation(text);
   if (!annotation) return false;
   return SUBSET_PATTERNS.some((pattern) => pattern.test(annotation));
@@ -244,7 +308,7 @@ function isStatusBehaviour(text: string): boolean {
   const head = rowHead(text).toLowerCase();
   if (!/\bstatus\b/.test(head)) return false;
   const cleaned = stripNounUses(text);
-  return !NON_STATUS_REMAINDER_PATTERNS.some((pattern) => pattern.test(cleaned));
+  return !matchesNonStatusRemainder(cleaned);
 }
 
 /** Split on semicolons that are not inside backticks. */
@@ -460,7 +524,11 @@ function reconcileSingleLine(lines: string[], block: RowBlock): string[] {
         continue;
       }
       // Could not partition cleanly: unchecking is the honest state.
-      out.push(withCarrier(`${indent}- [ ] ${body}`));
+      // The unchecked row may still describe an implemented subset,
+      // so it gains the Remaining label in the same pass — --write
+      // output is always gate-clean and idempotent.
+      const label = hasImplementedSubset(body) ? ` — Remaining: ${GENERIC_REMAINDER}.` : '';
+      out.push(withCarrier(`${indent}- [ ] ${body}${label}`));
       continue;
     }
 

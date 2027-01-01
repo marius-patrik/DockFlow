@@ -561,13 +561,13 @@
 - [x] Pin-slot joint (rotate + slide along slot direction) <!-- req:fusion360-0449 -->
 - [x] Planar joint (slide in plane + rotate about normal) <!-- req:fusion360-0450 -->
 - [x] Ball joint (rotation about point, angular limits) <!-- req:fusion360-0451 -->
-- [ ] Joint origin placement: snap to face centre, edge midpoint, vertex, hole axis (partial: origin/axis are document data; snap resolution engine `jointOriginSnap` + `cad.jointOrigin.snap` auto-MCP — face area centroid/normal, edge midpoint, vertex, hole-axis projection clamped to depth, nearest wins with specificity tie-break, degenerate candidates refused by name; viewport snap picking pending) <!-- req:fusion360-0452 -->
+- [ ] Joint origin placement: snap to face centre, edge midpoint, vertex, hole axis (partial: origin/axis are document data; snap resolution engine `jointOriginSnap` + `cad.jointOrigin.snap` auto-MCP — Remaining: viewport snap picking pending. Implemented part: face area centroid/normal, edge midpoint, vertex, hole-axis projection clamped to depth, nearest wins with specificity tie-break, degenerate candidates refused by name <!-- req:fusion360-0452 -->
 - [ ] Joint origin placement: snap to face centre, edge midpoint, vertex, hole axis — Remaining: viewport candidate harvesting/snap picking pending. Implemented part: implemented subset: origin/axis are document data; `snapJointOrigin` engine + `cad.jointOriginSnap` resolve nearest candidate within tolerance, hole-axis picks project onto the bore centreline at picked depth <!-- req:fusion360-0453 -->
 - [ ] Joint origin offset/rotation edit after creation — Remaining: inspector edit pending. Implemented part: implemented subset: offset stored and honoured <!-- req:fusion360-0454 -->
 - [x] As-built joint (capture current positions, no snap move) <!-- req:fusion360-0455 -->
 - [ ] Joint limits: min/max, rest, stiffness/damping for motion study — Remaining: motion-study dynamics pending. Implemented part: implemented subset: limits/rest enforced, stiffness/damping stored <!-- req:fusion360-0456 -->
 - [x] Joint drive: animate single joint through its range <!-- req:fusion360-0457 -->
-- [ ] Contact sets: components collide and push during drag/motion (partial: interference + clearance detection exact; push-apart solving engine `solveContactSets` + `cad.contactSets.solve` auto-MCP — pairs sharing an enabled set separate along the minimum-overlap axis by inverse mass, grounded never moves, dragged component is kinematic and reports `blockedBy`, residual penetration per contact, velocity impulse with restitution, degenerate input refused by name; viewport drag wiring pending) <!-- req:fusion360-0458 -->
+- [ ] Contact sets: components collide and push during drag/motion (partial: interference + clearance detection exact; push-apart solving engine `solveContactSets` + `cad.contactSets.solve` auto-MCP — Remaining: viewport drag wiring pending. Implemented part: pairs sharing an enabled set separate along the minimum-overlap axis by inverse mass, grounded never moves, dragged component is kinematic and reports `blockedBy`, residual penetration per contact, velocity impulse with restitution, degenerate input refused by name <!-- req:fusion360-0458 -->
 - [x] Ground / pin component, unground <!-- req:fusion360-0459 -->
 - [x] Joint conflict diagnostics: over-constrained assembly report <!-- req:fusion360-0460 -->
 - [ ] Edit joint type/origin/limits from timeline or browser — Remaining: type/origin/limits inspector pending. Implemented part: implemented subset: drive/suppress/delete in browser <!-- req:fusion360-0461 -->
@@ -661,7 +661,7 @@
 - [x] Appearance: texture image, scale, rotation, bump/normal map <!-- req:fusion360-0530 -->
 - [x] Appearance assignment per body and per face (face override) <!-- req:fusion360-0531 -->
 - [x] Appearance override removal returns to body appearance <!-- req:fusion360-0532 -->
-- [ ] Decal: image placed on face, scale/position/opacity, chain faces (partial: placement/scale/opacity render in viewport; chain-faces split engine + `cad.decalChain` land per-face UV polygons/world points with uncovered fraction — viewport rendering of chained segments remains) <!-- req:fusion360-0533 -->
+- [ ] Decal: image placed on face, scale/position/opacity, chain faces (partial: placement/scale/opacity render in viewport; chain-faces split engine + `cad.decalChain` land per-face UV polygons/world points with uncovered fraction — Remaining: chain-faces split engine + `cad.decalChain` land per-face UV polygons/world points with uncovered fraction — viewport rendering of chained segments remains. <!-- req:fusion360-0533 -->
 - [x] Canvas: reference image on plane, calibrate scale, opacity <!-- req:fusion360-0534 -->
 - [x] Canvas calibration by two-point known distance <!-- req:fusion360-0535 -->
 - [x] Material/appearance sync: appearance follows physical material option <!-- req:fusion360-0536 -->
