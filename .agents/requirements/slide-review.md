@@ -72,3 +72,25 @@ Status: implemented. This file is the module contract code links to; parity stat
 ## Verification <!-- req:slide-review-0027 -->
 
 Unit tests `.dev/tests/unit/slide-review.test.ts`; smoke checks in `.dev/scripts/slide-smoke.ts`. <!-- req:slide-review-0028 -->
+
+## Preserved contract detail (former plan: slide-review.md; disposition: preserved) <!-- req:slide-review-0029 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:slide-review-0030 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### Slide slice 20 contract — Review (§10) <!-- req:slide-review-0031 -->
+
+Off `origin/dev` (slice 19 §9 Record landed). No new dependencies, no <!-- req:slide-review-0032 -->
+profile special cases. Old decks parse unchanged (all fields defaulted).
+
+- Spelling/thesaurus/translate use built-in dictionaries/glossaries, <!-- req:slide-review-0033 -->
+  not a full proofing service; unknown proper nouns flag until added
+  to the custom dictionary.
+- Smart Lookup definitions are a local glossary; web results open in <!-- req:slide-review-0034 -->
+  the browser, no Insights service.
+- Compare merges deck JSON exported from Slide; binary PPTX compare <!-- req:slide-review-0035 -->
+  goes through import first.
+- Restrict editing is deck-level author blocking, not co-authoring <!-- req:slide-review-0036 -->
+  presence locks (§22).

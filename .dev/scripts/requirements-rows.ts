@@ -17,9 +17,13 @@
  * gaps; gaps are fine, reuse and duplicates are not.
  *
  * Rows whose first line cannot carry an HTML comment (fenced code,
- * tables, horizontal rules) take a standalone carrier line directly
- * before the block; frontmatter takes a `# req:<id>` YAML comment.
- * Both forms are defined here and nowhere else.
+ * table headers, horizontal rules) take a standalone carrier line
+ * directly before the block; frontmatter takes a `# req:<id>` YAML
+ * comment. A table is one `table` row (header + separator) plus one
+ * `table-row` row per body line, each carrying its id inline at the
+ * end of its line, so generated inventory entries are enumerable
+ * rows with stable ids instead of one opaque table block. Both
+ * carrier forms are defined here and nowhere else.
  *
  * Derived artefacts, never hand-maintained:
  *   - `.agents/requirements/index.json` (this script, `--write-index`)
@@ -48,7 +52,7 @@ export const REQUIREMENTS_INDEX = '.agents/requirements/index.json';
  * and teaching the parser to classify it — nothing else restates it.
  */
 export const REQUIREMENTS_SCHEMA = {
-  version: 1,
+  version: 2,
   kinds: [
     'frontmatter',
     'heading',
@@ -58,11 +62,14 @@ export const REQUIREMENTS_SCHEMA = {
     'prose',
     'quote',
     'table',
+    'table-row',
     'code',
     'rule',
   ],
   states: ['done', 'open', 'none'],
-  /** Only checkbox rows are done/open; every other kind is `none`. */
+  /** Only checkbox rows are done/open; every other kind (table rows
+   * included) is `none` — a table row's domain status, when it has
+   * one, is a column in the row, not checkbox state. */
   statefulKind: 'checkbox',
   /** `<slug>-<number>`, number zero-padded to at least 4 digits. */
   idPattern: '^[a-z0-9]+(?:-[a-z0-9]+)*-\\d{4,}$',
@@ -443,21 +450,62 @@ export function parseRequirementsFile(file: string, source: string): ParsedRequi
     if (line.trimStart().startsWith('|')) {
       let end = i;
       while (end + 1 < lines.length && (lines[end + 1] ?? '').trimStart().startsWith('|')) end += 1;
-      const { id, carrierLine } = extractId(line, lines.slice(i + 1, end + 1), lineNo, null);
+      const separator = lines[i + 1] ?? '';
+      const hasSeparator =
+        end > i && /^\|?[\s:|-]+\|?$/.test(separator.trim()) && separator.includes('---');
+      if (!hasSeparator) {
+        // Not a headed table: the whole block stays one table row.
+        const { id, carrierLine } = extractId(line, lines.slice(i + 1, end + 1), lineNo, null);
+        finishRow(
+          {
+            id,
+            kind: 'table',
+            state: 'none',
+            file,
+            line: lineNo,
+            endLine: end + 1,
+            section,
+            level: null,
+            text: lines.slice(i, end + 1).join('\n'),
+          },
+          carrierLine,
+        );
+        i = end + 1;
+        continue;
+      }
+      const header = extractId(line, [separator], lineNo, null);
       finishRow(
         {
-          id,
+          id: header.id,
           kind: 'table',
           state: 'none',
           file,
           line: lineNo,
-          endLine: end + 1,
+          endLine: lineNo + 1,
           section,
           level: null,
-          text: lines.slice(i, end + 1).join('\n'),
+          text: [line, separator].join('\n'),
         },
-        carrierLine,
+        header.carrierLine,
       );
+      for (let body = i + 2; body <= end; body++) {
+        const bodyLine = lines[body] ?? '';
+        const { id, carrierLine } = extractId(bodyLine, [], body + 1, null);
+        finishRow(
+          {
+            id,
+            kind: 'table-row',
+            state: 'none',
+            file,
+            line: body + 1,
+            endLine: body + 1,
+            section,
+            level: null,
+            text: bodyLine.replace(INLINE_ID_RE, '').trim(),
+          },
+          carrierLine,
+        );
+      }
       i = end + 1;
       continue;
     }

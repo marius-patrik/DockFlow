@@ -5,7 +5,7 @@
  * resolves through the general colour layer, so any profile can ship
  * it as data. Keys with no Dockflow var yet are absent on purpose —
  * they need a new general theme var + consumer first
- * (.agents/plans/vscode-color-keys.md lists them).
+ * (.agents/requirements/vscode-color-keys.md lists them).
  */
 export const VSCODE_COLOR_MAP: Record<string, string> = {
   // Activity bar

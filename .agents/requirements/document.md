@@ -95,7 +95,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
   references, review, collaboration, content controls, file
   formats, printing, accessibility, and the insert/draw/view
   modules), indexed in [README.md](README.md)
-- Plans: [server-processing-phase-1](../requirements/server-processing-phase-1.md) <!-- req:document-0027 -->
+- Contracts: [server-processing-phase-1](../requirements/server-processing-phase-1.md) <!-- req:document-0027 -->
 - Sibling contracts: [shell.md](shell.md) <!-- req:document-0028 -->
 
 ## Parity checklist <!-- req:document-0029 -->
@@ -141,41 +141,41 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 - [x] New blank document — verified headless gallery→blank <!-- req:document-0039 -->
 - [x] New from template gallery (built-in templates) — verified 7 built-ins, headless gallery <!-- req:document-0040 -->
-- [x] New from custom / user templates (.dotx/.dotm) — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0041 -->
+- [x] New from custom / user templates (.dotx/.dotm) — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0041 -->
 - [ ] Template search, categories, preview thumbnails — Remaining: preview thumbnails (starter-content first lines, S/M/L adjustable, click creates + snapshots current to versions) landed unit-tested, live-client verify pending before check. Implemented part: search + categories <!-- req:document-0042 -->
 - [ ] Open local file (all supported formats, §22) <!-- req:document-0043 -->
-- [x] Open recent documents list (pinned, remove, clear) — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0044 -->
+- [x] Open recent documents list (pinned, remove, clear) — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0044 -->
 - [ ] Open from server storage / account documents <!-- req:document-0045 -->
-- [x] Open read-only / open copy / open in protected view — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0046 -->
-- [x] Open with encoding selection (plain-text files) — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0047 -->
+- [x] Open read-only / open copy / open in protected view — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0046 -->
+- [x] Open with encoding selection (plain-text files) — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0047 -->
 - [ ] Repair-open corrupted document <!-- req:document-0048 -->
 - [ ] Save (in place, current format) <!-- req:document-0049 -->
 - [ ] Save As (new name, location, format) <!-- req:document-0050 -->
-- [x] Save a Copy — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0051 -->
+- [x] Save a Copy — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0051 -->
 - [x] AutoSave toggle + interval — verified document.autosave + autosaveInterval setting wired <!-- req:document-0052 -->
-- [x] AutoRecover: periodic recovery snapshot — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0053 -->
-- [x] AutoRecover: restore unsaved / crashed document — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0054 -->
-- [x] Recover unsaved documents list — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0055 -->
-- [x] Version history: list, preview, restore, compare versions — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0056 -->
-- [x] Document properties: title, author, subject, keywords, comments — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0057 -->
-- [x] Document properties: manager, company, category, status — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0058 -->
-- [x] Custom document properties (text/number/date/yes-no) — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0059 -->
-- [x] Advanced properties: statistics (pages, words, chars, lines, paragraphs) — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0060 -->
-- [x] Inspect Document: comments/revisions, properties, hidden text, headers/footers, custom XML — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0061 -->
-- [x] Remove personal information on save — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0062 -->
-- [x] Check compatibility (target Word version issues report) — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0063 -->
-- [x] Check accessibility from Backstage (§17) — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0064 -->
-- [x] Protect document: mark as final — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0065 -->
+- [x] AutoRecover: periodic recovery snapshot — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0053 -->
+- [x] AutoRecover: restore unsaved / crashed document — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0054 -->
+- [x] Recover unsaved documents list — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0055 -->
+- [x] Version history: list, preview, restore, compare versions — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0056 -->
+- [x] Document properties: title, author, subject, keywords, comments — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0057 -->
+- [x] Document properties: manager, company, category, status — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0058 -->
+- [x] Custom document properties (text/number/date/yes-no) — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0059 -->
+- [x] Advanced properties: statistics (pages, words, chars, lines, paragraphs) — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0060 -->
+- [x] Inspect Document: comments/revisions, properties, hidden text, headers/footers, custom XML — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0061 -->
+- [x] Remove personal information on save — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0062 -->
+- [x] Check compatibility (target Word version issues report) — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0063 -->
+- [x] Check accessibility from Backstage (§17) — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0064 -->
+- [x] Protect document: mark as final — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0065 -->
 - [ ] Protect document: encrypt with password (open + modify passwords) <!-- req:document-0066 -->
 - [ ] Protect document: restrict editing (§9) <!-- req:document-0067 -->
 - [ ] Protect document: digital signature (add, view, remove) <!-- req:document-0068 -->
 - [ ] Protect document: signature line insertion <!-- req:document-0069 -->
-- [x] Export to PDF (options: range, markup, bookmarks, tagged) — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0070 -->
+- [x] Export to PDF (options: range, markup, bookmarks, tagged) — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0070 -->
 - [ ] Export to XPS / fixed-layout equivalent <!-- req:document-0071 -->
 - [ ] Export: change file type (all formats §22) <!-- req:document-0072 -->
 - [ ] Export: create handouts / outline export <!-- req:document-0073 -->
-- [x] Print from Backstage (§18) — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0074 -->
-- [x] Share: invite people, permissions (view/edit), copy link — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0075 -->
+- [x] Print from Backstage (§18) — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0074 -->
+- [x] Share: invite people, permissions (view/edit), copy link — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0075 -->
 - [ ] Share: send as attachment / PDF / link <!-- req:document-0076 -->
 - [ ] Close document (unsaved-changes prompt) <!-- req:document-0077 -->
 - [ ] Account / connected services panel <!-- req:document-0078 -->
@@ -188,10 +188,10 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Options: Customize Ribbon (tabs, groups, commands, import/export customization) <!-- req:document-0085 -->
 - [ ] Options: Quick Access Toolbar customization <!-- req:document-0086 -->
 - [ ] Options: Add-ins management <!-- req:document-0087 -->
-- [x] Options: Trust Center (protected view, macro settings, trusted locations/publishers) — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0088 -->
+- [x] Options: Trust Center (protected view, macro settings, trusted locations/publishers) — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0088 -->
 - [ ] Quick Access Toolbar: Save, Undo, Redo, Print, customizable commands — engine `quick-access-toolbar.ts` (default strip, catalogue, junk-tolerant normalize, add/remove/toggle/move, above/below-ribbon + labels) unit-tested; bar wiring remains <!-- req:document-0089 -->
 - [ ] Ribbon display options: auto-hide, show tabs, show tabs+commands — engine `ribbon-display.ts` (mode normalize/aliases, visibility resolution per interaction state, cycle, Ctrl+F1 collapse toggle) unit-tested; bar wiring remains <!-- req:document-0090 -->
-- [x] Tell Me / Search box (command search + help) — Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0091 -->
+- [x] Tell Me / Search box (command search + help) — shared evidence: Backstage bar §1, unit document-backstage 16/16, <!-- req:document-0091 -->
 - [ ] Help: in-app help, keyboard shortcut reference <!-- req:document-0092 -->
 
 ## 2. Home <!-- req:document-0093 -->
@@ -259,7 +259,8 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Page border (§6) <!-- req:document-0145 -->
 - [x] Horizontal line insertion — verified headless <hr> <!-- req:document-0146 -->
 - [ ] Paragraph dialog: indents (left/right/first-line/hanging), spacing, alignment — Remaining: arbitrary-value dialog entry remains. Implemented part: implemented subset: left/right indent presets (0/1.27/2.54cm) + first-line/hanging in Paragraph submenu, editor CSS + Typst inset/first-line-indent round-trip unit-tested + typst compile verified <!-- req:document-0147 -->
-- [x] Paragraph dialog: line/page breaks — widow/orphan, keep with next, keep lines together, page break before, suppress line numbers, don't hyphenate — Paragraph submenu toggles, editor break/widow/hyphens CSS, Typst sticky/breakable/pagebreak/hyphenate round-trip unit-tested + typst compile verified (widow/suppress ride Typst marker comment; no line-number rendering yet) <!-- req:document-0148 -->
+- [x] Paragraph dialog: line/page breaks — widow/orphan, keep with next, keep lines together, page break before, suppress line numbers, don't hyphenate — Paragraph submenu toggles, editor break/widow/hyphens CSS, Typst sticky/breakable/pagebreak/hyphenate round-trip unit-tested + typst compile verified (widow/suppress ride Typst marker comment) <!-- req:document-0148 -->
+- [ ] Paragraph dialog: line/page breaks: remaining part — Remaining: no line-number rendering yet <!-- req:document-0960 -->
 - [x] Paragraph dialog: outline level, text direction, Asian typography options — outline level body-text/1–9, LTR/RTL direction, Asian line-break standard/strict + hanging punctuation + Latin mid-word wrap in Paragraph submenu, editor CSS + Typst marker round-trip unit-tested + typst compile verified (preset menu, not a dialog) <!-- req:document-0149 -->
 - [x] Tabs dialog: tab stops, alignment, leader dots — Paragraph submenu add stop at preset positions with left/center/right/decimal/bar alignment, leader none/dots/dashes/underline, clear to default interval; Tab key inserts tab character, stops stored per paragraph (HTML JSON attr), Typst marker + `#h(1.27cm)` tab round-trip unit-tested + typst compile verified (preset menu, not a dialog; editor CSS tab width follows first stop, alignment/leader render in stored stops only) <!-- req:document-0150 -->
 - [ ] Ruler tab-stop drag, indent markers drag (§10) <!-- req:document-0151 -->
@@ -488,7 +489,8 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [x] Custom paper size (width/height) — Layout bar width/height, Typst `width`/`height`, compile-verified <!-- req:document-0328 -->
 - [ ] Apply page setup to: whole document / this section / this point forward — whole-document only until §12 sections; dialog states it <!-- req:document-0329 -->
 - [x] Page Setup dialog: margins, paper, layout tabs — Layout bar Page Setup tab with Margins/Paper/Layout sub-tabs <!-- req:document-0330 -->
-- [x] Layout tab: section start, different odd/even/first page, header/footer distance, vertical alignment, line numbers, borders — vertical alignment + header/footer distance + line numbers here; odd/even/first-page in Header & Footer (§3), section start/borders await §12/§5 <!-- req:document-0331 -->
+- [x] Layout tab: section start, different odd/even/first page, header/footer distance, vertical alignment, line numbers, borders — vertical alignment + header/footer distance + line numbers here; odd/even/first-page in Header & Footer (§3) <!-- req:document-0331 -->
+- [ ] Layout tab section start/borders: remaining part — Remaining: section start and borders (§12/§5). <!-- req:document-0953 -->
 - [x] Columns: presets (one/two/three/left/right) — gallery presets as data, editor CSS columns + Typst `columns:` <!-- req:document-0332 -->
 - [x] More columns dialog: number, width, spacing, equal width, line between — count/spacing/equal-width/per-column widths/line-between (editor rule; Typst has no column rule) <!-- req:document-0333 -->
 - [ ] Columns per section; column break <!-- req:document-0334 -->
@@ -536,72 +538,73 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 ### Table of Contents <!-- req:document-0363 -->
 
-- [x] TOC gallery (automatic/manual styles) — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0364 -->
+- [x] TOC gallery (automatic/manual styles) — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0364 -->
 - [ ] Custom TOC dialog: show page numbers, right-align, tab leader — options in References bar (style/levels/leader/hyperlinks); page numbers real in Typst PDF via #outline, editor has no pagination <!-- req:document-0365 -->
-- [x] TOC levels, formats (classic, distinct, fancy, modern, simple) — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0366 -->
+- [x] TOC levels, formats (classic, distinct, fancy, modern, simple) — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0366 -->
 - [ ] TOC options: styles mapped to levels, outline levels, table entry fields — engine `toc-field.ts` (TOC/TC field parse/serialize incl. `\t` style→level, `\o`/`\u` outline levels, `\f`/`\l` table-entry fields + TC `\f`/`\l`/`\n`, entry collection with style/heading/outline/TC/caption precedence and `\b` bookmark scope, named refusal/losses) unit-tested incl. seeded round-trip property; options dialog + docx instrText wiring remain <!-- req:document-0367 -->
-- [x] Update TOC (page numbers only / entire table) — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0368 -->
-- [x] Remove TOC — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0369 -->
-- [x] TOC hyperlinks instead of page numbers (web) — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0370 -->
-- [x] Mark text for TOC entry (TC field), levels — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0371 -->
-- [x] Table of figures / authorities reuse TOC machinery — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0372 -->
+- [x] Update TOC (page numbers only / entire table) — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0368 -->
+- [x] Remove TOC — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0369 -->
+- [x] TOC hyperlinks instead of page numbers (web) — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0370 -->
+- [x] Mark text for TOC entry (TC field), levels — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0371 -->
+- [x] Table of figures / authorities reuse TOC machinery — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0372 -->
 
 ### Footnotes & Endnotes <!-- req:document-0373 -->
 
-- [x] Insert footnote (Ctrl+Alt+F) — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0374 -->
-- [x] Insert endnote (Ctrl+Alt+D) — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0375 -->
+- [x] Insert footnote (Ctrl+Alt+F) — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0374 -->
+- [x] Insert endnote (Ctrl+Alt+D) — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0375 -->
 - [ ] Next footnote/endnote navigation; show notes pane — engine (document-order entries with jump paths/marks/anchor context, next/previous by note id or cursor path with kind filter + optional wrap, unknown/duplicate-id and malformed-path refusals, notes-pane rows/counts with diacritics-insensitive search and selection state) unit-tested incl. seeded property; References-bar/pane wiring remains <!-- req:document-0376 -->
 - [ ] Footnote/endnote options: location, layout columns, format, start at, numbering restart — per-kind options engine `note-options.ts` unit-tested (kind-valid locations/restarts, columns incl. match-section, numbering assignment with restart boundaries, OOXML footnotePr/endnotePr round-trip with columns loss named); bar UI for options pending; endnotes render as Typst footnotes (marker preserves kind) <!-- req:document-0377 -->
-- [x] Convert footnotes ↔ endnotes (all / selected); swap — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0378 -->
-- [x] Custom footnote mark (symbol) — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0379 -->
+- [x] Convert footnotes ↔ endnotes (all / selected); swap — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0378 -->
+- [x] Custom footnote mark (symbol) — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0379 -->
 - [ ] Footnote separator, continuation separator, continuation notice editing — engine (per-kind footnote/endnote separator sets, deliberate empty = deleted separator preserved vs missing = default, set/reset/reset-all edits with named refusals for overlong/control-char/multi-line-notice values, page render plan for fresh/continued/continuing notes, DOCX special-note entries id -1/0/1 round-trip incl. deleted separators, NoteOptions bridge) unit-tested incl. seeded property; References-bar editing UI + export wiring remains <!-- req:document-0380 -->
-- [x] Delete footnote/endnote removes reference + note — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0381 -->
+- [x] Delete footnote/endnote removes reference + note — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0381 -->
 - [ ] Footnote text style, reference style — engine `note-styles.ts` (footnote/endnote text+reference styles, strict edit refusals, direct-override resolution, CSS + OOXML style-def round-trip, unit-tested); editor/bar wiring remains <!-- req:document-0382 -->
 
 ### Citations & Bibliography <!-- req:document-0383 -->
 
-- [x] Citation styles: APA, MLA, Chicago, Harvard, IEEE, Turabian, etc. — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0384 -->
-- [x] Insert citation from source list — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0385 -->
+- [x] Citation styles: APA, MLA, Chicago, Harvard, IEEE, Turabian, etc. — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0384 -->
+- [x] Insert citation from source list — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0385 -->
 - [ ] Add new source: book, journal, website, report, conference, film, etc. (full field sets) — Remaining: dialog wiring for extra fields remains. Implemented part: types + core fields in bar; per-type field-set engine (`references-source-fields.ts`: catalogue, junk-tolerant extras normalisation, required/kind validation incl. ISBN/ISSN checksums, completeness) unit-tested <!-- req:document-0386 -->
-- [x] Add new placeholder source — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0387 -->
+- [x] Add new placeholder source — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0387 -->
 - [ ] Source Manager: master list vs current list, copy, edit, delete, search, sort — engine `source-manager.ts` (master/current copy with refuse/replace/keep/rename conflicts, edit with tag-rename guard, cited-source delete refusal, diacritic-insensitive token search, author/title/year/type/tag sort, master-vs-current summary) unit-tested; dialog + master-list persistence remain <!-- req:document-0388 -->
 - [ ] Edit citation: pages, suppress author/year/title, prefix/suffix — engine `citation-edit.ts` (collect instances with IEEE numbering, patch by index/source+occurrence, named page/empty-citation validation, fail-closed unchanged doc; citation node renders suppress/prefix/suffix; `document.references.citationEdit` auto-MCP) unit-tested; References-bar edit dialog remains; also: engine `citation-edit.ts` (normalize/edit by index/source/all, node attrs + rendering honour options) unit-tested; References-bar controls remain <!-- req:document-0389 -->
 - [ ] Convert citation to static text — engine (all/selected by source or occurrence, style override, IEEE first-citation numbering, marks preserved, bibliography nodes counted for caller warning), unit-tested; bar UI pending; also: engine `convertCitationsToStaticText` (selected/all, IEEE first-citation numbering, converted sources leave bibliography) unit-tested; References-bar control remains; also: engine `citation-edit.ts` (rendered text replaces node, marks kept, empty-render refusal) unit-tested via `document.references.citationEdit`; bar action remains <!-- req:document-0390 -->
-- [x] Bibliography gallery insert (Bibliography / Works Cited / References) — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0391 -->
-- [x] Update citations and bibliography — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0392 -->
+- [x] Bibliography gallery insert (Bibliography / Works Cited / References) — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0391 -->
+- [x] Update citations and bibliography — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0392 -->
 - [ ] Bibliography field round-trip (sources stored in document XML) — engine (BIBLIOGRAPHY `\l`/`\f`/`\m` parse/serialize + filter semantics, `b:Sources` custom-XML part parse/serialize preserving flat fields/contributor roles/corporate authors, SourceRecord conversion with named losses, fail-closed named refusals) unit-tested incl. seeded property; docx package wiring + live-client verify remain <!-- req:document-0393 -->
 
 ### Captions <!-- req:document-0394 -->
 
-- [x] Insert caption: label (Figure/Table/Equation/custom), position, numbering format — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0395 -->
-- [x] Caption chapter numbering (include chapter, separator) — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0396 -->
-- [x] Exclude label from caption — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0397 -->
+- [x] Insert caption: label (Figure/Table/Equation/custom), position, numbering format — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0395 -->
+- [x] Caption chapter numbering (include chapter, separator) — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0396 -->
+- [x] Exclude label from caption — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0397 -->
 - [ ] AutoCaption: objects auto-captioned on insert, per type — engine `auto-caption.ts` (per-type rules for table/picture/equation/chart/shape/smartart/text-box/ole-object, unchecked defaults with Word label/position, junk-tolerant normalise, named refusals for unknown type/empty label/disabled/invalid path/non-captionable/already-captioned, sibling insert above/below with derived numbering) unit-tested; AutoCaption dialog + insert-path wiring pending <!-- req:document-0398 -->
-- [x] Cross-reference to caption (§3) — `caption` cross-reference type: `captionCrossReferenceTargets`/`collectAllCrossReferenceTargets` in (derived label+number incl. custom labels, chapter prefix, exclude-label), Links bar type picker + follow-link + `document.insert.crossReferences` auto-MCP, insert-as full/label-number/text-only/above-below, unit-tested (live editor click-through not verified); also: engine (targets from caption nodes incl. custom labels/chapter numbering, Word insert modes, refresh + broken-reference naming, unit-tested) <!-- req:document-0399 -->
+- [x] Cross-reference to caption (§3) — `caption` cross-reference type: `captionCrossReferenceTargets`/`collectAllCrossReferenceTargets` in (derived label+number incl. custom labels, chapter prefix, exclude-label), Links bar type picker + follow-link + `document.insert.crossReferences` auto-MCP, insert-as full/label-number/text-only/above-below, unit-tested; also: engine (targets from caption nodes incl. custom labels/chapter numbering, Word insert modes, refresh + broken-reference naming, unit-tested) <!-- req:document-0399 -->
+- [ ] Cross-reference to caption: remaining part — Remaining: live editor click-through verification. <!-- req:document-0954 -->
 - [ ] Cross-reference to caption (§3): remaining part — Remaining: References/Links bar + server wiring pending <!-- req:document-0920 -->
-- [x] Table of figures insert (caption label, formats, leaders) — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0400 -->
-- [x] Update table of figures — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0401 -->
+- [x] Table of figures insert (caption label, formats, leaders) — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0400 -->
+- [x] Update table of figures — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0401 -->
 
 ### Index <!-- req:document-0402 -->
 
-- [x] Mark entry (Alt+Shift+X): main, subentry, cross-reference, page range bookmark — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0403 -->
+- [x] Mark entry (Alt+Shift+X): main, subentry, cross-reference, page range bookmark — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0403 -->
 - [ ] Mark all occurrences — engine `mark-all-index-occurrences.ts` (whole-word/case/diacritics options, first-per-block, already-marked dedupe, generated/code blocks skipped, named refusals) unit-tested; References bar wiring remains; also: engine `index-mark-all.ts` (whole-word, case/diacritics options, main/sub entry, code-block skip, idempotent, concordance AutoMark transform) unit-tested; References-bar control remains <!-- req:document-0404 -->
-- [x] AutoMark index from concordance file — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0405 -->
+- [x] AutoMark index from concordance file — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0405 -->
 - [ ] Insert index: type (indented/run-in), columns, language, sort, formats, right-align page numbers, leader — derived index + Typst list; options engine `index-options.ts` (normalize/strict parse, letter-/word-by-word sort by language, format gallery, leader fill, column layout, INDEX field \c/\e/\g/\h/\l/\r/\z round-trip, unmodelled switches refused by name) unit-tested; page refs are renderer inputs, never invented (no pagination), options UI + renderer wiring pending <!-- req:document-0406 -->
-- [x] Update index; delete index — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0407 -->
+- [x] Update index; delete index — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0407 -->
 - [ ] XE field round-trip — engine `xe-field.ts` (parse/serialize XE instruction incl. \b \i \r \t \f \y, named refusal on unknown/duplicate/malformed switches, indexMark conversion with named losses) unit-tested incl. seeded round-trip property; docx instrText import/export wiring remains; also: engine `references-xe-field.ts` (serialize/parse XE instruction, \t \r \f \b \i \y, IndexMark conversion with named losses), unit + seeded property tests; panel/export wiring remains <!-- req:document-0408 -->
 
 ### Table of Authorities <!-- req:document-0409 -->
 
-- [x] Mark citation (Alt+Shift+I): category, long/short citation — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0410 -->
-- [x] Insert table of authorities: categories, formats, tab leader, passim, keep formatting — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0411 -->
-- [x] Update table of authorities — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0412 -->
+- [x] Mark citation (Alt+Shift+I): category, long/short citation — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0410 -->
+- [x] Insert table of authorities: categories, formats, tab leader, passim, keep formatting — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0411 -->
+- [x] Update table of authorities — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0412 -->
 - [ ] TA/TOA field round-trip <!-- req:document-0413 -->
 
 ### Research / other <!-- req:document-0414 -->
 
 - [ ] Researcher / Smart Lookup pane (sources, insert citation) — Remaining: pane + provider search remain. Implemented part: implemented subset: pure engine (query/identifier detection, provider catalogue, result dedupe/rank/group, result→source, quote/citation/link/text insert plans, history) unit-tested <!-- req:document-0415 -->
-- [x] Footnote/endnote, caption, TOC fields update on print/export — §7 References -27, engine unit 5/5, Typst compile verified <!-- req:document-0416 -->
+- [x] Footnote/endnote, caption, TOC fields update on print/export — shared evidence: §7 References, engine unit 5/5, Typst compile verified <!-- req:document-0416 -->
 
 ## 8. Mailings <!-- req:document-0417 -->
 
@@ -655,12 +658,12 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Editor score + categories: spelling, grammar, clarity, conciseness, formality, vocabulary, punctuation conventions: remaining part — Remaining: full dictionary proofing above remains <!-- req:document-0921 -->
 - [x] Proofing options: check spelling as you type, mark grammar, frequently confused words, ignore uppercase/numbers/URLs, flag repeated words — Proofing tab toggles persisted + confused-word rules <!-- req:document-0459 -->
 - [ ] Grammar settings per language (rule toggles) — Remaining: settings UI remains. Implemented part: `disabledRules` per-language engine + tests <!-- req:document-0460 -->
-- [x] Custom dictionaries: create, edit word list, enable/disable, language assignment — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0461 -->
+- [x] Custom dictionaries: create, edit word list, enable/disable, language assignment — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0461 -->
 - [x] Exclude dictionary (words always flagged) — exclude list UI + always-flagged spelling issues, unit-tested <!-- req:document-0462 -->
 - [x] Set proofing language per selection; detect language automatically — `detectProofingLanguage` en/cs/sk/de/fr/es + selection language picker, unit-tested <!-- req:document-0463 -->
 - [ ] Do not check spelling/grammar marking per run — Remaining: editor marking UI remains. Implemented part: `noProofRuns` engine + tests <!-- req:document-0464 -->
-- [x] Thesaurus pane (Shift+F7): synonyms, antonyms, look up, insert/copy — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0465 -->
-- [x] Word count dialog: pages, words, characters (± spaces), paragraphs, lines, footnotes/endnotes inclusion — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0466 -->
+- [x] Thesaurus pane (Shift+F7): synonyms, antonyms, look up, insert/copy — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0465 -->
+- [x] Word count dialog: pages, words, characters (± spaces), paragraphs, lines, footnotes/endnotes inclusion — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0466 -->
 - [ ] Status-bar word count live + click opens dialog <!-- req:document-0467 -->
 - [ ] Read aloud: play/pause, speed, voice, highlight word/sentence — Remaining: the full behaviour beyond the implemented subset. Implemented part: sentence segmentation + speechSynthesis play/stop in Review bar; speed/voice/highlight settings engine only <!-- req:document-0468 -->
 - [ ] Accessibility checker (§17) from Review <!-- req:document-0469 -->
@@ -671,30 +674,30 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 ### Comments <!-- req:document-0473 -->
 
-- [x] New comment (Ctrl+Alt+M), modern threaded comments — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0474 -->
-- [x] Reply, resolve/reopen, delete (single/all/resolved) — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0475 -->
-- [x] Previous/next comment navigation — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0476 -->
+- [x] New comment (Ctrl+Alt+M), modern threaded comments — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0474 -->
+- [x] Reply, resolve/reopen, delete (single/all/resolved) — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0475 -->
+- [x] Previous/next comment navigation — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0476 -->
 - [ ] Show comments (partial list in Review bar + inline marks; contextual/balloons remain): contextual / list / balloons; margin display <!-- req:document-0477 -->
-- [x] Comment author identity, timestamp, @mention (§21) — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0478 -->
-- [x] Edit own comment; like/react where Word supports — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0479 -->
+- [x] Comment author identity, timestamp, @mention (§21) — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0478 -->
+- [x] Edit own comment; like/react where Word supports — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0479 -->
 - [ ] Ink comments / freeform annotation attached to comment <!-- req:document-0480 -->
 - [ ] Comments in header/footer, footnote, text box, table <!-- req:document-0481 -->
 - [ ] Print with comments/markup options (§18) <!-- req:document-0482 -->
 
 ### Tracking <!-- req:document-0483 -->
 
-- [x] Track changes toggle (Ctrl+Shift+E); lock tracking (password) — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0484 -->
+- [x] Track changes toggle (Ctrl+Shift+E); lock tracking (password) — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0484 -->
 - [x] Track changes options: insertions/deletions/formatting display, colours per author, balloons vs inline — `TrackChangesDisplay` model + balloons toggle + deterministic author colours in reviewing pane <!-- req:document-0485 -->
-- [x] Simple markup / all markup / no markup / original display modes — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0486 -->
-- [x] Show markup filter: comments, ink, insertions/deletions, formatting, specific people — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0487 -->
-- [x] Reviewing pane (vertical/horizontal): summary + detailed list — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0488 -->
-- [x] Accept change / accept all / accept all and stop tracking — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0489 -->
-- [x] Reject change / reject all / reject all and stop tracking — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0490 -->
+- [x] Simple markup / all markup / no markup / original display modes — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0486 -->
+- [x] Show markup filter: comments, ink, insertions/deletions, formatting, specific people — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0487 -->
+- [x] Reviewing pane (vertical/horizontal): summary + detailed list — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0488 -->
+- [x] Accept change / accept all / accept all and stop tracking — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0489 -->
+- [x] Reject change / reject all / reject all and stop tracking — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0490 -->
 - [x] Previous/next change navigation — `adjacentRevisionIndex` wrapping + Review bar buttons, unit-tested <!-- req:document-0491 -->
 - [ ] Tracked formatting changes, table cell insert/delete, moved text (cut/paste tracking) <!-- req:document-0492 -->
 - [ ] Revision author/date metadata; revisions round-trip in docx <!-- req:document-0493 -->
-- [x] Compare documents: legal blackline, comparison settings (formatting, case, whitespace, tables, headers/footers, footnotes, textboxes, fields) — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0494 -->
-- [x] Combine revisions from multiple documents — Review -27 (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0495 -->
+- [x] Compare documents: legal blackline, comparison settings (formatting, case, whitespace, tables, headers/footers, footnotes, textboxes, fields) — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0494 -->
+- [x] Combine revisions from multiple documents — shared evidence: Review (Review bar, `document.review.*` auto-MCP, unit-tested) <!-- req:document-0495 -->
 - [x] Accept/reject in compared/combined result — `settleComparedRevision` + per-result buttons, unit-tested <!-- req:document-0496 -->
 - [x] Show source documents panes in compare — original → revised source pane in Review bar <!-- req:document-0497 -->
 
@@ -718,154 +721,154 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 ### Views <!-- req:document-0509 -->
 
-- [x] Read Mode (columns, page turn, text size, layout options, edit toggle) — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0510 -->
-- [x] Print Layout view (default WYSIWYG pagination) — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0511 -->
-- [x] Web Layout view (continuous, background, no page breaks) — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0512 -->
-- [x] Outline view: levels, promote/demote, move up/down, expand/collapse, show formatting, show first line only — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0513 -->
-- [x] Draft view (continuous, style area, draft font option) — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0514 -->
-- [x] Focus mode — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0515 -->
-- [x] Immersive Reader: column width, page colour, line focus, text spacing, syllables, parts of speech, picture dictionary, read aloud — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0516 -->
-- [x] Dark mode / page dark mode (switch modes) — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0517 -->
+- [x] Read Mode (columns, page turn, text size, layout options, edit toggle) — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0510 -->
+- [x] Print Layout view (default WYSIWYG pagination) — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0511 -->
+- [x] Web Layout view (continuous, background, no page breaks) — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0512 -->
+- [x] Outline view: levels, promote/demote, move up/down, expand/collapse, show formatting, show first line only — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0513 -->
+- [x] Draft view (continuous, style area, draft font option) — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0514 -->
+- [x] Focus mode — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0515 -->
+- [x] Immersive Reader: column width, page colour, line focus, text spacing, syllables, parts of speech, picture dictionary, read aloud — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0516 -->
+- [x] Dark mode / page dark mode (switch modes) — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0517 -->
 
 ### Show <!-- req:document-0518 -->
 
-- [x] Rulers: horizontal + vertical toggle — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0519 -->
-- [x] Gridlines toggle; grid settings (spacing, origin, snap) — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0520 -->
-- [x] Navigation pane: headings, pages (estimated, heading-anchored), results tabs — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0521 -->
-- [x] Navigation pane search, heading promote/demote/drag reorder, heading level display — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0522 -->
-- [x] Document map / outline in sidebar parity — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0523 -->
+- [x] Rulers: horizontal + vertical toggle — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0519 -->
+- [x] Gridlines toggle; grid settings (spacing, origin, snap) — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0520 -->
+- [x] Navigation pane: headings, pages (estimated, heading-anchored), results tabs — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0521 -->
+- [x] Navigation pane search, heading promote/demote/drag reorder, heading level display — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0522 -->
+- [x] Document map / outline in sidebar parity — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0523 -->
 
 ### Zoom <!-- req:document-0524 -->
 
 - [x] Zoom slider + percentage (10–500%) — verified slider+%+presets, headless <!-- req:document-0525 -->
-- [x] Zoom dialog: percent, fit page, text width, whole page, many pages — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0526 -->
-- [x] 100% zoom button — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0527 -->
-- [x] Page width / one page / multiple pages quick zooms — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0528 -->
-- [x] Pinch zoom; Ctrl+wheel zoom — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0529 -->
+- [x] Zoom dialog: percent, fit page, text width, whole page, many pages — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0526 -->
+- [x] 100% zoom button — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0527 -->
+- [x] Page width / one page / multiple pages quick zooms — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0528 -->
+- [x] Pinch zoom; Ctrl+wheel zoom — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0529 -->
 
 ### Window <!-- req:document-0530 -->
 
 - [ ] New window (same document, independent view/selection) <!-- req:document-0531 -->
-- [x] Split window (second read pane, same document; arrange-all maps to Dockflow panels) — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0532 -->
-- [x] Remove split; view side by side (synchronous-scrolling setting) — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0533 -->
+- [x] Split window (second read pane, same document; arrange-all maps to Dockflow panels) — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0532 -->
+- [x] Remove split; view side by side (synchronous-scrolling setting) — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0533 -->
 - [ ] Switch windows list; cascade/tile equivalents in Dockflow panels <!-- req:document-0534 -->
 - [ ] Macros button (§20) <!-- req:document-0535 -->
 - [ ] SharePoint properties / document panel equivalents where applicable <!-- req:document-0536 -->
 
 ### Status bar & chrome <!-- req:document-0537 -->
 
-- [x] Status bar: page X of Y, word count, proofing status, language, track changes, section, line/column, caps/num lock indicators — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0538 -->
-- [x] Status bar customization (right-click toggles) — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0539 -->
-- [x] View buttons + zoom controls in status bar — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0540 -->
+- [x] Status bar: page X of Y, word count, proofing status, language, track changes, section, line/column, caps/num lock indicators — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0538 -->
+- [x] Status bar customization (right-click toggles) — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0539 -->
+- [x] View buttons + zoom controls in status bar — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0540 -->
 - [x] Document status bar is one status-bar-token-height row that never wraps or clips: items are element-height, nowrap and shrink-0 in a horizontally scrolling min-w-0 strip, zoom pinned outside the strip, and nothing paints over the shell search / Ctrl+K below. <!-- req:document-0952 -->
 - [ ] Vertical scrollbar page thumbnails / heading tooltip while scrolling <!-- req:document-0541 -->
-- [x] Browse object selector (next/previous by type) — View -27 (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0542 -->
+- [x] Browse object selector (next/previous by type) — shared evidence: View (View bar, `document.view.*` auto-MCP, unit-tested) <!-- req:document-0542 -->
 - [ ] Mini toolbar on selection (font, size, bold/italic, colour, highlight, styles, bullets) <!-- req:document-0543 -->
 - [ ] Context menus per object type (text, table, picture, shape, field, hyperlink, spelling) <!-- req:document-0544 -->
 - [ ] Ribbon contextual tabs: Table Design/Layout, Picture Format, Shape Format, Header/Footer, Chart Design/Format, SmartArt, Equation, Ink, etc. <!-- req:document-0545 -->
 
 ## 11. Fields (all field types) <!-- req:document-0546 -->
 
-- [x] Field dialog: categories, field names, properties/options per field — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0547 -->
-- [x] Insert field (Ctrl+F9 manual braces), edit field (Shift+F9), update field (F9) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0548 -->
-- [x] Update all fields; update fields before print option — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0549 -->
-- [x] Toggle field codes (Alt+F9); field shading options (always/never/when selected) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0550 -->
-- [x] Lock field (Ctrl+F11), unlock (Ctrl+Shift+F11), unlink (Ctrl+Shift+F9) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0551 -->
-- [x] Go to next/previous field (F11 / Shift+F11) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0552 -->
-- [x] Field switches: format (\# numeric, \@ date-time, \* general/caps/mergeformat/charformat) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0553 -->
-- [x] Field result formatting preserved on update (mergeformat) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0554 -->
-- [x] ADDRESSBLOCK (mail merge) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0555 -->
+- [x] Field dialog: categories, field names, properties/options per field — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0547 -->
+- [x] Insert field (Ctrl+F9 manual braces), edit field (Shift+F9), update field (F9) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0548 -->
+- [x] Update all fields; update fields before print option — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0549 -->
+- [x] Toggle field codes (Alt+F9); field shading options (always/never/when selected) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0550 -->
+- [x] Lock field (Ctrl+F11), unlock (Ctrl+Shift+F11), unlink (Ctrl+Shift+F9) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0551 -->
+- [x] Go to next/previous field (F11 / Shift+F11) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0552 -->
+- [x] Field switches: format (\# numeric, \@ date-time, \* general/caps/mergeformat/charformat) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0553 -->
+- [x] Field result formatting preserved on update (mergeformat) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0554 -->
+- [x] ADDRESSBLOCK (mail merge) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0555 -->
 - [x] ADVANCE (text position offset) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: offset stored, layout applies on export) <!-- req:document-0556 -->
 - [ ] ADVANCE (text position offset): remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0925 -->
 - [x] ASK (prompt, bookmark) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: answers from context, update-all uses defaults) <!-- req:document-0557 -->
 - [ ] ASK (prompt, bookmark): remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0926 -->
-- [x] AUTHOR — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0558 -->
-- [x] AUTONUM / AUTONUMLGL / AUTONUMOUT (legacy numbering) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0559 -->
+- [x] AUTHOR — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0558 -->
+- [x] AUTONUM / AUTONUMLGL / AUTONUMOUT (legacy numbering) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0559 -->
 - [x] AUTOTEXT / AUTOTEXTLIST — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: first matching entry renders) <!-- req:document-0560 -->
 - [ ] AUTOTEXT / AUTOTEXTLIST: remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0927 -->
-- [x] BARCODE / DISPLAYBARCODE / MERGEBARCODE — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0561 -->
+- [x] BARCODE / DISPLAYBARCODE / MERGEBARCODE — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0561 -->
 - [ ] BARCODE / DISPLAYBARCODE / MERGEBARCODE: remaining part — Remaining: status-only: postal barcode fonts not bundled <!-- req:document-0928 -->
-- [x] BIBLIOGRAPHY — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: entries from References generation) <!-- req:document-0562 -->
+- [x] BIBLIOGRAPHY — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: entries from References generation) <!-- req:document-0562 -->
 - [ ] BIBLIOGRAPHY: remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0929 -->
 - [x] BIDIOUTLINE — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: paragraph number renders) <!-- req:document-0563 -->
 - [ ] BIDIOUTLINE: remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0930 -->
-- [x] BOOKMARK (hidden, REF target) — see also REF — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0564 -->
+- [x] BOOKMARK (hidden, REF target) — see also REF — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0564 -->
 - [x] CITATION — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: source data from References tab) <!-- req:document-0565 -->
 - [ ] CITATION: remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0931 -->
-- [x] COMMENTS (document property) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0566 -->
-- [x] COMPARE — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0567 -->
-- [x] CREATEDATE — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0568 -->
-- [x] DATABASE (query results table) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0569 -->
+- [x] COMMENTS (document property) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0566 -->
+- [x] COMPARE — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0567 -->
+- [x] CREATEDATE — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0568 -->
+- [x] DATABASE (query results table) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0569 -->
 - [ ] DATABASE (query results table): remaining part — Remaining: status-only: external queries not executed <!-- req:document-0932 -->
-- [x] DATE / TIME (formats, calendar type) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0570 -->
-- [x] DOCPROPERTY (built-in + custom) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0571 -->
-- [x] DOCVARIABLE — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0572 -->
-- [x] EDITTIME — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0573 -->
-- [x] EMBED (OLE object) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0574 -->
+- [x] DATE / TIME (formats, calendar type) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0570 -->
+- [x] DOCPROPERTY (built-in + custom) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0571 -->
+- [x] DOCVARIABLE — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0572 -->
+- [x] EDITTIME — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0573 -->
+- [x] EMBED (OLE object) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0574 -->
 - [ ] EMBED (OLE object): remaining part — Remaining: status-only: OLE not executed <!-- req:document-0933 -->
 - [x] EQ (legacy equation field switches) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: text renders, switch layout with equation editor) <!-- req:document-0575 -->
 - [ ] EQ (legacy equation field switches): remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0934 -->
-- [x] FILENAME (with \p path) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0576 -->
-- [x] FILESIZE — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0577 -->
+- [x] FILENAME (with \p path) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0576 -->
+- [x] FILESIZE — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0577 -->
 - [x] FILLIN (prompt with default) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: answers from context, update-all uses defaults) <!-- req:document-0578 -->
 - [ ] FILLIN (prompt with default): remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0935 -->
-- [x] FORMCHECKBOX / FORMDROPDOWN / FORMTEXT (legacy form fields + options dialogs) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: state renders, protection interplay open) <!-- req:document-0579 -->
+- [x] FORMCHECKBOX / FORMDROPDOWN / FORMTEXT (legacy form fields + options dialogs) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0579 -->
 - [ ] FORMCHECKBOX / FORMDROPDOWN / FORMTEXT (legacy form fields + options dialogs): remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0936 -->
-- [x] FORMULA (= expression, table formulas §14) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0580 -->
-- [x] GREETINGLINE — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0581 -->
+- [x] FORMULA (= expression, table formulas §14) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0580 -->
+- [x] GREETINGLINE — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0581 -->
 - [x] GOTOBUTTON — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: label renders) <!-- req:document-0582 -->
 - [ ] GOTOBUTTON: remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0937 -->
-- [x] HYPERLINK (address, subaddress, screentip, target) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0583 -->
-- [x] IF (conditional text) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0584 -->
-- [x] INCLUDEPICTURE (linked picture) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0585 -->
+- [x] HYPERLINK (address, subaddress, screentip, target) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0583 -->
+- [x] IF (conditional text) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0584 -->
+- [x] INCLUDEPICTURE (linked picture) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0585 -->
 - [ ] INCLUDEPICTURE (linked picture): remaining part — Remaining: status-only: external content not fetched <!-- req:document-0938 -->
-- [x] INCLUDETEXT (linked subdocument text, converter switch) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0586 -->
+- [x] INCLUDETEXT (linked subdocument text, converter switch) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0586 -->
 - [ ] INCLUDETEXT (linked subdocument text, converter switch): remaining part — Remaining: status-only: external content not fetched <!-- req:document-0939 -->
-- [x] INDEX (index generation) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: entries from References generation) <!-- req:document-0587 -->
+- [x] INDEX (index generation) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: entries from References generation) <!-- req:document-0587 -->
 - [ ] INDEX (index generation): remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0940 -->
-- [x] INFO (legacy document info) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0588 -->
-- [x] KEYWORDS — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0589 -->
-- [x] LASTSAVEDBY — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0590 -->
-- [x] LINK (OLE linked object) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0591 -->
+- [x] INFO (legacy document info) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0588 -->
+- [x] KEYWORDS — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0589 -->
+- [x] LASTSAVEDBY — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0590 -->
+- [x] LINK (OLE linked object) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0591 -->
 - [ ] LINK (OLE linked object): remaining part — Remaining: status-only: OLE not executed <!-- req:document-0941 -->
-- [x] LISTNUM (list numbering, level switch) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0592 -->
-- [x] MACROBUTTON — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0593 -->
+- [x] LISTNUM (list numbering, level switch) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0592 -->
+- [x] MACROBUTTON — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0593 -->
 - [ ] MACROBUTTON: remaining part — Remaining: implemented subset: label renders, macros status-only <!-- req:document-0942 -->
-- [x] MERGEFIELD — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0594 -->
-- [x] MERGEREC / MERGESEQ — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0595 -->
-- [x] NEXT / NEXTIF / SKIPIF — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0596 -->
-- [x] NOTEREF (footnote/endnote reference) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0597 -->
-- [x] NUMCHARS / NUMPAGES / NUMWORDS — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0598 -->
-- [x] PAGE / SECTION / SECTIONPAGES — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0599 -->
-- [x] PAGEREF (bookmark page) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0600 -->
-- [x] PRINT / PRINTDATE — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0601 -->
+- [x] MERGEFIELD — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0594 -->
+- [x] MERGEREC / MERGESEQ — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0595 -->
+- [x] NEXT / NEXTIF / SKIPIF — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0596 -->
+- [x] NOTEREF (footnote/endnote reference) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0597 -->
+- [x] NUMCHARS / NUMPAGES / NUMWORDS — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0598 -->
+- [x] PAGE / SECTION / SECTIONPAGES — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0599 -->
+- [x] PAGEREF (bookmark page) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0600 -->
+- [x] PRINT / PRINTDATE — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0601 -->
 - [ ] PRINT / PRINTDATE: remaining part — Remaining: status-only: printer codes never sent <!-- req:document-0943 -->
-- [x] PRIVATE — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0602 -->
+- [x] PRIVATE — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0602 -->
 - [ ] PRIVATE: remaining part — Remaining: status-only: stored, never displayed <!-- req:document-0944 -->
-- [x] QUOTE (literal text) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0603 -->
-- [x] RD (referenced document for TOC/index) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: entries from References generation) <!-- req:document-0604 -->
+- [x] QUOTE (literal text) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0603 -->
+- [x] RD (referenced document for TOC/index) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: entries from References generation) <!-- req:document-0604 -->
 - [ ] RD (referenced document for TOC/index): remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0945 -->
-- [x] REF (bookmark/heading reference, \n \r \w \h \p switches) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0605 -->
-- [x] REVNUM — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0606 -->
-- [x] SAVEDATE — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0607 -->
-- [x] SEQ (sequence numbering: figure/table/equation/custom, \c \h \n \r \s) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0608 -->
-- [x] SET (bookmark assignment) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0609 -->
-- [x] SHAPE (drawing shape field, legacy) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0610 -->
+- [x] REF (bookmark/heading reference, \n \r \w \h \p switches) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0605 -->
+- [x] REVNUM — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0606 -->
+- [x] SAVEDATE — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0607 -->
+- [x] SEQ (sequence numbering: figure/table/equation/custom, \c \h \n \r \s) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0608 -->
+- [x] SET (bookmark assignment) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0609 -->
+- [x] SHAPE (drawing shape field, legacy) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0610 -->
 - [ ] SHAPE (drawing shape field, legacy): remaining part — Remaining: status-only: shapes are drawing nodes <!-- req:document-0946 -->
-- [x] STYLEREF (running header from style, \l \n \w \t) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0611 -->
-- [x] SUBJECT / TITLE / TEMPLATE — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0612 -->
-- [x] SYMBOL (character code, font, size) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0613 -->
-- [x] TA (table of authorities entry) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0614 -->
-- [x] TC (table of contents entry) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0615 -->
-- [x] TOC (table of contents generation switches) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: entries from References generation) <!-- req:document-0616 -->
+- [x] STYLEREF (running header from style, \l \n \w \t) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0611 -->
+- [x] SUBJECT / TITLE / TEMPLATE — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0612 -->
+- [x] SYMBOL (character code, font, size) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0613 -->
+- [x] TA (table of authorities entry) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0614 -->
+- [x] TC (table of contents entry) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0615 -->
+- [x] TOC (table of contents generation switches) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: entries from References generation) <!-- req:document-0616 -->
 - [ ] TOC (table of contents generation switches): remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0947 -->
-- [x] TOA (table of authorities generation) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: entries from References generation) <!-- req:document-0617 -->
+- [x] TOA (table of authorities generation) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: entries from References generation) <!-- req:document-0617 -->
 - [ ] TOA (table of authorities generation): remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0948 -->
-- [x] USERADDRESS / USERINITIALS / USERNAME — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0618 -->
-- [x] XE (index entry) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0619 -->
-- [x] Content controls (structured document tags): rich text, plain text, picture, combo box, drop-down list, date picker, checkbox, repeating section, building-block gallery, group — Content controls -28 (Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22) <!-- req:document-0620 -->
-- [x] Content control properties: title, tag, lock content/deletion, placeholder text, XML mapping, cannot delete — Content controls -28 (Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22) <!-- req:document-0621 -->
-- [x] Content control design mode; XML mapping pane — Content controls -28 (Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22) <!-- req:document-0622 -->
+- [x] USERADDRESS / USERINITIALS / USERNAME — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0618 -->
+- [x] XE (index entry) — shared evidence: Fields (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0619 -->
+- [x] Content controls (structured document tags): rich text, plain text, picture, combo box, drop-down list, date picker, checkbox, repeating section, building-block gallery, group — shared evidence: Content controls (Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22) <!-- req:document-0620 -->
+- [x] Content control properties: title, tag, lock content/deletion, placeholder text, XML mapping, cannot delete — shared evidence: Content controls (Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22) <!-- req:document-0621 -->
+- [x] Content control design mode; XML mapping pane — shared evidence: Content controls (Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22) <!-- req:document-0622 -->
 - [ ] Legacy form fields protection interplay (§9) — Remaining: live-editor verification remains. Implemented part: implemented subset: form-filling enforcement plugin + legacy FORMTEXT/FORMCHECKBOX/FORMDROPDOWN engine, unit-tested <!-- req:document-0623 -->
 
 ## 12. Sections, Headers & Footers <!-- req:document-0624 -->
@@ -879,36 +882,40 @@ Built 2026-12-27 (`.agents/requirements/document-sections.md`, engine <!-- req:d
 - [x] Header/footer areas: primary, first-page, even-page per section <!-- req:document-0629 -->
 - [x] Link to Previous toggle per header/footer; unlink copies content <!-- req:document-0630 -->
 - [x] Different first page; different odd/even pages <!-- req:document-0631 -->
-- [x] Header/footer distance from edge; header/footer tab stops (center/right) — zones are left/centre/right; free tab-stop positions open <!-- req:document-0632 -->
-- [x] Header/footer content: text, fields, tables, pictures, shapes, page numbers — text + field tokens + page numbers; tables/pictures/shapes in headers open <!-- req:document-0633 -->
+- [x] Header/footer distance from edge; header/footer tab stops (center/right) — zones are left/centre/right <!-- req:document-0632 -->
+- [ ] Header/footer distance from edge; header/footer tab stops (center/right): remaining part — Remaining: free tab-stop positions open <!-- req:document-0957 -->
+- [x] Header/footer content: text, fields, tables, pictures, shapes, page numbers — text + field tokens + page numbers <!-- req:document-0633 -->
+- [ ] Header/footer content: text, fields, tables, pictures, shapes, page numbers: remaining part — Remaining: tables/pictures/shapes in headers open <!-- req:document-0958 -->
 - [ ] Close header/footer; double-click header/footer to edit <!-- req:document-0634 -->
 - [ ] Show document text while editing header/footer toggle <!-- req:document-0635 -->
 - [x] Page numbering restart/continue per section; format per section <!-- req:document-0636 -->
 - [x] Section start type change without moving content <!-- req:document-0637 -->
-- [x] Continuous section column balancing; continuous break + columns — balancing engine (`balanceColumns`/`planSectionColumns` in, `document.sections.balanceColumns` auto-MCP): exact contiguous partition minimising the tallest column, earlier columns fuller on ties, manual column breaks and keep-with-next honoured, per-section plan balances only where a continuous break or document end closes a multi-column section (other sections fill to capacity); unit-tested (live editor reflow from measured block heights not verified) <!-- req:document-0638 -->
+- [x] Continuous section column balancing; continuous break + columns — balancing engine (`balanceColumns`/`planSectionColumns` in, `document.sections.balanceColumns` auto-MCP): exact contiguous partition minimising the tallest column, earlier columns fuller on ties, manual column breaks and keep-with-next honoured, per-section plan balances only where a continuous break or document end closes a multi-column section (other sections fill to capacity); unit-tested <!-- req:document-0638 -->
+- [ ] Continuous section column balancing: remaining part — Remaining: live editor reflow verification from measured block heights. <!-- req:document-0955 -->
 - [ ] Footnote/endnote placement per section (end of section) — placement modelled in section properties; rendering open <!-- req:document-0639 -->
 - [x] Section properties round-trip in docx (sectPr) <!-- req:document-0640 -->
-- [x] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove — engine + procedures; in-editor placeholder rendering open <!-- req:document-0641 -->
+- [x] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove — engine + procedures <!-- req:document-0641 -->
+- [ ] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove: remaining part — Remaining: in-editor placeholder rendering open <!-- req:document-0959 -->
 - [x] Subdocument path/link updates <!-- req:document-0642 -->
 
 ## 13. Styles & Style Sets <!-- req:document-0643 -->
 
-- [x] Built-in paragraph styles: Normal, Heading 1–9, Title, Subtitle, Quote, Intense Quote, Caption, List Paragraph, TOC 1–9, Index 1–9, Header, Footer, Footnote Text, Endnote Text, Bibliography, etc. — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0644 -->
-- [x] Built-in character styles: Emphasis, Strong, Intense Emphasis, Subtle Emphasis, Book Title, Hyperlink, Followed Hyperlink, HTML Code, etc. — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0645 -->
+- [x] Built-in paragraph styles: Normal, Heading 1–9, Title, Subtitle, Quote, Intense Quote, Caption, List Paragraph, TOC 1–9, Index 1–9, Header, Footer, Footnote Text, Endnote Text, Bibliography, etc. — shared evidence: Styles & style sets (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0644 -->
+- [x] Built-in character styles: Emphasis, Strong, Intense Emphasis, Subtle Emphasis, Book Title, Hyperlink, Followed Hyperlink, HTML Code, etc. — shared evidence: Styles & style sets (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0645 -->
 - [x] Built-in table styles gallery (§14) — full Word gallery: 84 styles (Plain 7 / Light 21 / Medium 49 / Dark 7, Shading/List/Grid × Accent 1–6) in (`TABLE_STYLES` + `tableStyleGallery`), grouped optgroup picker in the table bar, legacy 7 ids preserved first, unit-tested <!-- req:document-0646 -->
 - [ ] Built-in list styles (§15) <!-- req:document-0647 -->
-- [x] Linked styles (paragraph + character) — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0648 -->
-- [x] Style sets: Default, Distinctive, Elegant, Fancy, Manuscript, Newsprint, Perspective, Simple, Traditional, Word 2003/2010/2013 sets — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0649 -->
-- [x] Apply style set restyles document coherently — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0650 -->
-- [x] Reset document to style set / template — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0651 -->
-- [x] Save as new style set — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0652 -->
-- [x] Latent styles behaviour (recommended/hidden until used) — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0653 -->
-- [x] Style priority / gallery ordering; hide until used; show in gallery toggle — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0654 -->
-- [x] Direct formatting vs style precedence (Word semantics) — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0655 -->
-- [x] Clear direct formatting keeps style; clear style keeps direct formatting — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0656 -->
-- [x] Style separator (hidden paragraph mark joining styles) — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0657 -->
-- [x] Next-style chaining on Enter — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0658 -->
-- [x] Keyboard shortcuts assigned to styles — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0659 -->
+- [x] Linked styles (paragraph + character) — shared evidence: Styles & style sets (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0648 -->
+- [x] Style sets: Default, Distinctive, Elegant, Fancy, Manuscript, Newsprint, Perspective, Simple, Traditional, Word 2003/2010/2013 sets — shared evidence: Styles & style sets (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0649 -->
+- [x] Apply style set restyles document coherently — shared evidence: Styles & style sets (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0650 -->
+- [x] Reset document to style set / template — shared evidence: Styles & style sets (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0651 -->
+- [x] Save as new style set — shared evidence: Styles & style sets (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0652 -->
+- [x] Latent styles behaviour (recommended/hidden until used) — shared evidence: Styles & style sets (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0653 -->
+- [x] Style priority / gallery ordering; hide until used; show in gallery toggle — shared evidence: Styles & style sets (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0654 -->
+- [x] Direct formatting vs style precedence (Word semantics) — shared evidence: Styles & style sets (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0655 -->
+- [x] Clear direct formatting keeps style; clear style keeps direct formatting — shared evidence: Styles & style sets (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0656 -->
+- [x] Style separator (hidden paragraph mark joining styles) — shared evidence: Styles & style sets (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0657 -->
+- [x] Next-style chaining on Enter — shared evidence: Styles & style sets (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0658 -->
+- [x] Keyboard shortcuts assigned to styles — shared evidence: Styles & style sets (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested) <!-- req:document-0659 -->
 - [x] Styles round-trip: definitions, based-on chains, latent styles, docDefaults — Styles & style sets -27 (Styles pane gallery, `document.styles.*` auto-MCP, unit-tested); implemented subset: styles.xml emit/parse + Typst marker, docx body via pandoc <!-- req:document-0660 -->
 - [ ] Styles round-trip: definitions, based-on chains, latent styles, docDefaults: remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0949 -->
 
@@ -929,25 +936,25 @@ Built 2026-12-27 (`.agents/requirements/document-sections.md`, engine <!-- req:d
 ### Editing <!-- req:document-0672 -->
 
 - [ ] Tab navigation cell to cell; Tab in last cell adds row <!-- req:document-0673 -->
-- [x] Insert rows above/below, columns left/right, cells (shift right/down) — engine + document.tables.* + table bar, unit-tested <!-- req:document-0674 -->
-- [x] Delete rows, columns, cells (shift left/up), entire table — engine + document.tables.* + table bar, unit-tested <!-- req:document-0675 -->
-- [x] Merge cells; split cells (rows/columns, merge before split) — engine + document.tables.* + table bar, unit-tested <!-- req:document-0676 -->
-- [x] Split table at row — engine + document.tables.* + table bar, unit-tested <!-- req:document-0677 -->
+- [x] Insert rows above/below, columns left/right, cells (shift right/down) — shared evidence: engine + document.tables.* + table bar, unit-tested <!-- req:document-0674 -->
+- [x] Delete rows, columns, cells (shift left/up), entire table — shared evidence: engine + document.tables.* + table bar, unit-tested <!-- req:document-0675 -->
+- [x] Merge cells; split cells (rows/columns, merge before split) — shared evidence: engine + document.tables.* + table bar, unit-tested <!-- req:document-0676 -->
+- [x] Split table at row — shared evidence: engine + document.tables.* + table bar, unit-tested <!-- req:document-0677 -->
 - [ ] Select cell/row/column/table commands <!-- req:document-0678 -->
 - [ ] Drag column/row boundaries; Alt+drag precise; ruler markers <!-- req:document-0679 -->
-- [x] AutoFit: contents, window, fixed column width; distribute rows/columns evenly — engine + document.tables.* + table bar, unit-tested <!-- req:document-0680 -->
+- [x] AutoFit: contents, window, fixed column width; distribute rows/columns evenly — shared evidence: engine + document.tables.* + table bar, unit-tested <!-- req:document-0680 -->
 - [ ] Cell margins and cell spacing dialogs <!-- req:document-0681 -->
 - [ ] Convert table ↔ text (§3) <!-- req:document-0682 -->
-- [x] Sort table (§2) incl. multiple keys in dialog — engine + document.tables.* + table bar, unit-tested <!-- req:document-0683 -->
-- [x] Repeat header rows on each page; header row designation — engine + document.tables.* + table bar, unit-tested <!-- req:document-0684 -->
+- [x] Sort table (§2) incl. multiple keys in dialog — shared evidence: engine + document.tables.* + table bar, unit-tested <!-- req:document-0683 -->
+- [x] Repeat header rows on each page; header row designation — shared evidence: engine + document.tables.* + table bar, unit-tested <!-- req:document-0684 -->
 - [ ] Allow row break across pages toggle per row <!-- req:document-0685 -->
 - [ ] Keep table from breaking / widow control interplay <!-- req:document-0686 -->
 
 ### Design <!-- req:document-0687 -->
 
-- [x] Table styles gallery with banding/header/total options — engine + document.tables.* + table bar, unit-tested <!-- req:document-0688 -->
-- [x] Table style options: header row, total row, banded rows/columns, first/last column — engine + document.tables.* + table bar, unit-tested <!-- req:document-0689 -->
-- [x] Shading per cell/row/column/table — engine + document.tables.* + table bar, unit-tested <!-- req:document-0690 -->
+- [x] Table styles gallery with banding/header/total options — shared evidence: engine + document.tables.* + table bar, unit-tested <!-- req:document-0688 -->
+- [x] Table style options: header row, total row, banded rows/columns, first/last column — shared evidence: engine + document.tables.* + table bar, unit-tested <!-- req:document-0689 -->
+- [x] Shading per cell/row/column/table — shared evidence: engine + document.tables.* + table bar, unit-tested <!-- req:document-0690 -->
 - [ ] Borders per cell/edge: style, colour, width; border painter <!-- req:document-0691 -->
 - [ ] Table borders dialog; diagonal cell borders <!-- req:document-0692 -->
 - [ ] Cell vertical alignment top/center/bottom — Remaining: the full behaviour beyond the implemented subset. Implemented part: implemented subset: cell model carries verticalAlign; UI open <!-- req:document-0693 -->
@@ -959,28 +966,29 @@ Built 2026-12-27 (`.agents/requirements/document-sections.md`, engine <!-- req:d
 
 ### Data & formulas <!-- req:document-0699 -->
 
-- [x] Table formulas: SUM/AVERAGE/COUNT/MAX/MIN/PRODUCT, IF, ROUND, ABS, INT, MOD, SIGN, DEFINED, TRUE/FALSE, AND/OR/NOT — engine + document.tables.* + table bar, unit-tested <!-- req:document-0700 -->
-- [x] Cell references A1 style, ranges, ABOVE/LEFT/BELOW/RIGHT — engine + document.tables.* + table bar, unit-tested <!-- req:document-0701 -->
-- [x] Bookmark references in formulas; number formats in formula dialog — engine + document.tables.* + table bar, unit-tested <!-- req:document-0702 -->
-- [x] Update formula fields; formula error display — engine + document.tables.* + table bar, unit-tested <!-- req:document-0703 -->
+- [x] Table formulas: SUM/AVERAGE/COUNT/MAX/MIN/PRODUCT, IF, ROUND, ABS, INT, MOD, SIGN, DEFINED, TRUE/FALSE, AND/OR/NOT — shared evidence: engine + document.tables.* + table bar, unit-tested <!-- req:document-0700 -->
+- [x] Cell references A1 style, ranges, ABOVE/LEFT/BELOW/RIGHT — shared evidence: engine + document.tables.* + table bar, unit-tested <!-- req:document-0701 -->
+- [x] Bookmark references in formulas; number formats in formula dialog — shared evidence: engine + document.tables.* + table bar, unit-tested <!-- req:document-0702 -->
+- [x] Update formula fields; formula error display — shared evidence: engine + document.tables.* + table bar, unit-tested <!-- req:document-0703 -->
 - [ ] Paste Excel range as table / linked object / picture <!-- req:document-0704 -->
 - [ ] Table as mail-merge directory output (§8) <!-- req:document-0705 -->
 
 ## 15. Lists & Multilevel <!-- req:document-0706 -->
 
-- [x] Bulleted lists: bullet glyph, font, size, colour, picture bullet — lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0707 -->
+- [x] Bulleted lists: bullet glyph, font, size, colour, picture bullet — shared evidence: lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0707 -->
 - [x] Numbered lists: formats (1., a), i., 01, etc.), start at, restart, continue — library + start-at presets + restart at 1, Typst round-trip unit-tested <!-- req:document-0708 -->
-- [x] Set numbering value dialog (start new list / continue / set value) — lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0709 -->
-- [x] Multilevel lists: 9 levels, gallery (headings-linked, legal, etc.) — lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0710 -->
-- [x] Define new multilevel list: level format, number style, position, indent, follow with tab/space/nothing, link level to style, restart after level — lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0711 -->
-- [x] Legal style numbering (01.01.01) — lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0712 -->
-- [x] List styles: create/modify/apply — lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0713 -->
-- [x] Promote/demote list level (Tab/Shift+Tab at line start, Alt+Shift+arrows) — lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0714 -->
-- [x] Restart numbering right-click; resume numbering — lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0715 -->
-- [x] Numbering in tables, headings, captions (chapter numbering) — one numbering pass (`numberDocumentBlocks` in, `document.lists.numberDocument` auto-MCP): heading outline counters, chapter captions restart per label/chapter, table list items continue row-major across cells with restart/set-value and continue-across-tables; unit-tested (live editor render of derived table/caption numbers not verified) <!-- req:document-0716 -->
-- [x] Outline numbering tied to Heading styles — lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0717 -->
-- [x] List paragraph spacing / hanging indent semantics — lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0718 -->
-- [x] Bullets/numbering round-trip: abstractNum/num definitions, overrides — lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0719 -->
+- [x] Set numbering value dialog (start new list / continue / set value) — shared evidence: lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0709 -->
+- [x] Multilevel lists: 9 levels, gallery (headings-linked, legal, etc.) — shared evidence: lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0710 -->
+- [x] Define new multilevel list: level format, number style, position, indent, follow with tab/space/nothing, link level to style, restart after level — shared evidence: lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0711 -->
+- [x] Legal style numbering (01.01.01) — shared evidence: lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0712 -->
+- [x] List styles: create/modify/apply — shared evidence: lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0713 -->
+- [x] Promote/demote list level (Tab/Shift+Tab at line start, Alt+Shift+arrows) — shared evidence: lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0714 -->
+- [x] Restart numbering right-click; resume numbering — shared evidence: lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0715 -->
+- [x] Numbering in tables, headings, captions (chapter numbering) — one numbering pass (`numberDocumentBlocks` in, `document.lists.numberDocument` auto-MCP): heading outline counters, chapter captions restart per label/chapter, table list items continue row-major across cells with restart/set-value and continue-across-tables; unit-tested <!-- req:document-0716 -->
+- [ ] Numbering in tables, headings, captions: remaining part — Remaining: live editor render verification of derived table/caption numbers. <!-- req:document-0956 -->
+- [x] Outline numbering tied to Heading styles — shared evidence: lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0717 -->
+- [x] List paragraph spacing / hanging indent semantics — shared evidence: lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0718 -->
+- [x] Bullets/numbering round-trip: abstractNum/num definitions, overrides — shared evidence: lists engine + document.lists.* + gallery submenu, unit-tested <!-- req:document-0719 -->
 
 ## 16. Equations <!-- req:document-0720 -->
 

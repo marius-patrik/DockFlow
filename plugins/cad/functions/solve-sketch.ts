@@ -7,7 +7,7 @@ import {
 } from './cad-types';
 
 /**
- * Geometric constraint solver (.agents/plans/fusion360-editor.md § Sketch
+ * Geometric constraint solver (.agents/requirements/fusion360-editor.md § Sketch
  * solver): Levenberg-Marquardt over entity parameters, warm-started from
  * the current pose so edits and drags stay continuous. Diagnostics come
  * from the constraint Jacobian at the solution: rank gives DOF, row

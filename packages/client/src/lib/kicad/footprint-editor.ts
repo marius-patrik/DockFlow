@@ -1,5 +1,5 @@
 /**
- * KiCad footprint editor engine (slice 13, .agents/plans/kicad-editor.md §4):
+ * KiCad footprint editor engine (slice 13, .agents/requirements/kicad-editor.md §4):
  * editable model over `.kicad_mod` definitions — SMD/QFN/BGA/through-hole
  * wizards (QFN exposed pad + thermal vias, BGA depopulation), pad arrays,
  * courtyard/silkscreen generators, import from board, copy between

@@ -1,6 +1,6 @@
 import type { ExplicitLabel } from '@dockflow/client/lib/music-privacy';
 
-/** Catalogue search over MusicBrainz + Deezer + iTunes (.agents/plans/music-app.md §6.1).
+/** Catalogue search over MusicBrainz + Deezer + iTunes (.agents/requirements/music-app.md §6.1).
  *  Hand-written REST clients, merged/deduped, diacritics-insensitive ranking. */
 
 export interface CatalogueTrack {

@@ -74,4 +74,30 @@ handedness selects, depth type, placement mode (face point / sketch
 points list / concentric), thread mode + length/offset, callout
 readout, add hole / add thread buttons. EN/CS/SK.
 
-- [x] Hole & thread controls share the inspector layout: registered inspector spacing/label variables, minmax(0,1fr) field grid with wrapping captions, default-size selects matching numeric-field height and input radius, action buttons at the input radius with the primary action following the accent variable, no native select and no clipping in the narrow sidebar. <!-- req:cad-hole-thread-0024 -->
+- [x] Hole & thread controls share the inspector layout: registered inspector spacing/label variables, minmax(0,1fr) field grid with wrapping captions, default-size selects matching numeric-field height and input radius, action buttons at the input radius with the primary action following the accent variable, no native select and no clipping in the narrow sidebar. <!-- req:cad-hole-thread-0033 -->
+
+## Preserved contract detail (former plan: cad-hole-thread.md; disposition: preserved) <!-- req:cad-hole-thread-0024 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:cad-hole-thread-0025 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### CAD hole + thread depth (parity §4, slice 28) <!-- req:cad-hole-thread-0026 -->
+
+Contract for the Fusion 360 §4 hole/thread boxes. No new dependencies; <!-- req:cad-hole-thread-0027 -->
+
+`packages/client/src/lib/cad/hole-thread.ts` is the pure catalogue/resolution engine <!-- req:cad-hole-thread-0028 -->
+
+### Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid) <!-- req:cad-hole-thread-0029 -->
+
+### Engine (`packages/client/src/lib/cad/hole-thread.ts`) <!-- req:cad-hole-thread-0030 -->
+
+### Parity flips (§4) <!-- req:cad-hole-thread-0031 -->
+
+Hole types+placement, clearance/tapped/threaded, depth types, <!-- req:cad-hole-thread-0032 -->
+cosmetic vs modelled, standards/pitch/class/handedness,
+full/partial length + offset. Honest partials: NPT taper is
+callout-only (straight modelled minor), thread class is a tolerance
+note not a modelled allowance, face-point placement is numeric XY on
+the top plane (no click-to-place on arbitrary faces yet).

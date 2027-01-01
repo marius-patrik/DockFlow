@@ -1,5 +1,5 @@
 /**
- * Library browsing depth (slice 36, .agents/plans/music-browsing-depth.md):
+ * Library browsing depth (slice 36, .agents/requirements/music-browsing-depth.md):
  * album/artist/genre/composer pages, album-vs-track artist grouping,
  * folder tree, filter chips, column chooser, alphabet jump, grid
  * density — pure functions over library tracks, shared by panel,

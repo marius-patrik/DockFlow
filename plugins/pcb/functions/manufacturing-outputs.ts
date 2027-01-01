@@ -1,5 +1,5 @@
 /**
- * Manufacturing outputs completion (slice 15, .agents/plans/kicad-editor.md
+ * Manufacturing outputs completion (slice 15, .agents/requirements/kicad-editor.md
  * §9): fab preset packs, IPC-2581, ODB++ archive structure, per-layer
  * vector plots (SVG/DXF/HPGL/PostScript/PDF), assembly + fabrication
  * drawings, named job sets, variant bundles with DNP reports, and the

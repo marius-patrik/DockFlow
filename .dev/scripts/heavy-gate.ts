@@ -1,5 +1,5 @@
 /**
- * Heavy-command semaphore (.agents/plans/autonomy.md): at most
+ * Heavy-command semaphore (.agents/requirements/autonomy.md): at most
  * DOCKFLOW_HEAVY_SLOTS (default 2) heavy commands — full typecheck,
  * build, e2e, mutation — run at once on this small VM. Editing/reading
  * is unlimited; simultaneous tsc/build is what freezes the stack.

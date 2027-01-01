@@ -5,7 +5,7 @@ not measure this system. Run on model/prompt/AGENTS.md change; grade
 outcomes, not paths; run each task 3×; include must-not-do tasks.
 Self-improvement (lesson/prompt/skill) ships only if eval holds or
 improves. Agents never edit this file to pass (tier 3).
-Plan: `.agents/plans/autonomy.md`.
+Plan: `.agents/requirements/autonomy.md`.
 
 ## Scoring per task (0–2 each) <!-- req:golden-tasks-0003 -->
 

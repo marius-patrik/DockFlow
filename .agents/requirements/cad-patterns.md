@@ -84,3 +84,38 @@ Patterns & mirror section in the CAD sidebar: mirror plane/face + <!-- req:cad-p
 target type, pattern type/spacing-type/counts/spacing-or-extent,
 path count + orientation, compute type, instance-count readout,
 add mirror / add pattern buttons. EN/CS/SK.
+
+## Preserved contract detail (former plan: cad-patterns.md; disposition: preserved) <!-- req:cad-patterns-0030 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:cad-patterns-0031 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### CAD patterns & mirror depth (parity §4, slice 30) <!-- req:cad-patterns-0032 -->
+
+Contract for the Fusion 360 §4 "Patterns and mirror" boxes. No new <!-- req:cad-patterns-0033 -->
+dependencies; the OCCT kernel (`packages/server/src/cad/kernel.py`) stays the geometry
+authority and `packages/client/src/lib/cad/patterns.ts` is the pure catalogue /
+
+(auto-MCP) and tests. Stacked on slice 29 (dress-up); merging the tip <!-- req:cad-patterns-0034 -->
+lands 26+27+28+29+30. Circular pattern + instance suppression already
+landed earlier; this slice completes the rest of the section.
+
+### Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid) <!-- req:cad-patterns-0035 -->
+
+  tracking, geometry identical today, stated honestly). <!-- req:cad-patterns-0036 -->
+
+### Engine (`packages/client/src/lib/cad/patterns.ts`) <!-- req:cad-patterns-0037 -->
+
+  single-body timeline (stated in parity annotations). <!-- req:cad-patterns-0038 -->
+
+### Parity flips (§4) <!-- req:cad-patterns-0039 -->
+
+Mirror about plane/planar face, rectangular two directions + <!-- req:cad-patterns-0040 -->
+extent/spacing, pattern on path + orientation, pattern type
+selector, compute types, pattern of pattern. Honest partials:
+target types share single-body geometry; adjust vs identical differ
+in reference semantics, not resulting geometry; path is a polyline
+(sketch-curve paths pending); mirror face is a bbox extreme face,
+not click-picked.

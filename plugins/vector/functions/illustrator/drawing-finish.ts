@@ -1,5 +1,5 @@
 /**
- * Drawing-tools completion engine (.agents/plans/illustrator-editor.md
+ * Drawing-tools completion engine (.agents/requirements/illustrator-editor.md
  * slice 16, parity §3 remainder): intersection + tangent Smart
  * Guides, snap to intersection/tangent for every discrete-point
  * drawing tool, Pencil stylus pressure width (variable-width profile

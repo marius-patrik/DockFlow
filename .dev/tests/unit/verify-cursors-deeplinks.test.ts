@@ -12,7 +12,7 @@ const root = path.resolve(import.meta.dir, '../../..');
 
 /**
  * PLAN rows 88 + 90, agent-closable half (runbook
- * `.agents/plans/cursors-deeplinks-verification.md`): the
+ * `.agents/requirements/cursors-deeplinks-verification.md`): the
  * two-window cursor simulation and the deep-link registration
  * contract run in the unit gate so the prep cannot rot before the
  * live DECISIONS remainder is exercised on the serving host / an

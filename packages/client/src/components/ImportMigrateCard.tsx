@@ -26,7 +26,7 @@ import { useTRPCClient } from '@/lib/trpc';
 import { updateSettingsValues } from '@/lib/update-settings-values';
 
 /**
- * UX §1 import/migrate (contract .agents/plans/import-migrate.md):
+ * UX §1 import/migrate (contract .agents/requirements/import-migrate.md):
  * VS Code settings/theme and browser bookmarks, always preview first,
  * apply explicitly, undo exactly what the import changed.
  */

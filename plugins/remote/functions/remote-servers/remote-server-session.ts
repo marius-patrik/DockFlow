@@ -2,7 +2,7 @@ import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-serv
 import { buildSshLoginTarget } from './build-ssh-login-target';
 
 /**
- * Per-server login/session model (.agents/plans/remote-server-login.md).
+ * Per-server login/session model (.agents/requirements/remote-server-login.md).
  *
  * A session is bound to exactly one registry entry. Switching server
  * starts a fresh session; nothing (cookies, query cache, sockets)

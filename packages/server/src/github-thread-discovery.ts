@@ -12,7 +12,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub issue/PR filtering + templates (parity slice 14,
- * .agents/requirements/github.md §5/§6; contract .agents/plans/github-client.md).
+ * .agents/requirements/github.md §5/§6; contract .agents/requirements/github-client.md).
  * Filtering runs through the search API so structured filters and raw
  * search syntax share one path; templates are read from the
  * repository's documented locations (.github/ISSUE_TEMPLATE/*,

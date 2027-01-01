@@ -1,5 +1,5 @@
 /**
- * Server origin/config (.agents/plans/remote-server-login.md, slice 2B):
+ * Server origin/config (.agents/requirements/remote-server-login.md, slice 2B):
  * one pure resolver for how this Dockflow server binds and how clients
  * reach it, so a remote deployment is configuration, never code.
  *

@@ -21,7 +21,7 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * History depth procedures (Fusion parity §9, slice 34; contract
- * .agents/plans/cad-history-depth.md): dependencies, checked reorder,
+ * .agents/requirements/cad-history-depth.md): dependencies, checked reorder,
  * delete preview, edit fields, reference repair, per-component
  * timeline, capture position, direct↔parametric, configured
  * insert, linked-parameter sheet sync. Auto-MCP (dockflow_cad_history_*).

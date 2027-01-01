@@ -13,7 +13,7 @@ export const CAD_UNIT_TO_CANONICAL: Record<CadParameterUnit, number> = {
 
 /**
  * Resolve design parameters and feature field expressions before the
- * kernel recomputes (.agents/plans/fusion360-editor.md § Parameters,
+ * kernel recomputes (.agents/requirements/fusion360-editor.md § Parameters,
  * parity §9). Parameters resolve in dependency order — an expression
  * may reference parameters declared before or after it — and a
  * circular reference is a named error listing the cycle. A literal

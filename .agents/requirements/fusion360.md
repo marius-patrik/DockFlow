@@ -15,7 +15,7 @@
 > lands + verifies the item, and note the verification method/date if it is
 > not obvious (e.g. `— verified 2026-12-27 vs Fusion fixture part`).
 >
-> Plan + contract: `.agents/plans/fusion360-editor.md`. Dependency choices in
+> Plan + contract: `.agents/requirements/fusion360-editor.md`. Dependency choices in
 > that plan are flagged for the maintainer and land only after that decision.
 > Umbrella contract: [`fusion360-editor.md`](fusion360-editor.md); exact
 > slice contracts are the `cad-*.md` files alongside this checklist.
@@ -46,48 +46,48 @@
 
 ### Documents and projects <!-- req:fusion360-0010 -->
 
-- [x] New design (parametric, timeline on) — unit tests + cad-smoke <!-- req:fusion360-0011 -->
-- [x] New design (direct modelling, timeline off / do-not-capture mode) — unit tests + cad-smoke <!-- req:fusion360-0012 -->
-- [x] New design from template (units, materials, default parameters preset) — unit tests + cad-smoke <!-- req:fusion360-0013 -->
-- [x] New sheet-metal design with default rule preset — unit tests + cad-smoke <!-- req:fusion360-0014 -->
-- [x] New drawing from design (§14) — unit tests + cad-smoke <!-- req:fusion360-0015 -->
-- [x] New manufacturing setup from design (§13) — unit tests + cad-smoke <!-- req:fusion360-0016 -->
-- [x] New electronics design linked to a mechanical design (§16) — unit tests + cad-smoke <!-- req:fusion360-0017 -->
+- [x] New design (parametric, timeline on) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0011 -->
+- [x] New design (direct modelling, timeline off / do-not-capture mode) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0012 -->
+- [x] New design from template (units, materials, default parameters preset) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0013 -->
+- [x] New sheet-metal design with default rule preset — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0014 -->
+- [x] New drawing from design (§14) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0015 -->
+- [x] New manufacturing setup from design (§13) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0016 -->
+- [x] New electronics design linked to a mechanical design (§16) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0017 -->
 - [x] Open local file (all supported formats, below) — (Import section: choose file → inspect report → new design/base feature/component), unit tests + cad-smoke <!-- req:fusion360-0018 -->
-- [x] Open recent designs list (pinned, remove, clear) — unit tests + cad-smoke <!-- req:fusion360-0019 -->
-- [x] Open from server storage / account designs — unit tests + cad-smoke <!-- req:fusion360-0020 -->
-- [x] Open read-only / open copy — unit tests + cad-smoke <!-- req:fusion360-0021 -->
-- [x] Save (in place, current format) — unit tests + cad-smoke <!-- req:fusion360-0022 -->
-- [x] Save As (new name, location, format) — unit tests + cad-smoke <!-- req:fusion360-0023 -->
+- [x] Open recent designs list (pinned, remove, clear) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0019 -->
+- [x] Open from server storage / account designs — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0020 -->
+- [x] Open read-only / open copy — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0021 -->
+- [x] Save (in place, current format) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0022 -->
+- [x] Save As (new name, location, format) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0023 -->
 - [x] Save a Copy / Save As with referenced components copied — (document incl. internal component definitions duplicated; external references stay linked), unit tests + cad-smoke <!-- req:fusion360-0024 -->
-- [x] Autosave toggle + interval — unit tests + cad-smoke <!-- req:fusion360-0025 -->
-- [x] Crash recovery: periodic recovery snapshot, restore unsaved design — unit tests + cad-smoke <!-- req:fusion360-0026 -->
+- [x] Autosave toggle + interval — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0025 -->
+- [x] Crash recovery: periodic recovery snapshot, restore unsaved design — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0026 -->
 - [x] Close design (unsaved-changes prompt) — closeDesignDecision/applyCloseChoice + panel prompt, unit tests <!-- req:fusion360-0027 -->
-- [x] Design properties: part number, part name, description, material summary — unit tests + cad-smoke <!-- req:fusion360-0028 -->
-- [x] Custom design properties (text/number/date/yes-no) — unit tests + cad-smoke <!-- req:fusion360-0029 -->
-- [x] Document settings: units (mm/cm/m/in/ft, fractional inches), precision — unit tests + cad-smoke <!-- req:fusion360-0030 -->
-- [x] Document settings: default modelling orientation (Y-up / Z-up) — unit tests + cad-smoke <!-- req:fusion360-0031 -->
-- [x] Document settings: active standard (ISO / ASME) for drawings/threads — unit tests + cad-smoke <!-- req:fusion360-0032 -->
-- [x] Projects: create, rename, archive, delete — unit tests + cad-smoke <!-- req:fusion360-0033 -->
-- [x] Folders inside projects: create, move, rename, delete — unit tests + cad-smoke <!-- req:fusion360-0034 -->
-- [x] Search designs by name, part number, material, owner, modified date — unit tests + cad-smoke <!-- req:fusion360-0035 -->
-- [x] Design thumbnails generated server-side, refreshed on save — unit tests + cad-smoke <!-- req:fusion360-0036 -->
-- [x] Trash / restore deleted designs and projects — unit tests + cad-smoke <!-- req:fusion360-0037 -->
+- [x] Design properties: part number, part name, description, material summary — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0028 -->
+- [x] Custom design properties (text/number/date/yes-no) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0029 -->
+- [x] Document settings: units (mm/cm/m/in/ft, fractional inches), precision — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0030 -->
+- [x] Document settings: default modelling orientation (Y-up / Z-up) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0031 -->
+- [x] Document settings: active standard (ISO / ASME) for drawings/threads — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0032 -->
+- [x] Projects: create, rename, archive, delete — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0033 -->
+- [x] Folders inside projects: create, move, rename, delete — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0034 -->
+- [x] Search designs by name, part number, material, owner, modified date — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0035 -->
+- [x] Design thumbnails generated server-side, refreshed on save — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0036 -->
+- [x] Trash / restore deleted designs and projects — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0037 -->
 
 ### Versioning and branching <!-- req:fusion360-0038 -->
 
-- [x] Version history: every save a version, list with author + timestamp — unit tests + cad-smoke <!-- req:fusion360-0039 -->
-- [x] Version preview (open read-only at version) — unit tests + cad-smoke <!-- req:fusion360-0040 -->
-- [x] Restore / promote an older version to latest — unit tests + cad-smoke <!-- req:fusion360-0041 -->
-- [x] Version comments / milestone flag on a version — unit tests + cad-smoke <!-- req:fusion360-0042 -->
+- [x] Version history: every save a version, list with author + timestamp — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0039 -->
+- [x] Version preview (open read-only at version) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0040 -->
+- [x] Restore / promote an older version to latest — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0041 -->
+- [x] Version comments / milestone flag on a version — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0042 -->
 - [x] Compare versions: geometry diff highlight, parameter diff list — (feature-level highlight set + kind deltas + thumbnails), unit tests + cad-smoke <!-- req:fusion360-0043 -->
 - [ ] Compare versions: geometry diff highlight, parameter diff list: remaining part — Remaining: per-face B-rep diff remains <!-- req:fusion360-0791 -->
-- [x] Branch a design (copy-on-write branch, merge back) — unit tests + cad-smoke <!-- req:fusion360-0044 -->
-- [x] Merge branches with conflict report (feature-level) — unit tests + cad-smoke <!-- req:fusion360-0045 -->
-- [x] Referenced-component version pinning (assembly locks child version) — unit tests + cad-smoke <!-- req:fusion360-0046 -->
-- [x] Update referenced components to latest, with change summary — unit tests + cad-smoke <!-- req:fusion360-0047 -->
-- [x] Out-of-date reference warning + one-click update — unit tests + cad-smoke <!-- req:fusion360-0048 -->
-- [x] Where-used: list assemblies/drawings referencing a design — unit tests + cad-smoke <!-- req:fusion360-0049 -->
+- [x] Branch a design (copy-on-write branch, merge back) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0044 -->
+- [x] Merge branches with conflict report (feature-level) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0045 -->
+- [x] Referenced-component version pinning (assembly locks child version) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0046 -->
+- [x] Update referenced components to latest, with change summary — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0047 -->
+- [x] Out-of-date reference warning + one-click update — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0048 -->
+- [x] Where-used: list assemblies/drawings referencing a design — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0049 -->
 
 ### Collaboration <!-- req:fusion360-0050 -->
 
@@ -97,7 +97,7 @@
 - [x] Real-time co-editing presence (who is in the design, active component) — (15 s heartbeat, 30 s expiry), unit tests + cad-smoke <!-- req:fusion360-0054 -->
 - [x] Remote selection highlight with author name/colour — (author-coloured selection readout), unit tests + cad-smoke <!-- req:fusion360-0055 -->
 - [ ] Remote selection highlight with author name/colour: remaining part — Remaining: viewport overlay remains <!-- req:fusion360-0792 -->
-- [x] Comments pinned to faces/edges/components, threaded replies — unit tests + cad-smoke <!-- req:fusion360-0056 -->
+- [x] Comments pinned to faces/edges/components, threaded replies — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0056 -->
 - [x] @mentions in comments with notifications — (in-app notifications list), unit tests + cad-smoke <!-- req:fusion360-0057 -->
 - [ ] @mentions in comments with notifications: remaining part — Remaining: email/push remains <!-- req:fusion360-0793 -->
 - [x] Markup / redline sketches attached to comments — (sketch-pad polylines stored with comment), unit tests + cad-smoke <!-- req:fusion360-0058 -->
@@ -180,7 +180,8 @@
 - [x] Perspective / orthographic camera toggle, focal length — camera mode + focal length; unit tests + cad-smoke <!-- req:fusion360-0124 -->
 - [x] Camera bookmarks per workspace (design/render/animation) — named views carry workspace (design/render/animation); unit tests + cad-smoke <!-- req:fusion360-0125 -->
 - [x] Turntable / constrained orbit modes — turntable auto-rotate + constrained polar clamp; unit tests + cad-smoke <!-- req:fusion360-0126 -->
-- [x] SpaceMouse (3Dconnexion) support status — honest status surface + axis catalogue; driver dependency decision pending, not faked <!-- req:fusion360-0127 -->
+- [x] SpaceMouse (3Dconnexion) support status — honest status surface + axis catalogue <!-- req:fusion360-0127 -->
+- [ ] SpaceMouse support: remaining part — Remaining: driver dependency decision. <!-- req:fusion360-0820 -->
 - [x] Touch gestures: one-finger orbit, pinch zoom, two-finger pan — OrbitControls touch orbit/pinch/pan; unit tests + cad-smoke <!-- req:fusion360-0128 -->
 - [x] Display styles: shaded, shaded with edges, wireframe, wireframe with hidden edges — shaded/shaded-edges/wireframe/wireframe-hidden; unit tests + cad-smoke <!-- req:fusion360-0129 -->
 - [x] Hidden-line removal quality controls — edge overlay angle by quality (low/medium/high); unit tests + cad-smoke <!-- req:fusion360-0130 -->
@@ -223,51 +224,51 @@
 
 ### Sketch creation and planes <!-- req:fusion360-0165 -->
 
-- [x] Create sketch on origin plane (XY/XZ/YZ) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0166 -->
-- [x] Create sketch on planar face — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0167 -->
-- [x] Create sketch on construction plane (§4 planes) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0168 -->
-- [x] Create sketch on tangent plane to cylindrical face — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0169 -->
-- [x] Sketch orientation: normal flip, horizontal/vertical axis choice — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0170 -->
-- [x] Redefine sketch plane after creation, geometry follows — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0171 -->
+- [x] Create sketch on origin plane (XY/XZ/YZ) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0166 -->
+- [x] Create sketch on planar face — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0167 -->
+- [x] Create sketch on construction plane (§4 planes) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0168 -->
+- [x] Create sketch on tangent plane to cylindrical face — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0169 -->
+- [x] Sketch orientation: normal flip, horizontal/vertical axis choice — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0170 -->
+- [x] Redefine sketch plane after creation, geometry follows — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0171 -->
 - [ ] Edit sketch from timeline / browser, return to 3D — Remaining: timeline/browser click-to-edit pending. Implemented part: sketch selector + host/role/text tools in the Sketch sidebar section <!-- req:fusion360-0172 -->
-- [x] Sketch visibility toggle, auto-hide on feature creation — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0173 -->
-- [x] Multiple sketches per component, sketch naming (create/rename via panel + `cad.sketch.lifecycle`, componentId grouping) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0174 -->
+- [x] Sketch visibility toggle, auto-hide on feature creation — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0173 -->
+- [x] Multiple sketches per component, sketch naming (create/rename via panel + `cad.sketch.lifecycle`, componentId grouping) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0174 -->
 - [ ] 3D sketch mode (geometry off-plane, 3D constraints subset) <!-- req:fusion360-0175 -->
 
 ### Geometry creation <!-- req:fusion360-0176 -->
 
-- [x] Line (single, chained polyline, tangent-arc chaining) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0177 -->
-- [x] Rectangle: corner, centre, 3-point (angled) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0178 -->
-- [x] Circle: centre-diameter, 2-point, 3-point — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0179 -->
-- [x] Arc: 3-point, centre-point, tangent arc — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0180 -->
-- [x] Ellipse (centre, axes), elliptical arc — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0181 -->
-- [x] Polygon: circumscribed, inscribed, edge-defined — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0182 -->
-- [x] Slot: centre-to-centre, overall, centre-point, 3-point arc slot — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0183 -->
-- [x] Spline: control-point spline, fit-point spline — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0184 -->
+- [x] Line (single, chained polyline, tangent-arc chaining) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0177 -->
+- [x] Rectangle: corner, centre, 3-point (angled) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0178 -->
+- [x] Circle: centre-diameter, 2-point, 3-point — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0179 -->
+- [x] Arc: 3-point, centre-point, tangent arc — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0180 -->
+- [x] Ellipse (centre, axes), elliptical arc — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0181 -->
+- [x] Polygon: circumscribed, inscribed, edge-defined — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0182 -->
+- [x] Slot: centre-to-centre, overall, centre-point, 3-point arc slot — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0183 -->
+- [x] Spline: control-point spline, fit-point spline — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0184 -->
 - [ ] Spline handles: tangent magnitude/direction drag — Remaining: canvas drag wiring remains. Implemented part: kernel: `lib/cad/spline-handles` drag resolution (symmetric/smooth/broken coupling, direction/magnitude locks, angle snap, Catmull-Rom defaults matching fit spline) + `cad.splineHandles.*` auto-MCP + unit tests <!-- req:fusion360-0185 -->
-- [x] Conic curve (rho control) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0186 -->
-- [x] Point (construction / reference) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0187 -->
-- [x] Text in sketch: font, height, bold/italic, alignment (stroke-font profile geometry; TrueType outlines are a font dependency decision) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0188 -->
-- [x] Text on path (curve-following text) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0189 -->
-- [x] Text explodes to profile geometry for extrude/engrave — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0190 -->
-- [x] Project geometry: edges/faces/points from other bodies into sketch (orthogonal projection of included 3D points/segments as reference geometry) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0191 -->
+- [x] Conic curve (rho control) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0186 -->
+- [x] Point (construction / reference) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0187 -->
+- [x] Text in sketch: font, height, bold/italic, alignment (stroke-font profile geometry; TrueType outlines are a font dependency decision) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0188 -->
+- [x] Text on path (curve-following text) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0189 -->
+- [x] Text explodes to profile geometry for extrude/engrave — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0190 -->
+- [x] Project geometry: edges/faces/points from other bodies into sketch (orthogonal projection of included 3D points/segments as reference geometry) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0191 -->
 - [ ] Project to surface (curve projected onto face) — projects onto the sketch plane; engine `cad.surface.projectToSurface`/`projectToSurfaceCatalogue` — closest-point and along-vector (nearest/farthest hit) projection of a curve polyline onto plane/cylinder/sphere faces with normals, travel distances, projected length and named per-point refusals; canvas face picking, trimmed-face bounds, torus/freeform faces and wrap projection pending <!-- req:fusion360-0192 -->
-- [x] Intersect geometry: section curves of body with sketch plane — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0193 -->
-- [x] Include 3D geometry (reference edges in 3D sketch) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0194 -->
-- [x] Construction geometry toggle per entity — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0195 -->
-- [x] Centreline toggle per entity (revolve/pattern axis use) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0196 -->
-- [x] Mirror sketch geometry about a line — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0197 -->
-- [x] Circular pattern of sketch geometry — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0198 -->
-- [x] Rectangular pattern of sketch geometry — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0199 -->
-- [x] Offset sketch curves (distance, chain selection, flip) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0200 -->
-- [x] Trim curves to intersections — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0201 -->
-- [x] Extend curves to boundary — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0202 -->
-- [x] Break curve at point/intersection — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0203 -->
-- [x] Fillet sketch corners (radius, trim/no-trim) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0204 -->
-- [x] Chamfer sketch corners (distance/distance-angle) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0205 -->
-- [x] Scale sketch geometry (factor, reference dimension mode) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0206 -->
-- [x] Move/copy sketch geometry (translate, rotate, point-to-point) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0207 -->
-- [x] Import DXF/SVG curves into active sketch (§1) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0208 -->
+- [x] Intersect geometry: section curves of body with sketch plane — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0193 -->
+- [x] Include 3D geometry (reference edges in 3D sketch) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0194 -->
+- [x] Construction geometry toggle per entity — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0195 -->
+- [x] Centreline toggle per entity (revolve/pattern axis use) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0196 -->
+- [x] Mirror sketch geometry about a line — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0197 -->
+- [x] Circular pattern of sketch geometry — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0198 -->
+- [x] Rectangular pattern of sketch geometry — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0199 -->
+- [x] Offset sketch curves (distance, chain selection, flip) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0200 -->
+- [x] Trim curves to intersections — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0201 -->
+- [x] Extend curves to boundary — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0202 -->
+- [x] Break curve at point/intersection — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0203 -->
+- [x] Fillet sketch corners (radius, trim/no-trim) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0204 -->
+- [x] Chamfer sketch corners (distance/distance-angle) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0205 -->
+- [x] Scale sketch geometry (factor, reference dimension mode) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0206 -->
+- [x] Move/copy sketch geometry (translate, rotate, point-to-point) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0207 -->
+- [x] Import DXF/SVG curves into active sketch (§1) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0208 -->
 
 ### Constraints (full list) <!-- req:fusion360-0209 -->
 
@@ -287,7 +288,7 @@
 - [x] Horizontal/vertical distance dimension as constraint (§ dimensions) <!-- req:fusion360-0223 -->
 - [x] Constraint inference while drawing (snap glyphs, auto-constrain) — inference engine (coincident/h/v/parallel/perpendicular/equal/concentric/midpoint/tangent, confidence + reason, apply on click) + glyph catalogue/placement <!-- req:fusion360-0224 -->
 - [ ] Constraint inference while drawing (snap glyphs, auto-constrain): remaining part — Remaining: in-canvas snap glyphs during drawing pending viewport interaction <!-- req:fusion360-0798 -->
-- [x] Constraint glyphs display, hover highlights constrained entities — `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke <!-- req:fusion360-0225 -->
+- [x] Constraint glyphs display, hover highlights constrained entities — shared evidence: `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke <!-- req:fusion360-0225 -->
 - [x] Show/delete constraints list per entity <!-- req:fusion360-0226 -->
 - [x] Constraint conflict highlighting (redundant vs conflicting states) <!-- req:fusion360-0227 -->
 - [ ] Relax mode: drag geometry through constraints with solver feedback <!-- req:fusion360-0228 -->
@@ -298,20 +299,20 @@
 ### Dimensions <!-- req:fusion360-0232 -->
 
 - [x] Linear dimension: horizontal, vertical, aligned <!-- req:fusion360-0233 -->
-- [x] Diameter dimension (circle/arc, radius/diameter toggle) — `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke <!-- req:fusion360-0234 -->
+- [x] Diameter dimension (circle/arc, radius/diameter toggle) — shared evidence: `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke <!-- req:fusion360-0234 -->
 - [x] Radius dimension <!-- req:fusion360-0235 -->
 - [x] Angle dimension (two lines, arc angle) <!-- req:fusion360-0236 -->
 - [x] Distance point-to-line, point-to-point dimensions <!-- req:fusion360-0237 -->
 - [x] Driven dimension (reference, in parentheses, updates with geometry) <!-- req:fusion360-0238 -->
 - [x] Driving dimension drives geometry; toggle driven ↔ driving <!-- req:fusion360-0239 -->
-- [x] Dimension value entry with expression/parameter reference (§9) — `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke <!-- req:fusion360-0240 -->
+- [x] Dimension value entry with expression/parameter reference (§9) — shared evidence: `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke <!-- req:fusion360-0240 -->
 - [x] Dimension entry supports units inline (25mm, 1in, fractions) <!-- req:fusion360-0241 -->
 - [ ] Dimension placement drag, leader orientation — placement/leader geometry engine (offset model, aligned/horizontal/radial); in-canvas drag handles pending <!-- req:fusion360-0242 -->
-- [x] Ordinate-style dimensions in sketch — `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke <!-- req:fusion360-0243 -->
-- [x] Show dimensions toggle per sketch — `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke <!-- req:fusion360-0244 -->
+- [x] Ordinate-style dimensions in sketch — shared evidence: `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke <!-- req:fusion360-0243 -->
+- [x] Show dimensions toggle per sketch — shared evidence: `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke <!-- req:fusion360-0244 -->
 - [ ] Edit dimension by double-click, live geometry update — Remaining: in-canvas double-click pending. Implemented part: panel dimension list expression edit writes constraint back live <!-- req:fusion360-0245 -->
-- [x] Dimension precision / trailing zeros follows document settings — `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke <!-- req:fusion360-0246 -->
-- [x] Auto-dimension: fully constrain sketch with generated dimensions — `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke <!-- req:fusion360-0247 -->
+- [x] Dimension precision / trailing zeros follows document settings — shared evidence: `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke <!-- req:fusion360-0246 -->
+- [x] Auto-dimension: fully constrain sketch with generated dimensions — shared evidence: `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke <!-- req:fusion360-0247 -->
 
 ### Solver behaviour <!-- req:fusion360-0248 -->
 
@@ -322,13 +323,13 @@
 - [x] Solver reports conflicting constraints with offending set named <!-- req:fusion360-0253 -->
 - [x] Solver diagnostics: DOF count, unconstrained entity list <!-- req:fusion360-0254 -->
 - [ ] Large sketches (500+ entities) stay interactive <!-- req:fusion360-0255 -->
-- [x] Sketch profiles detected automatically (closed regions highlighted) — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0256 -->
-- [x] Open profiles selectable for surface/thicken operations — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0257 -->
-- [x] Nested profiles (islands) handled as holes in extrusion — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0258 -->
-- [x] Self-intersecting profile detection with error location — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0259 -->
-- [x] Sketch health check: open ends, tiny entities, duplicate geometry — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0260 -->
+- [x] Sketch profiles detected automatically (closed regions highlighted) — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0256 -->
+- [x] Open profiles selectable for surface/thicken operations — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0257 -->
+- [x] Nested profiles (islands) handled as holes in extrusion — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0258 -->
+- [x] Self-intersecting profile detection with error location — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0259 -->
+- [x] Sketch health check: open ends, tiny entities, duplicate geometry — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0260 -->
 - [ ] Undo/redo inside sketch editing session — engine + `cad.sketch.history` (snapshot stack, drag coalescing, cap, redo invalidation), unit tests; canvas session wiring pending <!-- req:fusion360-0261 -->
-- [x] Sketch snaps: endpoint, midpoint, centre, intersection, grid, angle increments — `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0262 -->
+- [x] Sketch snaps: endpoint, midpoint, centre, intersection, grid, angle increments — shared evidence: `cad.sketch.*` + unit tests + cad-smoke <!-- req:fusion360-0262 -->
 - [ ] Inferencing lines: horizontal/vertical/tangent/perpendicular guides — Remaining: canvas guide rendering remains. Implemented part: engine: `inferenceGuides` horizontal/vertical/parallel/perpendicular/tangent within tolerance with snapped cursor, `cad.sketch.inference` <!-- req:fusion360-0263 -->
 - [ ] Dimension input boxes appear during geometry creation (type-to-size) <!-- req:fusion360-0264 -->
 
@@ -366,7 +367,8 @@
 - [x] Sweep: orientation control (perpendicular, parallel, fixed twist) — `orientation` on the sweep feature, station frames in `lib/cad/solid-sweep.ts` mirrored by kernel `sweep_stations` (perpendicular parallel-transports, parallel keeps world profile orientation, fixed-twist re-derives its reference per segment); `cad.solid.*` catalogue/resolution, toolbar twist+scale entry <!-- req:fusion360-0291 -->
 - [x] Sweep: twist angle along path, scale along path — `twistAngle` (total degrees about the tangent, by arc length, 5° stations) + `scaleEnd` (linear by arc length); kernel station-loft verified: 10×10 profile, twist 90°/360° over 40 mm = 3994.9 mm³ (ideal 4000), scaleEnd 2 over 30 mm = 7000 mm³ exact, parallel oblique = 4000, perpendicular oblique = 5000 <!-- req:fusion360-0292 -->
 - [x] Loft: multiple profiles (done, sections at heights, scale, ruled), guide rails, centreline — `guideRails` scale the profile by rail distance from the centreline relative to the first section (averaged, spread reported), `centreline` carries the profile origin, rail/centreline vertices between same-sketch sections become intermediate stations (`lib/cad/solid-loft.ts` mirrored by kernel `loft_stations`, `cad.loft.*`, guided toolbar entry); kernel-verified: r10 profile over 30 mm, rail bulging to 2× at mid-height = 27017.7 mm³ vs plain 9424.8, centreline bend preserves 9424.8 <!-- req:fusion360-0293 -->
-- [x] Loft: tangent/smooth condition at start/end profiles — `startCondition`/`endCondition` + magnitudes; tangent pins the end derivative to the section progression, smooth to the quadratic through three sections, realised as ghost stations inside the end profiles so the solid ends exactly at them; kernel-verified: taper tangent×2 = 4338.0 mm³ vs free 5497.8, smooth ghosts at the exact quadratic stations. Closed loft below stays open (horizontal sections would need oriented section planes) <!-- req:fusion360-0294 -->
+- [x] Loft: tangent/smooth condition at start/end profiles — `startCondition`/`endCondition` + magnitudes; tangent pins the end derivative to the section progression, smooth to the quadratic through three sections, realised as ghost stations inside the end profiles so the solid ends exactly at them <!-- req:fusion360-0294 -->
+- [ ] Loft: tangent/smooth condition at start/end profiles: remaining part — Remaining: kernel-verified: taper tangent×2 = 4338.0 mm³ vs free 5497.8, smooth ghosts at the exact quadratic stations. Closed loft below stays open <!-- req:fusion360-0822 -->
 - [ ] Loft: closed loft (wrap-around), ruled vs smooth surface <!-- req:fusion360-0295 -->
 - [x] Rib: profile to walls, thickness, direction, draft <!-- req:fusion360-0296 -->
 - [ ] Web: network of profiles, thickness, depth type (rib/web share the thickened-sheet mechanism; multi-profile network pending) <!-- req:fusion360-0297 -->
@@ -404,7 +406,8 @@
 - [x] Replace face with surface/plane <!-- req:fusion360-0322 -->
 - [ ] Delete face with heal (patch gap) — heal resolution engine `cad.dressUp.deleteFaceHeal`: extend neighbours to triple-plane intersections (chamfer triangle restores the corner point) or patch the boundary loop (planar/faceted fan, g1 tangent deviations), auto falls back with named reason, refusals named; kernel patch application + viewport face picking pending <!-- req:fusion360-0323 -->
 - [x] Split face by sketch/curve/plane <!-- req:fusion360-0324 -->
-- [x] Split body by plane, keep both sides option (face/sketch split open) <!-- req:fusion360-0325 -->
+- [x] Split body by plane, keep both sides option <!-- req:fusion360-0325 -->
+- [ ] Split body by plane, keep both sides option (face/sketch split open): remaining part — Remaining: face/sketch split open <!-- req:fusion360-0821 -->
 - [x] Combine: join, cut, intersect between bodies, keep-tool option — primitive tool body, keepTool compound <!-- req:fusion360-0326 -->
 - [ ] Combine: join, cut, intersect between bodies, keep-tool option: remaining part — Remaining: named second body pending multi-body <!-- req:fusion360-0805 -->
 - [ ] Boundary fill: enclosed volumes from surfaces/planes become solid (stitch closes a shell into a solid; planar-boundary engine `cad/boundary-fill.ts` + `cad.surface.boundaryFill*`: exact convex cell volume/centroid/faces, void subtraction, per-cell selection, overlap/redundancy/unbounded diagnostics, unit tests; curved surface boundaries + timeline feature pending) <!-- req:fusion360-0327 -->
@@ -917,61 +920,61 @@ no per-instance attribution.
 
 ## 16. Electronics Integration <!-- req:fusion360-0727 -->
 
-- [x] Linked PCB design: board outline from sketch/body face — unit tests + cad-smoke <!-- req:fusion360-0728 -->
-- [x] 3D PCB push to mechanical design (components as bodies) — unit tests + cad-smoke <!-- req:fusion360-0729 -->
-- [x] Mechanical keep-outs / enclosure fit check against PCB — unit tests + cad-smoke <!-- req:fusion360-0730 -->
-- [x] Pull mechanical changes back to board outline — unit tests + cad-smoke <!-- req:fusion360-0731 -->
-- [x] Component placement clearance vs enclosure walls — unit tests + cad-smoke <!-- req:fusion360-0732 -->
-- [x] Electronics cooling study handoff (§11) — unit tests + cad-smoke <!-- req:fusion360-0733 -->
-- [x] ECAD import: STEP of populated board, IDF/IDX exchange status — unit tests + cad-smoke <!-- req:fusion360-0734 -->
-- [x] Schematic/layout editing scope documented in-product (linked tool) — unit tests + cad-smoke <!-- req:fusion360-0735 -->
+- [x] Linked PCB design: board outline from sketch/body face — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0728 -->
+- [x] 3D PCB push to mechanical design (components as bodies) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0729 -->
+- [x] Mechanical keep-outs / enclosure fit check against PCB — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0730 -->
+- [x] Pull mechanical changes back to board outline — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0731 -->
+- [x] Component placement clearance vs enclosure walls — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0732 -->
+- [x] Electronics cooling study handoff (§11) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0733 -->
+- [x] ECAD import: STEP of populated board, IDF/IDX exchange status — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0734 -->
+- [x] Schematic/layout editing scope documented in-product (linked tool) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0735 -->
 
 ## 17. Customisation, Keyboard, API <!-- req:fusion360-0736 -->
 
-- [x] Toolbar customisation: pin/unpin commands per workspace (Dockflow titlebar contributions) — unit tests + cad-smoke <!-- req:fusion360-0737 -->
-- [x] Shortcut bar (S) command set customisation (§2) — unit tests + cad-smoke <!-- req:fusion360-0738 -->
-- [x] Marking-menu customisation per context — unit tests + cad-smoke <!-- req:fusion360-0739 -->
-- [x] Keyboard shortcuts: Fusion defaults (L line, C circle, E extrude, Q press-pull…) — unit tests + cad-smoke <!-- req:fusion360-0740 -->
-- [x] Rebindable shortcuts via Dockflow keybinding registry, conflict detection — unit tests + cad-smoke <!-- req:fusion360-0741 -->
-- [x] Mouse/navigation presets (Fusion, SolidWorks, Inventor, Tinkercad styles) — unit tests + cad-smoke <!-- req:fusion360-0742 -->
-- [x] Preferences: units, precision, graphics quality, autosave interval — unit tests + cad-smoke <!-- req:fusion360-0743 -->
-- [x] Preferences: default material/appearance, thread standard — unit tests + cad-smoke <!-- req:fusion360-0744 -->
-- [x] Preferences: sketch inference/snapping toggles and increments — unit tests + cad-smoke <!-- req:fusion360-0745 -->
-- [x] API: script console (Python-style) against design model, server-sandboxed — unit tests + cad-smoke <!-- req:fusion360-0746 -->
-- [x] API: add-in manifest, command registration in toolbar — unit tests + cad-smoke <!-- req:fusion360-0747 -->
-- [x] API: batch operations (export all configurations, regenerate CAM) — unit tests + cad-smoke <!-- req:fusion360-0748 -->
-- [x] Macro recording of modelling operations to script status — unit tests + cad-smoke <!-- req:fusion360-0749 -->
-- [x] Theme: viewport colours follow Dockflow theme stack; CAD colour overrides — unit tests + cad-smoke <!-- req:fusion360-0750 -->
-- [x] Workspace layouts persist per account (Dockflow layout system) — unit tests + cad-smoke <!-- req:fusion360-0751 -->
+- [x] Toolbar customisation: pin/unpin commands per workspace (Dockflow titlebar contributions) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0737 -->
+- [x] Shortcut bar (S) command set customisation (§2) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0738 -->
+- [x] Marking-menu customisation per context — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0739 -->
+- [x] Keyboard shortcuts: Fusion defaults (L line, C circle, E extrude, Q press-pull…) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0740 -->
+- [x] Rebindable shortcuts via Dockflow keybinding registry, conflict detection — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0741 -->
+- [x] Mouse/navigation presets (Fusion, SolidWorks, Inventor, Tinkercad styles) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0742 -->
+- [x] Preferences: units, precision, graphics quality, autosave interval — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0743 -->
+- [x] Preferences: default material/appearance, thread standard — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0744 -->
+- [x] Preferences: sketch inference/snapping toggles and increments — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0745 -->
+- [x] API: script console (Python-style) against design model, server-sandboxed — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0746 -->
+- [x] API: add-in manifest, command registration in toolbar — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0747 -->
+- [x] API: batch operations (export all configurations, regenerate CAM) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0748 -->
+- [x] Macro recording of modelling operations to script status — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0749 -->
+- [x] Theme: viewport colours follow Dockflow theme stack; CAD colour overrides — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0750 -->
+- [x] Workspace layouts persist per account (Dockflow layout system) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0751 -->
 
 ## 18. Accessibility <!-- req:fusion360-0752 -->
 
-- [x] Keyboard-only operation of every command (toolbar, dialogs, browser tree) — unit tests + cad-smoke <!-- req:fusion360-0753 -->
-- [x] Focus visible everywhere; logical tab order in feature dialogs — unit tests + cad-smoke <!-- req:fusion360-0754 -->
-- [x] Screen-reader announcements: feature created, recompute errors, solver state — unit tests + cad-smoke <!-- req:fusion360-0755 -->
-- [x] Browser tree and timeline exposed as accessible tree/list — unit tests + cad-smoke <!-- req:fusion360-0756 -->
-- [x] Dimension/parameter fields labelled with units for assistive tech — unit tests + cad-smoke <!-- req:fusion360-0757 -->
-- [x] Colour-independent state: fully-constrained, error, warning also icon/text — unit tests + cad-smoke <!-- req:fusion360-0758 -->
-- [x] High-contrast viewport theme; edge/face highlight contrast checked — unit tests + cad-smoke <!-- req:fusion360-0759 -->
-- [x] Reduced-motion: animation/turntable respect Dockflow motion setting — unit tests + cad-smoke <!-- req:fusion360-0760 -->
-- [x] Text scaling: UI honours Dockflow density/font settings — unit tests + cad-smoke <!-- req:fusion360-0761 -->
-- [x] Touch targets meet Dockflow minimum size in touch mode — unit tests + cad-smoke <!-- req:fusion360-0762 -->
-- [x] Colour-vision-safe palettes for simulation/draft/thickness colour maps — unit tests + cad-smoke <!-- req:fusion360-0763 -->
-- [x] Alt text / description field per design, component, render — unit tests + cad-smoke <!-- req:fusion360-0764 -->
+- [x] Keyboard-only operation of every command (toolbar, dialogs, browser tree) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0753 -->
+- [x] Focus visible everywhere; logical tab order in feature dialogs — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0754 -->
+- [x] Screen-reader announcements: feature created, recompute errors, solver state — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0755 -->
+- [x] Browser tree and timeline exposed as accessible tree/list — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0756 -->
+- [x] Dimension/parameter fields labelled with units for assistive tech — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0757 -->
+- [x] Colour-independent state: fully-constrained, error, warning also icon/text — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0758 -->
+- [x] High-contrast viewport theme; edge/face highlight contrast checked — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0759 -->
+- [x] Reduced-motion: animation/turntable respect Dockflow motion setting — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0760 -->
+- [x] Text scaling: UI honours Dockflow density/font settings — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0761 -->
+- [x] Touch targets meet Dockflow minimum size in touch mode — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0762 -->
+- [x] Colour-vision-safe palettes for simulation/draft/thickness colour maps — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0763 -->
+- [x] Alt text / description field per design, component, render — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0764 -->
 
 ## 19. Internationalisation (EN/CS/SK) <!-- req:fusion360-0765 -->
 
 - [ ] All CAD UI strings in i18next catalogues: EN complete <!-- req:fusion360-0766 -->
 - [ ] CS translation complete, reviewed terminology (sketch/feature/joint terms) <!-- req:fusion360-0767 -->
 - [ ] SK translation complete, reviewed terminology <!-- req:fusion360-0768 -->
-- [x] Units/number formats locale-aware (decimal comma CS/SK, unit symbols) — unit tests + cad-smoke <!-- req:fusion360-0769 -->
-- [x] Date/time formats in version history, comments, reports locale-aware — unit tests + cad-smoke <!-- req:fusion360-0770 -->
+- [x] Units/number formats locale-aware (decimal comma CS/SK, unit symbols) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0769 -->
+- [x] Date/time formats in version history, comments, reports locale-aware — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0770 -->
 - [ ] Drawing title blocks and standard notes localised per language <!-- req:fusion360-0771 -->
 - [ ] Material/tool library names localised where catalogue provides them <!-- req:fusion360-0772 -->
-- [x] Keyboard shortcut help localised; layout-independent key labels — unit tests + cad-smoke <!-- req:fusion360-0773 -->
-- [x] Error/diagnostic messages localised with parameter values intact — unit tests + cad-smoke <!-- req:fusion360-0774 -->
-- [x] Pluralisation rules correct for CS/SK counts (bodies, features, versions) — unit tests + cad-smoke <!-- req:fusion360-0775 -->
-- [x] Language switch live without design reload or data loss — unit tests + cad-smoke <!-- req:fusion360-0776 -->
+- [x] Keyboard shortcut help localised; layout-independent key labels — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0773 -->
+- [x] Error/diagnostic messages localised with parameter values intact — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0774 -->
+- [x] Pluralisation rules correct for CS/SK counts (bodies, features, versions) — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0775 -->
+- [x] Language switch live without design reload or data loss — shared evidence: unit tests + cad-smoke <!-- req:fusion360-0776 -->
 - [ ] Exported reports/setup sheets in chosen language <!-- req:fusion360-0777 -->
 
 ## 20. Verification <!-- req:fusion360-0778 -->

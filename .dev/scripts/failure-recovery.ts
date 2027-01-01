@@ -1,5 +1,5 @@
 /**
- * Failure recovery (.agents/plans/autonomy.md item 15): retry the step,
+ * Failure recovery (.agents/requirements/autonomy.md item 15): retry the step,
  * not the run. Classifies a failed step, decides whether another
  * attempt is allowed, and — when the budget is exhausted or the
  * failure is permanent — emits a dead-letter record with a reason.

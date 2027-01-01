@@ -1,5 +1,5 @@
 /**
- * Video slice 4 (.agents/plans/video-player.md §9.4): convert / record /
+ * Video slice 4 (.agents/requirements/video-player.md §9.4): convert / record /
  * stream-out as server jobs. Jobs survive panel close (server state of
  * record, queue of 2 encoder slots, progress + log tail + cancel);
  * they do not survive API restart (in-memory registry — persistence

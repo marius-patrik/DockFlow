@@ -1,6 +1,6 @@
 /**
  * `workbench.listKeyboardNavigation` resolved with the stock fallback
- * (.agents/plans/vscode-workbench-behaviour.md): Explorer type-ahead
+ * (.agents/requirements/vscode-workbench-behaviour.md): Explorer type-ahead
  * jumps (`simple`), jumps and marks (`highlight`), or filters
  * (`filter`). Junk/missing values resolve to `highlight`.
  */

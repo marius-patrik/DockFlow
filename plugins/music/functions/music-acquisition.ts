@@ -1,5 +1,5 @@
 /**
- * Music acquisition depth (slice 45, .agents/plans/music-acquisition.md):
+ * Music acquisition depth (slice 45, .agents/requirements/music-acquisition.md):
  * paste-link classification, rights attestation gate, safety guards
  * (size/quota, archive traversal + zip-bomb, no-exec probe), dedupe
  * decision, import-target choice, job state machine with

@@ -207,8 +207,7 @@ if (inSection('static')) await run('screenshots gate', ['bun', '.dev/scripts/scr
 // Merge-artefact gate (autonomy item 17): no conflict markers, fused
 // whats-new entries, or duplicate/invalid JSON from parallel merges.
 if (inSection('docs')) await run('merge artefacts', ['bun', '.dev/scripts/merge-artefacts.ts']);
-// Generated doc indexes (issue #1730): the .agents/plans,
-// requirements, decisions, skills and agents README index blocks
+// Generated doc indexes (issue #1730): the requirements, decisions, skills and agents README index blocks
 // match their directories + frontmatter; a hand-synced index drifts
 // (plans said 126, directory held 127). Dependency-free, so it
 // belongs to the docs shard; `bun run docs:index` regenerates.
@@ -263,8 +262,14 @@ if (inSection('docs'))
 // count/path history; counts derive, never restate (issue #1816).
 if (inSection('docs'))
   await run('requirements detail', ['bun', '.dev/scripts/requirements-detail.ts']);
-// Generated inventories: native commands, settings sections, and tRPC
-// namespaces defined exactly from their registries (issue #1817).
+// Requirements rows: every block and every table body line is an
+// enumerable row with a stable id and state, and the generated index
+// is current (issue #1814). Dependency-free.
+if (inSection('docs'))
+  await run('requirements rows', ['bun', '.dev/scripts/requirements-rows.ts', '--check']);
+// Generated inventories: native commands, settings sections, tRPC
+// namespaces and file-type sets defined exactly from their
+// registries, one enumerable row per entry (issue #1817).
 if (inSection('docs'))
   await run('requirements inventories', ['bun', '.dev/scripts/requirements-inventories.ts']);
 // Live work + plans coverage: every open issue has a row, every plan

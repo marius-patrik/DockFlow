@@ -19,7 +19,7 @@ import { requireDb } from './require-db';
 
 /**
  * Music library residency depth (slice 44, contract
- * .agents/plans/music-residency-depth.md): client-device folder
+ * .agents/requirements/music-residency-depth.md): client-device folder
  * manifest sync, per-device source registry, recovery actions and
  * copy/move + delete-copy plans. Owner-scoped; absolute client
  * paths are refused, removed files are marked missing, never

@@ -1,6 +1,8 @@
 import type { RouterOutputs } from '@dockflow/lib/trpc';
 import { z } from 'zod';
 
+export { PDF_SHORTCUTS, type PdfShortcutAction, pdfShortcutAction } from './pdf-shortcuts';
+
 export type PdfSource =
   | { kind: 'path'; path: string }
   | { kind: 'url'; url: string }

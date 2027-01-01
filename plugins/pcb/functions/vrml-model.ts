@@ -1,5 +1,5 @@
 /**
- * VRML97 (.wrl) model parser (PCB slice 41, .agents/plans/kicad-view3d-models.md).
+ * VRML97 (.wrl) model parser (PCB slice 41, .agents/requirements/kicad-view3d-models.md).
  * Transform/Shape/Material with IndexedFaceSet, Box, Sphere, Cylinder and
  * Cone geometry, tessellated server-side into ModelMeshes. KiCad .wrl
  * convention is millimetres, y-up; converted to z-up model space

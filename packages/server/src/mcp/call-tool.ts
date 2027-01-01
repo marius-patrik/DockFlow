@@ -122,7 +122,7 @@ export async function callDockflowTool(
     const userId = ctx.session?.user.id;
     if (!userId) return { ok: false, error: 'Sign in required' };
     // Destructive/secret MCP tools are host access, confirmation or
-    // not (.agents/plans/host-access.md).
+    // not (.agents/requirements/host-access.md).
     if (!(await hasHostAccess(userId))) {
       return { ok: false, error: 'Host access required for gated MCP tools' };
     }

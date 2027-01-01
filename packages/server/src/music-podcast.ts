@@ -23,7 +23,7 @@ import { requireTupleCursor } from './require-keyset-cursor';
 import { sortedKeysetPage } from './sorted-keyset-page';
 
 /**
- * Music slice 9: podcasts (.agents/plans/music-app.md). Subscribe by RSS/Atom
+ * Music slice 9: podcasts (.agents/requirements/music-app.md). Subscribe by RSS/Atom
  * feed URL or Apple directory search, episode sync on refresh, resume
  * position + played state, timestamped bookmarks, OPML import/export.
  * Episode audio streams through a same-origin proxy with Range forwarding

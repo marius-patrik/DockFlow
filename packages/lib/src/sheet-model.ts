@@ -1,6 +1,6 @@
 /**
  * Sheet workbook model: the Univer snapshot subset Dockflow persists and
- * exchanges with the server (.agents/plans/sheet-app.md). The server owns
+ * exchanges with the server (.agents/requirements/sheet-app.md). The server owns
  * calculation and xlsx conversion; the client renders this with Univer.
  */
 

@@ -116,21 +116,21 @@ live verification is sign-in working on the desktop client.
 - Decisions: [ADR-0004 Better Auth](../decisions/0004-better-auth.md), <!-- req:auth-0027 -->
   [ADR-0018 GitHub OAuth only](../decisions/0018-github-gh-device-flow.md),
   [ADR-0015 keychain crypto](../decisions/0015-keychain-client-crypto-virtual-authenticator.md)
-- Plans: [login-2fa](../requirements/login-2fa.md), <!-- req:auth-0028 -->
+- Contracts: [login-2fa](../requirements/login-2fa.md), <!-- req:auth-0028 -->
   [passkeys](passkeys.md),
-  [host-access](../plans/host-access.md),
-  [github-without-gh-cli](../plans/github-without-gh-cli.md),
-  [remote-server-login](../plans/remote-server-login.md)
+  [host-access](host-access.md),
+  [github-without-gh-cli](github-without-gh-cli.md),
+  [remote-server-login](remote-server-login.md)
 - Requirements: [github.md](github.md) <!-- req:auth-0029 -->
 - Sibling contracts: [security.md](security.md), <!-- req:auth-0030 -->
   [data-server-api.md](data-server-api.md)
 
 ## Plan-converted requirements (2026-12-30) <!-- req:auth-0031 -->
 
-Converted from `.agents/plans/host-access.md`, <!-- req:auth-0032 -->
-`.agents/plans/oauth-grants.md` (implemented 2026-12-30; issue #1036
+Converted from former plan `host-access.md`, <!-- req:auth-0032 -->
+`.agents/requirements/oauth-grants.md` (implemented 2026-12-30; issue #1036
 still open in the inventory — reconcile/close in step 3) and the
-sign-up/server-config part of `.agents/plans/remote-server-login.md`
+sign-up/server-config part of `.agents/requirements/remote-server-login.md`
 (full contract in [remote.md](remote.md)).
 
 ### Host access flag <!-- req:auth-0033 -->

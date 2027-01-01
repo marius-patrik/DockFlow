@@ -7,7 +7,7 @@ updated: 2026-12-30
 
 # Multipackage workspace <!-- req:multipackage-0002 -->
 
-Converted 2026-12-30 from `.agents/plans/multipackage-workspace.md` <!-- req:multipackage-0003 -->
+Converted 2026-12-30 from former plan `multipackage-workspace.md` <!-- req:multipackage-0003 -->
 (issue #319, programme; extract-package constituents #1045, #1046,
 #1048, #1050-#1067). Plugin runtime/lifecycle/cooperation contract:
 [cordis.md](cordis.md) (issue #570).

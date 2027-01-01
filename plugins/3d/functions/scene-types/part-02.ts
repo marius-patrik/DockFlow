@@ -337,7 +337,7 @@ export interface BlenderPhysicsWorld {
 
 /** Rigging & armature (slice 30, §12): bones, collections, pose
  * library, bone constraints and skin bindings evaluated by
- * armature.ts; contract .agents/plans/blender-armature.md. Weights
+ * armature.ts; contract .agents/requirements/blender-armature.md. Weights
  * live in mesh vertex groups named after deform bones. */
 export type BlenderArmatureDisplay = 'octahedral' | 'stick' | 'bBone' | 'envelope' | 'wire';
 export type BlenderBoneConstraintType =
@@ -581,7 +581,7 @@ export interface BlenderAsset {
 
 /** Animation (slice 31, §13): actions/F-curves/drivers/NLA/markers/
  * shape keys evaluated by animation.ts; contract
- * .agents/plans/blender-animation.md. */
+ * .agents/requirements/blender-animation.md. */
 export type BlenderKeyframeType = 'keyframe' | 'breakdown' | 'extreme' | 'jitter' | 'movingHold';
 export type BlenderInterpolation = 'constant' | 'linear' | 'bezier';
 export type BlenderEasing =

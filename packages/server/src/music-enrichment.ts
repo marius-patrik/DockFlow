@@ -27,7 +27,7 @@ import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 
 /**
- * Music slice 16: artist/album enrichment (.agents/plans/music-app.md).
+ * Music slice 16: artist/album enrichment (.agents/requirements/music-app.md).
  * Artist pages (bio + image via Wikidata/Wikipedia, discography
  * completeness and missing albums vs MusicBrainz release groups,
  * related artists from MusicBrainz relations plus the local similar

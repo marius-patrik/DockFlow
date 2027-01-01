@@ -1,6 +1,6 @@
 /**
  * Music library sources & ingestion (slice 39,
- * .agents/plans/music-library-sources.md): source catalogue, ingest
+ * .agents/requirements/music-library-sources.md): source catalogue, ingest
  * classification, incremental scan diff, watch-event coalescing,
  * scan progress, chunked-upload planning, remote mirror config
  * validation and shared-library access. Pure; server procedures in

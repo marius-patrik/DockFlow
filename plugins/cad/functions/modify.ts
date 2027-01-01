@@ -1,6 +1,6 @@
 /**
  * Draft / combine / move / align depth engine (Fusion parity §4,
- * slice 31; contract .agents/plans/cad-draft-combine.md). Pure
+ * slice 31; contract .agents/requirements/cad-draft-combine.md). Pure
  * catalogue + resolution shared by the panel, the cad.modify.*
  * procedures (auto-MCP) and tests; the OCCT kernel re-derives
  * geometry from the same fields. Units mm/degrees. Junk-tolerant.

@@ -1,6 +1,6 @@
 # Rebase ONE PR branch onto its base + formatted, bot-pushed,
 # on manual dispatch only.
-# Contract: .agents/plans/ci-up-to-date-branches.md
+# Contract: .agents/requirements/ci-up-to-date-branches.md
 #
 # No push trigger (root fix 2027-01-01): the old sweep rebased
 # every open PR on every dev/main push. Bot pushes use

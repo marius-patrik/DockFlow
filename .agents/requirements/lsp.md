@@ -8,7 +8,7 @@ updated: 2026-12-30
 # LSP — language intelligence for editor and agents <!-- req:lsp-0002 -->
 
 Step 2 of the plans conversion (2026-12-30, base `origin/dev` <!-- req:lsp-0003 -->
-`e27992a78`): the exact requirements from `.agents/plans/lsp.md`,
+`e27992a78`): the exact requirements from `.agents/requirements/lsp.md`,
 deduplicated against [`editor.md`](editor.md) and
 [`problems.md`](problems.md), which keep their panel contracts and
 link here for the host contract. The plan file is unchanged by this

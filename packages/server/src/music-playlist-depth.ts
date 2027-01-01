@@ -26,7 +26,7 @@ import { requireDb } from './require-db';
 
 /**
  * Playlist depth procedures (slice 37,
- * .agents/plans/music-playlist-depth.md): playlist page, folders,
+ * .agents/requirements/music-playlist-depth.md): playlist page, folders,
  * description/cover/pin/visibility, add-selection, multi-select
  * remove/move, sort with undo, enhance, radio, trash/restore/purge,
  * version history, collaborators with editor access. All

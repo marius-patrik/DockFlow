@@ -70,3 +70,49 @@ No schema change, no new dependency. <!-- req:music-lyrics-depth-0016 -->
 Lyrics sources are embedded/sidecar first, then LRCLIB; Genius <!-- req:music-lyrics-depth-0018 -->
 lyrics body is not fetched (terms). Romanisation covers Cyrillic,
 Greek and Latin diacritic folding; CJK is stated as unchanged.
+
+## Preserved contract detail (former plan: music-lyrics-depth.md; disposition: preserved) <!-- req:music-lyrics-depth-0019 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:music-lyrics-depth-0020 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for closing the Lyrics section of `.agents/requirements/music.md`. <!-- req:music-lyrics-depth-0021 -->
+Existing foundations stay: LRCLIB synced/plain fetch with manual
+
+`activeLyricIndex` in `plugins/music/functions/music-library.ts`), embedded-lyrics <!-- req:music-lyrics-depth-0022 -->
+metadata field (slice 29).
+
+### Engine — `plugins/music/functions/music-lyrics-depth.ts` (pure) <!-- req:music-lyrics-depth-0023 -->
+
+  plain-text fallback lines, junk tolerated. Returns metadata, <!-- req:music-lyrics-depth-0024 -->
+  timed lines with per-word timings, plain lines, `synced` /
+  `wordSynced` flags.
+
+- `romaniseLyrics(text)` + `lyricsScript(text)`: Cyrillic and <!-- req:music-lyrics-depth-0025 -->
+  Greek transliteration tables, diacritic folding for Latin,
+  script detection so the toggle only offers itself when it
+  changes something; CJK stated as unchanged (no fake reading).
+
+  `planLyricsSave({target, lines, plain, trackFileName})`:
+  editing save plan — sidecar `.lrc` file name + content, or
+  embedded tag field + content, with validation (monotonic
+  stamps, non-empty) and an undo note. Writing itself goes
+  through the existing tag writer / file paths; the plan is the
+  contract, never a silent write.
+
+### Server — `packages/server/src/music-lyrics-depth.ts` (auto-MCP) <!-- req:music-lyrics-depth-0026 -->
+
+- `music.parseLyrics` — enhanced parse of pasted/fetched text. <!-- req:music-lyrics-depth-0027 -->
+- `music.embeddedLyrics` — extract from a tag record. <!-- req:music-lyrics-depth-0028 -->
+- `music.sidecarLyrics` — validate + parse a sidecar file. <!-- req:music-lyrics-depth-0029 -->
+- `music.alignLyricsTranslation` — side-by-side pairing. <!-- req:music-lyrics-depth-0030 -->
+- `music.romaniseLyrics` — transliteration + script verdict. <!-- req:music-lyrics-depth-0031 -->
+- `music.lyricsAvailability` — badge verdict for track rows. <!-- req:music-lyrics-depth-0032 -->
+- `music.shareLyricSnippet` — snippet card text. <!-- req:music-lyrics-depth-0033 -->
+- `music.planLyricsSave` — tag/sidecar save plan. <!-- req:music-lyrics-depth-0034 -->
+
+No schema change, no new dependency. Vocal reduction / stem <!-- req:music-lyrics-depth-0035 -->
+separation and mini-player lyrics stay open (server model /
+shell-level player decisions), stated not faked.

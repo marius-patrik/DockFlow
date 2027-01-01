@@ -1,6 +1,6 @@
 # ADR-0030: Context bus + create-PR loop
 
-Status: Accepted 2026-12-27. Contract: `.agents/plans/context-bus.md`.
+Status: Accepted 2026-12-27. Contract: `.agents/requirements/context-bus.md`.
 
 ## Decision
 

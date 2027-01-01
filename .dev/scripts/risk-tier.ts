@@ -1,5 +1,5 @@
 /**
- * Risk-tier classifier (.agents/plans/autonomy.md): deterministic routing of
+ * Risk-tier classifier (.agents/requirements/autonomy.md): deterministic routing of
  * a change to its human gate. Tier 0 auto-merge, 1 agent review + skim,
  * 2 human deep review, 3 human-only decision (agent drafts).
  *

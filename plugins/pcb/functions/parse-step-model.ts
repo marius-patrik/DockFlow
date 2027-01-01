@@ -1,6 +1,6 @@
 /**
  * STEP (ISO 10303-21, AP203/AP214 subset) model parser + faceted export
- * (PCB slice 41, .agents/plans/kicad-view3d-models.md). Parses polygonal
+ * (PCB slice 41, .agents/requirements/kicad-view3d-models.md). Parses polygonal
  * face bounds (POLY_LOOP, EDGE_LOOP) into triangulated ModelMeshes,
  * server-side; curved-surface faces without a polygonal bound are
  * reported in diagnostics, never silently dropped. Corrupt input yields

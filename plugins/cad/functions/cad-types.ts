@@ -1,5 +1,5 @@
 /**
- * CAD design document contract (.agents/plans/fusion360-editor.md).
+ * CAD design document contract (.agents/requirements/fusion360-editor.md).
  * Import-free and server-safe: the document is a feature program —
  * sketches + extrudes — recomputed by the OCCT kernel server-side.
  * Units are millimetres.

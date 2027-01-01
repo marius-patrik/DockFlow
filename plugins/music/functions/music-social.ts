@@ -1,5 +1,5 @@
 /**
- * Music slice 17: social & sharing pure logic (.agents/plans/music-app.md).
+ * Music slice 17: social & sharing pure logic (.agents/requirements/music-app.md).
  * Share-link build/parse with start-at timestamps, privacy settings,
  * share visibility decisions (revoked/expired/blocked), activity-feed
  * assembly respecting per-surface privacy, top-artist aggregation and

@@ -1,5 +1,5 @@
 /**
- * Illustrator scene model (.agents/plans/illustrator-editor.md §2, slice 1).
+ * Illustrator scene model (.agents/requirements/illustrator-editor.md §2, slice 1).
  * Shared client/server: server owns geometry ops, client renders.
  * Coordinates are points, y-down, one shared canvas; artboards frame it.
  */

@@ -1,5 +1,5 @@
 /**
- * First-use coach marks (UX phase 17, .agents/plans/ux-phase17.md).
+ * First-use coach marks (UX phase 17, .agents/requirements/ux-phase17.md).
  * Anchors are shell-element ids every profile places as data, so no
  * profile gets a special case; a mark whose element is absent from
  * the current layout is skipped, not marked seen.

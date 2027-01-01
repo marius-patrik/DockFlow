@@ -4,7 +4,7 @@ import type { CadVec3 } from './viewport-types';
 
 /**
  * CAD viewport interaction depth (Fusion parity §2 remainder, slice 35;
- * contract .agents/plans/cad-viewport-interaction.md): close-design prompt,
+ * contract .agents/requirements/cad-viewport-interaction.md): close-design prompt,
  * exploded view, lasso/paint selection, hover pre-highlight + tooltip,
  * curvature/zebra/undercut inspection, browser tree + tree ops, marking
  * menu / shortcut bar / command search over the §17 catalogue, and the

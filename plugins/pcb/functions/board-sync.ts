@@ -1,6 +1,6 @@
 /**
  * Schematic ↔ board synchronisation (slice 31, contract
- * .agents/plans/kicad-board-sync.md): forward annotation with options and
+ * .agents/requirements/kicad-board-sync.md): forward annotation with options and
  * a change-report preview, back-annotation, and cross-probing lookups.
  * Pure functions over the schematic/board models; the panel and the
  * `kicad.boardSync.*` procedures share this engine.

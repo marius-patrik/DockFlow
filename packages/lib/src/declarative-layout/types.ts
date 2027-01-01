@@ -2,7 +2,7 @@
  * Declarative layout document (row 134, slice 1): composition as data.
  * The app ships elements + a renderer; layout.json declares the tree.
  * Structure only — runtime state and settings values stay in their layers.
- * Contract: .agents/plans/declarative-layout.md
+ * Contract: .agents/requirements/declarative-layout.md
  */
 
 export type JsonValue =

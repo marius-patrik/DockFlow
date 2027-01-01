@@ -6,7 +6,11 @@
  *   - [ ] <behaviour> — Remaining: <open clause>. Implemented part: <subset>
  *
  * A checked row therefore never carries a remainder clause ("X remains",
- * "Y pending", "partial: …", "status-only" for a non-status behaviour):
+ * "Remaining: …", "Y pending", "partial: …", "box stays open", "not
+ * verified" / "unverified", "status-only" for a non-status behaviour),
+ * anywhere in its full block: a row is its checkbox line plus every
+ * indented continuation line, so a remainder parked on a wrapped line
+ * counts exactly as one on the first line:
  * the remainder is split into its own open row titled
  * "<behaviour>: remaining part", preserving the remainder text verbatim.
  * An open row whose annotation describes an implemented subset must name
@@ -37,7 +41,13 @@ const ROW = /^(\s*)- \[([ x])\] (.*)$/;
 
 /** Phrases that name unfinished work, as opposed to domain nouns. */
 const REMAINDER_PATTERNS: RegExp[] = [
+  /\bRemaining:/,
   /\bremains?\b(?!ing)/i,
+  /\bbox stays open\b/i,
+  /\bnot (live-)?verified\b/i,
+  /\bunverified\b/i,
+  /\bnot run\b/i,
+  /\bawaits?\b/i,
   /\bpartial\s*[:—]/i,
   /;\s*partial\b/i,
   /\bpending\b(?!\s+(review|index|claim|state|retries|invitations?|accounts?|items?|requests?|age|depth|review))/i,
@@ -46,7 +56,7 @@ const REMAINDER_PATTERNS: RegExp[] = [
   /\bbox held for\b/i,
   /\bheld for\b/i,
   /\bawaiting\b/i,
-  /\brides (the|§)/i,
+  /\brides §/i,
   /\bhost remainder\b/i,
   /\bfollow-up\b/i,
   /\bdecision (is )?pending\b/i,
@@ -56,29 +66,79 @@ const REMAINDER_PATTERNS: RegExp[] = [
   /\bguidance-only\b/i,
   /\bnot (implemented|wired|supported|faked)\b/i,
   /\bTODO\b/,
+  // Sheet/slide shorthand: "(sheet.cut moves range; objects open)" —
+  // a parenthetical clause ending in bare "open" names the unbuilt
+  // part of a checked row (issue #1773 sheet checked-open rows).
+  /(?:^|;)\s*[^;()]*\bopen\s*(?:\)|$)/i,
+  /\([^()]*\bopen\)/i,
+  /;\s*[^;()]*\bopen\s+—/i,
+  /\bno [^;()]*\byet\b/i,
+  // Same shorthand with a named home: "; theme recolouring open in
+  // Themes & Styles)", "; SmartArt open §16)".
+  /;\s*[^;()]*\bopen\s+(?:in\s+[^;()]+|§\s*\d+)\s*\)/i,
+  /\b(?:below|box|row|clause|part)\s+stays open\b/i,
+  /\bdoes(?: not|n't) exist yet\b/i,
+  /\bnot tested live\b/i,
+  /\bpartial implementation\b/i,
+  // Deferred/later as a parenthetical remainder, not lazy loading or
+  // move-earlier/later behaviour.
+  /;\s*[^;()]*\b(?:deferred|later)\s*\)/i,
+  /\bvia [^;()]*\blater\s*\)/i,
 ];
 
 /** Noun uses that are behaviour, not hedges: "partial index", "pending review". */
 function stripNounUses(text: string): string {
-  return text
-    .replace(
-      /\bpartial (unique|index|indexes|selection|length|clone|claim|undelivered|pending)\b/gi,
-      '',
-    )
-    .replace(/\bstatus='pending'/gi, '')
-    .replace(/\b(PENDING|ACTIVE)\b/g, '')
-    .replace(/\boldest-pending\b/gi, '')
-    .replace(/\bpending (review|invitations?|accounts?)\b/gi, '')
-    .replace(/\btime remaining\b/gi, '')
-    .replace(/\bremaining (time|units?|timestamp-ordered)\b/gi, '')
-    .replace(/\bshape remains live\b/gi, '')
-    .replace(/\bremains? live\b/gi, '');
+  return (
+    text
+      .replace(
+        /\bpartial (unique|index|indexes|selection|length|clone|claim|undelivered|pending)\b/gi,
+        '',
+      )
+      .replace(/\bstatus='pending'/gi, '')
+      .replace(/\b(PENDING|ACTIVE)\b/g, '')
+      .replace(/\boldest-pending\b/gi, '')
+      .replace(/\bpending (review|invitations?|accounts?)\b/gi, '')
+      .replace(/\btime remaining\b/gi, '')
+      .replace(/\bremaining (time|units?|timestamp-ordered)\b/gi, '')
+      .replace(/\bshape remains live\b/gi, '')
+      .replace(/\bremains? live\b/gi, '')
+      .replace(/\bremains? (possible|the fallback)\b/gi, '')
+      .replace(/\bicon remains\b/gi, '')
+      // Historical slice references ("TODO row 47 slice: …") name where
+      // work came from, not work still owed.
+      .replace(/\bTODO rows? [\d/]+\b/gi, '')
+      // Identifier / enum / noun uses of pending: `assistant.pending`,
+      // `wakeStatus pending/due/missed`, pending sweep/labels, invites pending.
+      .replace(/\.pending\b/gi, '')
+      .replace(/\bpending\/(due|missed|none)\b/gi, '')
+      .replace(/\bpending (sweep|labels?)\b/gi, '')
+      .replace(/\binvites pending\b/gi, '')
+      .replace(/\bpending-conflict\b/gi, '')
+      // "no raw `type="number"` remains in CAD" states a zero count.
+      .replace(/\bno raw [^.;]*?\bremains\b/gi, '')
+      // "opens a follow-up issue" is behaviour, not deferred work.
+      .replace(/\bfollow-up issue\b/gi, '')
+      // "on panel open" / "advanced open" name a moment/section.
+      .replace(/\bon panel open\b/gi, '')
+      .replace(/\bon open\b/gi, '')
+      .replace(/\bhas no method yet\b/gi, '')
+      .replace(/\bno money columns yet\b/gi, '')
+      .replace(/nothing here yet/gi, '')
+      .replace(/\bvideo open —/gi, '')
+      .replace(/\bquick-open\b/gi, '')
+      .replace(/\badvanced open\b/gi, '')
+  );
 }
 
 export function hasRemainderClause(text: string): boolean {
   const cleaned = stripNounUses(text);
   return REMAINDER_PATTERNS.some((pattern) => pattern.test(cleaned));
 }
+
+/** Remainder patterns other than the status-surface ones. */
+const NON_STATUS_REMAINDER_PATTERNS = REMAINDER_PATTERNS.filter(
+  (pattern) => !/status-only|guidance-only/.test(pattern.source),
+);
 
 /** Annotation text after the ` — ` separator, or a trailing `(slice …)` group. */
 export function rowAnnotation(text: string): string {
@@ -111,27 +171,80 @@ export function hasImplementedSubset(text: string): boolean {
   return SUBSET_PATTERNS.some((pattern) => pattern.test(annotation));
 }
 
+export interface RowBlock {
+  /** 0-based index of the checkbox line. */
+  start: number;
+  /** 0-based index one past the last line of the block. */
+  end: number;
+  indent: string;
+  checked: boolean;
+  /** Checkbox-line body, id carrier stripped. */
+  body: string;
+  /** Whole block text (checkbox body + continuations), space-joined. */
+  text: string;
+}
+
+/**
+ * Enumerate checkbox row blocks: a checkbox line plus its indented
+ * continuation lines. A blank line, a heading, or the next checkbox
+ * (nested checkboxes are their own rows) ends the block.
+ */
+export function rowBlocks(lines: string[]): RowBlock[] {
+  const blocks: RowBlock[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const match = (lines[i] ?? '').match(ROW);
+    if (!match) continue;
+    const indent = match[1] ?? '';
+    let end = i + 1;
+    while (end < lines.length) {
+      const line = lines[end] ?? '';
+      if (line.trim() === '' || ROW.test(line)) break;
+      const lineIndent = line.length - line.trimStart().length;
+      if (lineIndent <= indent.length) break;
+      end++;
+    }
+    const body = (match[3] ?? '').replace(/\s*<!-- req:[a-z0-9-]+ -->\s*$/, '');
+    const text = [body, ...lines.slice(i + 1, end).map((line) => line.trim())]
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    blocks.push({ start: i, end, indent, checked: match[2] === 'x', body, text });
+    i = end - 1;
+  }
+  return blocks;
+}
+
 export function stateFindings(file: string, text: string): StateFinding[] {
   const findings: StateFinding[] = [];
-  text.split('\n').forEach((line, index) => {
-    const match = line.match(ROW);
-    if (!match) return;
-    const checked = match[2] === 'x';
-    const body = (match[3] ?? '').replace(/\s*<!-- req:[a-z0-9-]+ -->\s*$/, '');
-    if (checked && hasRemainderClause(body) && !isStatusBehaviour(body)) {
-      findings.push({ file, line: index + 1, kind: 'checked-remainder', text: body });
+  for (const block of rowBlocks(text.split('\n'))) {
+    if (block.checked && hasRemainderClause(block.text) && !isStatusBehaviour(block.text)) {
+      findings.push({
+        file,
+        line: block.start + 1,
+        kind: 'checked-remainder',
+        text: block.text,
+      });
     }
-    if (!checked && hasImplementedSubset(body) && !/\bRemaining:/.test(body)) {
-      findings.push({ file, line: index + 1, kind: 'open-unlabelled-subset', text: body });
+    if (!block.checked && hasImplementedSubset(block.text) && !/\bRemaining:/.test(block.text)) {
+      findings.push({
+        file,
+        line: block.start + 1,
+        kind: 'open-unlabelled-subset',
+        text: block.text,
+      });
     }
-  });
+  }
   return findings;
 }
 
-/** A row whose behaviour is itself a status surface may say status-only. */
+/** A row whose behaviour is itself a status surface may say
+ * status-only — that phrase alone. Any other remainder clause in the
+ * block still counts, however the head is worded. */
 function isStatusBehaviour(text: string): boolean {
   const head = rowHead(text).toLowerCase();
-  return /\bstatus\b/.test(head) && !hasRemainderClause(rowHead(text));
+  if (!/\bstatus\b/.test(head)) return false;
+  const cleaned = stripNounUses(text);
+  return !NON_STATUS_REMAINDER_PATTERNS.some((pattern) => pattern.test(cleaned));
 }
 
 /** Split on semicolons that are not inside backticks. */
@@ -199,11 +312,11 @@ export function partitionRemainder(body: string): { kept: string; remainder: str
 
   // Parenthetical groups carrying a remainder clause.
   text = text.replace(/\(([^()]*)\)/g, (whole, inner: string) => {
-    if (!hasRemainderClause(inner)) return whole;
+    if (!hasRemainderClause(`(${inner})`)) return whole;
     const parts = splitClauses(inner);
-    const keptParts = parts.filter((part) => !hasRemainderClause(part));
+    const keptParts = parts.filter((part) => !hasRemainderClause(`; ${part})`));
     for (const part of parts) {
-      if (hasRemainderClause(part)) remainder.push(cleanClause(part));
+      if (hasRemainderClause(`; ${part})`)) remainder.push(cleanClause(part));
     }
     if (keptParts.length === 0) return '';
     return `(${keptParts.map(cleanClause).join('; ')})`;
@@ -266,9 +379,51 @@ export function partitionRemainder(body: string): { kept: string; remainder: str
   };
 }
 
-/** Reconcile one checklist file; returns the new text. Idempotent. */
+/**
+ * Reconcile one checklist file; returns the new text. Idempotent.
+ *
+ * Single-line rows split as described above. A multi-line block cannot
+ * be partitioned clause-by-clause without mangling its wrapped prose,
+ * so a checked block carrying a remainder is unchecked whole — the
+ * honest state — and an open block describing an implemented subset
+ * without a `Remaining:` label gains one as a continuation line.
+ * Hand-cleaning a block (deleting a remainder a later evidence line
+ * superseded, or splitting it into its own row) is always preferred;
+ * this is the fail-honest fallback, never a silent pass.
+ */
 export function reconcileChecklist(text: string): string {
   const lines = text.split('\n');
+  const blocks = new Map(rowBlocks(lines).map((block) => [block.start, block]));
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const block = blocks.get(i);
+    if (!block) {
+      out.push(lines[i] ?? '');
+      continue;
+    }
+    if (block.end - block.start === 1) {
+      out.push(...reconcileSingleLine(lines, block));
+      continue;
+    }
+    const blockLines = lines.slice(block.start, block.end);
+    const needsRemaining = hasImplementedSubset(block.text) && !/\bRemaining:/.test(block.text);
+    if (block.checked && hasRemainderClause(block.text) && !isStatusBehaviour(block.text)) {
+      out.push((blockLines[0] ?? '').replace('- [x]', '- [ ]'), ...blockLines.slice(1));
+      if (needsRemaining) out.push(`${block.indent}  Remaining: ${GENERIC_REMAINDER}.`);
+    } else if (!block.checked && needsRemaining) {
+      out.push(...blockLines, `${block.indent}  Remaining: ${GENERIC_REMAINDER}.`);
+    } else {
+      out.push(...blockLines);
+    }
+    i = block.end - 1;
+  }
+  return out.join('\n');
+}
+
+const GENERIC_REMAINDER =
+  'the clauses of this row not covered by the implemented part, verified end to end';
+
+function reconcileSingleLine(lines: string[], block: RowBlock): string[] {
   const out: string[] = [];
   const existingTitles = new Set(
     lines
@@ -277,7 +432,7 @@ export function reconcileChecklist(text: string): string {
       .map((body) => rowHead(body).toLowerCase()),
   );
 
-  for (const line of lines) {
+  for (const line of [lines[block.start] ?? '']) {
     const match = line.match(ROW);
     if (!match) {
       out.push(line);
@@ -329,7 +484,7 @@ export function reconcileChecklist(text: string): string {
 
     out.push(line);
   }
-  return out.join('\n');
+  return out;
 }
 
 if (import.meta.main) {

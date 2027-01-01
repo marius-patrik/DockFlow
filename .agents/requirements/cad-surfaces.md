@@ -142,3 +142,111 @@ parameters (size / distance inputs, orientation / edge-condition /
 direction-type / keep-side / extension-type selects), add-feature,
 resolved readout + warnings, analysis readouts. EN/CS/SK
 `cadSurface.*` / `cadSurfaces.*`.
+
+## Preserved contract detail (former plan: cad-surfaces.md; disposition: preserved) <!-- req:cad-surfaces-0026 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:cad-surfaces-0027 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### CAD surfaces: creation + boundary editing (parity §5, slice 32) <!-- req:cad-surfaces-0028 -->
+
+Contract for the Fusion 360 §5 boxes: sweep surface with rails, patch <!-- req:cad-surfaces-0029 -->
+with tangent/curvature edge conditions, patch with internal guides,
+ruled surface direction types, trim, untrim, extend. No new
+dependencies; the OCCT kernel (`packages/server/src/cad/kernel.py`) stays the geometry
+authority and `packages/client/src/lib/cad/surfaces.ts` is the pure catalogue /
+resolution engine shared by panel, server procedures (auto-MCP) and
+tests. Based on `dev` (slice 31 has no branch/scope in the repo yet —
+TODO18 still reads "31 next"; this slice touches no §4 bodies boxes).
+
+### Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid) <!-- req:cad-surfaces-0030 -->
+
+New feature kinds (append-only): <!-- req:cad-surfaces-0031 -->
+
+- `sweepSurface`: open `profile` polyline (or `sketchId` profile <!-- req:cad-surfaces-0032 -->
+  entities in order), `path` polyline, `rails[]` polylines,
+  `orientation: tangent | fixed`, `operation`. A rail pins the
+  profile end (first rail) / start (second rail) at every path
+  station: section points blend linearly between the path point and
+  the rail point sampled by normalised arc length, so the section
+  ends land exactly on the rails.
+- `ruledSurface`: `edgeA` / `edgeB` polylines, <!-- req:cad-surfaces-0033 -->
+  `directionType: normal | tangent | sweep`, optional `direction`
+  vector + `distance`, `operation`. Normal = arc-length
+  correspondence between the edges. Tangent = correspondence shifted
+  by `tangentShift` (fraction of edge B, default 0.25, clamped) so
+  rulings meet edge B tangentially offset. Sweep = edge B first
+  translated along `direction` by `distance`, then ruled.
+- `trimSurface`: `tool: curve | sketch | face | plane`, <!-- req:cad-surfaces-0034 -->
+  `keepSide: inside | outside | both`. Curve = closed polyline loop
+  (prism tool); sketch = closed sketch profile at `z` (prism tool);
+  face = named bbox extreme face plane (`face`); plane =
+  `planePoint` + `planeNormal`. Inside = tool interior / negative
+  half-space, outside = complement, both = both pieces kept.
+- `untrimSurface`: `targetFeatureId` of a trim feature; restores the <!-- req:cad-surfaces-0035 -->
+  shape snapshot taken immediately before that trim in the timeline
+  (stored-boundary restore, not arbitrary B-rep untrim).
+- `extendSurface`: `edge: north | south | east | west` (bbox edge of <!-- req:cad-surfaces-0036 -->
+  the current sheet) or explicit `edgePoints` polyline,
+  `distance` or `toPoint` (extend until the edge reaches that
+  point's projection along the extension direction),
+  `extensionType: natural | linear`, optional `direction`.
+
+  linear = one straight direction for every edge point.
+
+`CadPatchFeature` gains optional fields (legacy sketch patch <!-- req:cad-surfaces-0037 -->
+unchanged when absent):
+
+- `boundary`: closed loop polyline filled by the patch. <!-- req:cad-surfaces-0038 -->
+- `edgeConditions[]`: `g0 | g1 | g2` per boundary segment. The <!-- req:cad-surfaces-0039 -->
+  condition sets the interior ring's height fraction toward the
+  centre (g0 = position only, 1/2; g1 tangent, 1/4; g2 curvature,
+  1/8), so higher continuity keeps the surface flatter against
+  that edge.
+- `guides[]`: internal guide polylines; `guidePoints[]`: internal <!-- req:cad-surfaces-0040 -->
+  points the patch passes through (interior raised to them).
+
+### Engine (`packages/client/src/lib/cad/surfaces.ts`) <!-- req:cad-surfaces-0041 -->
+
+- `surfaceCatalogue()`: kinds, orientations, edge conditions, <!-- req:cad-surfaces-0042 -->
+  direction/extension types, keep sides, trim tools, extend edges.
+- `resolveSweepSurface / resolvePatch / resolveRuled / resolveTrim / <!-- req:cad-surfaces-0043 -->
+  resolveExtend`: effective inputs + warnings, junk-tolerant, never
+  throws (clamp/drop junk points, warn on <2-point rails, guide
+  points outside the boundary bbox, edge-condition count mismatch,
+  zero extend distance, unknown enum values fall back).
+- `samplePolyline(points, t)`, `resamplePolyline(points, count)`, <!-- req:cad-surfaces-0044 -->
+  `sweepSections(feature)` (section polylines the kernel lofts),
+  `patchRingBlend(condition)` shared with tests.
+
+- Sweep: loft (`BRepOffsetAPI_ThruSections`, ruled) through the <!-- req:cad-surfaces-0045 -->
+  rail-blended sections.
+
+- Untrim: recompute keeps a pre-feature shape snapshot per feature <!-- req:cad-surfaces-0046 -->
+  id; untrim restores the snapshot of its target trim.
+- Extend: loft a strip from the boundary edge to the extended edge <!-- req:cad-surfaces-0047 -->
+  and fuse it to the sheet.
+
+### Server (auto-MCP, `cad.surface.*`) <!-- req:cad-surfaces-0048 -->
+
+- `catalogue`, `resolveSweep`, `resolvePatch`, `resolveRuled`, <!-- req:cad-surfaces-0049 -->
+  `resolveTrim`, `resolveExtend`. Bounded zod for the new kinds /
+  optional patch fields in `cad-input.ts`; recompute passes through.
+
+Surfaces section in the CAD sidebar: kind select, size / distance <!-- req:cad-surfaces-0050 -->
+inputs, orientation / edge-condition / direction-type / keep-side /
+extension-type selects, resolved readout + warnings, add button.
+EN/CS/SK under `cadSurfaces.*`.
+
+### Parity flips (§5, 7 boxes) <!-- req:cad-surfaces-0051 -->
+
+Sweep surface with rails; patch tangent/curvature edge conditions; <!-- req:cad-surfaces-0052 -->
+patch internal guides; ruled direction types; trim keep sides;
+untrim; extend. Honest partials: rails/guides/edges are polylines
+(sketch-curve rails pending); patch is a faceted fan (condition
+blend, not a true G1/G2 filling surface); trim face tool is a bbox
+extreme face plane (click-picked face pending); untrim restores the
+stored pre-trim boundary of the named trim feature; extend edge is
+a bbox side or explicit polyline.

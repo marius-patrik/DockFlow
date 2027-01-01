@@ -81,7 +81,7 @@ Product requirements live in `.agents/PRD.md`, binding rules in
 `.agents/AGENTS.md`, decisions in `.agents/decisions/`, requirements
 checklists in `.agents/requirements/`, contracts in
 `.agents/requirements/`, and detailed slice contracts in
-`.agents/plans/`. Artefacts are positive-only and current; git
+`.agents/requirements/`. Artefacts are positive-only and current; git
 history is the record of the past.
 
 ## Configuration <!-- req:quality-ci-0014 -->
@@ -125,9 +125,9 @@ to the total) in every status report.
   [ADR-0035 CI verify environment](../decisions/0035-ci-verify-environment-and-icon-resolution.md),
   [ADR-0036 CI desktop pool](../decisions/0036-ci-desktop-pool-stack-child-queue.md),
   [ADR-0037 DIY batch train](../decisions/0037-merge-queue-diy-batch-train.md)
-- Plans: [test-floor](../requirements/test-floor.md), <!-- req:quality-ci-0025 -->
-  [ci-up-to-date-branches](../plans/ci-up-to-date-branches.md),
-  [autonomy](../plans/autonomy.md),
+- Contracts: [test-floor](../requirements/test-floor.md), <!-- req:quality-ci-0025 -->
+  [ci-up-to-date-branches](ci-up-to-date-branches.md),
+  [autonomy](autonomy.md),
   [release-assets](../requirements/release-assets.md)
 - Requirements: [database.md](database.md), <!-- req:quality-ci-0026 -->
   [github.md](github.md),
@@ -137,7 +137,7 @@ to the total) in every status report.
 
 ## Plan-converted requirements (2026-12-30) <!-- req:quality-ci-0028 -->
 
-Converted from `.agents/plans/ci-up-to-date-branches.md` <!-- req:quality-ci-0029 -->
+Converted from former plan `ci-up-to-date-branches.md` <!-- req:quality-ci-0029 -->
 (implemented; issues #334, #352 closed) and the process contract in
 [autonomy.md](autonomy.md). Landing rules above; below is the
 up-to-date-branch contract residue. Note the current landing model:
@@ -175,8 +175,8 @@ serve PRs targeting `dev`/`main`.
   serializes — update the PR about to land, its exact-head CI runs,
   it merges, then the next PR is updated. One update per PR at a
   time (per-PR concurrency group, never cancelled mid-run); the
-  script's `--base` mode remains for local/manual use only and is
-  not exposed by the workflow.
+  script's `--base` mode is available locally/manually;
+  the workflow does not expose it.
 - [x] Promotion PR (`dev` to `main`) is never auto-updated by merging <!-- req:quality-ci-0035 -->
   `main` into `dev` directly (dev is PR-only for that direction):
   the workflow skips head=`dev` and the back-merge goes through its

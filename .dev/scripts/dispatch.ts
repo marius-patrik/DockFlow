@@ -1,5 +1,5 @@
 /**
- * Worktree-by-default dispatch (.agents/plans/autonomy.md phase 2): the
+ * Worktree-by-default dispatch (.agents/requirements/autonomy.md phase 2): the
  * one entry point a coordinator uses to start an implementation
  * agent. Claims a slot, creates its worktree/branch (always — there
  * is no shared-checkout mode), writes the slot env file into the

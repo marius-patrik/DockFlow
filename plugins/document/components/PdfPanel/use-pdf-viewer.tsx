@@ -570,5 +570,5 @@ export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
       annotation,
     ]);
   }
-  return { ...core, uploadFile, highlightsByPage, annotationsByPage, title, gate };
+  return { ...core, uploadFile, highlightsByPage, annotationsByPage, title, gate, handleCommand };
 }

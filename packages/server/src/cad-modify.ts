@@ -12,7 +12,7 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * Draft / combine / move / align procedures (Fusion parity §4,
- * slice 31; contract .agents/plans/cad-draft-combine.md): catalogue
+ * slice 31; contract .agents/requirements/cad-draft-combine.md): catalogue
  * and feature resolution, plus press-pull direct-edit resolution
  * (face offset / fillet radius / hole diameter). Auto-MCP
  * (dockflow_cad_modify_*).

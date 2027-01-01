@@ -10,7 +10,7 @@ import type { LayoutNode } from '@dockflow/lib/declarative-layout/types';
  * closed on unknown ids, and refuses to move a container into its
  * own subtree. The caller persists the returned document; the
  * profile/base document is never mutated.
- * Contract: .agents/plans/declarative-layout.md
+ * Contract: .agents/requirements/declarative-layout.md
  */
 
 export interface Located {

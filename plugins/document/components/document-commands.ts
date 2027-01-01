@@ -104,7 +104,7 @@ export function useDocumentCommands({
     defaultBinding: 'mod+shift+o',
     handler: () => runDocumentCommand('toggle-outline'),
   });
-  // Cmd+F is registered by PdfViewer (pdf.search) with a fallback to
-  // runDocumentCommand('find'); Cmd+S goes through file.save below.
+  // Cmd+F inside the PDF viewer is its panel-scoped pdf.search shortcut
+  // (PDF_SHORTCUTS catalogue); Cmd+S goes through file.save below.
   return { handleCommand };
 }

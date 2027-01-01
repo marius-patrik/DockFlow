@@ -11,7 +11,7 @@ import { sealGitHubSecret } from './seal-git-hub-secret';
 /**
  * GitHub Codespaces + Copilot settings (Repository slice 26,
  * .agents/requirements/github.md §16; contract
- * .agents/plans/github-codespaces-copilot.md). Codespaces list/create/
+ * .agents/requirements/github-codespaces-copilot.md). Codespaces list/create/
  * start/stop/delete/update, machine types, user development-environment
  * secrets (sealed-box encrypted server-side), and organisation Copilot
  * billing/seats. Personal Copilot policy settings have no user-token API

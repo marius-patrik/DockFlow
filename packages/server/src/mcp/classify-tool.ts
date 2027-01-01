@@ -54,7 +54,7 @@ const GATED_PATHS = new Set([
 /**
  * Gate class for a procedure: queries read, mutations write, and
  * destructive or secret-touching procedures require the two-step
- * confirmation (.agents/plans/mcp-app-api.md).
+ * confirmation (.agents/requirements/mcp-app-api.md).
  */
 export function classifyTool(path: string, type: 'query' | 'mutation'): McpToolClass {
   if (SECRET_PREFIXES.some((prefix) => path.startsWith(prefix))) return 'gated';

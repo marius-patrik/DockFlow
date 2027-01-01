@@ -28,7 +28,7 @@ export interface CadPointRef {
 }
 
 /**
- * Sketch constraint (.agents/plans/fusion360-editor.md § Sketch solver).
+ * Sketch constraint (.agents/requirements/fusion360-editor.md § Sketch solver).
  * Dimension kinds carry a driving `value` in mm (degrees for angle);
  * `driven: true` makes a dimension reference-only — measured, never solved.
  */

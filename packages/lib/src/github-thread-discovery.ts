@@ -1,6 +1,6 @@
 /**
  * Pure logic for GitHub issue/PR filtering + templates (parity slice 14,
- * .agents/requirements/github.md §5/§6; contract .agents/plans/github-client.md).
+ * .agents/requirements/github.md §5/§6; contract .agents/requirements/github-client.md).
  * Structured filters compile to GitHub search syntax (the same syntax
  * the filter box accepts raw), and repository template files — issue
  * forms (YAML), markdown issue templates (frontmatter) and pull

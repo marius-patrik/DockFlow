@@ -12,7 +12,7 @@ export interface ResolvedAiProvider {
 }
 
 /**
- * Which AI endpoint serves this account (.agents/plans/
+ * Which AI endpoint serves this account (.agents/requirements/
  * service-keys.md): the account's own provider key from Keychain
  * service keys when saved, else the host LiteLLM gateway with its
  * master key. A stored key whose config no longer validates falls

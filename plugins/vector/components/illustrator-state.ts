@@ -179,7 +179,7 @@ export function hitNode(doc: VectorDocument, point: Vec): VectorNode | null {
   return null;
 }
 
-/** Illustrator-parity vector editor, slice 1 (.agents/plans/illustrator-editor.md). */
+/** Illustrator-parity vector editor, slice 1 (.agents/requirements/illustrator-editor.md). */
 
 export function useIllustratorState() {
   // Assigned by the file-ops stage each render; declared here so the

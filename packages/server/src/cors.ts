@@ -1,6 +1,6 @@
 /**
  * CORS + CSRF origin policy for the remote-client host shell
- * (.agents/plans/remote-server-login.md): the client may be served from a
+ * (.agents/requirements/remote-server-login.md): the client may be served from a
  * different origin than this server and calls it credentialed
  * (Better Auth `credentials: 'include'`, tRPC, SSE, WebSockets), so
  * cross-origin access is an exact-origin allowlist — the operator's

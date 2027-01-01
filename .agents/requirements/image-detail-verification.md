@@ -86,3 +86,33 @@ Unit tests (`.dev/tests/unit/image-detail.test.ts`) over the pure engine, <!-- r
 `.dev/scripts/image-smoke.ts` slice-26 checks (catalogue, search, probes
 all-pass, report over a real document, `.act` round-trip, MCP tool
 names), Biome on touched files, bun-build syntax for panel + server.
+
+## Preserved contract detail (former plan: image-detail-verification.md; disposition: preserved) <!-- req:image-detail-verification-0023 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:image-detail-verification-0024 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### Image slice 26 — Additional detail verification (§41) <!-- req:image-detail-verification-0025 -->
+
+Contract for parity §41. No new dependencies, no profile special cases. <!-- req:image-detail-verification-0026 -->
+Compound boxes stay unchecked until every clause verifies. All pixel
+processing is server-side; the client renders previews/reports and sends
+parameters. Pure rules live in `packages/client/src/lib/image-detail.ts` so the panel,
+server probes and unit tests share one implementation.
+
+- `packages/client/src/lib/image-detail.ts` barrel over `packages/client/src/lib/image-detail/` <!-- req:image-detail-verification-0027 -->
+
+- Variable-font axes / colour-font glyph rendering, live canvas drag <!-- req:image-detail-verification-0028 -->
+  handles, mixer-brush wet paint, content-aware sampling brushes,
+  co-edit presence transport and screen-reader announcements are
+  catalogue `partial` cases: the geometry/policy/coverage rules are
+  verified here; the interactive surfaces stay with their own slices.
+- `.ado` is a JSON preset format (Adobe's binary `.ado` is <!-- req:image-detail-verification-0029 -->
+  undocumented); `.act` is the real Adobe Colour Table byte format.
+- Colour-blind simulation uses published Machado-style matrices at <!-- req:image-detail-verification-0030 -->
+  severity 1.0; proof presets are device simulations, not ICC
+  reseparation.
+- i18n coverage runs over key sets passed to the pure function; the <!-- req:image-detail-verification-0031 -->
+  shipped-string audit stays with the i18n programme.

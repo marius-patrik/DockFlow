@@ -6,7 +6,6 @@ import {
   useId,
   useSyncExternalStore,
 } from 'react';
-import { registerCommand } from './keybindings';
 import { getShellHost } from './shell-host/get-shell-host';
 import { onShellHostRegistered } from './shell-host/on-shell-host-registered';
 
@@ -385,18 +384,12 @@ export function focusOmnibar(): boolean {
   return true;
 }
 
-// Address-bar convention; panels (Browser) rely on this instead of their own
-// mod+l. Fires while typing (mod combo) including in Monaco, via App's
-// central keybinding listener.
-registerCommand({
-  id: 'omnibar.focus',
-  label: 'Focus omnibar',
-  category: 'General',
-  defaultBinding: 'mod+l',
-  handler: () => {
-    if (!focusOmnibar()) openGlobalPalette();
-  },
-});
+// The omnibar.focus command (mod+l, address-bar convention) is
+// registered once, by the client omnibar module whose focus handlers
+// the shell bar actually registers into. Registering it here too put
+// two handlers in one registry slot, and this copy could only fall
+// back to the palette because no placement registers a focus handler
+// with this module.
 
 /* ------------------------------------------------------------------ */
 /* Submit bridge (send path lives in a child view, e.g. Agent)          */

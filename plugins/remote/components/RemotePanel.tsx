@@ -25,7 +25,7 @@ import { RemoteHostForm } from './RemotePanel/remote-host-form';
 import { useRemotePanel } from './RemotePanel/use-remote-panel';
 
 /**
- * Remote panel (.agents/plans/remote-tailscale.md): managed Tailscale
+ * Remote panel (.agents/requirements/remote-tailscale.md): managed Tailscale
  * client + SSH host management in one tab. Connect this Dockflow to a
  * tailnet, share its MagicDNS HTTPS URL (link + QR) to open it on any
  * tailnet device, turn peers into SSH hosts, switch the active host.

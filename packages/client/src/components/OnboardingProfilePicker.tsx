@@ -14,7 +14,7 @@ import { useSetting } from '@/lib/use-setting';
 
 /**
  * Profile picker on the first-run welcome surface (UX phase 14,
- * .agents/plans/ux-phase14.md). Live preview is the real shell:
+ * .agents/requirements/ux-phase14.md). Live preview is the real shell:
  * choosing a card activates the profile through the same patch path
  * as Settings → Profiles, so everything around the picker restyles
  * instantly. Cards are manifest data over one shared component —

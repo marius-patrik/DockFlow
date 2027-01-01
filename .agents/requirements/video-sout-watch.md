@@ -85,3 +85,52 @@ Sout jobs and watch rooms are in-memory server state with 6 h <!-- req:video-sou
 expiry: they survive panel close, not API restart. Hardware
 encoders are reported compiled vs usable; without a GPU device the
 usable verdict is false and software encoding is the route.
+
+## Preserved contract detail (former plan: video-sout-watch.md; disposition: preserved) <!-- req:video-sout-watch-0021 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:video-sout-watch-0022 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### Video slice 19 — Stream output completion + watch together (§21, §20 HW status) <!-- req:video-sout-watch-0023 -->
+
+Contract for parity `.agents/requirements/video.md` §21 (all boxes), the §20 <!-- req:video-sout-watch-0024 -->
+hardware-encoder status box, and the §32 watch-together box. No new
+dependencies; no profile special cases; every procedure auto-projects
+as an MCP tool.
+
+### Pure engine `packages/client/src/lib/video-sout.ts` <!-- req:video-sout-watch-0025 -->
+
+  ffmpeg's udp protocol reads; other schemes return the URL unchanged <!-- req:video-sout-watch-0026 -->
+  with a warning, never a silent drop.
+
+  type, SDP body. `parseSapHeader(bytes)` reads it back (tests). <!-- req:video-sout-watch-0027 -->
+
+- `soutStart` destinations: `hls` (existing), `http` (new: <!-- req:video-sout-watch-0028 -->
+  progressive MPEG-TS at tokenised `/api/video/sout/<token>/stream.ts`,
+  served as a growing-file chunked stream while encoding, Range
+  requests honoured once finished), `push` (existing). Options:
+  `alsoRecord` (existing), `alsoPushUrl` (duplicate output through
+  the tee muxer — primary + recording + push in one encode),
+  `ttl`, `sapAnnounce` + `sapName` (SAP packet to
+  224.2.127.254:9875 every 30 s while a multicast udp/rtp push runs,
+  deletion packet on stop; send failures logged on the job, never
+  fatal). Token surface stays host-gated at start, 6 h expiry.
+
+- Watch rooms (`packages/server/src/video-sout.ts`, in-memory, 6 h expiry, <!-- req:video-sout-watch-0029 -->
+  same posture as sout jobs): `watchRoomCreate` (host-gated; media
+  path + optional tokenised sout HLS URL so guests can actually
+  watch), `watchRoomJoin`/`watchRoomState`/`watchRoomLeave`
+  (protected; join by 8-character code), `watchRoomCommand`
+  (host-only transport), `watchRoomChat` (participants, capped
+  history). Participants heartbeat through state polls; stale
+  participants (> 30 s) drop from the readout.
+
+Convert · Record · Stream section gains: Stream HTTP button, <!-- req:video-sout-watch-0030 -->
+also-record + duplicate-to-push + SAP-announce toggles, TTL field,
+
+Unit tests for the pure engine; video-smoke additions (tee duplicate <!-- req:video-sout-watch-0031 -->
+to file + UDP loopback with real ffmpeg, SAP packet round-trip,
+procedure presence). Full tsc/headless screenshot under parallel
+load remains the standing caveat.

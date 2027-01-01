@@ -1,5 +1,5 @@
 /**
- * Worktree-by-default enforcement (.agents/plans/autonomy.md phase 2):
+ * Worktree-by-default enforcement (.agents/requirements/autonomy.md phase 2):
  * implementation work happens in an agent slot worktree on an
  * `agent/slot-<n>-<task>` branch off dev, never as direct commits on
  * dev or main in the shared checkout — that is what produced

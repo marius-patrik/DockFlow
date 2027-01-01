@@ -1,6 +1,6 @@
 /**
  * Music slice 41: podcast & audiobook depth
- * (.agents/plans/music-podcast-depth.md). Pure decision layer —
+ * (.agents/requirements/music-podcast-depth.md). Pure decision layer —
  * Podcasting 2.0 chapters, SRT/VTT/JSON transcripts with search,
  * retention + auto-download plans, episode queue, speech playback
  * parameters, audiobook progress. Transport/deletion run through

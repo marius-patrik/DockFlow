@@ -132,9 +132,9 @@ Dockflow UI icons use exactly three shared size tokens: <!-- req:appearance-0034
 
 | Token | Default | Use |
 | --- | --- | --- |
-| `--icon-size-sm` | `calc(var(--icon-size) * 0.875)` | dense rows, tab/search affordances |
-| `--icon-size` | `1rem` | default UI, file, panel and menu icons |
-| `--icon-size-lg` | `calc(var(--icon-size) * 1.25)` | activity bar, dock, empty states, prominent actions |
+| `--icon-size-sm` | `calc(var(--icon-size) * 0.875)` | dense rows, tab/search affordances | <!-- req:appearance-0043 -->
+| `--icon-size` | `1rem` | default UI, file, panel and menu icons | <!-- req:appearance-0044 -->
+| `--icon-size-lg` | `calc(var(--icon-size) * 1.25)` | activity bar, dock, empty states, prominent actions | <!-- req:appearance-0045 -->
 
 `appearance.iconSize` (default 16, slider 12–24) sets the base token <!-- req:appearance-0036 -->
 (`--icon-size` = `iconSize / 16` rem). Small and large derive from it
@@ -172,7 +172,7 @@ cover small, base and large classes. Vendor component libraries
 (`hairline`, `react-bits`) are outside the source scan; Dockflow-owned
 icon wrappers and surfaces are inside it.
 
-Square icon buttons: an icon `Button` size (`icon-xs`, `icon-sm`, <!-- req:appearance-0043 -->
+Square icon buttons: an icon `Button` size (`icon-xs`, `icon-sm`, <!-- req:appearance-0046 -->
 `icon`, `icon-lg`) is one token, `--square-button-size`, and width,
 height, min/max bounds, aspect ratio, flex behaviour and padding all
 derive from it, merged after the caller's className so asymmetric

@@ -1,5 +1,5 @@
 /**
- * Explorer type-ahead match (.agents/plans/vscode-workbench-behaviour.md):
+ * Explorer type-ahead match (.agents/requirements/vscode-workbench-behaviour.md):
  * index of the first candidate whose name starts with the typed
  * buffer, case- and diacritics-insensitive, or -1. An empty buffer
  * never matches.
