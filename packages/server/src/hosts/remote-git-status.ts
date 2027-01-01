@@ -8,13 +8,11 @@ export async function remoteGitStatus(host: HostInfo) {
     '--porcelain=v2',
     '--branch',
     '--untracked-files=all',
-  ]).catch(
-    (error: unknown) => {
-      // Plain folder on the host: expected empty state, not a 400.
-      if (NO_REPO.test(error instanceof Error ? error.message : '')) return null;
-      throw error;
-    },
-  );
+  ]).catch((error: unknown) => {
+    // Plain folder on the host: expected empty state, not a 400.
+    if (NO_REPO.test(error instanceof Error ? error.message : '')) return null;
+    throw error;
+  });
   if (out === null) {
     return {
       isRepo: false,
