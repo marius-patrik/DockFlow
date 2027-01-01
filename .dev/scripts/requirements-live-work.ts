@@ -82,7 +82,7 @@ function truncate(text: string, limit: number): string {
 }
 
 const BOILERPLATE =
-  /^(proper todo issue\.?|files:|programme issue:|parent programme:|parent:|plans conversion\b|this issue body is that home\b|status decision\b)/i;
+  /^(proper todo issue\.?|files:|programme issue[.:]|parent programme:|parent:|plans conversion\b|this issue body is that home\b|status decision\b)/i;
 const SKIP_SECTION =
   /^(status decision|non-goals|plan|progress|dependencies|affected areas|verification|decisions needed|child issues|lanes|audit scope)/i;
 
@@ -207,6 +207,21 @@ export function distillIssueBody(body: string): { behaviour: string; acceptance:
   const withoutCode = body.replace(/```[\s\S]*?```/g, '').replace(/<!--[^>]*-->/g, '');
   let behaviour = distillBehaviour(withoutCode);
   let acceptance = distillAcceptance(withoutCode);
+  if (/^Programme issue[.:]/i.test(behaviour) || !substantive(behaviour)) {
+    // Scope is only the Planned items checklist; name those
+    // deliverables in behaviour and acceptance.
+    let items = bullets(sectionText(withoutCode, /^planned items\b/i))
+      .map((item) => cleanIssueText(item.replace(/\s+Files:.*$/, '')))
+      .filter(Boolean);
+    if (items.length === 0)
+      items = [...withoutCode.matchAll(/^-\s+(#\d+\s+.+)$/gm)].map((match) =>
+        cleanIssueText(match[1] ?? ''),
+      );
+    if (items.length > 0) {
+      behaviour = truncate(`Planned deliverables: ${items.join('; ')}`, 900);
+      acceptance = [...items, ...acceptance];
+    }
+  }
   if (/^Close the open requirement boxes/.test(behaviour)) {
     // Programme children name their scope only in the acceptance
     // section list; carry those section names into the behaviour so
@@ -219,7 +234,7 @@ export function distillIssueBody(body: string): { behaviour: string; acceptance:
       behaviour = truncate(
         `Close the open requirement boxes in sections: ${sections.join('; ')}, ` +
           `to production grade, without regressing the implemented contract. ${remainder}`,
-        520,
+        1200,
       );
     }
   }
@@ -241,6 +256,10 @@ export function liveWorkFindings(issues: LiveIssue[]): string[] {
       );
     if (/^Close the open requirement boxes listed under Acceptance/.test(behaviour))
       findings.push(`#${issue.number}: behaviour is generic programme boilerplate`);
+    if (/^Programme issue[.:]/i.test(behaviour))
+      findings.push(`#${issue.number}: behaviour is programme boilerplate`);
+    if (/^Close the open requirement boxes in sections:/.test(behaviour) && behaviour.includes('…'))
+      findings.push(`#${issue.number}: programme section list is truncated`);
     if (!issue.acceptance?.length) findings.push(`#${issue.number}: acceptance is missing`);
     if (
       issue.acceptance?.some((item) =>

@@ -136,28 +136,28 @@ probing and transcoding on the server.
 
 ## 1. Open / Sources <!-- req:video-0042 -->
 
-- [x] Open file dialog (multi-select, media filter + all-files) — shared evidence: verified (unit + video-smoke <!-- req:video-0043 -->
-- [x] Open folder (recursive scan, playlist from contents) — shared evidence: verified (unit + video-smoke <!-- req:video-0044 -->
+- [x] Open file dialog (multi-select, media filter + all-files) — shared evidence: verified (unit + video-smoke) <!-- req:video-0043 -->
+- [x] Open folder (recursive scan, playlist from contents) — shared evidence: verified (unit + video-smoke) <!-- req:video-0044 -->
 - [ ] Drag-and-drop files/folders/URLs onto panel, tab, and pinned app — Remaining: tab/pinned-app drop targets remain. Implemented part: panel drop/paste routing live <!-- req:video-0045 -->
 - [ ] Open from Explorer/omnibar/search: video extensions route to Video panel <!-- req:video-0046 -->
-- [x] Open multiple files at once (queue vs replace choice) — shared evidence: verified (unit + video-smoke <!-- req:video-0047 -->
+- [x] Open multiple files at once (queue vs replace choice) — shared evidence: verified (unit + video-smoke) <!-- req:video-0047 -->
 - [x] Open URL / network stream dialog (http/https/rtsp/rtmp/rtp/udp/srt/mms) <!-- req:video-0048 -->
-- [x] Paste URL from clipboard auto-detect (stream, playlist, magnet status) — shared evidence: verified (unit + video-smoke <!-- req:video-0049 -->
+- [x] Paste URL from clipboard auto-detect (stream, playlist, magnet status) — shared evidence: verified (unit + video-smoke) <!-- req:video-0049 -->
 - [ ] Open capture device (camera, screen, microphone — §23) <!-- req:video-0050 -->
 - [ ] Open disc (DVD/Blu-ray/CD image + physical via host, §22) — Remaining: physical drive via host pending. Implemented part: folder/ISO/CUE discs open with titles/playlists/chapters/angles <!-- req:video-0051 -->
-- [x] Recent media list (files + streams, pin, remove, clear, search) — shared evidence: verified (unit + video-smoke <!-- req:video-0052 -->
+- [x] Recent media list (files + streams, pin, remove, clear, search) — shared evidence: verified (unit + video-smoke) <!-- req:video-0052 -->
 - [ ] Resume playback prompt / auto-resume setting per source kind — Remaining: per-kind setting/prompt remain. Implemented part: implemented subset: library continue-watching resumes <!-- req:video-0053 -->
 - [ ] Continue-watching row with progress, dismiss, mark watched — Remaining: progress bar/dismiss remain. Implemented part: implemented subset: sidebar continue list + watched flag <!-- req:video-0054 -->
 - [ ] "Play and exit" / play-and-pause-at-start options — Remaining: play-and-exit remains. Implemented part: open paused at start <!-- req:video-0055 -->
 - [ ] Enqueue vs play-now context actions everywhere a media file appears — Remaining: Explorer/omnibar actions remain. Implemented part: enqueue/play in Video panel <!-- req:video-0056 -->
-- [x] Open with options: start time, end time, subtitle file, audio track, rate — shared evidence: verified (unit + video-smoke <!-- req:video-0057 -->
+- [x] Open with options: start time, end time, subtitle file, audio track, rate — shared evidence: verified (unit + video-smoke) <!-- req:video-0057 -->
 - [ ] Multiple simultaneous players (one panel instance per source/tab) <!-- req:video-0058 -->
 - [ ] Picture-in-picture mini player survives panel/tab switch (§9) <!-- req:video-0059 -->
 - [ ] Broken/corrupt file: partial playback + honest error state, never blank panel — Remaining: implemented subset playback remains. Implemented part: inspectSource health + error state <!-- req:video-0060 -->
 - [ ] Password-protected / encrypted container prompt handling — Remaining: password prompt remains. Implemented part: encrypted status stated <!-- req:video-0061 -->
 - [ ] File changed/moved/deleted while queued: relink prompt, queue survives — Remaining: relink prompt UI remains. Implemented part: per-target errors, queue survives <!-- req:video-0062 -->
 - [x] Very large files (>4 GB, >2 h) open without full download (range streaming) <!-- req:video-0063 -->
-- [x] Zero-byte / non-media file: clear unsupported state with probe detail — shared evidence: verified (unit + video-smoke <!-- req:video-0064 -->
+- [x] Zero-byte / non-media file: clear unsupported state with probe detail — shared evidence: verified (unit + video-smoke) <!-- req:video-0064 -->
 
 ## 2. Containers & Formats (decode) <!-- req:video-0065 -->
 
@@ -416,13 +416,13 @@ probing and transcoding on the server.
 
 ## 15. Network Streaming (input) <!-- req:video-0289 -->
 
-- [x] HTTP/HTTPS progressive download with range seek — shared evidence: verified (video-smoke loopback fixture + unit tests <!-- req:video-0290 -->
+- [x] HTTP/HTTPS progressive download with range seek — shared evidence: verified (video-smoke loopback fixture + unit tests) <!-- req:video-0290 -->
 - [x] HLS live/VOD with adaptive bitrate switching (manual quality override) (variant rows play pinned, quality cap picks best-within + ABR restrictions) <!-- req:video-0291 -->
 - [ ] DASH live/VOD adaptive switching (manual quality override) — Remaining: DASH representations are not standalone-playable, in-player restriction wiring pending. Implemented part: Shaka ABR + MPD introspection + quality-cap selection engine <!-- req:video-0292 -->
-- [x] RTSP (TCP/UDP, auth, ONVIF camera streams) — shared evidence: verified (video-smoke loopback fixture + unit tests <!-- req:video-0293 -->
-- [x] RTMP/RTMPS ingest playback; SRT listener/caller playback — shared evidence: verified (video-smoke loopback fixture + unit tests <!-- req:video-0294 -->
+- [x] RTSP (TCP/UDP, auth, ONVIF camera streams) — shared evidence: verified (video-smoke loopback fixture + unit tests) <!-- req:video-0293 -->
+- [x] RTMP/RTMPS ingest playback; SRT listener/caller playback — shared evidence: verified (video-smoke loopback fixture + unit tests) <!-- req:video-0294 -->
 - [x] RTP/UDP multicast + unicast; SAP announcements status (SAP/SDP parse → playable RTP sessions in Network section) <!-- req:video-0295 -->
-- [x] MMS/ MMSH legacy status documented — shared evidence: verified (video-smoke loopback fixture + unit tests <!-- req:video-0296 -->
+- [x] MMS/ MMSH legacy status documented — shared evidence: verified (video-smoke loopback fixture + unit tests) <!-- req:video-0296 -->
 - [ ] FTP/SFTP/SMB/NFS file playback via server fetch (host-access gated) — Remaining: the full behaviour beyond the implemented subset. Implemented part: ftp/ftps/sftp relay host-gated; SMB/NFS via SSH-host mount, documented in classifier <!-- req:video-0297 -->
 - [x] WebDAV playback; authenticated URLs (basic/digest, custom headers) (RFC 7616 digest MD5/MD5-sess + basic probe, loopback-verified) <!-- req:video-0298 -->
 - [x] Cookies/headers/referrer override for stream URLs (advanced open) (advanced-open UI, per-open never stored) <!-- req:video-0299 -->
@@ -430,8 +430,8 @@ probing and transcoding on the server.
 - [x] Network caching/buffer size settings (live, file, disc, network) (persisted sliders, network cache sizes relay HLS window) <!-- req:video-0301 -->
 - [ ] Reconnect on drop with position/buffer recovery; retry count setting — Remaining: automatic in-player recovery loop pending. Implemented part: retry-count setting + reconnect plan (backoff, VOD resume position, live-edge rejoin) + ffmpeg reconnect flags <!-- req:video-0302 -->
 - [ ] Stream recording while playing (§19) <!-- req:video-0303 -->
-- [x] Podcast/RSS feeds as playlist source with episode download — shared evidence: verified (video-smoke loopback fixture + unit tests <!-- req:video-0304 -->
-- [x] Internet radio directory (Icecast/Shoutcast) browse + play — shared evidence: verified (video-smoke loopback fixture + unit tests <!-- req:video-0305 -->
+- [x] Podcast/RSS feeds as playlist source with episode download — shared evidence: verified (video-smoke loopback fixture + unit tests) <!-- req:video-0304 -->
+- [x] Internet radio directory (Icecast/Shoutcast) browse + play — shared evidence: verified (video-smoke loopback fixture + unit tests) <!-- req:video-0305 -->
 - [x] YouTube/Vimeo-class page URL extraction status (yt-dlp decision, §32) (YouTube/Vimeo/Twitch/Dailymotion classify + yt-dlp format extraction, no download/DRM circumvention) <!-- req:video-0306 -->
 - [x] UPnP/DLNA media server browse + play (§24) (device description + ContentDirectory SOAP Browse + DIDL-Lite, containers/items playable) <!-- req:video-0307 -->
 - [ ] Chromecast/AirPlay/DLNA renderer output (§24) — Remaining: AVTransport push + Cast/AirPlay pending. Implemented part: renderer status stated in-app + catalogue <!-- req:video-0308 -->
@@ -450,7 +450,7 @@ probing and transcoding on the server.
 
 ## 17. Preferences (all VLC preference areas) <!-- req:video-0319 -->
 
-- [x] Interface: look/feel, playlist integration, systray/mini, OSD, privacy — shared evidence: verified (unit + video-smoke <!-- req:video-0320 -->
+- [x] Interface: look/feel, playlist integration, systray/mini, OSD, privacy — shared evidence: verified (unit + video-smoke) <!-- req:video-0320 -->
 - [ ] Interface: look/feel, playlist integration, systray/mini, OSD, privacy: remaining part — Remaining: OSD/playlist/mini/background/privacy fields, wheel+snapshot wired, remaining consumption pending <!-- req:video-0565 -->
 - [x] Audio: output, volume step, normalisation, EQ defaults, resampler — verified (unit + video-smoke); volume step wired to wheel-volume, defaults catalogue for normalisation/EQ/resampler/language order <!-- req:video-0321 -->
 - [x] Video: fullscreen default, decorations, deinterlace, filters, snapshots — verified (unit + video-smoke); snapshot format/pattern wired end-to-end (PNG server frame) <!-- req:video-0322 -->
@@ -475,38 +475,38 @@ probing and transcoding on the server.
 
 ## 19. Recording & Timeshift <!-- req:video-0339 -->
 
-- [x] Record button: record current stream to file (original mux copy) — shared evidence: verified (video-smoke + unit tests <!-- req:video-0340 -->
-- [x] Record with transcode profile choice (§20 profiles) — shared evidence: verified (video-smoke + unit tests <!-- req:video-0341 -->
-- [x] Scheduled recording (start/stop time, channel/URL, recurrence) — shared evidence: verified (video-smoke + unit tests <!-- req:video-0342 -->
+- [x] Record button: record current stream to file (original mux copy) — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0340 -->
+- [x] Record with transcode profile choice (§20 profiles) — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0341 -->
+- [x] Scheduled recording (start/stop time, channel/URL, recurrence) — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0342 -->
 - [x] Timeshift buffer for live streams (pause/rewind live, §6) — rolling MPEG-TS segment ring (window/segment settings, behind-live clamp, buffer readout), export buffered range stream-copy; panel start/stop/export <!-- req:video-0343 -->
 - [ ] Timeshift buffer for live streams (pause/rewind live, §6): remaining part — Remaining: verified (unit + video-smoke). Player-side seek into the ring remains <!-- req:video-0566 -->
 - [x] Recording directory + filename pattern settings — §17 recordingDirectory/recordingPattern wired into Record + scheduled recording + timeshift export, pattern preview procedure; verified <!-- req:video-0344 -->
-- [x] Recording indicator + elapsed/size readout; stop without interrupting playback — shared evidence: verified (video-smoke + unit tests <!-- req:video-0345 -->
-- [x] Split recording by size/duration option — shared evidence: verified (video-smoke + unit tests <!-- req:video-0346 -->
+- [x] Recording indicator + elapsed/size readout; stop without interrupting playback — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0345 -->
+- [x] Split recording by size/duration option — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0346 -->
 
 ## 20. Convert / Save (transcode) <!-- req:video-0347 -->
 
 - [x] Convert dialog: source, profile, destination, start/cancel, progress — modal dialog (source/destination/profile-or-custom/trim/watermark/logo/burn stream), job list progress + cancel; verified <!-- req:video-0348 -->
-- [x] Profiles: MP4 H.264, WebM VP9/AV1, MKV, MP3, FLAC, GIF, custom — shared evidence: verified (video-smoke + unit tests <!-- req:video-0349 -->
+- [x] Profiles: MP4 H.264, WebM VP9/AV1, MKV, MP3, FLAC, GIF, custom — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0349 -->
 - [x] Custom profile editor: container, vcodec, bitrate/CRF, fps, scale, acodec — editor UI with container/codec compatibility validation shared client+server (errors block, warnings shown); verified <!-- req:video-0350 -->
-- [x] Batch conversion queue with per-job progress + logs — shared evidence: verified (video-smoke + unit tests <!-- req:video-0351 -->
-- [x] Remux-only (stream copy) fast path with track selection — shared evidence: verified (video-smoke + unit tests <!-- req:video-0352 -->
-- [x] Trim/cut: start/end, split by chapters, extract segment losslessly — shared evidence: verified (video-smoke + unit tests <!-- req:video-0353 -->
-- [x] Merge/concatenate files (same-codec copy + re-encode fallback) — shared evidence: verified (video-smoke + unit tests <!-- req:video-0354 -->
-- [x] Extract audio track; extract subtitles; extract frames (§18) — shared evidence: verified (video-smoke + unit tests <!-- req:video-0355 -->
+- [x] Batch conversion queue with per-job progress + logs — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0351 -->
+- [x] Remux-only (stream copy) fast path with track selection — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0352 -->
+- [x] Trim/cut: start/end, split by chapters, extract segment losslessly — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0353 -->
+- [x] Merge/concatenate files (same-codec copy + re-encode fallback) — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0354 -->
+- [x] Extract audio track; extract subtitles; extract frames (§18) — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0355 -->
 - [x] Burn-in subtitles / logo / watermark on convert — text + bitmap (PGS/VobSub overlay) subtitle burn, logo image overlay (position/opacity/scale), text watermark, composited in one filter_complex; verified (unit graph + real logo convert smoke) <!-- req:video-0356 -->
-- [x] Loudness normalisation on convert; two-pass encode option — shared evidence: verified (video-smoke + unit tests <!-- req:video-0357 -->
+- [x] Loudness normalisation on convert; two-pass encode option — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0357 -->
 - [x] Hardware encoder selection status (NVENC/QSV/VAAPI/VideoToolbox, §30) — `video.soutCatalogue` parses ffmpeg encoders per family (compiled vs usable, /dev/dri presence) and the panel shows the honest status line (compiled, no GPU device on this host, software encoders used); verified (unit + smoke parse) <!-- req:video-0358 -->
-- [x] Conversion jobs survive panel close (server jobs, notification on done) — shared evidence: verified (video-smoke + unit tests <!-- req:video-0359 -->
+- [x] Conversion jobs survive panel close (server jobs, notification on done) — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0359 -->
 
 ## 21. Stream Output (sout) <!-- req:video-0360 -->
 
 - [x] Stream to HTTP (progressive + HLS output) with URL/port config — tokenised progressive MPEG-TS at `/api/video/sout/<token>/stream.ts` (growing-file chunked stream while encoding, Range once finished) beside tokenised HLS; verified (unit + smoke procedure presence) <!-- req:video-0361 -->
 - [ ] Stream to HTTP (progressive + HLS output) with URL/port config: remaining part — Remaining: live client check pending merge <!-- req:video-0567 -->
-- [x] Stream to RTMP/SRT/UDP/RTP destinations — shared evidence: verified (video-smoke + unit tests <!-- req:video-0362 -->
+- [x] Stream to RTMP/SRT/UDP/RTP destinations — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0362 -->
 - [x] Transcode-on-output with profile; duplicate output (file + network) — one encode tees to primary (HLS/HTTP/push) + recording file + duplicate push URL (`onfail=ignore` slaves, `+global_header` so the matroska recording slave writes a valid header — fixes the slice-4 empty-recording bug); verified (real ffmpeg tee smoke, both slaves > 1 kB) <!-- req:video-0363 -->
 - [x] SAP announcement status; TTL/multicast settings — TTL field applied to udp/rtp URLs (warning for other schemes), SAP announce toggle sends RFC 2974 packets (SDP for MPEG-TS/RTP) to 224.2.127.254:9875 every 30 s with deletion packet on stop, `video.sapPreview` shows SDP/packet without sending; verified (unit packet round-trip + smoke) <!-- req:video-0364 -->
-- [x] Stream-out access control (tokenised URLs, host-access gated) — shared evidence: verified (video-smoke + unit tests <!-- req:video-0365 -->
+- [x] Stream-out access control (tokenised URLs, host-access gated) — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0365 -->
 - [x] "Watch together" synchronised playback (§32) built on sout — rooms by 8-character code carrying the tokenised sout HLS URL, host-only play/pause/seek/rate with server-clock projection, drift readout (none/nudge/seek), participants + chat; verified (unit state machine + smoke procedure presence) <!-- req:video-0366 -->
 
 ## 22. Disc & Physical Media <!-- req:video-0367 -->
@@ -720,25 +720,25 @@ video-smoke all ok).
 
 - [x] Muxers: MP4, MKV, WebM, MPEG-TS, MPEG-PS, Ogg, AVI, FLV, WAV, raw — raw .h264 elementary profile + muxer catalogue, smoke-encoded <!-- req:video-0525 -->
 - [x] Video encoders: x264, x265, SVT-AV1, VP9, VP8, MPEG-4, MPEG-2, MJPEG, ProRes — encoder catalogue with presets/tunes/profiles validated client+server <!-- req:video-0526 -->
-- [x] Audio encoders: AAC, Opus, Vorbis, MP3, FLAC, AC-3, PCM, ALAC — shared evidence: verified (video-smoke + unit tests <!-- req:video-0527 -->
-- [x] Subtitle encoders: WebVTT, SRT, ASS, mov_text, burn-in — shared evidence: verified (video-smoke + unit tests <!-- req:video-0528 -->
+- [x] Audio encoders: AAC, Opus, Vorbis, MP3, FLAC, AC-3, PCM, ALAC — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0527 -->
+- [x] Subtitle encoders: WebVTT, SRT, ASS, mov_text, burn-in — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0528 -->
 - [x] Rate control: CRF/quality, ABR, CBR, two-pass, maxrate/bufsize (streaming) — CBR min=max rate + bufsize + nal-hrd, CRF maxrate cap, smoke-encoded <!-- req:video-0529 -->
 - [x] GOP/keyframe interval, B-frames, preset/tune, profile/level controls (advanced) — advanced convert dialog + shared validation, smoke-encoded <!-- req:video-0530 -->
-- [x] Scale/crop/pad/fps filters in profile; anamorphic handling on encode — shared evidence: verified (video-smoke + unit tests <!-- req:video-0531 -->
-- [x] Metadata/chapters/cover preserved or stripped per profile toggle — shared evidence: verified (video-smoke + unit tests <!-- req:video-0532 -->
+- [x] Scale/crop/pad/fps filters in profile; anamorphic handling on encode — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0531 -->
+- [x] Metadata/chapters/cover preserved or stripped per profile toggle — shared evidence: verified (video-smoke + unit tests) <!-- req:video-0532 -->
 - [x] Faststart (moov front) + fragmented MP4 output options — fragmented option (frag_keyframe/empty_moov/default_base_moof), smoke-verified moof <!-- req:video-0533 -->
 - [x] Encode logs retained per job; failed job shows ffmpeg tail + retry — log tail in job list + one-click retry of identical typed request (`video.jobRetry`) <!-- req:video-0534 -->
 
 ## 36. Access Modules & Protocols (named) — slice 33: catalogue (`packages/client/src/lib/video-access.ts`), classifier, human error mapping + action buttons, Access sidebar section, `video.access*` auto-MCP <!-- req:video-0535 -->
 
 - [ ] file, http, https, ftp, sftp, smb, nfs, webdav access — Remaining: the full behaviour beyond the implemented subset. Implemented part: + catalogue: smb/nfs host-mount status, classifier strips credentials <!-- req:video-0536 -->
-- [x] rtsp, rtmp, rtmps, srt, rtp, udp, tcp, multicast access — shared evidence: verified (video-smoke loopback fixture + unit tests <!-- req:video-0537 -->
-- [x] hls, dash adaptive access with variant/ladder introspection — shared evidence: verified (video-smoke loopback fixture + unit tests <!-- req:video-0538 -->
+- [x] rtsp, rtmp, rtmps, srt, rtp, udp, tcp, multicast access — shared evidence: verified (video-smoke loopback fixture + unit tests) <!-- req:video-0537 -->
+- [x] hls, dash adaptive access with variant/ladder introspection — shared evidence: verified (video-smoke loopback fixture + unit tests) <!-- req:video-0538 -->
 - [ ] dvd, bluray, cdda, vcd disc access (§22) — Remaining: physical-drive access pending host/Tauri. Implemented part: all four open from folders/ISO/CUE with navigation parsing (MPLS/IFO <!-- req:video-0539 -->
 - [x] v4l2/dshow/avfoundation capture access status per platform (§23) — per-platform status in catalogue (status-only, host/Tauri needed) <!-- req:video-0540 -->
 - [x] screen capture access; pulse/alsa/wasapi audio capture status — screen partial (browser picker), pulse/alsa/wasapi status-only in catalogue <!-- req:video-0541 -->
 - [ ] upnp, bonjour/mDNS discovery access (§24) — Remaining: upnp partial, bonjour status-only. Implemented part: catalogue status (LAN browsing needs host multicast <!-- req:video-0542 -->
-- [x] podcast, icecast directory access (§15) — shared evidence: verified (video-smoke loopback fixture + unit tests <!-- req:video-0543 -->
+- [x] podcast, icecast directory access (§15) — shared evidence: verified (video-smoke loopback fixture + unit tests) <!-- req:video-0543 -->
 - [ ] archive (zip/rar) + iso image access (§2) — Remaining: the full behaviour beyond the implemented subset. Implemented part: classified by extension, extraction/disc pipeline opens entries <!-- req:video-0544 -->
 - [x] Access-module errors map to human messages with retry/edit-URL actions — engine mapping + panel Retry/Edit URL buttons + credentials hint <!-- req:video-0545 -->
 

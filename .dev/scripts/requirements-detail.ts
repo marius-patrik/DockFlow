@@ -112,6 +112,16 @@ export function sharedEvidenceFindings(file: string, text: string): DetailFindin
  * the `shared evidence:` marker (batch labels stripped); a trailing
  * evidence parenthetical becomes the marked annotation. */
 function markSharedEvidence(lines: string[], preserved: number): string[] {
+  // Repair marked suffixes whose parenthetical lost its closing paren.
+  lines = lines.map((line, index) => {
+    if (index >= preserved || !line.startsWith('- [x]') || !line.includes('shared evidence:'))
+      return line;
+    const carrier = line.match(/\s*<!-- req:[a-z0-9-]+ -->\s*$/)?.[0] ?? '';
+    const body = carrier ? line.slice(0, -carrier.length) : line;
+    const opens = (body.match(/\(/g) ?? []).length;
+    const closes = (body.match(/\)/g) ?? []).length;
+    return opens > closes ? `${body}${')'.repeat(opens - closes)}${carrier}` : line;
+  });
   const groups = new Map<string, number[]>();
   lines.forEach((line, index) => {
     if (index >= preserved || !line.startsWith('- [x]')) return;

@@ -368,8 +368,8 @@ documented) and does not link KiCad code.
 - [x] Save project (all dirty documents, one command) — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0059 -->
 - [x] Save As: copy project to new name/location, relink libraries — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0060 -->
 - [x] Save a Copy of schematic / board — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0061 -->
-- [x] Archive project (zip with libraries, models, outputs) — shared evidence: verified (unit tests + kicad-smoke <!-- req:kicad-0062 -->
-- [x] Unarchive project zip into workspace — shared evidence: verified (unit tests + kicad-smoke <!-- req:kicad-0063 -->
+- [x] Archive project (zip with libraries, models, outputs) — shared evidence: verified (unit tests + kicad-smoke) <!-- req:kicad-0062 -->
+- [x] Unarchive project zip into workspace — shared evidence: verified (unit tests + kicad-smoke) <!-- req:kicad-0063 -->
 - [x] Autosave toggle + interval per document type — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0064 -->
 - [x] Backup copies on save (rotating, configurable count) — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0065 -->
 - [x] Crash recovery: restore autosaved schematic/board state — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0066 -->
@@ -385,11 +385,11 @@ documented) and does not link KiCad code.
 ### Templates <!-- req:kicad-0075 -->
 
 - [x] Built-in project templates gallery with previews — gallery cards with scaled outline + mounting-hole SVG previews, category filter + search, click selects wizard template; `kicad.projectHome.gallery`, verified .dev/tests/unit/kicad-project-home.test.ts + .dev/scripts/kicad-smoke.ts slice-41 checks <!-- req:kicad-0076 -->
-- [x] Template categories: Arduino shields, Raspberry Pi HATs, Eurocard, etc. — shared evidence: verified (unit tests + kicad-smoke <!-- req:kicad-0077 -->
+- [x] Template categories: Arduino shields, Raspberry Pi HATs, Eurocard, etc. — shared evidence: verified (unit tests + kicad-smoke) <!-- req:kicad-0077 -->
 - [x] User templates directory support — directory scan (`<dir>/template.json` + icon/info detection, per-directory errors, duplicate-id refusal) feeding the gallery; `kicad.projectHome.scanUserTemplates`, verified .dev/tests/unit/kicad-project-home.test.ts + .dev/scripts/kicad-smoke.ts slice-41 checks <!-- req:kicad-0078 -->
-- [x] Save project as template (with meta/info.html + icon) — shared evidence: verified (unit tests + kicad-smoke <!-- req:kicad-0079 -->
-- [x] Template variables substituted on instantiation — shared evidence: verified (unit tests + kicad-smoke <!-- req:kicad-0080 -->
-- [x] Board templates: outline + stackup + rules presets (e.g. fab presets) — shared evidence: verified (unit tests + kicad-smoke <!-- req:kicad-0081 -->
+- [x] Save project as template (with meta/info.html + icon) — shared evidence: verified (unit tests + kicad-smoke) <!-- req:kicad-0079 -->
+- [x] Template variables substituted on instantiation — shared evidence: verified (unit tests + kicad-smoke) <!-- req:kicad-0080 -->
+- [x] Board templates: outline + stackup + rules presets (e.g. fab presets) — shared evidence: verified (unit tests + kicad-smoke) <!-- req:kicad-0081 -->
 
 ### Versioning and collaboration <!-- req:kicad-0082 -->
 
@@ -449,7 +449,7 @@ documented) and does not link KiCad code.
 - [ ] Field text properties: font, size, bold/italic, justify, colour <!-- req:kicad-0129 -->
 - [x] Symbol position, orientation, mirror in properties — dialog X/Y, 0/90/180/270, mirror X/Y, unit and body style <!-- req:kicad-0130 -->
 - [x] Exclude from simulation / board / BOM flags per symbol — dialog toggles for DNP, in-BOM, on-board, exclude-from-simulation <!-- req:kicad-0131 -->
-- [x] Do-not-populate (DNP) flag per symbol and per variant (§2 variants) — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0132 -->
+- [x] Do-not-populate (DNP) flag per symbol and per variant (§2 variants) — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0132 -->
 - [x] Alternate body style (De Morgan) selection per unit — Normal/De Morgan pickers in chooser, properties and selected-symbol tools; `(convert N)` round-trip <!-- req:kicad-0133 -->
 - [x] Pin table view for placed symbol (names, numbers, types, net) — panel table with graphic style, alternates, hidden and no-connect, nets from compiled connectivity <!-- req:kicad-0134 -->
 - [x] Change symbol (replace library symbol, keep fields/position) — keep/library/reset field merge modes, position/unit/body style preserved <!-- req:kicad-0135 -->
@@ -538,44 +538,44 @@ documented) and does not link KiCad code.
 
 ### Fields, BOM, and variants <!-- req:kicad-0208 -->
 
-- [x] Symbol fields table editor (spreadsheet over all symbols) — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0209 -->
-- [x] Field grouping by value/footprint, bulk edit, regex replace — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0210 -->
+- [x] Symbol fields table editor (spreadsheet over all symbols) — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0209 -->
+- [x] Field grouping by value/footprint, bulk edit, regex replace — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0210 -->
 - [x] BOM export: CSV/TSV with configurable columns and grouping — shared evidence: verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0211 -->
-- [x] BOM grouping rules (value, footprint, fields; DNP handling) — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0212 -->
-- [x] BOM preset templates (fab/assembly house formats) — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0213 -->
+- [x] BOM grouping rules (value, footprint, fields; DNP handling) — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0212 -->
+- [x] BOM preset templates (fab/assembly house formats) — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0213 -->
 - [x] Interactive HTML BOM (board view + table, highlight on hover) — `kicad.output.interactiveBom`, verified unit tests + smoke <!-- req:kicad-0214 -->
-- [x] Variants: named assembly variants per project — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0215 -->
-- [x] Per-variant DNP, value, and field overrides — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0216 -->
+- [x] Variants: named assembly variants per project — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0215 -->
+- [x] Per-variant DNP, value, and field overrides — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0216 -->
 - [ ] Variant-aware BOM, pick-and-place, and schematic PDF — Remaining: pick-and-place via §9 DNP variant bundle, schematic PDF pending. Implemented part: variant BOM live <!-- req:kicad-0217 -->
 - [ ] Datasheet links open in Dockflow Browser tab — Remaining: Dockflow Browser routing pending. Implemented part: datasheet/supplier links listed in Fields tab (new browser tab <!-- req:kicad-0218 -->
-- [x] Manufacturer part number / supplier fields with search hooks — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0219 -->
+- [x] Manufacturer part number / supplier fields with search hooks — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0219 -->
 
 ### Graphics and text <!-- req:kicad-0220 -->
 
-- [x] Text boxes and plain text with font/size/colour/justify — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0221 -->
-- [x] Graphic lines, rectangles, circles, arcs, polygons, Bézier curves — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0222 -->
-- [x] Image placement (PNG/JPEG) with scale and transparency — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0223 -->
-- [x] Tables in schematic (pinout tables, revision tables) — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0224 -->
-- [x] Hyperlinks in text and fields — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0225 -->
-- [x] Drawing sheet frame + title block rendering — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0226 -->
-- [x] Page setup: sheet size (A4–A0, US), orientation, margins — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0227 -->
+- [x] Text boxes and plain text with font/size/colour/justify — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0221 -->
+- [x] Graphic lines, rectangles, circles, arcs, polygons, Bézier curves — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0222 -->
+- [x] Image placement (PNG/JPEG) with scale and transparency — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0223 -->
+- [x] Tables in schematic (pinout tables, revision tables) — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0224 -->
+- [x] Hyperlinks in text and fields — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0225 -->
+- [x] Drawing sheet frame + title block rendering — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0226 -->
+- [x] Page setup: sheet size (A4–A0, US), orientation, margins — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0227 -->
 
 ### Schematic outputs <!-- req:kicad-0228 -->
 
-- [x] Plot schematic to PDF (all sheets, per-sheet, colour/BW) — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0229 -->
-- [x] Plot schematic to SVG, DXF, HPGL, PostScript — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0230 -->
-- [x] Print schematic with page setup and scaling — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0231 -->
+- [x] Plot schematic to PDF (all sheets, per-sheet, colour/BW) — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0229 -->
+- [x] Plot schematic to SVG, DXF, HPGL, PostScript — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0230 -->
+- [x] Print schematic with page setup and scaling — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0231 -->
 - [ ] Export netlist (§2 netlist) and BOM (§2 fields) from toolbar — Remaining: netlist/BOM toolbar buttons pending. Implemented part: schematic plot from Graphics & page setup section <!-- req:kicad-0232 -->
-- [x] Design blocks: save selection as reusable block with preview — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools <!-- req:kicad-0233 -->
-- [x] Design blocks: place block, library of blocks per project/account — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools <!-- req:kicad-0234 -->
-- [x] Hierarchical design block reuse with per-instance fields — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools <!-- req:kicad-0235 -->
+- [x] Design blocks: save selection as reusable block with preview — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools) <!-- req:kicad-0233 -->
+- [x] Design blocks: place block, library of blocks per project/account — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools) <!-- req:kicad-0234 -->
+- [x] Hierarchical design block reuse with per-instance fields — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools) <!-- req:kicad-0235 -->
 - [x] Pin/group editing: swap pins and units from schematic — shared evidence: verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0236 -->
 - [x] Symbol unit auto-placement for remaining units of a package — shared evidence: verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0237 -->
 - [x] Net class assignment from schematic (net class directive labels) — shared evidence: verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0238 -->
 - [x] Custom net class directives with rule parameters on labels — shared evidence: verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0239 -->
 - [x] Simulation/spice directives distinguished from net directives — shared evidence: verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0240 -->
-- [x] Schematic cleanup: remove unused symbols, dangling wires/labels — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools <!-- req:kicad-0241 -->
-- [x] Grid alignment tool for off-grid items with report — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools <!-- req:kicad-0242 -->
+- [x] Schematic cleanup: remove unused symbols, dangling wires/labels — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools) <!-- req:kicad-0241 -->
+- [x] Grid alignment tool for off-grid items with report — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools) <!-- req:kicad-0242 -->
 
 ## 3. Symbol Editor <!-- req:kicad-0243 -->
 
