@@ -437,7 +437,7 @@
   {
     "number": 1012,
     "title": "Audit verification and smoke gates",
-    "labels": ["priority/p0", "In Progress"],
+    "labels": ["priority/p0", "In Review"],
     "behaviour": "smoke tests run the app in a container in CI; UI changes carry screenshots; tests assert positive behaviour · Issue #577",
     "acceptance": [
       "Scope above complete, whole task not a fragment",
@@ -1503,7 +1503,7 @@
     "number": 1620,
     "title": "Vector: Document lifecycle, artboards, workspace, accessibility and i18n",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `illustrator.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Includes the file-lifecycle and workspace remainder in these sections.…",
+    "behaviour": "Close the open requirement boxes in sections: 1. File / Home / Document Lifecycle; 2. Artboards; 23. Customisation, Workspace & Keyboard; 24. Accessibility; 25. Internationalisation EN/CS/SK, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`illustrator.md` § \"1. File / Home / Document Lifecycle\" — open / checked at conversion",
       "`illustrator.md` § \"2. Artboards\" — open / checked at conversion",
@@ -1519,7 +1519,7 @@
     "number": 1621,
     "title": "Vector: Selection, path operations, appearance and stroke",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `illustrator.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: Live Paint / Shape Builder depth clauses and compound shapes as live operands, where they sit in these open boxes…",
+    "behaviour": "Close the open requirement boxes in sections: 5. Selection & Path Editing; 6. Path Operations; 7. Appearance Panel & Graphic Styles; 9. Stroke (full), to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`illustrator.md` § \"5. Selection & Path Editing\" — open / checked at conversion",
       "`illustrator.md` § \"6. Path Operations\" — open / checked at conversion",
@@ -1534,7 +1534,7 @@
     "number": 1622,
     "title": "Vector: Colour definition, harmonies, colour management and soft proof",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `illustrator.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: soft proof + ICC colour engine; Pantone/colour-book licensing (mechanism + user import implemented, licence pursui…",
+    "behaviour": "Close the open requirement boxes in sections: Swatches & colour definition; Harmonies, recolour, colour management, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`illustrator.md` § \"Swatches & colour definition\" — open / checked at conversion",
       "`illustrator.md` § \"Harmonies, recolour, colour management\" — open / checked at conversion",
@@ -1547,7 +1547,7 @@
     "number": 1623,
     "title": "Vector: Type tools, character, paragraph and styles",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `illustrator.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: Type tools & objects; Character; Paragraph & styles, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`illustrator.md` § \"Type tools & objects\" — open / checked at conversion",
       "`illustrator.md` § \"Character\" — open / checked at conversion",
@@ -1561,7 +1561,7 @@
     "number": 1624,
     "title": "Vector: Brushes, symbols, layers, groups and isolation",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `illustrator.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: isolation entry for clipping / Live Paint / blend (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 11. Brushes; 12. Symbols; 13. Layers, Groups & Isolation, to production grade, without regressing the implemented contract. Named remainder: isolation entry for clipping / Live Paint / blend (PR #1602).",
     "acceptance": [
       "`illustrator.md` § \"11. Brushes\" — open / checked at conversion",
       "`illustrator.md` § \"12. Symbols\" — open / checked at conversion",
@@ -1575,7 +1575,7 @@
     "number": 1625,
     "title": "Vector: Transforms, envelopes, blends, repeats, placed images and image trace",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `illustrator.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: gradient-mesh depth clauses where they sit in these open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 14. Transforms, Envelopes, Blends & Repeats; 15. Placed Images & Image Trace, to production grade, without regressing the implemented contract. Named remainder: gradient-mesh depth clauses where they sit in these open boxes (PR #1602).",
     "acceptance": [
       "`illustrator.md` § \"14. Transforms, Envelopes, Blends & Repeats\" — open / checked at conversion",
       "`illustrator.md` § \"15. Placed Images & Image Trace\" — open / checked at conversion",
@@ -1588,7 +1588,7 @@
     "number": 1626,
     "title": "Vector: Masks, transparency, blend modes and effects",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `illustrator.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 16. Masks, Transparency & Blend Modes; Illustrator effects; Photoshop-style (raster) effects, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`illustrator.md` § \"16. Masks, Transparency & Blend Modes\" — open / checked at conversion",
       "`illustrator.md` § \"Illustrator effects\" — open / checked at conversion",
@@ -1627,7 +1627,7 @@
     "number": 1629,
     "title": "Vector: Perspective, measurement, variables, graphs, actions and scripting",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `illustrator.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: ExtendScript compatibility — Dockflow script API only today, mapping reported (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 18. Perspective, Measurement & Dimension; 19. Variables & Data-Driven Graphics; 20. Graphs, Actions, Scripts & Automation, to production grade, without regressing the implemented contract. Named remainder: ExtendScript compatibility — Dockflow script API only today, mapping reported (PR #1602).",
     "acceptance": [
       "`illustrator.md` § \"18. Perspective, Measurement & Dimension\" — open / checked at conversion",
       "`illustrator.md` § \"19. Variables & Data-Driven Graphics\" — open / checked at conversion",
@@ -1653,7 +1653,7 @@
     "number": 1631,
     "title": "Vector: Print, prepress, formats and round-trip fidelity",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `illustrator.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: DWG binary provisioning (LibreDWG decided and wired; two boxes still say \"pending decoder decision\"); MuPDF/Ghosts…",
+    "behaviour": "Close the open requirement boxes in sections: 21. Print & Prepress; Formats; Round-trip fidelity (open → save → reopen, no silent loss), to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`illustrator.md` § \"21. Print & Prepress\" — open / checked at conversion",
       "`illustrator.md` § \"Formats\" — open / checked at conversion",
@@ -1679,7 +1679,7 @@
     "number": 1633,
     "title": "Vector: Core engine, document model, verification and co-editing transport",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `illustrator.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: co-editing presence/transport — conflict model landed transport open (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 27. Core Engine & Document Model; 28. Verification, to production grade, without regressing the implemented contract. Named remainder: co-editing presence/transport — conflict model landed transport open (PR #1602).",
     "acceptance": [
       "`illustrator.md` § \"27. Core Engine & Document Model\" — open / checked at conversion",
       "`illustrator.md` § \"28. Verification\" — open / checked at conversion",
@@ -1716,7 +1716,7 @@
     "number": 1636,
     "title": "PCB: Project model, files, versioning and collaboration",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `kicad.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: co-authoring live cursors and comment pins (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: Project model and files; Versioning and collaboration, to production grade, without regressing the implemented contract. Named remainder: co-authoring live cursors and comment pins (PR #1602).",
     "acceptance": [
       "`kicad.md` § \"Project model and files\" — open / checked at conversion",
       "`kicad.md` § \"Versioning and collaboration\" — open / checked at conversion",
@@ -1741,7 +1741,7 @@
     "number": 1638,
     "title": "PCB: Schematic depth: symbols, wires, fields/BOM and outputs",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `kicad.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: Symbols; Wires, buses, and connections; Fields, BOM, and variants; Schematic outputs, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`kicad.md` § \"Symbols\" — open / checked at conversion",
       "`kicad.md` § \"Wires, buses, and connections\" — open / checked at conversion",
@@ -1780,7 +1780,7 @@
     "number": 1641,
     "title": "PCB: Symbol and footprint editor canvas depth",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `kicad.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: canvas editing depth in the symbol/footprint editors (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 3. Symbol Editor; 4. Footprint Editor, to production grade, without regressing the implemented contract. Named remainder: canvas editing depth in the symbol/footprint editors (PR #1602).",
     "acceptance": [
       "`kicad.md` § \"3. Symbol Editor\" — open / checked at conversion",
       "`kicad.md` § \"4. Footprint Editor\" — open / checked at conversion",
@@ -1805,7 +1805,7 @@
     "number": 1643,
     "title": "PCB: Routing, DRC, board analysis, canvas and navigation",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `kicad.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: autorouter integration surface (undecided, see parent decisions); panelisation / copper-balancing / PDN panel and the ot…",
+    "behaviour": "Close the open requirement boxes in sections: Routing; DRC and board analysis; PCB canvas and navigation, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`kicad.md` § \"Routing\" — open / checked at conversion",
       "`kicad.md` § \"DRC and board analysis\" — open / checked at conversion",
@@ -1830,7 +1830,7 @@
     "number": 1645,
     "title": "PCB: 3D viewer and simulation",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `kicad.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: true raytracing vs quality shaded approximation; OCCT curved-STEP tessellation (diagnostic today; STEP curved surfaces w…",
+    "behaviour": "Close the open requirement boxes in sections: 6. 3D Viewer; 7. Simulation (SPICE), to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`kicad.md` § \"6. 3D Viewer\" — open / checked at conversion",
       "`kicad.md` § \"7. Simulation (SPICE)\" — open / checked at conversion",
@@ -1865,7 +1865,7 @@
     "number": 1648,
     "title": "PCB: Import/export, libraries and scripting",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `kicad.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: official symbol/footprint/3D-model library content bundle (index only); legacy .sch/.brd/.pro and Altium/OrCAD binary tr…",
+    "behaviour": "Close the open requirement boxes in sections: 10. Import / Export; 11. Libraries and Content Manager; 12. Python Scripting, Plugins, and CLI, to production grade, without regressing the implemented contract. Named remainder: official symbol/footprint/3D-model library content bundle (index only); legacy .",
     "acceptance": [
       "`kicad.md` § \"10. Import / Export\" — open / checked at conversion",
       "`kicad.md` § \"11. Libraries and Content Manager\" — open / checked at conversion",
@@ -1891,7 +1891,7 @@
     "number": 1650,
     "title": "PCB: Customisation, accessibility, i18n, formats and round-trip",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `kicad.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 13. Customisation, Keyboard, Accessibility, i18n; 14. File Formats and Round-Trip Fidelity, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`kicad.md` § \"13. Customisation, Keyboard, Accessibility, i18n\" — open / checked at conversion",
       "`kicad.md` § \"14. File Formats and Round-Trip Fidelity\" — open / checked at conversion",
@@ -1929,7 +1929,7 @@
     "number": 1653,
     "title": "Image: File/backstage, formats, round-trip and import workflows",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: EPS via Ghostscript licence; HEIC/JXL/EXR/HDR/PSB export depth; Adobe-binary preset formats (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 1. File / Backstage; 26. File Formats & Round-Trip Fidelity; 38. Import Workflows, to production grade, without regressing the implemented contract. Named remainder: EPS via Ghostscript licence; HEIC/JXL/EXR/HDR/PSB export depth; Adobe-binary preset formats (PR #1602).",
     "acceptance": [
       "`photoshop.md` § \"1. File / Backstage\" — open / checked at conversion",
       "`photoshop.md` § \"26. File Formats & Round-Trip Fidelity\" — open / checked at conversion",
@@ -1955,7 +1955,7 @@
     "number": 1655,
     "title": "Image: Canvas, tools, options bar, dialogs, menus, keyboard and panels",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 2. Canvas, View & Navigation; 3. Tools & Options Bar (general); File / Edit; Image / Layer / Type / Select; Filter / View / Window / Help; 29. Keyboard Shortcuts (default set, all rebindable); 30. Options Bar & Tool Behaviour Detail; 31. Dialogs & Workspaces Detail, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`photoshop.md` § \"2. Canvas, View & Navigation\" — open / checked at conversion",
       "`photoshop.md` § \"3. Tools & Options Bar (general)\" — open / checked at conversion",
@@ -1982,7 +1982,7 @@
     "number": 1657,
     "title": "Image: Layers, layer styles, history and snapshots",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 4. Layers — Core; 5. Layer Styles / Effects; 19. History, Undo & Snapshots, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`photoshop.md` § \"4. Layers — Core\" — open / checked at conversion",
       "`photoshop.md` § \"5. Layer Styles / Effects\" — open / checked at conversion",
@@ -2008,7 +2008,7 @@
     "number": 1659,
     "title": "Image: Selections, channels and paths",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 6. Selections, Channels & Paths, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`photoshop.md` § \"6. Selections, Channels & Paths\" — open / checked at conversion",
       "Every box above is either checked in `photoshop.md` with named evidence, or explicitly re-scoped by a decision recorded on #282 (no silent drops).",
@@ -2020,7 +2020,7 @@
     "number": 1660,
     "title": "Image: Painting, brush engine, retouching, transform and warp",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named partial: mixer wet paint is a partial case in the detail catalogue (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 7. Painting & Brush Engine; 9. Retouching & Repair; 10. Transform, Warp & Distort, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`photoshop.md` § \"7. Painting & Brush Engine\" — open / checked at conversion",
       "`photoshop.md` § \"9. Retouching & Repair\" — open / checked at conversion",
@@ -2034,7 +2034,7 @@
     "number": 1661,
     "title": "Image: Colour picking, adjustments, colour management and proofing",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 8. Colour Picking, Swatches & Gradients; 11. Colour, Tone & Adjustments; 14. Colour Management & Proofing, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`photoshop.md` § \"8. Colour Picking, Swatches & Gradients\" — open / checked at conversion",
       "`photoshop.md` § \"11. Colour, Tone & Adjustments\" — open / checked at conversion",
@@ -2048,7 +2048,7 @@
     "number": 1662,
     "title": "Image: Type, vector shapes and presets",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named partials: variable/colour-font live rendering and canvas drag handles are partial cases (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 12. Type; 13. Vector Shapes in Raster; 32. Presets & Content Libraries, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`photoshop.md` § \"12. Type\" — open / checked at conversion",
       "`photoshop.md` § \"13. Vector Shapes in Raster\" — open / checked at conversion",
@@ -2062,7 +2062,7 @@
     "number": 1663,
     "title": "Image: Filters gallery and classic filters",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; 115 filters verified in code by PR #1602 (plan text said 113).…",
+    "behaviour": "Close the open requirement boxes in sections: 15. Filters — Gallery & Classic, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`photoshop.md` § \"15. Filters — Gallery & Classic\" — open / checked at conversion",
       "Every box above is either checked in `photoshop.md` with named evidence, or explicitly re-scoped by a decision recorded on #282 (no silent drops).",
@@ -2074,7 +2074,7 @@
     "number": 1664,
     "title": "Image: Camera Raw, HDR, AI/neural, analysis, 3D and video",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: AI sourcing behind the classical engines; proprietary RAW breadth + camera-matching profiles + lens-profile database…",
+    "behaviour": "Close the open requirement boxes in sections: 16. Camera Raw & HDR; 17. Neural / AI Filters & Generative; 18. Analysis, Measurement & Stacks; 20. 3D, Video & Timeline, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`photoshop.md` § \"16. Camera Raw & HDR\" — open / checked at conversion",
       "`photoshop.md` § \"17. Neural / AI Filters & Generative\" — open / checked at conversion",
@@ -2089,7 +2089,7 @@
     "number": 1665,
     "title": "Image: Actions, scripting, workspace, preferences, collaboration and accessibility",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: live co-editing transport (presence + lock today); screen-reader announcements are a partial case (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 21. Actions, Batch, Scripts & Plugins; 22. Workspace, Panels & Customisation; 23. Preferences & Performance; 24. Collaboration, Cloud & Sharing; 25. Accessibility & Internationalisation, to production grade, without regressing the implemented contract. Named remainder: live co-editing transport (presence + lock today); screen-reader announcements are a partial case (PR #1602).",
     "acceptance": [
       "`photoshop.md` § \"21. Actions, Batch, Scripts & Plugins\" — open / checked at conversion",
       "`photoshop.md` § \"22. Workspace, Panels & Customisation\" — open / checked at conversion",
@@ -2105,7 +2105,7 @@
     "number": 1666,
     "title": "Image: Core engine, performance, error states and print verification",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: Postgres migration of file-backed image documents; client WebGPU tile cache / persistent journal+jobs (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 27. Core Engine; Document-size / performance verification; 39. Error, Empty & Edge States; 40. Print & Prepress Verification, to production grade, without regressing the implemented contract. Named remainder: Postgres migration of file-backed image documents; client WebGPU tile cache / persistent journal+jobs (PR #1602).",
     "acceptance": [
       "`photoshop.md` § \"27. Core Engine\" — open / checked at conversion",
       "`photoshop.md` § \"Document-size / performance verification\" — open / checked at conversion",
@@ -2120,7 +2120,7 @@
     "number": 1667,
     "title": "Image: Verification: tool inventory, detail, filters and Camera Raw",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Exact verification contracts: `image-detail-verification.md`, `image-filter-verification.md`, `image-raw-verification.md` from PR #16…",
+    "behaviour": "Close the open requirement boxes in sections: 33. Tool Inventory (each tool individually verified); Blend-mode pixel verification (vs Photoshop reference swatches, 8/16/32-bit); Adjustment verification (reference image, per adjustment, layer + destructive); Export matrix (each format × transparency × ICC × metadata × 8/16-bit where applicable); Panel inventory (each panel: open/close/dock/float/search/options/persistence); 35. Filter-by-Filter Verification (smart-filter + destructive, reference image); 36.…",
     "acceptance": [
       "`photoshop.md` § \"33. Tool Inventory (each tool individually verified)\" — open / checked at conversion",
       "`photoshop.md` § \"Blend-mode pixel verification (vs Photoshop reference swatches, 8/16/32-bit)\" — open / checked at conversion",
@@ -2136,7 +2136,7 @@
     "number": 1668,
     "title": "Image: Verification: scripting API and detail-catalogue surfaces",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Detail catalogue partial cases named in PR #1602 (variable/colour-font live rendering, canvas drag handles, mixer wet paint, co-edit…",
+    "behaviour": "Close the open requirement boxes in sections: 37. Scripting / Plugin API Surface; Type & shapes; Colour & tone; Layers & compositing; Painting & retouch; Collaboration, cloud, accessibility, i18n; Performance & reliability, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`photoshop.md` § \"37. Scripting / Plugin API Surface\" — open / checked at conversion",
       "`photoshop.md` § \"Type & shapes\" — open / checked at conversion",
@@ -2152,7 +2152,7 @@
     "number": 1669,
     "title": "Image: Verification: interactive surfaces, metadata, colour and masking",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 42. Interactive Surfaces & Session Verification; 43. Metadata & File Info Verification; 44. Colour Management & ICC Verification; 45. Selection & Masking Verification, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`photoshop.md` § \"42. Interactive Surfaces & Session Verification\" — open / checked at conversion",
       "`photoshop.md` § \"43. Metadata & File Info Verification\" — open / checked at conversion",
@@ -2167,7 +2167,7 @@
     "number": 1670,
     "title": "Image: Verification: layers, transform, type, painting, adjustments, retouch, history, filters",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `photoshop.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 46. Layers & Compositing Verification; 47. Transform & Warp Verification; 48. Type & Shape Verification; 49. Painting & Brush Verification; 50. Adjustments & Tone Verification; 51. Retouching & Repair Verification; 52. History, Undo & Snapshots Verification; 53. Filters Verification, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`photoshop.md` § \"46. Layers & Compositing Verification\" — open / checked at conversion",
       "`photoshop.md` § \"47. Transform & Warp Verification\" — open / checked at conversion",
@@ -2183,7 +2183,7 @@
     "number": 1671,
     "title": "Sheet: File/backstage, formats and round-trip fidelity",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `sheet.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Module contract: `sheet-workbook-file.md`.",
+    "behaviour": "Close the open requirement boxes in sections: File / Backstage; File Formats & Round-Trip Fidelity, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`sheet.md` § \"File / Backstage\" — open / checked at conversion",
       "`sheet.md` § \"File Formats & Round-Trip Fidelity\" — open / checked at conversion",
@@ -2196,7 +2196,7 @@
     "number": 1672,
     "title": "Sheet: Grid, editing, clipboard, cells and display",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `sheet.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: viewport-windowed sync + WebSocket computed diffs (PR #1602) — the sync half is sequenced with the performance child.…",
+    "behaviour": "Close the open requirement boxes in sections: Clipboard; Cells; Editing; Window; Sheet / Grid Display; Grid & Cell Fundamentals, to production grade, without regressing the implemented contract. Named remainder: viewport-windowed sync + WebSocket computed diffs (PR #1602) — the sync half is sequenced with the performance child.",
     "acceptance": [
       "`sheet.md` § \"Clipboard\" — open / checked at conversion",
       "`sheet.md` § \"Cells\" — open / checked at conversion",
@@ -2212,7 +2212,7 @@
     "number": 1673,
     "title": "Sheet: Formatting: font, alignment, number, styles, themes and custom formats",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `sheet.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Module contracts: `sheet-cell-styles.md`, `sheet-format.md`, `sheet-styles.md`, `sheet-themes.md`.",
+    "behaviour": "Close the open requirement boxes in sections: Font; Alignment; Number; Styles; Custom Number Formats; Themes & Styles (system), to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`sheet.md` § \"Font\" — open / checked at conversion",
       "`sheet.md` § \"Alignment\" — open / checked at conversion",
@@ -2228,7 +2228,7 @@
     "number": 1674,
     "title": "Sheet: Tables, charts, sparklines, filters/slicers/timelines",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `sheet.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Module contracts: `sheet-tables.md`, `sheet-charts.md`, `sheet-sort-filter.md`.",
+    "behaviour": "Close the open requirement boxes in sections: Tables; Charts (all types); Sparklines; Filters, Slicers, Timelines, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`sheet.md` § \"Tables\" — open / checked at conversion",
       "`sheet.md` § \"Charts (all types)\" — open / checked at conversion",
@@ -2243,7 +2243,7 @@
     "number": 1675,
     "title": "Sheet: Illustrations, text and draw",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `sheet.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: Illustrations; Text; Draw, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`sheet.md` § \"Illustrations\" — open / checked at conversion",
       "`sheet.md` § \"Text\" — open / checked at conversion",
@@ -2257,7 +2257,7 @@
     "number": 1676,
     "title": "Sheet: Function library, dynamic arrays, names, auditing and calculation",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `sheet.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: dynamic-array spill (PR #1602).…",
+    "behaviour": "Close the open requirement boxes in sections: Function Library (by category); Dynamic Arrays & LAMBDA; Defined Names; Formula Auditing; Calculation, to production grade, without regressing the implemented contract. Named remainder: dynamic-array spill (PR #1602).",
     "acceptance": [
       "`sheet.md` § \"Function Library (by category)\" — open / checked at conversion",
       "`sheet.md` § \"Dynamic Arrays & LAMBDA\" — open / checked at conversion",
@@ -2273,7 +2273,7 @@
     "number": 1677,
     "title": "Sheet: Get & Transform, queries, sort/filter and data tools",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `sheet.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Module contract: `sheet-sort-filter.md`.",
+    "behaviour": "Close the open requirement boxes in sections: Get & Transform (Power Query); Queries & Connections; Sort & Filter; Data Tools, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`sheet.md` § \"Get & Transform (Power Query)\" — open / checked at conversion",
       "`sheet.md` § \"Queries & Connections\" — open / checked at conversion",
@@ -2288,7 +2288,7 @@
     "number": 1678,
     "title": "Sheet: PivotTables and PivotCharts",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `sheet.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: pivot tables (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: PivotTables & PivotCharts, to production grade, without regressing the implemented contract. Named remainder: pivot tables (PR #1602).",
     "acceptance": [
       "`sheet.md` § \"PivotTables & PivotCharts\" — open / checked at conversion",
       "Every box above is either checked in `sheet.md` with named evidence, or explicitly re-scoped by a decision recorded on #280 (no silent drops).",
@@ -2300,7 +2300,7 @@
     "number": 1679,
     "title": "Sheet: Conditional formatting, validation, protection and review",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `sheet.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Module contract: `sheet-review.md`.",
+    "behaviour": "Close the open requirement boxes in sections: Conditional Formatting; Data Validation; Protection; Review, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`sheet.md` § \"Conditional Formatting\" — open / checked at conversion",
       "`sheet.md` § \"Data Validation\" — open / checked at conversion",
@@ -2315,7 +2315,7 @@
     "number": 1680,
     "title": "Sheet: Collaboration, accessibility, printing/page setup and keyboard",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `sheet.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: print/PDF depth (PR #1602). Module contract: `sheet-page-setup.md`.",
+    "behaviour": "Close the open requirement boxes in sections: Collaboration / Co-authoring / Comments; Accessibility; Scale to Fit / Sheet Options; Printing / Page Setup; Keyboard Shortcuts, to production grade, without regressing the implemented contract. Named remainder: print/PDF depth (PR #1602).",
     "acceptance": [
       "`sheet.md` § \"Collaboration / Co-authoring / Comments\" — open / checked at conversion",
       "`sheet.md` § \"Accessibility\" — open / checked at conversion",
@@ -2331,7 +2331,7 @@
     "number": 1681,
     "title": "Sheet: Automate/macros, links, performance, limits and error diagnostics",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `sheet.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: viewport-windowed sync + WebSocket computed diffs (PR #1602).…",
+    "behaviour": "Close the open requirement boxes in sections: Links; Automate / Macros / VBA; Performance & Limits; Error Values & Diagnostics, to production grade, without regressing the implemented contract. Named remainder: viewport-windowed sync + WebSocket computed diffs (PR #1602).",
     "acceptance": [
       "`sheet.md` § \"Links\" — open / checked at conversion",
       "`sheet.md` § \"Automate / Macros / VBA\" — open / checked at conversion",
@@ -2346,7 +2346,7 @@
     "number": 1682,
     "title": "Slide: File/backstage, formats and round-trip fidelity",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `slide.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 1. File / Backstage; 23.1 Formats; 23.2 Round-trip fidelity (open in Slide → save → reopen in PowerPoint, and vice versa), to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`slide.md` § \"1. File / Backstage\" — open / checked at conversion",
       "`slide.md` § \"23.1 Formats\" — open / checked at conversion",
@@ -2360,7 +2360,7 @@
     "number": 1684,
     "title": "Slide: Transitions, animation and slide show",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `slide.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Module contracts: `slide-transitions.md`, `slide-show.md`.",
+    "behaviour": "Close the open requirement boxes in sections: 6. Transitions; 7.2 Effect options & timing; 7.3 Animation Pane, triggers, preview; 8. Slide Show, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`slide.md` § \"6. Transitions\" — open / checked at conversion",
       "`slide.md` § \"7.2 Effect options & timing\" — open / checked at conversion",
@@ -2375,7 +2375,7 @@
     "number": 1685,
     "title": "Slide: Record and review depth",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `slide.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: WMV encode (recorded, export falls back to mp4/webm); publish to Stream/SharePoint/OneDrive (target recorded only); serv…",
+    "behaviour": "Close the open requirement boxes in sections: 9. Record; 10. Review, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`slide.md` § \"9. Record\" — open / checked at conversion",
       "`slide.md` § \"10. Review\" — open / checked at conversion",
@@ -2388,7 +2388,7 @@
     "number": 1686,
     "title": "Slide: Views, sections, zoom and window",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `slide.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 11.1 Presentation views; 11.3 Show / zoom / window; 11.4 Sections & Zoom, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`slide.md` § \"11.1 Presentation views\" — open / checked at conversion",
       "`slide.md` § \"11.3 Show / zoom / window\" — open / checked at conversion",
@@ -2402,7 +2402,7 @@
     "number": 1687,
     "title": "Slide: Shape geometry, fill, outline and effects",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `slide.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 13.1 Geometry & editing; 13.2 Fill, outline, effects, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`slide.md` § \"13.1 Geometry & editing\" — open / checked at conversion",
       "`slide.md` § \"13.2 Fill, outline, effects\" — open / checked at conversion",
@@ -2415,7 +2415,7 @@
     "number": 1688,
     "title": "Slide: Tables and charts",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `slide.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 14. Tables; 15. Charts, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`slide.md` § \"14. Tables\" — open / checked at conversion",
       "`slide.md` § \"15. Charts\" — open / checked at conversion",
@@ -2428,7 +2428,7 @@
     "number": 1689,
     "title": "Slide: SmartArt, 3D models and morph",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `slide.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 16. SmartArt; 17. 3D Models & Morph, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`slide.md` § \"16. SmartArt\" — open / checked at conversion",
       "`slide.md` § \"17. 3D Models & Morph\" — open / checked at conversion",
@@ -2441,7 +2441,7 @@
     "number": 1690,
     "title": "Slide: Accessibility, printing/handouts, keyboard and macros",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `slide.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 18. Accessibility; 19. Printing & Handouts; 20. Keyboard Shortcuts; 21. Macros / VBA Status, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`slide.md` § \"18. Accessibility\" — open / checked at conversion",
       "`slide.md` § \"19. Printing & Handouts\" — open / checked at conversion",
@@ -2456,7 +2456,7 @@
     "number": 1691,
     "title": "Slide: Collaboration, co-authoring and comments",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `slide.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; Named remainder: restrict-editing co-authoring locks sit with Review depth; this child owns the collaboration surface boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 22. Collaboration, Co-authoring & Comments, to production grade, without regressing the implemented contract. Named remainder: restrict-editing co-authoring locks sit with Review depth; this child owns the collaboration surface boxes (PR #1602).",
     "acceptance": [
       "`slide.md` § \"22. Collaboration, Co-authoring & Comments\" — open / checked at conversion",
       "Every box above is either checked in `slide.md` with named evidence, or explicitly re-scoped by a decision recorded on #281 (no silent drops).",
@@ -2468,7 +2468,7 @@
     "number": 1692,
     "title": "Slide: Core editor and canvas",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented contract extracted into requirements by PR #1602. The exact open boxes in the sections listed under Acceptance in `slide.md` (linked from PR #1602, which carries the extracted contract; the checklist boxes are the exact requirements, this issue is the work grouping).; No additional named remainder beyond those open boxes (PR #1602).",
+    "behaviour": "Close the open requirement boxes in sections: 24. Core Editor & Canvas, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`slide.md` § \"24. Core Editor & Canvas\" — open / checked at conversion",
       "Every box above is either checked in `slide.md` with named evidence, or explicitly re-scoped by a decision recorded on #281 (no silent drops).",
@@ -2943,7 +2943,7 @@
     "number": 1777,
     "title": "Document: File/backstage, formats and round-trip fidelity",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented Document contract. Formats/round-trip clauses need round-trip artefacts, not only unit tests. The exact open boxes in the sections listed under Acceptance in `document.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general capability is the rule.",
+    "behaviour": "Close the open requirement boxes in sections: 1. File / Backstage; Formats; Round-trip fidelity (open → save → reopen in Word, no loss), to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`document.md` § \"1. File / Backstage\" — open / checked at conversion",
       "`document.md` § \"Formats\" — open / checked at conversion",
@@ -2957,7 +2957,7 @@
     "number": 1778,
     "title": "Document: Clipboard, font, paragraph and styles",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented Document contract. The exact open boxes in the sections listed under Acceptance in `document.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general capability is the rule.",
+    "behaviour": "Close the open requirement boxes in sections: Clipboard; Font; Paragraph; Styles; 13. Styles & Style Sets, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`document.md` § \"Clipboard\" — open / checked at conversion",
       "`document.md` § \"Font\" — open / checked at conversion",
@@ -2973,7 +2973,7 @@
     "number": 1779,
     "title": "Document: Insert, illustrations, draw and page setup",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented Document contract. Section names above disambiguate the two Tables/Comments headings in document.md (Insert vs Tables/Review). The exact open boxes in the sections listed under Acceptance in `document.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general ca…",
+    "behaviour": "Close the open requirement boxes in sections: Pages; Tables (Insert); Illustrations; Comments (Insert); 4. Draw; Page Setup, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`document.md` § \"Pages\" — open / checked at conversion",
       "`document.md` § \"Tables (Insert)\" — open / checked at conversion",
@@ -2989,7 +2989,7 @@
     "number": 1780,
     "title": "Document: References (contents, notes, citations, index)",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented Document contract. The exact open boxes in the sections listed under Acceptance in `document.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general capability is the rule.",
+    "behaviour": "Close the open requirement boxes in sections: Table of Contents; Footnotes & Endnotes; Citations & Bibliography; Captions; Index; Table of Authorities; Research / other, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`document.md` § \"Table of Contents\" — open / checked at conversion",
       "`document.md` § \"Footnotes & Endnotes\" — open / checked at conversion",
@@ -3005,7 +3005,7 @@
     "number": 1781,
     "title": "Document: Mailings (mail merge, envelopes and labels)",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented Document contract. PR #1556 (Document Mailings bar wiring) is bound Advances this issue per Patrik's decision; it completes document-0424 and document-0434 only, leaving boxes open.…",
+    "behaviour": "Close the open requirement boxes in sections: Mail Merge workflow; Envelopes & Labels, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`document.md` § \"Mail Merge workflow\" — open / checked at conversion",
       "`document.md` § \"Envelopes & Labels\" — open / checked at conversion",
@@ -3018,7 +3018,7 @@
     "number": 1782,
     "title": "Document: Review (proofing, comments, tracking, protect)",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented Document contract. The exact open boxes in the sections listed under Acceptance in `document.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general capability is the rule.",
+    "behaviour": "Close the open requirement boxes in sections: Proofing; Comments (Review); Tracking; Protect; Review-adjacent, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`document.md` § \"Proofing\" — open / checked at conversion",
       "`document.md` § \"Comments (Review)\" — open / checked at conversion",
@@ -3034,7 +3034,7 @@
     "number": 1783,
     "title": "Document: View, fields and sections/headers/footers",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented Document contract. The exact open boxes in the sections listed under Acceptance in `document.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general capability is the rule.",
+    "behaviour": "Close the open requirement boxes in sections: Window; Status bar & chrome; 11. Fields (all field types); 12. Sections, Headers & Footers, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`document.md` § \"Window\" — open / checked at conversion",
       "`document.md` § \"Status bar & chrome\" — open / checked at conversion",
@@ -3049,7 +3049,7 @@
     "number": 1784,
     "title": "Document: Tables (structure, editing, design, data)",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented Document contract. These are the §14 full-table-feature-set subsections, distinct from the Insert-tab Tables heading in the insert group. The exact open boxes in the sections listed under Acceptance in `document.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a…",
+    "behaviour": "Close the open requirement boxes in sections: Insert & structure (§14 Tables); Editing (§14 Tables); Design (§14 Tables); Data & formulas (§14 Tables), to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`document.md` § \"Insert & structure (§14 Tables)\" — open / checked at conversion",
       "`document.md` § \"Editing (§14 Tables)\" — open / checked at conversion",
@@ -3064,7 +3064,7 @@
     "number": 1785,
     "title": "Document: Accessibility, printing, keyboard and macros",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented Document contract. The exact open boxes in the sections listed under Acceptance in `document.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general capability is the rule.",
+    "behaviour": "Close the open requirement boxes in sections: 17. Accessibility; 18. Printing; 19. Keyboard Shortcuts; 20. Macros / VBA Status, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`document.md` § \"17. Accessibility\" — open / checked at conversion",
       "`document.md` § \"18. Printing\" — open / checked at conversion",
@@ -3079,7 +3079,7 @@
     "number": 1786,
     "title": "Document: Collaboration and core editing engine",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented Document contract. Core-engine clauses (exact pagination, shaping, drag previews) are the long pole; honest partials stay named. The exact open boxes in the sections listed under Acceptance in `document.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general…",
+    "behaviour": "Close the open requirement boxes in sections: 21. Collaboration / Co-authoring; 23. Core Editing Engine & Document Model, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`document.md` § \"21. Collaboration / Co-authoring\" — open / checked at conversion",
       "`document.md` § \"23. Core Editing Engine & Document Model\" — open / checked at conversion",
@@ -3092,7 +3092,7 @@
     "number": 1787,
     "title": "VS Code: Workbench shell, activity bar and sidebar/views",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented VS Code profile contract. The exact open boxes in the sections listed under Acceptance in `vscode.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general capability is the rule.",
+    "behaviour": "Close the open requirement boxes in sections: 1. Workbench layout & shell; 2. Activity bar — variants & behaviour; 3. Primary sidebar & views framework, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`vscode.md` § \"1. Workbench layout & shell\" — open / checked at conversion",
       "`vscode.md` § \"2. Activity bar — variants & behaviour\" — open / checked at conversion",
@@ -3106,7 +3106,7 @@
     "number": 1788,
     "title": "VS Code: Explorer, tabs/groups, title/status bar and panel",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented VS Code profile contract. Includes profile-plan remainders from #285: menubar contents as data (compact/hidden/toggle), extension status-bar items, Explorer drag reorder/group labels, outline follow-cursor/sort and local-history timeline, and the live/headless check for the tab-menu work.…",
+    "behaviour": "Close the open requirement boxes in sections: 4. Explorer; 6. Tabs & editor groups; 7. Title bar; 8. Status bar; 9. Panel (bottom), to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`vscode.md` § \"4. Explorer\" — open / checked at conversion",
       "`vscode.md` § \"6. Tabs & editor groups\" — open / checked at conversion",
@@ -3122,7 +3122,7 @@
     "number": 1789,
     "title": "VS Code: Editor core, keybindings and commands",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented VS Code profile contract. The open §boxes are the debug commands, registered with the debug surface in the SCM/debug/testing group. Salvage tasks for git blame (PR #1557) and editor-keys (PR #1567) are separate child issues of #285 and are not duplicated here.…",
+    "behaviour": "Close the open requirement boxes in sections: 5. Editor — core; 16. Keybindings; 30. Commands (each in palette with VS Code id, title, category, keybinding), to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`vscode.md` § \"5. Editor — core\" — open / checked at conversion",
       "`vscode.md` § \"16. Keybindings\" — open / checked at conversion",
@@ -3136,7 +3136,7 @@
     "number": 1790,
     "title": "VS Code: Source control, run/debug and testing",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented VS Code profile contract. Includes debug/testing surfaces as general panels then themed, the debug gates-nothing consumers (`debug.toolBarLocation`, `debug.openDebug`), and parent-folder repository discovery (`git.openRepositoryInParentFolders`). Git blame annotation itself already landed on dev; its PR salvage verification is a separate child issue.…",
+    "behaviour": "Close the open requirement boxes in sections: 11. Source Control (SCM); 12. Run and Debug; 13. Testing, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`vscode.md` § \"11. Source Control (SCM)\" — open / checked at conversion",
       "`vscode.md` § \"12. Run and Debug\" — open / checked at conversion",
@@ -3150,7 +3150,7 @@
     "number": 1791,
     "title": "VS Code: Extensions, settings and customisation options",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented VS Code profile contract. Includes gates-nothing consumers from #285: extension recommendations UI, simple file dialog (`files.simpleDialog.enable`), telemetry sender only after a maintainer decision (today none is sent), and web self-updater. Format-extended remainder #1695 owns keybindings document/.code-profile/packaging/settings scopes and is not duplicated here.…",
+    "behaviour": "Close the open requirement boxes in sections: 14. Extensions; 15. Settings; 19. Customisation options VS Code itself offers, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`vscode.md` § \"14. Extensions\" — open / checked at conversion",
       "`vscode.md` § \"15. Settings\" — open / checked at conversion",
@@ -3164,7 +3164,7 @@
     "number": 1792,
     "title": "VS Code: Themes/icons, command palette/navigation and hard rule",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented VS Code profile contract. Includes Codicon/Seti dependency pick (maintainer pick before building) then icon-slot audit, and Light Modern + high-contrast themes. Colour-theme format itself is #1590.…",
+    "behaviour": "Close the open requirement boxes in sections: 17. Themes & icons; 18. Command palette, quick open & navigation; 27. Hard rule — customisation only, no special cases, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`vscode.md` § \"17. Themes & icons\" — open / checked at conversion",
       "`vscode.md` § \"18. Command palette, quick open & navigation\" — open / checked at conversion",
@@ -3178,7 +3178,7 @@
     "number": 1793,
     "title": "VS Code: Terminal, languages/tooling and workspace/files",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented VS Code profile contract. Includes workspace-trust prompt consumer (coordinate with LSP trust #1694 and workspace-settings trust #1695 so the user is prompted once) and port forwarding (`remote.autoForwardPorts`, Ports panel). LSP remainder itself is #1694; this group owns only the §21 parity slice. Tasks group/default/hide salvage (PR #1568) is a separate child issue.…",
+    "behaviour": "Close the open requirement boxes in sections: 20. Terminal; 21. Languages, IntelliSense & tooling; 22. Workspace, window & files, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`vscode.md` § \"20. Terminal\" — open / checked at conversion",
       "`vscode.md` § \"21. Languages, IntelliSense & tooling\" — open / checked at conversion",
@@ -3192,7 +3192,7 @@
     "number": 1794,
     "title": "VS Code: Accounts/sync/profiles, chat and accessibility/i18n",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented VS Code profile contract. Includes profiles/sync and chat surfaces as general panels then themed, and the inline chat/agent gates-nothing consumer (`inlineAgent.enabled`). The `.code-profile` document contract itself is #1695.…",
+    "behaviour": "Close the open requirement boxes in sections: 23. Accounts, sync & profiles; 24. Chat / AI (Copilot surface); 25. Accessibility & i18n, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`vscode.md` § \"23. Accounts, sync & profiles\" — open / checked at conversion",
       "`vscode.md` § \"24. Chat / AI (Copilot surface)\" — open / checked at conversion",
@@ -3206,7 +3206,7 @@
     "number": 1795,
     "title": "VS Code: Exact-match visual test",
     "labels": ["priority/p2", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented VS Code profile contract. Includes variant screenshot suite in verify (visual regression): fixture + reference capture, geometry/colour/typography assertions, screenshot-diff triage, variants, interaction spot checks, no-special-case gate.…",
+    "behaviour": "Close the open requirement boxes in sections: 26. Exact-match visual test, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`vscode.md` § \"26. Exact-match visual test\" — open / checked at conversion",
       "Every box above is either checked in `vscode.md` with named evidence, or explicitly re-scoped by a decision recorded on #285 (no silent drops).",
@@ -3218,7 +3218,7 @@
     "number": 1796,
     "title": "3D: File/scenes/data-blocks, import and export",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented 3D/Blender contract. Includes the still-open format routes and storage/operator-log architecture remainder recorded on #283 (native container, .blend bridge, FBX mapping table, OBJ/STL/PLY/USD routes) as assigned there; route choices are not re-decided here.…",
+    "behaviour": "Close the open requirement boxes in sections: 1. File, Scenes & Data-Blocks; Import; Export, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`blender.md` § \"1. File, Scenes & Data-Blocks\" — open / checked at conversion",
       "`blender.md` § \"Import\" — open / checked at conversion",
@@ -3232,7 +3232,7 @@
     "number": 1797,
     "title": "3D: Viewport, navigation and display",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented 3D/Blender contract. Includes viewport streaming/picking/multi-viewport and shared-buffer-store architecture remainder from #283. The exact open boxes in the sections listed under Acceptance in `blender.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general…",
+    "behaviour": "Close the open requirement boxes in sections: 2. Viewport, Navigation & Display, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`blender.md` § \"2. Viewport, Navigation & Display\" — open / checked at conversion",
       "Every box above is either checked in `blender.md` with named evidence, or explicitly re-scoped by a decision recorded on #283 (no silent drops).",
@@ -3244,7 +3244,7 @@
     "number": 1798,
     "title": "3D: Object mode (add, selection, transforms, collections)",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented 3D/Blender contract. The exact open boxes in the sections listed under Acceptance in `blender.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general capability is the rule.",
+    "behaviour": "Close the open requirement boxes in sections: Add & primitives; Selection; Transforms; Origins & geometry placement; Collections & outliner; Instancing & duplication, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`blender.md` § \"Add & primitives\" — open / checked at conversion",
       "`blender.md` § \"Selection\" — open / checked at conversion",
@@ -3260,7 +3260,7 @@
     "number": 1799,
     "title": "3D: Constraints and modifiers",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented 3D/Blender contract. Includes dirty-stage dependency-graph evaluation per view layer from the #283 architecture remainder. The exact open boxes in the sections listed under Acceptance in `blender.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general capabil…",
+    "behaviour": "Close the open requirement boxes in sections: Constraints (full list); Modifiers (full stack), to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`blender.md` § \"Constraints (full list)\" — open / checked at conversion",
       "`blender.md` § \"Modifiers (full stack)\" — open / checked at conversion",
@@ -3273,7 +3273,7 @@
     "number": 1800,
     "title": "3D: Mesh modelling (modes, create/extrude, deform, normals)",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented 3D/Blender contract. The exact open boxes in the sections listed under Acceptance in `blender.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general capability is the rule.",
+    "behaviour": "Close the open requirement boxes in sections: Modes & selection; Create & extrude family; Transform & deform tools; Normals, shading & mesh data, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`blender.md` § \"Modes & selection\" — open / checked at conversion",
       "`blender.md` § \"Create & extrude family\" — open / checked at conversion",
@@ -3288,7 +3288,7 @@
     "number": 1801,
     "title": "3D: Curves/surfaces, sculpt and retopology",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented 3D/Blender contract. The exact open boxes in the sections listed under Acceptance in `blender.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general capability is the rule.",
+    "behaviour": "Close the open requirement boxes in sections: Curves; Surfaces, metaballs, text, lattice, empties; Sculpt mode; Retopology, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`blender.md` § \"Curves\" — open / checked at conversion",
       "`blender.md` § \"Surfaces, metaballs, text, lattice, empties\" — open / checked at conversion",
@@ -3303,7 +3303,7 @@
     "number": 1802,
     "title": "3D: UV, materials/shader editor and baking",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented 3D/Blender contract. The exact open boxes in the sections listed under Acceptance in `blender.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general capability is the rule.",
+    "behaviour": "Close the open requirement boxes in sections: 7. UV Unwrapping & Editing; Materials & shader editor; Baking, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`blender.md` § \"7. UV Unwrapping & Editing\" — open / checked at conversion",
       "`blender.md` § \"Materials & shader editor\" — open / checked at conversion",
@@ -3317,7 +3317,7 @@
     "number": 1803,
     "title": "3D: Geometry nodes, particles/hair and physics",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented 3D/Blender contract. Exact contracts for these three are already on dev (`blender-geometry-nodes.md`, `blender-particles.md`, `blender-physics.md`); this group owns the remaining checklist boxes, including one attribute system across domains from #283.…",
+    "behaviour": "Close the open requirement boxes in sections: 9. Geometry Nodes; 10. Particles & Hair; 11. Physics & Simulation, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`blender.md` § \"9. Geometry Nodes\" — open / checked at conversion",
       "`blender.md` § \"10. Particles & Hair\" — open / checked at conversion",
@@ -3331,7 +3331,7 @@
     "number": 1804,
     "title": "3D: Rigging/armature, animation and Grease Pencil sections",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented 3D/Blender contract. Implemented stay implemented. Their named remainder is already split into #1603–#1610 (animation live transforms/audio, armature IK/weights, Rigify/retargeting, Grease Pencil live render/fill/integration) and is excluded here to avoid duplication; this group owns the remaining section boxes beyond that named remainder.…",
+    "behaviour": "Close the open requirement boxes in sections: 12. Rigging, Armature & Weight Painting; 13. Animation; 14. Grease Pencil 2D, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`blender.md` § \"12. Rigging, Armature & Weight Painting\" — open / checked at conversion",
       "`blender.md` § \"13. Animation\" — open / checked at conversion",
@@ -3345,7 +3345,7 @@
     "number": 1805,
     "title": "3D: Render, compositor, video sequencer and motion tracking",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented 3D/Blender contract. Cycles-parity render-diff gate from #283 applies before the render parity claim flips. The exact open boxes in the sections listed under Acceptance in `blender.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases where a general capability is the rule…",
+    "behaviour": "Close the open requirement boxes in sections: Render engines & settings; Compositor; 16. Video Sequencer; 17. Motion Tracking & Masking, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`blender.md` § \"Render engines & settings\" — open / checked at conversion",
       "`blender.md` § \"Compositor\" — open / checked at conversion",
@@ -3360,7 +3360,7 @@
     "number": 1806,
     "title": "3D: Scripting/add-ons, workspaces/customisation and keyboard/input",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented 3D/Blender contract. Includes multi-panel same-scene sync from the #283 architecture remainder, and the add-on/Python-API gates in #283 acceptance. The exact open boxes in the sections listed under Acceptance in `blender.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special case…",
+    "behaviour": "Close the open requirement boxes in sections: 18. Scripting, Python-API Equivalent & Add-ons; 19. Workspaces, Editors & Customisation; 20. Keyboard, Mouse & Input, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`blender.md` § \"18. Scripting, Python-API Equivalent & Add-ons\" — open / checked at conversion",
       "`blender.md` § \"19. Workspaces, Editors & Customisation\" — open / checked at conversion",
@@ -3374,7 +3374,7 @@
     "number": 1807,
     "title": "3D: Performance, accessibility, i18n and verification",
     "labels": ["priority/p3", "Backlog"],
-    "behaviour": "Close the open requirement boxes listed under Acceptance, to production grade, without regressing the implemented 3D/Blender contract. Includes the latency gate (T1 prediction at frame rate over the tunnel) and WebGL2-baseline/WebGPU-capability gate from #283. The exact open boxes in the sections listed under Acceptance in `blender.md` (the checklist boxes are the exact requirements; this issue is the work grouping).; Everything configurable through general mechanisms; no dead settings, no profile/app special cases…",
+    "behaviour": "Close the open requirement boxes in sections: 21. Performance & Large Scenes; 22. Accessibility; 23. Internationalisation (EN/CS/SK); 24. Verification & Round-Trip Fidelity, to production grade, without regressing the implemented contract. ",
     "acceptance": [
       "`blender.md` § \"21. Performance & Large Scenes\" — open / checked at conversion",
       "`blender.md` § \"22. Accessibility\" — open / checked at conversion",
@@ -3931,23 +3931,9 @@
     ]
   },
   {
-    "number": 1935,
-    "title": "[Bug] Source Control says sign in while signed in",
-    "labels": ["Todo"],
-    "behaviour": "Patrik reported: Source Control says sign in even though he is signed in. Root cause: SourceControl.tsx and GitPanel/part-02.tsx ignored sessionPending, so a still-resolving DockFlow session rendered Sign in. They also treated any git.status 401 as signed-out even with a session, mislabelling a server-session rejection.",
-    "acceptance": [
-      "Session pending renders loading, never sign-in, in compact sidebar and full panel",
-      "Sign-in renders only when session resolves absent",
-      "401 with a session renders Session rejected by server with Retry",
-      "Exact-head CI green",
-      "Merged to dev",
-      "Installed and verified in Patrik live view"
-    ]
-  },
-  {
     "number": 1941,
     "title": "fix(ci): hosted-first routing wave one — self-hosted pool as overflow only",
-    "labels": [],
+    "labels": ["In Review"],
     "behaviour": "Patrik approved Option 1 wave one with amendments: GitHub-hosted runners FIRST priority, used as much as possible; self-hosted pool is overflow only (not the previous pool-first / hosted-overflow-past-threshold routing); no book cap. Scope: `.github/workflows/*`, and their unit tests only. Infra lands as its own PR, not folded into the book. Canonical allocator/changes work exists only on the book branch (PRs #1938/#1939 merged into, not dev), so the PR bases on book head and stays separate.",
     "acceptance": [
       "All portable CI jobs route GitHub-hosted first; self-hosted `dockflow-ci` pool engages only as overflow past hosted-queue saturation (canonical threshold), never for fork heads, and probe failure fails to hosted",
@@ -3962,7 +3948,7 @@
   {
     "number": 1944,
     "title": "macOS client DMG is 'damaged': unsigned/unnotarised build ships silently",
-    "labels": [],
+    "labels": ["In Review"],
     "behaviour": "`dockflow-client-v7952-dev-macos-arm64.dmg` downloaded from the v7952-dev release: macOS says Dockflow is damaged and should be moved to the Trash. It cannot be opened at all (right-click → Open does not apply). The shipped macOS client is not Developer ID signed and not notarised; it is not even bundle-sealed:",
     "acceptance": [
       "Fail-closed gate: macOS client assets (`.dmg`, `.app.tar.gz`)",

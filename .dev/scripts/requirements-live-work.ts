@@ -205,8 +205,24 @@ function distillBehaviour(withoutCode: string): string {
 
 export function distillIssueBody(body: string): { behaviour: string; acceptance: string[] } {
   const withoutCode = body.replace(/```[\s\S]*?```/g, '').replace(/<!--[^>]*-->/g, '');
-  const behaviour = distillBehaviour(withoutCode);
+  let behaviour = distillBehaviour(withoutCode);
   let acceptance = distillAcceptance(withoutCode);
+  if (/^Close the open requirement boxes/.test(behaviour)) {
+    // Programme children name their scope only in the acceptance
+    // section list; carry those section names into the behaviour so
+    // the row is not identical boilerplate across children.
+    const sections = acceptance
+      .map((item) => item.match(/§\s*"([^"]+)"/)?.[1])
+      .filter((name): name is string => Boolean(name));
+    if (sections.length > 0) {
+      const remainder = behaviour.match(/Named remainder: [^.]*\./)?.[0] ?? '';
+      behaviour = truncate(
+        `Close the open requirement boxes in sections: ${sections.join('; ')}, ` +
+          `to production grade, without regressing the implemented contract. ${remainder}`,
+        520,
+      );
+    }
+  }
   if (acceptance.length === 0 && substantive(behaviour))
     acceptance = [`${truncate(behaviour, 300)} — implemented and verified end to end`];
   return { behaviour, acceptance };
@@ -223,7 +239,15 @@ export function liveWorkFindings(issues: LiveIssue[]): string[] {
       findings.push(
         `#${issue.number}: behaviour is boilerplate or missing: ${behaviour.slice(0, 80)}`,
       );
+    if (/^Close the open requirement boxes listed under Acceptance/.test(behaviour))
+      findings.push(`#${issue.number}: behaviour is generic programme boilerplate`);
     if (!issue.acceptance?.length) findings.push(`#${issue.number}: acceptance is missing`);
+    if (
+      issue.acceptance?.some((item) =>
+        item.startsWith('the behaviour above is implemented and verified'),
+      )
+    )
+      findings.push(`#${issue.number}: acceptance is the generic fallback sentence`);
   }
   return findings;
 }
