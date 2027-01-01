@@ -111,7 +111,7 @@ export function AccountMenu({
         <Button
           variant="ghost"
           size="icon"
-          className="size-(--activitybar-button-size)"
+          className="[--square-button-size:var(--activitybar-button-size)]"
           aria-label="Sign in"
           onClick={() => setAuthDialogOpen(true)}
         >
@@ -309,7 +309,11 @@ export function AccountMenu({
               <Button
                 variant="ghost"
                 size={activity ? 'icon' : 'sm'}
-                className={activity ? 'size-(--activitybar-button-size)' : 'h-7 gap-2 px-1.5'}
+                className={
+                  activity
+                    ? '[--square-button-size:var(--activitybar-button-size)]'
+                    : 'h-7 gap-2 px-1.5'
+                }
                 data-account-variant={activity ? 'activity' : 'bar'}
                 aria-label="Account"
               />

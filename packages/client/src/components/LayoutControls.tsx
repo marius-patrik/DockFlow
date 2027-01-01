@@ -198,12 +198,7 @@ export function LayoutControls({ region }: { region: ShellRegionId }) {
       <Tip content={t('layoutControls.customize')}>
         <DropdownMenuTrigger
           render={
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              aria-label={t('layoutControls.customize')}
-            />
+            <Button variant="ghost" size="icon-sm" aria-label={t('layoutControls.customize')} />
           }
         >
           <LayoutGrid className="size-4" />

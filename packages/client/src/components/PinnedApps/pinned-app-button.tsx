@@ -47,7 +47,7 @@ export function PinnedAppButton({
   const button = (
     <Button
       variant="plain"
-      size="none"
+      size={label ? 'none' : 'icon'}
       type="button"
       {...ctxAttrs('pinned-app', { 'panel-id': id, label: panelTitle(id) })}
       {...dragProps}
@@ -65,9 +65,12 @@ export function PinnedAppButton({
       } ${dragging ? 'opacity-40' : ''}`}
       style={
         {
-          width: label ? undefined : buttonSize,
-          height: buttonSize,
-          minWidth: buttonSize,
+          ...(label
+            ? { height: buttonSize, minWidth: buttonSize }
+            : {
+                '--square-button-size':
+                  typeof buttonSize === 'number' ? `${buttonSize}px` : buttonSize,
+              }),
           borderRadius: buttonRadius,
           transform: scale !== 1 ? `scale(${scale})` : undefined,
           transformOrigin,

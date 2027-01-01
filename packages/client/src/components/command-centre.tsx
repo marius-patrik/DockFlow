@@ -54,7 +54,7 @@ export function CommandCentre() {
             type="button"
             onClick={() => openGlobalPalette()}
             aria-label={searchLabel}
-            className="flex shrink-0 items-center rounded-md p-1 hover:text-foreground"
+            className="flex items-center rounded-md hover:text-foreground"
           >
             <Search className="size-3.5" />
           </Button>
@@ -95,7 +95,7 @@ export function CommandCentre() {
             type="button"
             onClick={() => openPanel('agent')}
             aria-label={t('agent', { defaultValue: 'Agent' })}
-            className="flex size-(--chrome-element-height) shrink-0 items-center justify-center rounded-(--radius) text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            className="flex [--square-button-size:var(--chrome-element-height)] items-center justify-center rounded-(--radius) text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           >
             <Sparkles className="size-4" />
           </Button>

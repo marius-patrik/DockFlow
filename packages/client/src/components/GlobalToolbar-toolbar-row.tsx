@@ -226,8 +226,7 @@ export function ToolbarRow({
               render={
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="size-7 shrink-0"
+                  size="icon-sm"
                   aria-label={t('panelUx.toolbarMoreActions')}
                 />
               }
@@ -265,8 +264,7 @@ export function ToolbarRow({
         <Tip content={t('help.contextButton')}>
           <Button
             variant="ghost"
-            size="icon"
-            className="size-7 shrink-0"
+            size="icon-sm"
             aria-label={t('help.contextButton')}
             data-contextual-help-button={helpTopic.panelId}
             onClick={() =>
