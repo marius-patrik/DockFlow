@@ -6,6 +6,8 @@ import {
 import { coachMarkSeedEntries } from '../../scripts/coach-mark-seed-entries';
 import { planScreenshots } from '../../scripts/plan-screenshots';
 import {
+  AGENT_MODEL_PICKER_SELECTOR,
+  AGENT_NEW_CONVERSATION_LABEL,
   COMMENT_MARKER,
   MAX_SURFACES,
   planScreenshots as planWithExisting,
@@ -59,7 +61,16 @@ describe('PR screenshot surface planning', () => {
       '.github/workflows/pr-screenshots.yml',
       '.dev/scripts/pr-screenshots.ts',
     ]);
-    expect(plan.surfaces.map((s) => s.id)).toEqual(['shell']);
+    // Agent too: its capture opens a model conversation so the
+    // composer toolbar (model picker, gateway status) is in frame.
+    expect(plan.surfaces.map((s) => s.id)).toEqual(['shell', 'agent']);
+  });
+
+  test('agent capture requires the model picker in frame (#1851)', () => {
+    expect(AGENT_MODEL_PICKER_SELECTOR).toBe('[aria-label^="Model:"]');
+    expect(AGENT_NEW_CONVERSATION_LABEL).toBe('New agent');
+    const plan = planScreenshots(['plugins/agent/components/agent/agent-view-model-picker.tsx']);
+    expect(plan.surfaces.map((s) => s.id)).toEqual(['agent']);
   });
 
   test('surfaces cap at the maximum and omitted surfaces are named', () => {
