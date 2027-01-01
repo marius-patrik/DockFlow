@@ -50,7 +50,7 @@ export function FloatingOmnibar() {
         size="icon-sm"
         type="button"
         aria-label="Drag omnibar"
-        className="flex h-8 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-(--omnibar-chip-radius) text-muted-foreground hover:bg-accent active:cursor-grabbing"
+        className="flex cursor-grab touch-none items-center justify-center rounded-(--omnibar-chip-radius) text-muted-foreground hover:bg-accent active:cursor-grabbing"
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           const startX = event.clientX;
