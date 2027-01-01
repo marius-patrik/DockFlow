@@ -2,8 +2,8 @@ import { isRecord } from './is-record';
 import {
   isElementAllowedInBar,
   SHELL_ELEMENT_MAP,
-  type ShellElementDef,
   type ShellBarInstance,
+  type ShellElementDef,
   type ShellElementInstance,
   type ShellRegionId,
 } from './shell-element-catalogue';
