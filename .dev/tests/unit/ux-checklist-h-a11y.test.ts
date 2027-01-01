@@ -103,11 +103,7 @@ describe('focus ring + zoom/text-spacing CSS (UX §8)', () => {
     for (const selector of ['[contenteditable=""]', '[contenteditable="plaintext-only"]']) {
       expect(covered).toContain(selector);
     }
-    // Role controls take the outline ring rule.
-    const outlineCovered = sheet.rules
-      .filter((rule) => rule.declarations.outline === 'var(--ring-width) solid var(--ring)')
-      .map((rule) => rule.selector)
-      .join(' ');
+    // Role controls take the same rounded shadow ring (#1865/#1868).
     for (const selector of [
       '[role="menuitem"]',
       '[role="option"]',
@@ -115,7 +111,7 @@ describe('focus ring + zoom/text-spacing CSS (UX §8)', () => {
       '[role="switch"]',
       '[role="slider"]',
     ]) {
-      expect(outlineCovered).toContain(selector);
+      expect(covered).toContain(selector);
     }
     expect(sheet.values('scroll-margin')).toEqual(['8px']);
   });

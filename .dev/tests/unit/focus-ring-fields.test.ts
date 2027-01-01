@@ -16,8 +16,11 @@ describe('field focus ring (UX §8, TODO row 42)', () => {
         rule.declarations['box-shadow'] ===
         '0 0 0 var(--ring-width) color-mix(in oklab, var(--ring) 50%, transparent)',
     );
-    expect(ringRules.length).toBe(1);
-    expect(ringRules[0]?.declarations.outline).toBe('none');
+    // One ring everywhere (#1865/#1868, motion-and-focus-0014): the
+    // field, role-control and shell-control rules all paint the same
+    // rounded shadow ring and retire the outline.
+    expect(ringRules.length).toBe(3);
+    expect(ringRules.map((rule) => rule.declarations.outline)).toEqual(['none', 'none', 'none']);
     const covered = ringRules.map((rule) => rule.selector).join(' ');
     for (const field of [
       'input:not([type="hidden"])',
@@ -30,18 +33,22 @@ describe('field focus ring (UX §8, TODO row 42)', () => {
     ]) {
       expect(covered).toContain(field);
     }
-    // Exactly two outline-ring rules remain in the sheet, and they are
-    // the role-control and shell-control rules: fields take the shadow
-    // ring above, so a field outline rule would show up here as a third
-    // rule (or displace one of these two).
-    const outlineRules = sheet.rules.filter(
-      (rule) => rule.declarations.outline === 'var(--ring-width) solid var(--ring)',
-    );
-    expect(outlineRules.map((rule) => rule.declarations['outline-offset'])).toEqual(['1px', '1px']);
-    expect(outlineRules[0]?.selector).toContain('[role="menuitem"]');
-    expect(outlineRules[1]?.selector).toContain(
+    // The role-control and shell-control rules are the second and
+    // third shadow-ring rules: every focusable surface highlights
+    // with the rounded ring, identical to the canonical Input.
+    expect(ringRules[1]?.selector).toContain('[role="menuitem"]');
+    expect(ringRules[1]?.selector).toContain('[role="slider"]');
+    expect(ringRules[2]?.selector).toContain(
       ':is(button, a, summary, [role="button"], [role="tab"], [tabindex]):focus-visible',
     );
+    // High contrast recolours all three shadow rings at full strength.
+    const contrastRules = sheet.rules.filter(
+      (rule) =>
+        rule.declarations['box-shadow'] === '0 0 0 var(--ring-width) var(--contrast-border)',
+    );
+    expect(contrastRules.length).toBe(2);
+    expect(contrastRules[1]?.selector).toContain('[role="menuitem"]');
+    expect(contrastRules[1]?.selector).toContain('[role="tab"]');
   });
 
   test('canonical field slots own their ring, excluded by data-slot', () => {
