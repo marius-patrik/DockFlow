@@ -394,9 +394,10 @@ jobs:
         shell: bash
         run: |
           # The runner image presets ANDROID_HOME / ANDROID_NDK_HOME
-          # in the machine environment. Do NOT re-export them via
-          # `env: ${{ env.… }}`: the env context holds only workflow
-          # env, so that override emptied both and Tauri reported
+          # in the machine environment. Do NOT re-export them
+          # through the env context: that context holds only
+          # workflow env, so that override emptied both and Tauri
+          # reported
           # "Android SDK not found" (run 53120815176). Tauri wants
           # NDK_HOME; the image names it ANDROID_NDK_HOME.
           export NDK_HOME="${NDK_HOME:-${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}}"
