@@ -64,7 +64,9 @@ export function sketchHealth(entities: CadSketchEntity[], tinyThreshold = 0.01):
   const groups = new Map<number, number[]>();
   entities.forEach((_, i) => {
     const root = find(i);
-    groups.set(root, [...(groups.get(root) ?? []), i]);
+    const group = groups.get(root);
+    if (group) group.push(i);
+    else groups.set(root, [i]);
   });
   const profiles: SketchProfile[] = [...groups.values()].map((indexes) => {
     const hasOpen = indexes.some((i) =>
@@ -81,17 +83,19 @@ export function sketchHealth(entities: CadSketchEntity[], tinyThreshold = 0.01):
         // Walk the loop ordering endpoints greedily
         const pts: SketchPoint[] = [];
         const used = new Set<number>();
+        const byEndpointKey = new Map<string, number[]>();
+        for (const i of indexes)
+          for (const p of entityEndpoints(entities[i] as CadSketchEntity)) {
+            const k = keyOf(p);
+            const list = byEndpointKey.get(k);
+            if (list) list.push(i);
+            else byEndpointKey.set(k, [i]);
+          }
         let current = entityEndpoints(
           entities[indexes[0] as number] as CadSketchEntity,
         )[0] as SketchPoint;
         for (let step = 0; step < indexes.length; step++) {
-          const next = indexes.find(
-            (i) =>
-              !used.has(i) &&
-              entityEndpoints(entities[i] as CadSketchEntity).some(
-                (p) => keyOf(p) === keyOf(current),
-              ),
-          );
+          const next = (byEndpointKey.get(keyOf(current)) ?? []).find((i) => !used.has(i));
           if (next === undefined) break;
           used.add(next);
           const e = entities[next] as CadSketchEntity;
@@ -142,34 +146,90 @@ export function sketchHealth(entities: CadSketchEntity[], tinyThreshold = 0.01):
           })
         : entityEndpoints(e);
     });
+  const closedPolygons = profiles
+    .filter((profile) => profile.closed)
+    .map((profile) => {
+      const polygon = profilePolygon(profile);
+      const xs = polygon.map((p) => p[0]);
+      const ys = polygon.map((p) => p[1]);
+      return {
+        profile,
+        polygon,
+        minX: Math.min(...xs),
+        maxX: Math.max(...xs),
+        minY: Math.min(...ys),
+        maxY: Math.max(...ys),
+      };
+    });
   for (const profile of profiles) {
     if (!profile.closed) continue;
-    profile.depth = profiles.filter(
+    const point = profilePoint(profile);
+    profile.depth = closedPolygons.filter(
       (other) =>
-        other !== profile &&
-        other.closed &&
-        Math.abs(other.area) > Math.abs(profile.area) &&
-        pointInPolygon(profilePoint(profile), profilePolygon(other)),
+        other.profile !== profile &&
+        Math.abs(other.profile.area) > Math.abs(profile.area) &&
+        point[0] >= other.minX &&
+        point[0] <= other.maxX &&
+        point[1] >= other.minY &&
+        point[1] <= other.maxY &&
+        pointInPolygon(point, other.polygon),
     ).length;
   }
   const tinyEntities = entities
     .map((e, i) => (entityLength(e) < tinyThreshold ? i : -1))
     .filter((i) => i >= 0);
+  // Hash once per entity: pair-wise stringify is O(n^2) serialisations
+  // and panel-grown sketches reach thousands of entities.
+  const byShape = new Map<string, number[]>();
+  entities.forEach((entity, i) => {
+    const key = JSON.stringify(entity);
+    const list = byShape.get(key);
+    if (list) list.push(i);
+    else byShape.set(key, [i]);
+  });
   const duplicatePairs: Array<[number, number]> = [];
-  for (let i = 0; i < entities.length; i++) {
-    for (let j = i + 1; j < entities.length; j++) {
-      if (JSON.stringify(entities[i]) === JSON.stringify(entities[j])) duplicatePairs.push([i, j]);
-    }
-  }
+  for (const list of byShape.values())
+    for (let a = 0; a < list.length; a++)
+      for (let b = a + 1; b < list.length; b++)
+        duplicatePairs.push([list[a] as number, list[b] as number]);
+  duplicatePairs.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  // Sweep by min-x so separated pattern copies never pair up; only
+  // x-overlapping lines reach the exact intersection test.
+  const lines = entities
+    .map((entity, i) =>
+      entity.type === 'line'
+        ? {
+            i,
+            entity,
+            minX: Math.min(entity.x1, entity.x2),
+            maxX: Math.max(entity.x1, entity.x2),
+            minY: Math.min(entity.y1, entity.y2),
+            maxY: Math.max(entity.y1, entity.y2),
+          }
+        : null,
+    )
+    .filter((line) => line !== null)
+    .sort((a, b) => a.minX - b.minX);
   const selfIntersections: SketchHealth['selfIntersections'] = [];
-  for (let i = 0; i < entities.length; i++) {
-    for (let j = i + 1; j < entities.length; j++) {
-      const [a, b] = [entities[i], entities[j]] as [CadSketchEntity, CadSketchEntity];
-      if (a.type !== 'line' || b.type !== 'line') continue;
+  const active: typeof lines = [];
+  for (const line of lines) {
+    for (let k = active.length - 1; k >= 0; k--)
+      if ((active[k] as (typeof lines)[number]).maxX < line.minX) active.splice(k, 1);
+    for (const other of active) {
+      if (other.maxY < line.minY || line.maxY < other.minY) continue;
+      const a = other.entity;
+      const b = line.entity;
       const point = segmentIntersection([a.x1, a.y1], [a.x2, a.y2], [b.x1, b.y1], [b.x2, b.y2]);
-      if (point) selfIntersections.push({ a: i, b: j, point });
+      if (point)
+        selfIntersections.push({
+          a: Math.min(other.i, line.i),
+          b: Math.max(other.i, line.i),
+          point,
+        });
     }
+    active.push(line);
   }
+  selfIntersections.sort((x, y) => x.a - y.a || x.b - y.b);
   return {
     profiles,
     openEnds,

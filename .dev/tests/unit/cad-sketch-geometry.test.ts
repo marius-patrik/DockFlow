@@ -158,4 +158,20 @@ describe('cad sketch transforms + health', () => {
     expect(snaps.some((s) => s.kind === 'grid')).toBe(true);
     expect(snaps.some((s) => s.kind === 'angle')).toBe(true);
   });
+
+  test('health: panel-grown sketch (pattern transforms) stays fast and exact', () => {
+    // Mirror/pattern/offset transforms multiply entities; the smoke
+    // panel reaches thousands. Health must not pair-stringify.
+    let entities = buildRectangle('corner', [-20, -10], [20, 10]);
+    entities = [...entities, ...mirrorEntities(entities, [0, 0], [0, 1])];
+    entities = circularPattern(entities, [0, 0], 4);
+    entities = rectangularPattern(entities, 2, 2, [45, 30]);
+    entities = [...entities, ...offsetEntities(entities, 2)];
+    expect(entities.length).toBeGreaterThan(100);
+    const started = performance.now();
+    const health = sketchHealth(entities);
+    expect(performance.now() - started).toBeLessThan(2_000);
+    expect(health.profiles.length).toBeGreaterThan(0);
+    expect(health.totalLength).toBeGreaterThan(0);
+  });
 });

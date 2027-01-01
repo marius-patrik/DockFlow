@@ -63,6 +63,12 @@ export function CadSketchCanvas({
       ? occurrenceKeys(sketch.entities, (entity) => JSON.stringify(entity))
       : [];
   const draftPointKeys = occurrenceKeys(draftPoints, ([x, y]) => `draft-${x}-${y}`);
+  // Set lookups: per-entity includes() over thousands of panel-grown
+  // entities/constraints is O(n^2) on every render.
+  const selectedSet = new Set(selectedEntities);
+  const unconstrainedSet = new Set(solveResult?.unconstrainedEntities ?? []);
+  const conflictingSet = new Set(solveResult?.conflictingConstraintIds ?? []);
+  const redundantSet = new Set(solveResult?.redundantConstraintIds ?? []);
 
   const toSketchCoords = (event: React.MouseEvent<SVGSVGElement>): [number, number] => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -130,10 +136,10 @@ export function CadSketchCanvas({
         <title>Sketch canvas</title>
         {sketch?.kind === 'sketch' &&
           sketch.entities.map((entity, index) => {
-            const selected = selectedEntities.includes(index);
+            const selected = selectedSet.has(index);
             const stroke = selected
               ? 'var(--info)'
-              : solveResult?.unconstrainedEntities.includes(index)
+              : unconstrainedSet.has(index)
                 ? 'var(--warning)'
                 : solveResult?.status === 'fully-constrained'
                   ? 'var(--success)'
@@ -244,8 +250,8 @@ export function CadSketchCanvas({
             const entity = first === undefined ? undefined : sketch.entities[first];
             if (!entity) return null;
             const [gx, gy] = entityPoint(entity, 'mid');
-            const conflicting = solveResult?.conflictingConstraintIds.includes(constraint.id);
-            const redundant = solveResult?.redundantConstraintIds.includes(constraint.id);
+            const conflicting = conflictingSet.has(constraint.id);
+            const redundant = redundantSet.has(constraint.id);
             return (
               <text
                 key={constraint.id}

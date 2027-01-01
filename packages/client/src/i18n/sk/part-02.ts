@@ -108,6 +108,7 @@ export default {
       expressionHint: 'Výraz, napr. width / 2 alebo 1in',
       applyExpression: 'Použiť',
       glyphs: 'Značky väzieb',
+      more: '+{{count}} ďalších kót',
     },
     health:
       '{{entities}} entít · {{profiles}} uzavretých profilov · {{openEnds}} otvorených koncov · {{duplicates}} duplicít · {{intersections}} samopresečníkov · dĺžka {{length}} mm',

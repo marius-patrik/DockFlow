@@ -635,7 +635,7 @@ export function SketchSection({
         </div>
         {showDimensions && dimensions.length > 0 && (
           <ul className="mb-1 space-y-0.5 text-xs">
-            {dimensions.map((dim) => (
+            {dimensions.slice(0, 100).map((dim) => (
               <li key={dim.id} className="flex items-center gap-1">
                 <span className="min-w-24">
                   {dim.kind} {dim.formatted}
@@ -683,6 +683,11 @@ export function SketchSection({
                 </Button>
               </li>
             ))}
+            {dimensions.length > 100 && (
+              <li className="text-muted-foreground">
+                {t('cadSketch.dim.more', { count: dimensions.length - 100 })}
+              </li>
+            )}
           </ul>
         )}
         <Input

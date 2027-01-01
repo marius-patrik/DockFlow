@@ -405,7 +405,7 @@ try {
 
   const panelTitles = new Set(E2E_PANELS.map((panel) => panel.title));
   const seenControls = new Set<string>();
-  async function safeClickButtons(panelTitle: string) {
+  async function safeClickButtons(panelTitle: string, panelId?: string) {
     const controls = await page
       .evaluate(() =>
         [...document.querySelectorAll('button')]
@@ -444,7 +444,14 @@ try {
       )
       .catch(() => []);
     let clickedHere = 0;
-    for (const control of orderSmokeControls(controls)) {
+    // Only the panel under test plus shell/toolbar: other mounted
+    // panels (Explorer sidebar, editor tabs opened by earlier clicks)
+    // are clicked in their own panel pass/shard. Clicking them here
+    // re-opened hundreds of files per shard and blew the smoke cap.
+    const scoped = controls.filter(
+      (control) => control.scope !== 'panel' || control.panelId === panelId,
+    );
+    for (const control of orderSmokeControls(scoped)) {
       if (clickedHere >= maxButtons) break;
       if (panelTitles.has(control.label)) continue;
       if (['Show sidebar', 'Hide sidebar', 'Account', 'Sign in', 'Menu'].includes(control.label))
@@ -547,7 +554,7 @@ try {
         continue;
       }
       report.panelsChecked.push(panel.title);
-      const clicked = await safeClickButtons(panel.title);
+      const clicked = await safeClickButtons(panel.title, panel.id);
       console.log(
         `client-smoke: panel ${panel.title} ok, ${clicked} buttons clicked, ` +
           `${((Date.now() - panelStarted) / 1000).toFixed(1)}s`,

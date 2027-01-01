@@ -335,22 +335,26 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
       <ChoiceSelect
         className={inputClass}
         aria-label={t('slide.designSlideSize', { defaultValue: 'Slide size' })}
-        value={`${deck.widthIn}x${deck.heightIn}`}
+        value={
+          SLIDE_SIZE_PRESETS.find(
+            (s) => s.widthIn === deck.widthIn && s.heightIn === deck.heightIn,
+          )?.id ?? 'custom'
+        }
         onValueChange={(e) => {
-          const preset = SLIDE_SIZE_PRESETS.find((s) => `${s.widthIn}x${s.heightIn}` === e);
+          const preset = SLIDE_SIZE_PRESETS.find((s) => s.id === e);
           if (preset)
             props.onReplaceDeck(resizeDeck(deck, preset.widthIn, preset.heightIn, resizeMode));
         }}
       >
         {SLIDE_SIZE_PRESETS.map((s) => (
-          <option key={s.id} value={`${s.widthIn}x${s.heightIn}`}>
+          <option key={s.id} value={s.id}>
             {s.label} ({s.widthIn}×{s.heightIn} in)
           </option>
         ))}
         {!SLIDE_SIZE_PRESETS.some(
           (s) => s.widthIn === deck.widthIn && s.heightIn === deck.heightIn,
         ) && (
-          <option value={`${deck.widthIn}x${deck.heightIn}`}>
+          <option value="custom">
             {deck.widthIn}×{deck.heightIn} in
           </option>
         )}
