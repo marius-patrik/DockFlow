@@ -630,10 +630,15 @@ binding cores that stay here:
   `.github/workflows/pr-screenshots.yml` (non-required) plans surfaces
   from the diff (`.dev/scripts/pr-screenshots.ts --plan`, capped,
   omitted named), captures as the e2e account and uploads an artifact
-  --- on a PR it upserts an inline-image comment for same-repo heads
-  (forks artifact-only), and on every direct `dev` landing push it
-  publishes the batch under `dev-<short-sha>/` on the `screenshots`
-  branch with inline images in the run step summary.
+  --- exactly one canonical screenshot per surface lives in the repo
+  at `.dev/screenshots/<surface-id>.png`, replaced in place (old
+  capture overwritten, never archived; no separate screenshots
+  branch), gated by `.dev/scripts/screenshots-gate.ts`. On a PR the
+  workflow replaces it on the PR branch and upserts an inline-image
+  comment for same-repo heads (forks artifact-only); on every direct
+  `dev` landing push it replaces it on `dev` with inline images in
+  the run step summary. A surface with no canonical screenshot yet
+  is always planned, so the set completes itself.
   Drafts/behind-base/non-UI changes skip client setup. The maintainer
   reviews judgement, not click-throughs: error hunting is automated
   (e2e/visual/headless gates). Measure geometry instead of guessing.

@@ -1,8 +1,10 @@
 import { type CapturedSurface, COMMENT_MARKER, MAX_SURFACES } from './pr-screenshots';
+import { canonicalScreenshotUrl } from './screenshot-canonical';
 
 export function screenshotComment(input: {
   repo: string;
   pr: number;
+  branch: string;
   sha: string;
   captured: CapturedSurface[];
   omitted: string[];
@@ -17,8 +19,13 @@ export function screenshotComment(input: {
   ];
   for (const shot of input.captured) {
     lines.push(`### ${shot.label}`);
-    if (shot.file) {
-      const url = `https://raw.githubusercontent.com/${input.repo}/screenshots/pr-${input.pr}/${shot.file}?v=${input.sha}`;
+    if (shot.file && shot.opened) {
+      const url = canonicalScreenshotUrl({
+        repo: input.repo,
+        branch: input.branch,
+        surfaceId: shot.id,
+        sha: input.sha,
+      });
       lines.push(`![${shot.label}](${url})`);
     } else {
       lines.push('_Capture failed for this surface — see the workflow artifact/logs._');
