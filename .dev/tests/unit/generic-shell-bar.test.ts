@@ -15,7 +15,8 @@ import {
   withShellBarPlacement,
 } from '../../../packages/client/src/lib/shell-layout';
 
-const ids = (list: { elementId: string }[] | undefined) => (list ?? []).flatMap((i) => (i ? [i.elementId] : []));
+const ids = (list: { elementId: string }[] | undefined) =>
+  (list ?? []).flatMap((i) => (i ? [i.elementId] : []));
 const mustParse = (raw: unknown) => {
   const parsed = parseShellLayout(raw);
   if (!parsed) throw new Error('expected layout to parse');

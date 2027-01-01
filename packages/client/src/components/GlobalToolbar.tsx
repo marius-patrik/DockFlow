@@ -92,11 +92,7 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
   );
 }
 
-export function GlobalToolbar({
-  region,
-}: {
-  region: string;
-}) {
+export function GlobalToolbar({ region }: { region: string }) {
   const actionsLocation = resolveEditorActionsLocation(
     useSetting('workbench.editor.editorActionsLocation'),
   );
