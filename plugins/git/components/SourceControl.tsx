@@ -100,7 +100,7 @@ export function SourceControl({
   const host = getGitHost();
   const trpc = host.useGitApi();
   const queryClient = useQueryClient();
-  const { data: session } = host.useSession();
+  const { data: session, isPending: sessionPending } = host.useSession();
   const openFile = host.openFile;
   const PanelEmpty = host.panelEmpty;
   const InlineAiAssist = host.inlineAiAssist;
@@ -372,11 +372,38 @@ export function SourceControl({
       : null,
   );
 
-  if (!session || isUnauthorized(status.error)) {
+  if (sessionPending) {
+    return compact ? (
+      <p className="px-2 py-1 text-xs text-muted-foreground">Loading source control…</p>
+    ) : (
+      <div role="status" aria-label="Loading source control" className="grid gap-2 p-2">
+        <Skeleton className="h-5 w-2/3" />
+        <Skeleton className="h-4 w-1/2" />
+      </div>
+    );
+  }
+  if (!session) {
     return compact ? (
       <p className="px-2 py-1 text-xs text-muted-foreground">Sign in for source control.</p>
     ) : (
       <SignInRequired />
+    );
+  }
+  if (isUnauthorized(status.error)) {
+    return compact ? (
+      <p className="px-2 py-1 text-xs text-muted-foreground">
+        Session rejected by server — reconnect this server.
+      </p>
+    ) : (
+      <PanelEmpty
+        kind="offline"
+        title="Session rejected by server"
+        description="You are signed in, but this server rejected the session for Source Control. Reconnect this server, then retry."
+      >
+        <Button size="sm" onClick={() => void status.refetch()}>
+          Retry
+        </Button>
+      </PanelEmpty>
     );
   }
   if (status.isPending) {
