@@ -305,4 +305,89 @@ describe('ci autoscaler dynamic capacity', () => {
     );
     expect(result).toBeNull();
   });
+
+  test('cleanup: ENOENT mid-delete is success; backlog gate stops spawn', () => {
+    // Regression (2027-01-01): 149 leaked instance dirs desktop
+    // (1 online), 67 Mac (8 online), 2 VM (0 online); desktop disk
+    // filled. rmtree aborted the whole tree on ENOENT for
+    // already-gone files and restarted 5x; orphan sweep waited
+    // 3600s; spawn never checked the delete backlog (disk floor
+    // dynamic.minFreeDiskGb already landed separately).
+    const result = evaluateProgram(
+      [
+        'import os, tempfile, pathlib',
+        'gone = os.path.join(tempfile.mkdtemp(prefix="eph-enoent-"), "missing")',
+        'enoent_ok = mod._chmod_and_retry(os.remove, gone, FileNotFoundError(2, "gone"))',
+        'enoent_listdir = mod._chmod_and_retry(os.listdir, gone, FileNotFoundError(3, "gone"))',
+        'd = tempfile.mkdtemp(prefix="eph-tree-")',
+        'pathlib.Path(d, "a.txt").write_text("x")',
+        'tree_ok = mod.delete_instance(d, attempts=2, delay=0)',
+        'link_parent = tempfile.mkdtemp(prefix="eph-link-")',
+        'real = os.path.join(link_parent, "real"); os.mkdir(real)',
+        'pathlib.Path(real, "keep.txt").write_text("x")',
+        'link = os.path.join(link_parent, "host-eph-link")',
+        'os.symlink(real, link)',
+        'link_ok = mod.delete_instance(link, attempts=2, delay=0)',
+        'kept = os.path.exists(os.path.join(real, "keep.txt"))',
+        // Backlog above maxPendingDeletes stops spawn (and stale
+        // spawn); at the bound spawning proceeds.
+        'backlog_gate = mod.spawn_budget(9, 0, 0, 14, None, 12, 0.35, 2, 1, backlog=9, max_pending_deletes=8)',
+        'at_bound = mod.spawn_budget(9, 0, 0, 14, None, 12, 0.35, 2, 1, backlog=8, max_pending_deletes=8)',
+        'stale_gate = mod.stale_spawn_budget(9, 0, 0, 14, None, 12, 0.35, backlog=99)',
+        'print(json.dumps([enoent_ok, enoent_listdir, tree_ok, link_ok, kept, backlog_gate, at_bound, stale_gate, mod.ORPHAN_AGE, mod.MAX_PENDING_DELETES]))',
+      ].join('\n'),
+    );
+    expect(result).toEqual([true, true, true, true, true, 0, 9, 0, 300, 8]);
+    const cfg = JSON.parse(
+      readFileSync(path.join(import.meta.dir, '../../ci-runners/config.json'), 'utf8'),
+    );
+    expect(cfg.orphanAgeSeconds).toBeLessThanOrEqual(300);
+    expect(cfg.cleanup.maxPendingDeletes).toBe(8);
+    // One canonical disk floor; no per-host duplicate knob.
+    expect(cfg.dynamic.minFreeDiskGb).toBe(20);
+    for (const host of Object.values(cfg.hosts) as Record<string, unknown>[]) {
+      expect(host.reserveDiskGb).toBeUndefined();
+    }
+  });
+
+  test('spawn failure queues its dir; born stamp ages orphans; spawning protected', () => {
+    // Regression (2027-01-01): an uncaught spawn failure leaked
+    // its instance dir with no delete record, and copytree
+    // template mtimes made dir age lie. Any spawn failure now
+    // queues the dir, .autoscaler-born stamps true age, and the
+    // spawning registry keeps the 300s orphan sweep off
+    // in-flight spawns.
+    const result = evaluateProgram(
+      [
+        'import contextlib, io, os, pathlib, tempfile, time',
+        'base = tempfile.mkdtemp(prefix="eph-spawn-")',
+        'template = os.path.join(base, "template"); os.mkdir(template)',
+        'pathlib.Path(template, "bin.txt").write_text("x")',
+        'mod._mod.TEMPLATE = template',
+        'mod._mod.free_disk_gb = lambda: 100.0',
+        'mod._mod.gh = lambda *a: {"token": "test-token"}',
+        'queued = []',
+        'mod._mod.queue_delete = queued.append',
+        // No config.sh in the template: _spawn_inner raises after
+        // copytree; the wrapper must queue the dir for delete.
+        'with contextlib.redirect_stdout(io.StringIO()): mod.spawn()',
+        'instances = os.path.join(base, "runner-instances")',
+        'names = os.listdir(instances)',
+        'born = os.path.exists(os.path.join(instances, names[0], ".autoscaler-born"))',
+        'spawn_queued = len(queued) == 1 and queued[0].endswith(names[0])',
+        // Orphan aged by born stamp (mtime is fresh): swept.
+        'pathlib.Path(instances, names[0], ".autoscaler-born").write_text(str(time.time() - 1000))',
+        'queued.clear()',
+        'with contextlib.redirect_stdout(io.StringIO()): mod.sweep_orphans([])',
+        'swept = len(queued) == 1',
+        // Same old dir while spawning: never swept.
+        'queued.clear()',
+        'mod._mod._spawning.add(names[0])',
+        'with contextlib.redirect_stdout(io.StringIO()): mod.sweep_orphans([])',
+        'protected = queued == []',
+        'print(json.dumps([born, spawn_queued, swept, protected]))',
+      ].join('\n'),
+    );
+    expect(result).toEqual([true, true, true, true]);
+  });
 });
