@@ -254,6 +254,25 @@ describe('ci autoscaler dynamic capacity', () => {
     expect(cfg.dynamic.runnersPerRemainingCpu).toBe(2);
   });
 
+  test('singleton lock: live holder blocks, stale lock is taken over', () => {
+    // Regression (desktop 2027-01-01): stopping the Scheduled
+    // Task killed the PowerShell launcher, orphaned its python
+    // child, and two autoscalers polled/spawned on one host.
+    const result = evaluateProgram(
+      [
+        'import os, pathlib, tempfile',
+        'lock = os.path.join(tempfile.mkdtemp(prefix="eph-lock-"), ".autoscaler.lock")',
+        'first = mod.acquire_singleton(lock)',
+        'pathlib.Path(lock).write_text(str(os.getppid()))',
+        'blocked = mod.acquire_singleton(lock)',
+        'pathlib.Path(lock).write_text("999999")',
+        'stale = mod.acquire_singleton(lock)',
+        'print(json.dumps([first, blocked, stale]))',
+      ].join('\n'),
+    );
+    expect(result).toEqual([true, false, true]);
+  });
+
   test('queued_jobs is unknown (None), never partial, when a page fails', () => {
     const result = evaluateProgram(
       [

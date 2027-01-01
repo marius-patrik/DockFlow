@@ -710,9 +710,15 @@ def _spawn(use_cached_token=False):
     for f in os.listdir(dest):
         if f.startswith((".runner", ".credentials")): os.remove(os.path.join(dest, f))
     cfg = os.path.join(dest, "config.cmd") if WINDOWS else "./config.sh"
-    r = subprocess.run([cfg, "--unattended", "--ephemeral", "--url", f"https://github.com/{REPO}",
-                        "--token", token, "--name", name, "--labels", LABEL, "--replace"],
-                       cwd=dest, capture_output=True, text=True, timeout=120)
+    try:
+        r = subprocess.run([cfg, "--unattended", "--ephemeral", "--url", f"https://github.com/{REPO}",
+                            "--token", token, "--name", name, "--labels", LABEL, "--replace"],
+                           cwd=dest, capture_output=True, text=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        # Never let the exception repr reach the log: it carries
+        # the registration token in argv (desktop log 2027-01-01).
+        print(f"config timed out {name} (300s, disk saturation?)", flush=True)
+        queue_delete(dest); return
     if r.returncode != 0:
         print(f"config failed {name}: {r.stdout[-300:]} {r.stderr[-300:]}", flush=True)
         queue_delete(dest); return
@@ -773,7 +779,57 @@ def manage_caffeinate():
         print("caffeinate off (no children)", flush=True)
 
 
+def pid_alive(pid):
+    if not pid or pid == os.getpid():
+        return False
+    try:
+        if WINDOWS:
+            import ctypes
+            handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+            if handle:
+                ctypes.windll.kernel32.CloseHandle(handle)
+                return True
+            return False
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+def acquire_singleton(lock_path=None):
+    """One autoscaler per host, enforced by the autoscaler itself.
+
+    Stopping the desktop Scheduled Task killed the PowerShell
+    launcher but orphaned its python child, so two autoscalers
+    polled/spawned on one host (2027-01-01). Supervisor semantics
+    differ per OS; the lock beside the autoscaler does not.
+    Returns True when this process owns the lock."""
+    lock_path = lock_path or str(pathlib.Path(__file__).parent / ".autoscaler.lock")
+    for _ in range(2):
+        try:
+            fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+            return True
+        except FileExistsError:
+            try:
+                holder = int(pathlib.Path(lock_path).read_text().strip())
+            except Exception:
+                holder = None
+            if pid_alive(holder):
+                print(f"another autoscaler holds {lock_path} pid={holder}; exiting",
+                      flush=True)
+                return False
+            try:
+                os.remove(lock_path)
+            except OSError:
+                return False
+    return False
+
+
 def main():
+    if not acquire_singleton():
+        return
     print(f"nofile soft limit={raise_nofile()}", flush=True)
     print(f"autoscaler host={HOST} class={HOST_CLASS} capacity=dynamic cpu={CPU_COUNT} "
           f"reserve_cpu={RESERVE_CPU} reserve_ram_gb={RESERVE_RAM_GB} reserve_for={RESERVE_FOR} "
