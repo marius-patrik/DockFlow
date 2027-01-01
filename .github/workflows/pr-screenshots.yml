@@ -9,10 +9,12 @@
 # The plan step (.dev/scripts/pr-screenshots.ts --plan, pure mapping)
 # runs first with no dependencies; changes with no UI surface,
 # draft PRs, and behind-base heads skip the expensive client setup.
-# Inline images live on the dedicated `screenshots` branch (GitHub
-# has no image attachment API): pr-<n>/ for PRs, dev-<short-sha>/
-# per landing batch. Fork PRs get the workflow artifact only,
-# since their token cannot write to this repo.
+# Exactly one canonical screenshot per surface lives in the repo at
+# .dev/screenshots/<surface-id>.png, replaced in place on the PR
+# branch / dev by this workflow (gated by screenshots-gate.ts).
+# There is no separate screenshots branch and no archive. Fork PRs
+# get the workflow artifact only, since their token cannot write
+# to this repo.
 name: UI screenshots
 
 "on":
@@ -24,6 +26,9 @@ name: UI screenshots
 permissions:
   contents: write
   pull-requests: write
+  # Dispatch CI/Up-to-date after the canonical-screenshot commit:
+  # workflow-token pushes trigger no workflows on their own.
+  actions: write
 
 env:
   # Keep in sync with package.json "packageManager".
@@ -63,6 +68,7 @@ jobs:
       PR_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
       PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -153,10 +159,12 @@ jobs:
         if: steps.plan.outputs.has_surfaces == 'true'
         run: bun run .dev/scripts/ci-seed-e2e.ts --apply
 
-      # Capture always; publish inline for same-repo PR heads (fork
-      # tokens are read-only) and for dev landing pushes. A surface
-      # that fails to open still screenshots and is named in the
-      # comment/summary/manifest.
+      # Capture always; replace the canonical .dev/screenshots file
+      # on the PR branch for same-repo PR heads (fork tokens are
+      # read-only) and on dev for landing pushes. A surface that
+      # fails to open still screenshots for the artifact and is
+      # named in the comment/summary/manifest, but never replaces
+      # its canonical file.
       - name: Capture changed surfaces
         if: steps.plan.outputs.has_surfaces == 'true'
         env:
