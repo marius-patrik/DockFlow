@@ -219,6 +219,7 @@ describe('canonical screenshots: one per surface, replaced in place', () => {
         'browser',
         'keychain',
         'document',
+        'code',
         'image',
         'slide',
         'sheet',
