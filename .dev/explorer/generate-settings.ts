@@ -29,19 +29,19 @@ import type { Expectation, GeneratedCase } from './generate-types';
 
 export interface ExplorerSettingOption {
   value: string;
-  label?: string;
+  label?: string | undefined;
 }
 
 export interface ExplorerSettingField {
   key: string;
   type: string;
   default?: unknown;
-  options?: readonly ExplorerSettingOption[];
-  min?: number;
-  max?: number;
-  step?: number;
-  placeholder?: string;
-  required?: boolean;
+  options?: readonly ExplorerSettingOption[] | undefined;
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
+  placeholder?: string | undefined;
+  required?: boolean | undefined;
 }
 
 export interface ExplorerSettingSection {
