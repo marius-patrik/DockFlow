@@ -795,6 +795,18 @@ try {
       // console/network/tRPC/rejection blocker may surface in either.
       where = 'case:layout-concurrency';
       try {
+        // The tour leaves the first page in mutated shell state
+        // (hidden sidebar, modal residue, extra tabs) where an
+        // activity-bar click may land on a same-labelled control
+        // that persists nothing — CI shard 0/6 saw layouts.save
+        // first=0 second=3, the fresh second context saving fine.
+        // Reload so both contexts start from the same fresh shell;
+        // the save snapshot below is taken after the reload settles,
+        // so a reload flush never counts as the exercised save.
+        await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 });
+        await page.waitForTimeout(3_000);
+        await dismissServerDialog();
+        await settle();
         const state = await page.context().storageState();
         const second = await browser.newContext({ storageState: state, ignoreHTTPSErrors: true });
         const page2 = await second.newPage();
@@ -827,15 +839,25 @@ try {
         );
         await page2.goto(url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
         await page2.waitForTimeout(3_000);
+        // Same locator order as openPanel: the accessible-name match
+        // is the activity-bar button; a bare aria-label match can be
+        // an earlier same-labelled control in tour-opened tabs that
+        // switches nothing. If neither exists the sidebar is hidden:
+        // show it and retry once.
         const switchPanel = async (target: typeof page, title: string) => {
-          const button = target.locator(`button[aria-label="${title}"]`).first();
-          if ((await button.count().catch(() => 0)) > 0) await domClick(button);
-          else
-            await target
-              .getByRole('button', { name: title, exact: true })
-              .first()
-              .click({ timeout: 5_000 })
-              .catch(() => undefined);
+          for (let attempt = 0; attempt < 2; attempt++) {
+            let button = target.getByRole('button', { name: title, exact: true }).first();
+            if ((await button.count().catch(() => 0)) === 0)
+              button = target.locator(`button[aria-label="${title}"]`).first();
+            if ((await button.count().catch(() => 0)) > 0) {
+              await domClick(button);
+              return;
+            }
+            const show = target.getByRole('button', { name: 'Show sidebar', exact: true }).first();
+            if ((await show.count().catch(() => 0)) === 0) return;
+            await domClick(show);
+            await target.waitForTimeout(1_000);
+          }
         };
         const savesBefore = seenCount('layouts.save');
         const savesBefore2 = seenCount2('layouts.save');
@@ -852,9 +874,22 @@ try {
         ];
         for (const [first, secondPanel] of cycle) {
           await Promise.all([switchPanel(page, first), switchPanel(page2, secondPanel)]);
-          await page.waitForTimeout(2_000);
-          await settle();
-          await page2.waitForTimeout(1_500);
+          // layouts.save is debounced 800ms behind the switch and
+          // queued per context; poll for both saves (bounded)
+          // instead of fixed waits that a slow shard can outrun.
+          for (let waited = 0; waited < 8_000; waited += 500) {
+            if (
+              seenCount('layouts.save') - savesBefore >= 1 &&
+              seenCount2('layouts.save') - savesBefore2 >= 1
+            )
+              break;
+            await page.waitForTimeout(500);
+          }
+          console.log(
+            `client-smoke: layout-concurrency cycle ${first}/${secondPanel} ` +
+              `first=${seenCount('layouts.save') - savesBefore} ` +
+              `second=${seenCount2('layouts.save') - savesBefore2}`,
+          );
           if (
             seenCount('layouts.save') - savesBefore >= 1 &&
             seenCount2('layouts.save') - savesBefore2 >= 1
