@@ -33,9 +33,17 @@
   },
   "environment": "Jobs set up their own full environment in the workflow; runners provide only OS, git, gh auth for autoscaler registration, and runner binaries in template. No hand-maintained per-machine divergence: install scripts derive unit/task from this file.",
   "recovery": "VM startup: guest boots minimal default.target, no user manager (bus unavailable, tested), system units in /etc do not survive replacement, persistent-home unit alone is not loaded. Fastest durable trigger is runtime-managed Muse hook polling 15s running ensure-linux.sh; cron watchdog backup (scheduler quota: 200 runs/day limit, 1m cadence impossible). Desktop: Scheduled Task at startup when machine on.",
+  "api": {
+    "design": "Three hosts polling runners + live runs + jobs-per-run every poll on one shared token triggered GitHub secondary rate limit (403, 2027-01-01); fixed 120s sleep stranded an idle Mac (81% idle, 0 runners) while desktop disk saturated (queue 33, CPU 19%). Autoscaler therefore: caches per-run queued-job counts keyed by run updated_at (TTL runJobCacheTtlSeconds), ETag-conditional runners list, exponential backoff honouring Retry-After / X-RateLimit-Reset with per-host jitter, and bounded spawn-on-stale from the last known queue deficit within measured capacity for staleSpawnMaxAgeSeconds (idle ephemerals self-exit; registration token cached ~1h so stale spawns do not POST against the limit).",
+    "backoffBaseSeconds": 15,
+    "backoffCapSeconds": 900,
+    "staleSpawnMaxAgeSeconds": 900,
+    "runJobCacheTtlSeconds": 120
+  },
   "pool": {
-    "design": "GitHub-hosted + VM dynamic + desktop dynamic when on. Desktop is NOT always on; nothing depends on desktop reachable. Routing by job requirements, not host availability assumptions: queued portable jobs fall back to hosted when self-hosted pool offline rather than stall (existing DOCKFLOW_CI_POOL / ci-changes allocation).",
-    "hosted": "ubuntu-24.04 for hosted-by-design shards and fallback"
+    "design": "GitHub-hosted + VM dynamic + desktop dynamic when on. Desktop is NOT always on; nothing depends on desktop reachable. Routing by job requirements, not host availability assumptions: queued portable jobs fall back to hosted when self-hosted pool offline rather than stall (existing DOCKFLOW_CI_POOL / ci-changes allocation). Overflow (2027-01-01): portable jobs were pinned all-or-nothing to self-hosted,dockflow-ci (runs-on labels are AND, no pool-or-hosted route), so hosted ran only its fixed slice (3 jobs) while 24 DockFlow + 45 DarkFactory runs queued and desktop disk saturated. Changes job now counts queued dockflow-ci jobs (actions:read, early-exit past threshold, fail-open to pool on probe error); past overflowQueuedJobs this run's portable jobs route hosted ubuntu-24.04 and older runs drain the pool, relieving the single desktop disk.",
+    "hosted": "ubuntu-24.04 for hosted-by-design shards and fallback",
+    "overflowQueuedJobs": 24
   },
   "orphanAgeSeconds": 3600,
   "instanceCleanup": "Instance dir deleted after its one job, verified gone, retried every poll until gone (pending_deletes). Orphan dirs older than orphanAgeSeconds with no online runner registration are swept. Idle kill terminates the whole process tree first so no child holds files locked.",
