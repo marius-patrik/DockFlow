@@ -284,6 +284,15 @@ jobs:
             --bun-binary release-staging/bun-binary \
             --name integrated --out-dir release-staging \
             --stage-dir apps/native/server-bundle
+      # The cargo cache restores the whole target dir, including
+      # bundles from previous releases (run 53120815176: a cached
+      # Dockflow_0.1.0 MSI / 0.1.1 deb beside the fresh 0.1.8328
+      # bundles, correctly refused at collect). Bundles are outputs,
+      # never cache inputs: clear them so collect sees only this
+      # build's.
+      - name: Clear stale bundles from restored target cache
+        shell: bash
+        run: rm -rf "apps/native/target/${{ matrix.target }}/release/bundle"
       - name: Build Tauri ${{ matrix.class }}
         shell: bash
         env:
@@ -309,8 +318,20 @@ jobs:
             export DOCKFLOW_INTEGRATED=1
             config_args+=(--config tauri.integrated.conf.json)
           fi
+          # Integrated Linux AppImage: linuxdeploy strips every ELF
+          # in the AppDir, including the server-bundle sidecars
+          # (Bun, embedded Postgres, dugite, sharp…), and failed
+          # the bundle in run 53120815176 while brainless (no
+          # server bundle) succeeded. NO_STRIP is linuxdeploy's
+          # own switch for prebuilt binaries it must not strip;
+          # --verbose names the linuxdeploy error if it recurs.
+          verbose_args=()
+          if [ "${{ matrix.class }}" = "integrated" ] && [ "$RUNNER_OS" = "Linux" ]; then
+            export NO_STRIP=true
+            verbose_args=(--verbose)
+          fi
           bun run tauri build --target ${{ matrix.target }} \
-            --bundles ${{ matrix.bundles }} "${config_args[@]}"
+            --bundles ${{ matrix.bundles }} "${config_args[@]}" "${verbose_args[@]}"
       # Tauri signs/notarises/staples the .app; this signs, notarises
       # and staples the .dmg too, then proves both the way Gatekeeper
       # judges them. Failure blocks the macOS assets (#1944).
@@ -371,10 +392,17 @@ jobs:
       - name: Build Android brainless
         if: startsWith(matrix.label, 'android')
         shell: bash
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
-          NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
         run: |
+          # The runner image presets ANDROID_HOME / ANDROID_NDK_HOME
+          # in the machine environment. Do NOT re-export them via
+          # `env: ${{ env.… }}`: the env context holds only workflow
+          # env, so that override emptied both and Tauri reported
+          # "Android SDK not found" (run 53120815176). Tauri wants
+          # NDK_HOME; the image names it ANDROID_NDK_HOME.
+          export NDK_HOME="${NDK_HOME:-${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}}"
+          : "${ANDROID_HOME:?Android SDK not found: ANDROID_HOME unset on this runner}"
+          : "${NDK_HOME:?Android NDK not found: NDK_HOME/ANDROID_NDK_HOME unset on this runner}"
+          : "${JAVA_HOME:?JDK not found: JAVA_HOME unset on this runner}"
           cd apps/native
           bun x tauri android init --ci
           if [ "${{ matrix.bundles }}" = "apk,aab" ]; then
@@ -468,6 +496,10 @@ jobs:
             --manifest release-assets/host-manifest.json \
             --signature release-assets/host-manifest.json.sig \
             --channel ${{ inputs.channel || 'stable' }} --version "${{ needs.version.outputs.version }}"
+      # Checksums before the gate: SHA256SUMS is itself a required
+      # matrix asset, so the gate must see the final asset list.
+      - name: Checksums
+        run: bun .dev/scripts/release-checksums.ts release-assets
       - name: Verify asset matrix + version (gate)
         shell: bash
         env:
@@ -483,8 +515,6 @@ jobs:
           bun .dev/scripts/release-asset-matrix.ts --check-assets \
             --version "${{ needs.version.outputs.version }}" $dev_flag \
             $(ls release-assets)
-      - name: Checksums
-        run: bun .dev/scripts/release-checksums.ts release-assets
       - name: Release notes
         run: |
           bun .dev/scripts/release-notes.ts --tag "$TAG" \
