@@ -37,6 +37,19 @@ contract and the checklist agree: behaviour the contract states as
 implemented has its checklist clauses checked, and every open clause
 names its remainder in the checklist, never only in an issue.
 
+Every checklist section has exactly one contract home: File/Backstage, <!-- req:document-contract-0012 -->
+Home, the core editing engine, and verification are carried by
+`document.md` itself under the surfaces above; Insert maps to the
+insert, links, header/footer, and symbols modules; Draw, Design,
+Layout, References, Mailings, Review, and View map to their named
+modules (Design with style sets, Layout with arrange and sections);
+and fields, sections, style sets, tables, lists, equations,
+accessibility, printing, keyboard shortcuts, macros, collaboration,
+and file formats map to the matching `document-*.md` module. Charts,
+code merge, content controls, dictate, shapes/icons, and SmartArt
+carry the insert- and review-adjacent clauses their names state. No
+Document clause lives only in a programme issue.
+
 ## Programme remainder <!-- req:document-contract-0010 -->
 
 Open Document programme work has a row in `live-work.md` per issue <!-- req:document-contract-0011 -->
