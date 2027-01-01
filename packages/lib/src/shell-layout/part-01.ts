@@ -127,6 +127,7 @@ export interface ShellElementDef {
   /** Global settings.yaml keys this element owns; shown by Configure… */
   settingsKeys?: string[];
   defaultFlexGrow?: number;
+  /** 0 = fixed chrome: never shrinks below natural width (parse + instanceStyle enforce it, incl. saved layouts); flexible neighbours absorb width pressure. */
   defaultFlexShrink?: number;
 }
 
@@ -187,6 +188,10 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     description: 'File / Edit / View / panel / Window / Help menus.',
     allowedRegions: BARS,
     settingsKeys: ['window.menuBarVisibility'],
+    // Fixed chrome (#1825): labels keep natural width on one line; the
+    // omnibar (grow+shrink) absorbs titlebar width pressure instead of
+    // the menubar wrapper shrinking under its triggers and overlapping.
+    defaultFlexShrink: 0,
   },
   {
     id: 'host-switcher',

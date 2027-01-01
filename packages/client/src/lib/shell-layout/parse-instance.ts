@@ -28,7 +28,10 @@ export function parseInstance(
     instanceId,
     elementId,
     flexGrow: num(raw.flexGrow, def.defaultFlexGrow ?? 0),
-    flexShrink: num(raw.flexShrink, def.defaultFlexShrink ?? 1),
+    // Fixed chrome (defaultFlexShrink 0, e.g. menubar #1825) never
+    // shrinks: saved layouts persisted the old shrink=1 default, so
+    // parse clamps it instead of trusting the stored value.
+    flexShrink: def.defaultFlexShrink === 0 ? 0 : num(raw.flexShrink, def.defaultFlexShrink ?? 1),
     flexBasis: typeof raw.flexBasis === 'string' && raw.flexBasis ? raw.flexBasis : 'auto',
     align:
       raw.align === 'start' ||

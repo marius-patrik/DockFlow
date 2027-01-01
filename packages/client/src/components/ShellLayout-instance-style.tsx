@@ -1,5 +1,9 @@
 import type { CSSProperties } from 'react';
-import type { ShellElementInstance, ShellRegionId } from '@/lib/shell-layout';
+import {
+  SHELL_ELEMENT_MAP,
+  type ShellElementInstance,
+  type ShellRegionId,
+} from '@/lib/shell-layout';
 
 export function instanceStyle(
   instance: ShellElementInstance,
@@ -19,9 +23,19 @@ export function instanceStyle(
   // non-auto basis from layout edit mode is still honoured; the
   // shrink/basis controls keep their meaning in the bars.
   const scrollSection = sidebar && instance.elementId === 'file-tree';
+  // Fixed chrome in the bars (catalogue defaultFlexShrink 0, e.g. the
+  // menubar #1825): the wrapper must never allocate less than the
+  // content's natural width, or the content overflows visibly over its
+  // neighbours (wrapper overflow is visible for popups/edit chrome).
+  // Flexible neighbours (omnibar grow+shrink, min-width 0) absorb the
+  // width pressure instead. Enforced here as well as in parse, so an
+  // instance built without parse cannot reintroduce the shrink.
+  const fixedChrome =
+    !sidebar && SHELL_ELEMENT_MAP.get(instance.elementId)?.defaultFlexShrink === 0;
   return {
     flexGrow: grow,
-    flexShrink: sidebar && grow === 0 && !scrollSection ? 0 : (instance.flexShrink ?? 1),
+    flexShrink:
+      fixedChrome || (sidebar && grow === 0 && !scrollSection) ? 0 : (instance.flexShrink ?? 1),
     flexBasis:
       sidebar && grow > 0 && (instance.flexBasis ?? 'auto') === 'auto'
         ? '0%'
@@ -52,7 +66,8 @@ export function instanceStyle(
     // go below the content size (the omnibar stayed at its fixed width).
     // In the sidebar only growers / the scroll section may go below
     // content height; fixed elements keep the intrinsic floor (above).
-    minWidth: 0,
+    // Fixed bar chrome keeps a max-content floor for the same reason.
+    minWidth: fixedChrome ? 'max-content' : 0,
     minHeight: sidebar && (grow > 0 || scrollSection) ? 0 : undefined,
   };
 }
