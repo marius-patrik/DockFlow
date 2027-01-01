@@ -579,44 +579,44 @@ header) resolve through shared status/surface vars and stay open
 until they get dedicated vars with exact values; 42 keys have no var
 yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 
-- [x] Colour key `activityBar.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0477 -->
-- [x] Colour key `activityBar.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0478 -->
-- [x] Colour key `activityBar.inactiveForeground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0479 -->
-- [x] Colour key `activityBar.border` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0480 -->
-- [x] Colour key `activityBar.activeBorder` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0481 -->
-- [x] Colour key `activityBar.activeBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0482 -->
-- [x] Colour key `activityBarBadge.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0483 -->
-- [x] Colour key `activityBarBadge.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0484 -->
-- [x] Colour key `sideBar.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0485 -->
-- [x] Colour key `sideBar.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0486 -->
-- [x] Colour key `sideBar.border` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0487 -->
-- [x] Colour key `sideBarTitle.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0488 -->
-- [x] Colour key `sideBarSectionHeader.background` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0489 -->
-- [x] Colour key `sideBarSectionHeader.foreground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0490 -->
-- [x] Colour key `sideBarSectionHeader.border` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0491 -->
-- [x] Colour key `editor.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0492 -->
-- [x] Colour key `editor.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0493 -->
-- [x] Colour key `editorLineNumber.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0494 -->
-- [x] Colour key `editorLineNumber.activeForeground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0495 -->
-- [x] Colour key `editorCursor.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0496 -->
-- [x] Colour key `editor.selectionBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0497 -->
+- [x] Colour key `activityBar.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0477 -->
+- [x] Colour key `activityBar.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0478 -->
+- [x] Colour key `activityBar.inactiveForeground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0479 -->
+- [x] Colour key `activityBar.border` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0480 -->
+- [x] Colour key `activityBar.activeBorder` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0481 -->
+- [x] Colour key `activityBar.activeBackground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0482 -->
+- [x] Colour key `activityBarBadge.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0483 -->
+- [x] Colour key `activityBarBadge.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0484 -->
+- [x] Colour key `sideBar.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0485 -->
+- [x] Colour key `sideBar.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0486 -->
+- [x] Colour key `sideBar.border` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0487 -->
+- [x] Colour key `sideBarTitle.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0488 -->
+- [x] Colour key `sideBarSectionHeader.background` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0489 -->
+- [x] Colour key `sideBarSectionHeader.foreground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0490 -->
+- [x] Colour key `sideBarSectionHeader.border` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0491 -->
+- [x] Colour key `editor.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0492 -->
+- [x] Colour key `editor.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0493 -->
+- [x] Colour key `editorLineNumber.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0494 -->
+- [x] Colour key `editorLineNumber.activeForeground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0495 -->
+- [x] Colour key `editorCursor.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0496 -->
+- [x] Colour key `editor.selectionBackground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0497 -->
 - [x] Colour key `editor.inactiveSelectionBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0498 -->
 - [x] Colour key `editor.wordHighlightBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0499 -->
-- [x] Colour key `editor.findMatchBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0500 -->
-- [x] Colour key `editor.findMatchHighlightBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0501 -->
-- [x] Colour key `editor.lineHighlightBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0502 -->
+- [x] Colour key `editor.findMatchBackground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0500 -->
+- [x] Colour key `editor.findMatchHighlightBackground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0501 -->
+- [x] Colour key `editor.lineHighlightBackground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0502 -->
 - [x] Colour key `editorWhitespace.foreground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0503 -->
-- [x] Colour key `editorIndentGuide.background1` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0504 -->
+- [x] Colour key `editorIndentGuide.background1` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0504 -->
 - [x] Colour key `editorIndentGuide.activeBackground1` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0505 -->
 - [x] Colour key `editorBracketMatch.background` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0506 -->
 - [x] Colour key `editorBracketMatch.border` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0507 -->
-- [x] Colour key `editorBracketHighlight.foreground1` — colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0508 -->
-- [x] Colour key `editorBracketHighlight.foreground2` — colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0509 -->
-- [x] Colour key `editorBracketHighlight.foreground3` — colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0510 -->
-- [x] Colour key `editorBracketHighlight.foreground4` — colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0511 -->
-- [x] Colour key `editorBracketHighlight.foreground5` — colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0512 -->
-- [x] Colour key `editorBracketHighlight.foreground6` — colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0513 -->
-- [x] Colour key `editorBracketHighlight.unexpectedBracket.foreground` — colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0514 -->
+- [x] Colour key `editorBracketHighlight.foreground1` — shared evidence: colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0508 -->
+- [x] Colour key `editorBracketHighlight.foreground2` — shared evidence: colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0509 -->
+- [x] Colour key `editorBracketHighlight.foreground3` — shared evidence: colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0510 -->
+- [x] Colour key `editorBracketHighlight.foreground4` — shared evidence: colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0511 -->
+- [x] Colour key `editorBracketHighlight.foreground5` — shared evidence: colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0512 -->
+- [x] Colour key `editorBracketHighlight.foreground6` — shared evidence: colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0513 -->
+- [x] Colour key `editorBracketHighlight.unexpectedBracket.foreground` — shared evidence: colour dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0514 -->
 - [x] Colour key `editorError.foreground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0515 -->
 - [x] Colour key `editorWarning.foreground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0516 -->
 - [x] Colour key `editorInfo.foreground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0517 -->
@@ -624,89 +624,89 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `editorGutter.modifiedBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0519 -->
 - [x] Colour key `editorGutter.addedBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0520 -->
 - [x] Colour key `editorGutter.deletedBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0521 -->
-- [x] Colour key `tab.activeBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0522 -->
-- [x] Colour key `tab.inactiveBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0523 -->
-- [x] Colour key `tab.activeForeground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0524 -->
-- [x] Colour key `tab.inactiveForeground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0525 -->
-- [x] Colour key `tab.border` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0526 -->
-- [x] Colour key `tab.hoverBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0527 -->
-- [x] Colour key `tab.activeBorderTop` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0528 -->
-- [x] Colour key `editorGroupHeader.tabsBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0529 -->
-- [x] Colour key `editorGroupHeader.tabsBorder` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0530 -->
-- [x] Colour key `editorGroup.border` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0531 -->
-- [x] Colour key `panel.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0532 -->
-- [x] Colour key `panel.border` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0533 -->
-- [x] Colour key `panelTitle.activeForeground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0534 -->
-- [x] Colour key `panelTitle.inactiveForeground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0535 -->
-- [x] Colour key `panelTitle.activeBorder` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0536 -->
-- [x] Colour key `statusBar.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0537 -->
-- [x] Colour key `statusBar.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0538 -->
-- [x] Colour key `statusBar.border` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0539 -->
+- [x] Colour key `tab.activeBackground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0522 -->
+- [x] Colour key `tab.inactiveBackground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0523 -->
+- [x] Colour key `tab.activeForeground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0524 -->
+- [x] Colour key `tab.inactiveForeground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0525 -->
+- [x] Colour key `tab.border` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0526 -->
+- [x] Colour key `tab.hoverBackground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0527 -->
+- [x] Colour key `tab.activeBorderTop` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0528 -->
+- [x] Colour key `editorGroupHeader.tabsBackground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0529 -->
+- [x] Colour key `editorGroupHeader.tabsBorder` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0530 -->
+- [x] Colour key `editorGroup.border` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0531 -->
+- [x] Colour key `panel.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0532 -->
+- [x] Colour key `panel.border` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0533 -->
+- [x] Colour key `panelTitle.activeForeground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0534 -->
+- [x] Colour key `panelTitle.inactiveForeground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0535 -->
+- [x] Colour key `panelTitle.activeBorder` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0536 -->
+- [x] Colour key `statusBar.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0537 -->
+- [x] Colour key `statusBar.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0538 -->
+- [x] Colour key `statusBar.border` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0539 -->
 - [x] Colour key `statusBar.debuggingBackground` — shared evidence: colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0540 -->
 - [x] Colour key `statusBar.noFolderBackground` — shared evidence: colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0541 -->
-- [x] Colour key `statusBarItem.hoverBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0542 -->
-- [x] Colour key `titleBar.activeBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0543 -->
-- [x] Colour key `titleBar.activeForeground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0544 -->
+- [x] Colour key `statusBarItem.hoverBackground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0542 -->
+- [x] Colour key `titleBar.activeBackground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0543 -->
+- [x] Colour key `titleBar.activeForeground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0544 -->
 - [x] Colour key `titleBar.inactiveBackground` — shared evidence: dedicated general theme var + inactive-window title bar consumer, exact Dark Modern value <!-- req:vscode-0545 -->
-- [x] Colour key `titleBar.border` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0546 -->
-- [x] Colour key `list.activeSelectionBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0547 -->
-- [x] Colour key `list.activeSelectionForeground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0548 -->
-- [x] Colour key `list.inactiveSelectionBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0549 -->
-- [x] Colour key `list.hoverBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0550 -->
-- [x] Colour key `list.focusBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0551 -->
+- [x] Colour key `titleBar.border` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0546 -->
+- [x] Colour key `list.activeSelectionBackground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0547 -->
+- [x] Colour key `list.activeSelectionForeground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0548 -->
+- [x] Colour key `list.inactiveSelectionBackground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0549 -->
+- [x] Colour key `list.hoverBackground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0550 -->
+- [x] Colour key `list.focusBackground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0551 -->
 - [x] Colour key `list.highlightForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0552 -->
 - [x] Colour key `tree.indentGuidesStroke` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0553 -->
-- [x] Colour key `input.background` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0554 -->
-- [x] Colour key `input.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0555 -->
-- [x] Colour key `input.border` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0556 -->
-- [x] Colour key `input.placeholderForeground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0557 -->
+- [x] Colour key `input.background` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0554 -->
+- [x] Colour key `input.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0555 -->
+- [x] Colour key `input.border` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0556 -->
+- [x] Colour key `input.placeholderForeground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0557 -->
 - [x] Colour key `inputOption.activeBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0558 -->
-- [x] Colour key `button.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0559 -->
-- [x] Colour key `button.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0560 -->
+- [x] Colour key `button.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0559 -->
+- [x] Colour key `button.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0560 -->
 - [x] Colour key `button.hoverBackground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0561 -->
-- [x] Colour key `badge.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0562 -->
-- [x] Colour key `badge.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0563 -->
-- [x] Colour key `scrollbarSlider.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0564 -->
-- [x] Colour key `scrollbarSlider.hoverBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0565 -->
-- [x] Colour key `scrollbarSlider.activeBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0566 -->
+- [x] Colour key `badge.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0562 -->
+- [x] Colour key `badge.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0563 -->
+- [x] Colour key `scrollbarSlider.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0564 -->
+- [x] Colour key `scrollbarSlider.hoverBackground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0565 -->
+- [x] Colour key `scrollbarSlider.activeBackground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0566 -->
 - [x] Colour key `minimap.background` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0567 -->
 - [x] Colour key `minimapSlider.background` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0568 -->
-- [x] Colour key `terminal.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0569 -->
-- [x] Colour key `terminal.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0570 -->
-- [x] Colour key `terminalCursor.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0571 -->
-- [x] Colour key `terminal.ansiBlack` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0572 -->
-- [x] Colour key `terminal.ansiRed` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0573 -->
-- [x] Colour key `terminal.ansiGreen` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0574 -->
-- [x] Colour key `terminal.ansiYellow` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0575 -->
-- [x] Colour key `terminal.ansiBlue` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0576 -->
-- [x] Colour key `terminal.ansiMagenta` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0577 -->
-- [x] Colour key `terminal.ansiCyan` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0578 -->
-- [x] Colour key `terminal.ansiWhite` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0579 -->
-- [x] Colour key `diffEditor.insertedTextBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0580 -->
-- [x] Colour key `diffEditor.removedTextBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0581 -->
+- [x] Colour key `terminal.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0569 -->
+- [x] Colour key `terminal.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0570 -->
+- [x] Colour key `terminalCursor.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0571 -->
+- [x] Colour key `terminal.ansiBlack` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0572 -->
+- [x] Colour key `terminal.ansiRed` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0573 -->
+- [x] Colour key `terminal.ansiGreen` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0574 -->
+- [x] Colour key `terminal.ansiYellow` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0575 -->
+- [x] Colour key `terminal.ansiBlue` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0576 -->
+- [x] Colour key `terminal.ansiMagenta` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0577 -->
+- [x] Colour key `terminal.ansiCyan` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0578 -->
+- [x] Colour key `terminal.ansiWhite` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0579 -->
+- [x] Colour key `diffEditor.insertedTextBackground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0580 -->
+- [x] Colour key `diffEditor.removedTextBackground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0581 -->
 - [x] Colour key `merge.currentHeaderBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0582 -->
 - [x] Colour key `merge.incomingHeaderBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0583 -->
-- [x] Colour key `notifications.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0584 -->
-- [x] Colour key `notifications.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0585 -->
+- [x] Colour key `notifications.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0584 -->
+- [x] Colour key `notifications.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0585 -->
 - [x] Colour key `notificationCenterHeader.background` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0586 -->
-- [x] Colour key `quickInput.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0587 -->
-- [x] Colour key `quickInput.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0588 -->
+- [x] Colour key `quickInput.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0587 -->
+- [x] Colour key `quickInput.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0588 -->
 - [x] Colour key `quickInputList.focusBackground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0589 -->
-- [x] Colour key `menu.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0590 -->
-- [x] Colour key `menu.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0591 -->
+- [x] Colour key `menu.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0590 -->
+- [x] Colour key `menu.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0591 -->
 - [x] Colour key `menu.selectionBackground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0592 -->
-- [x] Colour key `menu.separatorBackground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0593 -->
+- [x] Colour key `menu.separatorBackground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0593 -->
 - [x] Colour key `gitDecoration.modifiedResourceForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0594 -->
 - [x] Colour key `gitDecoration.deletedResourceForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0595 -->
 - [x] Colour key `gitDecoration.untrackedResourceForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0596 -->
 - [x] Colour key `gitDecoration.ignoredResourceForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0597 -->
 - [x] Colour key `gitDecoration.conflictingResourceForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0598 -->
 - [x] Colour key `gitDecoration.addedResourceForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0599 -->
-- [x] Colour key `breadcrumb.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0600 -->
+- [x] Colour key `breadcrumb.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0600 -->
 - [x] Colour key `breadcrumb.foreground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0601 -->
 - [x] Colour key `breadcrumb.focusForeground` — shared evidence: dedicated general theme var + consumer, exact Dark Modern value <!-- req:vscode-0602 -->
-- [x] Colour key `editorWidget.background` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0603 -->
-- [x] Colour key `editorWidget.border` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0604 -->
+- [x] Colour key `editorWidget.background` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0603 -->
+- [x] Colour key `editorWidget.border` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0604 -->
 - [x] Colour key `editorHoverWidget.background` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0605 -->
 - [x] Colour key `editorSuggestWidget.background` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0606 -->
 - [x] Colour key `editorSuggestWidget.selectedBackground` — shared evidence: dedicated general theme var + Monaco consumer, exact Dark Modern value <!-- req:vscode-0607 -->
@@ -717,213 +717,213 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `testing.iconPassed` — shared evidence: colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0612 -->
 - [x] Colour key `testing.iconFailed` — shared evidence: colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0613 -->
 - [x] Colour key `chart.line` — shared evidence: colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0614 -->
-- [x] Colour key `focusBorder` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0615 -->
+- [x] Colour key `focusBorder` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0615 -->
 - [x] Colour key `contrastBorder` — shared evidence: colour dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0616 -->
-- [x] Colour key `selection.background` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0617 -->
-- [x] Colour key `textLink.foreground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0618 -->
-- [x] Colour key `errorForeground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0619 -->
-- [x] Colour key `descriptionForeground` — mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0620 -->
-- [x] Colour key `debugIcon.breakpointForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0621 -->
-- [x] Colour key `debugIcon.breakpointDisabledForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0622 -->
-- [x] Colour key `debugIcon.breakpointUnverifiedForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0623 -->
-- [x] Colour key `debugIcon.breakpointCurrentStackframeForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0624 -->
-- [x] Colour key `debugIcon.breakpointStackframeForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0625 -->
-- [x] Colour key `debugIcon.startForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0626 -->
-- [x] Colour key `debugIcon.pauseForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0627 -->
-- [x] Colour key `debugIcon.stopForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0628 -->
-- [x] Colour key `debugIcon.disconnectForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0629 -->
-- [x] Colour key `debugIcon.restartForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0630 -->
-- [x] Colour key `debugIcon.stepOverForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0631 -->
-- [x] Colour key `debugIcon.stepIntoForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0632 -->
-- [x] Colour key `debugIcon.stepOutForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0633 -->
-- [x] Colour key `debugIcon.continueForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0634 -->
-- [x] Colour key `debugIcon.stepBackForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0635 -->
-- [x] Colour key `testing.iconErrored` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0636 -->
-- [x] Colour key `testing.iconQueued` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0637 -->
-- [x] Colour key `testing.iconUnset` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0638 -->
-- [x] Colour key `testing.iconSkipped` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0639 -->
-- [x] Colour key `testing.runAction` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0640 -->
-- [x] Colour key `charts.foreground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0641 -->
-- [x] Colour key `charts.red` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0642 -->
-- [x] Colour key `charts.blue` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0643 -->
-- [x] Colour key `charts.yellow` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0644 -->
-- [x] Colour key `charts.orange` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0645 -->
-- [x] Colour key `charts.green` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0646 -->
-- [x] Colour key `charts.purple` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0647 -->
+- [x] Colour key `selection.background` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0617 -->
+- [x] Colour key `textLink.foreground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0618 -->
+- [x] Colour key `errorForeground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested <!-- req:vscode-0619 -->
+- [x] Colour key `descriptionForeground` — shared evidence: mapped in, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested <!-- req:vscode-0620 -->
+- [x] Colour key `debugIcon.breakpointForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0621 -->
+- [x] Colour key `debugIcon.breakpointDisabledForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0622 -->
+- [x] Colour key `debugIcon.breakpointUnverifiedForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0623 -->
+- [x] Colour key `debugIcon.breakpointCurrentStackframeForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0624 -->
+- [x] Colour key `debugIcon.breakpointStackframeForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0625 -->
+- [x] Colour key `debugIcon.startForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0626 -->
+- [x] Colour key `debugIcon.pauseForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0627 -->
+- [x] Colour key `debugIcon.stopForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0628 -->
+- [x] Colour key `debugIcon.disconnectForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0629 -->
+- [x] Colour key `debugIcon.restartForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0630 -->
+- [x] Colour key `debugIcon.stepOverForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0631 -->
+- [x] Colour key `debugIcon.stepIntoForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0632 -->
+- [x] Colour key `debugIcon.stepOutForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0633 -->
+- [x] Colour key `debugIcon.continueForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0634 -->
+- [x] Colour key `debugIcon.stepBackForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0635 -->
+- [x] Colour key `testing.iconErrored` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0636 -->
+- [x] Colour key `testing.iconQueued` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0637 -->
+- [x] Colour key `testing.iconUnset` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0638 -->
+- [x] Colour key `testing.iconSkipped` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0639 -->
+- [x] Colour key `testing.runAction` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0640 -->
+- [x] Colour key `charts.foreground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0641 -->
+- [x] Colour key `charts.red` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0642 -->
+- [x] Colour key `charts.blue` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0643 -->
+- [x] Colour key `charts.yellow` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0644 -->
+- [x] Colour key `charts.orange` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0645 -->
+- [x] Colour key `charts.green` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0646 -->
+- [x] Colour key `charts.purple` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0647 -->
 
-- [x] Colour key `notebook.cellBorderColor` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0648 -->
-- [x] Colour key `notebook.focusedEditorBorder` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0649 -->
-- [x] Colour key `notebookStatusSuccessIcon.foreground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0650 -->
-- [x] Colour key `notebookEditorOverviewRuler.runningCellForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0651 -->
-- [x] Colour key `notebookStatusErrorIcon.foreground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0652 -->
-- [x] Colour key `notebookStatusRunningIcon.foreground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0653 -->
-- [x] Colour key `notebook.outputContainerBorderColor` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0654 -->
-- [x] Colour key `notebook.outputContainerBackgroundColor` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0655 -->
-- [x] Colour key `notebook.cellToolbarSeparator` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0656 -->
-- [x] Colour key `notebook.focusedCellBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0657 -->
-- [x] Colour key `notebook.selectedCellBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0658 -->
-- [x] Colour key `notebook.cellHoverBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0659 -->
-- [x] Colour key `notebook.selectedCellBorder` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0660 -->
-- [x] Colour key `notebook.inactiveSelectedCellBorder` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0661 -->
-- [x] Colour key `notebook.focusedCellBorder` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0662 -->
-- [x] Colour key `notebook.inactiveFocusedCellBorder` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0663 -->
-- [x] Colour key `notebook.cellStatusBarItemHoverBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0664 -->
-- [x] Colour key `notebook.cellInsertionIndicator` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0665 -->
-- [x] Colour key `notebookScrollbarSlider.background` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0666 -->
-- [x] Colour key `notebookScrollbarSlider.hoverBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0667 -->
-- [x] Colour key `notebookScrollbarSlider.activeBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0668 -->
-- [x] Colour key `notebook.symbolHighlightBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0669 -->
-- [x] Colour key `notebook.cellEditorBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0670 -->
-- [x] Colour key `notebook.editorBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0671 -->
+- [x] Colour key `notebook.cellBorderColor` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0648 -->
+- [x] Colour key `notebook.focusedEditorBorder` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0649 -->
+- [x] Colour key `notebookStatusSuccessIcon.foreground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0650 -->
+- [x] Colour key `notebookEditorOverviewRuler.runningCellForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0651 -->
+- [x] Colour key `notebookStatusErrorIcon.foreground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0652 -->
+- [x] Colour key `notebookStatusRunningIcon.foreground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0653 -->
+- [x] Colour key `notebook.outputContainerBorderColor` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0654 -->
+- [x] Colour key `notebook.outputContainerBackgroundColor` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0655 -->
+- [x] Colour key `notebook.cellToolbarSeparator` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0656 -->
+- [x] Colour key `notebook.focusedCellBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0657 -->
+- [x] Colour key `notebook.selectedCellBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0658 -->
+- [x] Colour key `notebook.cellHoverBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0659 -->
+- [x] Colour key `notebook.selectedCellBorder` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0660 -->
+- [x] Colour key `notebook.inactiveSelectedCellBorder` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0661 -->
+- [x] Colour key `notebook.focusedCellBorder` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0662 -->
+- [x] Colour key `notebook.inactiveFocusedCellBorder` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0663 -->
+- [x] Colour key `notebook.cellStatusBarItemHoverBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0664 -->
+- [x] Colour key `notebook.cellInsertionIndicator` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0665 -->
+- [x] Colour key `notebookScrollbarSlider.background` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0666 -->
+- [x] Colour key `notebookScrollbarSlider.hoverBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0667 -->
+- [x] Colour key `notebookScrollbarSlider.activeBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0668 -->
+- [x] Colour key `notebook.symbolHighlightBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0669 -->
+- [x] Colour key `notebook.cellEditorBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0670 -->
+- [x] Colour key `notebook.editorBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0671 -->
 
-- [x] Colour key `agentStatusIndicator.background` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0672 -->
-- [x] Colour key `chat.requestBorder` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0673 -->
-- [x] Colour key `chat.requestBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0674 -->
-- [x] Colour key `chat.statusBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0675 -->
-- [x] Colour key `chat.sessionStateIndicator.inProgressBorder` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0676 -->
-- [x] Colour key `chat.sessionStateIndicator.unvisitedBorder` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0677 -->
-- [x] Colour key `chat.sessionStateIndicator.needsInputBorder` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0678 -->
-- [x] Colour key `chat.slashCommandBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0679 -->
-- [x] Colour key `chat.slashCommandForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0680 -->
-- [x] Colour key `chat.avatarBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0681 -->
-- [x] Colour key `chat.avatarForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0682 -->
-- [x] Colour key `chat.editedFileForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0683 -->
-- [x] Colour key `chat.requestCodeBorder` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0684 -->
-- [x] Colour key `chat.requestBubbleBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0685 -->
-- [x] Colour key `chat.requestBubbleHoverBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0686 -->
-- [x] Colour key `chat.checkpointSeparator` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0687 -->
-- [x] Colour key `chat.linesAddedForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0688 -->
-- [x] Colour key `chat.linesRemovedForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0689 -->
-- [x] Colour key `chat.findMatchHighlightBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0690 -->
-- [x] Colour key `chat.findMatchBackground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0691 -->
-- [x] Colour key `chat.thinkingShimmer` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0692 -->
-- [x] Colour key `chat.workingProgressStableIconForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0693 -->
-- [x] Colour key `chat.workingProgressInsidersIconForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0694 -->
-- [x] Colour key `chat.inputWorkingBorderColor1` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0695 -->
-- [x] Colour key `chat.voiceGlowBaseColor` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0696 -->
-- [x] Colour key `chat.voiceListeningGlow` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0697 -->
-- [x] Colour key `chat.dictationActiveMicGlow` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0698 -->
+- [x] Colour key `agentStatusIndicator.background` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0672 -->
+- [x] Colour key `chat.requestBorder` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0673 -->
+- [x] Colour key `chat.requestBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0674 -->
+- [x] Colour key `chat.statusBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0675 -->
+- [x] Colour key `chat.sessionStateIndicator.inProgressBorder` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0676 -->
+- [x] Colour key `chat.sessionStateIndicator.unvisitedBorder` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0677 -->
+- [x] Colour key `chat.sessionStateIndicator.needsInputBorder` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0678 -->
+- [x] Colour key `chat.slashCommandBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0679 -->
+- [x] Colour key `chat.slashCommandForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0680 -->
+- [x] Colour key `chat.avatarBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0681 -->
+- [x] Colour key `chat.avatarForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0682 -->
+- [x] Colour key `chat.editedFileForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0683 -->
+- [x] Colour key `chat.requestCodeBorder` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0684 -->
+- [x] Colour key `chat.requestBubbleBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0685 -->
+- [x] Colour key `chat.requestBubbleHoverBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0686 -->
+- [x] Colour key `chat.checkpointSeparator` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0687 -->
+- [x] Colour key `chat.linesAddedForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0688 -->
+- [x] Colour key `chat.linesRemovedForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0689 -->
+- [x] Colour key `chat.findMatchHighlightBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0690 -->
+- [x] Colour key `chat.findMatchBackground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0691 -->
+- [x] Colour key `chat.thinkingShimmer` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0692 -->
+- [x] Colour key `chat.workingProgressStableIconForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0693 -->
+- [x] Colour key `chat.workingProgressInsidersIconForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0694 -->
+- [x] Colour key `chat.inputWorkingBorderColor1` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0695 -->
+- [x] Colour key `chat.voiceGlowBaseColor` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0696 -->
+- [x] Colour key `chat.voiceListeningGlow` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0697 -->
+- [x] Colour key `chat.dictationActiveMicGlow` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0698 -->
 
-- [x] Colour key `inlineChat.foreground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0699 -->
-- [x] Colour key `inlineChat.background` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0700 -->
-- [x] Colour key `inlineChat.border` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0701 -->
-- [x] Colour key `inlineChat.shadow` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0702 -->
-- [x] Colour key `inlineChatInput.border` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0703 -->
-- [x] Colour key `inlineChatInput.focusBorder` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0704 -->
-- [x] Colour key `inlineChatInput.placeholderForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0705 -->
-- [x] Colour key `inlineChatInput.background` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0706 -->
-- [x] Colour key `inlineChatDiff.inserted` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0707 -->
-- [x] Colour key `editorOverviewRuler.inlineChatInserted` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0708 -->
-- [x] Colour key `editorMinimap.inlineChatInserted` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0709 -->
-- [x] Colour key `inlineChatDiff.removed` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0710 -->
-- [x] Colour key `editorOverviewRuler.inlineChatRemoved` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0711 -->
+- [x] Colour key `inlineChat.foreground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0699 -->
+- [x] Colour key `inlineChat.background` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0700 -->
+- [x] Colour key `inlineChat.border` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0701 -->
+- [x] Colour key `inlineChat.shadow` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0702 -->
+- [x] Colour key `inlineChatInput.border` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0703 -->
+- [x] Colour key `inlineChatInput.focusBorder` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0704 -->
+- [x] Colour key `inlineChatInput.placeholderForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0705 -->
+- [x] Colour key `inlineChatInput.background` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0706 -->
+- [x] Colour key `inlineChatDiff.inserted` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0707 -->
+- [x] Colour key `editorOverviewRuler.inlineChatInserted` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0708 -->
+- [x] Colour key `editorMinimap.inlineChatInserted` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0709 -->
+- [x] Colour key `inlineChatDiff.removed` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0710 -->
+- [x] Colour key `editorOverviewRuler.inlineChatRemoved` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0711 -->
 
-- [x] Colour key `symbolIcon.arrayForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0712 -->
-- [x] Colour key `symbolIcon.booleanForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0713 -->
-- [x] Colour key `symbolIcon.classForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0714 -->
-- [x] Colour key `symbolIcon.colorForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0715 -->
-- [x] Colour key `symbolIcon.constantForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0716 -->
-- [x] Colour key `symbolIcon.constructorForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0717 -->
-- [x] Colour key `symbolIcon.enumeratorForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0718 -->
-- [x] Colour key `symbolIcon.enumeratorMemberForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0719 -->
-- [x] Colour key `symbolIcon.eventForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0720 -->
-- [x] Colour key `symbolIcon.fieldForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0721 -->
-- [x] Colour key `symbolIcon.fileForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0722 -->
-- [x] Colour key `symbolIcon.folderForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0723 -->
-- [x] Colour key `symbolIcon.functionForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0724 -->
-- [x] Colour key `symbolIcon.interfaceForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0725 -->
-- [x] Colour key `symbolIcon.keyForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0726 -->
-- [x] Colour key `symbolIcon.keywordForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0727 -->
-- [x] Colour key `symbolIcon.methodForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0728 -->
-- [x] Colour key `symbolIcon.moduleForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0729 -->
-- [x] Colour key `symbolIcon.namespaceForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0730 -->
-- [x] Colour key `symbolIcon.nullForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0731 -->
-- [x] Colour key `symbolIcon.numberForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0732 -->
-- [x] Colour key `symbolIcon.objectForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0733 -->
-- [x] Colour key `symbolIcon.operatorForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0734 -->
-- [x] Colour key `symbolIcon.packageForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0735 -->
-- [x] Colour key `symbolIcon.propertyForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0736 -->
-- [x] Colour key `symbolIcon.referenceForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0737 -->
-- [x] Colour key `symbolIcon.snippetForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0738 -->
-- [x] Colour key `symbolIcon.stringForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0739 -->
-- [x] Colour key `symbolIcon.structForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0740 -->
-- [x] Colour key `symbolIcon.textForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0741 -->
-- [x] Colour key `symbolIcon.typeParameterForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0742 -->
-- [x] Colour key `symbolIcon.unitForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0743 -->
-- [x] Colour key `symbolIcon.variableForeground` — colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0744 -->
-- [x] Colour key `settings.headerForeground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0745 -->
-- [x] Colour key `settings.settingsHeaderHoverForeground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0746 -->
-- [x] Colour key `settings.modifiedItemIndicator` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0747 -->
-- [x] Colour key `settings.headerBorder` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0748 -->
-- [x] Colour key `settings.sashBorder` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0749 -->
-- [x] Colour key `settings.dropdownBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0750 -->
-- [x] Colour key `settings.dropdownForeground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0751 -->
-- [x] Colour key `settings.dropdownBorder` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0752 -->
-- [x] Colour key `settings.dropdownListBorder` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0753 -->
-- [x] Colour key `settings.checkboxBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0754 -->
-- [x] Colour key `settings.checkboxForeground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0755 -->
-- [x] Colour key `settings.checkboxBorder` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0756 -->
-- [x] Colour key `settings.textInputBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0757 -->
-- [x] Colour key `settings.textInputForeground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0758 -->
-- [x] Colour key `settings.textInputBorder` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0759 -->
-- [x] Colour key `settings.numberInputBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0760 -->
-- [x] Colour key `settings.numberInputForeground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0761 -->
-- [x] Colour key `settings.numberInputBorder` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0762 -->
-- [x] Colour key `settings.focusedRowBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0763 -->
-- [x] Colour key `settings.rowHoverBackground` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0764 -->
-- [x] Colour key `settings.focusedRowBorder` — colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0765 -->
-- [x] Colour key `peekViewTitle.background` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0766 -->
-- [x] Colour key `peekViewTitleLabel.foreground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0767 -->
-- [x] Colour key `peekViewTitleDescription.foreground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0768 -->
-- [x] Colour key `peekViewResult.fileForeground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0769 -->
-- [x] Colour key `peekViewResult.lineForeground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0770 -->
-- [x] Colour key `peekViewResult.selectionBackground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0771 -->
-- [x] Colour key `peekViewResult.selectionForeground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0772 -->
-- [x] Colour key `peekViewResult.matchHighlightBackground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0773 -->
-- [x] Colour key `peekViewEditorGutter.background` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0774 -->
-- [x] Colour key `peekViewEditorStickyScroll.background` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0775 -->
-- [x] Colour key `peekViewEditorStickyScrollGutter.background` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0776 -->
-- [x] Colour key `peekViewEditor.matchHighlightBackground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0777 -->
-- [x] Colour key `peekViewEditor.matchHighlightBorder` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0778 -->
-- [x] Colour key `diffEditor.insertedLineBackground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0779 -->
-- [x] Colour key `diffEditor.removedLineBackground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0780 -->
-- [x] Colour key `diffEditor.insertedTextBorder` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0781 -->
-- [x] Colour key `diffEditor.removedTextBorder` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0782 -->
-- [x] Colour key `diffEditorGutter.insertedLineBackground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0783 -->
-- [x] Colour key `diffEditorGutter.removedLineBackground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0784 -->
-- [x] Colour key `diffEditorOverview.insertedForeground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0785 -->
-- [x] Colour key `diffEditorOverview.removedForeground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0786 -->
-- [x] Colour key `diffEditor.border` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0787 -->
-- [x] Colour key `diffEditor.diagonalFill` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0788 -->
-- [x] Colour key `diffEditor.unchangedRegionBackground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0789 -->
-- [x] Colour key `diffEditor.unchangedRegionForeground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0790 -->
-- [x] Colour key `diffEditor.unchangedCodeBackground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0791 -->
-- [x] Colour key `diffEditor.unchangedRegionShadow` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0792 -->
-- [x] Colour key `diffEditor.move.border` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0793 -->
-- [x] Colour key `diffEditor.moveActive.border` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0794 -->
-- [x] Colour key `multiDiffEditor.headerBackground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0795 -->
-- [x] Colour key `multiDiffEditor.background` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0796 -->
-- [x] Colour key `multiDiffEditor.border` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0797 -->
-- [x] Colour key `merge.currentContentBackground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0798 -->
-- [x] Colour key `merge.incomingContentBackground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0799 -->
-- [x] Colour key `merge.commonHeaderBackground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0800 -->
-- [x] Colour key `merge.commonContentBackground` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0801 -->
-- [x] Colour key `merge.border` — colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0802 -->
-- [x] Colour key `dropdown.background` — colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0803 -->
-- [x] Colour key `dropdown.foreground` — colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0804 -->
-- [x] Colour key `dropdown.border` — colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0805 -->
-- [x] Colour key `dropdown.listBackground` — colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0806 -->
-- [x] Colour key `checkbox.background` — colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0807 -->
-- [x] Colour key `checkbox.foreground` — colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0808 -->
-- [x] Colour key `checkbox.border` — colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0809 -->
-- [x] Colour key `progressBar.background` — colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0810 -->
-- [x] Colour key `textBlockQuote.background` — colour (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested <!-- req:vscode-0811 -->
-- [x] Colour key `textBlockQuote.border` — colour (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested <!-- req:vscode-0812 -->
-- [x] Colour key `textCodeBlock.background` — colour (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested <!-- req:vscode-0813 -->
-- [x] Colour key `textLink.activeForeground` — colour (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested <!-- req:vscode-0814 -->
-- [x] Colour key `textPreformat.foreground` — colour (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested <!-- req:vscode-0815 -->
-- [x] Colour key `textPreformat.background` — colour (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested <!-- req:vscode-0816 -->
-- [x] Colour key `textSeparator.foreground` — colour (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested <!-- req:vscode-0817 -->
+- [x] Colour key `symbolIcon.arrayForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0712 -->
+- [x] Colour key `symbolIcon.booleanForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0713 -->
+- [x] Colour key `symbolIcon.classForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0714 -->
+- [x] Colour key `symbolIcon.colorForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0715 -->
+- [x] Colour key `symbolIcon.constantForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0716 -->
+- [x] Colour key `symbolIcon.constructorForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0717 -->
+- [x] Colour key `symbolIcon.enumeratorForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0718 -->
+- [x] Colour key `symbolIcon.enumeratorMemberForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0719 -->
+- [x] Colour key `symbolIcon.eventForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0720 -->
+- [x] Colour key `symbolIcon.fieldForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0721 -->
+- [x] Colour key `symbolIcon.fileForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0722 -->
+- [x] Colour key `symbolIcon.folderForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0723 -->
+- [x] Colour key `symbolIcon.functionForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0724 -->
+- [x] Colour key `symbolIcon.interfaceForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0725 -->
+- [x] Colour key `symbolIcon.keyForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0726 -->
+- [x] Colour key `symbolIcon.keywordForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0727 -->
+- [x] Colour key `symbolIcon.methodForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0728 -->
+- [x] Colour key `symbolIcon.moduleForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0729 -->
+- [x] Colour key `symbolIcon.namespaceForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0730 -->
+- [x] Colour key `symbolIcon.nullForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0731 -->
+- [x] Colour key `symbolIcon.numberForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0732 -->
+- [x] Colour key `symbolIcon.objectForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0733 -->
+- [x] Colour key `symbolIcon.operatorForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0734 -->
+- [x] Colour key `symbolIcon.packageForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0735 -->
+- [x] Colour key `symbolIcon.propertyForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0736 -->
+- [x] Colour key `symbolIcon.referenceForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0737 -->
+- [x] Colour key `symbolIcon.snippetForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0738 -->
+- [x] Colour key `symbolIcon.stringForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0739 -->
+- [x] Colour key `symbolIcon.structForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0740 -->
+- [x] Colour key `symbolIcon.textForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0741 -->
+- [x] Colour key `symbolIcon.typeParameterForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0742 -->
+- [x] Colour key `symbolIcon.unitForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0743 -->
+- [x] Colour key `symbolIcon.variableForeground` — shared evidence: colour keys dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0744 -->
+- [x] Colour key `settings.headerForeground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0745 -->
+- [x] Colour key `settings.settingsHeaderHoverForeground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0746 -->
+- [x] Colour key `settings.modifiedItemIndicator` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0747 -->
+- [x] Colour key `settings.headerBorder` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0748 -->
+- [x] Colour key `settings.sashBorder` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0749 -->
+- [x] Colour key `settings.dropdownBackground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0750 -->
+- [x] Colour key `settings.dropdownForeground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0751 -->
+- [x] Colour key `settings.dropdownBorder` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0752 -->
+- [x] Colour key `settings.dropdownListBorder` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0753 -->
+- [x] Colour key `settings.checkboxBackground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0754 -->
+- [x] Colour key `settings.checkboxForeground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0755 -->
+- [x] Colour key `settings.checkboxBorder` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0756 -->
+- [x] Colour key `settings.textInputBackground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0757 -->
+- [x] Colour key `settings.textInputForeground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0758 -->
+- [x] Colour key `settings.textInputBorder` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0759 -->
+- [x] Colour key `settings.numberInputBackground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0760 -->
+- [x] Colour key `settings.numberInputForeground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0761 -->
+- [x] Colour key `settings.numberInputBorder` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0762 -->
+- [x] Colour key `settings.focusedRowBackground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0763 -->
+- [x] Colour key `settings.rowHoverBackground` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0764 -->
+- [x] Colour key `settings.focusedRowBorder` — shared evidence: colour keys dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0765 -->
+- [x] Colour key `peekViewTitle.background` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0766 -->
+- [x] Colour key `peekViewTitleLabel.foreground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0767 -->
+- [x] Colour key `peekViewTitleDescription.foreground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0768 -->
+- [x] Colour key `peekViewResult.fileForeground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0769 -->
+- [x] Colour key `peekViewResult.lineForeground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0770 -->
+- [x] Colour key `peekViewResult.selectionBackground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0771 -->
+- [x] Colour key `peekViewResult.selectionForeground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0772 -->
+- [x] Colour key `peekViewResult.matchHighlightBackground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0773 -->
+- [x] Colour key `peekViewEditorGutter.background` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0774 -->
+- [x] Colour key `peekViewEditorStickyScroll.background` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0775 -->
+- [x] Colour key `peekViewEditorStickyScrollGutter.background` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0776 -->
+- [x] Colour key `peekViewEditor.matchHighlightBackground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0777 -->
+- [x] Colour key `peekViewEditor.matchHighlightBorder` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0778 -->
+- [x] Colour key `diffEditor.insertedLineBackground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0779 -->
+- [x] Colour key `diffEditor.removedLineBackground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0780 -->
+- [x] Colour key `diffEditor.insertedTextBorder` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0781 -->
+- [x] Colour key `diffEditor.removedTextBorder` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0782 -->
+- [x] Colour key `diffEditorGutter.insertedLineBackground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0783 -->
+- [x] Colour key `diffEditorGutter.removedLineBackground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0784 -->
+- [x] Colour key `diffEditorOverview.insertedForeground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0785 -->
+- [x] Colour key `diffEditorOverview.removedForeground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0786 -->
+- [x] Colour key `diffEditor.border` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0787 -->
+- [x] Colour key `diffEditor.diagonalFill` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0788 -->
+- [x] Colour key `diffEditor.unchangedRegionBackground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0789 -->
+- [x] Colour key `diffEditor.unchangedRegionForeground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0790 -->
+- [x] Colour key `diffEditor.unchangedCodeBackground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0791 -->
+- [x] Colour key `diffEditor.unchangedRegionShadow` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0792 -->
+- [x] Colour key `diffEditor.move.border` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0793 -->
+- [x] Colour key `diffEditor.moveActive.border` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0794 -->
+- [x] Colour key `multiDiffEditor.headerBackground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0795 -->
+- [x] Colour key `multiDiffEditor.background` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0796 -->
+- [x] Colour key `multiDiffEditor.border` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0797 -->
+- [x] Colour key `merge.currentContentBackground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0798 -->
+- [x] Colour key `merge.incomingContentBackground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0799 -->
+- [x] Colour key `merge.commonHeaderBackground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0800 -->
+- [x] Colour key `merge.commonContentBackground` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0801 -->
+- [x] Colour key `merge.border` — shared evidence: colour keys dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested <!-- req:vscode-0802 -->
+- [x] Colour key `dropdown.background` — shared evidence: colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0803 -->
+- [x] Colour key `dropdown.foreground` — shared evidence: colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0804 -->
+- [x] Colour key `dropdown.border` — shared evidence: colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0805 -->
+- [x] Colour key `dropdown.listBackground` — shared evidence: colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0806 -->
+- [x] Colour key `checkbox.background` — shared evidence: colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0807 -->
+- [x] Colour key `checkbox.foreground` — shared evidence: colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0808 -->
+- [x] Colour key `checkbox.border` — shared evidence: colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0809 -->
+- [x] Colour key `progressBar.background` — shared evidence: colour (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested <!-- req:vscode-0810 -->
+- [x] Colour key `textBlockQuote.background` — shared evidence: colour (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested <!-- req:vscode-0811 -->
+- [x] Colour key `textBlockQuote.border` — shared evidence: colour (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested <!-- req:vscode-0812 -->
+- [x] Colour key `textCodeBlock.background` — shared evidence: colour (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested <!-- req:vscode-0813 -->
+- [x] Colour key `textLink.activeForeground` — shared evidence: colour (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested <!-- req:vscode-0814 -->
+- [x] Colour key `textPreformat.foreground` — shared evidence: colour (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested <!-- req:vscode-0815 -->
+- [x] Colour key `textPreformat.background` — shared evidence: colour (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested <!-- req:vscode-0816 -->
+- [x] Colour key `textSeparator.foreground` — shared evidence: colour (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested <!-- req:vscode-0817 -->
 
 ## 30. Commands (each in palette with VS Code id, title, category, keybinding) <!-- req:vscode-0818 -->
 

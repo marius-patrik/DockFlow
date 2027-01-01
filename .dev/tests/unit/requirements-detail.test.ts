@@ -63,5 +63,21 @@ describe('requirements implementation detail', () => {
     expect(stripRowDetail('- [x] A — next27')).toBe('- [x] A');
     const named = bare.replaceAll('next27', 'shared evidence: command catalogue gate');
     expect(sharedEvidenceFindings('x.md', named)).toEqual([]);
+    // Generic wording without the marker fails; derivation adds it.
+    const generic = [
+      '- [x] A — unit tests + cad-smoke',
+      '- [x] B — unit tests + cad-smoke',
+      '- [x] C — unit tests + cad-smoke',
+    ].join('\n');
+    expect(sharedEvidenceFindings('x.md', generic)).toHaveLength(1);
+    const marked = stripChecklistDetail(generic, resolve);
+    expect(marked).toContain('— shared evidence: unit tests + cad-smoke');
+    expect(sharedEvidenceFindings('x.md', marked)).toEqual([]);
+    // Parenthetical evidence groups are seen and marked too.
+    const paren = ['- [x] A (slide-smoke)', '- [x] B (slide-smoke)', '- [x] C (slide-smoke)'].join(
+      '\n',
+    );
+    expect(sharedEvidenceFindings('x.md', paren)).toHaveLength(1);
+    expect(stripChecklistDetail(paren, resolve)).toContain('— shared evidence: slide-smoke');
   });
 });

@@ -367,34 +367,34 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 
 ## 1. File / Home / Document Lifecycle <!-- req:illustrator-0037 -->
 
-- [x] New document from intent presets: Print, Web, Mobile, Film & Video, Art & Illustration (unit tests + illustrator-smoke) <!-- req:illustrator-0038 -->
-- [x] New document dialog: width, height, units (pt, px, mm, cm, in, ft/in, pica), orientation (unit tests + illustrator-smoke) <!-- req:illustrator-0039 -->
-- [x] New document: artboard count, spacing, columns/rows arrangement (§2) (unit tests + illustrator-smoke) <!-- req:illustrator-0040 -->
-- [x] New document: colour mode CMYK or RGB, raster effects resolution, preview mode (unit tests + illustrator-smoke) <!-- req:illustrator-0041 -->
-- [x] New document: bleed on all sides, linked bleed values (unit tests + illustrator-smoke) <!-- req:illustrator-0042 -->
-- [x] New from template gallery with preview thumbnails and categories (unit tests + illustrator-smoke) <!-- req:illustrator-0043 -->
-- [x] New from custom user template (.ait equivalent), save as template (unit tests + illustrator-smoke) <!-- req:illustrator-0044 -->
+- [x] New document from intent presets: Print, Web, Mobile, Film & Video, Art & Illustration — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0038 -->
+- [x] New document dialog: width, height, units (pt, px, mm, cm, in, ft/in, pica), orientation — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0039 -->
+- [x] New document: artboard count, spacing, columns/rows arrangement (§2) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0040 -->
+- [x] New document: colour mode CMYK or RGB, raster effects resolution, preview mode — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0041 -->
+- [x] New document: bleed on all sides, linked bleed values — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0042 -->
+- [x] New from template gallery with preview thumbnails and categories — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0043 -->
+- [x] New from custom user template (.ait equivalent), save as template — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0044 -->
 - [ ] Open local file (every format §26) with format detection by content, not extension alone — Remaining: DWG pending decoder decision. Implemented part: implemented subset: content detection + AI/AIT/PDF/EPS/SVG/SVGZ/DXF open with conversion report <!-- req:illustrator-0045 -->
-- [x] Open recent documents: pinned, remove, clear, missing-file handling (unit tests + illustrator-smoke) <!-- req:illustrator-0046 -->
-- [x] Open from server storage / account documents (unit tests + illustrator-smoke) <!-- req:illustrator-0047 -->
-- [x] Open as copy; open read-only with clear status indication (unit tests + illustrator-smoke) <!-- req:illustrator-0048 -->
+- [x] Open recent documents: pinned, remove, clear, missing-file handling — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0046 -->
+- [x] Open from server storage / account documents — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0047 -->
+- [x] Open as copy; open read-only with clear status indication — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0048 -->
 - [ ] Place file: linked or embedded, link/embedding choice at place time (§15) <!-- req:illustrator-0049 -->
-- [x] Save in place in current format (Cmd+S via File menu) (unit tests + illustrator-smoke) <!-- req:illustrator-0050 -->
-- [x] Save As: name, location, format, version/compatibility options (unit tests + illustrator-smoke) <!-- req:illustrator-0051 -->
-- [x] Save a Copy without switching the working file (unit tests + illustrator-smoke) <!-- req:illustrator-0052 -->
-- [x] Save with PDF-compatible content option for .ai (and its size/fidelity effect surfaced) (unit tests + illustrator-smoke) <!-- req:illustrator-0053 -->
-- [x] Save with ICC profile embedding option (unit tests + illustrator-smoke) <!-- req:illustrator-0054 -->
-- [x] Save with linked files included option (package-style embedding) (unit tests + illustrator-smoke) <!-- req:illustrator-0055 -->
-- [x] Save with font subsetting threshold option (unit tests + illustrator-smoke) <!-- req:illustrator-0056 -->
-- [x] AutoSave toggle + interval; dirty-state indicator in tab and status bar (unit tests + illustrator-smoke) <!-- req:illustrator-0057 -->
-- [x] Recovery snapshot + restore unsaved/crashed document (unit tests + illustrator-smoke) <!-- req:illustrator-0058 -->
-- [x] Version history: list, preview, restore, compare versions (unit tests + illustrator-smoke) <!-- req:illustrator-0059 -->
-- [x] Close document with unsaved-changes prompt; close all (unit tests + illustrator-smoke) <!-- req:illustrator-0060 -->
-- [x] Document info: title, author, description, keywords, copyright status/notice/URL (unit tests + illustrator-smoke) <!-- req:illustrator-0061 -->
+- [x] Save in place in current format (Cmd+S via File menu) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0050 -->
+- [x] Save As: name, location, format, version/compatibility options — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0051 -->
+- [x] Save a Copy without switching the working file — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0052 -->
+- [x] Save with PDF-compatible content option for .ai (and its size/fidelity effect surfaced) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0053 -->
+- [x] Save with ICC profile embedding option — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0054 -->
+- [x] Save with linked files included option (package-style embedding) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0055 -->
+- [x] Save with font subsetting threshold option — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0056 -->
+- [x] AutoSave toggle + interval; dirty-state indicator in tab and status bar — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0057 -->
+- [x] Recovery snapshot + restore unsaved/crashed document — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0058 -->
+- [x] Version history: list, preview, restore, compare versions — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0059 -->
+- [x] Close document with unsaved-changes prompt; close all — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0060 -->
+- [x] Document info: title, author, description, keywords, copyright status/notice/URL — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0061 -->
 - [x] Document info: XMP metadata read/write round-trip — buildXmp/parseXmp + PDF Metadata stream, unit round-trip verified <!-- req:illustrator-0062 -->
-- [x] Document setup dialog: units, artboards, bleed, transparency grid, type options (unit tests + illustrator-smoke) <!-- req:illustrator-0063 -->
-- [x] Document colour mode switch RGB ↔ CMYK with conversion warning + preview of shifts (unit tests + illustrator-smoke) <!-- req:illustrator-0064 -->
-- [x] Assign profile vs convert to profile (working spaces, rendering intent, black point) (unit tests + illustrator-smoke) <!-- req:illustrator-0065 -->
+- [x] Document setup dialog: units, artboards, bleed, transparency grid, type options — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0063 -->
+- [x] Document colour mode switch RGB ↔ CMYK with conversion warning + preview of shifts — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0064 -->
+- [x] Assign profile vs convert to profile (working spaces, rendering intent, black point) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0065 -->
 - [ ] Package document: collect links, fonts, report, copy to folder (§21) — Remaining: font files referenced, links pending §15. Implemented part: implemented subset: package zip (AI+PDF+report+font notes <!-- req:illustrator-0066 -->
 - [x] Export As: format picker with per-format options (§26) — Prepress panel export row (PDF preset, AI/AIT/EPS/DXF/SVGZ/raster/package), server-rendered <!-- req:illustrator-0067 -->
 - [ ] Export for Screens: artboards and assets tabs (§22) <!-- req:illustrator-0068 -->
@@ -405,8 +405,8 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 - [ ] Share: invite people, view/edit/comment permissions, copy link <!-- req:illustrator-0073 -->
 - [ ] Share for review: link generation, comment pins, resolve state (§24) <!-- req:illustrator-0074 -->
 - [ ] Invite to edit / co-editing presence entry point <!-- req:illustrator-0075 -->
-- [x] Document fonts list: used fonts, missing-font dialog with substitution/activation path (unit tests + illustrator-smoke) <!-- req:illustrator-0076 -->
-- [x] Find Font dialog: replace document-wide, per-font, with style mapping (unit tests + illustrator-smoke) <!-- req:illustrator-0077 -->
+- [x] Document fonts list: used fonts, missing-font dialog with substitution/activation path — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0076 -->
+- [x] Find Font dialog: replace document-wide, per-font, with style mapping — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0077 -->
 - [ ] Links panel entry: relink, update, embed/unembed (§15) — Remaining: Edit Original round-trip pending. Implemented part: implemented subset: list/status/embed/unembed/go-to/crop <!-- req:illustrator-0078 -->
 - [x] File info panel: document statistics (objects, paths, points, placed images) — statistics in Prepress panel <!-- req:illustrator-0079 -->
 - [ ] File info panel: document statistics (objects, paths, points, placed images): remaining part — Remaining: placed images pending §15 <!-- req:illustrator-0827 -->
@@ -416,105 +416,105 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 
 ## 2. Artboards <!-- req:illustrator-0083 -->
 
-- [x] Artboard tool: draw new artboard by dragging (unit tests + illustrator-smoke) <!-- req:illustrator-0084 -->
-- [x] Artboard tool: click to create artboard at preset size (unit tests + illustrator-smoke) <!-- req:illustrator-0085 -->
+- [x] Artboard tool: draw new artboard by dragging — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0084 -->
+- [x] Artboard tool: click to create artboard at preset size — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0085 -->
 - [ ] Multiple artboards up to Illustrator-class counts (≥1,000 addressable, virtualised rendering) — Remaining: the full behaviour beyond the implemented subset. Implemented part: implemented subset: 1,000 cap + visibleArtboards virtualisation helper; canvas overlay renders all boards <!-- req:illustrator-0086 -->
-- [x] Artboard presets: A4/A3/A5/Letter/Legal/Tabloid, HD, iPhone/iPad sizes, custom (unit tests + illustrator-smoke) <!-- req:illustrator-0087 -->
-- [x] Artboards panel: list, rename, reorder, delete, duplicate (unit tests + illustrator-smoke) <!-- req:illustrator-0088 -->
+- [x] Artboard presets: A4/A3/A5/Letter/Legal/Tabloid, HD, iPhone/iPad sizes, custom — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0087 -->
+- [x] Artboards panel: list, rename, reorder, delete, duplicate — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0088 -->
 - [ ] Artboard options dialog: name, X/Y, width/height, reference point, constrain proportions — Remaining: modal dialog pending. Implemented part: implemented subset: options in Artboards panel + reference-point/constrain engine <!-- req:illustrator-0089 -->
-- [x] Artboard options: show centre mark, cross hairs, video-safe areas, fade region outside (unit tests + illustrator-smoke) <!-- req:illustrator-0090 -->
-- [x] Move artboard with artwork / move artboard only toggle (unit tests + illustrator-smoke) <!-- req:illustrator-0091 -->
+- [x] Artboard options: show centre mark, cross hairs, video-safe areas, fade region outside — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0090 -->
+- [x] Move artboard with artwork / move artboard only toggle — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0091 -->
 - [ ] Resize artboard by dragging handles with live dimension readout — Remaining: canvas overlay drag pending. Implemented part: implemented subset: move drag has live readout, size fields in panel; resize-handle engine (`artboard-resize.ts`: 8 handles/hit-test/cursors, anchored + Alt-centre + Shift-constrain + snap + min-size clamp, readout) + `illustrator.resizeArtboard` auto-MCP, unit tests <!-- req:illustrator-0092 -->
-- [x] Duplicate artboard with Alt-drag including artwork copy (unit tests + illustrator-smoke) <!-- req:illustrator-0093 -->
-- [x] Delete artboard with/without deleting contained artwork choice (unit tests + illustrator-smoke) <!-- req:illustrator-0094 -->
+- [x] Duplicate artboard with Alt-drag including artwork copy — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0093 -->
+- [x] Delete artboard with/without deleting contained artwork choice — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0094 -->
 - [ ] Rearrange All Artboards dialog: grid by row/column, spacing, move artwork with artboards — Remaining: modal dialog pending. Implemented part: implemented subset: rearrange grid by columns + spacing + move-artwork in panel <!-- req:illustrator-0095 -->
-- [x] Fit artboard to artwork bounds; fit to selected artwork (unit tests + illustrator-smoke) <!-- req:illustrator-0096 -->
-- [x] Convert rectangle to artboard; release artboards to rectangles (unit tests + illustrator-smoke) <!-- req:illustrator-0097 -->
-- [x] Active artboard indication, navigation first/prev/next/last (unit tests + illustrator-smoke) <!-- req:illustrator-0098 -->
-- [x] Zoom to fit artboard, fit all artboards, actual size (unit tests + illustrator-smoke) <!-- req:illustrator-0099 -->
+- [x] Fit artboard to artwork bounds; fit to selected artwork — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0096 -->
+- [x] Convert rectangle to artboard; release artboards to rectangles — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0097 -->
+- [x] Active artboard indication, navigation first/prev/next/last — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0098 -->
+- [x] Zoom to fit artboard, fit all artboards, actual size — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0099 -->
 - [ ] Artboard rulers origin per artboard; global rulers toggle <!-- req:illustrator-0100 -->
-- [x] Artboard numbering and name shown on canvas (toggleable) (unit tests + illustrator-smoke) <!-- req:illustrator-0101 -->
+- [x] Artboard numbering and name shown on canvas (toggleable) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0101 -->
 - [ ] Artboard guides: bleed area, slug area, trim marks per artboard — Remaining: the full behaviour beyond the implemented subset. Implemented part: implemented subset: trim + bleed overlay, slug in guide engine; trim marks are print marks (§21 <!-- req:illustrator-0102 -->
 - [ ] Copy/paste artwork between artboards preserving position options (paste in place, paste on all artboards) — Remaining: paste-in-place clipboard flow pending. Implemented part: implemented subset: paste on all artboards landed <!-- req:illustrator-0103 -->
-- [x] Paste on All Artboards command (unit tests + illustrator-smoke) <!-- req:illustrator-0104 -->
+- [x] Paste on All Artboards command — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0104 -->
 - [ ] Artboard-aware export: range syntax (all, 1, 1-3, 1,3), prefix naming (§22) — Remaining: range picker in export UI pending. Implemented part: implemented subset: range parser + §22 prefix naming landed <!-- req:illustrator-0105 -->
-- [x] Artboard-aware print range and tiling (§21) (unit tests + illustrator-smoke) <!-- req:illustrator-0106 -->
+- [x] Artboard-aware print range and tiling (§21) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0106 -->
 - [ ] Global objects spanning artboards render/clip correctly per artboard — Remaining: the full behaviour beyond the implemented subset. Implemented part: implemented subset: per-board export viewBox clips; canvas renders global artwork once <!-- req:illustrator-0107 -->
-- [x] Artboard presets saved as user presets in settings/profile layer (unit tests + illustrator-smoke) <!-- req:illustrator-0108 -->
-- [x] Snap artboard edges to grid/guides/other artboards (unit tests + illustrator-smoke) <!-- req:illustrator-0109 -->
+- [x] Artboard presets saved as user presets in settings/profile layer — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0108 -->
+- [x] Snap artboard edges to grid/guides/other artboards — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0109 -->
 - [ ] Artboard rotation is expressed as artwork transform with explicit status (parity note) — engine: `artboard-rotation.ts` `rotateArtboard` rotates on-board artwork about board centre, quarter turns swap board W/H, other angles keep board axis-aligned, locked skipped+named, named refusals; canvas/panel wiring remains <!-- req:illustrator-0110 -->
 
 ## 3. Drawing Tools <!-- req:illustrator-0111 -->
 
-- [x] Pen tool: click for corner anchor, drag for smooth anchor with direction handles (unit tests + illustrator-smoke) <!-- req:illustrator-0112 -->
-- [x] Pen tool: continue existing path from endpoint; close path on start anchor (unit tests + illustrator-smoke) <!-- req:illustrator-0113 -->
-- [x] Pen tool: Alt-click converts smooth point to corner / breaks handle symmetry (unit tests + illustrator-smoke) <!-- req:illustrator-0114 -->
-- [x] Pen tool: rubber-band preview toggle; precise cursor (unit tests + illustrator-smoke) <!-- req:illustrator-0115 -->
-- [x] Add Anchor Point tool (=) inserts on segment preserving curve shape (unit tests + illustrator-smoke) <!-- req:illustrator-0116 -->
-- [x] Delete Anchor Point tool (-) removes point reshaping curve (unit tests + illustrator-smoke) <!-- req:illustrator-0117 -->
-- [x] Anchor Point tool (Shift+C): convert corner↔smooth, drag handles independently (unit tests + illustrator-smoke) <!-- req:illustrator-0118 -->
-- [x] Curvature tool: click points, live curve fitting, double-click corner, Esc ends (unit tests + illustrator-smoke) <!-- req:illustrator-0119 -->
-- [x] Curvature tool: edit existing path points by dragging, add/remove points (unit tests + illustrator-smoke) <!-- req:illustrator-0120 -->
-- [x] Pencil tool: freehand path with fidelity/smoothness options dialog (unit tests + illustrator-smoke) <!-- req:illustrator-0121 -->
-- [x] Pencil tool: keep selected, edit selected paths, within-range editing options (unit tests + illustrator-smoke) <!-- req:illustrator-0122 -->
-- [x] Pencil tool: fill new strokes option; close path when near start (unit tests + illustrator-smoke) <!-- req:illustrator-0123 -->
-- [x] Smooth tool: drag over path to smooth, fidelity/precision options (unit tests + illustrator-smoke) <!-- req:illustrator-0124 -->
-- [x] Path Eraser tool: drag to erase path sections (unit tests + illustrator-smoke) <!-- req:illustrator-0125 -->
-- [x] Join tool: brush over two endpoints/gaps to join and trim (unit tests + illustrator-smoke) <!-- req:illustrator-0126 -->
+- [x] Pen tool: click for corner anchor, drag for smooth anchor with direction handles — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0112 -->
+- [x] Pen tool: continue existing path from endpoint; close path on start anchor — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0113 -->
+- [x] Pen tool: Alt-click converts smooth point to corner / breaks handle symmetry — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0114 -->
+- [x] Pen tool: rubber-band preview toggle; precise cursor — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0115 -->
+- [x] Add Anchor Point tool (=) inserts on segment preserving curve shape — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0116 -->
+- [x] Delete Anchor Point tool (-) removes point reshaping curve — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0117 -->
+- [x] Anchor Point tool (Shift+C): convert corner↔smooth, drag handles independently — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0118 -->
+- [x] Curvature tool: click points, live curve fitting, double-click corner, Esc ends — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0119 -->
+- [x] Curvature tool: edit existing path points by dragging, add/remove points — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0120 -->
+- [x] Pencil tool: freehand path with fidelity/smoothness options dialog — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0121 -->
+- [x] Pencil tool: keep selected, edit selected paths, within-range editing options — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0122 -->
+- [x] Pencil tool: fill new strokes option; close path when near start — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0123 -->
+- [x] Smooth tool: drag over path to smooth, fidelity/precision options — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0124 -->
+- [x] Path Eraser tool: drag to erase path sections — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0125 -->
+- [x] Join tool: brush over two endpoints/gaps to join and trim — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0126 -->
 - [x] Shaper tool: draw rough shapes, recognised as rect/circle/triangle/polygon <!-- req:illustrator-0127 -->
-- [x] Shaper tool: scribble to combine shapes, scribble across to delete region (unit tests + illustrator-smoke) <!-- req:illustrator-0128 -->
-- [x] Shaper tool: edit recognised shape (move, resize, recolour face) (unit tests + illustrator-smoke) <!-- req:illustrator-0129 -->
-- [x] Shape Builder tool (Shift+M): drag across faces to merge (unit tests + illustrator-smoke) <!-- req:illustrator-0130 -->
-- [x] Shape Builder: Alt-click face/edge to delete; gap detection options (unit tests + illustrator-smoke) <!-- req:illustrator-0131 -->
-- [x] Shape Builder: colour faces from current fill, pick colour from artwork (Alt in Illustrator; Shift+Alt here, Alt deletes) (unit tests + illustrator-smoke) <!-- req:illustrator-0132 -->
-- [x] Live Paint Bucket (K): create Live Paint group from overlapping paths (unit tests + illustrator-smoke) <!-- req:illustrator-0133 -->
-- [x] Live Paint: fill faces, stroke edges, gap options (small/medium/large/custom paint stops at gaps) (unit tests + illustrator-smoke) <!-- req:illustrator-0134 -->
-- [x] Live Paint Selection tool (Shift+L): select faces/edges, recolour (unit tests + illustrator-smoke) <!-- req:illustrator-0135 -->
-- [x] Live Paint: expand to regular paths; release; merge adjacent same-fill faces on expand (unit tests + illustrator-smoke) <!-- req:illustrator-0136 -->
-- [x] Live Paint face/edge highlighting on hover with cursor feedback (unit tests + illustrator-smoke) <!-- req:illustrator-0137 -->
-- [x] Blob Brush tool (Shift+B): merged filled brush paths, fidelity/smoothness, keep selected (unit tests + illustrator-smoke) <!-- req:illustrator-0138 -->
-- [x] Blob Brush options: size, angle, roundness, pressure variation (unit tests + illustrator-smoke) <!-- req:illustrator-0139 -->
-- [x] Eraser tool (Shift+E): erase artwork, size/angle/roundness/pressure options (unit tests + illustrator-smoke) <!-- req:illustrator-0140 -->
+- [x] Shaper tool: scribble to combine shapes, scribble across to delete region — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0128 -->
+- [x] Shaper tool: edit recognised shape (move, resize, recolour face) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0129 -->
+- [x] Shape Builder tool (Shift+M): drag across faces to merge — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0130 -->
+- [x] Shape Builder: Alt-click face/edge to delete; gap detection options — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0131 -->
+- [x] Shape Builder: colour faces from current fill, pick colour from artwork (Alt in Illustrator; Shift+Alt here, Alt deletes) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0132 -->
+- [x] Live Paint Bucket (K): create Live Paint group from overlapping paths — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0133 -->
+- [x] Live Paint: fill faces, stroke edges, gap options (small/medium/large/custom paint stops at gaps) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0134 -->
+- [x] Live Paint Selection tool (Shift+L): select faces/edges, recolour — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0135 -->
+- [x] Live Paint: expand to regular paths; release; merge adjacent same-fill faces on expand — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0136 -->
+- [x] Live Paint face/edge highlighting on hover with cursor feedback — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0137 -->
+- [x] Blob Brush tool (Shift+B): merged filled brush paths, fidelity/smoothness, keep selected — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0138 -->
+- [x] Blob Brush options: size, angle, roundness, pressure variation — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0139 -->
+- [x] Eraser tool (Shift+E): erase artwork, size/angle/roundness/pressure options — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0140 -->
 - [x] Scissors tool (C): cut path at anchor or segment point <!-- req:illustrator-0141 -->
-- [x] Knife tool: freehand/straight cut through objects (Alt for straight) (unit tests + illustrator-smoke) <!-- req:illustrator-0142 -->
-- [x] Line Segment tool (\): drag, Shift constrain 45°, dialog click for length/angle/fill (unit tests + illustrator-smoke) <!-- req:illustrator-0143 -->
-- [x] Arc tool: click dialog (length axes, type open/closed, base axis, slope, fill) (unit tests + illustrator-smoke) <!-- req:illustrator-0144 -->
-- [x] Spiral tool: click dialog (radius, decay, segments, style) (unit tests + illustrator-smoke) <!-- req:illustrator-0145 -->
-- [x] Rectangular Grid tool: rows/columns, skew, use outside rectangle as frame (unit tests + illustrator-smoke) <!-- req:illustrator-0146 -->
-- [x] Polar Grid tool: concentric dividers, radial dividers, skew (unit tests + illustrator-smoke) <!-- req:illustrator-0147 -->
-- [x] Flare tool: centre, halo, rings, rays, path; edit flare components (unit tests + illustrator-smoke) <!-- req:illustrator-0148 -->
+- [x] Knife tool: freehand/straight cut through objects (Alt for straight) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0142 -->
+- [x] Line Segment tool (\): drag, Shift constrain 45°, dialog click for length/angle/fill — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0143 -->
+- [x] Arc tool: click dialog (length axes, type open/closed, base axis, slope, fill) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0144 -->
+- [x] Spiral tool: click dialog (radius, decay, segments, style) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0145 -->
+- [x] Rectangular Grid tool: rows/columns, skew, use outside rectangle as frame — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0146 -->
+- [x] Polar Grid tool: concentric dividers, radial dividers, skew — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0147 -->
+- [x] Flare tool: centre, halo, rings, rays, path; edit flare components — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0148 -->
 - [x] Measure tool (§18) shared with drawing workflow — measurePoints + panel two-selection readout + measure procedure <!-- req:illustrator-0149 -->
-- [x] Width tool (§11 stroke widths) reachable from drawing tool group (unit tests + illustrator-smoke) <!-- req:illustrator-0150 -->
+- [x] Width tool (§11 stroke widths) reachable from drawing tool group — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0150 -->
 - [x] Free Transform tool group (§14) reachable from drawing workflow (E tool, bbox handles scale/rotate/shear/distort/perspective, Shift/Alt/Ctrl semantics; unit tests + illustrator-smoke) <!-- req:illustrator-0151 -->
-- [x] Drawing modes: Draw Normal, Draw Behind, Draw Inside (clipping container) (unit tests + illustrator-smoke) <!-- req:illustrator-0152 -->
-- [x] Draw Inside with selected object/group as container; exit restores mode (unit tests + illustrator-smoke) <!-- req:illustrator-0153 -->
+- [x] Drawing modes: Draw Normal, Draw Behind, Draw Inside (clipping container) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0152 -->
+- [x] Draw Inside with selected object/group as container; exit restores mode — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0153 -->
 - [x] Touch/stylus drawing: pressure, tilt, rotation input where device provides it (pencil pressure variable-width profile + Blob/Eraser nib pressure/tilt/rotation; unit tests + illustrator-smoke) <!-- req:illustrator-0154 -->
 - [x] Smart Guides while drawing: alignment, anchor, intersection, tangent hints (§23) (intersection points + tangent lines with markers; unit tests + illustrator-smoke) <!-- req:illustrator-0155 -->
 - [x] Snap to point/grid/pixel/glyph toggles honoured by every drawing tool (anchor/intersection/tangent/glyph/grid/pixel snap in pen, curvature, shapes, line, type, scissors, anchor tools, artboard, free transform; unit tests + illustrator-smoke) <!-- req:illustrator-0156 -->
-- [x] Constrain angle preference applied to Shift-constrained drawing (unit tests + illustrator-smoke) <!-- req:illustrator-0157 -->
+- [x] Constrain angle preference applied to Shift-constrained drawing — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0157 -->
 - [x] Preview of stroke/fill while drawing matches final appearance incl. brushes (exact variable-width/blob/eraser outline preview in current paint while dragging; unit tests + illustrator-smoke) <!-- req:illustrator-0158 -->
 
 ## 4. Shapes & Primitives <!-- req:illustrator-0159 -->
 
-- [x] Rectangle tool (M): drag, Alt from centre, Shift square, click dialog W/H (unit tests + illustrator-smoke) <!-- req:illustrator-0160 -->
-- [x] Rounded Rectangle: corner radius dialog, arrow keys adjust radius while dragging (unit tests + illustrator-smoke) <!-- req:illustrator-0161 -->
-- [x] Ellipse tool (L): drag, Alt from centre, Shift circle, click dialog (unit tests + illustrator-smoke) <!-- req:illustrator-0162 -->
-- [x] Polygon tool: sides via arrow keys/dialog, radius, star inset n/a (unit tests + illustrator-smoke) <!-- req:illustrator-0163 -->
+- [x] Rectangle tool (M): drag, Alt from centre, Shift square, click dialog W/H — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0160 -->
+- [x] Rounded Rectangle: corner radius dialog, arrow keys adjust radius while dragging — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0161 -->
+- [x] Ellipse tool (L): drag, Alt from centre, Shift circle, click dialog — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0162 -->
+- [x] Polygon tool: sides via arrow keys/dialog, radius, star inset n/a — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0163 -->
 - [x] Star tool: points, radius 1/2, Ctrl-drag inner radius, Alt straight sides (Ctrl freezes outer radius, Alt straight sides + inner widget; unit tests + illustrator-smoke) <!-- req:illustrator-0164 -->
 - [x] Live Shapes: rectangle corner widgets drag per-corner radius + corner type (round/inverted/chamfer) (canvas widgets, click cycles type; unit tests + illustrator-smoke) <!-- req:illustrator-0165 -->
-- [x] Live Shapes: ellipse pie widget (start/end angle, Alt symmetric) (unit tests + illustrator-smoke) <!-- req:illustrator-0166 -->
-- [x] Live Shapes: polygon side-count widget + corner radius (unit tests + illustrator-smoke) <!-- req:illustrator-0167 -->
+- [x] Live Shapes: ellipse pie widget (start/end angle, Alt symmetric) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0166 -->
+- [x] Live Shapes: polygon side-count widget + corner radius — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0167 -->
 - [x] Live Shapes: line length/angle widgets; transform widgets on shape (endpoint + bounding-box widgets, Shift/Alt/flip; unit tests + illustrator-smoke) <!-- req:illustrator-0168 -->
-- [x] Live Shape properties in Properties/Transform panel (W/H, radii, angles, sides) (unit tests + illustrator-smoke) <!-- req:illustrator-0169 -->
-- [x] Convert Live Shape to regular path (Expand Shape) preserving appearance (unit tests + illustrator-smoke) <!-- req:illustrator-0170 -->
-- [x] Shape remains live after move/scale/rotate/reflect within transform rules (unit tests + illustrator-smoke) <!-- req:illustrator-0171 -->
-- [x] Rectangle/Ellipse/Polygon/Star creation honours current fill/stroke/appearance (unit tests + illustrator-smoke) <!-- req:illustrator-0172 -->
-- [x] Shape corner radius numeric entry per corner with link toggle (unit tests + illustrator-smoke) <!-- req:illustrator-0173 -->
-- [x] Arrow keys during shape drag: sides/points/radius increments per tool (unit tests + illustrator-smoke) <!-- req:illustrator-0174 -->
-- [x] Spacebar while dragging moves shape in progress (unit tests + illustrator-smoke) <!-- req:illustrator-0175 -->
-- [x] ~ (tilde) drag duplicates shape repeatedly along drag (unit tests + illustrator-smoke) <!-- req:illustrator-0176 -->
-- [x] Grid tools produce grouped lines with fill option (§3) (unit tests + illustrator-smoke) <!-- req:illustrator-0177 -->
-- [x] Primitive shapes round-trip to SVG as rect/circle/ellipse/polygon where exact (§26) (unit tests + illustrator-smoke) <!-- req:illustrator-0178 -->
+- [x] Live Shape properties in Properties/Transform panel (W/H, radii, angles, sides) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0169 -->
+- [x] Convert Live Shape to regular path (Expand Shape) preserving appearance — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0170 -->
+- [x] Shape remains live after move/scale/rotate/reflect within transform rules — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0171 -->
+- [x] Rectangle/Ellipse/Polygon/Star creation honours current fill/stroke/appearance — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0172 -->
+- [x] Shape corner radius numeric entry per corner with link toggle — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0173 -->
+- [x] Arrow keys during shape drag: sides/points/radius increments per tool — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0174 -->
+- [x] Spacebar while dragging moves shape in progress — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0175 -->
+- [x] ~ (tilde) drag duplicates shape repeatedly along drag — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0176 -->
+- [x] Grid tools produce grouped lines with fill option (§3) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0177 -->
+- [x] Primitive shapes round-trip to SVG as rect/circle/ellipse/polygon where exact (§26) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0178 -->
 - [x] Shape bounds use preview bounds vs geometric bounds preference consistently (nodeBounds/boundsOf mode, selection/free-transform/zoom/transform/readouts honour viewPrefs.usePreviewBounds, Shapes toggle; unit tests) <!-- req:illustrator-0179 -->
 
 ## 5. Selection & Path Editing <!-- req:illustrator-0180 -->
@@ -627,20 +627,20 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 
 ### Swatches & colour definition <!-- req:illustrator-0280 -->
 
-- [x] Swatches panel: grid/list views, thumbnail sizes, sort by name/kind (`colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP) <!-- req:illustrator-0281 -->
+- [x] Swatches panel: grid/list views, thumbnail sizes, sort by name/kind — shared evidence: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP <!-- req:illustrator-0281 -->
 - [x] New swatch: name, colour type (process/spot), colour mode, values, global toggle <!-- req:illustrator-0282 -->
 - [x] Global swatch: editing swatch recolours all artwork using it live <!-- req:illustrator-0283 -->
-- [x] Process colour definition in CMYK/RGB/HSB/Web-safe RGB/Lab/Grayscale (`colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP) <!-- req:illustrator-0284 -->
-- [x] Spot colour definition with Lab/CMYK alternate values for proofing (`colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP) <!-- req:illustrator-0285 -->
+- [x] Process colour definition in CMYK/RGB/HSB/Web-safe RGB/Lab/Grayscale — shared evidence: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP <!-- req:illustrator-0284 -->
+- [x] Spot colour definition with Lab/CMYK alternate values for proofing — shared evidence: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP <!-- req:illustrator-0285 -->
 - [ ] Pantone library access subject to licensing (§26 hard limits) with library browser UI (library browser + generic built-in sets live; licensed books import-only, never bundled — maintainer decision; user book import preserves spot colorMode/values/alternate, gate-tested; user-supplied .ase book import in engine (`ase-swatch-library.ts` + `importAseSwatchLibrary`, spot/global/process Lab/CMYK/RGB/gray with groups) wired into the Colour panel Swatch libraries section as a file picker (`import-ase-colour-book.ts`: file name becomes the library name, added-count status, bad files refuse naming the file and problem, re-import dedupes); user-supplied .acb colour books (`acb-swatch-library.ts`: book title/prefix/suffix, RGB/CMYK/Lab, spot/process trailer, padding records skipped) and .aco swatch libraries (`aco-swatch-library.ts`: named v2 section wins, RGB/HSB/CMYK/Lab/grayscale, licensed reference spaces refuse by name) import through the same picker) <!-- req:illustrator-0286 -->
 - [ ] Colour Books: Pantone solid/coated/uncoated, metallic, pastels/neons, CMYK books, HKS, DIC, Toyo, Trumatch, Focoltone, ANPA <!-- req:illustrator-0287 -->
-- [x] Swatch libraries: built-in (nature, food, web, etc.), open library, save library, persistent libraries (`colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP) <!-- req:illustrator-0288 -->
-- [x] Colour groups: create, add swatches, rename, delete, harmony-linked groups (`colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP) <!-- req:illustrator-0289 -->
+- [x] Swatch libraries: built-in (nature, food, web, etc.), open library, save library, persistent libraries — shared evidence: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP <!-- req:illustrator-0288 -->
+- [x] Colour groups: create, add swatches, rename, delete, harmony-linked groups — shared evidence: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP <!-- req:illustrator-0289 -->
 - [x] Add used colours to swatches; select all unused; delete unused <!-- req:illustrator-0290 -->
-- [x] Merge swatches; duplicate swatch; swatch options edit (`colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP) <!-- req:illustrator-0291 -->
-- [x] Tint swatches: percentage of global/spot colour, tint slider in Color panel (`colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP) <!-- req:illustrator-0292 -->
-- [x] Registration colour swatch (prints on all plates) + None swatch (`colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP) <!-- req:illustrator-0293 -->
-- [x] Colour panel: sliders per mode, hex entry, spectrum bar, out-of-gamut warning (`colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP) <!-- req:illustrator-0294 -->
+- [x] Merge swatches; duplicate swatch; swatch options edit — shared evidence: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP <!-- req:illustrator-0291 -->
+- [x] Tint swatches: percentage of global/spot colour, tint slider in Color panel — shared evidence: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP <!-- req:illustrator-0292 -->
+- [x] Registration colour swatch (prints on all plates) + None swatch — shared evidence: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP <!-- req:illustrator-0293 -->
+- [x] Colour panel: sliders per mode, hex entry, spectrum bar, out-of-gamut warning — shared evidence: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP <!-- req:illustrator-0294 -->
 - [ ] Colour picker dialog: HSB/RGB/Lab/CMYK fields, hex, gamut/web warnings, colour libraries button (definition panel covers modes/hex/spectrum/gamut + libraries browser in-panel; modal picker dialog remains) <!-- req:illustrator-0295 -->
 - [x] Fill/Stroke proxy in toolbar + Color panel, X swap, D default black/white, / none <!-- req:illustrator-0296 -->
 - [ ] Eyedropper tool (I): pick fill/stroke/appearance/type attributes with options dialog <!-- req:illustrator-0297 -->
@@ -666,23 +666,23 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 
 ### Patterns <!-- req:illustrator-0315 -->
 
-- [x] Pattern swatches: apply as fill/stroke, transform pattern tile independently (tilde drag) (`patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP) <!-- req:illustrator-0316 -->
-- [x] Pattern Options panel: tile type (grid/brick by row/column/hex by column/row), width/height, overlap (`patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP) <!-- req:illustrator-0317 -->
-- [x] Pattern editing mode: dim copies, show tile edge, copies count, fade (`patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP) <!-- req:illustrator-0318 -->
-- [x] Pattern maker from selection; pattern tile bounds object support (`patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP) <!-- req:illustrator-0319 -->
-- [x] Pattern libraries: built-in sets, open/save library (`patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP) <!-- req:illustrator-0320 -->
-- [x] Move/rotate/scale pattern only via Transform dialog toggles (`patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP) <!-- req:illustrator-0321 -->
-- [x] Expand pattern fill to objects; pattern swatch update propagates to artwork (`patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP) <!-- req:illustrator-0322 -->
+- [x] Pattern swatches: apply as fill/stroke, transform pattern tile independently (tilde drag) — shared evidence: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP <!-- req:illustrator-0316 -->
+- [x] Pattern Options panel: tile type (grid/brick by row/column/hex by column/row), width/height, overlap — shared evidence: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP <!-- req:illustrator-0317 -->
+- [x] Pattern editing mode: dim copies, show tile edge, copies count, fade — shared evidence: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP <!-- req:illustrator-0318 -->
+- [x] Pattern maker from selection; pattern tile bounds object support — shared evidence: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP <!-- req:illustrator-0319 -->
+- [x] Pattern libraries: built-in sets, open/save library — shared evidence: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP <!-- req:illustrator-0320 -->
+- [x] Move/rotate/scale pattern only via Transform dialog toggles — shared evidence: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP <!-- req:illustrator-0321 -->
+- [x] Expand pattern fill to objects; pattern swatch update propagates to artwork — shared evidence: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP <!-- req:illustrator-0322 -->
 
 ### Harmonies, recolour, colour management <!-- req:illustrator-0323 -->
 
 - [x] Colour Guide panel: harmony rules (complementary, analogous, monochromatic, triad, tetrad, compound, shades, custom) <!-- req:illustrator-0324 -->
-- [x] Colour Guide: base colour from artwork, variations (tints/shades, warm/cool, vivid/muted), limit to swatch library (`colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP) <!-- req:illustrator-0325 -->
+- [x] Colour Guide: base colour from artwork, variations (tints/shades, warm/cool, vivid/muted), limit to swatch library — shared evidence: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP <!-- req:illustrator-0325 -->
 - [ ] Edit Colours / Recolor Artwork dialog: colour wheel + harmony editing — Remaining: wheel dialog remains. Implemented part: assign/reduce/convert/randomise + Edit Colours live in Colour panel <!-- req:illustrator-0326 -->
-- [x] Recolor: assign tab mapping current colours to new, rows, exact/preserve tints options (`colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP) <!-- req:illustrator-0327 -->
-- [x] Recolor: reduce colours (presets, colour count, sort, merge), convert to grayscale, convert to spot, convert to process (`colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP) <!-- req:illustrator-0328 -->
-- [x] Recolor preserves spot/global identity where requested; randomise colour order/brightness/saturation (`colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP) <!-- req:illustrator-0329 -->
-- [x] Edit > Edit Colors: adjust colour balance, blend front to back, blend horizontally/vertically, convert to CMYK/RGB/grayscale, invert, saturate, overprint black (`colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP) <!-- req:illustrator-0330 -->
+- [x] Recolor: assign tab mapping current colours to new, rows, exact/preserve tints options — shared evidence: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP <!-- req:illustrator-0327 -->
+- [x] Recolor: reduce colours (presets, colour count, sort, merge), convert to grayscale, convert to spot, convert to process — shared evidence: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP <!-- req:illustrator-0328 -->
+- [x] Recolor preserves spot/global identity where requested; randomise colour order/brightness/saturation — shared evidence: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP <!-- req:illustrator-0329 -->
+- [x] Edit > Edit Colors: adjust colour balance, blend front to back, blend horizontally/vertically, convert to CMYK/RGB/grayscale, invert, saturate, overprint black — shared evidence: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP <!-- req:illustrator-0330 -->
 - [ ] Colour management: working spaces RGB/CMYK/gray/spot, policies, conversion options <!-- req:illustrator-0331 -->
 - [ ] Soft proof: proof setup (device, preserve numbers, rendering intent), proof colours toggle <!-- req:illustrator-0332 -->
 - [ ] Gamut warning overlay in proof mode <!-- req:illustrator-0333 -->
@@ -714,127 +714,127 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 
 ### Type tools & objects <!-- req:illustrator-0356 -->
 
-- [x] Type tool (T): point type click, area type drag rectangle — illustrator-smoke <!-- req:illustrator-0357 -->
-- [x] Area Type tool: type inside closed path; Vertical Type equivalents (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0358 -->
-- [x] Type on a Path tool: click path, start/end brackets, flip across path (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0359 -->
-- [x] Type on path options: effect (rainbow, skew, 3D ribbon, stair step, gravity), align to path, spacing (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0360 -->
+- [x] Type tool (T): point type click, area type drag rectangle — shared evidence: illustrator-smoke <!-- req:illustrator-0357 -->
+- [x] Area Type tool: type inside closed path; Vertical Type equivalents — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0358 -->
+- [x] Type on a Path tool: click path, start/end brackets, flip across path — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0359 -->
+- [x] Type on path options: effect (rainbow, skew, 3D ribbon, stair step, gravity), align to path, spacing — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0360 -->
 - [ ] Vertical Type tool and Vertical Type on a Path (CJK vertical metrics) — verticalMetrics/kinsoku status engine + typeCheck; vertical-on-path canvas tool remains <!-- req:illustrator-0361 -->
 - [ ] Touch Type tool (Shift+T): per-character move/scale/rotate with on-canvas handles — per-character transforms engine/panel/typeOp; on-canvas handles remain <!-- req:illustrator-0362 -->
-- [x] Convert point type ↔ area type; area type auto-size options (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0363 -->
-- [x] Threaded text: in/out ports, link area objects, break thread, show threads (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0364 -->
-- [x] Text wrap: make/release wrap around object, wrap options offset/invert (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0365 -->
-- [x] Type area options: rows/columns, gutter, inset spacing, first baseline, auto-size, text flow direction (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0366 -->
-- [x] Fit headline; optical margin alignment (Roman hanging punctuation) per story (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0367 -->
-- [x] Create outlines from type (per character paths, appearance preserved) — illustrator-smoke <!-- req:illustrator-0368 -->
+- [x] Convert point type ↔ area type; area type auto-size options — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0363 -->
+- [x] Threaded text: in/out ports, link area objects, break thread, show threads — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0364 -->
+- [x] Text wrap: make/release wrap around object, wrap options offset/invert — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0365 -->
+- [x] Type area options: rows/columns, gutter, inset spacing, first baseline, auto-size, text flow direction — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0366 -->
+- [x] Fit headline; optical margin alignment (Roman hanging punctuation) per story — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0367 -->
+- [x] Create outlines from type (per character paths, appearance preserved) — shared evidence: illustrator-smoke <!-- req:illustrator-0368 -->
 - [ ] Find/replace text with formatting scope; check spelling (dictionaries §25) — spellcheck EN/CS/SK + user dictionary; find/replace formatting scope remains <!-- req:illustrator-0369 -->
-- [x] Change case: UPPER, lower, Title Case, Sentence case — illustrator-smoke <!-- req:illustrator-0370 -->
-- [x] Smart punctuation conversion; find font (§1); missing font substitution display (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0371 -->
-- [x] Type selection by character/word/line/paragraph/story click counts (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0372 -->
+- [x] Change case: UPPER, lower, Title Case, Sentence case — shared evidence: illustrator-smoke <!-- req:illustrator-0370 -->
+- [x] Smart punctuation conversion; find font (§1); missing font substitution display — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0371 -->
+- [x] Type selection by character/word/line/paragraph/story click counts — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0372 -->
 - [ ] Text editing caret, selection, IME composition, bidirectional text <!-- req:illustrator-0373 -->
-- [x] Hyphenation language per paragraph; user dictionary (§25) (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0374 -->
-- [x] Story panel: optical alignment, text direction, story direction (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0375 -->
+- [x] Hyphenation language per paragraph; user dictionary (§25) — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0374 -->
+- [x] Story panel: optical alignment, text direction, story direction — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0375 -->
 
 ### Character <!-- req:illustrator-0376 -->
 
 - [ ] Character panel: font family/style search, size, leading, kerning (metrics/optical/manual) — font style select; family/style search field remains <!-- req:illustrator-0377 -->
-- [x] Tracking, baseline shift, character rotation, horizontal/vertical scale — illustrator-smoke <!-- req:illustrator-0378 -->
-- [x] All caps / small caps (OpenType or synthesized status), superscript/subscript positions — illustrator-smoke <!-- req:illustrator-0379 -->
-- [x] Underline, strikethrough with colour/offset where supported (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0380 -->
+- [x] Tracking, baseline shift, character rotation, horizontal/vertical scale — shared evidence: illustrator-smoke <!-- req:illustrator-0378 -->
+- [x] All caps / small caps (OpenType or synthesized status), superscript/subscript positions — shared evidence: illustrator-smoke <!-- req:illustrator-0379 -->
+- [x] Underline, strikethrough with colour/offset where supported — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0380 -->
 - [x] Font size/leading keyboard increments per preferences — Type preferences slice: size/leading/baseline-shift/tracking increments drive the Character panel steppers (ArrowUp/Down, Shift ×10), font preview size sizes the preview line, Greeking greys canvas text under the on-screen threshold; unit tests in illustrator-preferences.test.ts <!-- req:illustrator-0381 -->
 - [ ] Font size/leading keyboard increments per preferences: remaining part — Remaining: missing-glyph protection + select-type-by-path remain <!-- req:illustrator-0829 -->
 - [ ] Glyphs panel: browse font glyphs, alternates for selection, insert glyph — Remaining: alternates-for-selection remains. Implemented part: implemented subset: browse/search/insert ss01–ss20 <!-- req:illustrator-0382 -->
-- [x] OpenType panel: standard/discretionary ligatures, contextual alternates, swash, stylistic alternates, titling alternates, ordinals, fractions, slashed zero — illustrator-smoke <!-- req:illustrator-0383 -->
-- [x] OpenType figure styles: default, tabular/proportional lining/oldstyle — illustrator-smoke <!-- req:illustrator-0384 -->
-- [x] OpenType position: superscript/subscript/numerator/denominator scientific inferiors — illustrator-smoke <!-- req:illustrator-0385 -->
-- [x] OpenType stylistic sets 1–20 with names from font (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0386 -->
-- [x] Variable font axes sliders (weight/width/optical size/custom) with named instances (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0387 -->
-- [x] Colour fonts (COLR/CPAL, SVG-in-OpenType) rendering status (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0388 -->
-- [x] Emoji / pictograph font rendering in type objects (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0389 -->
-- [x] Character styles: create/apply/redefine/delete, style options dialog (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0390 -->
-- [x] Clear character overrides; override indicator (+) on style name — illustrator-smoke <!-- req:illustrator-0391 -->
+- [x] OpenType panel: standard/discretionary ligatures, contextual alternates, swash, stylistic alternates, titling alternates, ordinals, fractions, slashed zero — shared evidence: illustrator-smoke <!-- req:illustrator-0383 -->
+- [x] OpenType figure styles: default, tabular/proportional lining/oldstyle — shared evidence: illustrator-smoke <!-- req:illustrator-0384 -->
+- [x] OpenType position: superscript/subscript/numerator/denominator scientific inferiors — shared evidence: illustrator-smoke <!-- req:illustrator-0385 -->
+- [x] OpenType stylistic sets 1–20 with names from font — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0386 -->
+- [x] Variable font axes sliders (weight/width/optical size/custom) with named instances — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0387 -->
+- [x] Colour fonts (COLR/CPAL, SVG-in-OpenType) rendering status — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0388 -->
+- [x] Emoji / pictograph font rendering in type objects — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0389 -->
+- [x] Character styles: create/apply/redefine/delete, style options dialog — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0390 -->
+- [x] Clear character overrides; override indicator (+) on style name — shared evidence: illustrator-smoke <!-- req:illustrator-0391 -->
 
 ### Paragraph & styles <!-- req:illustrator-0392 -->
 
-- [x] Paragraph panel: align left/centre/right/justify last left/centre/right/full justify — illustrator-smoke <!-- req:illustrator-0393 -->
-- [x] First-line indent, left/right indent, space before/after — illustrator-smoke <!-- req:illustrator-0394 -->
-- [x] Bullets and numbering in area type (glyph, indent, hanging) — illustrator-smoke <!-- req:illustrator-0395 -->
-- [x] Hyphenation dialog: words longer than, after first/last letters, hyphen limit, zone, slider better spacing/fewer hyphens, hyphenate capitalised (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0396 -->
-- [x] Justification dialog: word spacing min/desired/max, letter spacing, glyph scaling, auto leading %, single word justify (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0397 -->
-- [x] Adobe Paragraph Composer vs Single-line Composer choice per paragraph (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0398 -->
-- [x] Paragraph styles: create/apply/redefine/delete, next style, based-on (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0399 -->
+- [x] Paragraph panel: align left/centre/right/justify last left/centre/right/full justify — shared evidence: illustrator-smoke <!-- req:illustrator-0393 -->
+- [x] First-line indent, left/right indent, space before/after — shared evidence: illustrator-smoke <!-- req:illustrator-0394 -->
+- [x] Bullets and numbering in area type (glyph, indent, hanging) — shared evidence: illustrator-smoke <!-- req:illustrator-0395 -->
+- [x] Hyphenation dialog: words longer than, after first/last letters, hyphen limit, zone, slider better spacing/fewer hyphens, hyphenate capitalised — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0396 -->
+- [x] Justification dialog: word spacing min/desired/max, letter spacing, glyph scaling, auto leading %, single word justify — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0397 -->
+- [x] Adobe Paragraph Composer vs Single-line Composer choice per paragraph — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0398 -->
+- [x] Paragraph styles: create/apply/redefine/delete, next style, based-on — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0399 -->
 - [ ] Paragraph style options: basic formats, indents/spacing, tabs, paragraph rules, character colour, OpenType, hyphenation, justification, keep options — tabs/hyphenation/justification/keep in paragraph attrs + panel; style-options dialog + paragraph rules remain <!-- req:illustrator-0400 -->
-- [x] Tabs panel: left/centre/right/decimal leaders, repeat tab, clear all (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0401 -->
-- [x] Keep with next / keep lines together / widow-orphan control (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0402 -->
+- [x] Tabs panel: left/centre/right/decimal leaders, repeat tab, clear all — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0401 -->
+- [x] Keep with next / keep lines together / widow-orphan control — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0402 -->
 - [ ] Adobe World-Ready composer features: RTL, complex scripts shaping (server HarfBuzz §plan) — Remaining: RTL layout verification remains. Implemented part: implemented subset: HarfBuzz shaping + language <!-- req:illustrator-0403 -->
-- [x] Japanese/CJK: kinsoku sets, mojikumi, vertical metrics status (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0404 -->
-- [x] Text variables bound to type objects (§19) (`type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10) <!-- req:illustrator-0405 -->
+- [x] Japanese/CJK: kinsoku sets, mojikumi, vertical metrics status — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0404 -->
+- [x] Text variables bound to type objects (§19) — shared evidence: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10 <!-- req:illustrator-0405 -->
 - [ ] Type round-trip: live text preserved in .ai/PDF/SVG with font embedding/subset (§26) — Remaining: AI/PDF/subset remain. Implemented part: implemented subset: SVG live text + attrs <!-- req:illustrator-0406 -->
 
 ## 11. Brushes <!-- req:illustrator-0407 -->
 
-- [x] Brushes panel: library grid/list, apply to selected path, remove brush stroke (unit tests + illustrator-smoke) <!-- req:illustrator-0408 -->
-- [x] Calligraphic brush: angle, roundness, diameter, variation fixed/random/pressure/tilt/bearing/rotation (unit tests + illustrator-smoke) <!-- req:illustrator-0409 -->
-- [x] Scatter brush: artwork, size/spacing/scatter/rotation variation, rotation relative to path/page (unit tests + illustrator-smoke) <!-- req:illustrator-0410 -->
+- [x] Brushes panel: library grid/list, apply to selected path, remove brush stroke — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0408 -->
+- [x] Calligraphic brush: angle, roundness, diameter, variation fixed/random/pressure/tilt/bearing/rotation — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0409 -->
+- [x] Scatter brush: artwork, size/spacing/scatter/rotation variation, rotation relative to path/page — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0410 -->
 - [ ] Art brush: artwork stretched along path, direction, scale options, overlap handling — Remaining: the full behaviour beyond the implemented subset. Implemented part: implemented subset: stretch/proportional + direction landed; overlap handling and between-guides are stored options, evaluation approximates <!-- req:illustrator-0411 -->
-- [x] Pattern brush: side/corner/start/end tiles, scale, spacing, fit (stretch/add space/approximate path) (unit tests + illustrator-smoke) <!-- req:illustrator-0412 -->
-- [x] Bristle brush: shape, length, density, thickness, paint opacity, stiffness (raster-rendered stroke status) (unit tests + illustrator-smoke) <!-- req:illustrator-0413 -->
+- [x] Pattern brush: side/corner/start/end tiles, scale, spacing, fit (stretch/add space/approximate path) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0412 -->
+- [x] Bristle brush: shape, length, density, thickness, paint opacity, stiffness (raster-rendered stroke status) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0413 -->
 - [ ] Brush options dialogs edit existing brush with apply-to-existing-strokes prompt — Remaining: the full behaviour beyond the implemented subset. Implemented part: implemented subset: options panel edits live and strokes re-render; no apply-to-existing prompt because references are live <!-- req:illustrator-0414 -->
-- [x] New brush from selected artwork (scatter/art/pattern) and from scratch (calligraphic/bristle) (unit tests + illustrator-smoke) <!-- req:illustrator-0415 -->
+- [x] New brush from selected artwork (scatter/art/pattern) and from scratch (calligraphic/bristle) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0415 -->
 - [ ] Brush libraries: built-in sets (artistic, borders, decorative, vector packs), open/save library — Remaining: library open/save files pending. Implemented part: implemented subset: built-in artistic/borders/decorative sets <!-- req:illustrator-0416 -->
-- [x] Brush stroke colourisation: none, tints, tints and shades, hue shift with key colour (unit tests + illustrator-smoke) <!-- req:illustrator-0417 -->
-- [x] Width tool (Shift+W): add/move/delete width points, Alt asymmetric, copy width point (unit tests + illustrator-smoke) <!-- req:illustrator-0418 -->
-- [x] Width points stored per stroke; width profile save as preset (§9) (unit tests + illustrator-smoke) <!-- req:illustrator-0419 -->
+- [x] Brush stroke colourisation: none, tints, tints and shades, hue shift with key colour — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0417 -->
+- [x] Width tool (Shift+W): add/move/delete width points, Alt asymmetric, copy width point — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0418 -->
+- [x] Width points stored per stroke; width profile save as preset (§9) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0419 -->
 - [ ] Paintbrush tool (B): draw with current brush, fidelity/smoothness, keep/edit selected options — Remaining: fidelity/keep-selected options pending. Implemented part: implemented subset: paintbrush + smoothing + pressure capture <!-- req:illustrator-0420 -->
-- [x] Brush stroke expand appearance to paths/raster per brush type (unit tests + illustrator-smoke) <!-- req:illustrator-0421 -->
+- [x] Brush stroke expand appearance to paths/raster per brush type — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0421 -->
 - [ ] Pressure/tilt/stylus input drives brush variation live with preview — Remaining: the full behaviour beyond the implemented subset. Implemented part: implemented subset: pressure samples captured and drive variation; tilt/bearing/rotation are path-direction driven, no live preview <!-- req:illustrator-0422 -->
-- [x] Brushes on text paths and shape strokes via appearance (unit tests + illustrator-smoke) <!-- req:illustrator-0423 -->
+- [x] Brushes on text paths and shape strokes via appearance — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0423 -->
 - [ ] Unused brushes select/delete; brush name search in panel — Remaining: panel select-unused UI pending. Implemented part: implemented subset: search + delete unused; select-unused engine `unusedBrushIds` + `illustrator.unusedBrushIds` procedure landed, counting mask/repeat/symbol/style/layer/default/brush-artwork references, and delete-unused shares it <!-- req:illustrator-0424 -->
 
 ## 12. Symbols <!-- req:illustrator-0425 -->
 
 - [ ] Symbols panel: library grid/list, place instance by click/drag — Remaining: drag placement pending. Implemented part: implemented subset: grid/list + click/double-click place <!-- req:illustrator-0426 -->
-- [x] Symbol definition from selected artwork (static vs dynamic symbol choice) (unit tests + illustrator-smoke) <!-- req:illustrator-0427 -->
-- [x] Dynamic symbols: instance overrides (colour/appearance edits stay linked) (unit tests + illustrator-smoke) <!-- req:illustrator-0428 -->
-- [x] Edit symbol in isolation; all instances update; exit isolation restores view (unit tests + illustrator-smoke) <!-- req:illustrator-0429 -->
-- [x] Break link to symbol (expand instance to group) (unit tests + illustrator-smoke) <!-- req:illustrator-0430 -->
-- [x] Redefine symbol from selected artwork; duplicate/delete symbol (unit tests + illustrator-smoke) <!-- req:illustrator-0431 -->
-- [x] Symbol options: name, export type (movie clip/graphic), registration point 9-point grid (unit tests + illustrator-smoke) <!-- req:illustrator-0432 -->
-- [x] Replace symbol instance with another symbol preserving transform (unit tests + illustrator-smoke) <!-- req:illustrator-0433 -->
-- [x] Symbolism tools: Symbol Sprayer (Shift+S) sets of instances (unit tests + illustrator-smoke) <!-- req:illustrator-0434 -->
-- [x] Symbol Shifter, Scruncher, Sizer, Spinner, Stainer, Screener, Styler tools with options dialogs (diameter, intensity, density) (unit tests + illustrator-smoke) <!-- req:illustrator-0435 -->
+- [x] Symbol definition from selected artwork (static vs dynamic symbol choice) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0427 -->
+- [x] Dynamic symbols: instance overrides (colour/appearance edits stay linked) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0428 -->
+- [x] Edit symbol in isolation; all instances update; exit isolation restores view — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0429 -->
+- [x] Break link to symbol (expand instance to group) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0430 -->
+- [x] Redefine symbol from selected artwork; duplicate/delete symbol — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0431 -->
+- [x] Symbol options: name, export type (movie clip/graphic), registration point 9-point grid — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0432 -->
+- [x] Replace symbol instance with another symbol preserving transform — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0433 -->
+- [x] Symbolism tools: Symbol Sprayer (Shift+S) sets of instances — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0434 -->
+- [x] Symbol Shifter, Scruncher, Sizer, Spinner, Stainer, Screener, Styler tools with options dialogs (diameter, intensity, density) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0435 -->
 - [x] Symbol set expand to instances; unit tests + illustrator-smoke) <!-- req:illustrator-0436 -->
 - [ ] Symbol set expand to instances; instances remain individually selectable: remaining part — Remaining: instances remain individually selectable <!-- req:illustrator-0830 -->
 - [ ] Symbol libraries: built-in sets, open/save library, persistent libraries — Remaining: library open/save files pending. Implemented part: implemented subset: built-in sets in document <!-- req:illustrator-0437 -->
-- [x] Symbols export to SVG as <symbol>/<use> with instance transforms (§26) (unit tests + illustrator-smoke) <!-- req:illustrator-0438 -->
-- [x] Symbol instance count + unused symbol cleanup (unit tests + illustrator-smoke) <!-- req:illustrator-0439 -->
-- [x] 9-slice scaling guides for symbols (Flash-era parity status) (unit tests + illustrator-smoke) <!-- req:illustrator-0440 -->
+- [x] Symbols export to SVG as <symbol>/<use> with instance transforms (§26) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0438 -->
+- [x] Symbol instance count + unused symbol cleanup — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0439 -->
+- [x] 9-slice scaling guides for symbols (Flash-era parity status) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0440 -->
 
 ## 13. Layers, Groups & Isolation <!-- req:illustrator-0441 -->
 
 - [ ] Layers panel: layer/sub-layer/group/object tree with disclosure triangles — Remaining: disclosure collapse pending. Implemented part: implemented subset: layer/sublayer tree + object list landed <!-- req:illustrator-0442 -->
-- [x] New layer, new sublayer, duplicate, delete, merge selected, flatten artwork (unit tests + illustrator-smoke) <!-- req:illustrator-0443 -->
-- [x] Layer options: name, colour, template, lock, show, print, dim images %, preview (unit tests + illustrator-smoke) <!-- req:illustrator-0444 -->
-- [x] Template layers: dimmed, non-printing, locked guide behaviour (unit tests + illustrator-smoke) <!-- req:illustrator-0445 -->
+- [x] New layer, new sublayer, duplicate, delete, merge selected, flatten artwork — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0443 -->
+- [x] Layer options: name, colour, template, lock, show, print, dim images %, preview — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0444 -->
+- [x] Template layers: dimmed, non-printing, locked guide behaviour — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0445 -->
 - [ ] Target circle: target layer/group/object for appearance; appearance indicator dot — Remaining: appearance dot in panel pending. Implemented part: implemented subset: target circle + layerTargetState engine <!-- req:illustrator-0446 -->
 - [ ] Selection indicator squares show/move selection between layers by drag — Remaining: drag-to-move pending. Implemented part: implemented subset: selection squares show <!-- req:illustrator-0447 -->
-- [x] Visibility eye + Alt-click isolate visibility; lock + Alt-click lock others (unit tests + illustrator-smoke) <!-- req:illustrator-0448 -->
-- [x] Outline view per layer (Ctrl-click eye) and document outline mode (unit tests + illustrator-smoke) <!-- req:illustrator-0449 -->
+- [x] Visibility eye + Alt-click isolate visibility; lock + Alt-click lock others — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0448 -->
+- [x] Outline view per layer (Ctrl-click eye) and document outline mode — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0449 -->
 - [ ] Layer colour drives selection colour of contained objects — Remaining: canvas selection colour pending. Implemented part: implemented subset: layer colour dots in panel <!-- req:illustrator-0450 -->
-- [x] Release to layers (sequence/build) for animation-style export (unit tests + illustrator-smoke) <!-- req:illustrator-0451 -->
-- [x] Collect in new layer; send to current layer (unit tests + illustrator-smoke) <!-- req:illustrator-0452 -->
-- [x] Group (Ctrl+G) / Ungroup (Ctrl+Shift+G); nested groups (unit tests + illustrator-smoke) <!-- req:illustrator-0453 -->
+- [x] Release to layers (sequence/build) for animation-style export — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0451 -->
+- [x] Collect in new layer; send to current layer — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0452 -->
+- [x] Group (Ctrl+G) / Ungroup (Ctrl+Shift+G); nested groups — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0453 -->
 - [ ] Arrange: bring to front/forward, send backward/to back, paste remembers layers — Remaining: clipboard paste wiring pending. Implemented part: implemented subset: arrange + paste-remembers engine/server landed; multi-object arrange engine (`arrange-selection.ts`: selection moves as a block front/back, one-step forward/backward, locked/unknown ids named, availability) + `illustrator.arrangeNodes`/`arrangeAvailability` server procedures landed, panel still arranges first selected only <!-- req:illustrator-0454 -->
 - [x] Align panel: align to selection/key object/artboard, distribute objects/spacing, align glyph bounds options — align-system engine + TransformPanel Align section + illustrator.alignOp/alignCatalogue, unit tests 5/5 <!-- req:illustrator-0455 -->
 - [x] Align to pixel grid; distribute with spacing value — pixelGrid option + snapToPixelGrid + fixed-spacing distribute anchored at key object <!-- req:illustrator-0456 -->
 - [ ] Isolation mode: double-click group/symbol/clipping path/Live Paint/blend to enter — Remaining: clipping/Live Paint/blend entry pending. Implemented part: implemented subset: group/symbol double-click isolation landed <!-- req:illustrator-0457 -->
-- [x] Isolation breadcrumb bar, exit with Esc/double-click outside, dimmed outside artwork (unit tests + illustrator-smoke) <!-- req:illustrator-0458 -->
+- [x] Isolation breadcrumb bar, exit with Esc/double-click outside, dimmed outside artwork — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0458 -->
 - [ ] Edit contents / edit original for placed/linked and symbol instances <!-- req:illustrator-0459 -->
-- [x] Lock/hide per object in Layers panel; lock all artwork above (unit tests + illustrator-smoke) <!-- req:illustrator-0460 -->
+- [x] Lock/hide per object in Layers panel; lock all artwork above — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0460 -->
 - [ ] Object names editable in Layers panel; search/filter layers by name/type — Remaining: object rename/type filter UI pending. Implemented part: implemented subset: layer rename + search landed <!-- req:illustrator-0461 -->
 - [ ] Layers panel options: row size, show layers only, thumbnail scope <!-- req:illustrator-0462 -->
 - [ ] Layer appearance (fills/effects on layer) with knockout (§7/§16) — Remaining: fills/effects/knockout pending. Implemented part: implemented subset: layer appearance opacity in evaluation <!-- req:illustrator-0463 -->
 - [ ] Paste remembers layers on/off; layers preserved on copy between documents — Remaining: clipboard wiring pending. Implemented part: implemented subset: toggle + pasteNodes engine/server + SVG layer round-trip <!-- req:illustrator-0464 -->
-- [x] Layer comps-equivalent saved visibility states status (Illustrator has none natively; documented) (unit tests + illustrator-smoke) <!-- req:illustrator-0465 -->
+- [x] Layer comps-equivalent saved visibility states status (Illustrator has none natively; documented) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0465 -->
 - [ ] Guides layer behaviour: guides selectable/lockable/clearable (§23) — Remaining: drag-from-ruler pending. Implemented part: implemented subset: guide overlay + lock/colour prefs <!-- req:illustrator-0466 -->
 
 ## 14. Transforms, Envelopes, Blends & Repeats <!-- req:illustrator-0467 -->
@@ -844,30 +844,30 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 - [ ] Scale tool (S): drag, Alt-click dialog uniform/non-uniform, scale corners/strokes toggles — dialog uniform/non-uniform scale + scale-strokes toggle — drag engine `transform-tool-drag.ts` (`resolveTransformToolDrag`/`applyTransformToolDrag`/`resolveTransformToolClick`, Shift constrain, Alt-copy, named refusals; `illustrator.transformToolDrag` auto-MCP apply/preview/click; unit tests); canvas pointer wiring remains — also: dialog uniform/non-uniform scale + scale-strokes toggle; Alt-click canvas pivot remains — scale corners/effects toggles engine `scale-corners-effects.ts` (`applyScaleWithToggles`: corners off restores exact radii permuted on flip, effects on scales absolute effect sizes axis/iso; `illustrator.scaleCornersEffects` auto-MCP; unit tests); dialog checkbox wiring remains — also: dialog uniform/non-uniform scale + scale-strokes toggle; Alt-click canvas pivot remains — scale-drag engine in `transform-tool-gesture.ts` (signed per-axis/uniform percents); canvas wiring remains <!-- req:illustrator-0470 -->
 - [ ] Shear tool: drag, Alt-click dialog shear angle/axis — Remaining: also: dialog shear angle/axis; dialog field engine: `resolveTransformDialogFields`/`previewTransformDialog`/`formatTransformDialogFields`; shear-drag engine in `transform-tool-gesture.ts`; canvas wiring remains; named refusals; `illustrator.transformToolDrag` auto-MCP apply/preview/click; unit tests); canvas pointer wiring remains; Alt-click canvas pivot remains; `illustrator.transformDialog` auto-MCP resolve/preview/apply/format); dialog rendering remains; Alt-click canvas pivot remains. Implemented part: dialog shear angle/axis — drag engine `transform-tool-drag.ts` (`resolveTransformToolDrag`/`applyTransformToolDrag`/`resolveTransformToolClick`, Shift constrain, Alt-copy <!-- req:illustrator-0471 -->
 - [ ] Free Transform tool (E): bounding-box move/scale/rotate; Ctrl perspective distort; Ctrl+Alt free distort; Shift constrain — free/perspective distort homography engine + transformOp quad; Ctrl perspective / Ctrl+Alt free-distort corner resolution in drag engine — drag engine `transform-tool-drag.ts` (`resolveTransformToolDrag`/`applyTransformToolDrag`/`resolveTransformToolClick`, Shift constrain, Alt-copy, named refusals; `illustrator.transformToolDrag` auto-MCP apply/preview/click; unit tests); canvas pointer wiring remains <!-- req:illustrator-0472 -->
-- [x] Transform Each dialog: scale/move/rotate/reflect per object, random, preview, copy (`transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11) <!-- req:illustrator-0473 -->
-- [x] Transform panel: flip horizontal/vertical buttons, shear, reference point (`transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11) <!-- req:illustrator-0474 -->
+- [x] Transform Each dialog: scale/move/rotate/reflect per object, random, preview, copy — shared evidence: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11 <!-- req:illustrator-0473 -->
+- [x] Transform panel: flip horizontal/vertical buttons, shear, reference point — shared evidence: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11 <!-- req:illustrator-0474 -->
 - [ ] Transform Again (Ctrl+D) repeats transform + copy semantics — Remaining: engine: `recordTransform`/`transformAgain` repeat with copy chaining, absolute Alt-click pivot vs re-derived reference pivot, named refusals, `illustrator.transformAgain`; canvas component forwarding remains. Implemented part: copy semantics in dialog/each transforms; Ctrl+D repeat remains slice-3 form; session engine `transform-again-session.ts` (record/replace/no-op-keeps-previous, menu label+disabled reasons, Ctrl/Cmd+D resolution with typing-target and Shift/Alt guards, held-key repeat, document-switch clear, junk-tolerant normalise) + `illustrator.transformAgainSession` auto-MCP <!-- req:illustrator-0475 -->
 - [x] Move by arrow keys with keyboard increment preference; Shift ×10 <!-- req:illustrator-0476 -->
 - [ ] Puppet Warp tool: mesh generation, pins add/move/delete, pin overlap depth order, expand mesh (partial: pins add/drag/clear + IDW deformation + mesh overlay + expand appearance; pin overlap depth order pending) — pin depth order + depth-weighted overlap; on-canvas pin depth UI remains <!-- req:illustrator-0477 -->
-- [x] Puppet Warp options: density, expansion, show mesh (`transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11) <!-- req:illustrator-0478 -->
+- [x] Puppet Warp options: density, expansion, show mesh — shared evidence: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11 <!-- req:illustrator-0478 -->
 - [ ] Envelope Distort: make with warp (15 styles, bend, horizontal/vertical distortion) — Remaining: box held for on-canvas envelope editing; engine: `envelope-edit.ts` warp/mesh/top-object handle geometry + drag-to-spec + hit-test + shape-preserving mesh resize + edit-contents/edit-envelope resolution with named refusals, `illustrator.transformContainer` envelope modes, unit tests; canvas overlay remains. Implemented part: options honoured in evaluation; on-canvas envelope editing remains <!-- req:illustrator-0479 -->
 - [ ] Envelope Distort: make with mesh (rows/columns), edit mesh points/handles (partial: mesh rows/columns + numeric point offsets in Effects panel; on-canvas handles pending) — mesh + options evaluation; on-canvas handles remain — mesh handle/drag/resize engine in `envelope-edit.ts` (see warp line); canvas overlay remains — also: mesh + options evaluation; engine `envelope-mesh-handles.ts` (handle geometry/hit-test/drag mapping with axis-constrain+snap, point reset, overlay lines, offset-preserving grid resize; unit tests); canvas overlay wiring remains <!-- req:illustrator-0480 -->
 - [ ] Envelope Distort: make with top object; edit contents vs edit envelope toggle (partial: make with top object + contents isolation; edit-envelope toggle pending) — preserve-shape/distort flags honoured; edit-envelope toggle remains — toggle resolution + top-anchor drag engine in `envelope-edit.ts` (see warp line); canvas toggle UI remains <!-- req:illustrator-0481 -->
-- [x] Envelope release/expand; envelope options (fidelity, preserve shape, distort appearance/pattern/gradient) (`transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11) <!-- req:illustrator-0482 -->
-- [x] Warp tool group: Warp, Twirl, Pucker, Bloat, Scallop, Crystallize, Wrinkle with brush options (unit tests + illustrator-smoke) <!-- req:illustrator-0483 -->
-- [x] Reshape tool: move anchor with smooth falloff to neighbours (unit tests + illustrator-smoke) <!-- req:illustrator-0484 -->
+- [x] Envelope release/expand; envelope options (fidelity, preserve shape, distort appearance/pattern/gradient) — shared evidence: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11 <!-- req:illustrator-0482 -->
+- [x] Warp tool group: Warp, Twirl, Pucker, Bloat, Scallop, Crystallize, Wrinkle with brush options — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0483 -->
+- [x] Reshape tool: move anchor with smooth falloff to neighbours — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0484 -->
 - [ ] Blend tool (W): click two objects/anchors to blend; spine path editing — Remaining: also: spine point add/move/delete engine + transformContainer; blend-tool click engine (`blend-tool.ts` + `illustrator.blendTool`): two-click arm/make, anchor-click correspondence persisted as `BlendSpec.anchorStart` and honoured by intermediate evaluation, named refusals; canvas click wiring remains; unit tests 11/11; canvas overlay rendering remains; on-canvas spine editing remains. Implemented part: spine point add/move/delete engine + transformContainer; on-canvas spine editing engine: `blend-spine-edit.ts` overlay geometry, handle>anchor>segment hit-test, anchor/handle drag (smooth opposite-handle collinear), de Casteljau shape-preserving insert + click-to-add, delete floor, smooth/corner convert, nudge, implicit-spine materialisation, `illustrator.blendSpineEdit` auto-MCP <!-- req:illustrator-0485 -->
 - [x] Blend options: smooth colour / specified steps / specified distance, orientation align to page/path (unit tests + illustrator-smoke) — options field engine: dialog labels + unit-expression distance resolve against the current spec with every invalid field named, ignored-field and no-spine warnings, preview step count/actual spacing without mutating, apply preserves spine state and refuses missing/non-blend/locked by name, persisted step counts capped at 1,000 in evaluation; `illustrator.blendOptions` auto-MCP <!-- req:illustrator-0486 -->
 - [ ] Blend options: smooth colour / specified steps / specified distance, orientation align to page/path: remaining part — Remaining: dialog rendering remains <!-- req:illustrator-0831 -->
-- [x] Blend expand; reverse spine; reverse front to back; replace spine (unit tests + illustrator-smoke) <!-- req:illustrator-0487 -->
+- [x] Blend expand; reverse spine; reverse front to back; replace spine — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0487 -->
 - [ ] Repeat: Radial repeat with count, radius, angle controls on canvas — Remaining: on-canvas controls pending; on-canvas controls engine: `repeat-canvas-edit.ts` overlay handles/guides/instance geometry, hit-test, drag for every handle (incl. count + grid rows/columns), keyboard nudge, named refusals/caps, `illustrator.repeatCanvasEdit` auto-MCP, mirror-offset evaluation fixed to displace along axis normal, unit tests; canvas overlay rendering remains. Implemented part: on-canvas handle geometry + drag mapping engine; canvas overlay remains <!-- req:illustrator-0488 -->
 - [ ] Repeat: Grid repeat rows/columns/spacing controls — Remaining: on-canvas controls pending; on-canvas controls engine: `repeat-canvas-edit.ts` overlay handles/guides/instance geometry, hit-test, drag for every handle (incl. count + grid rows/columns), keyboard nudge, named refusals/caps, `illustrator.repeatCanvasEdit` auto-MCP, mirror-offset evaluation fixed to displace along axis normal, unit tests; canvas overlay rendering remains. Implemented part: spacing handle geometry + drag mapping engine; canvas overlay remains <!-- req:illustrator-0489 -->
 - [ ] Repeat: Mirror repeat axis controls — Remaining: on-canvas controls pending; on-canvas controls engine: `repeat-canvas-edit.ts` overlay handles/guides/instance geometry, hit-test, drag for every handle (incl. count + grid rows/columns), keyboard nudge, named refusals/caps, `illustrator.repeatCanvasEdit` auto-MCP, mirror-offset evaluation fixed to displace along axis normal, unit tests; canvas overlay rendering remains. Implemented part: axis/offset handle geometry + drag mapping engine; canvas overlay remains <!-- req:illustrator-0490 -->
-- [x] Repeat objects remain live: edit source updates all instances; expand repeat (unit tests + illustrator-smoke) <!-- req:illustrator-0491 -->
-- [x] Transform live effect (Effect > Distort & Transform > Transform): copies, move/scale/rotate/reflect, random, reference point (§17) (`transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11) <!-- req:illustrator-0492 -->
-- [x] Rotate/reflect/scale of pattern/gradient only (transform objects/fills toggles) (`transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11) <!-- req:illustrator-0493 -->
-- [x] Smart Guides transform hints: centre, edge, intersection snapping during transforms (`transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11) <!-- req:illustrator-0494 -->
-- [x] Numeric transform entry with unit expressions (e.g. 10mm+5pt) everywhere (`transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11) <!-- req:illustrator-0495 -->
+- [x] Repeat objects remain live: edit source updates all instances; expand repeat — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0491 -->
+- [x] Transform live effect (Effect > Distort & Transform > Transform): copies, move/scale/rotate/reflect, random, reference point (§17) — shared evidence: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11 <!-- req:illustrator-0492 -->
+- [x] Rotate/reflect/scale of pattern/gradient only (transform objects/fills toggles) — shared evidence: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11 <!-- req:illustrator-0493 -->
+- [x] Smart Guides transform hints: centre, edge, intersection snapping during transforms — shared evidence: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11 <!-- req:illustrator-0494 -->
+- [x] Numeric transform entry with unit expressions (e.g. 10mm+5pt) everywhere — shared evidence: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11 <!-- req:illustrator-0495 -->
 
 ## 15. Placed Images & Image Trace <!-- req:illustrator-0496 -->
 
@@ -895,14 +895,14 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 
 ## 16. Masks, Transparency & Blend Modes <!-- req:illustrator-0518 -->
 
-- [x] Clipping mask: make (Ctrl+7) top object clips group; release (unit tests + illustrator-smoke) <!-- req:illustrator-0519 -->
+- [x] Clipping mask: make (Ctrl+7) top object clips group; release — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0519 -->
 - [ ] Edit clipping path / edit contents toggles; clipping path appearance retained option — Remaining: the full behaviour beyond the implemented subset. Implemented part: implemented subset: edit clip/contents isolation landed; retained-appearance flag is model/render only, no toggle UI <!-- req:illustrator-0520 -->
 - [ ] Clip to artboard option on export/print <!-- req:illustrator-0521 -->
 - [ ] Opacity mask: make from Transparency panel, thumbnail editing mode — Remaining: mask thumbnail pending. Implemented part: implemented subset: make + isolation editing <!-- req:illustrator-0522 -->
-- [x] Opacity mask: clip toggle, invert mask toggle, unlink mask transform (unit tests + illustrator-smoke) <!-- req:illustrator-0523 -->
-- [x] Release opacity mask; mask artwork editable in isolation (unit tests + illustrator-smoke) <!-- req:illustrator-0524 -->
-- [x] Transparency panel: object opacity slider/%, blend mode dropdown (unit tests + illustrator-smoke) <!-- req:illustrator-0525 -->
-- [x] Blend modes: Normal, Darken, Multiply, Colour Burn, Lighten, Screen, Colour Dodge, Overlay, Soft Light, Hard Light, Difference, Exclusion, Hue, Saturation, Colour, Luminosity (unit tests + illustrator-smoke) <!-- req:illustrator-0526 -->
+- [x] Opacity mask: clip toggle, invert mask toggle, unlink mask transform — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0523 -->
+- [x] Release opacity mask; mask artwork editable in isolation — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0524 -->
+- [x] Transparency panel: object opacity slider/%, blend mode dropdown — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0525 -->
+- [x] Blend modes: Normal, Darken, Multiply, Colour Burn, Lighten, Screen, Colour Dodge, Overlay, Soft Light, Hard Light, Difference, Exclusion, Hue, Saturation, Colour, Luminosity — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0526 -->
 - [ ] Isolate blending toggle (group/layer) — Remaining: the full behaviour beyond the implemented subset. Implemented part: implemented subset: toggle + SVG isolation; GPU/Canvas compositing is sequential, not group-isolated <!-- req:illustrator-0527 -->
 - [ ] Knockout group toggle + knockout shape per object (Attributes panel) — Remaining: knockout compositing pending. Implemented part: implemented subset: toggles in model/panel <!-- req:illustrator-0528 -->
 - [ ] Opacity/blend per fill, stroke, effect, group, layer (§7) — Remaining: effect and layer appearance pending. Implemented part: implemented subset: per fill/stroke/group/object <!-- req:illustrator-0529 -->
@@ -918,22 +918,22 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 
 ### Illustrator effects <!-- req:illustrator-0538 -->
 
-- [x] Effect menu applies live effect to appearance stack; re-edit via Appearance panel (unit tests + illustrator-smoke) <!-- req:illustrator-0539 -->
-- [x] 3D and Materials: Inflate (volume, depth, bevel, lighting, materials status) (unit tests + illustrator-smoke) <!-- req:illustrator-0540 -->
-- [x] 3D: Revolve (angle, offset, cap, surface shading, map art) (unit tests + illustrator-smoke) <!-- req:illustrator-0541 -->
-- [x] 3D: Extrude & Bevel (depth, cap, bevel shape/height, perspective, surface) (unit tests + illustrator-smoke) <!-- req:illustrator-0542 -->
-- [x] 3D classic Extrude/Revolve/Rotate with position presets, lighting, shade artwork, map art to surfaces (unit tests + illustrator-smoke) <!-- req:illustrator-0543 -->
-- [x] 3D render as vector vs raster output choice; expand appearance bakes result (unit tests + illustrator-smoke) <!-- req:illustrator-0544 -->
-- [x] Convert to Shape: rectangle/rounded rectangle/ellipse with absolute/relative sizing (unit tests + illustrator-smoke) <!-- req:illustrator-0545 -->
+- [x] Effect menu applies live effect to appearance stack; re-edit via Appearance panel — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0539 -->
+- [x] 3D and Materials: Inflate (volume, depth, bevel, lighting, materials status) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0540 -->
+- [x] 3D: Revolve (angle, offset, cap, surface shading, map art) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0541 -->
+- [x] 3D: Extrude & Bevel (depth, cap, bevel shape/height, perspective, surface) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0542 -->
+- [x] 3D classic Extrude/Revolve/Rotate with position presets, lighting, shade artwork, map art to surfaces — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0543 -->
+- [x] 3D render as vector vs raster output choice; expand appearance bakes result — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0544 -->
+- [x] Convert to Shape: rectangle/rounded rectangle/ellipse with absolute/relative sizing — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0545 -->
 - [ ] Crop Marks effect; Trim Marks command parity (§6) — Remaining: Trim Marks command pending. Implemented part: implemented subset: crop-marks live effect landed <!-- req:illustrator-0546 -->
 - [ ] Distort & Transform: Free Distort (4 corner points dialog) — Remaining: corner-point dialog pending, corners set via API. Implemented part: implemented subset: free-distort effect + bilinear evaluation <!-- req:illustrator-0547 -->
-- [x] Distort & Transform: Pucker & Bloat, Roughen (size/detail/points), Transform, Tweak, Twist, Zig Zag (size/ridges/points) (unit tests + illustrator-smoke) <!-- req:illustrator-0548 -->
-- [x] Path effects: Offset Path, Outline Object, Outline Stroke as live effects (unit tests + illustrator-smoke) <!-- req:illustrator-0549 -->
+- [x] Distort & Transform: Pucker & Bloat, Roughen (size/detail/points), Transform, Tweak, Twist, Zig Zag (size/ridges/points) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0548 -->
+- [x] Path effects: Offset Path, Outline Object, Outline Stroke as live effects — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0549 -->
 - [ ] Pathfinder effects: Add, Intersect, Exclude, Subtract, Minus Back, Divide, Trim, Merge, Crop, Outline, Hard/Soft Mix, Trap <!-- req:illustrator-0550 -->
 - [ ] Rasterize effect: colour model, resolution, background, anti-alias options — Remaining: raster rendering pipeline pending. Implemented part: implemented subset: options stored on the effect stack <!-- req:illustrator-0551 -->
-- [x] Stylize: Add Arrowheads, Drop Shadow (mode/opacity/offset/blur/colour), Feather, Inner Glow, Outer Glow, Round Corners, Scribble (angle/path overlap/variation/stroke width/curviness/spacing) (unit tests + illustrator-smoke) <!-- req:illustrator-0552 -->
+- [x] Stylize: Add Arrowheads, Drop Shadow (mode/opacity/offset/blur/colour), Feather, Inner Glow, Outer Glow, Round Corners, Scribble (angle/path overlap/variation/stroke width/curviness/spacing) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0552 -->
 - [ ] SVG Filters effect library (apply, edit XML status) — Remaining: filter library + XML editing pending. Implemented part: implemented subset: named SVG-filter effect stored/re-editable <!-- req:illustrator-0553 -->
-- [x] Warp effects: Arc, Arc Lower/Upper, Arch, Bulge, Flag, Fish, Fisheye, Inflate, Rise, Shell Lower/Upper, Squeeze, Twist, Wave (bend + distortion sliders) (unit tests + illustrator-smoke) <!-- req:illustrator-0554 -->
+- [x] Warp effects: Arc, Arc Lower/Upper, Arch, Bulge, Flag, Fish, Fisheye, Inflate, Rise, Shell Lower/Upper, Squeeze, Twist, Wave (bend + distortion sliders) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0554 -->
 
 ### Photoshop-style (raster) effects <!-- req:illustrator-0555 -->
 
@@ -947,7 +947,7 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 - [ ] Stylize: Glowing Edges, Solarize, Tiles <!-- req:illustrator-0563 -->
 - [ ] Texture: Craquelure, Grain, Mosaic Tiles, Patchwork, Stained Glass, Texturizer <!-- req:illustrator-0564 -->
 - [ ] Video: De-Interlace, NTSC Colours <!-- req:illustrator-0565 -->
-- [x] Document raster effects resolution setting + warning on change (72/150/300/custom ppi) (unit tests + illustrator-smoke) <!-- req:illustrator-0566 -->
+- [x] Document raster effects resolution setting + warning on change (72/150/300/custom ppi) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0566 -->
 - [ ] Raster effects render server-side at document resolution; preview fidelity tiers (§plan) — Remaining: true raster pipeline pending. Implemented part: implemented subset: shadow/glow/feather render as vector silhouettes <!-- req:illustrator-0567 -->
 - [ ] Effect gallery dialog with live preview + settings persistence per effect instance — Remaining: gallery dialog pending. Implemented part: implemented subset: Effects panel re-edits parameters live with persistence <!-- req:illustrator-0568 -->
 
@@ -1037,40 +1037,40 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 
 ## 22. Web, Interactive & Export Assets <!-- req:illustrator-0643 -->
 
-- [x] Export for Screens: artboards tab with scale/format rows per artboard (unit tests + illustrator-smoke) <!-- req:illustrator-0644 -->
-- [x] Export for Screens: assets tab from Asset Export panel selections (unit tests + illustrator-smoke) <!-- req:illustrator-0645 -->
-- [x] Scales: 0.5x/1x/2x/3x/custom, width/height/scale-to-fit modes, suffix naming (unit tests + illustrator-smoke) <!-- req:illustrator-0646 -->
-- [x] Formats: PNG, JPEG, SVG, PDF (and WebP/AVIF as Dockflow additions labelled as such) (unit tests + illustrator-smoke) <!-- req:illustrator-0647 -->
-- [x] Asset Export panel: collect assets, per-asset format rows, export all/selected (unit tests + illustrator-smoke) <!-- req:illustrator-0648 -->
+- [x] Export for Screens: artboards tab with scale/format rows per artboard — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0644 -->
+- [x] Export for Screens: assets tab from Asset Export panel selections — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0645 -->
+- [x] Scales: 0.5x/1x/2x/3x/custom, width/height/scale-to-fit modes, suffix naming — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0646 -->
+- [x] Formats: PNG, JPEG, SVG, PDF (and WebP/AVIF as Dockflow additions labelled as such) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0647 -->
+- [x] Asset Export panel: collect assets, per-asset format rows, export all/selected — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0648 -->
 - [x] Slices: slice tool, make from selection/guides, slice options (name, URL, alt, background) — canvas Slice tool (Shift+K, drag/square/centre, pixel snap, canvas overlay) + per-slice options editor (name/URL/target/alt/background/type/geometry) in Export panel; unit tests + illustrator-smoke <!-- req:illustrator-0649 -->
 - [x] Save for Web: optimised file size readout, 2-up/4-up compare, colour table editing — colour-table editor UI (swatch edit, lock, reset, persisted edits/locks, applied/ignored reporting; locked/invalid refused server-side) <!-- req:illustrator-0650 -->
-- [x] Save for Web: GIF/PNG-8 palette (perceptual/selective/adaptive/web), dither, transparency, matte (unit tests + illustrator-smoke) <!-- req:illustrator-0651 -->
-- [x] Save for Web: JPEG quality, progressive, blur, ICC embed, metadata options (unit tests + illustrator-smoke) <!-- req:illustrator-0652 -->
-- [x] Save for Web: SVG options (fonts, images, CSS properties, decimal places, minify, responsive) (unit tests + illustrator-smoke) <!-- req:illustrator-0653 -->
-- [x] Image maps: rectangle/polygon image map areas with URL/target/alt (Attributes panel) (unit tests + illustrator-smoke) <!-- req:illustrator-0654 -->
+- [x] Save for Web: GIF/PNG-8 palette (perceptual/selective/adaptive/web), dither, transparency, matte — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0651 -->
+- [x] Save for Web: JPEG quality, progressive, blur, ICC embed, metadata options — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0652 -->
+- [x] Save for Web: SVG options (fonts, images, CSS properties, decimal places, minify, responsive) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0653 -->
+- [x] Image maps: rectangle/polygon image map areas with URL/target/alt (Attributes panel) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0654 -->
 - [x] Hyperlinks on objects/text exported to PDF/SVG — PDF /Link annotations (objects + slices, board-clipped, alt as /Contents) in renderPdf + web PDF export, same target list as SVG <a>/image maps <!-- req:illustrator-0655 -->
-- [x] SVG interactivity: object ids/classes from layer names, CSS export modes (unit tests + illustrator-smoke) <!-- req:illustrator-0656 -->
-- [x] Export selection/artboard to clipboard as SVG/PNG with scale choice (unit tests + illustrator-smoke) <!-- req:illustrator-0657 -->
-- [x] Copy as SVG command; paste SVG from clipboard as editable paths (unit tests + illustrator-smoke) <!-- req:illustrator-0658 -->
-- [x] Animated SVG / CSS export status for repeat/blend artwork (documented scope) (unit tests + illustrator-smoke) <!-- req:illustrator-0659 -->
-- [x] Icon export preset sets (favicon, app icon sizes) from artboard/asset (unit tests + illustrator-smoke) <!-- req:illustrator-0660 -->
-- [x] Export naming templates with tokens (artboard, asset, scale, format, date) (unit tests + illustrator-smoke) <!-- req:illustrator-0661 -->
+- [x] SVG interactivity: object ids/classes from layer names, CSS export modes — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0656 -->
+- [x] Export selection/artboard to clipboard as SVG/PNG with scale choice — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0657 -->
+- [x] Copy as SVG command; paste SVG from clipboard as editable paths — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0658 -->
+- [x] Animated SVG / CSS export status for repeat/blend artwork (documented scope) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0659 -->
+- [x] Icon export preset sets (favicon, app icon sizes) from artboard/asset — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0660 -->
+- [x] Export naming templates with tokens (artboard, asset, scale, format, date) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0661 -->
 - [x] Batch export runs server-side with progress + downloadable archive — batchExportStart/Status server job (progress percent/file, cancel, TTL/cap), panel progress bar with persisted show-file toggle <!-- req:illustrator-0662 -->
-- [x] Exported asset history per document with re-export (unit tests + illustrator-smoke) <!-- req:illustrator-0663 -->
+- [x] Exported asset history per document with re-export — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0663 -->
 
 ## 23. Customisation, Workspace & Keyboard <!-- req:illustrator-0664 -->
 
-- [x] Workspaces: Essentials, Essentials Classic, Layout, Painting, Printing and Proofing, Tracing, Typography, Web presets (unit tests + illustrator-smoke) <!-- req:illustrator-0665 -->
-- [x] Save/delete/reset custom workspace (panel layout, toolbars, shortcuts) (unit tests + illustrator-smoke) <!-- req:illustrator-0666 -->
+- [x] Workspaces: Essentials, Essentials Classic, Layout, Painting, Printing and Proofing, Tracing, Typography, Web presets — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0665 -->
+- [x] Save/delete/reset custom workspace (panel layout, toolbars, shortcuts) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0666 -->
 - [ ] Panels dock/float/collapse to icons; panel groups and tab order — Remaining: dock/float/collapse UI pending. Implemented part: implemented subset: workspace tab order + dock-state engine landed <!-- req:illustrator-0667 -->
 - [ ] Tools panel: single/double column, advanced toolbar (all tools) vs basic toolbar toggle (partial: workspace state + presets landed; `resolve-vector-tools-panel.ts` engine resolves persisted `toolbarColumns`/`toolsMode` into visible tools + column rows, stock-preserving — unset/junk = advanced one-column all-tools, explicit basic = core set, active tool forced visible, unit-tested; tools-rail binding in `illustrator-view.tsx` pending) <!-- req:illustrator-0668 -->
 - [ ] Custom toolbars: create, add/remove tools, save with workspace (partial: custom-toolbar engine + workspace save landed; custom id list now resolves through `resolveVectorToolsPanel` — order kept, unknown/duplicate ids dropped + reported, empty-survivor list falls back to mode set; toolbar editor UI + rail binding pending) <!-- req:illustrator-0669 -->
 - [ ] Control panel (contextual options bar) contents per selection/tool — Remaining: options-bar surface pending. Implemented part: implemented subset: contents engine + Workspace readout landed <!-- req:illustrator-0670 -->
 - [ ] Properties panel contextual sections per object type — Remaining: Properties surface pending. Implemented part: implemented subset: sections engine + Workspace readout landed <!-- req:illustrator-0671 -->
 - [ ] Keyboard Shortcuts dialog: tool shortcuts and menu commands tabs — Remaining: tabbed dialog pending. Implemented part: implemented subset: Workspace shortcuts section landed <!-- req:illustrator-0672 -->
-- [x] Rebind any tool/command, conflict detection, save shortcut set, export/import set (unit tests + illustrator-smoke) <!-- req:illustrator-0673 -->
+- [x] Rebind any tool/command, conflict detection, save shortcut set, export/import set — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0673 -->
 - [ ] Illustrator default shortcut set parity (V/A/Y/Q/M/L/T/B/G/K/I/H/Z etc.) — Remaining: the full behaviour beyond the implemented subset. Implemented part: implemented subset: full default set as data + rebind; not every tool exists on canvas yet <!-- req:illustrator-0674 -->
-- [x] Single-key tool switching suppressed while typing in text/fields (unit tests + illustrator-smoke) <!-- req:illustrator-0675 -->
+- [x] Single-key tool switching suppressed while typing in text/fields — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0675 -->
 - [x] Preferences: General (keyboard increment, constrain angle, corner radius, tool tips, rich tooltips, anti-aliased artwork, precise cursors, transform pattern tiles, scale strokes, use preview bounds) — full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP — toolTips/richToolTips wired to tool-palette Tips (off suppresses, rich appends shortcut), cornerRadius wired as default rounded-rectangle radius on canvas creation <!-- req:illustrator-0676 -->
 - [x] Preferences: Selection & Anchor Display (tolerance, anchor/handle size/style, highlight on hover, show handles) — full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP; anchor display wired to canvas overlay via `vectorAnchorDisplay` (anchor/handle size+style+colour, show-handles, hover highlight, tolerance pick radius; stock = previous hardcoded markers, unit-tested) — also: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP; selectionAnchor fields wired into the direct-selection overlay via `vectorAnchorDisplay` (anchor/handle size+style, anchor colour, show handles, hover highlight + tolerance), catalogue defaults reproduce the stock overlay <!-- req:illustrator-0677 -->
 - [x] Preferences: Type (size/leading, baseline shift, tracking increments, Greeking, font preview size, missing glyph protection, type object selection by path) — full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP <!-- req:illustrator-0678 -->
@@ -1100,16 +1100,16 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 - [ ] Canvas object tree exposed to accessibility tree mirroring layers order: remaining part — Remaining: live DOM binding pending <!-- req:illustrator-0834 -->
 - [x] Alt text / title / description per object, group, placed image, artboard (exported to SVG/PDF) (alt audit missing/redundant/filename/duplicate/long + artboard alt) <!-- req:illustrator-0700 -->
 - [ ] Alt text / title / description per object, group, placed image, artboard (exported to SVG/PDF): remaining part — Remaining: PDF tagging pending §26 <!-- req:illustrator-0835 -->
-- [x] Mark object decorative for export tagging (unit tests + illustrator-smoke) <!-- req:illustrator-0701 -->
+- [x] Mark object decorative for export tagging — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0701 -->
 - [ ] Tagged PDF export structure from layers/artboards/alt text (§26) <!-- req:illustrator-0702 -->
-- [x] Focus indicators visible on canvas handles, panels, dialogs (2px ring token) (unit tests + illustrator-smoke) <!-- req:illustrator-0703 -->
+- [x] Focus indicators visible on canvas handles, panels, dialogs (2px ring token) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0703 -->
 - [x] High-contrast UI mode; canvas guide/selection colours customisable for colour-vision deficiency — 5 contrast presets (high-contrast/protanopia/deuteranopia/tritanopia/monochrome) with WCAG ratios + custom colour validation <!-- req:illustrator-0704 -->
-- [x] Colour-vision simulation preview (protanopia/deuteranopia/tritanopia/achromatopsia) (unit tests + illustrator-smoke) <!-- req:illustrator-0705 -->
-- [x] Contrast checker for text vs background fills (§8) (unit tests + illustrator-smoke) <!-- req:illustrator-0706 -->
-- [x] Reduced motion: disable animated zoom/transitions per appearance.motion (unit tests + illustrator-smoke) <!-- req:illustrator-0707 -->
-- [x] Zoom to 6400%+ with crisp vector rendering; UI scaling independent of canvas zoom (unit tests + illustrator-smoke) <!-- req:illustrator-0708 -->
+- [x] Colour-vision simulation preview (protanopia/deuteranopia/tritanopia/achromatopsia) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0705 -->
+- [x] Contrast checker for text vs background fills (§8) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0706 -->
+- [x] Reduced motion: disable animated zoom/transitions per appearance.motion — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0707 -->
+- [x] Zoom to 6400%+ with crisp vector rendering; UI scaling independent of canvas zoom — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0708 -->
 - [x] Keyboard-only path editing: nudge anchors/handles, numeric entry for every drag — editAnchor nudge/set anchor+handles with announcement (auto-MCP) <!-- req:illustrator-0709 -->
-- [x] Customisable shortcuts incl. single-key alternatives (§23) (unit tests + illustrator-smoke) <!-- req:illustrator-0710 -->
+- [x] Customisable shortcuts incl. single-key alternatives (§23) — shared evidence: unit tests + illustrator-smoke <!-- req:illustrator-0710 -->
 - [x] Error/warning messages as text, never colour alone (preflight, links, fonts) — severity-word announcements EN/CS/SK + audit findings as text <!-- req:illustrator-0711 -->
 - [x] Share-for-review comments accessible: keyboard pins list, resolve state (§1) — comment pin list model + next-unresolved + announcements <!-- req:illustrator-0712 -->
 
@@ -1193,10 +1193,10 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 ## 28. Verification <!-- req:illustrator-0781 -->
 
 - [ ] Fixture corpus (generated corpus ships Illustrator-authored acquisition open): Illustrator-authored .ai/.eps/.svg/.pdf covering every section above <!-- req:illustrator-0782 -->
-- [x] Round-trip harness: fixture → Dockflow → export → structural diff (scene graph level) — verified unit+smoke <!-- req:illustrator-0783 -->
-- [x] Visual diff harness: server render vs Illustrator-exported PNG/PDF page images — verified unit+smoke <!-- req:illustrator-0784 -->
-- [x] Colour verification: spot/CMYK separations compared plate-by-plate — verified unit+smoke <!-- req:illustrator-0785 -->
-- [x] Type verification: shaped glyph positions vs reference renderer fixtures — verified unit+smoke <!-- req:illustrator-0786 -->
-- [x] Each box flipped only with named verification (fixture/test/manual date) — verified unit+smoke <!-- req:illustrator-0787 -->
+- [x] Round-trip harness: fixture → Dockflow → export → structural diff (scene graph level) — shared evidence: verified unit+smoke <!-- req:illustrator-0783 -->
+- [x] Visual diff harness: server render vs Illustrator-exported PNG/PDF page images — shared evidence: verified unit+smoke <!-- req:illustrator-0784 -->
+- [x] Colour verification: spot/CMYK separations compared plate-by-plate — shared evidence: verified unit+smoke <!-- req:illustrator-0785 -->
+- [x] Type verification: shaped glyph positions vs reference renderer fixtures — shared evidence: verified unit+smoke <!-- req:illustrator-0786 -->
+- [x] Each box flipped only with named verification (fixture/test/manual date) — shared evidence: verified unit+smoke <!-- req:illustrator-0787 -->
 - [ ] Regression run (suite manifest CI wiring open) on every engine change (server-side test suite + headless client checks) <!-- req:illustrator-0788 -->
-- [x] Performance fixtures: 10k-object document, dense mesh/gradient, large placed images — verified unit+smoke <!-- req:illustrator-0789 -->
+- [x] Performance fixtures: 10k-object document, dense mesh/gradient, large placed images — shared evidence: verified unit+smoke <!-- req:illustrator-0789 -->

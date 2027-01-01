@@ -351,56 +351,56 @@ documented) and does not link KiCad code.
 
 ### Project model and files <!-- req:kicad-0044 -->
 
-- [x] New project wizard: name, location, template choice — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0045 -->
+- [x] New project wizard: name, location, template choice — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0045 -->
 - [x] Project file `.kicad_pro` read/write (JSON, KiCad 9 schema) — verified .dev/scripts/kicad-smoke.ts (unknown keys preserved) <!-- req:kicad-0046 -->
 - [x] Schematic file `.kicad_sch` read/write (s-expression) <!-- req:kicad-0047 -->
-- [x] Board file `.kicad_pcb` read/write (s-expression) — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0048 -->
-- [x] Project-local settings file `.kicad_prl` read/write — verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0049 -->
-- [x] Symbol library `.kicad_sym` read/write — verified .dev/tests/unit/kicad-library-files.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0050 -->
-- [x] Footprint library `.pretty/` directory of `.kicad_mod` read/write — verified .dev/tests/unit/kicad-library-files.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0051 -->
-- [x] Design rules file `.kicad_dru` read/write (custom rule language) — verified .dev/tests/unit/kicad-library-files.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0052 -->
-- [x] Worksheet / drawing sheet `.kicad_wks` read/write — verified .dev/tests/unit/kicad-library-files.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0053 -->
+- [x] Board file `.kicad_pcb` read/write (s-expression) — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0048 -->
+- [x] Project-local settings file `.kicad_prl` read/write — shared evidence: verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0049 -->
+- [x] Symbol library `.kicad_sym` read/write — shared evidence: verified .dev/tests/unit/kicad-library-files.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0050 -->
+- [x] Footprint library `.pretty/` directory of `.kicad_mod` read/write — shared evidence: verified .dev/tests/unit/kicad-library-files.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0051 -->
+- [x] Design rules file `.kicad_dru` read/write (custom rule language) — shared evidence: verified .dev/tests/unit/kicad-library-files.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0052 -->
+- [x] Worksheet / drawing sheet `.kicad_wks` read/write — shared evidence: verified .dev/tests/unit/kicad-library-files.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0053 -->
 - [ ] Legacy formats read: `.pro`, `.sch`, `.brd`, `.lib`, `.dcm`, `.mod` — Remaining: the clauses of this row not covered by the implemented part, verified end to end. Implemented part: implemented subset: all six detected/inventoried, `.lib`/`.mod` convert natively to `.kicad_sym`/`.kicad_mod`; legacy schematic/board/project geometry routes to KiCad's own converter with explicit guidance, never faked <!-- req:kicad-0054 -->
 - [ ] Legacy project migration to current formats with report — Remaining: legacy sch/brd/pro conversion remains guidance. Implemented part: implemented subset: migration plan + per-file report + converted library contents via `kicad.project.lifecycle.legacyMigration` <!-- req:kicad-0055 -->
 - [ ] Open project from workspace file tree, omnibar, and recent list — Remaining: file-tree/omnibar routing remains. Implemented part: implemented subset: recent-list open live in Project home (loads entry, bumps recency <!-- req:kicad-0056 -->
 - [x] Recent projects list: pinned, remove, clear, missing-path state — Project home UI (pin/remove/clear-unpinned/search/missing badge, per-account persisted) over engine + `kicad.projectHome.recent`, verified .dev/tests/unit/kicad-project-home.test.ts + .dev/scripts/kicad-smoke.ts slice-41 checks <!-- req:kicad-0057 -->
 - [x] Project tree view: schematic sheets, board, libraries, outputs — grouped tree in Project home over classification + `kicad.projectHome.tree`, verified .dev/tests/unit/kicad-project-home.test.ts + .dev/scripts/kicad-smoke.ts slice-41 checks <!-- req:kicad-0058 -->
-- [x] Save project (all dirty documents, one command) — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0059 -->
-- [x] Save As: copy project to new name/location, relink libraries — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0060 -->
-- [x] Save a Copy of schematic / board — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0061 -->
-- [x] Archive project (zip with libraries, models, outputs) — verified (unit tests + kicad-smoke) <!-- req:kicad-0062 -->
-- [x] Unarchive project zip into workspace — verified (unit tests + kicad-smoke) <!-- req:kicad-0063 -->
-- [x] Autosave toggle + interval per document type — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0064 -->
-- [x] Backup copies on save (rotating, configurable count) — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0065 -->
-- [x] Crash recovery: restore autosaved schematic/board state — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0066 -->
-- [x] External-change detection: reload / keep-mine prompt per file — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0067 -->
-- [x] Read-only open for files outside the workspace — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0068 -->
+- [x] Save project (all dirty documents, one command) — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0059 -->
+- [x] Save As: copy project to new name/location, relink libraries — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0060 -->
+- [x] Save a Copy of schematic / board — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0061 -->
+- [x] Archive project (zip with libraries, models, outputs) — shared evidence: verified (unit tests + kicad-smoke <!-- req:kicad-0062 -->
+- [x] Unarchive project zip into workspace — shared evidence: verified (unit tests + kicad-smoke <!-- req:kicad-0063 -->
+- [x] Autosave toggle + interval per document type — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0064 -->
+- [x] Backup copies on save (rotating, configurable count) — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0065 -->
+- [x] Crash recovery: restore autosaved schematic/board state — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0066 -->
+- [x] External-change detection: reload / keep-mine prompt per file — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0067 -->
+- [x] Read-only open for files outside the workspace — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0068 -->
 - [x] Project text variables (title block + field substitution) — engine + API, verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0069 -->
 - [x] Environment variables in paths (`${KICAD9_3DMODEL_DIR}` etc.) — incl. `${KIPRJMOD}`, verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0070 -->
-- [x] Path variables editor (global + project scope) — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0071 -->
+- [x] Path variables editor (global + project scope) — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0071 -->
 - [x] Title block / page settings per sheet and board (size, rev, date) — editor (paper/portrait/title/date/rev/company/comment) applied to live sheet + board; board `(paper)`/`(title_block)` parse/serialize round-trip, `kicad.projectHome.titleBlock`, verified .dev/tests/unit/kicad-project-home.test.ts + .dev/scripts/kicad-smoke.ts slice-41 checks <!-- req:kicad-0072 -->
 - [ ] Drawing sheet editor entry point (§3 worksheet items) <!-- req:kicad-0073 -->
-- [x] Project notes / README shown in project home — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0074 -->
+- [x] Project notes / README shown in project home — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0074 -->
 
 ### Templates <!-- req:kicad-0075 -->
 
 - [x] Built-in project templates gallery with previews — gallery cards with scaled outline + mounting-hole SVG previews, category filter + search, click selects wizard template; `kicad.projectHome.gallery`, verified .dev/tests/unit/kicad-project-home.test.ts + .dev/scripts/kicad-smoke.ts slice-41 checks <!-- req:kicad-0076 -->
-- [x] Template categories: Arduino shields, Raspberry Pi HATs, Eurocard, etc. — verified (unit tests + kicad-smoke) <!-- req:kicad-0077 -->
+- [x] Template categories: Arduino shields, Raspberry Pi HATs, Eurocard, etc. — shared evidence: verified (unit tests + kicad-smoke <!-- req:kicad-0077 -->
 - [x] User templates directory support — directory scan (`<dir>/template.json` + icon/info detection, per-directory errors, duplicate-id refusal) feeding the gallery; `kicad.projectHome.scanUserTemplates`, verified .dev/tests/unit/kicad-project-home.test.ts + .dev/scripts/kicad-smoke.ts slice-41 checks <!-- req:kicad-0078 -->
-- [x] Save project as template (with meta/info.html + icon) — verified (unit tests + kicad-smoke) <!-- req:kicad-0079 -->
-- [x] Template variables substituted on instantiation — verified (unit tests + kicad-smoke) <!-- req:kicad-0080 -->
-- [x] Board templates: outline + stackup + rules presets (e.g. fab presets) — verified (unit tests + kicad-smoke) <!-- req:kicad-0081 -->
+- [x] Save project as template (with meta/info.html + icon) — shared evidence: verified (unit tests + kicad-smoke <!-- req:kicad-0079 -->
+- [x] Template variables substituted on instantiation — shared evidence: verified (unit tests + kicad-smoke <!-- req:kicad-0080 -->
+- [x] Board templates: outline + stackup + rules presets (e.g. fab presets) — shared evidence: verified (unit tests + kicad-smoke <!-- req:kicad-0081 -->
 
 ### Versioning and collaboration <!-- req:kicad-0082 -->
 
-- [x] Git integration: project files diffable as text (s-expressions) — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0083 -->
-- [x] Visual diff for schematic sheets between revisions — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0084 -->
-- [x] Visual diff for board layers between revisions — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0085 -->
-- [x] Version history: list, preview, restore schematic/board snapshots — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0086 -->
-- [x] Lock file / single-writer presence indicator per document — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0087 -->
+- [x] Git integration: project files diffable as text (s-expressions) — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0083 -->
+- [x] Visual diff for schematic sheets between revisions — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0084 -->
+- [x] Visual diff for board layers between revisions — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0085 -->
+- [x] Version history: list, preview, restore schematic/board snapshots — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0086 -->
+- [x] Lock file / single-writer presence indicator per document — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0087 -->
 - [ ] Co-authoring presence: cursors, selections, active sheet/layer — Remaining: live cursors/selections remain. Implemented part: implemented subset: lock-file single-writer presence + stale detection <!-- req:kicad-0088 -->
 - [ ] Comment pins on schematic and board with threads <!-- req:kicad-0089 -->
-- [x] Change log generated from annotation/DRC/ERC runs — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0090 -->
+- [x] Change log generated from annotation/DRC/ERC runs — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0090 -->
 
 ### Project settings <!-- req:kicad-0091 -->
 
@@ -412,7 +412,7 @@ documented) and does not link KiCad code.
 - [x] Library tables: global + project, symbol + footprint (§11) — tables + project-settings view (project shadowing, integrity, pinned libraries in `.kicad_pro`), verified .dev/tests/unit/kicad-project-settings.test.ts + .dev/scripts/kicad-smoke.ts slice-39 checks <!-- req:kicad-0097 -->
 - [x] Simulation model library paths — ordered deduped `spice_library_paths` + external command persisted in `.kicad_pro`, verified .dev/tests/unit/kicad-project-settings.test.ts + .dev/scripts/kicad-smoke.ts slice-39 checks <!-- req:kicad-0098 -->
 - [x] 3D model search paths — ordered deduped `model_search_paths` with `${KIPRJMOD}`/env expansion persisted in `.kicad_pro`, verified .dev/tests/unit/kicad-project-settings.test.ts + .dev/scripts/kicad-smoke.ts slice-39 checks <!-- req:kicad-0099 -->
-- [x] Embedded files manager (fonts, datasheets, models in project) — verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0100 -->
+- [x] Embedded files manager (fonts, datasheets, models in project) — shared evidence: verified .dev/tests/unit/kicad-project-lifecycle.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0100 -->
 
 ## 2. Schematic Editor <!-- req:kicad-0101 -->
 
@@ -449,7 +449,7 @@ documented) and does not link KiCad code.
 - [ ] Field text properties: font, size, bold/italic, justify, colour <!-- req:kicad-0129 -->
 - [x] Symbol position, orientation, mirror in properties — dialog X/Y, 0/90/180/270, mirror X/Y, unit and body style <!-- req:kicad-0130 -->
 - [x] Exclude from simulation / board / BOM flags per symbol — dialog toggles for DNP, in-BOM, on-board, exclude-from-simulation <!-- req:kicad-0131 -->
-- [x] Do-not-populate (DNP) flag per symbol and per variant (§2 variants) — verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0132 -->
+- [x] Do-not-populate (DNP) flag per symbol and per variant (§2 variants) — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0132 -->
 - [x] Alternate body style (De Morgan) selection per unit — Normal/De Morgan pickers in chooser, properties and selected-symbol tools; `(convert N)` round-trip <!-- req:kicad-0133 -->
 - [x] Pin table view for placed symbol (names, numbers, types, net) — panel table with graphic style, alternates, hidden and no-connect, nets from compiled connectivity <!-- req:kicad-0134 -->
 - [x] Change symbol (replace library symbol, keep fields/position) — keep/library/reset field merge modes, position/unit/body style preserved <!-- req:kicad-0135 -->
@@ -502,31 +502,31 @@ documented) and does not link KiCad code.
 
 ### Annotation <!-- req:kicad-0178 -->
 
-- [x] Annotate schematic: scope (all / selected / sheet), order options — verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0179 -->
+- [x] Annotate schematic: scope (all / selected / sheet), order options — shared evidence: verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0179 -->
 - [x] Annotation numbering: by sheet, by position X/Y, first free number — `annotateProject` numbering first-free/by-sheet (×100 block), order x/y, scope all/selected/sheet, preview + panel <!-- req:kicad-0180 -->
-- [x] Keep / reset existing annotation options — verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0181 -->
+- [x] Keep / reset existing annotation options — shared evidence: verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0181 -->
 - [x] Annotate multi-unit symbols as one reference — package-aware project annotation, verified 74HC00 units share U1 <!-- req:kicad-0182 -->
 - [x] Manual reference editing with duplicate detection — `setReference` package-aware rename, duplicate/junk/power refusal, panel rename <!-- req:kicad-0183 -->
-- [x] Re-annotate after deletions (fill gaps option) — verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0184 -->
+- [x] Re-annotate after deletions (fill gaps option) — shared evidence: verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0184 -->
 - [x] Annotation state persisted per sheet instance path — `PlacedSymbol.instanceRefs` keyed by instance path, stable first-free numbering <!-- req:kicad-0185 -->
 
 ### Electrical rules check (ERC) <!-- req:kicad-0186 -->
 
 - [x] Run ERC with marker list, severity filter, click-to-locate — project ERC markers with sheet/location, panel list + filter + select/centre <!-- req:kicad-0187 -->
 - [x] Pin conflict matrix editor (output/input/power/passive/…) — 12×12 matrix as data, per-pair verdict override editor, ERC follows matrix <!-- req:kicad-0188 -->
-- [x] Checks: unconnected pin, pin not driven, power pin not driven — verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0189 -->
+- [x] Checks: unconnected pin, pin not driven, power pin not driven — shared evidence: verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0189 -->
 - [x] Checks: conflicting outputs, duplicate reference, duplicate sheet name — pin-conflict + duplicate reference per sheet, duplicate sheet name project-wide <!-- req:kicad-0190 -->
 - [x] Checks: label not connected, global label dangling, sheet pin mismatch — label-not-connected, single-occurrence global label, hierarchy sheet-pin issues in project ERC <!-- req:kicad-0191 -->
 - [x] Checks: missing footprint, missing unit, wire endpoint off-grid — missing footprint + unplaced multi-unit units + off-grid endpoints with locations <!-- req:kicad-0192 -->
-- [x] Checks: similar labels (typo detection), net name case conflicts — verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0193 -->
+- [x] Checks: similar labels (typo detection), net name case conflicts — shared evidence: verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0193 -->
 - [x] ERC exclusions per marker with comment, stored in project — sheet-scoped exclusions with comment in `ercSettings`, exclude/restore in panel, round-trip <!-- req:kicad-0194 -->
-- [x] ERC severity configuration per rule (error/warning/ignore) — verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0195 -->
-- [x] ERC report export (text/JSON) for CI — verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0196 -->
+- [x] ERC severity configuration per rule (error/warning/ignore) — shared evidence: verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0195 -->
+- [x] ERC report export (text/JSON) for CI — shared evidence: verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0196 -->
 - [x] Live ERC markers updated as edits land (server, debounced) — panel debounces 600 ms to `kicad.schematicChecks.ercProject`, local result until server replies <!-- req:kicad-0197 -->
 
 ### Netlist and board synchronisation <!-- req:kicad-0198 -->
 
-- [x] Netlist generation from schematic graph (server) — verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0199 -->
+- [x] Netlist generation from schematic graph (server) — shared evidence: verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0199 -->
 - [x] Update PCB from schematic (F8): forward annotation dialog — Board sync section (options + live change report + apply), verified .dev/tests/unit/kicad-board-sync.test.ts + .dev/scripts/kicad-smoke.ts (374 kicad tools) <!-- req:kicad-0200 -->
 - [x] Forward options: reassign footprints, delete extra footprints — (locked extras always kept), verified as above <!-- req:kicad-0201 -->
 - [x] Forward options: match by reference / by timestamp (UUID path) — (`(path …)` round-trip, rename survives path match), verified as above <!-- req:kicad-0202 -->
@@ -534,77 +534,77 @@ documented) and does not link KiCad code.
 - [x] Back-annotation: reference/value/footprint changes PCB → schematic — (collision renames refused with warning), verified as above <!-- req:kicad-0204 -->
 - [x] Cross-probing: select in schematic highlights footprint on board — (selects + centres footprint), verified as above <!-- req:kicad-0205 -->
 - [x] Cross-probing: select footprint highlights symbol in schematic — verified as above <!-- req:kicad-0206 -->
-- [x] Netlist export formats: KiCad, Cadstar, OrcadPCB2, PADS, Spice — verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0207 -->
+- [x] Netlist export formats: KiCad, Cadstar, OrcadPCB2, PADS, Spice — shared evidence: verified .dev/tests/unit/kicad-schematic-checks.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0207 -->
 
 ### Fields, BOM, and variants <!-- req:kicad-0208 -->
 
-- [x] Symbol fields table editor (spreadsheet over all symbols) — verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0209 -->
-- [x] Field grouping by value/footprint, bulk edit, regex replace — verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0210 -->
-- [x] BOM export: CSV/TSV with configurable columns and grouping — verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0211 -->
-- [x] BOM grouping rules (value, footprint, fields; DNP handling) — verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0212 -->
-- [x] BOM preset templates (fab/assembly house formats) — verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0213 -->
+- [x] Symbol fields table editor (spreadsheet over all symbols) — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0209 -->
+- [x] Field grouping by value/footprint, bulk edit, regex replace — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0210 -->
+- [x] BOM export: CSV/TSV with configurable columns and grouping — shared evidence: verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0211 -->
+- [x] BOM grouping rules (value, footprint, fields; DNP handling) — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0212 -->
+- [x] BOM preset templates (fab/assembly house formats) — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0213 -->
 - [x] Interactive HTML BOM (board view + table, highlight on hover) — `kicad.output.interactiveBom`, verified unit tests + smoke <!-- req:kicad-0214 -->
-- [x] Variants: named assembly variants per project — verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0215 -->
-- [x] Per-variant DNP, value, and field overrides — verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0216 -->
+- [x] Variants: named assembly variants per project — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0215 -->
+- [x] Per-variant DNP, value, and field overrides — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0216 -->
 - [ ] Variant-aware BOM, pick-and-place, and schematic PDF — Remaining: pick-and-place via §9 DNP variant bundle, schematic PDF pending. Implemented part: variant BOM live <!-- req:kicad-0217 -->
 - [ ] Datasheet links open in Dockflow Browser tab — Remaining: Dockflow Browser routing pending. Implemented part: datasheet/supplier links listed in Fields tab (new browser tab <!-- req:kicad-0218 -->
-- [x] Manufacturer part number / supplier fields with search hooks — verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools) <!-- req:kicad-0219 -->
+- [x] Manufacturer part number / supplier fields with search hooks — shared evidence: verified .dev/tests/unit/kicad-schematic-fields.test.ts + .dev/scripts/kicad-smoke.ts (256 kicad tools <!-- req:kicad-0219 -->
 
 ### Graphics and text <!-- req:kicad-0220 -->
 
-- [x] Text boxes and plain text with font/size/colour/justify — verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0221 -->
-- [x] Graphic lines, rectangles, circles, arcs, polygons, Bézier curves — verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0222 -->
-- [x] Image placement (PNG/JPEG) with scale and transparency — verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0223 -->
-- [x] Tables in schematic (pinout tables, revision tables) — verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0224 -->
-- [x] Hyperlinks in text and fields — verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0225 -->
-- [x] Drawing sheet frame + title block rendering — verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0226 -->
-- [x] Page setup: sheet size (A4–A0, US), orientation, margins — verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0227 -->
+- [x] Text boxes and plain text with font/size/colour/justify — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0221 -->
+- [x] Graphic lines, rectangles, circles, arcs, polygons, Bézier curves — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0222 -->
+- [x] Image placement (PNG/JPEG) with scale and transparency — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0223 -->
+- [x] Tables in schematic (pinout tables, revision tables) — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0224 -->
+- [x] Hyperlinks in text and fields — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0225 -->
+- [x] Drawing sheet frame + title block rendering — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0226 -->
+- [x] Page setup: sheet size (A4–A0, US), orientation, margins — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0227 -->
 
 ### Schematic outputs <!-- req:kicad-0228 -->
 
-- [x] Plot schematic to PDF (all sheets, per-sheet, colour/BW) — verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0229 -->
-- [x] Plot schematic to SVG, DXF, HPGL, PostScript — verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0230 -->
-- [x] Print schematic with page setup and scaling — verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools) <!-- req:kicad-0231 -->
+- [x] Plot schematic to PDF (all sheets, per-sheet, colour/BW) — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0229 -->
+- [x] Plot schematic to SVG, DXF, HPGL, PostScript — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0230 -->
+- [x] Print schematic with page setup and scaling — shared evidence: verified .dev/tests/unit/kicad-schematic-graphics.test.ts + .dev/scripts/kicad-smoke.ts (379 kicad tools <!-- req:kicad-0231 -->
 - [ ] Export netlist (§2 netlist) and BOM (§2 fields) from toolbar — Remaining: netlist/BOM toolbar buttons pending. Implemented part: schematic plot from Graphics & page setup section <!-- req:kicad-0232 -->
-- [x] Design blocks: save selection as reusable block with preview — verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts slice-34 checks (391 kicad tools) <!-- req:kicad-0233 -->
-- [x] Design blocks: place block, library of blocks per project/account — verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts slice-34 checks (391 kicad tools) <!-- req:kicad-0234 -->
-- [x] Hierarchical design block reuse with per-instance fields — verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts slice-34 checks (391 kicad tools) <!-- req:kicad-0235 -->
-- [x] Pin/group editing: swap pins and units from schematic — verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts slice-38 checks <!-- req:kicad-0236 -->
-- [x] Symbol unit auto-placement for remaining units of a package — verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts slice-38 checks <!-- req:kicad-0237 -->
-- [x] Net class assignment from schematic (net class directive labels) — verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts slice-38 checks <!-- req:kicad-0238 -->
-- [x] Custom net class directives with rule parameters on labels — verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts slice-38 checks <!-- req:kicad-0239 -->
-- [x] Simulation/spice directives distinguished from net directives — verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts slice-38 checks <!-- req:kicad-0240 -->
-- [x] Schematic cleanup: remove unused symbols, dangling wires/labels — verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts slice-34 checks (391 kicad tools) <!-- req:kicad-0241 -->
-- [x] Grid alignment tool for off-grid items with report — verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts slice-34 checks (391 kicad tools) <!-- req:kicad-0242 -->
+- [x] Design blocks: save selection as reusable block with preview — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools <!-- req:kicad-0233 -->
+- [x] Design blocks: place block, library of blocks per project/account — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools <!-- req:kicad-0234 -->
+- [x] Hierarchical design block reuse with per-instance fields — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools <!-- req:kicad-0235 -->
+- [x] Pin/group editing: swap pins and units from schematic — shared evidence: verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0236 -->
+- [x] Symbol unit auto-placement for remaining units of a package — shared evidence: verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0237 -->
+- [x] Net class assignment from schematic (net class directive labels) — shared evidence: verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0238 -->
+- [x] Custom net class directives with rule parameters on labels — shared evidence: verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0239 -->
+- [x] Simulation/spice directives distinguished from net directives — shared evidence: verified .dev/tests/unit/kicad-schematic-directives.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0240 -->
+- [x] Schematic cleanup: remove unused symbols, dangling wires/labels — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools <!-- req:kicad-0241 -->
+- [x] Grid alignment tool for off-grid items with report — shared evidence: verified .dev/tests/unit/kicad-design-blocks.test.ts + .dev/scripts/kicad-smoke.ts (391 kicad tools <!-- req:kicad-0242 -->
 
 ## 3. Symbol Editor <!-- req:kicad-0243 -->
 
-- [x] Library tree: libraries, symbols, derived symbols, search/filter — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0244 -->
-- [x] New symbol: name, reference prefix, pin count, unit count — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0245 -->
-- [x] Derived symbol (extends parent, overrides fields/graphics) — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0246 -->
-- [x] Symbol properties: description, keywords, datasheet, footprint filters — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0247 -->
-- [x] Default fields and field visibility/position templates — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0248 -->
+- [x] Library tree: libraries, symbols, derived symbols, search/filter — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0244 -->
+- [x] New symbol: name, reference prefix, pin count, unit count — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0245 -->
+- [x] Derived symbol (extends parent, overrides fields/graphics) — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0246 -->
+- [x] Symbol properties: description, keywords, datasheet, footprint filters — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0247 -->
+- [x] Default fields and field visibility/position templates — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0248 -->
 - [ ] Graphics: lines, rectangles, circles, arcs, polygons, Bézier, text — Remaining: canvas drawing tools pending. Implemented part: model + preview render all shapes <!-- req:kicad-0249 -->
 - [ ] Filled shapes (foreground/background/no fill), line width/style — Remaining: editing UI pending. Implemented part: fill/stroke model + preview <!-- req:kicad-0250 -->
 - [ ] Pin placement: name, number, electrical type, graphic style — Remaining: canvas pin tool pending. Implemented part: pin-table placement <!-- req:kicad-0251 -->
-- [x] Pin types: input, output, bidirectional, tri-state, passive, power in/out — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0252 -->
+- [x] Pin types: input, output, bidirectional, tri-state, passive, power in/out — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0252 -->
 - [ ] Pin graphic styles: line, inverted, clock, inverted clock, input low — Remaining: the full behaviour beyond the implemented subset. Implemented part: all styles in model, inverted/clock previewed <!-- req:kicad-0253 -->
 - [ ] Pin graphic styles: clock low, output low, edge clock, non-logic — Remaining: glyph preview pending. Implemented part: styles in model/checker <!-- req:kicad-0254 -->
-- [x] Pin orientation, length, name/number text size and visibility — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0255 -->
-- [x] Pin alternate functions (pin alternates with own type/style) — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0256 -->
+- [x] Pin orientation, length, name/number text size and visibility — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0255 -->
+- [x] Pin alternate functions (pin alternates with own type/style) — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0256 -->
 - [ ] Multi-unit editing: common graphics vs per-unit graphics — Remaining: the full behaviour beyond the implemented subset. Implemented part: unit assignment + common/per-unit pins and graphics in model <!-- req:kicad-0257 -->
 - [ ] Alternate body style editing (De Morgan) — Remaining: alternate-body canvas pending. Implemented part: bodyStyle 1/2 in model <!-- req:kicad-0258 -->
-- [x] Pin table editor: bulk edit names/numbers/types, sort, paste TSV — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0259 -->
-- [x] Pin checker: duplicate numbers, missing names, type warnings — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0260 -->
-- [x] Symbol checker: KLC-style rule checks with severities — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0261 -->
-- [x] Import symbol from other library / copy between libraries — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0262 -->
-- [x] Export symbol to new library — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0263 -->
+- [x] Pin table editor: bulk edit names/numbers/types, sort, paste TSV — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0259 -->
+- [x] Pin checker: duplicate numbers, missing names, type warnings — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0260 -->
+- [x] Symbol checker: KLC-style rule checks with severities — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0261 -->
+- [x] Import symbol from other library / copy between libraries — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0262 -->
+- [x] Export symbol to new library — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0263 -->
 - [ ] Save symbol to library with write-permission handling — Remaining: in-place library write pending. Implemented part: .kicad_sym export download <!-- req:kicad-0264 -->
 - [ ] Undo/redo, grid/snap, zoom/pan parity with schematic canvas <!-- req:kicad-0265 -->
-- [x] Preview at schematic scale with fields rendered — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0266 -->
-- [x] Symbol wizard: DIP/QFP/BGA pin generators with numbering patterns — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0267 -->
-- [x] Import symbol from datasheet table (paste pin list) — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0268 -->
-- [x] Symbol fields table across a whole library — verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0269 -->
+- [x] Preview at schematic scale with fields rendered — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0266 -->
+- [x] Symbol wizard: DIP/QFP/BGA pin generators with numbering patterns — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0267 -->
+- [x] Import symbol from datasheet table (paste pin list) — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0268 -->
+- [x] Symbol fields table across a whole library — shared evidence: verified .dev/tests/unit/kicad-symbol-editor.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0269 -->
 
 ## 4. Footprint Editor <!-- req:kicad-0270 -->
 
@@ -638,65 +638,65 @@ documented) and does not link KiCad code.
 
 ### Board setup and stackup <!-- req:kicad-0297 -->
 
-- [x] Board setup dialog: layers, stackup, rules, defaults in one place — verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts slice-33 checks <!-- req:kicad-0298 -->
-- [x] Copper layer count 1–32, enable/disable technical layers — verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts slice-33 checks <!-- req:kicad-0299 -->
-- [x] Layer names, types (signal/power/mixed/jumper), user layer names — verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts slice-33 checks <!-- req:kicad-0300 -->
-- [x] Physical stackup editor: material, thickness, dielectric constant — verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts slice-33 checks <!-- req:kicad-0301 -->
-- [x] Stackup: copper thickness, solder mask colour/thickness, finish — verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts slice-33 checks <!-- req:kicad-0302 -->
+- [x] Board setup dialog: layers, stackup, rules, defaults in one place — shared evidence: verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0298 -->
+- [x] Copper layer count 1–32, enable/disable technical layers — shared evidence: verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0299 -->
+- [x] Layer names, types (signal/power/mixed/jumper), user layer names — shared evidence: verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0300 -->
+- [x] Physical stackup editor: material, thickness, dielectric constant — shared evidence: verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0301 -->
+- [x] Stackup: copper thickness, solder mask colour/thickness, finish — shared evidence: verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0302 -->
 - [x] Impedance-controlled stackup presets (fab presets) — verified .dev/tests/unit/kicad-board-setup.test.ts (4L/6L impedance presets) <!-- req:kicad-0303 -->
-- [x] Board thickness total computed from stackup — verified .dev/tests/unit/kicad-board-setup.test.ts <!-- req:kicad-0304 -->
-- [x] Layer presets / favourites and layer set switching — verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts slice-33 checks <!-- req:kicad-0305 -->
-- [x] Appearance panel: layer visibility, opacity, colour themes — verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts slice-33 checks <!-- req:kicad-0306 -->
-- [x] Colour themes: KiCad default, custom themes, import/export — verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts slice-33 checks <!-- req:kicad-0307 -->
-- [x] High-contrast mode (dim inactive layers), layer solo — verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts slice-33 checks <!-- req:kicad-0308 -->
-- [x] Board origin, grid origin, auxiliary origin placement — verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts slice-33 checks <!-- req:kicad-0309 -->
+- [x] Board thickness total computed from stackup — shared evidence: verified .dev/tests/unit/kicad-board-setup.test.ts <!-- req:kicad-0304 -->
+- [x] Layer presets / favourites and layer set switching — shared evidence: verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0305 -->
+- [x] Appearance panel: layer visibility, opacity, colour themes — shared evidence: verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0306 -->
+- [x] Colour themes: KiCad default, custom themes, import/export — shared evidence: verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0307 -->
+- [x] High-contrast mode (dim inactive layers), layer solo — shared evidence: verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0308 -->
+- [x] Board origin, grid origin, auxiliary origin placement — shared evidence: verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0309 -->
 - [x] Units: mm, mil, inch; per-field unit parsing (e.g. `0.2mm`, `8mil`) — verified .dev/tests/unit/kicad-board-setup.test.ts + panel constraint fields <!-- req:kicad-0310 -->
-- [x] Grid presets and custom grids, snap to grid/pads/tracks — verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts slice-33 checks <!-- req:kicad-0311 -->
-- [x] Magnetic points: pads, track ends, graphics, origin — verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts slice-33 checks <!-- req:kicad-0312 -->
+- [x] Grid presets and custom grids, snap to grid/pads/tracks — shared evidence: verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0311 -->
+- [x] Magnetic points: pads, track ends, graphics, origin — shared evidence: verified .dev/tests/unit/kicad-board-appearance.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0312 -->
 
 ### Design rules and constraints <!-- req:kicad-0313 -->
 
-- [x] Global constraints: min clearance, track width, via size/drill — verified .dev/tests/unit/kicad-design-rule-settings.test.ts + .dev/scripts/kicad-smoke.ts slice-36 checks <!-- req:kicad-0314 -->
-- [x] Global constraints: hole-to-hole, copper-to-edge, silk clearances — verified .dev/tests/unit/kicad-design-rule-settings.test.ts + .dev/scripts/kicad-smoke.ts slice-36 checks <!-- req:kicad-0315 -->
+- [x] Global constraints: min clearance, track width, via size/drill — shared evidence: verified .dev/tests/unit/kicad-design-rule-settings.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0314 -->
+- [x] Global constraints: hole-to-hole, copper-to-edge, silk clearances — shared evidence: verified .dev/tests/unit/kicad-design-rule-settings.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0315 -->
 - [x] Net classes: clearance, track width, via, diff pair width/gap — verified .dev/tests/unit/kicad-board-setup.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0316 -->
 - [x] Net class assignment by net name pattern and by membership list — verified .dev/tests/unit/kicad-board-setup.test.ts (membership beats pattern) <!-- req:kicad-0317 -->
-- [x] Net class colours and visibility — verified .dev/tests/unit/kicad-design-rule-settings.test.ts + .dev/scripts/kicad-smoke.ts slice-36 checks <!-- req:kicad-0318 -->
-- [x] Custom design rules (`.kicad_dru` language): condition + constraint — verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks <!-- req:kicad-0319 -->
-- [x] Rule constraints: clearance, creepage, track width, via count/size — verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks <!-- req:kicad-0320 -->
-- [x] Rule constraints: length/skew, diff pair gap, zone connection — verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks <!-- req:kicad-0321 -->
-- [x] Rule constraints: hole size, courtyard, silk, edge clearance — verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks <!-- req:kicad-0322 -->
-- [x] Rule layer scope `(layer "F.Cu" …)` and `(severity error|warning|ignore)` with DRC severity applied — verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite <!-- req:kicad-0323 -->
-- [x] Rule constraints: annular width, hole-to-hole, physical clearance and physical hole clearance (same-net included) — verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite <!-- req:kicad-0324 -->
-- [x] Rule constraints: text height/thickness, thermal relief gap, thermal spoke width, min resolved spokes, disallow item kinds — verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite <!-- req:kicad-0325 -->
+- [x] Net class colours and visibility — shared evidence: verified .dev/tests/unit/kicad-design-rule-settings.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0318 -->
+- [x] Custom design rules (`.kicad_dru` language): condition + constraint — shared evidence: verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0319 -->
+- [x] Rule constraints: clearance, creepage, track width, via count/size — shared evidence: verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0320 -->
+- [x] Rule constraints: length/skew, diff pair gap, zone connection — shared evidence: verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0321 -->
+- [x] Rule constraints: hole size, courtyard, silk, edge clearance — shared evidence: verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0322 -->
+- [x] Rule layer scope `(layer "F.Cu" …)` and `(severity error|warning|ignore)` with DRC severity applied — shared evidence: verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite <!-- req:kicad-0323 -->
+- [x] Rule constraints: annular width, hole-to-hole, physical clearance and physical hole clearance (same-net included) — shared evidence: verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite <!-- req:kicad-0324 -->
+- [x] Rule constraints: text height/thickness, thermal relief gap, thermal spoke width, min resolved spokes, disallow item kinds — shared evidence: verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite <!-- req:kicad-0325 -->
 - [x] Rule constraints: via hole (vias only, pad drills exempt) and diff-pair uncoupled length max (segment-granular, coupled within resolved diff-pair gap or net-class gap, per side) — verified .dev/tests/unit/kicad-custom-rules.test.ts via_hole + diff_pair_uncoupled suite <!-- req:kicad-0326 -->
 - [x] Rule constraints: track angle (bare degrees, shared-endpoint junctions) and track segment length — verified .dev/tests/unit/kicad-custom-rules.test.ts track-geometry suite <!-- req:kicad-0327 -->
-- [x] Rule editor with syntax highlighting and error reporting — verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks <!-- req:kicad-0328 -->
-- [x] Rule tester: which rules apply to a selected item pair — verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks <!-- req:kicad-0329 -->
+- [x] Rule editor with syntax highlighting and error reporting — shared evidence: verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0328 -->
+- [x] Rule tester: which rules apply to a selected item pair — shared evidence: verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0329 -->
 - [x] Rule condition parity: property-to-property comparisons (`A.Net != B.Net`, numeric `A.Width > B.Width`, type-mismatch refused), wildcard string equality (`A.NetName == 'USB*'`, `?`, `A.Type == '*'`), KiCad aliases `NetName`/`hasNetclass`/`memberOfFootprint`/`insideCourtyard`/`insideArea` — verified .dev/tests/unit/kicad-custom-rules.test.ts condition-parity suite incl. DRC enforcement <!-- req:kicad-0330 -->
 - [x] Predefined sizes: track widths, via sizes, diff pair dimensions — Routing sidebar pickers (net-class first) drive canvas route/via tools + diff-pair width apply, `kicad.routing.predefinedSizes`, verified .dev/tests/unit/kicad-routing.test.ts slice-42 + .dev/scripts/kicad-smoke.ts PCB slice-42 checks <!-- req:kicad-0331 -->
-- [x] Teardrop settings (global, per net class, per pad/via) — verified .dev/tests/unit/kicad-design-rule-settings.test.ts + .dev/scripts/kicad-smoke.ts slice-36 checks <!-- req:kicad-0332 -->
-- [x] Tuning profile definitions (delay per unit length per layer) — verified .dev/tests/unit/kicad-design-rule-settings.test.ts + .dev/scripts/kicad-smoke.ts slice-36 checks <!-- req:kicad-0333 -->
-- [x] Via protection: tenting, covering, plugging, filling settings — verified .dev/tests/unit/kicad-design-rule-settings.test.ts + .dev/scripts/kicad-smoke.ts slice-36 checks <!-- req:kicad-0334 -->
+- [x] Teardrop settings (global, per net class, per pad/via) — shared evidence: verified .dev/tests/unit/kicad-design-rule-settings.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0332 -->
+- [x] Tuning profile definitions (delay per unit length per layer) — shared evidence: verified .dev/tests/unit/kicad-design-rule-settings.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0333 -->
+- [x] Via protection: tenting, covering, plugging, filling settings — shared evidence: verified .dev/tests/unit/kicad-design-rule-settings.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0334 -->
 
 ### Placement <!-- req:kicad-0335 -->
 
-- [x] Import footprints from schematic update (§2 sync) — verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0336 -->
-- [x] Place footprint manually from library browser — verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0337 -->
+- [x] Import footprints from schematic update (§2 sync) — shared evidence: verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0336 -->
+- [x] Place footprint manually from library browser — shared evidence: verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0337 -->
 - [x] Move, drag (with connected tracks), rotate (any angle), flip side — drag/any-angle/flip + connected-track drag engine/`kicad.placement.dragConnected`; canvas drag wiring landed (`dragFootprintTo` per pointer-move step in BoardEditor, pointer capture, locked tracks announced left-behind; successive-step composition verified .dev/tests/unit/kicad-placement.test.ts) <!-- req:kicad-0338 -->
 - [ ] Move/drag/rotate/flip: remaining part — Remaining: live canvas verification. <!-- req:kicad-0668 -->
 - [x] Position dialog: X/Y, orientation, side, locked flag — Placement sidebar (exact X/Y/any-angle/side/lock), verified .dev/tests/unit/kicad-placement.test.ts <!-- req:kicad-0339 -->
 - [x] Align/distribute footprints, arrange in grid/circle — (courtyard-edge align, equal-centre distribute, grid by reference, circle radial/tangent), verified .dev/tests/unit/kicad-placement.test.ts <!-- req:kicad-0340 -->
-- [x] Footprint properties: reference, value, fields, DNP, exclude flags — verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts slice-37 checks <!-- req:kicad-0341 -->
-- [x] Update footprint from library (per footprint / all) — verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts slice-37 checks <!-- req:kicad-0342 -->
-- [x] Change footprint (swap library footprint, keep position/nets) — verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts slice-37 checks <!-- req:kicad-0343 -->
-- [x] Edit footprint in footprint editor from board — verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts slice-37 checks <!-- req:kicad-0344 -->
-- [x] Lock/unlock footprints, tracks, graphics individually — verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts slice-37 checks <!-- req:kicad-0345 -->
-- [x] Group items; groups move/rotate/copy as one — verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts slice-37 checks <!-- req:kicad-0346 -->
+- [x] Footprint properties: reference, value, fields, DNP, exclude flags — shared evidence: verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0341 -->
+- [x] Update footprint from library (per footprint / all) — shared evidence: verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0342 -->
+- [x] Change footprint (swap library footprint, keep position/nets) — shared evidence: verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0343 -->
+- [x] Edit footprint in footprint editor from board — shared evidence: verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0344 -->
+- [x] Lock/unlock footprints, tracks, graphics individually — shared evidence: verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0345 -->
+- [x] Group items; groups move/rotate/copy as one — shared evidence: verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0346 -->
 - [x] Array placement: linear, grid, circular, with numbering — (sequential references, pad nets kept), verified .dev/tests/unit/kicad-placement.test.ts + kicad-smoke <!-- req:kicad-0347 -->
 - [x] Duplicate footprint with next reference — verified .dev/tests/unit/kicad-placement.test.ts <!-- req:kicad-0348 -->
-- [x] Ratsnest display: all nets, selected net, footprint-local — verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts slice-37 checks <!-- req:kicad-0349 -->
-- [x] Ratsnest colour/visibility per net class — verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts slice-37 checks <!-- req:kicad-0350 -->
-- [x] Footprint courtyard and clearance halo display — verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts slice-37 checks <!-- req:kicad-0351 -->
+- [x] Ratsnest display: all nets, selected net, footprint-local — shared evidence: verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0349 -->
+- [x] Ratsnest colour/visibility per net class — shared evidence: verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0350 -->
+- [x] Footprint courtyard and clearance halo display — shared evidence: verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts <!-- req:kicad-0351 -->
 
 ### Routing <!-- req:kicad-0352 -->
 
@@ -727,7 +727,7 @@ documented) and does not link KiCad code.
 
 ### Zones, keepouts, and copper <!-- req:kicad-0377 -->
 
-- [x] Copper zone polygon: net, layer(s), priority, fill mode — verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0378 -->
+- [x] Copper zone polygon: net, layer(s), priority, fill mode — shared evidence: verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0378 -->
 - [x] Zone fill: solid, hatched (thickness/gap/orientation) — verified .dev/tests/unit/kicad-zones.test.ts + Zones sidebar <!-- req:kicad-0379 -->
 - [x] Zone clearance, min thickness, thermal relief settings — (clearance halos, min-thickness opening, thermal gap/spoke width) <!-- req:kicad-0380 -->
 - [x] Thermal relief: gap, spoke width, spoke count/angle — engine + panel fields <!-- req:kicad-0381 -->
@@ -759,8 +759,8 @@ documented) and does not link KiCad code.
 ### DRC and board analysis <!-- req:kicad-0403 -->
 
 - [ ] Run DRC: marker list, severity filter, click-to-locate, zoom — Remaining: severity filter pending. Implemented part: marker list + click-to-locate done <!-- req:kicad-0404 -->
-- [x] Checks: clearance, shorting, unconnected items, track width — verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0405 -->
-- [x] Checks: via/hole sizes, annular ring, hole-to-hole, edge clearance — verified .dev/tests/unit/kicad-board-setup.test.ts <!-- req:kicad-0406 -->
+- [x] Checks: clearance, shorting, unconnected items, track width — shared evidence: verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0405 -->
+- [x] Checks: via/hole sizes, annular ring, hole-to-hole, edge clearance — shared evidence: verified .dev/tests/unit/kicad-board-setup.test.ts <!-- req:kicad-0406 -->
 - [ ] Checks: courtyard overlap, silk over copper, text height/thickness — Remaining: text height pending. Implemented part: courtyard + silk-over-copper + text thickness done <!-- req:kicad-0407 -->
 - [ ] Checks: diff pair gap/length, length/skew constraints — Remaining: gap check pending. Implemented part: pair detection + length/skew/width checks done <!-- req:kicad-0408 -->
 - [x] Checks: zone fill completeness, isolated copper, starved thermals — `kicad.zones.drc` <!-- req:kicad-0409 -->
@@ -769,7 +769,7 @@ documented) and does not link KiCad code.
 - [ ] DRC severity configuration per rule — Remaining: panel UI pending. Implemented part: severity engine/API done <!-- req:kicad-0412 -->
 - [x] DRC report export (text/JSON/HTML) for CI — verified .dev/tests/unit/kicad-board-setup.test.ts; panel File menu HTML <!-- req:kicad-0413 -->
 - [x] Connectivity check: net completion percentage, unrouted list — verified .dev/tests/unit/kicad-board-setup.test.ts + ratsnest <!-- req:kicad-0414 -->
-- [x] Board statistics: counts, area, drill counts, layer usage — verified .dev/tests/unit/kicad-board-setup.test.ts <!-- req:kicad-0415 -->
+- [x] Board statistics: counts, area, drill counts, layer usage — shared evidence: verified .dev/tests/unit/kicad-board-setup.test.ts <!-- req:kicad-0415 -->
 - [x] Inspect: net inspector, clearance inspector, length inspector — net pads/length-by-layer/vias/zones, per-net length by layer+width, bounds clearance to nearest other-net item (zones excluded, DRC owns zone clearance); Navigate & inspect section + `kicad.navigation.inspect*`, verified .dev/tests/unit/kicad-board-navigation.test.ts <!-- req:kicad-0416 -->
 - [x] Measure tool (distance, dx/dy, angle) with snap — feature snap to pad/via/track-end centres wins over grid snap, snapped-to named; panel measure selection→find-hit + `kicad.navigation.measure` <!-- req:kicad-0417 -->
 - [ ] Live DRC while routing (collision highlight) <!-- req:kicad-0418 -->
@@ -855,39 +855,39 @@ documented) and does not link KiCad code.
 
 ## 8. Calculators <!-- req:kicad-0489 -->
 
-- [x] Track width calculator (IPC-2221/2152, current, ΔT, thickness) — verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0490 -->
-- [x] Via calculator (current capacity, resistance, inductance) — verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0491 -->
-- [x] Electrical spacing calculator (IPC-2221 voltage spacing) — verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0492 -->
-- [x] Transmission line: microstrip, stripline, coplanar (with/without GND) — verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0493 -->
-- [x] Transmission line: twisted pair, coax, rectangular waveguide — verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0494 -->
-- [x] Attenuator calculators: Pi, T, bridged-T, reflection (dB ↔ ratio) — verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0495 -->
-- [x] Regulator calculators: LM317, 78xx, adjustable LDO divider — verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0496 -->
-- [x] E-series resistor finder (series/parallel combos, tolerance) — verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0497 -->
-- [x] Colour code calculator (resistor bands both directions) — verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0498 -->
-- [x] RF: wavelength, skin depth, power/dBm conversions — verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0499 -->
-- [x] PCB: board area, copper weight, etch factor, annular ring — verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0500 -->
-- [x] Land pattern calculators (IPC-7351 density levels) — verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0501 -->
-- [x] Calculator results insertable as schematic/board text — verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0502 -->
+- [x] Track width calculator (IPC-2221/2152, current, ΔT, thickness) — shared evidence: verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0490 -->
+- [x] Via calculator (current capacity, resistance, inductance) — shared evidence: verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0491 -->
+- [x] Electrical spacing calculator (IPC-2221 voltage spacing) — shared evidence: verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0492 -->
+- [x] Transmission line: microstrip, stripline, coplanar (with/without GND) — shared evidence: verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0493 -->
+- [x] Transmission line: twisted pair, coax, rectangular waveguide — shared evidence: verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0494 -->
+- [x] Attenuator calculators: Pi, T, bridged-T, reflection (dB ↔ ratio) — shared evidence: verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0495 -->
+- [x] Regulator calculators: LM317, 78xx, adjustable LDO divider — shared evidence: verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0496 -->
+- [x] E-series resistor finder (series/parallel combos, tolerance) — shared evidence: verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0497 -->
+- [x] Colour code calculator (resistor bands both directions) — shared evidence: verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0498 -->
+- [x] RF: wavelength, skin depth, power/dBm conversions — shared evidence: verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0499 -->
+- [x] PCB: board area, copper weight, etch factor, annular ring — shared evidence: verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0500 -->
+- [x] Land pattern calculators (IPC-7351 density levels) — shared evidence: verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0501 -->
+- [x] Calculator results insertable as schematic/board text — shared evidence: verified .dev/tests/unit/kicad-calculators.test.ts <!-- req:kicad-0502 -->
 - [x] Calculator state persisted per account — setups sync per account via `kicad.calculatorSetups` in the Postgres settings record with account-scoped local mirror + migration (profile-sync tranche verified .dev/tests/unit/profile-sync.test.ts) <!-- req:kicad-0503 -->
 
 ## 9. Manufacturing Outputs <!-- req:kicad-0504 -->
 
-- [x] Gerber (RS-274X) plot: layer selection, KiCad naming — verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0505 -->
+- [x] Gerber (RS-274X) plot: layer selection, KiCad naming — shared evidence: verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0505 -->
 - [ ] Gerber (RS-274X) plot: layer selection, KiCad naming: remaining part — Remaining: fab naming presets pending §9 <!-- req:kicad-0652 -->
 - [x] Gerber options: aperture macros, coordinate format, units — (RoundRect macro, 4.5/4.6, mm/inch, origin), verified unit tests + smoke <!-- req:kicad-0506 -->
-- [x] Gerber X2 attributes (file function, netlist attributes) — verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0507 -->
-- [x] Drill files: Excellon, separate/combined PTH+NPTH — verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0508 -->
+- [x] Gerber X2 attributes (file function, netlist attributes) — shared evidence: verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0507 -->
+- [x] Drill files: Excellon, separate/combined PTH+NPTH — shared evidence: verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0508 -->
 - [ ] Drill files: Excellon, separate/combined PTH+NPTH: remaining part — Remaining: slots pending pad model <!-- req:kicad-0653 -->
-- [x] Drill options: zeros format, units, origin, minimal header — verified unit tests + smoke <!-- req:kicad-0509 -->
-- [x] Gerber + drill job file (`.gbrjob`) generation — verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0510 -->
+- [x] Drill options: zeros format, units, origin, minimal header — shared evidence: verified unit tests + smoke <!-- req:kicad-0509 -->
+- [x] Gerber + drill job file (`.gbrjob`) generation — shared evidence: verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0510 -->
 - [x] Pick-and-place (position) files: CSV, ASCII, Gerber formats — Gerber component file + DNP/variant filtering <!-- req:kicad-0511 -->
 - [x] Position options: units, side, SMD only, DNP/variant filtering — verified unit tests <!-- req:kicad-0512 -->
-- [x] IPC-D-356 netlist export (bare-board test) — verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0513 -->
+- [x] IPC-D-356 netlist export (bare-board test) — shared evidence: verified .dev/scripts/kicad-smoke.ts <!-- req:kicad-0513 -->
 - [x] IPC-2581 export (design + manufacturing data) — IPC-2581C XML (stackup/layers/components/nets/BOM subset), verified unit tests + smoke <!-- req:kicad-0514 -->
 - [x] ODB++ export (compressed archive) — matrix/features/components/netlist/profile, server zips, verified unit tests + smoke <!-- req:kicad-0515 -->
 - [x] Assembly drawings: PDF/SVG per side with reference designators — (DNP-aware, pin-1 marker), verified unit tests <!-- req:kicad-0516 -->
 - [x] Fabrication drawing: dimensions, stackup table, drill table — SVG+PDF, verified unit tests <!-- req:kicad-0517 -->
-- [x] Board plot to PDF/SVG/DXF/HPGL/PostScript per layer — verified unit tests + smoke <!-- req:kicad-0518 -->
+- [x] Board plot to PDF/SVG/DXF/HPGL/PostScript per layer — shared evidence: verified unit tests + smoke <!-- req:kicad-0518 -->
 - [x] Print board layers with scaling, mirroring, colour options — plot options (scale/mirror/colour) on SVG/PDF plots <!-- req:kicad-0519 -->
 - [x] 3D STEP board export (§6) — verified .dev/tests/unit/kicad-step-vrml.test.ts <!-- req:kicad-0520 -->
 - [x] BOM export (§2) and interactive HTML BOM (§2) — interactive HTML BOM + grouped BOM <!-- req:kicad-0521 -->
@@ -895,7 +895,7 @@ documented) and does not link KiCad code.
 - [x] Output directory management and zip packaging for fab upload — job directory + MANIFEST + server zip <!-- req:kicad-0523 -->
 - [x] Preflight checklist: DRC clean, zones filled, outputs current — fingerprint stale check in preflight + Outputs tab <!-- req:kicad-0524 -->
 - [x] Stale-output detection (board changed since last plot) — boardFingerprint, verified unit tests + smoke <!-- req:kicad-0525 -->
-- [x] Fab preset packs (JLCPCB, PCBWay, Aisler, Eurocircuits naming) — verified unit tests + smoke <!-- req:kicad-0526 -->
+- [x] Fab preset packs (JLCPCB, PCBWay, Aisler, Eurocircuits naming) — shared evidence: verified unit tests + smoke <!-- req:kicad-0526 -->
 - [x] Assembly variant output bundles with DNP reports — variantBundle + zip, verified unit tests <!-- req:kicad-0527 -->
 
 ## 10. Import / Export <!-- req:kicad-0528 -->

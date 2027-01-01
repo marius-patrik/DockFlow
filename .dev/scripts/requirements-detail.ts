@@ -66,35 +66,78 @@ function preservedStart(lines: string[]): number {
   return index === -1 ? Number.POSITIVE_INFINITY : index;
 }
 
+const NAMED_EVIDENCE =
+  /test|smoke|procedure|catalogue|gate|unit|auto-MCP|registry|inventory|consumer|\bvar\b/i;
+
+/** Evidence suffix of a checked row: the annotation after the last
+ * ` — `, or a trailing parenthetical naming evidence. */
+function evidenceSuffix(body: string): string {
+  const parts = body.split(' — ');
+  if (parts.length >= 2) return parts[parts.length - 1] ?? '';
+  const paren = body.match(/\(([^()]*)\)\s*$/)?.[1] ?? '';
+  return NAMED_EVIDENCE.test(paren) ? `(${paren})` : '';
+}
+
 /** Identical evidence suffixes shared by >=3 checked rows in one file
- * must name the shared evidence (test, smoke, procedure, catalogue or
- * an explicit shared-evidence marker); a bare batch label cannot
- * distinguish which clause of which row was verified (#1773). */
+ * must carry the `shared evidence:` marker and name the test, smoke,
+ * procedure or catalogue covering each row (README rule); generic
+ * wording or a bare batch label cannot distinguish which clause of
+ * which row was verified (#1773). */
 export function sharedEvidenceFindings(file: string, text: string): DetailFinding[] {
   const groups = new Map<string, number[]>();
-  text.split('\n').forEach((line, index) => {
-    if (!line.startsWith('- [x]')) return;
+  const lines = text.split('\n');
+  const preserved = preservedStart(lines);
+  lines.forEach((line, index) => {
+    if (index >= preserved || !line.startsWith('- [x]')) return;
     const body = line.replace(/\s*<!-- req:[^>]+-->/, '');
-    const parts = body.split(' — ');
-    if (parts.length < 2) return;
-    const suffix = parts[parts.length - 1] ?? '';
-    groups.set(suffix, [...(groups.get(suffix) ?? []), index + 1]);
+    const suffix = evidenceSuffix(body);
+    if (suffix) groups.set(suffix, [...(groups.get(suffix) ?? []), index + 1]);
   });
   const findings: DetailFinding[] = [];
-  for (const [suffix, lines] of groups) {
-    if (lines.length < 3) continue;
-    if (
-      /shared evidence|unit|test|smoke|verified|`|§|auto-MCP|procedure|catalogue|gate/i.test(suffix)
-    )
-      continue;
+  for (const [suffix, group] of groups) {
+    if (group.length < 3) continue;
+    const marker = suffix.match(/^shared evidence:\s*(.+)$/i)?.[1] ?? '';
+    if (marker && NAMED_EVIDENCE.test(marker)) continue;
     findings.push({
       file,
-      line: lines[0] ?? 0,
+      line: group[0] ?? 0,
       kind: 'shared-evidence',
-      text: `${lines.length} checked rows share evidence suffix: ${suffix.slice(0, 120)}`,
+      text: `${group.length} checked rows share unmarked evidence suffix: ${suffix.slice(0, 120)}`,
     });
   }
   return findings;
+}
+
+/** Derivation for the marker rule: identical evidence suffixes gain
+ * the `shared evidence:` marker (batch labels stripped); a trailing
+ * evidence parenthetical becomes the marked annotation. */
+function markSharedEvidence(lines: string[], preserved: number): string[] {
+  const groups = new Map<string, number[]>();
+  lines.forEach((line, index) => {
+    if (index >= preserved || !line.startsWith('- [x]')) return;
+    const body = line.replace(/\s*<!-- req:[^>]+-->/, '');
+    const suffix = evidenceSuffix(body);
+    if (suffix) groups.set(suffix, [...(groups.get(suffix) ?? []), index]);
+  });
+  const out = [...lines];
+  for (const [suffix, group] of groups) {
+    if (group.length < 3 || /^shared evidence:/i.test(suffix)) continue;
+    const cleaned = suffix
+      .replace(/^\(|\)$/g, '')
+      .replace(/\s+-\d+(?=\s*(?:\(|,|$))/g, '')
+      .replace(/\s+slice-\d+ checks\b/g, '')
+      .trim();
+    for (const index of group) {
+      const line = out[index] ?? '';
+      const carrier = line.match(/\s*<!-- req:[a-z0-9-]+ -->\s*$/)?.[0] ?? '';
+      const body = carrier ? line.slice(0, -carrier.length) : line;
+      const marked = body.includes(' — ')
+        ? `${body.slice(0, body.lastIndexOf(' — '))} — shared evidence: ${cleaned}`
+        : `${body.replace(/\s*\([^()]*\)\s*$/, '')} — shared evidence: ${cleaned}`;
+      out[index] = `${marked}${carrier}`;
+    }
+  }
+  return out;
 }
 
 export function detailFindings(
@@ -224,7 +267,8 @@ export function stripChecklistDetail(
     }
     return line;
   });
-  const head = fixDeadPaths(lines.slice(0, preserved).join('\n'), resolve);
+  const marked = markSharedEvidence(lines, preserved);
+  const head = fixDeadPaths(marked.slice(0, preserved).join('\n'), resolve);
   const tail = lines.slice(preserved).join('\n');
   return (tail ? `${head}\n${tail}` : head).replace(/\n{3,}/g, '\n\n');
 }
