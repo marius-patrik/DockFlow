@@ -44,17 +44,18 @@ export function pruneForeignPrebuilds(
 }
 
 /**
- * Remove embedded-Postgres PL/Python extensions from a staged
+ * Remove embedded-Postgres procedural-language extensions from a staged
  * server tree. Dockflow never creates a plpython extension, and
- * the shipped `plpython3.so` / `ltree_plpython3.so` link
- * `libpython3.6m.so.1.0`, which no current runner or user system
- * provides: linuxdeploy deploys dependencies for every ELF in
- * the integrated AppDir and failed the Linux bundle with
- * `Could not find dependency: libpython3.6m.so.1.0`
- * (run 53176754184), blocking the whole dev release publish.
+ * the shipped PL/Python, PL/Perl and PL/Tcl extensions link
+ * `libpython3.6m.so.1.0` / `libperl.so.5.26` / libtcl, which no
+ * current runner or user system provides: linuxdeploy deploys
+ * dependencies for every ELF in the integrated AppDir and failed
+ * the Linux bundle on each in turn (runs 53176754184,
+ * 53182812296), blocking the whole dev release publish.
+ * PL/pgSQL stays: it is core and links only Postgres libraries.
  * Returns the removed paths, relative to `stagingDir`, sorted.
  */
-export function prunePlpythonExtensions(stagingDir: string): string[] {
+export function pruneProceduralLanguageExtensions(stagingDir: string): string[] {
   const removed: string[] = [];
   const walk = (dir: string): void => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -64,7 +65,7 @@ export function prunePlpythonExtensions(stagingDir: string): string[] {
         continue;
       }
       if (!entry.isFile()) continue;
-      if (!/plpython3/i.test(entry.name)) continue;
+      if (!/(plpython3|plperl|pltcl)/i.test(entry.name)) continue;
       if (!/\.(so|dll|dylib)$/i.test(entry.name)) continue;
       rmSync(full, { force: true });
       removed.push(path.relative(stagingDir, full));
