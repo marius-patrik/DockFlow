@@ -600,7 +600,7 @@ try {
         await page.waitForTimeout(400);
         // Twistie span expands; row click only focuses.
         await fixtureRow
-          .evaluate((el) => (el.querySelector('span') as HTMLElement | null)?.click())
+          .evaluate((el: HTMLElement) => (el.querySelector('span') as HTMLElement | null)?.click())
           .catch(() => undefined);
         await settle(200, 5_000);
         const binaryRow = page.locator('[data-explorer-path=".e2e-fixture/binary.bin"]').first();
