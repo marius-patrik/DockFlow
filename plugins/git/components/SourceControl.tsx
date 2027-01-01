@@ -45,6 +45,7 @@ import { cn } from 'cn';
 import { Minus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { commitGraphGeometry, commitGraphSegments } from '../functions/git/commit-graph-geometry';
 import { commitGraphLanes } from '../functions/git/commit-graph-lanes';
 import { validateCommitMessage } from '../functions/git/validate-commit-message';
 import type { GitDiffSelection } from '../functions/git-diff-request';
@@ -771,7 +772,7 @@ export function SourceControl({
               <p className="px-1.5 text-caption font-medium tracking-wide text-muted-foreground uppercase">
                 Recent commits
               </p>
-              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5 p-1">
+              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] p-1">
                 {log.isPending ? (
                   <Skeleton className="h-16 w-full" />
                 ) : log.isError ? (
@@ -783,52 +784,72 @@ export function SourceControl({
                 ) : (
                   (() => {
                     const lanes = historyGraph ? commitGraphLanes(log.data.commits) : [];
-                    const laneWidth = historyGraph
-                      ? Math.max(1, ...lanes.map((row) => row.laneCount))
-                      : 0;
+                    const geometry = commitGraphGeometry(
+                      Math.max(1, ...lanes.map((row) => row.laneCount)),
+                    );
                     return log.data.commits.map((item, index) => {
                       const row = lanes[index];
+                      const segments = row ? commitGraphSegments(row, geometry) : null;
                       return (
                         <div
                           key={item.hash}
                           className="flex min-w-0 items-stretch gap-2 rounded-md px-2 py-1.5 hover:bg-accent"
                         >
-                          {historyGraph ? (
+                          {historyGraph && segments ? (
                             <span
                               aria-hidden
                               data-commit-graph
-                              className="relative shrink-0"
-                              style={{ width: `${laneWidth * 12}px` }}
+                              className="relative -my-1.5 shrink-0 overflow-hidden"
+                              style={{ width: `${geometry.gutterWidth}px` }}
                             >
-                              {row?.throughLanes.map((lane) => (
+                              {segments.verticals.map((line) => (
                                 <span
-                                  key={lane}
-                                  className="absolute top-0 bottom-0 w-px bg-border"
-                                  style={{ left: `${lane * 12 + 5}px` }}
+                                  key={`${line.lane}-${line.top}-${line.bottom}`}
+                                  className="absolute bg-border"
+                                  style={{
+                                    left: `${line.left}px`,
+                                    width: `${geometry.lineWidth}px`,
+                                    top: `${(line.top / geometry.rowHeight) * 100}%`,
+                                    height: `${((line.bottom - line.top) / geometry.rowHeight) * 100}%`,
+                                  }}
                                 />
                               ))}
-                              {row && row.parentLane !== null ? (
-                                <span
-                                  className="absolute top-1/2 bottom-0 w-px bg-border"
-                                  style={{ left: `${row.parentLane * 12 + 5}px` }}
-                                />
+                              {segments.diagonals.length > 0 ? (
+                                <svg
+                                  aria-hidden
+                                  className="absolute inset-0 h-full w-full text-border"
+                                  viewBox={`0 0 ${geometry.gutterWidth} ${geometry.rowHeight}`}
+                                  preserveAspectRatio="none"
+                                >
+                                  {segments.diagonals.map((line) => (
+                                    <line
+                                      key={`${line.fromLane}-${line.toLane}`}
+                                      x1={line.x1}
+                                      y1={line.y1}
+                                      x2={line.x2}
+                                      y2={line.y2}
+                                      stroke="currentColor"
+                                      strokeWidth={geometry.lineWidth}
+                                    />
+                                  ))}
+                                </svg>
                               ) : null}
-                              {row?.mergeLanes.map((lane) => (
-                                <span
-                                  key={`merge-${lane}`}
-                                  className="absolute top-1/2 bottom-0 w-px bg-border"
-                                  style={{ left: `${lane * 12 + 5}px` }}
-                                />
-                              ))}
                               <span
-                                className="absolute top-1/2 size-2 -translate-y-1/2 rounded-full bg-primary"
-                                style={{ left: `${(row?.lane ?? 0) * 12 + 2}px` }}
+                                className="absolute rounded-full bg-primary"
+                                style={{
+                                  left: `${segments.dot.left}px`,
+                                  top: `${segments.dot.top}px`,
+                                  width: `${segments.dot.size}px`,
+                                  height: `${segments.dot.size}px`,
+                                }}
                               />
                             </span>
                           ) : null}
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm">{item.message}</span>
-                            <span className="block text-xs text-muted-foreground">
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm" title={item.message}>
+                              {item.message}
+                            </span>
+                            <span className="block truncate text-xs text-muted-foreground">
                               <span className="font-mono">{item.shortHash}</span> · {item.author} ·{' '}
                               {new Date(item.date ?? '').toLocaleDateString(
                                 getAccountLocale().locale,
