@@ -32,7 +32,10 @@ import {
   SIDECAR_PACKAGES,
 } from '../../scripts/package-server';
 import { parseReleaseTag } from '../../scripts/parse-release-tag';
-import { pruneForeignPrebuilds } from '../../scripts/prune-foreign-prebuilds';
+import {
+  pruneForeignPrebuilds,
+  prunePlpythonExtensions,
+} from '../../scripts/prune-foreign-prebuilds';
 import {
   expectedReleaseAssets,
   githubMatrix,
@@ -293,6 +296,30 @@ describe('foreign prebuild pruning (issue #1953)', () => {
       true,
     );
     expect(existsSync(path.join(root, 'node_modules/bare-url/lib'))).toBe(true);
+  });
+
+  test('prunes embedded-Postgres plpython extensions, keeps the rest', () => {
+    // Run 53176754184: plpython3.so links libpython3.6m.so.1.0,
+    // which linuxdeploy cannot find, failing integrated Linux.
+    const root = mkdtempSync(path.join(tmpdir(), 'dockflow-staging-'));
+    const lib = path.join(
+      root,
+      'node_modules/@embedded-postgres/linux-x64/native/lib/postgresql',
+    );
+    mkdirSync(lib, { recursive: true });
+    for (const name of ['plpython3.so', 'ltree_plpython3.so', 'plpgsql.so']) {
+      writeFileSync(path.join(lib, name), 'x');
+    }
+    const removed = prunePlpythonExtensions(root);
+    expect(removed).toEqual([
+      path.join(
+        'node_modules/@embedded-postgres/linux-x64/native/lib/postgresql/ltree_plpython3.so',
+      ),
+      path.join(
+        'node_modules/@embedded-postgres/linux-x64/native/lib/postgresql/plpython3.so',
+      ),
+    ]);
+    expect(existsSync(path.join(lib, 'plpgsql.so'))).toBe(true);
   });
 });
 
