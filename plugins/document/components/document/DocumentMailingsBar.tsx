@@ -11,6 +11,7 @@ import { addAddressRecord } from '@dockflow/plugin-document/functions/add-addres
 import {
   addressBlock,
   ENVELOPES,
+  findDuplicates,
   greetingLine,
   LABELS,
   labelSheet,
@@ -24,6 +25,20 @@ import {
   validateRecipients,
   WIZARD_STEPS,
 } from '@dockflow/plugin-document/functions/document/mailings';
+import {
+  applyMailingsBarEdit,
+  findRecipient,
+} from '@dockflow/plugin-document/functions/mailings-bar';
+import {
+  checkMerge,
+  findInPreview,
+  type MergeCheckReport,
+} from '@dockflow/plugin-document/functions/mailings-check';
+import {
+  EDIT_FILTER_OPERATORS,
+  type EditFilterCondition,
+  type EditFilterOperator,
+} from '@dockflow/plugin-document/functions/mailings-edit';
 import type { RecipientSourceKind } from '@dockflow/plugin-document/functions/mailings-recipients';
 import { applyRecipientSourceSelection } from '@dockflow/plugin-document/functions/mailings-select';
 import { moveAddressField } from '@dockflow/plugin-document/functions/move-address-field';
@@ -33,7 +48,7 @@ import { renameAddressField } from '@dockflow/plugin-document/functions/rename-a
 import { setAddressCell } from '@dockflow/plugin-document/functions/set-address-cell';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
@@ -59,9 +74,26 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
   const [newField, setNewField] = useState('');
   const [contactsJson, setContactsJson] = useState('');
   const [sourceIssues, setSourceIssues] = useState<string[]>([]);
+  const [sortField, setSortField] = useState('');
+  const [sortDescending, setSortDescending] = useState(false);
+  const conditionSeq = useRef(1);
+  const [conditions, setConditions] = useState<(EditFilterCondition & { rowId: number })[]>([
+    { rowId: 0, field: '', operator: 'contains', value: '' },
+  ]);
+  const [excludeDuplicates, setExcludeDuplicates] = useState(false);
+  const [findQuery, setFindQuery] = useState('');
+  const [previewQuery, setPreviewQuery] = useState('');
+  const [previewPosition, setPreviewPosition] = useState(-1);
+  const [checkState, setCheckState] = useState<{
+    table: RecipientTable;
+    report: MergeCheckReport;
+  } | null>(null);
   const mapping = useMemo(() => matchFields(table.fields), [table]);
   const record = table.records[index] ?? {};
   const issues = useMemo(() => validateRecipients(table), [table]);
+  const duplicateGroups = useMemo(() => findDuplicates(table), [table]);
+  const checkReport = checkState?.table === table ? checkState.report : null;
+  const previewDocument = checkReport?.documents.find((d) => d.index === index)?.text;
   const insert = (text: string) => editor.chain().focus().insertContent(text).run();
   const includedCount = table.included.filter(Boolean).length;
   const stepLabels: Record<(typeof WIZARD_STEPS)[number], string> = {
@@ -82,6 +114,62 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
     seenRecipients.set(identity, occurrence + 1);
     return { record, index: i, key: `${identity}#${occurrence}` };
   });
+
+  const operatorLabels: Record<EditFilterOperator, string> = {
+    equals: t('document.mailOpEquals', 'equals'),
+    'not-equals': t('document.mailOpNotEquals', 'not equal to'),
+    'less-than': t('document.mailOpLessThan', 'less than'),
+    'greater-than': t('document.mailOpGreaterThan', 'greater than'),
+    'less-or-equal': t('document.mailOpLessOrEqual', 'less than or equal to'),
+    'greater-or-equal': t('document.mailOpGreaterOrEqual', 'greater than or equal to'),
+    blank: t('document.mailOpBlank', 'is blank'),
+    'not-blank': t('document.mailOpNotBlank', 'is not blank'),
+    contains: t('document.mailOpContains', 'contains'),
+    'not-contains': t('document.mailOpNotContains', 'does not contain'),
+  };
+  const updateCondition = (at: number, patch: Partial<EditFilterCondition>) =>
+    setConditions(conditions.map((c, i) => (i === at ? { ...c, ...patch } : c)));
+  const applyEdit = () => {
+    const result = applyMailingsBarEdit(table, {
+      sortField,
+      sortDescending,
+      conditions,
+      excludeDuplicates,
+    });
+    setTable(result.table);
+    setIndex(0);
+    setPreviewPosition(-1);
+    setMessage(
+      t(
+        'document.mailEditApplied',
+        'Shown: {{shown}}, filtered out: {{filtered}}, duplicates excluded: {{duplicates}}',
+        {
+          shown: result.view.length,
+          filtered: result.filteredOut.length,
+          duplicates: result.excludedDuplicates.length,
+        },
+      ),
+    );
+  };
+  const runCheck = () => {
+    const report = checkMerge(editor.getText({ blockSeparator: '\n' }), table);
+    setCheckState({ table, report });
+    return report;
+  };
+  const findInList = () => {
+    const hit = findRecipient(table, findQuery, index);
+    if (hit === null) setMessage(t('document.mailFindNotFound', 'No recipient matches'));
+    else setIndex(hit);
+  };
+  const findInMergedPreview = () => {
+    const report = runCheck();
+    const hit = findInPreview(report.documents, previewQuery, previewPosition);
+    if (hit === null) setMessage(t('document.mailFindNotFound', 'No recipient matches'));
+    else {
+      setPreviewPosition(hit.position);
+      setIndex(hit.index);
+    }
+  };
 
   const finish = () => {
     const template = editor.getText({ blockSeparator: '\n' });
@@ -426,6 +514,133 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
               </Button>
             </label>
           ))}
+          <div className="flex flex-col gap-1 border-t border-border pt-1">
+            <span>{t('document.mailEditRecipients', 'Edit recipient list')}</span>
+            <div className="flex flex-wrap items-center gap-1">
+              <ChoiceSelect
+                aria-label={t('document.mailSortBy', 'Sort by')}
+                className={SELECT_CLASS}
+                value={sortField}
+                onValueChange={(e) => setSortField(e)}
+              >
+                <option value="">{t('document.mailSortNone', 'Sort by…')}</option>
+                {table.fields.map((field) => (
+                  <option key={field} value={field}>
+                    {field}
+                  </option>
+                ))}
+              </ChoiceSelect>
+              <label className="flex items-center gap-1">
+                <Checkbox checked={sortDescending} onCheckedChange={(e) => setSortDescending(e)} />
+                {t('document.mailDescending', 'Descending')}
+              </label>
+            </div>
+            {conditions.map((condition, ci) => (
+              <div key={condition.rowId} className="flex flex-wrap items-center gap-1">
+                {ci > 0 ? (
+                  <ChoiceSelect
+                    aria-label={t('document.mailFilterJoin', 'Join with')}
+                    className={SELECT_CLASS}
+                    value={condition.join ?? 'and'}
+                    onValueChange={(e) => updateCondition(ci, { join: e === 'or' ? 'or' : 'and' })}
+                  >
+                    <option value="and">{t('document.mailFilterAnd', 'AND')}</option>
+                    <option value="or">{t('document.mailFilterOr', 'OR')}</option>
+                  </ChoiceSelect>
+                ) : null}
+                <ChoiceSelect
+                  aria-label={t('document.mailFilterField', 'Filter field')}
+                  className={SELECT_CLASS}
+                  value={condition.field}
+                  onValueChange={(e) => updateCondition(ci, { field: e })}
+                >
+                  <option value="">{t('document.mailFilterField', 'Filter field')}</option>
+                  {table.fields.map((field) => (
+                    <option key={field} value={field}>
+                      {field}
+                    </option>
+                  ))}
+                </ChoiceSelect>
+                <ChoiceSelect
+                  aria-label={t('document.mailFilterOperator', 'Filter operator')}
+                  className={SELECT_CLASS}
+                  value={condition.operator}
+                  onValueChange={(e) => updateCondition(ci, { operator: e as EditFilterOperator })}
+                >
+                  {EDIT_FILTER_OPERATORS.map((operator) => (
+                    <option key={operator} value={operator}>
+                      {operatorLabels[operator]}
+                    </option>
+                  ))}
+                </ChoiceSelect>
+                <Input
+                  aria-label={t('document.mailFilterValue', 'Filter value')}
+                  placeholder={t('document.mailFilterValue', 'Filter value')}
+                  disabled={condition.operator === 'blank' || condition.operator === 'not-blank'}
+                  value={condition.value ?? ''}
+                  onChange={(e) => updateCondition(ci, { value: e.target.value })}
+                />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={t('document.mailRemoveCondition', 'Remove condition')}
+                  onClick={() => setConditions(conditions.filter((_, i) => i !== ci))}
+                >
+                  ✕
+                </Button>
+              </div>
+            ))}
+            <div className="flex flex-wrap items-center gap-1">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  setConditions([
+                    ...conditions,
+                    {
+                      rowId: conditionSeq.current++,
+                      field: '',
+                      operator: 'contains',
+                      value: '',
+                      join: 'and',
+                    },
+                  ])
+                }
+              >
+                {t('document.mailAddCondition', 'Add condition')}
+              </Button>
+              <label className="flex items-center gap-1">
+                <Checkbox
+                  checked={excludeDuplicates}
+                  onCheckedChange={(e) => setExcludeDuplicates(e)}
+                />
+                {t('document.mailExcludeDuplicates', 'Exclude duplicates')}
+              </label>
+              <Button size="sm" variant="outline" onClick={applyEdit}>
+                {t('document.mailApplyEdit', 'Apply sort & filter')}
+              </Button>
+            </div>
+            <span>
+              {duplicateGroups.length
+                ? t('document.mailDuplicates', 'Duplicate groups: {{groups}}', {
+                    groups: duplicateGroups
+                      .map((group) => group.map((i) => i + 1).join(', '))
+                      .join(' · '),
+                  })
+                : t('document.mailNoDuplicates', 'No duplicates')}
+            </span>
+            <div className="flex flex-wrap items-center gap-1">
+              <Input
+                aria-label={t('document.mailFindRecipient', 'Find recipient')}
+                placeholder={t('document.mailFindRecipient', 'Find recipient')}
+                value={findQuery}
+                onChange={(e) => setFindQuery(e.target.value)}
+              />
+              <Button size="sm" variant="outline" onClick={findInList}>
+                {t('document.mailFind', 'Find')}
+              </Button>
+            </div>
+          </div>
           <div className="flex flex-wrap gap-1">
             {table.fields.map((field) => (
               <Button key={field} size="sm" variant="outline" onClick={() => insert(`«${field}»`)}>
@@ -470,10 +685,51 @@ export function DocumentMailingsBar({ editor, onClose }: { editor: Editor; onClo
             data-highlight-active={highlight || undefined}
             className="rounded p-2 whitespace-pre-wrap"
           >
-            {addressBlock(record, mapping, { country: true })}
-            {'\n'}
-            {greetingLine(record, mapping)}
+            {previewDocument ??
+              `${addressBlock(record, mapping, { country: true })}\n${greetingLine(record, mapping)}`}
           </pre>
+          <div className="flex flex-wrap items-center gap-1">
+            <Input
+              aria-label={t('document.mailFindInPreview', 'Find recipient in preview')}
+              placeholder={t('document.mailFindInPreview', 'Find recipient in preview')}
+              value={previewQuery}
+              onChange={(e) => setPreviewQuery(e.target.value)}
+            />
+            <Button size="sm" variant="outline" onClick={findInMergedPreview}>
+              {t('document.mailFind', 'Find')}
+            </Button>
+            <Button size="sm" variant="outline" onClick={runCheck}>
+              {t('document.mailAutoCheck', 'Auto-check for errors')}
+            </Button>
+          </div>
+          {checkReport ? (
+            <div role="status" className="flex flex-col gap-0.5">
+              <span>
+                {checkReport.ok
+                  ? t('document.mailCheckOk', 'Checked {{checked}}: no errors', {
+                      checked: checkReport.checked,
+                    })
+                  : t('document.mailCheckErrors', 'Checked {{checked}}: errors found', {
+                      checked: checkReport.checked,
+                    })}
+              </span>
+              {checkReport.unknownFields.length ? (
+                <span>
+                  {t('document.mailCheckUnknown', 'Unknown fields: {{fields}}', {
+                    fields: checkReport.unknownFields.join(', '),
+                  })}
+                </span>
+              ) : null}
+              {checkReport.issues.map((issue) => (
+                <span key={issue.index}>
+                  {t('document.mailCheckIssue', 'Record {{index}}: {{problems}}', {
+                    index: issue.index + 1,
+                    problems: issue.problems.join(', '),
+                  })}
+                </span>
+              ))}
+            </div>
+          ) : null}
           <MultiStepSummary
             title={t('document.mailSummary', 'Before you merge')}
             rows={[
