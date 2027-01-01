@@ -1,4 +1,4 @@
-# Music library residency — locations model (slice 34) <!-- req:music-residency-0001 -->
+# Music library residency — locations model <!-- req:music-residency-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-residency-0002 -->
 parity state and open clauses live in the owning checklist

@@ -1120,7 +1120,7 @@ Built 2026-12-27 (`.agents/requirements/document-sections.md`, engine <!-- req:d
 
 ## 22. File Formats & Round-Trip Fidelity <!-- req:document-0826 -->
 
-> Slice 22 (2026-12-28): format registry + content sniffing + <!-- req:document-0827 -->
+> (2026-12-28): format registry + content sniffing + <!-- req:document-0827 -->
 > compatibility checker + fidelity matrix + txt encodings live
 > (`packages/client/src/lib/document/file-formats.ts`, Formats bar in View menu,
 > contract `.agents/requirements/document-file-formats.md`, unit 17/17).

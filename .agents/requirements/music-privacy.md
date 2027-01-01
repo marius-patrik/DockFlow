@@ -1,4 +1,4 @@
-# Music privacy, safety & legal (slice 26) <!-- req:music-privacy-0001 -->
+# Music privacy, safety & legal <!-- req:music-privacy-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-privacy-0002 -->
 parity state and open clauses live in the owning checklist

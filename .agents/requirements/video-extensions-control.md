@@ -1,4 +1,4 @@
-# Video slice 21 — Extensions, Scripting & Control Interfaces (§25) <!-- req:video-extensions-control-0001 -->
+# Video — Extensions, Scripting & Control Interfaces (§25) <!-- req:video-extensions-control-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:video-extensions-control-0002 -->
 
@@ -107,4 +107,4 @@ remote command normalisation). Smoke additions in
 token refusal at the HTTP handler, extension resolve over a fixture
 feed body at engine level.
 
-Status: built slice 21 (2026-12-27), parity 228 → . <!-- req:video-extensions-control-0027 -->
+Status: built (2026-12-27), parity 228 → . <!-- req:video-extensions-control-0027 -->

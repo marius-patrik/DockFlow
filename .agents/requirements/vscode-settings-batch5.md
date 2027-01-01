@@ -1,4 +1,4 @@
-# VS Code parity next21 — settings batch 5 (§28) + colour batch 6 (§29) <!-- req:vscode-settings-batch5-0001 -->
+# VS Code parity — settings (§28) + colour (§29) <!-- req:vscode-settings-batch5-0001 -->
 
 Preserved contract detail (former plan: vscode-settings-batch5.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:vscode-settings-batch5-0002 -->
 

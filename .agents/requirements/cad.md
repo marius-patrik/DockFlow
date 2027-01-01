@@ -1,9 +1,10 @@
 # CAD — panel requirements <!-- req:cad-0001 -->
 
 Status: partial (PRD §5.17). Panel id `cad`, component <!-- req:cad-0002 -->
-`plugins/cad/components/CadPanel.tsx`. Fusion 360 parity 627/749 in
-[`fusion360.md`](fusion360.md);
-parity work is deferred behind the client-working freeze.
+`plugins/cad/components/CadPanel.tsx`. The Fusion 360 parity
+checklist is [`fusion360.md`](fusion360.md); counts derive from
+`bun .dev/scripts/parity-count.ts`. Parity work is deferred behind
+the client-working freeze.
 
 ## Purpose <!-- req:cad-0003 -->
 

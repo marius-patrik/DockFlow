@@ -94,4 +94,4 @@ Unit tests `.dev/tests/unit/sheet-structure.test.ts` (insert/delete <!-- req:she
 rows/columns/cells with formula, defined-name, merge, CF/DV and
 AutoFilter rewriting; `#REF!` cases; clear modes; AutoFit; hide;
 sheet insert/delete/rename/move/copy/tab-colour/visibility guards);
-`.dev/scripts/sheet-smoke.ts` slice-10 checks; i18n parity.
+`.dev/scripts/sheet-smoke.ts` checks; i18n parity.

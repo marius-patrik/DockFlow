@@ -320,7 +320,7 @@ passes, and the checklist box flips at that point.
   WebGPU features light up per-browser capability detection with
   identical scene results.
 - **Latency gate:** T1 prediction keeps sculpt/modal modelling at <!-- req:blender-editor-0065 -->
-  frame rate over the tunnel; measured RTT from the slice-0 spike
+  frame rate over the tunnel; measured RTT from the spike
   sets the T2 coalescing rate and the prediction horizon.
 - **FBX gate:** FBX fidelity is bounded by the chosen library <!-- req:blender-editor-0066 -->
   (§8 D7); the mapping table in the slice that lands it states
@@ -331,7 +331,7 @@ passes, and the checklist box flips at that point.
 
 Each decision from the umbrella plan is dispositioned as settled <!-- req:blender-editor-0068 -->
 (chosen option named), still open (options and recommendation
-carried in issue #283), or superseded. The maintainer's slice-2
+carried in issue #283), or superseded. The maintainer's
 pick — three.js WebGPU + manifold-3d + Rapier + headless Cycles —
 is the settled record for D1–D4. The custom TypeScript engines
 implemented since are the current state, not a supersession of

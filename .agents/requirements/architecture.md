@@ -10,9 +10,8 @@ current same-change.
   `https://host.example.ts.net:8443` (Tailscale Serve to desktop
   `127.0.0.1:5173`), auto-updating to `origin/dev`; agents stay on the
   VM and the VM serving stack is stopped/disabled. Self-hosting is the
-  target and the server runs anywhere. Desktop verified signed-in
-  24/24 panels, console clean (2026-12-29); CI green; `dev` is
-  direct-push, `main` promotion-only.
+  target and the server runs anywhere. `dev` is direct-push, `main`
+  promotion-only.
 - Titlebar layout: host selector in the account menu; location <!-- req:architecture-0005 -->
   selector + chevron are part of the omnibar in the titlebar after the
   separator, then the global toolbar. Apps use the global toolbar

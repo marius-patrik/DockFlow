@@ -1,8 +1,8 @@
-# KiCad PCB canvas & navigation (slice 44) <!-- req:kicad-board-canvas-0001 -->
+# KiCad PCB canvas & navigation <!-- req:kicad-board-canvas-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [kicad.md](kicad.md) §5. <!-- req:kicad-board-canvas-0002 -->
 
-Contract: slice 40's navigation engine (`board-navigation.ts`) gets its <!-- req:kicad-board-canvas-0003 -->
+Contract: 's navigation engine (`board-navigation.ts`) gets its <!-- req:kicad-board-canvas-0003 -->
 canvas consumers in `BoardEditor`, closing the gesture/visibility
 remainders of parity §5 "PCB canvas and navigation".
 
@@ -29,7 +29,7 @@ remainders of parity §5 "PCB canvas and navigation".
 
 Verification: `.dev/tests/unit/kicad-board-canvas.test.ts` (anchored-zoom <!-- req:kicad-board-canvas-0009 -->
 invariant, flip round-trip, layer cycling/pair, box mode) plus the
-slice-40 navigation suite; parity §5 rows updated with evidence.
+navigation suite; parity §5 rows updated with evidence.
 
 ## Preserved contract detail (former plan: kicad-board-canvas.md; disposition: preserved) <!-- req:kicad-board-canvas-0010 -->
 

@@ -1,6 +1,6 @@
 # DB programme — PostgreSQL + Drizzle checklist <!-- req:database-0001 -->
 
-> **Status (2026-12-29): parity deferred.** Freeze until the TODO issues are zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. GitHub issues are canonical for sequencing. A box flips only when implemented + verified. <!-- req:database-0002 -->
+> **Status: parity deferred.** Freeze until the TODO issues are zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. GitHub issues are canonical for sequencing. A box flips only when implemented + verified. <!-- req:database-0002 -->
 
 > **Done = every box below checked + verified.** Each item is implemented <!-- req:database-0003 -->
 > in the schema/server/ops code and verified against a real PostgreSQL
@@ -8,64 +8,40 @@
 > present as a type or a comment.
 >
 > **Source:** deep-research report *Database Design for a Large Multi-User
-> Desktop-Style Web App* (2026-12-27, PostgreSQL + Drizzle, Bun/TypeScript;
+> Desktop-Style Web App* (PostgreSQL + Drizzle, Bun/TypeScript;
 > index-only confidence — re-verify exact Drizzle/Bun API names against the
-> installed versions before implementing §5/§. Section numbers
+> installed versions before implementing a section. Section numbers
 > below mirror the report's §1–§23 so every research item maps to a box.
->
-> **Audit basis (2026-12-28, `dev` @ `ebd8889e`):** `packages/client/src/db/*.ts`
-> (46 tables), , `drizzle.config.ts`, `package.json`
-> scripts, `packages/server/src/settings.ts`, `packages/server/src/bounded-json.ts`,
-> `packages/server/src/database/internal-tables.ts`, `packages/server/src/mcp/`,
-> `.dev/ops/ensure-stack.sh`, `.dev/scripts/db-embedded.ts`. Checked = verified in
-> that code; partial implementations stay open with the gap named.
+> Checked = verified in the schema/server/ops code; partial
+> implementations stay open with the gap named.
 >
 > **Update boxes as landed:** flip `- [ ]` to `- [x]` in the same change
-> that lands + verifies the item, with the verification method/date.
+> that lands + verifies the item, naming the verification method.
 
-## Schema inventory at audit (2026-12-28 snapshot; superseded counts above) <!-- req:database-0004 -->
+## Schema inventory <!-- req:database-0004 -->
 
-46 tables: auth `user/session/account/verification`; shell <!-- req:database-0005 -->
-`layouts/user_settings`; documents `document_states/pdf_annotations`;
-creators `diagrams/illustrator_documents/presentations/sheet_workbooks/
-blender_scenes/cad_designs`; chat `conversations/chat_messages`; music
-14 tables (`music_tracks` … `music_reports`); video
-`video_library_items/video_playlists/video_bookmarks`; browser
-`browser_history/browser_bookmarks/browser_downloads/browser_sessions`;
-`clipboard_items`; keychain `keychain_vaults/keychain_items`;
-`github_connections`; `db_connections`; `ssh_hosts/user_active_host`.
-Shape: 33 `serial` PKs, 27 `jsonb` columns, 71 of 83 `timestamp` columns
-`timestamptz` (the 12 zone-less ones are all Better Auth tables), 54 FKs
-(53 `ON DELETE CASCADE`, 1 `SET NULL`), 16 indexes + 4 unique indexes,
-0 `CHECK` constraints, 0 `workspace_id` columns, no `packages/server/src/db/migrations/` migrations
-directory, driver `drizzle-orm/node-postgres` + `pg` Pool
-(`drizzle-orm ^0.45.4`, `drizzle-kit ^0.31.11`).
+The schema inventory derives from the table definitions in <!-- req:database-0005 -->
+`packages/server/src/db/tables/` and the checked-in migrations in
+`packages/server/src/db/migrations/`; table, column, index and
+constraint counts are measured from those sources (db-audit and the
+migration gates), never restated here. Checklist counts derive
+from `bun .dev/scripts/parity-count.ts`.
 
-§5 9/2 · §6 5/3 · §7 3/0 · §8 7/0 · §9 10/0 · §10 6/0 · §11 6/0 · <!-- req:database-0249 -->
-§12 3/2 · §13 6/0 · §14 10/0 · §15 6/2 · §16 5/0 · §17 4/0 · §18 6/0 ·
-§19 2/2 · §20 7/0 · §21 5/0 · §22 10/0 · §23 4/8 · §24 10/3. The checked core is
-the single-user foundation plus the wired multi-user layer (workspaces,
-nodes, blobs + quota + GC, audit/outbox/jobs/idempotency, search
-projection, DB tests against real Postgres); the open mass is the
-host-gated contract flips (NOT NULL, tenant uniques/composite FKs, RLS
-policies), subtypes/identity migration, backup/DR, and presigned
-multipart upload.
+The checked core is the single-user foundation plus the wired <!-- req:database-0249 -->
+multi-user layer (workspaces, nodes, blobs + quota + GC,
+audit/outbox/jobs/idempotency, search projection, DB tests against
+real Postgres); the open mass is the host-gated contract flips
+(NOT NULL, tenant uniques/composite FKs, RLS policies),
+subtypes/identity migration, backup/DR, and presigned multipart
+upload.
 
 ## 1. Schema design principles & domain modeling <!-- req:database-0007 -->
 
-> **§1 re-audit 2026-12-29 (dev `4cbc0e0`, PLAN row: DB checklist: <!-- req:database-0008 -->
-> schema design principles, boxes at audit start).** Every
-> open box below was re-checked against the schema/migration code
-> on dev and now names what has landed since the 2026-12-28 audit
-> and the exact remaining gap; stale premises were corrected in
-> place. Two boxes flip on decisions recorded in the box itself
-> (`ltree`/closure, plural-name exception): §1 goes /
-> → . No other box flips: several are
-> foundation-landed but not wired/verified end-to-end against a
-> real PostgreSQL database (the done rule at the top of this
-> file), and each such box says so instead of claiming done.
-> Header counts above are shared with the other DB rows and are
-> updated by the integrator on landing.
+> Every open box below names what has landed and the exact <!-- req:database-0008 -->
+> remaining gap; a box flips only on implemented + verified
+> behaviour against a real PostgreSQL database (the done rule at
+> the top of this file), never on a decision or a partial wiring
+> alone.
 
 - [x] Plain PostgreSQL (never Supabase) + Drizzle as the only app database — embedded cluster, <!-- req:database-0009 -->
 - [x] One shared schema/database for all users (no schema- or db-per-tenant) <!-- req:database-0010 -->
@@ -287,7 +263,7 @@ multipart upload.
 - [x] Scaling ladder order adopted: indexes/queries → pooling → cache/replicas → partition → shard by workspace last <!-- req:database-0180 -->
 - [x] Read replicas for search/analytics/export with read-your-writes paths pinned to primary (or LSN wait) — `getReadDb({ readYourWrites })` routes to `DATABASE_REPLICA_URL` when configured and pins read-your-writes to primary, unit-tested a replica deploys with measured read load <!-- req:database-0181 -->
 - [ ] Write scaling: batched/coalesced doc-update persistence, `COPY` bulk import, unlogged staging, `FOR UPDATE SKIP LOCKED` job queue before any broker — Remaining: the clauses of this row not covered by the implemented part, verified end to end. Implemented part: `FOR UPDATE SKIP LOCKED` job queue landed (`jobs` + claim/settle, no broker); batched bulk-insert writer landed (: bounded sequential chunks with backpressure, wired into backup restore's named-row, conversation-message and keychain-item imports, gate); doc-update coalescing landed (`shouldCoalesceDocUpdate` in `doc-log.ts`: unnamed saves inside the account's `database.docUpdateCoalesceMs` window fold into the latest append, named versions always append, 0 = every save, live-PG proof in); unlogged staging landed (: backup named-row restores at/above the account's `database.bulkImportStagingThreshold` stage through an unlogged temp table in bounded jsonb chunks and land with one `INSERT … SELECT` via `jsonb_populate_recordset`, identifiers validated fail-closed, staging table dropped on every path, live-PG proof in, gate); gated remainder, exactly: `COPY` bulk import needs the `pg-copy-streams` dependency decision (no unilateral dependency picks) or measured import volume past the 2000-row restore cap justifying it <!-- req:database-0182 -->
-- [ ] Shard-readiness preserved by `workspace_id` on every row + composite FKs; cross-workspace features kept narrow and explicit (invariants recorded in database-design.md; enforcement ratchet landed in (`LEGACY_NON_WORKSPACE_TABLES` only-shrinks with stale entries failing, auth/global/`workspaces` exempt, gate); writer inventory + shard-readiness checklist landed (run by `db-audit`: measured 380 writers — 268 workspace-scoped, 80 legacy across all 21 legacy tables, 32 exempt, 3 dynamic sites expanded, 11 joins with 8 cross-shard named, 10 cross-table transactions named, unresolved writer/join/raw-SQL targets fail closed named; `shardReadiness.missing` names the 21 `workspace_id:<table>` blockers + `composite-fk:workspace_id`); gated remainder, exactly: the ratchet empties only via the workspace_id backfill literal `SET NOT NULL` flip at the host zero-null READY gate (PLAN rows 5/20) plus the composite-FK flip; contract tables are shard-ready rows now — `workspace_id NOT NULL` (0038) + tenant RLS shard-key pinning (0039) <!-- req:database-0183 -->
+- [ ] Shard-readiness preserved by `workspace_id` on every row + composite FKs; cross-workspace features kept narrow and explicit (invariants recorded in database-design.md; enforcement ratchet landed in (`LEGACY_NON_WORKSPACE_TABLES` only-shrinks with stale entries failing, auth/global/`workspaces` exempt, gate); writer inventory + shard-readiness checklist landed (run by `db-audit`: measured 380 writers — 268 workspace-scoped, 80 legacy across all 21 legacy tables, 32 exempt, 3 dynamic sites expanded, 11 joins with 8 cross-shard named, 10 cross-table transactions named, unresolved writer/join/raw-SQL targets fail closed named; `shardReadiness.missing` names the 21 `workspace_id:<table>` blockers + `composite-fk:workspace_id`); gated remainder, exactly: the ratchet empties only via the workspace_id backfill literal `SET NOT NULL` flip at the host zero-null READY gate plus the composite-FK flip; contract tables are shard-ready rows now — `workspace_id NOT NULL` (0038) + tenant RLS shard-key pinning (0039) <!-- req:database-0183 -->
 
 ## 20. Testing <!-- req:database-0184 -->
 
@@ -323,14 +299,12 @@ multipart upload.
 
 ## 23. Concrete schema sketch (target tables) <!-- req:database-0209 -->
 
-> **§23 re-audit 2026-12-29 (dev `1af0fe3`, PLAN row 8).** Every box <!-- req:database-0210 -->
-> re-checked against `packages/server/src/db` schema files on dev;
-> landed tables/columns are named, the exact remainder stays in the
-> box, and no box flips: done here means implemented + verified
-> against a real PostgreSQL database (header rule), which this
-> re-audit does not claim. Landed target tables are pinned by
-> `.dev/tests/unit/db-schema-sketch.test.ts` so a rename/removal
-> fails a test instead of silently reopening the sketch.
+> Every box names the landed tables/columns and the exact <!-- req:database-0210 -->
+> remainder; done here means implemented + verified against a real
+> PostgreSQL database (header rule). Landed target tables are
+> pinned by `.dev/tests/unit/db-schema-sketch.test.ts` so a
+> rename/removal fails a test instead of silently reopening the
+> sketch.
 
 - [ ] Identity: `users` UUIDv7 + citext unique email + avatar blob + soft delete; `sessions` hashed token, hard delete — still Better Auth shape (`user`/`session` text ids, plain `email` + `image` text, no `deleted_at`, plain-text `session.token`); remains: the whole box, gated on the Better Auth id/token migration <!-- req:database-0211 -->
 - [x] `api_tokens` per §22 — settled name is `mcp_tokens` (hash + prefix, scopes, expiry, revocation, `last_used_at`, workspace binding + membership death, §22); live-Postgres verification landed in <!-- req:database-0212 -->

@@ -1,4 +1,4 @@
-# Music playlist depth (slice 37) <!-- req:music-playlist-depth-0001 -->
+# Music playlist depth <!-- req:music-playlist-depth-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-playlist-depth-0002 -->
 parity state and open clauses live in the owning checklist
@@ -78,7 +78,7 @@ strings.
 
 ## Honest limits <!-- req:music-playlist-depth-0031 -->
 
-The sharing link is the slice-17 share system; the visibility flag <!-- req:music-playlist-depth-0032 -->
+The sharing link is the share system; the visibility flag <!-- req:music-playlist-depth-0032 -->
 here governs listing, link creation remains in Share & social.
 Collaborator track adds reference the owner's library ids; a
 collaborator's own tracks are matched by title/artist when present
