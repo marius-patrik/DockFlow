@@ -98,8 +98,7 @@ if (import.meta.main) {
     .map((issue) => {
       const labels = issue.labels.map((label) => label.name);
       const priority = labels.find((label) => label.startsWith('priority/'));
-      const blocked =
-        labels.includes('Draft') || labels.includes('needs-maintainer-approval');
+      const blocked = labels.includes('Draft') || labels.includes('needs-maintainer-approval');
       return {
         number: issue.number,
         title: issue.title,
