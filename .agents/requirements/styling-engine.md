@@ -481,7 +481,8 @@ parameter values. Every row must be a Dockflow parameter:
   slide/none, theme-managed, stamped html data attrs; keyframes in
   index.css over `--motion-enter-scale/-offset`; dock reveal keeps
   `--motion-duration-dock`/`--motion-ease-dock`)
-- [x] Dock easing var (`--motion-ease-dock`); neighbour falloff curve open <!-- req:styling-engine-0158 -->
+- [x] Dock easing var (`--motion-ease-dock`) <!-- req:styling-engine-0158 -->
+- [ ] Dock easing var (`--motion-ease-dock`); neighbour falloff curve open: remaining part — Remaining: neighbour falloff curve open <!-- req:styling-engine-0395 -->
 - [x] Dock bounce/attention animation + setting <!-- req:styling-engine-0159 -->
   (`general.pinnedDockAttention` none/bounce/pulse on launch from the
   floating dock, `--motion-duration-attention`/`--dock-attention-height`

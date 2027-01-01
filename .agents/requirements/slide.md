@@ -353,7 +353,8 @@ pdf-lib. No other dependency decision is recorded in the plan.
 
 ### 2.4 Paragraph <!-- req:slide-0122 -->
 
-- [x] Bullets: on/off, bullet gallery, custom bullet character/picture, colour, size, indent (slide-paragraph unit + slide-smoke); picture bullet canvas-only, PPTX buBlip open <!-- req:slide-0123 -->
+- [x] Bullets: on/off, bullet gallery, custom bullet character/picture, colour, size, indent (slide-paragraph unit + slide-smoke) <!-- req:slide-0123 -->
+- [ ] Bullets: on/off, bullet gallery, custom bullet character/picture, colour, size, indent (slide-paragraph unit + slide-smoke); picture bullet canvas-only, PPTX buBlip open: remaining part — Remaining: picture bullet canvas-only, PPTX buBlip open <!-- req:slide-0702 -->
 - [x] Numbering: on/off, numbering styles, start at, custom format (slide-paragraph unit + slide-smoke); custom format canvas-only, PPTX carries style/start <!-- req:slide-0124 -->
 - [x] Multilevel list promotion/demotion (Tab/Shift+Tab, Alt+Shift+arrows) (slide-paragraph unit + slide-smoke) <!-- req:slide-0125 -->
 - [x] Decrease/increase list level (slide-paragraph unit + slide-smoke) <!-- req:slide-0126 -->
@@ -405,7 +406,8 @@ pdf-lib. No other dependency decision is recorded in the plan.
 - [x] Table: insert via grid picker (rows × columns preview) (10×8 hover grid picker, slide-insert unit + slide-smoke) <!-- req:slide-0165 -->
 - [x] Table: Insert Table dialog (exact rows/columns) (exact rows/columns inputs) <!-- req:slide-0166 -->
 - [x] Table: Draw Table (freeform grid drawing, eraser) (drag border + divider clicks + eraser, unequal geometry PPTX round-trip) <!-- req:slide-0167 -->
-- [x] Table: Excel spreadsheet embed (insert/edit embedded workbook) (embedded sheet with formula evaluation; PPTX writes computed table, OLE container open) <!-- req:slide-0168 -->
+- [x] Table: Excel spreadsheet embed (insert/edit embedded workbook) (embedded sheet with formula evaluation) <!-- req:slide-0168 -->
+- [ ] Table: Excel spreadsheet embed (insert/edit embedded workbook) (embedded sheet with formula evaluation; PPTX writes computed table, OLE container open): remaining part — Remaining: PPTX writes computed table, OLE container open <!-- req:slide-0703 -->
 - [x] Pictures: from device (all common image formats, multi-select) (multi-select, aspect fit + cascade) <!-- req:slide-0169 -->
 - [x] Pictures: stock images library (search, categories, licence-safe) (built-in generated licence-safe catalogue, search + categories) <!-- req:slide-0170 -->
 - [x] Pictures: online pictures search (Bing, Creative Commons filter) (Openverse Creative Commons server search; Bing needs-key stated in-app) <!-- req:slide-0171 -->
@@ -501,7 +503,8 @@ pdf-lib. No other dependency decision is recorded in the plan.
 - [x] Slide Size: presets (A4, Letter, banner, overhead, 35mm, custom shows sizes) (12 presets) <!-- req:slide-0247 -->
 - [x] Format Background pane: solid fill (colour, transparency) <!-- req:slide-0248 -->
 - [x] Format Background: gradient fill (stops, type, direction, angle) <!-- req:slide-0249 -->
-- [x] Format Background: picture/texture fill (file, clipboard, texture, tiling offsets/scale, alignment) (file + named textures; clipboard paste open) <!-- req:slide-0250 -->
+- [x] Format Background: picture/texture fill (file, clipboard, texture, tiling offsets/scale, alignment) (file + named textures) <!-- req:slide-0250 -->
+- [ ] Format Background: picture/texture fill (file, clipboard, texture, tiling offsets/scale, alignment) (file + named textures; clipboard paste open): remaining part — Remaining: clipboard paste open <!-- req:slide-0704 -->
 - [x] Format Background: pattern fill (pattern, foreground/background) <!-- req:slide-0251 -->
 - [x] Hide background graphics toggle (per slide) (backgroundGraphic shapes) <!-- req:slide-0252 -->
 - [x] Apply background to all slides (slide-smoke) <!-- req:slide-0253 -->

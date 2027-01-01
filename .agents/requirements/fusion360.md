@@ -405,7 +405,8 @@
 - [x] Replace face with surface/plane <!-- req:fusion360-0322 -->
 - [ ] Delete face with heal (patch gap) — heal resolution engine `cad.dressUp.deleteFaceHeal`: extend neighbours to triple-plane intersections (chamfer triangle restores the corner point) or patch the boundary loop (planar/faceted fan, g1 tangent deviations), auto falls back with named reason, refusals named; kernel patch application + viewport face picking pending <!-- req:fusion360-0323 -->
 - [x] Split face by sketch/curve/plane <!-- req:fusion360-0324 -->
-- [x] Split body by plane, keep both sides option (face/sketch split open) <!-- req:fusion360-0325 -->
+- [x] Split body by plane, keep both sides option <!-- req:fusion360-0325 -->
+- [ ] Split body by plane, keep both sides option (face/sketch split open): remaining part — Remaining: face/sketch split open <!-- req:fusion360-0821 -->
 - [x] Combine: join, cut, intersect between bodies, keep-tool option — primitive tool body, keepTool compound <!-- req:fusion360-0326 -->
 - [ ] Combine: join, cut, intersect between bodies, keep-tool option: remaining part — Remaining: named second body pending multi-body <!-- req:fusion360-0805 -->
 - [ ] Boundary fill: enclosed volumes from surfaces/planes become solid (stitch closes a shell into a solid; planar-boundary engine `cad/boundary-fill.ts` + `cad.surface.boundaryFill*`: exact convex cell volume/centroid/faces, void subtraction, per-cell selection, overlap/redundancy/unbounded diagnostics, unit tests; curved surface boundaries + timeline feature pending) <!-- req:fusion360-0327 -->

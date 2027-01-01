@@ -14,6 +14,16 @@ describe('requirements checkbox state', () => {
     expect(stateFindings('x.md', next)).toEqual([]);
   });
 
+  test('checked row with a bare-open remainder clause splits (sheet shorthand)', () => {
+    const text = '- [x] Cut cells/objects (sheet.cut moves range; objects open)\n';
+    const next = reconcileChecklist(text);
+    expect(next).toContain('- [x] Cut cells/objects (sheet.cut moves range)');
+    expect(next).toContain(': remaining part — Remaining: objects open');
+    expect(stateFindings('sheet.md', next)).toEqual([]);
+    const nouns = '- [x] Registration is open; restore on panel open (quick-open) search\n';
+    expect(stateFindings('x.md', nouns)).toEqual([]);
+  });
+
   test('open partial row names what remains and what is implemented', () => {
     const text = '- [ ] Curve add — partial slice 7: presets live; handle dragging remains\n';
     const next = reconcileChecklist(text);

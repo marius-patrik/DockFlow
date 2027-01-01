@@ -272,8 +272,9 @@ preserved), and no profile gets a special case.
   string with English fallback listed in the install report, empty
   strings treated as missing); provenance (publisher + version +
   licence) shown before install, signature/hash recorded per account.
-  File/URL install is the baseline and works offline; a
-  gallery/marketplace is a later decision (§8.3, open).
+  File/URL install is the baseline and works offline.
+- [ ] Language-pack gallery/marketplace — Remaining: decide and build <!-- req:i18n-help-0059 -->
+  the gallery/marketplace (§8.3); file/URL install is the baseline.
 - [ ] Importing an official/community VS Code language pack: a <!-- req:i18n-help-0050 -->
   `vscode-language-pack-cs` `.vsix` installs as-is; its `vscode`
   file feeds the semantic-equivalence map (maintained

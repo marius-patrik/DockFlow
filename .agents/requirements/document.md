@@ -810,7 +810,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [x] FILESIZE — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0577 -->
 - [x] FILLIN (prompt with default) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: answers from context, update-all uses defaults) <!-- req:document-0578 -->
 - [ ] FILLIN (prompt with default): remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0935 -->
-- [x] FORMCHECKBOX / FORMDROPDOWN / FORMTEXT (legacy form fields + options dialogs) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested; implemented subset: state renders, protection interplay open) <!-- req:document-0579 -->
+- [x] FORMCHECKBOX / FORMDROPDOWN / FORMTEXT (legacy form fields + options dialogs) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0579 -->
 - [ ] FORMCHECKBOX / FORMDROPDOWN / FORMTEXT (legacy form fields + options dialogs): remaining part — Remaining: the full behaviour beyond the implemented subset <!-- req:document-0936 -->
 - [x] FORMULA (= expression, table formulas §14) — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0580 -->
 - [x] GREETINGLINE — Fields -27 (Fields bar, `document.fields.*` auto-MCP, unit-tested) <!-- req:document-0581 -->
@@ -880,8 +880,10 @@ Built 2026-12-27 (`.agents/requirements/document-sections.md`, engine <!-- req:d
 - [x] Header/footer areas: primary, first-page, even-page per section <!-- req:document-0629 -->
 - [x] Link to Previous toggle per header/footer; unlink copies content <!-- req:document-0630 -->
 - [x] Different first page; different odd/even pages <!-- req:document-0631 -->
-- [x] Header/footer distance from edge; header/footer tab stops (center/right) — zones are left/centre/right; free tab-stop positions open <!-- req:document-0632 -->
-- [x] Header/footer content: text, fields, tables, pictures, shapes, page numbers — text + field tokens + page numbers; tables/pictures/shapes in headers open <!-- req:document-0633 -->
+- [x] Header/footer distance from edge; header/footer tab stops (center/right) — zones are left/centre/right <!-- req:document-0632 -->
+- [ ] Header/footer distance from edge; header/footer tab stops (center/right): remaining part — Remaining: free tab-stop positions open <!-- req:document-0957 -->
+- [x] Header/footer content: text, fields, tables, pictures, shapes, page numbers — text + field tokens + page numbers <!-- req:document-0633 -->
+- [ ] Header/footer content: text, fields, tables, pictures, shapes, page numbers: remaining part — Remaining: tables/pictures/shapes in headers open <!-- req:document-0958 -->
 - [ ] Close header/footer; double-click header/footer to edit <!-- req:document-0634 -->
 - [ ] Show document text while editing header/footer toggle <!-- req:document-0635 -->
 - [x] Page numbering restart/continue per section; format per section <!-- req:document-0636 -->
@@ -890,7 +892,8 @@ Built 2026-12-27 (`.agents/requirements/document-sections.md`, engine <!-- req:d
 - [ ] Continuous section column balancing: remaining part — Remaining: live editor reflow verification from measured block heights. <!-- req:document-0955 -->
 - [ ] Footnote/endnote placement per section (end of section) — placement modelled in section properties; rendering open <!-- req:document-0639 -->
 - [x] Section properties round-trip in docx (sectPr) <!-- req:document-0640 -->
-- [x] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove — engine + procedures; in-editor placeholder rendering open <!-- req:document-0641 -->
+- [x] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove — engine + procedures <!-- req:document-0641 -->
+- [ ] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove: remaining part — Remaining: in-editor placeholder rendering open <!-- req:document-0959 -->
 - [x] Subdocument path/link updates <!-- req:document-0642 -->
 
 ## 13. Styles & Style Sets <!-- req:document-0643 -->

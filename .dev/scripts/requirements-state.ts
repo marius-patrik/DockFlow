@@ -66,6 +66,11 @@ const REMAINDER_PATTERNS: RegExp[] = [
   /\bguidance-only\b/i,
   /\bnot (implemented|wired|supported|faked)\b/i,
   /\bTODO\b/,
+  // Sheet/slide shorthand: "(sheet.cut moves range; objects open)" —
+  // a parenthetical clause ending in bare "open" names the unbuilt
+  // part of a checked row (issue #1773 sheet checked-open rows).
+  /(?:^|;)\s*[^;()]*\bopen\s*(?:\)|$)/i,
+  /\([^()]*\bopen\)/i,
 ];
 
 /** Noun uses that are behaviour, not hedges: "partial index", "pending review". */
@@ -100,6 +105,11 @@ function stripNounUses(text: string): string {
       .replace(/\bno raw [^.;]*?\bremains\b/gi, '')
       // "opens a follow-up issue" is behaviour, not deferred work.
       .replace(/\bfollow-up issue\b/gi, '')
+      // "on panel open" / "advanced open" name a moment/section.
+      .replace(/\bon panel open\b/gi, '')
+      .replace(/\bon open\b/gi, '')
+      .replace(/\bquick-open\b/gi, '')
+      .replace(/\badvanced open\b/gi, '')
   );
 }
 
