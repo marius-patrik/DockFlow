@@ -641,11 +641,38 @@ try {
           .catch(() => [] as (string | null)[]);
         console.log(`client-smoke: fixture row absent; explorer rows=${JSON.stringify(rows)}`);
       }
-      if (assertExercised('fixture-prefetch', (await fixtureRow.count().catch(() => 0)) > 0)) {
-        const fixtureHovered = await fixtureRow
-          .hover({ timeout: 5_000 })
-          .then(() => true)
+      // Explorer rows are virtualized and re-render under the tour;
+      // a plain hover can time out on actionability even though the
+      // row is listed. Scroll, force-hover, then dispatch the same
+      // mouseover React's intent-prefetch handler listens for — the
+      // assert still requires a hover to have been exercised.
+      const hoverRow = async (row: typeof fixtureRow) => {
+        if (
+          await row
+            .hover({ timeout: 5_000 })
+            .then(() => true)
+            .catch(() => false)
+        )
+          return true;
+        await row.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => undefined);
+        if (
+          await row
+            .hover({ timeout: 5_000, force: true })
+            .then(() => true)
+            .catch(() => false)
+        )
+          return true;
+        return row
+          .evaluate((el: HTMLElement) => {
+            el.scrollIntoView({ block: 'center' });
+            for (const type of ['mouseover', 'mouseenter', 'mousemove'])
+              el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }));
+            return true;
+          })
           .catch(() => false);
+      };
+      if (assertExercised('fixture-prefetch', (await fixtureRow.count().catch(() => 0)) > 0)) {
+        const fixtureHovered = await hoverRow(fixtureRow);
         assertExercised('fixture-prefetch fixture row hovered', fixtureHovered);
         await page.waitForTimeout(400);
         // Ensure expanded, never blind-toggle: the panel tour clicks
@@ -695,10 +722,7 @@ try {
         );
         if ((await secretRow.count().catch(() => 0)) > 0)
           block('panel', 'secret-named fixture file is listed in Explorer');
-        const binaryHovered = await binaryRow
-          .hover({ timeout: 5_000 })
-          .then(() => true)
-          .catch(() => false);
+        const binaryHovered = await hoverRow(binaryRow);
         assertExercised('fixture-prefetch binary row hovered', binaryHovered);
         await page.waitForTimeout(600);
         await settle();
@@ -815,11 +839,28 @@ try {
         };
         const savesBefore = seenCount('layouts.save');
         const savesBefore2 = seenCount2('layouts.save');
-        await Promise.all([switchPanel(page, 'Explorer'), switchPanel(page2, 'Terminal')]);
-        await page.waitForTimeout(2_000);
-        await Promise.all([switchPanel(page, 'Source Control'), switchPanel(page2, 'Explorer')]);
-        await settle();
-        await page2.waitForTimeout(1_500);
+        // A switch to the already-active panel (or a sidebar toggle)
+        // persists nothing, and which panel each context starts on
+        // depends on the tour. Cycle both contexts through distinct
+        // panels, bounded, until layouts.save has fired in both —
+        // the asserts below still require a save in each context.
+        const cycle: Array<[string, string]> = [
+          ['Explorer', 'Terminal'],
+          ['Source Control', 'Explorer'],
+          ['Terminal', 'Source Control'],
+          ['Explorer', 'Terminal'],
+        ];
+        for (const [first, secondPanel] of cycle) {
+          await Promise.all([switchPanel(page, first), switchPanel(page2, secondPanel)]);
+          await page.waitForTimeout(2_000);
+          await settle();
+          await page2.waitForTimeout(1_500);
+          if (
+            seenCount('layouts.save') - savesBefore >= 1 &&
+            seenCount2('layouts.save') - savesBefore2 >= 1
+          )
+            break;
+        }
         console.log(
           `client-smoke: layout-concurrency layouts.save first=${seenCount('layouts.save') - savesBefore} ` +
             `second=${seenCount2('layouts.save') - savesBefore2}`,
