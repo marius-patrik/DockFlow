@@ -46,7 +46,7 @@ export function checkVersionManifests(root: string): VersionManifestCheck {
   const lockFile = path.join(root, 'bun.lock');
   if (existsSync(lockFile)) {
     const lockVersions = lockWorkspaceVersions(readFileSync(lockFile, 'utf8'));
-    const workspaceManifests = workspaceManifestPaths(Object.keys(versions));
+    const workspaceManifests = workspaceManifestPaths(root, Object.keys(versions));
     if (lockVersions.length !== workspaceManifests.length) {
       problems.push(lockCountProblem(lockVersions.length, workspaceManifests.length));
     }
