@@ -205,8 +205,9 @@ describe('macOS signing gate (issue #1944)', () => {
     const partial = appleSigningStatus(Object.fromEntries([['APPLE_CERTIFICATE', 'x']]));
     expect(partial.configured).toBe(false);
     expect(partial.absent).toBe(false);
-    expect(partial.missing).not.toContain('APPLE_CERTIFICATE');
-    expect(partial.missing).toContain('APPLE_TEAM_ID');
+    expect(partial.missing).toEqual(
+      APPLE_SIGNING_SECRETS.filter((name) => name !== 'APPLE_CERTIFICATE'),
+    );
     expect(appleSigningStatus(full)).toEqual({ configured: true, absent: false, missing: [] });
     // Empty string is absent, never a signing identity.
     expect(
@@ -263,7 +264,7 @@ describe('macOS signing gate (issue #1944)', () => {
     });
     expect(withheld).toContain('No macOS client asset is published');
     expect(withheld).toContain('APPLE_CERTIFICATE');
-    expect(withheld).not.toContain('right-click');
+    expect(withheld).toContain('- macOS: no client asset in this release');
     const signed = buildReleaseNotes({
       ...base,
       assets: [{ name: 'dockflow-client-v7952-dev-macos-arm64.dmg', bytes: 1 }],
