@@ -19,6 +19,10 @@ name: CI failure comment
   workflow_run:
     workflows: [CI, Up to date]
     types: [completed]
+    # Upstream head branch: dev/main completions are push runs,
+    # whose job below always skips (PR runs only). Filtering here
+    # stops the run being created at all (issue #1956).
+    branches-ignore: [dev, main]
 
 permissions:
   actions: read

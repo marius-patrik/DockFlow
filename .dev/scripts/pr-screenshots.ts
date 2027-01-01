@@ -607,7 +607,7 @@ async function postToPr(input: {
   captured: CapturedSurface[];
   omitted: string[];
 }): Promise<void> {
-  const replaced = await uploadCaptures({ ...input, label: `PR #${input.pr}` });
+  await uploadCaptures({ ...input, label: `PR #${input.pr}` });
   const runUrl =
     process.env.GITHUB_SERVER_URL && process.env.GITHUB_RUN_ID
       ? `${process.env.GITHUB_SERVER_URL}/${input.repo}/actions/runs/${process.env.GITHUB_RUN_ID}`
@@ -641,37 +641,13 @@ async function postToPr(input: {
     if (posted.code !== 0) throw new Error('PR comment post failed');
     console.log(`pr-screenshots: posted PR #${input.pr} comment`);
   }
-  // The canonical-screenshot commit above was made with the
-  // workflow token, whose pushes trigger no workflows: dispatch
-  // CI and Up-to-date on the PR branch so the exact new head
-  // carries its required checks instead of stale ones.
-  if (replaced > 0) {
-    for (const workflow of ['ci.yml', 'up-to-date.yml']) {
-      const dispatched = await gh(
-        [
-          'api',
-          '--method',
-          'POST',
-          `repos/${input.repo}/actions/workflows/${workflow}/dispatches`,
-          '--input',
-          '-',
-        ],
-        JSON.stringify({ ref: input.branch }),
-      );
-      if (dispatched.code !== 0) {
-        // ci.yml dispatch is load-bearing (exact-head checks);
-        // up-to-date only gains workflow_dispatch once this
-        // mechanism is on dev, so its failure is named, not fatal.
-        if (workflow === 'ci.yml')
-          throw new Error(`dispatch ${workflow} on ${input.branch} failed`);
-        console.error(
-          `pr-screenshots: dispatch ${workflow} on ${input.branch} failed (named, non-fatal until on dev)`,
-        );
-        continue;
-      }
-      console.log(`pr-screenshots: dispatched ${workflow} on ${input.branch}`);
-    }
-  }
+  // No CI/Up-to-date dispatch here: the canonical-screenshot
+  // commit fires pull_request synchronize, which already runs
+  // both on the exact new head. Dispatching as well created a
+  // duplicate pair per screenshot commit (measured 2027-01-01:
+  // 30/30 dispatched runs had a pull_request twin on the same
+  // head; dispatched CI cancelled, dispatched Up to date failed
+  // on the empty dispatch PR body). See issue #1956.
 }
 
 /** Publish a `dev` landing batch: branch upload + run step summary. */
@@ -713,8 +689,8 @@ if (import.meta.main) {
         .filter(Boolean)
     : gitFiles(base, head);
   const behind = !filesArg && !isAncestor(base, head);
-  // A canonical-screenshot commit re-triggers this workflow via the
-  // dispatched CI/synchronize; planning from the whole PR diff
+  // A canonical-screenshot commit re-triggers this workflow via
+  // pull_request synchronize; planning from the whole PR diff
   // would re-capture the same surfaces, commit differing image
   // bytes, and loop forever, resetting exact-head checks each time.
   const headSubject = Bun.spawnSync(['git', 'log', '-1', '--format=%s', head], {
