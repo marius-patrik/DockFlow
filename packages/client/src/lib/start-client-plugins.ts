@@ -6,13 +6,9 @@ import {
   type PluginEnableState,
   type PluginIndexDiagnostic,
 } from '@dockflow/lib/plugin';
-import { endpointFetch } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-fetch';
-import { endpointUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-url';
-import type { AppRouter } from '@dockflow/server/trpc';
-import { createTRPCClient, httpBatchLink } from '@trpc/client';
+import { createDockflowTrpcClient } from './create-dockflow-trpc-client';
 import { pluginContextHolder } from './plugin-host';
 import { generatedClientPlugins } from './plugins.generated.client';
-import { TRPC_MAX_URL_LENGTH } from './trpc-max-url-length';
 
 export async function startClientPlugins(): Promise<PluginIndexDiagnostic[]> {
   const { authClient } = await import('./auth-client');
@@ -21,19 +17,7 @@ export async function startClientPlugins(): Promise<PluginIndexDiagnostic[]> {
     return null;
   });
   if (!session?.data) return [];
-  const client = createTRPCClient<AppRouter>({
-    links: [
-      httpBatchLink({
-        url: endpointUrl('/api/trpc'),
-        maxURLLength: TRPC_MAX_URL_LENGTH,
-        fetch: (input, init) => {
-          if (!init) return endpointFetch(input);
-          const { signal, ...rest } = init;
-          return endpointFetch(input, { ...rest, ...(signal ? { signal } : {}) });
-        },
-      }),
-    ],
-  });
+  const client = createDockflowTrpcClient();
   let state: PluginEnableState;
   try {
     const presented = await client.plugins.state.query();

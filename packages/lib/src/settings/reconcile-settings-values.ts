@@ -46,7 +46,11 @@ function jsonEqual(a: unknown, b: unknown): boolean {
   try {
     return canonicalJson(a) === canonicalJson(b);
   } catch (error) {
-    ignoreCaughtError('compare settings values', error, 'non-JSON value counts as changed');
+    ignoreCaughtError(
+      'compare settings values as canonical JSON',
+      error,
+      'a non-JSON value (circular structure, BigInt) is never JSON-equal, so it counts as changed and the fresh value wins',
+    );
     return false;
   }
 }
