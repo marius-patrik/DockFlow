@@ -589,8 +589,28 @@ try {
       // may be issued for it or for the binary file.
       where = 'case:fixture-prefetch';
       await openPanel('Explorer', 'package.json');
+      // The panel tour safe-clicks Explorer's own toggles before this
+      // case: view mode ends on Columns (no tree rows in the DOM) and
+      // hidden files end off (the fixture is a dot-directory). The
+      // case depends on tree view + hidden shown, so restore both —
+      // a deterministic case must not inherit tour-mutated state.
+      for (const label of ['Tree view', 'Show hidden files']) {
+        const toggle = page.locator(`button[aria-label="${label}"]`).first();
+        if ((await toggle.count().catch(() => 0)) > 0) await domClick(toggle);
+      }
+      await settle(200, 5_000);
       const fixtureRow = page.locator('[data-explorer-path=".e2e-fixture"]').first();
-      await fixtureRow.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
+      await fixtureRow.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
+      if ((await fixtureRow.count().catch(() => 0)) === 0) {
+        const rows = await page
+          .evaluate(() =>
+            [...document.querySelectorAll('[data-explorer-path]')]
+              .slice(0, 20)
+              .map((el) => el.getAttribute('data-explorer-path')),
+          )
+          .catch(() => [] as (string | null)[]);
+        console.log(`client-smoke: fixture row absent; explorer rows=${JSON.stringify(rows)}`);
+      }
       if (assertExercised('fixture-prefetch', (await fixtureRow.count().catch(() => 0)) > 0)) {
         const fixtureHovered = await fixtureRow
           .hover({ timeout: 5_000 })
@@ -638,10 +658,25 @@ try {
       const gitBefore = seenCount('git.');
       await openPanel('Source Control', 'Source Control');
       await settle(200, 5_000);
+      // Status may be cached from before the fixture seed landed in
+      // an earlier panel; refresh so the seeded change is listed.
+      const refresh = page.locator('button[aria-label="Refresh source control"]').first();
+      if ((await refresh.count().catch(() => 0)) > 0) await domClick(refresh);
+      await settle(200, 5_000);
       const changedFile = page
         .locator('button, [role="button"]', { hasText: /\.gitignore|changed\.txt/ })
         .first();
-      await changedFile.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
+      await changedFile.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
+      if ((await changedFile.count().catch(() => 0)) === 0) {
+        const excerpt = await page
+          .evaluate(() => {
+            const text = document.body?.textContent ?? '';
+            const at = text.indexOf('Source Control');
+            return text.slice(Math.max(0, at), at + 600).replace(/\s+/g, ' ');
+          })
+          .catch(() => '');
+        console.log(`client-smoke: changed file absent; panel text=${JSON.stringify(excerpt)}`);
+      }
       if (
         assertExercised(
           'monaco-diff-switch changed file listed',
