@@ -1008,6 +1008,11 @@ describe('legacy format registry and document flow', () => {
           rawPath,
           '-frames:v',
           '1',
+          // Raw RGB is full-range; say so explicitly, otherwise
+          // some ffmpeg builds convert to 10-bit GBR as limited
+          // range and the cross-decode value shifts.
+          '-color_range',
+          'pc',
           '-pix_fmt',
           pixFmt,
           path,
@@ -1022,9 +1027,21 @@ describe('legacy format registry and document flow', () => {
 
   test('ffmpeg-written DPX decodes here', async () => {
     await withLegacyCrossDir(async (_dir, generate) => {
-      const dpx = decodeDpx(await generate('ours.dpx', 'gbrp10le'));
-      expect(dpx.data[0]).toBeGreaterThan(110);
-      expect(dpx.data[0]).toBeLessThan(145);
+      const bytes = await generate('ours.dpx', 'gbrp10le');
+      const dpx = decodeDpx(bytes);
+      // ffmpeg <= 8.0 tags DPX transfer=2 (linear), so the
+      // decoder converts 128/255 linear to ~188 sRGB; newer
+      // builds tag transfer=4 (unspecified video) and the value
+      // stays ~128. Assert the exact leg the header declares.
+      const transfer = bytes[801];
+      const detail = `transfer ${transfer} first pixel ${[...dpx.data.slice(0, 4)]}`;
+      if (transfer === 2) {
+        expect(dpx.data[0], detail).toBeGreaterThan(180);
+        expect(dpx.data[0], detail).toBeLessThan(196);
+      } else {
+        expect(dpx.data[0], detail).toBeGreaterThan(110);
+        expect(dpx.data[0], detail).toBeLessThan(145);
+      }
     });
   }, 60_000);
 

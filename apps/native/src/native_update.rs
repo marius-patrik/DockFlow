@@ -138,9 +138,7 @@ mod tests {
     fn stable_channel_reads_the_stable_manifest() {
         assert_eq!(
             endpoint_for_channel("stable"),
-            Some(
-                "https://github.com/marius-patrik/DockFlow/releases/download/updater/latest.json"
-            )
+            Some("https://github.com/marius-patrik/DockFlow/releases/download/updater/latest.json")
         );
     }
 

@@ -1,3 +1,4 @@
+/// <reference path="./untyped-packages.d.ts" />
 /**
  * KiCad zone procedures (slice 24): zone settings, manager ordering,
  * Clipper2-backed refill (all/selected), keepout violations, zone DRC,

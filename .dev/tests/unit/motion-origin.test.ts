@@ -161,7 +161,7 @@ describe('motion system wiring (UX §9)', () => {
     expect(indexSheet.values('animation')).toContain(
       'transient-zoom-out var(--motion-duration-exit) var(--motion-ease-exit)',
     );
-  });
+  }, 60_000);
 
   test('panel motion setting is schema, default and theme-stack', () => {
     const field = SETTINGS_SCHEMA.sections

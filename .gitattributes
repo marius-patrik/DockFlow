@@ -1,5 +1,0 @@
-# LF everywhere (Windows desktop runner + checkout): text files are
-# stored and checked out with LF so Format/Biome verdicts cannot
-# differ by platform. PowerShell scripts are the one CRLF exception.
-* text=auto eol=lf
-*.ps1 text eol=crlf

@@ -1,3 +1,4 @@
+/// <reference path="./untyped-packages.d.ts" />
 import {
   editShaperShape,
   expandLivePaint,

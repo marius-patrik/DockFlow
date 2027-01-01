@@ -642,7 +642,7 @@ export function typecheckShards(
       'packages/client/src/App.tsx',
       'packages/client/src/index.tsx',
       'packages/client/src/rsbuild-env.d.ts',
-      'packages/client/src/untyped-packages.d.ts',
+      'packages/server/src/untyped-packages.d.ts',
     ];
   }
   shards.scripts = ['.dev/scripts'];

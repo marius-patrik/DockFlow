@@ -144,7 +144,7 @@ export const FULL_INCLUDE = [
  * without them fails TS7016 — measured). */
 export const AMBIENT = [
   'packages/client/src/rsbuild-env.d.ts',
-  'packages/client/src/untyped-packages.d.ts',
+  'packages/server/src/untyped-packages.d.ts',
 ];
 
 if (import.meta.main) await main();

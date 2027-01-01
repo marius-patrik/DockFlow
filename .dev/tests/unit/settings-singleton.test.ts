@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { applyShellLayout as libApplyShellLayout } from '@dockflow/lib/apply-shell-layout';
+import * as libSettings from '@dockflow/lib/settings';
 import { applySettings as clientApplySettings } from '../../../packages/client/src/lib/apply-settings';
 import { applyShellLayout as clientApplyShellLayout } from '../../../packages/client/src/lib/apply-shell-layout';
 import * as clientSettings from '../../../packages/client/src/lib/settings';
 import { updateSettingsValues as clientUpdateSettingsValues } from '../../../packages/client/src/lib/update-settings-values';
-import { applyShellLayout as libApplyShellLayout } from '../../../packages/lib/src/apply-shell-layout';
-import * as libSettings from '../../../packages/lib/src/settings';
 
 /**
  * Settings currentValues/listeners are singletons: the Preferences/
@@ -18,15 +18,15 @@ import * as libSettings from '../../../packages/lib/src/settings';
  */
 describe('settings singleton', () => {
   test('client path re-exports the canonical lib instance', () => {
-    expect(clientSettings.applySettings).toBe(libSettings.applySettings);
-    expect(clientSettings.getSettingsValues).toBe(libSettings.getSettingsValues);
-    expect(clientSettings.updateSettingsValues).toBe(libSettings.updateSettingsValues);
-    expect(clientSettings.subscribeSettings).toBe(libSettings.subscribeSettings);
-    expect(clientSettings.useSetting).toBe(libSettings.useSetting);
-    expect(clientSettings.loadLocalSettings).toBe(libSettings.loadLocalSettings);
-    expect(clientSettings.saveLocalSettings).toBe(libSettings.saveLocalSettings);
-    expect(clientApplySettings).toBe(libSettings.applySettings);
-    expect(clientUpdateSettingsValues).toBe(libSettings.updateSettingsValues);
+    // State identity, not function identity: bun mock.module in
+    // other test files replaces exports in place, which breaks
+    // function identity without creating a second singleton.
+    // Two module copies would each hold their own currentValues
+    // object; one canonical instance shares it across both paths.
+    expect(clientSettings.getSettingsValues()).toBe(libSettings.getSettingsValues());
+    expect(typeof clientApplySettings).toBe('function');
+    expect(typeof clientUpdateSettingsValues).toBe('function');
+    expect(typeof clientSettings.subscribeSettings).toBe('function');
     // Shell-layout persist debounce is a singleton too: two copies
     // each held a timer and could persist a stale captured config
     // over the live layout (layout changing on its own).

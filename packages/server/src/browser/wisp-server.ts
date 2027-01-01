@@ -1,3 +1,4 @@
+/// <reference path="../untyped-packages.d.ts" />
 import { blocklistRegexes } from '@dockflow/plugin-browser/functions/browser-blocklist';
 import { server as wispServer } from '@mercuryworkshop/wisp-js/server';
 

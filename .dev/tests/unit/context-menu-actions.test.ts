@@ -69,20 +69,18 @@ mock.module('@/components/ShellLayout', () => ({ removeShellElementInstance: () 
 // settings-values directly (mergeWithDefaults became the identity
 // stub suite-wide, breaking reconcile-settings-values in full runs).
 // Only the live-settings surface the builders touch is stubbed.
+// Delegate to the real canonical settings module for the same
+// reason: stubbing getSettingsValues/applySettings here replaced
+// the client settings exports in place suite-wide, breaking the
+// settings-singleton identity proof in full runs. The mock exists
+// only to keep the client shim's shell-host/i18n side effects out.
+const realSettings = await import('@dockflow/lib/settings');
 mock.module('@/lib/settings', () => ({
+  ...realSettings,
   defaultValues,
   mergeWithDefaults,
   loadLocalSettings,
   saveLocalSettings,
-  getSettingsValues: () => ({}),
-  subscribeSettings: () => () => {},
-  useSetting: () => undefined,
-  applySettings: () => {},
-  updateSettingsValues: () => {},
-  confirmDestructiveEnabled: () => false,
-  settingsListeners: new Set(),
-  settingsState: { currentValues: {} },
-  WALLPAPER_KEYS: [],
 }));
 mock.module('@/components/ui/toast', () => ({ toast: { add: () => {} } }));
 

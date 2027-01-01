@@ -48,8 +48,14 @@ export function isValidBlob(value: unknown): value is LayoutBlob {
 
 // Derived from the one component-name definition (#1730): the hand
 // list here had drifted and pruned search-editor/editor panels out
-// of saved layouts.
-export const KNOWN_COMPONENTS = new Set<string>(DOCKVIEW_COMPONENT_NAMES);
+// of saved layouts. Lazy: blob <-> panel-registry is a cycle, and
+// reading DOCKVIEW_COMPONENT_NAMES at module init hits its TDZ
+// whenever blob is entered first.
+let knownComponentsCache: Set<string> | undefined;
+export function knownComponents(): Set<string> {
+  knownComponentsCache ??= new Set<string>(DOCKVIEW_COMPONENT_NAMES);
+  return knownComponentsCache;
+}
 
 export type SerializedNode = {
   type?: string | undefined;
@@ -102,7 +108,7 @@ export function pruneSerializedLayout(layout: unknown): SerializedDockview | nul
   migrateViews(source);
   const kept = new Set<string>();
   for (const [id, panel] of Object.entries(source.panels)) {
-    if (panel?.contentComponent && KNOWN_COMPONENTS.has(panel.contentComponent)) {
+    if (panel?.contentComponent && knownComponents().has(panel.contentComponent)) {
       kept.add(id);
     } else {
       delete source.panels[id];

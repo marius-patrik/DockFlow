@@ -1,2 +1,0 @@
-allow:
-  - plugins/3d/functions/export-gltf.ts -> node:zlib

@@ -1,0 +1,16 @@
+{
+  "managedBy": "DarkFactory",
+  "schema": 2,
+  "slug": "marius-patrik/DockFlow",
+  "sourceBranch": "dev",
+  "release": {
+    "tag": "v0.295.0",
+    "sha": "f8b41c0da9dd0d227b855c8ddfacdee0f8d1e6b9",
+    "digest": "80cf1a19dd9dc1bb11b507a3059b62e21add888da788045153214d7a465adf94"
+  },
+  "fileHashes": {
+    "repo.dfconfig": "8319ba08fc13487fda493af587658b53e8640042f8f28f67fc019094ad5a7bcd",
+    ".github/workflows/darkfactory-control.yml": "722ac1c19e8f4ce83aef393146a0417714787a351dc1fc96052cd1bc6cb70d8d",
+    ".github/workflows/darkfactory.yml": "a6bd04a13cd5dfbada9ed1080580d9b6b6726f5cface4b266631a4a3e67c5417"
+  }
+}
