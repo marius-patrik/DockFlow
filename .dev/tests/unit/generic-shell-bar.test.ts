@@ -15,7 +15,7 @@ import {
   withShellBarPlacement,
 } from '../../../packages/client/src/lib/shell-layout';
 
-const ids = (list: { elementId: string }[] | undefined) => (list ?? []).map((i) => i.elementId);
+const ids = (list: { elementId: string }[] | undefined) => (list ?? []).flatMap((i) => (i ? [i.elementId] : []));
 const mustParse = (raw: unknown) => {
   const parsed = parseShellLayout(raw);
   if (!parsed) throw new Error('expected layout to parse');
@@ -74,7 +74,7 @@ describe('generic shell bar container (#1897)', () => {
     });
     const placed = Object.values(parsed.regions)
       .flat()
-      .map((i) => i.elementId);
+      .flatMap((i) => (i ? [i.elementId] : []));
     expect(placed).toEqual([]);
     expect(SHELL_ELEMENT_MAP.get('clipboard-button')?.label).toBe('Clipboard');
     // Pre-v1 layouts still get the one-time append.

@@ -139,8 +139,9 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   if (!(typeof raw.version === 'number' && raw.version >= 9)) {
     const take = (elementId: string) => {
       for (const { id } of bars) {
-        const index = regions[id].findIndex((entry) => entry.elementId === elementId);
-        if (index >= 0) return regions[id].splice(index, 1)[0];
+        const items = regions[id] ?? [];
+        const index = items.findIndex((entry) => entry.elementId === elementId);
+        if (index >= 0) return items.splice(index, 1)[0];
       }
       return undefined;
     };
