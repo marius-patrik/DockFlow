@@ -11,12 +11,12 @@
   ],
   "totals": {
     "files": 203,
-    "rows": 15370,
+    "rows": 15371,
     "byKind": {
       "frontmatter": 18,
       "heading": 1849,
       "checkbox": 9402,
-      "bullet": 2967,
+      "bullet": 2968,
       "numbered": 68,
       "prose": 950,
       "quote": 39,
@@ -11035,7 +11035,8 @@
         ["release-assets-0033", "bullet", "none", 64, "release-assets-0030", null],
         ["release-assets-0034", "bullet", "none", 66, "release-assets-0030", null],
         ["release-assets-0035", "bullet", "none", 68, "release-assets-0030", null],
-        ["release-assets-0036", "bullet", "none", 70, "release-assets-0030", null]
+        ["release-assets-0036", "bullet", "none", 70, "release-assets-0030", null],
+        ["release-assets-0037", "bullet", "none", 72, "release-assets-0030", null]
       ]
     },
     {

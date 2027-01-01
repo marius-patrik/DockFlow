@@ -24,6 +24,8 @@
  * `<build>` anywhere is a defect.
  */
 
+import { appleSigningStatus } from './apple-signing';
+
 export type ReleaseClass = 'headless' | 'integrated' | 'brainless';
 
 export interface ReleaseAssetRow {
@@ -222,10 +224,11 @@ export function releaseAssetName(
 export function expectedReleaseAssets(
   version: string,
   channel: 'stable' | 'dev' = 'stable',
+  appleSigningConfigured = true,
 ): string[] {
-  const names = RELEASE_ASSET_MATRIX.flatMap((row) =>
-    row.suffixes.map((suffix) => releaseAssetName(row, version, suffix, channel)),
-  );
+  const names = RELEASE_ASSET_MATRIX.filter(
+    (row) => appleSigningConfigured || row.class === 'headless' || !row.label.startsWith('macos'),
+  ).flatMap((row) => row.suffixes.map((suffix) => releaseAssetName(row, version, suffix, channel)));
   return [...names, 'SHA256SUMS'].sort();
 }
 
@@ -239,9 +242,10 @@ export function releaseAssetProblems(
   assetNames: string[],
   version: string,
   channel: 'stable' | 'dev' = 'stable',
+  appleSigningConfigured = true,
 ): string[] {
   const problems: string[] = [];
-  const expected = new Set(expectedReleaseAssets(version, channel));
+  const expected = new Set(expectedReleaseAssets(version, channel, appleSigningConfigured));
   const present = new Set(assetNames);
   for (const name of expected) {
     if (!present.has(name)) problems.push(`missing asset ${name}`);
@@ -264,7 +268,10 @@ export function releaseAssetProblems(
 }
 
 /** GitHub Actions matrix JSON for one workflow job, derived here. */
-export function githubMatrix(job: 'headless' | 'desktop' | 'mobile'): { include: object[] } {
+export function githubMatrix(
+  job: 'headless' | 'desktop' | 'mobile',
+  appleSigningConfigured = true,
+): { include: object[] } {
   if (job === 'headless') {
     return {
       include: RELEASE_ASSET_MATRIX.filter((row) => row.class === 'headless').map((row) => ({
@@ -285,10 +292,15 @@ export function githubMatrix(job: 'headless' | 'desktop' | 'mobile'): { include:
       })),
     };
   }
-  // Desktop: integrated + brainless per platform.
+  // Desktop: integrated + brainless per platform. macOS rows exist
+  // only when Apple signing is fully configured (#1944 fail-closed:
+  // an unsigned macOS bundle is refused by Gatekeeper as damaged).
   return {
     include: RELEASE_ASSET_MATRIX.filter(
-      (row) => row.class !== 'headless' && !row.target?.match(/android|ios/),
+      (row) =>
+        row.class !== 'headless' &&
+        !row.target?.match(/android|ios/) &&
+        (appleSigningConfigured || !row.label.startsWith('macos')),
     ).map((row) => ({
       class: row.class,
       label: row.label,
@@ -304,12 +316,17 @@ if (import.meta.main) {
   const matrixAt = args.indexOf('--github-matrix');
   if (matrixAt !== -1) {
     const job = args[matrixAt + 1] as 'headless' | 'desktop' | 'mobile';
-    console.log(JSON.stringify(githubMatrix(job)));
+    console.log(JSON.stringify(githubMatrix(job, appleSigningStatus(process.env).configured)));
   } else if (args.includes('--check-assets')) {
     const version = args[args.indexOf('--version') + 1] ?? '';
     const channel = args.includes('--dev') ? 'dev' : 'stable';
     const names = args.slice(args.indexOf('--check-assets') + 1).filter((a) => !a.startsWith('--'));
-    const problems = releaseAssetProblems(names, version, channel as 'stable' | 'dev');
+    const problems = releaseAssetProblems(
+      names,
+      version,
+      channel as 'stable' | 'dev',
+      appleSigningStatus(process.env).configured,
+    );
     for (const problem of problems) console.error(`release-assets: ${problem}`);
     process.exit(problems.length === 0 ? 0 : 1);
   } else {

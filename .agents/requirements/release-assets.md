@@ -1,6 +1,6 @@
 # Release assets — requirements <!-- req:release-assets-0001 -->
 
-Status: implemented. Canonical matrix: `.dev/scripts/release-asset-matrix.ts` (issue #1900); workflow job matrices, asset naming and this file derive from it. Hand-maintaining any in parallel is a second definition and the design is wrong. This file ships in the headless archive as `RELEASE.md`. <!-- req:release-assets-0002 -->
+Status: implemented. Canonical matrix: `.dev/scripts/release-asset-matrix.ts` (issue #1900); workflow job matrices, asset naming and this file derive from it. Hand-maintaining any in parallel is a second definition and the design is wrong. macOS client assets are fail-closed on Apple signing (issue #1944): unsigned macOS bundles are withheld, never shipped as damaged. This file ships in the headless archive as `RELEASE.md`. <!-- req:release-assets-0002 -->
 
 ## Version contract <!-- req:release-assets-0003 -->
 
@@ -68,3 +68,5 @@ Status: implemented. Canonical matrix: `.dev/scripts/release-asset-matrix.ts` (i
 - Integrated first run creates its data directory, embedded Postgres cluster, generated secrets (0600, machine-local) and migrations without user configuration. <!-- req:release-assets-0035 -->
 
 - Brainless first run with no saved server opens the server picker; integrated never does. <!-- req:release-assets-0036 -->
+
+- macOS signing gate: `.dev/scripts/apple-signing.ts` is the one definition of the Apple secret names; the canonical desktop matrix drops macOS rows unless all six `APPLE_*` secrets exist, a partial set fails the release early naming the missing secrets, and when configured Tauri signs, notarises and staples, verified before upload. <!-- req:release-assets-0037 -->
