@@ -55,7 +55,10 @@ describe('requirements live work', () => {
       { plan: 'alpha.md', requirements: ['alpha.md'], status: 'converted' as const },
     ];
     const first = renderPlansCoverage(coverage);
-    const existing = first.replace('| converted |', '| converted | <!-- req:plans-coverage-0004 -->');
+    const existing = first.replace(
+      '| converted |',
+      '| converted | <!-- req:plans-coverage-0004 -->',
+    );
     const changed = renderPlansCoverage(
       [{ plan: 'alpha.md', requirements: [], status: 'unmapped' as const }],
       existing,

@@ -83,7 +83,9 @@ export function sharedEvidenceFindings(file: string, text: string): DetailFindin
   const findings: DetailFinding[] = [];
   for (const [suffix, lines] of groups) {
     if (lines.length < 3) continue;
-    if (/shared evidence|unit|test|smoke|verified|`|§|auto-MCP|procedure|catalogue|gate/i.test(suffix))
+    if (
+      /shared evidence|unit|test|smoke|verified|`|§|auto-MCP|procedure|catalogue|gate/i.test(suffix)
+    )
       continue;
     findings.push({
       file,

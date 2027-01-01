@@ -23,7 +23,7 @@ import { Input } from '@dockflow/lib/components/ui/input';
 import { Label } from '@dockflow/lib/components/ui/label';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
-import { pdfShortcutAction, type PdfSource } from '../functions/pdf';
+import { type PdfSource, pdfShortcutAction } from '../functions/pdf';
 import type { PDFDocumentProxy } from '../functions/pdf-engine';
 import { usePdfViewer } from './PdfPanel/use-pdf-viewer';
 import { usePdfViewerCore } from './PdfPanel/use-pdf-viewer-core';

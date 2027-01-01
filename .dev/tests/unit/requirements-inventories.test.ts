@@ -1,11 +1,15 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { FILE_TYPE_FAMILIES } from '@/lib/file-types';
 import { PANEL_CATALOGUE } from '../../../packages/lib/src/panel-ids';
 import { TILING_LAYOUTS } from '../../../packages/lib/src/window-manager/window-types';
 import { EDITOR_GROUP_LAYOUTS } from '../../../plugins/code/functions/editor-group-layout';
 import { VSCODE_COMMAND_ALIASES } from '../../../plugins/code/functions/vscode-command-aliases';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { FILE_TYPE_FAMILIES } from '@/lib/file-types';
+import {
+  PDF_SHORTCUTS,
+  pdfShortcutAction,
+} from '../../../plugins/document/functions/pdf-shortcuts';
 import {
   collectCommands,
   collectFileTypes,
@@ -16,7 +20,6 @@ import {
   withCarriers,
 } from '../../scripts/requirements-inventories';
 import { parseRequirementsFile } from '../../scripts/requirements-rows';
-import { PDF_SHORTCUTS, pdfShortcutAction } from '../../../plugins/document/functions/pdf-shortcuts';
 
 const root = path.resolve(import.meta.dir, '../../..');
 
@@ -62,7 +65,9 @@ describe('requirements inventories', () => {
     expect(key('H', true)).toBe('highlight');
     expect(key('N', true)).toBe('note');
     expect(key('R', true)).toBe('rotate');
-    expect(pdfShortcutAction({ key: 'f', ctrlKey: false, metaKey: false, shiftKey: false })).toBeNull();
+    expect(
+      pdfShortcutAction({ key: 'f', ctrlKey: false, metaKey: false, shiftKey: false }),
+    ).toBeNull();
   }, 120_000);
 
   // Issue #1773 rerun: the collector used to miss every tuple-defined

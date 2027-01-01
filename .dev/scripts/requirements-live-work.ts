@@ -73,7 +73,7 @@ function truncate(text: string, limit: number): string {
   if (text.length <= limit) return text;
   const cut = text.slice(0, limit);
   const sentence = cut.lastIndexOf('. ');
-  return `${(sentence > limit / 2 ? cut.slice(0, sentence + 1) : cut.trimEnd())}…`;
+  return `${sentence > limit / 2 ? cut.slice(0, sentence + 1) : cut.trimEnd()}…`;
 }
 
 /** Distil an issue body into behaviour + acceptance for the snapshot. */
