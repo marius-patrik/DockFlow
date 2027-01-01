@@ -475,6 +475,16 @@
                 "assist": {
                   "enabled": false
                 }
+              },
+              {
+                "includes": [
+                  "biome.json",
+                  ".github/workflows/darkfactory.yml",
+                  ".github/workflows/darkfactory-control.yml"
+                ],
+                "formatter": {
+                  "enabled": false
+                }
               }
             ]
           }
