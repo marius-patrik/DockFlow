@@ -21,7 +21,9 @@ export function Palette({
   // symmetrically, so items stay centred in the rail whether or not
   // the scrollbar is showing; buttons take the full content-box
   // width instead of a fixed width that only centred while no
-  // scrollbar ate into the box.
+  // scrollbar ate into the box. The both-edges utility only wins
+  // because scrollbars.css keeps its stable-gutter rule in
+  // `@layer base`, below utilities (#1744).
   return (
     <div className="flex w-(--diagram-rail-width) shrink-0 flex-col items-center gap-1 overflow-y-auto border-e border-border bg-muted/20 p-1 [scrollbar-gutter:stable_both-edges]">
       {PALETTE_SHAPES.map((entry) => (
