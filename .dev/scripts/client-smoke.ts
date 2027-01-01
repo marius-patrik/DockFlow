@@ -21,6 +21,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { caseNotExercised } from './case-not-exercised';
 import { classifySmokeControl } from './classify-smoke-control';
 import type { SmokeBlocker, SmokeControl, SmokeReport } from './client-smoke-plan';
 import { dedupeBlockers } from './dedupe-blockers';
@@ -108,6 +109,22 @@ try {
   page.setDefaultTimeout(30_000);
   await page.addInitScript(SMOKE_REJECTION_INIT_SCRIPT);
   let inFlight = 0;
+  // Every response URL, per context, so deterministic cases can
+  // assert their defect class was actually exercised, not assumed —
+  // and, for layout concurrency, exercised in each context, not
+  // merely twice in one of them.
+  const seenResponses: string[] = [];
+  const seenResponses2: string[] = [];
+  const countIn = (urls: string[], needle: string) =>
+    urls.filter((u) => {
+      try {
+        return decodeURIComponent(u).includes(needle);
+      } catch {
+        return u.includes(needle);
+      }
+    }).length;
+  const seenCount = (needle: string) => countIn(seenResponses, needle);
+  const seenCount2 = (needle: string) => countIn(seenResponses2, needle);
   let lastRequestStartedAt = 0;
   page.on('request', () => {
     inFlight++;
@@ -126,6 +143,7 @@ try {
   page.on(
     'response',
     (response: { url: () => string; status: () => number; text: () => Promise<string> }) => {
+      seenResponses.push(response.url());
       if (isSmokeBlockerResponse(response.url(), response.status(), origin))
         block('network', `${response.status()} ${response.url().slice(origin.length)}`);
       // tRPC errors can ride inside HTTP 200 payloads; inspect bodies.
@@ -589,19 +607,183 @@ try {
       await escapeOverlays();
     }
     // --- Deterministic error cases (shard 0 only) ---------------------
+    // Every case asserts it exercised its defect class; a case that
+    // cannot find its surface blocks instead of passing silently.
     if (!smokeShard || smokeShard.index === 0) {
-      // Monaco disposal race: open Source Control diff surface, then
-      // switch panels rapidly and repeatedly; any page error blocks.
-      where = 'case:monaco-diff-switch';
-      await openPanel('Source Control', 'Source Control');
-      // changed.txt only: a bare .e2e-fixture match clicks the fixture
-      // directory row, which the server rightly refuses to open as a
-      // file ("Is a directory") and the smoke records as a blocker.
-      const changedFile = page
-        .locator('button, [role="button"]', { hasText: /changed\.txt/ })
-        .first();
-      if ((await changedFile.count().catch(() => 0)) > 0) await domClick(changedFile);
+      const assertExercised = (caseName: string, exercised: boolean) => {
+        const detail = caseNotExercised(caseName, exercised);
+        if (detail) block('panel', detail);
+        return exercised;
+      };
+
+      // Secret/binary prefetch: expand the seeded fixture in Explorer
+      // and dwell on its rows (intent prefetch fires on hover). The
+      // secret-named file must not be listed at all, and no files.read
+      // may be issued for it or for the binary file.
+      where = 'case:fixture-prefetch';
+      await openPanel('Explorer', 'package.json');
+      // The panel tour safe-clicks Explorer's own toggles before this
+      // case: view mode ends on Columns (no tree rows in the DOM) and
+      // hidden files end off (the fixture is a dot-directory). The
+      // case depends on tree view + hidden shown, so restore both —
+      // a deterministic case must not inherit tour-mutated state.
+      for (const label of ['Tree view', 'Show hidden files']) {
+        const toggle = page.locator(`button[aria-label="${label}"]`).first();
+        if ((await toggle.count().catch(() => 0)) > 0) await domClick(toggle);
+      }
       await settle(200, 5_000);
+      const fixtureRow = page.locator('[data-explorer-path=".e2e-fixture"]').first();
+      await fixtureRow.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
+      if ((await fixtureRow.count().catch(() => 0)) === 0) {
+        const rows = await page
+          .evaluate(() =>
+            [...document.querySelectorAll('[data-explorer-path]')]
+              .slice(0, 20)
+              .map((el) => el.getAttribute('data-explorer-path')),
+          )
+          .catch(() => [] as (string | null)[]);
+        console.log(`client-smoke: fixture row absent; explorer rows=${JSON.stringify(rows)}`);
+      }
+      // Explorer rows are virtualized and re-render under the tour;
+      // a plain hover can time out on actionability even though the
+      // row is listed. Scroll, force-hover, then dispatch the same
+      // mouseover React's intent-prefetch handler listens for — the
+      // assert still requires a hover to have been exercised.
+      const hoverRow = async (row: typeof fixtureRow) => {
+        if (
+          await row
+            .hover({ timeout: 5_000 })
+            .then(() => true)
+            .catch(() => false)
+        )
+          return true;
+        await row.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => undefined);
+        if (
+          await row
+            .hover({ timeout: 5_000, force: true })
+            .then(() => true)
+            .catch(() => false)
+        )
+          return true;
+        return row
+          .evaluate((el: HTMLElement) => {
+            el.scrollIntoView({ block: 'center' });
+            for (const type of ['mouseover', 'mouseenter', 'mousemove'])
+              el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }));
+            return true;
+          })
+          .catch(() => false);
+      };
+      if (assertExercised('fixture-prefetch', (await fixtureRow.count().catch(() => 0)) > 0)) {
+        const fixtureHovered = await hoverRow(fixtureRow);
+        assertExercised('fixture-prefetch fixture row hovered', fixtureHovered);
+        await page.waitForTimeout(400);
+        // Ensure expanded, never blind-toggle: the panel tour clicks
+        // Explorer rows, so the fixture may already be open and a
+        // twistie click would collapse it (binary row then absent).
+        // aria-expanded is the row's own state; click only while
+        // closed, bounded, re-checking after each click.
+        const binaryRow = page.locator('[data-explorer-path=".e2e-fixture/binary.bin"]').first();
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const expanded = await fixtureRow.getAttribute('aria-expanded').catch(() => null);
+          if (expanded === 'true') break;
+          if (attempt === 0) {
+            await fixtureRow
+              .evaluate((el: HTMLElement) =>
+                (el.querySelector('span') as HTMLElement | null)?.click(),
+              )
+              .catch(() => undefined);
+          } else {
+            // Twistie click did not expand; the whole row is the
+            // collapsible trigger in single-click expand mode.
+            await domClick(fixtureRow).catch(() => undefined);
+          }
+          await settle(200, 5_000);
+          if ((await binaryRow.count().catch(() => 0)) > 0) break;
+        }
+        await settle(200, 5_000);
+        const secretRow = page
+          .locator('[data-explorer-path=".e2e-fixture/.credentials_rsaparams"]')
+          .first();
+        await binaryRow.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
+        if ((await binaryRow.count().catch(() => 0)) === 0) {
+          const diag = await page
+            .evaluate(() => ({
+              expanded: document
+                .querySelector('[data-explorer-path=".e2e-fixture"]')
+                ?.getAttribute('aria-expanded'),
+              children: [...document.querySelectorAll('[data-explorer-path]')]
+                .map((el) => el.getAttribute('data-explorer-path'))
+                .filter((p) => p?.startsWith('.e2e-fixture')),
+            }))
+            .catch(() => null);
+          console.log(`client-smoke: binary row absent; fixture diag=${JSON.stringify(diag)}`);
+        }
+        assertExercised(
+          'fixture-prefetch binary row listed',
+          (await binaryRow.count().catch(() => 0)) > 0,
+        );
+        if ((await secretRow.count().catch(() => 0)) > 0)
+          block('panel', 'secret-named fixture file is listed in Explorer');
+        const binaryHovered = await hoverRow(binaryRow);
+        assertExercised('fixture-prefetch binary row hovered', binaryHovered);
+        await page.waitForTimeout(600);
+        await settle();
+        if (seenCount('.credentials_rsaparams') > 0)
+          block('network', 'files.read issued for secret-named fixture file');
+        if (seenCount('binary.bin') > 0)
+          block('network', 'files.read issued for binary fixture file on hover');
+      }
+      console.log(`client-smoke: fixture-prefetch case done at ${elapsed()}`);
+
+      // Monaco disposal race: open the seeded tracked-file diff in
+      // Source Control (asserting a Monaco editor mounted and a git
+      // diff/status request ran — the git-400 class), then switch
+      // panels rapidly and repeatedly; any page error blocks.
+      where = 'case:monaco-diff-switch';
+      // Snapshot before opening Source Control: a git request from an
+      // earlier panel must not satisfy this case's git-400 assertion.
+      const gitBefore = seenCount('git.');
+      await openPanel('Source Control', 'Source Control');
+      await settle(200, 5_000);
+      // Status may be cached from before the fixture seed landed in
+      // an earlier panel; refresh so the seeded change is listed.
+      const refresh = page.locator('button[aria-label="Refresh source control"]').first();
+      if ((await refresh.count().catch(() => 0)) > 0) await domClick(refresh);
+      await settle(200, 5_000);
+      const changedFile = page
+        .locator('button, [role="button"]', { hasText: /\.gitignore|changed\.txt/ })
+        .first();
+      await changedFile.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
+      if ((await changedFile.count().catch(() => 0)) === 0) {
+        const excerpt = await page
+          .evaluate(() => {
+            const text = document.body?.textContent ?? '';
+            const at = text.indexOf('Source Control');
+            return text.slice(Math.max(0, at), at + 600).replace(/\s+/g, ' ');
+          })
+          .catch(() => '');
+        console.log(`client-smoke: changed file absent; panel text=${JSON.stringify(excerpt)}`);
+      }
+      if (
+        assertExercised(
+          'monaco-diff-switch changed file listed',
+          (await changedFile.count().catch(() => 0)) > 0,
+        )
+      ) {
+        await domClick(changedFile);
+        const monaco = page.locator('.monaco-diff-editor, .monaco-editor').first();
+        const mounted = await monaco
+          .waitFor({ state: 'visible', timeout: 15_000 })
+          .then(() => true)
+          .catch(() => false);
+        assertExercised('monaco-diff-switch editor mounted', mounted);
+        await settle(200, 5_000);
+      }
+      console.log(
+        `client-smoke: monaco-diff-switch git requests in case=${seenCount('git.') - gitBefore}`,
+      );
+      assertExercised('git status/diff request', seenCount('git.') > gitBefore);
       for (let i = 0; i < 5; i++) {
         await openPanel('Explorer', 'package.json', false);
         await openPanel('Source Control', 'Source Control', false);
@@ -609,11 +791,25 @@ try {
       await settle();
       console.log(`client-smoke: monaco-diff-switch case done at ${elapsed()}`);
 
-      // Layout concurrency: a second signed-in context saves layout
-      // at the same time (sidebar toggle = layout change); no 409 or
-      // console/network blocker may surface in either context.
+      // Layout concurrency: two signed-in contexts switch panels at
+      // the same time — panel switches persist via layouts.save
+      // (sidebar toggle is cookie-only and never saves a layout).
+      // Assert layouts.save actually ran in both contexts; no 409 or
+      // console/network/tRPC/rejection blocker may surface in either.
       where = 'case:layout-concurrency';
       try {
+        // The tour leaves the first page in mutated shell state
+        // (hidden sidebar, modal residue, extra tabs) where an
+        // activity-bar click may land on a same-labelled control
+        // that persists nothing — CI shard 0/6 saw layouts.save
+        // first=0 second=3, the fresh second context saving fine.
+        // Reload so both contexts start from the same fresh shell;
+        // the save snapshot below is taken after the reload settles,
+        // so a reload flush never counts as the exercised save.
+        await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 });
+        await page.waitForTimeout(3_000);
+        await dismissServerDialog();
+        await settle();
         const state = await page.context().storageState();
         const second = await browser.newContext({ storageState: state, ignoreHTTPSErrors: true });
         const page2 = await second.newPage();
@@ -625,21 +821,103 @@ try {
           if (isSmokeBlockerConsole(message.type(), message.text()))
             block(message.type() === 'warning' ? 'warning' : 'console', message.text());
         });
-        page2.on('response', (response: { url: () => string; status: () => number }) => {
-          if (isSmokeBlockerResponse(response.url(), response.status(), origin))
-            block('network', `${response.status()} ${response.url().slice(origin.length)}`);
-        });
+        page2.on(
+          'response',
+          (response: { url: () => string; status: () => number; text: () => Promise<string> }) => {
+            seenResponses2.push(response.url());
+            if (isSmokeBlockerResponse(response.url(), response.status(), origin))
+              block('network', `${response.status()} ${response.url().slice(origin.length)}`);
+            if (response.status() < 400 && isTrpcUrl(response.url())) {
+              const at = where;
+              void response
+                .text()
+                .then((body) => {
+                  const error = trpcErrorFromPayload(body);
+                  if (error)
+                    report.blockers.push({ where: at, kind: 'trpc', detail: error.slice(0, 300) });
+                })
+                .catch(() => undefined);
+            }
+          },
+        );
         await page2.goto(url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
         await page2.waitForTimeout(3_000);
-        const toggle = async (target: typeof page) => {
-          const button = target.getByRole('button', { name: /^(Show|Hide) sidebar$/ }).first();
-          if ((await button.count().catch(() => 0)) > 0) await domClick(button);
+        // Same locator order as openPanel: the accessible-name match
+        // is the activity-bar button; a bare aria-label match can be
+        // an earlier same-labelled control in tour-opened tabs that
+        // switches nothing. If neither exists the sidebar is hidden:
+        // show it and retry once.
+        const switchPanel = async (target: typeof page, title: string) => {
+          for (let attempt = 0; attempt < 2; attempt++) {
+            let button = target.getByRole('button', { name: title, exact: true }).first();
+            if ((await button.count().catch(() => 0)) === 0)
+              button = target.locator(`button[aria-label="${title}"]`).first();
+            if ((await button.count().catch(() => 0)) > 0) {
+              await domClick(button);
+              return;
+            }
+            const show = target.getByRole('button', { name: 'Show sidebar', exact: true }).first();
+            if ((await show.count().catch(() => 0)) === 0) return;
+            await domClick(show);
+            await target.waitForTimeout(1_000);
+          }
         };
-        await Promise.all([toggle(page), toggle(page2)]);
-        await page.waitForTimeout(2_000);
-        await Promise.all([toggle(page), toggle(page2)]);
-        await settle();
-        await page2.waitForTimeout(1_000);
+        const savesBefore = seenCount('layouts.save');
+        const savesBefore2 = seenCount2('layouts.save');
+        // A switch to the already-active panel (or a sidebar toggle)
+        // persists nothing, and which panel each context starts on
+        // depends on the tour. Cycle both contexts through distinct
+        // panels, bounded, until layouts.save has fired in both —
+        // the asserts below still require a save in each context.
+        const cycle: Array<[string, string]> = [
+          ['Explorer', 'Terminal'],
+          ['Source Control', 'Explorer'],
+          ['Terminal', 'Source Control'],
+          ['Explorer', 'Terminal'],
+        ];
+        for (const [first, secondPanel] of cycle) {
+          await Promise.all([switchPanel(page, first), switchPanel(page2, secondPanel)]);
+          // layouts.save is debounced 800ms behind the switch and
+          // queued per context; poll for both saves (bounded)
+          // instead of fixed waits that a slow shard can outrun.
+          for (let waited = 0; waited < 8_000; waited += 500) {
+            if (
+              seenCount('layouts.save') - savesBefore >= 1 &&
+              seenCount2('layouts.save') - savesBefore2 >= 1
+            )
+              break;
+            await page.waitForTimeout(500);
+          }
+          console.log(
+            `client-smoke: layout-concurrency cycle ${first}/${secondPanel} ` +
+              `first=${seenCount('layouts.save') - savesBefore} ` +
+              `second=${seenCount2('layouts.save') - savesBefore2}`,
+          );
+          if (
+            seenCount('layouts.save') - savesBefore >= 1 &&
+            seenCount2('layouts.save') - savesBefore2 >= 1
+          )
+            break;
+        }
+        console.log(
+          `client-smoke: layout-concurrency layouts.save first=${seenCount('layouts.save') - savesBefore} ` +
+            `second=${seenCount2('layouts.save') - savesBefore2}`,
+        );
+        const rejections2 = await page2
+          .evaluate(() => {
+            const w = window as unknown as { __dockflowSmokeRejections?: string[] };
+            return w.__dockflowSmokeRejections ?? [];
+          })
+          .catch(() => [] as string[]);
+        for (const rejection of rejections2) block('rejection', rejection);
+        assertExercised(
+          'layout-concurrency layouts.save in first context',
+          seenCount('layouts.save') - savesBefore >= 1,
+        );
+        assertExercised(
+          'layout-concurrency layouts.save in second context',
+          seenCount2('layouts.save') - savesBefore2 >= 1,
+        );
         await second.close();
         console.log(`client-smoke: layout-concurrency case done at ${elapsed()}`);
       } catch (error) {

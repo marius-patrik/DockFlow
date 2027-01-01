@@ -26,7 +26,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { hashPassword } from 'better-auth/crypto';
 import { Client } from 'pg';
@@ -149,6 +149,19 @@ if (process.env.DOCKFLOW_E2E_FIXTURE === '1' || process.env.CI === 'true') {
   } catch (error) {
     console.error(`ci-seed-e2e: fixture git setup failed: ${String(error)}`);
     process.exit(1);
+  }
+  // CI only: a tracked-file change in the root repo, so Source
+  // Control lists a real diff (the nested fixture repo's changes
+  // never surface there). CI checkouts are disposable; a local
+  // operator fixture run must not dirty the operator's checkout.
+  if (process.env.CI === 'true') {
+    const tracked = path.join(process.cwd(), '.gitignore');
+    if (existsSync(tracked)) {
+      const current = readFileSync(tracked, 'utf8');
+      if (!current.includes('# e2e fixture change'))
+        writeFileSync(tracked, `${current}\n# e2e fixture change\n`);
+      console.log('ci-seed-e2e: tracked .gitignore change seeded for Source Control diff');
+    }
   }
   console.log('ci-seed-e2e: realistic workspace fixture ready at .e2e-fixture');
 }
