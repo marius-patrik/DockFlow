@@ -18,6 +18,20 @@ function withPrefix(spec: string, version: string): string {
   return `${prefix}${version}`;
 }
 
+// npm overrides nest: { parent: { pkg: spec } } and { pkg: { '.': spec } }.
+function jsonSpecHolders(
+  record: Record<string, unknown>,
+  packageName: string,
+): Array<{ holder: Record<string, unknown>; allowDot: boolean }> {
+  const holders = [{ holder: record, allowDot: false }];
+  for (const [name, value] of Object.entries(record)) {
+    if (value && typeof value === 'object') {
+      holders.push({ holder: value as Record<string, unknown>, allowDot: name === packageName });
+    }
+  }
+  return holders;
+}
+
 function bumpJsonManifest(
   content: string,
   packageName: string,
@@ -31,29 +45,53 @@ function bumpJsonManifest(
     ignoreCaughtError('bump json manifest', error, 'unparseable JSON is the invalid-input outcome');
     return { ok: false, reason: 'Manifest is not valid JSON.' };
   }
+  let bumped: { from: string; to: string } | null = null;
+  let refusal: string | null = null;
   for (const section of sections) {
     const table = parsed[section];
     if (!table || typeof table !== 'object') continue;
     const record = table as Record<string, unknown>;
-    const current = record[packageName];
-    if (typeof current !== 'string') continue;
-    const next = withPrefix(current, patchedVersion);
-    if (next === current) {
-      return { ok: false, reason: `${packageName} is already at ${current}.` };
+    for (const { holder, allowDot } of jsonSpecHolders(record, packageName)) {
+      const key = typeof holder[packageName] === 'string' ? packageName : '.';
+      const current = key === packageName || allowDot ? holder[key] : undefined;
+      if (typeof current !== 'string') continue;
+      // A protocol/path spec (workspace:, file:, git+, https:, npm: alias…)
+      // is not a registry version: replacing it would silently re-source the
+      // dependency, so refuse plainly instead of bumping.
+      if (
+        /^[a-z][a-z0-9+.-]*:/i.test(current) ||
+        current.startsWith('.') ||
+        current.startsWith('/')
+      ) {
+        refusal ??=
+          `${packageName} is pinned to ${current}, not a registry version, ` +
+          'so there is no version to bump in this manifest.';
+        continue;
+      }
+      const next = withPrefix(current, patchedVersion);
+      if (next === current) {
+        refusal ??= `${packageName} is already at ${current}.`;
+        continue;
+      }
+      holder[key] = next;
+      bumped ??= { from: current, to: next };
     }
-    record[packageName] = next;
-    const indent = content.match(/\n(\s+)"/)?.[1] ?? '  ';
-    const trailingNewline = content.endsWith('\n') ? '\n' : '';
+  }
+  if (!bumped) {
     return {
-      ok: true,
-      content: `${JSON.stringify(parsed, null, indent)}${trailingNewline}`,
-      from: current,
-      to: next,
+      ok: false,
+      reason:
+        refusal ??
+        `${packageName} is not a direct entry in this manifest (transitive dependency?).`,
     };
   }
+  const indent = content.match(/\n(\s+)"/)?.[1] ?? '  ';
+  const trailingNewline = content.endsWith('\n') ? '\n' : '';
   return {
-    ok: false,
-    reason: `${packageName} is not a direct entry in this manifest (transitive dependency?).`,
+    ok: true,
+    content: `${JSON.stringify(parsed, null, indent)}${trailingNewline}`,
+    from: bumped.from,
+    to: bumped.to,
   };
 }
 
@@ -62,93 +100,232 @@ function bumpRequirements(
   packageName: string,
   patchedVersion: string,
 ): ManifestBump {
-  const nameRe = new RegExp(
-    `^(\\s*)(${escapeRe(packageName)})(\\[[^\\]]*\\])?\\s*(===|==|~=|>=|<=|!=|>|<)?\\s*([^\\s;#]+)?(.*)$`,
-    'i',
-  );
+  // PEP 503: names compare case-insensitively with -_. runs equivalent, and
+  // the whole name must match — `requests` must never rewrite `requests-foo`.
+  const normalise = (name: string) => name.toLowerCase().replace(/[-_.]+/g, '-');
+  const wanted = normalise(packageName);
+  const lineRe = /^(\s*)([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)(\s*\[[^\]]*\])?\s*(.*)$/;
+  const to = `==${patchedVersion}`;
   const lines = content.split('\n');
+  let bumped: { from: string } | null = null;
+  let refusal: string | null = null;
   for (let index = 0; index < lines.length; index += 1) {
-    const match = lines[index]?.match(nameRe);
-    if (!match) continue;
-    const from = match[5] ? `${match[4] ?? ''}${match[5]}` : '(unpinned)';
-    const to = `==${patchedVersion}`;
-    if (from === to) return { ok: false, reason: `${packageName} is already at ${to}.` };
-    lines[index] =
-      `${match[1]}${match[2]}${match[3] ?? ''}${to}${match[6]?.trim() ? ` ${match[6].trim()}` : ''}`;
-    return { ok: true, content: lines.join('\n'), from, to };
+    const match = lines[index]?.match(lineRe);
+    if (!match || normalise(match[2] ?? '') !== wanted) continue;
+    const rest = (match[4] ?? '').trim();
+    if (rest.endsWith('\\')) {
+      refusal ??=
+        `${packageName} is hash-pinned in this manifest, ` +
+        'so its version cannot be bumped without regenerating the hashes.';
+      continue;
+    }
+    // Split the version spec from an environment marker / comment suffix.
+    const suffixAt = rest.search(/;|\s#/);
+    const spec = (suffixAt === -1 ? rest : rest.slice(0, suffixAt)).trim();
+    const suffix = suffixAt === -1 ? '' : ` ${rest.slice(suffixAt).trim()}`;
+    if (spec.startsWith('@')) {
+      refusal ??=
+        `${packageName} is a direct reference (${spec.slice(1).trim()}), ` +
+        'not a registry version, so there is no version to bump in this manifest.';
+      continue;
+    }
+    if (spec !== '' && !/^(===|==|~=|>=|<=|!=|>|<)/.test(spec)) {
+      refusal ??= `${packageName} has an unrecognised requirement (${spec}) that cannot be bumped safely.`;
+      continue;
+    }
+    const from = spec === '' ? '(unpinned)' : spec;
+    if (from === to) {
+      refusal ??= `${packageName} is already at ${to}.`;
+      continue;
+    }
+    lines[index] = `${match[1]}${match[2]}${match[3] ?? ''}${to}${suffix}`;
+    bumped ??= { from };
   }
-  return {
-    ok: false,
-    reason: `${packageName} is not a direct entry in this manifest (transitive dependency?).`,
-  };
+  if (!bumped) {
+    return {
+      ok: false,
+      reason:
+        refusal ??
+        `${packageName} is not a direct entry in this manifest (transitive dependency?).`,
+    };
+  }
+  return { ok: true, content: lines.join('\n'), from: bumped.from, to };
 }
 
 function bumpCargo(content: string, packageName: string, patchedVersion: string): ManifestBump {
   const name = escapeRe(packageName);
-  const stringForm = new RegExp(`^(\\s*${name}\\s*=\\s*")([^"]+)(".*)$`, 'm');
-  const tableForm = new RegExp(
-    `^(\\s*${name}\\s*=\\s*\\{[^}]*?version\\s*=\\s*")([^"]+)(".*)$`,
-    'm',
+  // Only dependency tables count: a `version = "…"` under [package] (or any
+  // other table) is not this dependency. Bare entries before any table and
+  // dotted `dependencies.<pkg>` keys are dependency entries too.
+  const dependencyTable = /(^|\.)(dev-dependencies|build-dependencies|dependencies)$/;
+  const stringForm = new RegExp(`^(\\s*${name}\\s*=\\s*")([^"]+)(".*)$`);
+  const tableForm = new RegExp(`^(\\s*${name}\\s*=\\s*\\{[^}]*?version\\s*=\\s*")([^"]+)(".*)$`);
+  const renamedForm = new RegExp(
+    `^(\\s*[A-Za-z0-9_-]+\\s*=\\s*\\{[^}]*?package\\s*=\\s*"${name}"[^}]*?version\\s*=\\s*")([^"]+)(".*)$`,
   );
-  for (const pattern of [stringForm, tableForm]) {
-    const match = content.match(pattern);
-    if (!match) continue;
-    const next = withPrefix(match[2] ?? '', patchedVersion);
-    if (next === match[2]) {
-      return { ok: false, reason: `${packageName} is already at ${match[2]}.` };
+  const renamedAltForm = new RegExp(
+    `^(\\s*[A-Za-z0-9_-]+\\s*=\\s*\\{[^}]*?version\\s*=\\s*")([^"]+)("[^}]*?package\\s*=\\s*"${name}"[^}]*\\}.*)$`,
+  );
+  const dottedForm = new RegExp(
+    `^(\\s*(?:[A-Za-z0-9_-]+\\.)*dependencies\\.${name}(?:\\.version)?\\s*=\\s*")([^"]+)(".*)$`,
+  );
+  const ownVersionForm = /^(\s*version\s*=\s*")([^"]+)(".*)$/;
+  const lines = content.split('\n');
+  let table = '';
+  let bumped: { from: string; to: string } | null = null;
+  let refusal: string | null = null;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] ?? '';
+    const header = line.match(/^\s*\[([^\]]+)\]\s*(?:#.*)?$/);
+    if (header) {
+      table = (header[1] ?? '').trim().replace(/["']/g, '');
+      continue;
     }
+    const inDependencyTable = table === '' || dependencyTable.test(table);
+    const ownTable =
+      dependencyTable.test(table.replace(new RegExp(`\\.${name}$`), '')) &&
+      table.endsWith(`.${packageName}`);
+    if (
+      inDependencyTable &&
+      new RegExp(`^\\s*${name}\\s*=`).test(line) &&
+      /\b(git|path)\s*=/.test(line)
+    ) {
+      refusal ??=
+        `${packageName} is pinned to a git/path source in this manifest, ` +
+        'so there is no registry version to bump.';
+      continue;
+    }
+    const patterns = ownTable
+      ? [ownVersionForm]
+      : inDependencyTable
+        ? [stringForm, tableForm, renamedForm, renamedAltForm, dottedForm]
+        : [dottedForm];
+    let matched = false;
+    for (const pattern of patterns) {
+      const match = line.match(pattern);
+      if (!match) continue;
+      matched = true;
+      const current = match[2] ?? '';
+      const next = withPrefix(current, patchedVersion);
+      if (next === current) {
+        refusal ??= `${packageName} is already at ${current}.`;
+      } else {
+        lines[index] = line.replace(pattern, `$1${next}$3`);
+        bumped ??= { from: current, to: next };
+      }
+      break;
+    }
+    if (
+      !matched &&
+      inDependencyTable &&
+      new RegExp(`^\\s*${name}(\\.workspace\\s*=|=\\s*\\{[^}]*workspace\\s*=\\s*true)`).test(line)
+    ) {
+      refusal ??=
+        `${packageName} inherits its version from the workspace, ` +
+        'so bump it in the workspace root manifest instead.';
+    }
+  }
+  if (!bumped) {
     return {
-      ok: true,
-      content: content.replace(pattern, `$1${next}$3`),
-      from: match[2] ?? '',
-      to: next,
+      ok: false,
+      reason:
+        refusal ??
+        `${packageName} is not a direct entry in this manifest (transitive dependency?).`,
     };
   }
-  return {
-    ok: false,
-    reason: `${packageName} is not a direct entry in this manifest (transitive dependency?).`,
-  };
+  return { ok: true, content: lines.join('\n'), from: bumped.from, to: bumped.to };
 }
 
 function bumpGoMod(content: string, packageName: string, patchedVersion: string): ManifestBump {
   const version = patchedVersion.startsWith('v') ? patchedVersion : `v${patchedVersion}`;
-  const pattern = new RegExp(`^(\\s*(?:require\\s+)?${escapeRe(packageName)}\\s+)(\\S+)(.*)$`, 'm');
-  const match = content.match(pattern);
+  // Only require entries count: a replace directive naming the module is a
+  // source substitution, never a version to bump.
+  const entryRe = new RegExp(`^(\\s*${escapeRe(packageName)}\\s+)(\\S+)(.*)$`);
+  const lines = content.split('\n');
+  let inRequireBlock = false;
+  let bumped: { from: string } | null = null;
+  let refusal: string | null = null;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] ?? '';
+    if (/^\s*require\s*\(\s*(?:\/\/.*)?$/.test(line)) {
+      inRequireBlock = true;
+      continue;
+    }
+    if (inRequireBlock && /^\s*\)\s*$/.test(line)) {
+      inRequireBlock = false;
+      continue;
+    }
+    const single = line.match(/^\s*require\s+(.+)$/);
+    const candidate = inRequireBlock ? line : single?.[1];
+    if (candidate === undefined) continue;
+    const match = candidate.match(entryRe);
+    if (!match || (match[3] ?? '').includes('=>')) continue;
+    const current = match[2] ?? '';
+    if (current === version) {
+      refusal ??= `${packageName} is already at ${version}.`;
+      continue;
+    }
+    const replaced = candidate.replace(entryRe, `$1${version}$3`);
+    lines[index] = inRequireBlock ? replaced : line.replace(single?.[1] ?? '', replaced);
+    bumped ??= { from: current };
+  }
+  if (!bumped) {
+    return {
+      ok: false,
+      reason:
+        refusal ??
+        `${packageName} is not a direct entry in this manifest (transitive dependency?).`,
+    };
+  }
+  return { ok: true, content: lines.join('\n'), from: bumped.from, to: version };
+}
+
+function bumpGemfile(content: string, packageName: string, patchedVersion: string): ManifestBump {
+  const next = `~> ${patchedVersion}`;
+  const lineRe = new RegExp(`^(\\s*gem\\s+(['"])${escapeRe(packageName)}\\2)(.*)$`, 'm');
+  const match = content.match(lineRe);
   if (!match) {
     return {
       ok: false,
       reason: `${packageName} is not a direct entry in this manifest (transitive dependency?).`,
     };
   }
-  if (match[2] === version) {
-    return { ok: false, reason: `${packageName} is already at ${version}.` };
-  }
-  return {
-    ok: true,
-    content: content.replace(pattern, `$1${version}$3`),
-    from: match[2] ?? '',
-    to: version,
-  };
-}
-
-function bumpGemfile(content: string, packageName: string, patchedVersion: string): ManifestBump {
-  const pattern = new RegExp(
-    `^(\\s*gem\\s+['"]${escapeRe(packageName)}['"]\\s*,\\s*['"])([^'"]+)(['"].*)$`,
-    'm',
-  );
-  const match = content.match(pattern);
-  if (!match) {
+  const rest = match[3] ?? '';
+  if (/\b(git|github|path|source)\s*:/.test(rest)) {
     return {
       ok: false,
-      reason: `${packageName} has no version constraint in the Gemfile to bump.`,
+      reason:
+        `${packageName} is pinned to a non-registry source in the Gemfile, ` +
+        'so there is no version to bump in this manifest.',
     };
   }
-  const next = `~> ${patchedVersion}`;
-  if (match[2] === next) return { ok: false, reason: `${packageName} is already at ${next}.` };
+  // Replace the first quoted version constraint and drop any further quoted
+  // constraints (they can only conflict with the patched version); a gem
+  // with no constraint gains one. Options after the constraints stay.
+  const constraintRe = /,\s*(['"])(?:~>|>=|<=|>|<|=|!=)?\s*[^'"]*\1/g;
+  const constraints = [...rest.matchAll(constraintRe)];
+  const first = constraints[0];
+  if (
+    first &&
+    (first[0].includes(next) || first[0].replace(/['"\s,]/g, '') === `~>${patchedVersion}`)
+  ) {
+    if (constraints.length === 1) {
+      return { ok: false, reason: `${packageName} is already at ${next}.` };
+    }
+  }
+  const from = first ? first[0].replace(/^\s*,\s*['"]|['"]$/g, '') : '(unconstrained)';
+  let replacedRest: string;
+  if (first) {
+    replacedRest = rest.replace(constraintRe, (_whole, _quote, offset: number) =>
+      offset === first.index ? `, '${next}'` : '',
+    );
+  } else {
+    replacedRest = `, '${next}'${rest}`;
+  }
   return {
     ok: true,
-    content: content.replace(pattern, `$1${next}$3`),
-    from: match[2] ?? '',
+    content: content.replace(lineRe, `$1${replacedRest.replace(/\$/g, '$$$$')}`),
+    from,
     to: next,
   };
 }
@@ -190,11 +367,17 @@ export function bumpManifestDependency(input: {
 }
 
 export function dependabotFixBranchName(packageName: string, patchedVersion: string): string {
-  const slug = `${packageName}-${patchedVersion}`
+  // Git ref rules: no `..`, no component starting/ending with `.`, no
+  // trailing `.lock` — collapse dot runs and strip edge punctuation, also
+  // after truncating (truncation itself can create a trailing dot/.lock).
+  let slug = `${packageName}-${patchedVersion}`
     .toLowerCase()
     .replace(/[^a-z0-9._-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80);
+    .replace(/\.{2,}/g, '.')
+    .replace(/^[-.]+|[-.]+$/g, '')
+    .slice(0, 80)
+    .replace(/[-.]+$/g, '');
+  while (slug.endsWith('.lock')) slug = slug.slice(0, -'.lock'.length).replace(/[-.]+$/g, '');
   return `dockflow/dependabot-${slug || 'fix'}`;
 }
 
