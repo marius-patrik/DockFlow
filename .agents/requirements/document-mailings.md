@@ -73,7 +73,9 @@ envelope, labels. Return-address default engine
 junk-tolerant): user-info normalisation, structured/free-text
 composition, omit > override > saved-default > user-info precedence,
 remember-default, named gaps. Panel: Mailings bar (wizard steps,
-recipients, fields, preview navigation, envelopes/labels). No new
+recipients, edit-recipient-list sort/filter/duplicates/find over
+`mailings-bar.ts`, fields, preview navigation + find-in-preview +
+auto-check report, envelopes/labels). No new
 dependencies, no profile special cases. Email sending/print are status-only
 (no mail transport in Dockflow); merged output is documents/text.
 

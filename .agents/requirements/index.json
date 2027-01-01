@@ -25,8 +25,8 @@
       "rule": 6
     },
     "checkbox": {
-      "done": 5061,
-      "open": 4341,
+      "done": 5063,
+      "open": 4339,
       "total": 9402
     },
     "filesWithCheckboxes": 34,
@@ -3174,7 +3174,7 @@
         ["document-mailings-0001", "heading", "none", 1, null, 1],
         ["document-mailings-0002", "prose", "none", 3, "document-mailings-0001", null],
         ["document-mailings-0003", "prose", "none", 7, "document-mailings-0001", null],
-        ["document-mailings-0004", "prose", "none", 80, "document-mailings-0001", null]
+        ["document-mailings-0004", "prose", "none", 82, "document-mailings-0001", null]
       ]
     },
     {
@@ -3879,7 +3879,7 @@
         ["document-0421", "checkbox", "open", 612, "document-0418", null],
         ["document-0422", "checkbox", "open", 613, "document-0418", null],
         ["document-0423", "checkbox", "done", 614, "document-0418", null],
-        ["document-0424", "checkbox", "open", 615, "document-0418", null],
+        ["document-0424", "checkbox", "done", 615, "document-0418", null],
         ["document-0425", "checkbox", "done", 616, "document-0418", null],
         ["document-0426", "checkbox", "done", 617, "document-0418", null],
         ["document-0427", "checkbox", "done", 618, "document-0418", null],
@@ -3889,7 +3889,7 @@
         ["document-0431", "checkbox", "open", 622, "document-0418", null],
         ["document-0432", "checkbox", "open", 623, "document-0418", null],
         ["document-0433", "checkbox", "done", 624, "document-0418", null],
-        ["document-0434", "checkbox", "open", 625, "document-0418", null],
+        ["document-0434", "checkbox", "done", 625, "document-0418", null],
         ["document-0435", "checkbox", "open", 626, "document-0418", null],
         ["document-0436", "checkbox", "done", 627, "document-0418", null],
         ["document-0437", "checkbox", "open", 628, "document-0418", null],
