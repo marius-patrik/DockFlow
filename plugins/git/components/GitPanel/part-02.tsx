@@ -57,7 +57,7 @@ export function GitPanel() {
   const host = getGitHost();
   const trpc = host.useGitApi();
   const queryClient = useQueryClient();
-  const { data: session } = host.useSession();
+  const { data: session, isPending: sessionPending } = host.useSession();
   const openFile = host.openFile;
   const PanelEmpty = host.panelEmpty;
   const openPanel = host.openPanel;
@@ -644,7 +644,21 @@ export function GitPanel() {
       : [],
   });
 
-  if (!session || isUnauthorized(status.error)) return <SignInRequired />;
+  if (sessionPending)
+    return <PanelLoading label="Loading source control…" stage="Checking session…" />;
+  if (!session) return <SignInRequired />;
+  if (isUnauthorized(status.error))
+    return (
+      <PanelEmpty
+        kind="offline"
+        title="Session rejected by server"
+        description="You are signed in, but this server rejected the session for Source Control. Reconnect this server, then retry."
+      >
+        <Button size="sm" onClick={() => void status.refetch()}>
+          Retry
+        </Button>
+      </PanelEmpty>
+    );
   if (status.isPending)
     return (
       <PanelLoading
