@@ -30,22 +30,20 @@
 name: Bun + dependencies
 description: Set up Bun, restore node_modules or install frozen dependencies.
 
-inputs:
-  bun-version:
-    description: Bun version (keep in sync with package.json "packageManager")
-    required: false
-    default: "1.4.4"
-
 runs:
   using: composite
   steps:
     # Every job sets up its full environment unconditionally:
     # no runner is assumed to provide Bun (or have it on PATH),
     # whatever happens to be installed on the host.
+    # The Bun version is defined once, in package.json
+    # "packageManager"; setup-bun derives it from there so no
+    # workflow or action restates it (wave three canonicalisation).
     - name: Set up Bun
+      id: setup-bun
       uses: oven-sh/setup-bun@v2
       with:
-        bun-version: ${{ inputs.bun-version }}
+        bun-version-file: package.json
 
     # Composite run steps require an explicit shell; the shell
     # differs by OS (bash on Windows resolves to the WSL stub on
@@ -97,16 +95,16 @@ runs:
           plugins/agent/node_modules
           plugins/database/node_modules
           plugins/music/node_modules
-        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-v4-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-v4-bun-${{ steps.setup-bun.outputs.bun-version }}-${{ hashFiles('bun.lock') }}
 
     - name: Cache Bun dependencies
       if: runner.environment == 'github-hosted' && steps.node-modules.outputs.cache-hit != 'true'
       uses: actions/cache@v4
       with:
         path: ~/.bun/install/cache
-        key: ${{ runner.os }}-${{ runner.arch }}-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-bun-${{ steps.setup-bun.outputs.bun-version }}-${{ hashFiles('bun.lock') }}
         restore-keys: |
-          ${{ runner.os }}-${{ runner.arch }}-bun-${{ inputs.bun-version }}-
+          ${{ runner.os }}-${{ runner.arch }}-bun-${{ steps.setup-bun.outputs.bun-version }}-
 
     # `shell: bash` on Windows resolves to the WSL stub (no distro
     # on the self-hosted runner) and fails; PowerShell runs bun fine.
@@ -166,4 +164,4 @@ runs:
           plugins/agent/node_modules
           plugins/database/node_modules
           plugins/music/node_modules
-        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-v4-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-v4-bun-${{ steps.setup-bun.outputs.bun-version }}-${{ hashFiles('bun.lock') }}

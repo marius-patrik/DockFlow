@@ -36,8 +36,7 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
-          # Keep in sync with BUN_VERSION in ci.yml.
-          bun-version: 1.4.4
+          bun-version-file: package.json
 
       - name: Detect Stryker dependency
         id: detect

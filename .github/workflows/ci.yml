@@ -79,10 +79,6 @@ permissions:
   # classification); both fail safe to hosted/full CI.
   actions: read
 
-env:
-  # Keep in sync with package.json "packageManager".
-  BUN_VERSION: 1.4.4
-
 concurrency:
   # One run per PR or per branch, newest wins. dev/main pushes
   # cancel in progress too: with merges landing every few minutes
@@ -116,7 +112,7 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          bun-version-file: package.json
 
       - name: Allocate runners and headless matrix
         id: classify
@@ -152,7 +148,7 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          bun-version-file: package.json
 
       - name: Verify Bun
         run: bun --version
@@ -175,8 +171,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Bun + dependencies
         uses: ./.github/actions/bun-deps
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
       - name: Verify static shard
         run: bun .dev/scripts/verify.ts --shard=static
 
@@ -197,8 +191,6 @@ jobs:
 
       - name: Bun + dependencies
         uses: ./.github/actions/bun-deps
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
 
       # Real-DWG verification (dwg-convert.test.ts) runs against the
       # committed fixture with a provisioned LibreDWG dwg2dxf: the
@@ -277,8 +269,6 @@ jobs:
 
       - name: Bun + dependencies
         uses: ./.github/actions/bun-deps
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
 
       - name: Verify build shard (build + bundle measurement)
         run: bun .dev/scripts/verify.ts --shard=build
@@ -319,8 +309,6 @@ jobs:
 
       - name: Bun + dependencies
         uses: ./.github/actions/bun-deps
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
 
       - name: Set up Docker Buildx (layer cache)
         uses: docker/setup-buildx-action@v3
@@ -370,8 +358,6 @@ jobs:
 
       - name: Bun + dependencies
         uses: ./.github/actions/bun-deps
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
 
       # Explorer sandbox dumps the postgres:17 service with pg_dump;
       # the runner default client (16) refuses a newer server.
@@ -493,8 +479,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Bun + dependencies
         uses: ./.github/actions/bun-deps
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
       - name: Typecheck
         run: bun run typecheck
 
@@ -511,8 +495,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Bun + dependencies
         uses: ./.github/actions/bun-deps
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
       - name: Lint
         run: bun run lint
 
@@ -529,8 +511,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Bun + dependencies
         uses: ./.github/actions/bun-deps
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
       - name: Format
         run: bun run format:check
 
@@ -545,8 +525,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Bun + dependencies
         uses: ./.github/actions/bun-deps
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
       - name: Dead code
         run: bun run dead-code
 
@@ -586,7 +564,7 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          bun-version-file: package.json
 
       - name: All verify shards, named jobs and container smokes green
         if: ${{ needs.changes.outputs.docs_only != 'true' }}

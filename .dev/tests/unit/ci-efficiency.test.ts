@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '@/lib/parse-yaml';
+import { REQUIRED_CHECKS } from '../../scripts/branch-protection';
 import {
   changedFiles,
   evaluateDocsOnlyVerdict,
@@ -292,5 +293,83 @@ describe('workflow trigger, concurrency and routing contract', () => {
     }
     expect(ci.jobs['docs']?.if).toBe('${{ !github.event.pull_request.draft }}');
     expect(ci.jobs['verify']?.if).toContain('always()');
+  });
+});
+
+describe('canonical CI definition (wave three)', () => {
+  // Parsed YAML structure, not source snippets (PLAN 34 pin budget):
+  // HOSTED_RUNNER, package.json "packageManager", the bun-deps
+  // composite and REQUIRED_CHECKS are the definitions; workflows
+  // derive from them and this enumerates every workflow to prove it.
+  interface Step {
+    uses?: string;
+    run?: string;
+    with?: Record<string, unknown>;
+  }
+  interface Job {
+    name?: string;
+    'runs-on'?: string | string[];
+    env?: Record<string, unknown>;
+    strategy?: { matrix?: { include?: { runner?: string }[] } };
+    steps?: Step[];
+  }
+  const workflowsDir = path.join(import.meta.dir, '../../../.github/workflows');
+  const workflows = readdirSync(workflowsDir)
+    .filter((name) => name.endsWith('.yml'))
+    .map((name) =>
+      parseYaml<{ env?: Record<string, unknown>; jobs: Record<string, Job> }>(
+        readFileSync(path.join(workflowsDir, name), 'utf8'),
+      ),
+    );
+  const jobs = workflows.flatMap((workflow) => Object.values(workflow.jobs));
+  const steps = jobs.flatMap((job) => job.steps ?? []);
+
+  test('hosted runner is the canonical label, never a floating one', () => {
+    const allowed = new Set([HOSTED_RUNNER[0], `${HOSTED_RUNNER[0]}-arm`]);
+    const labels = jobs.flatMap((job) => [
+      ...(Array.isArray(job['runs-on']) ? job['runs-on'] : [job['runs-on']]),
+      ...(Array.isArray(job.strategy?.matrix?.include)
+        ? job.strategy.matrix.include.map((row) => row.runner)
+        : []),
+    ]);
+    for (const label of labels) {
+      if (label?.startsWith('ubuntu-')) expect(allowed).toContain(label);
+    }
+  });
+
+  test('Bun version and dependency install are defined once', () => {
+    // Positive form (absence-assertion gate): collect every
+    // restatement and assert the list is exactly empty.
+    const restatements = [
+      ...workflows.flatMap((workflow) =>
+        'BUN_VERSION' in (workflow.env ?? {}) ? ['workflow env BUN_VERSION'] : [],
+      ),
+      // Installs live in the bun-deps composite; a workflow step
+      // running one restates that definition (and its cache).
+      ...steps.flatMap((step) =>
+        /(^|\n)\s*bun install\b/.test(step.run ?? '') ? [`step run: ${step.run}`] : [],
+      ),
+    ];
+    expect(restatements).toEqual([]);
+    for (const step of steps) {
+      if (step.uses?.startsWith('oven-sh/setup-bun@')) {
+        expect(step.with).toEqual({ 'bun-version-file': 'package.json' });
+      }
+    }
+    const action = parseYaml<{ runs: { steps: Step[] } }>(
+      readFileSync(
+        path.join(import.meta.dir, '../../../.github/actions/bun-deps/action.yml'),
+        'utf8',
+      ),
+    );
+    const setup = action.runs.steps.find((step) => step.uses?.startsWith('oven-sh/setup-bun@'));
+    expect(setup?.with).toEqual({ 'bun-version-file': 'package.json' });
+  });
+
+  test('required status checks exist as job names', () => {
+    const jobNames = new Set(jobs.map((job) => job.name).filter(Boolean));
+    for (const check of REQUIRED_CHECKS) {
+      expect(jobNames).toContain(check);
+    }
   });
 });
