@@ -9,6 +9,7 @@ import type {
   BlenderGreasePencilStroke,
   Vec3,
 } from '../scene-types';
+import type { GreasePencilFillOptions, GreasePencilFillResult } from './flood-fill';
 import type {
   GreasePencilBrush,
   GreasePencilBrushSettings,
@@ -50,6 +51,7 @@ export type GreasePencilOperator =
   | 'updateMaterial'
   | 'setActiveMaterial'
   | 'drawStroke'
+  | 'fillRegion'
   | 'erase'
   | 'sculptStroke'
   | 'vertexPaint'
@@ -100,6 +102,8 @@ export interface GreasePencilOperatorOptions {
   settings?: Partial<BlenderGreasePencil['drawSettings']>;
   onionSkinning?: Partial<BlenderGreasePencil['onionSkinning']>;
   brushSettings?: Partial<GreasePencilBrushSettings>;
+  /** Raster fill controls for fillRegion (seed comes from position). */
+  fill?: Omit<GreasePencilFillOptions, 'seed'>;
 }
 
 export interface GreasePencilOperatorResult {
@@ -107,4 +111,5 @@ export interface GreasePencilOperatorResult {
   evaluation?: GreasePencilEvaluation;
   svg?: string;
   converted?: { vertices: Vec3[]; edges: [number, number][]; faces: number[][] };
+  fill?: GreasePencilFillResult;
 }

@@ -18,6 +18,7 @@ import { distanceToSegment } from './distance-to-segment';
 import { editableKeyframe } from './editable-keyframe';
 import { evaluateGreasePencil } from './evaluate-grease-pencil';
 import { finite } from './finite';
+import { floodFillGreasePencilRegion } from './flood-fill';
 import type {
   GreasePencilOperator,
   GreasePencilOperatorOptions,
@@ -26,6 +27,7 @@ import type {
 import { keyframeAt } from './keyframe-at';
 import { noise } from './noise';
 import { normalizeGreasePencils } from './normalize-grease-pencils';
+import { strokeFrom } from './stroke-from';
 import { strokesToSvg } from './strokes-to-svg';
 import { svgToStrokes } from './svg-to-strokes';
 import { uid } from './uid';
@@ -150,6 +152,43 @@ export function applyGreasePencilOperator(
       return {
         message: `Drew ${brush} stroke (${stroke.points.length} points)`,
         evaluation: evaluateGreasePencil(document, frame, gp.id),
+      };
+    }
+    case 'fillRegion': {
+      const seed = options.position ?? options.positions?.[0];
+      if (!seed) throw new Error('fillRegion needs a seed position');
+      const target = layer();
+      const keyframe = editableKeyframe(target, frame);
+      // Barriers: the active layer alone when unoccluded, otherwise
+      // every visible layer's held strokes at this frame.
+      const barrierLayers = options.fill?.unoccluded
+        ? [target]
+        : gp.layers.filter((entry) => !entry.hide && entry.useInViewLayer);
+      const barriers = barrierLayers.flatMap((entry) => keyframeAt(entry, frame)?.strokes ?? []);
+      const result = floodFillGreasePencilRegion(barriers, { ...options.fill, seed });
+      if (result.leaked) {
+        throw new Error(
+          'Fill leaked through an open boundary; raise leakageFix or threshold to bridge the gap',
+        );
+      }
+      if (result.points.length < 3) {
+        throw new Error('Fill found no enclosed region at the seed');
+      }
+      const stroke = strokeFrom(
+        gp.drawSettings.pinMaterial
+          ? (gp.activeMaterialId ?? '')
+          : (options.materialId ?? gp.activeMaterialId ?? ''),
+        result.points,
+        { cyclic: true, fill: true, radius: options.radius ?? 0.02 },
+      );
+      for (const entry of stroke.points) {
+        entry.opacity = clamp(finite(options.strength, 1), 0, 1);
+      }
+      keyframe.strokes.push(stroke);
+      return {
+        message: `Filled region (${result.cellCount} cells, area ${result.area.toFixed(3)})`,
+        evaluation: evaluateGreasePencil(document, frame, gp.id),
+        fill: result,
       };
     }
     case 'erase': {

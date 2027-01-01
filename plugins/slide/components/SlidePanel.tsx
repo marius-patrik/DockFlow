@@ -142,6 +142,11 @@ export function SlidePanel() {
       spellcheck={editingPrefs.spellcheck}
       drawTable={drawTable}
       onDrawTable={setDrawTable}
+      draw={draw}
+      onDraw={setDraw}
+      onAddShape={addShape}
+      onMutateShapes={(fn) => mutateSlide((sl) => ({ ...sl, shapes: fn(sl.shapes) }))}
+      onSelectShapes={selectShapes}
       canvasRef={canvasRef}
       onPointerDown={onPointerDown}
       onBackgroundPointerDown={() => {
