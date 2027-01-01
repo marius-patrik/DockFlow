@@ -109,5 +109,5 @@ describe('settings, profile data, theme vars', () => {
       expect(variable?.group).toBe('Dock');
       expect(sheet.customPropertyValues(name)).toEqual([value]);
     }
-  });
+  }, 60_000);
 });

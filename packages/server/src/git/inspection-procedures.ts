@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
@@ -43,14 +43,24 @@ export const gitInspectionProcedures = {
         untracked: [],
       };
     }
-    const status = await runGit(() => git.status());
+    // --untracked-files=all lists untracked files individually, but
+    // a nested git repo still surfaces as one directory entry
+    // (.e2e-fixture): git never recurses into it. Directory entries
+    // are not diffable files, so they are filtered below.
+    const status = await runGit(() => git.status(['--untracked-files=all']));
     const staged: Array<{ path: string; status: string }> = [];
     const unstaged: Array<{ path: string; status: string }> = [];
     const untracked: string[] = [];
     for (const file of status.files) {
       if (isEnvFile(file.path) || isInternalWorkspacePath(file.path, root)) continue;
       if (file.index === '?' && file.working_dir === '?') {
-        untracked.push(file.path);
+        // Nested-repo directory entry: opening it as a diff reads a
+        // directory and errors. Only files belong in untracked.
+        const absolutePath = path.join(root, file.path);
+        const isDirectory =
+          file.path.endsWith('/') ||
+          (existsSync(absolutePath) && statSync(absolutePath).isDirectory());
+        if (!isDirectory) untracked.push(file.path);
         continue;
       }
       if (file.index !== ' ' && file.index !== '?') {

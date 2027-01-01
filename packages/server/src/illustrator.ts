@@ -1,3 +1,4 @@
+/// <reference path="./untyped-packages.d.ts" />
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   addUsedColorsToSwatches,

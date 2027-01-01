@@ -30,7 +30,7 @@
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::net::TcpStream;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -165,8 +165,12 @@ fn wait_bounded(mut child: Child, timeout: Duration) -> SshRunResult {
     };
     SshRunResult {
         exit_code,
-        stdout: stdout.map(|h| h.join().unwrap_or_default()).unwrap_or_default(),
-        stderr: stderr.map(|h| h.join().unwrap_or_default()).unwrap_or_default(),
+        stdout: stdout
+            .map(|h| h.join().unwrap_or_default())
+            .unwrap_or_default(),
+        stderr: stderr
+            .map(|h| h.join().unwrap_or_default())
+            .unwrap_or_default(),
     }
 }
 
@@ -175,9 +179,9 @@ fn wait_bounded(mut child: Child, timeout: Duration) -> SshRunResult {
 #[tauri::command]
 pub async fn ssh_probe(argv: Vec<String>) -> Result<SshRunResult, String> {
     let child = spawn_ssh(&argv, true)?;
-    Ok(tauri::async_runtime::spawn_blocking(move || wait_bounded(child, PROBE_TIMEOUT))
+    tauri::async_runtime::spawn_blocking(move || wait_bounded(child, PROBE_TIMEOUT))
         .await
-        .map_err(|e| format!("ssh probe task failed: {e}"))?)
+        .map_err(|e| format!("ssh probe task failed: {e}"))
 }
 
 /// Start (or replace) one server's `ssh -N -L` tunnel. Resolves
@@ -233,7 +237,9 @@ fn start_tunnel_blocking(
                 return Ok(Err(SshRunResult {
                     exit_code: status.code().unwrap_or(1),
                     stdout: String::new(),
-                    stderr: stderr.map(|h| h.join().unwrap_or_default()).unwrap_or_default(),
+                    stderr: stderr
+                        .map(|h| h.join().unwrap_or_default())
+                        .unwrap_or_default(),
                 }));
             }
             Ok(None) => {}
@@ -248,7 +254,9 @@ fn start_tunnel_blocking(
             return Ok(Err(SshRunResult {
                 exit_code: 124,
                 stdout: String::new(),
-                stderr: stderr.map(|h| h.join().unwrap_or_default()).unwrap_or_default(),
+                stderr: stderr
+                    .map(|h| h.join().unwrap_or_default())
+                    .unwrap_or_default(),
             }));
         }
         std::thread::sleep(Duration::from_millis(100));
@@ -258,7 +266,10 @@ fn start_tunnel_blocking(
 /// Stop one server's tunnel. Idempotent: unknown ids are fine.
 #[tauri::command]
 pub fn ssh_tunnel_stop(tunnels: State<'_, SshTunnels>, server_id: String) -> Result<(), String> {
-    let mut map = tunnels.0.lock().map_err(|_| "tunnel state poisoned".to_string())?;
+    let mut map = tunnels
+        .0
+        .lock()
+        .map_err(|_| "tunnel state poisoned".to_string())?;
     if let Some(mut child) = map.remove(&server_id) {
         let _ = child.kill();
         let _ = child.wait();
@@ -310,10 +321,10 @@ fn home_dir() -> Option<PathBuf> {
 
 /// `~`/`~/…` expansion ssh-keygen does not do itself (the shell
 /// normally would). Anything else is taken literally.
-fn expand_home(path: &str, home: Option<&PathBuf>) -> PathBuf {
+fn expand_home(path: &str, home: Option<&Path>) -> PathBuf {
     if path == "~" {
         if let Some(home) = home {
-            return home.clone();
+            return home.to_path_buf();
         }
     }
     for prefix in ["~/", "~\\"] {
@@ -337,8 +348,8 @@ fn expand_home(path: &str, home: Option<&PathBuf>) -> PathBuf {
 /// (plus its `.pub`). Existence is metadata only.
 fn identity_candidates(
     identity_file: Option<&str>,
-    home: Option<&PathBuf>,
-    exists: impl Fn(&PathBuf) -> bool,
+    home: Option<&Path>,
+    exists: impl Fn(&Path) -> bool,
 ) -> Result<Vec<PathBuf>, String> {
     let base = match identity_file {
         Some(path) => {
@@ -372,7 +383,7 @@ fn identity_candidates(
 
 /// Fixed argv, built here — the client supplies only the challenge
 /// (stdin) and an optional identity path, never flags.
-fn sign_argv(identity: &PathBuf) -> Vec<String> {
+fn sign_argv(identity: &Path) -> Vec<String> {
     vec![
         "-Y".into(),
         "sign".into(),
@@ -383,7 +394,7 @@ fn sign_argv(identity: &PathBuf) -> Vec<String> {
     ]
 }
 
-fn sign_with_identity(identity: &PathBuf, challenge: &str) -> Result<String, String> {
+fn sign_with_identity(identity: &Path, challenge: &str) -> Result<String, String> {
     let mut child = Command::new("ssh-keygen")
         .args(sign_argv(identity))
         .stdin(Stdio::piped())
@@ -430,11 +441,9 @@ pub async fn ssh_sign_challenge(
     validate_challenge(&challenge)?;
     tauri::async_runtime::spawn_blocking(move || {
         let home = home_dir();
-        let candidates = identity_candidates(
-            identity_file.as_deref(),
-            home.as_ref(),
-            |path| path.exists(),
-        )?;
+        let candidates = identity_candidates(identity_file.as_deref(), home.as_deref(), |path| {
+            path.exists()
+        })?;
         let mut last_error = String::from("ssh-keygen signing failed");
         for candidate in &candidates {
             match sign_with_identity(candidate, &challenge) {

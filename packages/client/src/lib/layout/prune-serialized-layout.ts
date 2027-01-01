@@ -1,5 +1,5 @@
 import type { SerializedDockview } from 'dockview-react';
-import { KNOWN_COMPONENTS, type SerializedNode } from './blob';
+import { knownComponents, type SerializedNode } from './blob';
 
 /**
  * Drop panels whose component no longer exists (e.g. removed Overview /
@@ -46,7 +46,7 @@ export function pruneSerializedLayout(layout: unknown): SerializedDockview | nul
   migrateViews(source);
   const kept = new Set<string>();
   for (const [id, panel] of Object.entries(source.panels)) {
-    if (panel?.contentComponent && KNOWN_COMPONENTS.has(panel.contentComponent)) {
+    if (panel?.contentComponent && knownComponents().has(panel.contentComponent)) {
       kept.add(id);
     } else {
       delete source.panels[id];

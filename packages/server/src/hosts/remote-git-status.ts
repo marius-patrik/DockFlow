@@ -3,13 +3,16 @@ import { isEnvFile } from '../is-env-file';
 import { NO_REPO, remoteGit } from './remote-git';
 
 export async function remoteGitStatus(host: HostInfo) {
-  const out = await remoteGit(host, ['status', '--porcelain=v2', '--branch']).catch(
-    (error: unknown) => {
-      // Plain folder on the host: expected empty state, not a 400.
-      if (NO_REPO.test(error instanceof Error ? error.message : '')) return null;
-      throw error;
-    },
-  );
+  const out = await remoteGit(host, [
+    'status',
+    '--porcelain=v2',
+    '--branch',
+    '--untracked-files=all',
+  ]).catch((error: unknown) => {
+    // Plain folder on the host: expected empty state, not a 400.
+    if (NO_REPO.test(error instanceof Error ? error.message : '')) return null;
+    throw error;
+  });
   if (out === null) {
     return {
       isRepo: false,
@@ -40,7 +43,9 @@ export async function remoteGitStatus(host: HostInfo) {
       }
     } else if (line.startsWith('? ')) {
       const p = line.slice(2);
-      if (!isEnvFile(p)) untracked.push(p);
+      // Trailing slash = directory entry (nested repo): not a
+      // diffable file, same filter as the local status procedure.
+      if (!isEnvFile(p) && !p.endsWith('/')) untracked.push(p);
     } else if (line.startsWith('1 ') || line.startsWith('2 ') || line.startsWith('u ')) {
       const parts = line.split(' ');
       const xy = parts[1] ?? '..';

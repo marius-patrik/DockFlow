@@ -33,9 +33,7 @@ fn is_canonical_deep_link(url: &str) -> bool {
     else {
         return false;
     };
-    !rest.is_empty()
-        && !rest.contains(['\\', ' ', '#'])
-        && rest.chars().all(|c| !c.is_control())
+    !rest.is_empty() && !rest.contains(['\\', ' ', '#']) && rest.chars().all(|c| !c.is_control())
 }
 
 fn queue_deep_links<T: ToString>(app: &tauri::AppHandle, urls: Vec<T>) {
@@ -142,7 +140,9 @@ pub fn run() {
                     .paste()
                     .select_all()
                     .build()?;
-                let view_menu = SubmenuBuilder::new(app.handle(), "View").fullscreen().build()?;
+                let view_menu = SubmenuBuilder::new(app.handle(), "View")
+                    .fullscreen()
+                    .build()?;
                 let window_menu = SubmenuBuilder::new(app.handle(), "Window")
                     .minimize()
                     .maximize()

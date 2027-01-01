@@ -21,10 +21,7 @@ pub fn spawn_if_bundled(app: &tauri::AppHandle) {
         return; // brainless build
     }
     let bun = bundle.join(if cfg!(windows) { "bun.exe" } else { "bun" });
-    let data_dir = app
-        .path()
-        .app_data_dir()
-        .unwrap_or_else(|_| bundle.clone());
+    let data_dir = app.path().app_data_dir().unwrap_or_else(|_| bundle.clone());
     match Command::new(&bun)
         .arg(&launcher)
         .current_dir(&bundle)

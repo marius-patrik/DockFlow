@@ -36,9 +36,11 @@ Biome, Monaco, xterm.js (Bun PTY). Workspace packages:
 `packages/client/src/`) `packages/server/` (`@dockflow/server`, the API
 server in `packages/server/src/`) and `packages/lib/` (`@dockflow/lib`,
 shared contracts/facades; `@dockflow/lib/plugin` is the Cordis plugin
-facade, `cordis` exact-pinned there only), Bun workspaces from the root
-`package.json` with the isolated linker (`bunfig.toml`) --- that array
-is the canonical membership, and the Dockerfile manifest COPY lines,
+facade, `cordis` exact-pinned there only), Bun workspaces declared in `repo.dfconfig`
+(`repo.environment.native_files["package.json"].content.workspaces`;
+root `package.json` is the generated projection) with the isolated
+linker (`bunfig.toml`, also generated) --- that array is the canonical
+membership, and the Dockerfile manifest COPY lines,
 bun-deps cache paths, `knip.json` workspaces and typecheck shards
 derive from it through `.dev/scripts/workspace-registry.ts`
 (`bun run workspaces:generate` / `workspaces:check`; exemptions live
@@ -57,6 +59,22 @@ and `.dev/ops/` (checkout deployment, not shipped); runtime code the
 server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
 
 ## Binding rules
+
+- **Config is defined once in `repo.dfconfig`; generated files are not in
+  the repo**: every repository/tooling config file (all `package.json`,
+  tsconfigs, Cargo/Tauri, tool configs, hooks, units) is declared under
+  `repo.environment.native_files`, gitignored, and materialized locally
+  and in CI by `node .dev/bootstrap.mjs` (or DarkFactory
+  `df ci native-config --write`) — no seal/header comments, never
+  hand-edited, never committed (`materialize_only` gate fails if one is
+  tracked). Fresh clone: bootstrap first, then `bun install`.
+  `native_file_inventory` enumerates config patterns with named exceptions
+  (product data, already-generated artefacts, and the minimal bootstrap
+  set GitHub only reads from the committed tree: `darkfactory*.yml`
+  bridge/control, release workflows, issue/PR templates, CODEOWNERS,
+  `.gitignore`); drift or an undeclared config file fails
+  `df ci matrix`/quality. DarkFactory owns CI through the governed
+  control workflow; there is no hand-written CI workflow.
 
 - **This codebase is entirely the agents'**: do anything to make it
   better; never be scared to delete or rewrite anything. No legacy

@@ -1,3 +1,4 @@
+/// <reference path="./untyped-packages.d.ts" />
 import { cloneAppearance } from '@dockflow/plugin-vector/functions/illustrator/appearance';
 import {
   flattenSubpath,

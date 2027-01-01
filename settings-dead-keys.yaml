@@ -1,2 +1,0 @@
-comment: "Settings dead-key allowlist (.dev/scripts/settings-dead-keys.ts, wired into verify). Every key defined in settings.yaml must be consumed in packages/client/src/ outside definition/defaults/i18n, or listed here with a reason. Empty 2026-12-28 standards audit: all 18 prior entries were stale/undefined and removed; dead settings are forbidden, wire or delete instead of allowlisting."
-entries: []

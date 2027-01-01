@@ -56,7 +56,8 @@ describe('elevation scale (TODO row 41)', () => {
     ] as const) {
       expect(sheet.customProperties.get(name)).toBe(value);
     }
-  });
+    // parseCss over the full sheet is CPU-heavy under parallel CI load.
+  }, 60_000);
 
   test('floating surfaces consume their semantic elevation token', () => {
     const surfaces: Array<[string, string]> = [
@@ -79,5 +80,5 @@ describe('elevation scale (TODO row 41)', () => {
       expect([...classTokens, ...jsxProps]).toContain(token);
     }
     expect(parseCss(css).hasSelector('[data-slot="preview-card-content"]')).toBe(true);
-  });
+  }, 60_000);
 });

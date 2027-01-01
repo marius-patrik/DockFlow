@@ -3,6 +3,9 @@
 Root rules: [`../.agents/AGENTS.md`](../.agents/AGENTS.md) (binding).
 This file adds only layout classification; keep it short.
 
+- `.dev/bootstrap.mjs` — materializes generated config files from
+  `../repo.dfconfig` after clone / in release workflows; generated
+  files are gitignored and never committed.
 - `.dev/tests/` — unit, acceptance and visual tests
   (`.dev/tests/AGENTS.md`).
 - `.dev/scripts/` — dev/CI tooling, verify gates, smoke/e2e

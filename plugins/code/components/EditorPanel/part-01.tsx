@@ -779,6 +779,8 @@ export function RealFileEditor({ path }: { path: string }) {
             modified={content}
             options={{ ...monacoOptions, readOnly: true, renderSideBySide: true }}
             onMount={hideDiffOriginalScrollbar}
+            keepCurrentOriginalModel
+            keepCurrentModifiedModel
           />
         ) : (
           <Editor

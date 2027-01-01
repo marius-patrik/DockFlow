@@ -638,6 +638,11 @@ tier, and exact verification run. Use the issue templates
 questions; secrets, tokens and `.env` values stay out of issues and pull
 requests.
 
+Fresh clone first materializes the generated config files from
+`repo.dfconfig` (they are gitignored, never committed):
+
+    node .dev/bootstrap.mjs
+
 Before opening a PR:
 
     bun installbun run typecheckbun test ./.dev/tests/unit/<touched-area>.test.ts   # targeted testsbun run lint                                 # Biome
@@ -652,6 +657,8 @@ sections, root `PLAN.md` symlink) in the same change when a slice lands
 or its status changes. Binding repo rules live in `.agents/AGENTS.md`
 (also symlinked as `CONTRIBUTING.md`); never commit secrets or `.env`
 values.
+
+DarkFactory installation and automation setup: canonical guide in DarkFactory, [`.agents/docs/guides/install.md`](https://github.com/marius-patrik/DarkFactory/blob/dev/.agents/docs/guides/install.md). DockFlow keeps no copy.
 
 Security reports: see `SECURITY.md` for private reporting.
 
