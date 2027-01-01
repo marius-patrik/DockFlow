@@ -150,3 +150,17 @@ access, identity mapping (slice 5: verified system login -> account
 on that server; until then sign-in is that server's own account
 login), and system-login password prompts (OpenSSH/OS-owned only;
 the runner's closed stdin means key/agent auth is the working path).
+
+## Native first-run pairing (issue #1915) <!-- req:remote-server-login-0034 -->
+
+Native first run seeds the configurable local server <!-- req:remote-server-login-0035 -->
+`http://127.0.0.1:3001` active and persisted, never the Tauri asset
+origin; a registry poisoned with the asset origin recovers to that
+seed. Endpoints initialize from the persisted registry before first
+render, and startup restore still connects the persisted server so
+the outcome reaches the one canonical session store
+(`remote-session-state.ts`) every unit and dialog reads: connected,
+`needs-auth` with the shell-level sign-in dialog, or a visible
+error — never a black unpaired shell. The server trusts the exact
+Tauri shell origins for credentialed CORS/CSRF; the shell origin is
+never a passkey RP.
