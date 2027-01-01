@@ -4,6 +4,7 @@
   "identifier": "default",
   "permissions": [
     "core:default",
+    "updater:default",
     "core:window:allow-start-resize-dragging",
     "core:window:allow-set-position",
     "core:window:allow-current-monitor",

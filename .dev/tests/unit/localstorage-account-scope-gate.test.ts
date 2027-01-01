@@ -428,15 +428,6 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'plugins/remote/functions/remote-servers/load-remote-server-registry.ts :: storage.setItem(REMOTE_SERVER_REGISTRY_KEY)',
     'device',
   ],
-  // Same first-run seed persistence in the store's own loader.
-  [
-    'plugins/remote/functions/remote-servers/remote-server-store.ts :: storage.setItem(REMOTE_SERVER_REGISTRY_KEY)',
-    'device',
-  ],
-  [
-    'plugins/remote/functions/remote-servers/load-remote-server-registry.ts :: storage.setItem(REMOTE_SERVER_REGISTRY_KEY)',
-    'device',
-  ],
   [
     'plugins/remote/functions/remote-servers/save-remote-server-registry.ts :: storage.setItem(REMOTE_SERVER_REGISTRY_KEY)',
     'device',
