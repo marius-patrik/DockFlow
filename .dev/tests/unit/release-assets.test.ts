@@ -320,14 +320,14 @@ describe('macOS signing gate (issue #1944)', () => {
     const base = { tag: 'v7952-dev', previousTag: null, subjects: [] };
     const withheld = buildReleaseNotes({
       ...base,
-      assets: [{ name: 'dockflow-client-v7952-dev-windows-x64-setup.exe', bytes: 1 }],
+      assets: [{ name: 'dockflow-brainless-v0.1.7952-dev-windows-x64-setup.exe', bytes: 1 }],
     });
     expect(withheld).toContain('No macOS client asset is published');
     expect(withheld).toContain('APPLE_CERTIFICATE');
     expect(withheld).toContain('- macOS: no client asset in this release');
     const signed = buildReleaseNotes({
       ...base,
-      assets: [{ name: 'dockflow-client-v7952-dev-macos-arm64.dmg', bytes: 1 }],
+      assets: [{ name: 'dockflow-integrated-v0.1.7952-dev-macos-arm64.dmg', bytes: 1 }],
     });
     expect(signed).toContain('Developer ID signed, notarised and stapled');
     expect(signed).toContain('drag Dockflow to Applications');
