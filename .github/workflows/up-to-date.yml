@@ -22,9 +22,9 @@ name: Up to date
         required: false
         default: dev
       head_sha:
-        description: 'Head SHA to check (default: dispatched ref tip)'
+        description: "Head SHA to check (default: dispatched ref tip)"
         required: false
-        default: ''
+        default: ""
 
 permissions:
   contents: read
