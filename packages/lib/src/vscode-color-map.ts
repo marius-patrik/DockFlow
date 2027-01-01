@@ -33,6 +33,7 @@ export const VSCODE_COLOR_MAP: Record<string, string> = {
   'editorLineNumber.foreground': '--editor-line-number',
   'editorLineNumber.activeForeground': '--editor-line-number-active',
   'editorIndentGuide.background1': '--editor-indent-guide',
+  'editorRuler.foreground': '--editor-ruler-foreground',
   'editor.inactiveSelectionBackground': '--editor-inactive-selection-background',
   'editor.wordHighlightBackground': '--editor-word-highlight-background',
   'editorWhitespace.foreground': '--editor-whitespace-foreground',

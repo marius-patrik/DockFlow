@@ -26,9 +26,22 @@ export function settingsIntentRank(sectionId: string): number {
 
 /** Navigation grouping choice (`general.settingsNavGrouping`): intent
  * groups by default; flat keeps schema order, alphabetical sorts by
- * section title — both under the surface heading. */
+ * section title — both under the Preferences heading. */
 export type SettingsNavGrouping = 'intent' | 'flat' | 'alphabetical';
 
 export function resolveSettingsNavGrouping(value: unknown): SettingsNavGrouping {
   return value === 'flat' || value === 'alphabetical' ? value : 'intent';
+}
+
+/** Navigation column width (`general.settingsNavWidth`, px): the
+ * Settings nav is resizable by drag/keyboard and the width persists
+ * as a setting, clamped to the schema range. */
+export const SETTINGS_NAV_WIDTH_DEFAULT = 176;
+export const SETTINGS_NAV_WIDTH_MIN = 140;
+export const SETTINGS_NAV_WIDTH_MAX = 320;
+
+export function resolveSettingsNavWidth(value: unknown): number {
+  const width =
+    typeof value === 'number' && Number.isFinite(value) ? value : SETTINGS_NAV_WIDTH_DEFAULT;
+  return Math.min(SETTINGS_NAV_WIDTH_MAX, Math.max(SETTINGS_NAV_WIDTH_MIN, Math.round(width)));
 }

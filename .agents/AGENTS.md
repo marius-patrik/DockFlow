@@ -181,14 +181,14 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   duplicated implementations; prefer the powerful general mechanism over
   one-off features.
 
-- **Form follows function.** **Appearance vs Preferences**: Appearance
-  tab owns all appearance settings (Layout+Appearance, Profiles &
-  themes, Theme, Pinned, Window rules, shell-layout editing); the
-  user-visible name for settings is **Preferences** (everything else);
-  partition `packages/client/src/lib/settings-surface.ts` total +
-  disjoint, gate-tested, never duplicated across both. Shared dialogs:
-  in-app prompt/confirm + DatePicker, never native
-  prompt/confirm/date/title.
+- **Form follows function.** **One Settings app**: Appearance and the
+  Layout editor are sections/views inside the single `settings` panel
+  (user-visible name **Preferences**), never separate panels; the
+  canonical definition `packages/lib/src/settings-app.ts` enumerates
+  its views once and navigation, omnibar, toolbar View menu and
+  deep-link validation derive from it, gate-tested, nothing
+  duplicated. Shared dialogs: in-app prompt/confirm + DatePicker,
+  never native prompt/confirm/date/title.
 
 - **No decorative window-control buttons**: the titlebar carries no
   close/minimise/maximise traffic-light or caption buttons in any
@@ -474,9 +474,13 @@ chunk (architectural zero, gated).
   pulls its whole icon set --- use the
   `packages/client/src/lib/brand-icons.ts` subset (gate
   `.dev/tests/unit/brand-icons-subset.test.ts`). `lucide-animated` is a
-  barrel without `sideEffects:false` (rspack rule in rsbuild.config.ts
-  marks it). Check any new icon/component library the same way before
-  adopting.
+  ~1.4 MB barrel rspack will not tree-shake (`sideEffects:false` proved
+  ineffective 2026-12-28: 437/440 icons retained) --- rsbuild.config.ts
+  generates a used-icons subset from packages/ + plugins/ imports and
+  aliases it over the package (`.dev/scripts/animated-icon-subset.ts`,
+  gate `.dev/tests/unit/animated-icon-subset.test.ts`); a new animated
+  icon needs a dev restart. Check any new icon/component library the
+  same way before adopting.
 
 - **Tailwind scans vendor dirs by default** --- hairline/react-bits are
   `@source not` in index.css with explicit `@source` lines for used

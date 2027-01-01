@@ -5,7 +5,9 @@
  * the MCP panel catalogue, the `general.startPanel` select options,
  * discovery surfaces — never a hand-maintained parallel list. The
  * client registry adds loaders and i18n title keys per id; titles
- * here are the English fallback those keys resolve to.
+ * here are the English fallback those keys resolve to. Appearance
+ * and the Layout editor are views of the one `settings` app
+ * (settings-app.ts), not registered panels.
  */
 export const PANEL_CATALOGUE = [
   { id: 'files', title: 'Explorer' },
@@ -30,8 +32,6 @@ export const PANEL_CATALOGUE = [
   { id: 'music', title: 'Music' },
   { id: 'video', title: 'Video' },
   { id: 'settings', title: 'Preferences' },
-  { id: 'layout', title: 'Layout' },
-  { id: 'appearance', title: 'Appearance' },
 ] as const;
 
 /** Every registered panel id, in palette/sidebar order. */

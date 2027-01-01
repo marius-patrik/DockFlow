@@ -136,6 +136,12 @@ registerPreferencesHost({
     import('@dockflow/plugin-appearance/components/ThemeEditor').then((module) => ({
       default: module.ThemeEditor,
     })),
+  loadLayoutEditor: () =>
+    import('./register-shell-host')
+      .then(() => import('@dockflow/plugin-layout/components/LayoutEditorPanel'))
+      .then((module) => ({
+        default: module.LayoutEditorPanel,
+      })),
   loadProfileStackEditor: () =>
     import('@/components/ProfileStackEditor').then((module) => ({
       default: module.ProfileStackEditor,

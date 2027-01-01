@@ -1,10 +1,12 @@
-# Appearance — panel requirements <!-- req:appearance-0001 -->
+# Appearance — Settings app view requirements <!-- req:appearance-0001 -->
 
-Status: done (PRD §5.23, §4). Panel id `appearance`, component <!-- req:appearance-0002 -->
-`plugins/appearance/components/AppearancePanel.tsx` (the settings surface
-`appearance`). Stacking profiles are built and verified headless;
-data/profiles folder mirroring awaits a server restart on the
-serving host.
+Status: done (PRD §5.23, §4). Appearance is not a panel: its sections <!-- req:appearance-0002 -->
+and views live inside the one Settings app (`settings`,
+[settings.md](settings.md)), enumerated in
+`packages/lib/src/settings-app.ts`; the theme/profile editors live in
+`plugins/appearance/`. Stacking profiles are built and verified
+headless; data/profiles folder mirroring awaits a server restart on
+the serving host.
 
 ## Purpose <!-- req:appearance-0003 -->
 
@@ -15,9 +17,10 @@ choices, never product doctrine.
 
 ## Behaviour <!-- req:appearance-0005 -->
 
-- Sections: Layout and Appearance form sections, Profiles & themes, <!-- req:appearance-0006 -->
-  Theme variables, Pinned panels, Window rules, and shell-layout
-  editing (the nav entry enters layout edit mode).
+- Sections/views inside Preferences: Layout and Appearance form <!-- req:appearance-0006 -->
+  sections, Profiles & themes, Theme variables, Pinned panels,
+  Window rules, and the Layout editor view (entering it enters shell
+  layout edit mode).
 - Parametric theming: a theme-variable registry across grouped <!-- req:appearance-0007 -->
   variables plus Shell, dark/light defaults, presets, import/export,
   and a colour picker everywhere colours are edited. Monaco, xterm,
@@ -88,9 +91,9 @@ choices, never product doctrine.
 
 ## Invariants <!-- req:appearance-0020 -->
 
-- The Appearance/Preferences partition is total and disjoint <!-- req:appearance-0021 -->
-  (`packages/client/src/lib/settings-surface.ts`, gate-tested): appearance settings
-  live here only, never duplicated in Preferences.
+- Appearance settings live in the one Settings app only, enumerated <!-- req:appearance-0021 -->
+  once in the canonical definition (`packages/lib/src/settings-app.ts`,
+  gate-tested), never duplicated across panels.
 - One setting or token applies identically on every surface it <!-- req:appearance-0022 -->
   governs; a style on only some surfaces, or a setting that changes
   nothing, is a bug.

@@ -4,13 +4,12 @@ import { tsStructure } from '../../scripts/ts-structure';
 import { readSourceWithParts } from './read-source-with-parts';
 
 /**
- * 2026-12-28: the layout editor is an actual tab, opening as a
- * floating window by default when layout edit mode is entered — not a
- * fixed portal overlay rendered by the shell. The panel registry
- * contract is the exact shipped panel ID set, layout editor included.
+ * Issue #1859: the Layout editor is a view of the one Settings app,
+ * not its own tab. Entering shell layout edit mode opens the Settings
+ * app at its Layout editor view (floating when it was not already
+ * open); leaving edit mode closes it only when edit mode opened it.
+ * Legacy `layout`/`appearance` tabs restore as that same app.
  */
-// PANEL_IDS lives in the leaf panel-ids module (split out of the
-// registry); the registry re-exports it and carries the definitions.
 const registry = tsStructure(
   readSourceWithParts('packages/client/src/lib/layout/panel-registry.ts'),
 );
@@ -18,26 +17,49 @@ const shellLayout = tsStructure(
   readSourceWithParts('packages/client/src/components/shell-layout-provider.tsx'),
 );
 const editPanel = tsStructure(readSourceWithParts('plugins/layout/components/ShellEditPanel.tsx'));
+const settingsPanel = tsStructure(
+  readSourceWithParts('plugins/preferences/components/SettingsPanel.tsx'),
+);
 
-describe('layout editor tab', () => {
-  test('registered as a real Dockview panel', () => {
-    expect(PANEL_IDS).toContain('layout');
-    expect(registry.stringProperties.titleKey).toContain('layoutEditor.title');
+describe('layout editor view in the one Settings app', () => {
+  test('no separate layout/appearance panels are registered', () => {
+    expect(PANEL_IDS).toContain('settings');
+    const panelIds: readonly string[] = PANEL_IDS;
+    expect(
+      panelIds.filter((id) => id === 'settings' || id === 'appearance' || id === 'layout'),
+    ).toEqual(['settings']);
+    expect(
+      (registry.stringProperties.titleKey ?? []).filter(
+        (key) => key === 'layoutEditor.title' || key === 'appearance',
+      ),
+    ).toEqual([]);
+  });
+
+  test('legacy layout/appearance tabs restore as the Settings app', () => {
     expect(registry.calls).toContain(
-      "import('@dockflow/plugin-layout/components/LayoutEditorPanel')",
+      "import('@dockflow/plugin-preferences/components/SettingsPanel')",
     );
+    expect(registry.stringLiterals).toContain('layout-editor');
+    expect(registry.stringLiterals).toContain('appearance');
   });
 
-  test('entering edit mode opens it floating, leaving closes it', () => {
-    expect(shellLayout.calls).toContain("openPanel('layout')");
+  test('entering edit mode opens Settings at the Layout editor view', () => {
+    expect(shellLayout.calls).toContain("requestSettingsTab('layout-editor')");
+    expect(shellLayout.calls).toContain("openPanel('settings')");
     expect(shellLayout.callArgs).toContain(
-      "floatPanelById('layout', { width : 400, height : window.innerHeight - 24 })",
+      "floatPanelById('settings', { width : 760, height : window.innerHeight - 24 })",
     );
-    expect(shellLayout.calls).toContain("closePanelById('layout')");
-    // No overlay rendering of the editor by the shell any more.
+    // Leaving edit mode closes only an app edit mode itself opened.
+    expect(shellLayout.calls).toContain("closePanelById('settings')");
+    expect(shellLayout.calls.filter((call) => call === "openPanel('layout')")).toEqual([]);
   });
 
-  test('editor content fills its tab, no fixed portal overlay', () => {
+  test('the Settings app renders the layout editor view', () => {
+    expect(settingsPanel.jsxUsages.some((usage) => usage.includes('LayoutEditorView'))).toBe(true);
+    expect(settingsPanel.stringLiterals).toContain('layout-editor');
+  });
+
+  test('editor content fills its view, no fixed portal overlay', () => {
     expect(editPanel.jsxUsages.some((usage) => usage.includes('data-shell-edit-panel=""'))).toBe(
       true,
     );
@@ -48,41 +70,9 @@ describe('layout editor tab', () => {
     ).toBe(true);
   });
 
-  test("the editor's own tab bar is not the shell tab bar", () => {
+  test("the Settings app's own tab bar is not the shell tab bar", () => {
     expect(shellLayout.callArgs).toContain(
-      "if(target.closest('.dv-groupview')?.querySelector('[data-panel-id=\"layout\"]'))",
+      "if(target.closest('.dv-groupview')?.querySelector('[data-panel-id=\"settings\"]'))",
     );
-  });
-});
-
-describe('layout editor tab (panel set)', () => {
-  test('registered as a real panel in the exact shipped panel set', () => {
-    expect([...PANEL_IDS]).toEqual([
-      'files',
-      'git',
-      'github',
-      'flow',
-      'data',
-      'agent',
-      'browser',
-      'keychain',
-      'document',
-      'image',
-      'slide',
-      'sheet',
-      'illustrator',
-      'terminal',
-      'problems',
-      'remote',
-      'blender',
-      'kicad',
-      'cad',
-      'music',
-      'video',
-      'settings',
-      'layout',
-      'appearance',
-    ]);
-    expect(new Set(PANEL_IDS).size).toBe(PANEL_IDS.length);
   });
 });

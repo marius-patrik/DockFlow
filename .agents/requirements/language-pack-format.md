@@ -35,6 +35,19 @@ applies to `<html dir>` alongside `lang` on language change, pack
 install and settings apply
 (`packages/client/src/lib/layout-direction/resolve-layout-direction.ts`,
 `packages/client/src/lib/language-pack/resolve-pack-direction.ts`).
+Rows 85/86 completion: ICU packs render live through an i18next
+post-processor (raw patterns registered, missing values degrade to
+kept placeholders), `key#few` suffix keys map to i18next plural
+suffixes, resolution and `fallbackLng` walk progressive BCP-47
+truncation plus declared pack fallbacks before English, first-run
+discovery matches `navigator.languages` against built-in + installed
+languages, duplicate JSON keys are refused by a real token scan,
+non-Dockflow translation ids are preserved verbatim and re-exported
+(§6.1), `bundle.l10n.<locale>.json` harvests through the source
+catalogue and `package.nls[.locale].json` round-trips (§6.2),
+placeholder inventories validate against the catalogue at install,
+packs can be enabled/disabled/removed from the language menu, and
+the active built-in locale exports as a runtime-editable pack.
 Built-in-pack folder migration (§7.2) remains its own PLAN row. Built-in packs land under
 `.data/resourcepacks/<pack>/languages/`, not a top-level
 `language-packs/` tree. Sibling plans cover themes, icon/file

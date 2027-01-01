@@ -92,6 +92,7 @@ export const preferencesHostState: { host: PreferencesHost } = {
     clearWindowRule: () => undefined,
     reorderWindowRule: () => undefined,
     loadThemeEditor: emptyEditor,
+    loadLayoutEditor: emptyEditor,
     loadProfileStackEditor: emptyEditor,
     loadContextMenuEditor: emptyEditor,
     loadHostAccessAdmin: emptyEditor,

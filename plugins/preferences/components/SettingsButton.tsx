@@ -4,6 +4,7 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { DropdownMenuItem, DropdownMenuShortcut } from '@dockflow/lib/components/ui/dropdown-menu';
 import { SidebarMenuButton } from '@dockflow/lib/components/ui/sidebar';
 import { bindingLabel, useKeybindingsVersion } from '@dockflow/lib/keybindings';
+import { requestSettingsTab } from '@dockflow/lib/palette/settings-tab-request';
 import { useSetting } from '@dockflow/lib/settings';
 import { isShellElementPlaced, type ShellRegionId } from '@dockflow/lib/shell-layout';
 import { getPreferencesHost } from './preferences-host/get-preferences-host';
@@ -40,15 +41,20 @@ export function AccountSettingsItem() {
 }
 
 /**
- * Appearance item inside the account dropdown. Appearance owns every
- * appearance setting; without this entry (and the default pin) the
- * panel was reachable only by deep link / omnibar search — with the
- * default layout's sidebar collapsed completely there was no visible
- * way in.
+ * Appearance item inside the account dropdown: opens the one Settings
+ * app at its Appearance section. Without this entry (and the default
+ * pin) appearance settings were reachable only by deep link / omnibar
+ * search — with the default layout's sidebar collapsed completely
+ * there was no visible way in.
  */
 export function AccountAppearanceItem() {
   return (
-    <DropdownMenuItem onClick={() => getPreferencesHost().openPanel('appearance')}>
+    <DropdownMenuItem
+      onClick={() => {
+        requestSettingsTab('section:appearance');
+        getPreferencesHost().openPanel('settings');
+      }}
+    >
       <Sparkles className="size-4 text-muted-foreground" />
       <span className="min-w-0 flex-1 truncate">Appearance</span>
     </DropdownMenuItem>
