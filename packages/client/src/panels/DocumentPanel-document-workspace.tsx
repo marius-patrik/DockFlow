@@ -132,7 +132,7 @@ export function DocumentWorkspace({
   const dirtyRef = useRef(false);
   // One revisioned save queue per open document: autosave/manual saves
   // sequence, only the newest queued snapshot runs, dirty clears only
-  // for the latest revision (.agents/notes/plans/async-ownership.md).
+  // for the latest revision (.agents/requirements/async-ownership.md).
   const _saveQueueRef = useRef(createRevisionedSaveQueue());
   const serverBaseRef = useRef<string | undefined>(undefined);
   const fileInputRef = useRef<HTMLInputElement | null>(null);

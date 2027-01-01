@@ -6,7 +6,7 @@ import { openPanel } from '@/lib/layout';
 import { useSetting } from '@/lib/use-setting';
 import type { ShellElementProps } from './part-01';
 
-/** App version readout (.agents/notes/plans/app-version-display.md): Dockflow
+/** App version readout (.agents/requirements/app-version-display.md): Dockflow
  *  title bar + VS Code status bar by default (layer data), format from
  *  general.appVersionFormat, click opens Settings where the version
  *  always shows. */

@@ -3,7 +3,7 @@ import { remoteRead } from '../hosts/remote-read';
 
 /**
  * Closed-file operations for the applyEdit broker on an SSH host
- * (.agents/notes/plans/lsp.md slice 4). Same guards as Explorer remote files:
+ * (.agents/requirements/lsp.md slice 4). Same guards as Explorer remote files:
  * root-relative POSIX paths, .env/internal refusal, final-symlink
  * refusal, containment. Content moves base64 over stdin.
  */

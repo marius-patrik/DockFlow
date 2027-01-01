@@ -36,7 +36,7 @@ export function mergedFor(activePanelId: string | null): MergedContributions {
     if (status) merged.status.push(...status);
   }
   // Focused-target layer: actions for the thing focused inside this
-  // panel render ahead of the panel's own (.agents/notes/plans/global-toolbar.md).
+  // panel render ahead of the panel's own (.agents/requirements/global-toolbar.md).
   const focus = getToolbarFocus();
   if (focus && focus.panelId === activePanelId) {
     merged.focus = { key: focus.key, type: focus.type, label: focus.label };

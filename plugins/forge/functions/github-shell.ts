@@ -1,5 +1,5 @@
 /**
- * GitHub shell-integration pure logic (contract: .agents/notes/plans/github-client.md
+ * GitHub shell-integration pure logic (contract: .agents/requirements/github-client.md
  * §17): in-panel route history, per-account last-route persistence,
  * pasted-URL deep links, and context-bus rendering for issues/PRs/repos.
  * The component owns state/effects; everything decidable lives here.

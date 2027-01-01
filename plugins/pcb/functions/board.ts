@@ -1,5 +1,5 @@
 /**
- * PCB board document model (slice 2, .agents/notes/plans/kicad-editor.md §2.2/§9):
+ * PCB board document model (slice 2, .agents/requirements/kicad-editor.md §2.2/§9):
  * footprints with pads, tracks, vias, zones, graphics/outline, layers and
  * nets in KiCad millimetres. Parses/serialises `.kicad_pcb` with unknown
  * top-level nodes preserved, compiles ratsnest connectivity, runs basic
