@@ -1182,19 +1182,19 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `editor.action.gotoLine` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1060 -->
 - [x] Command `editor.action.quickOutline` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1061 -->
 
-## 31. Converted plan contracts (exact semantics) <!-- req:vscode-1062 -->
+## 31. Converted contracts (exact semantics) <!-- req:vscode-1062 -->
 
-Step 2 of the plans conversion (2026-12-30, base `origin/dev` <!-- req:vscode-1063 -->
-`e27992a78`): the exact, deduplicated requirements from the 17
-`.agents/requirements/vscode-*.md` plans live in this section; the LSP plan
-lives in [`lsp.md`](lsp.md). The plan files themselves are unchanged
-by this step; deleting them and owning the future remainder in
-issues is step 3. Status words below are checked against code at
-that base, not live-verified in the client: **implemented** means
+The exact, deduplicated requirements from the 17 <!-- req:vscode-1063 -->
+`.agents/requirements/vscode-*.md` files live in this section; the LSP
+contract lives in [`lsp.md`](lsp.md). Future remainder is owned by
+its GitHub issue with full plan, acceptance and progress; there is
+no plans directory. Status words below are checked against code at
+the recorded base `e27992a78`, not live-verified in the client:
+**implemented** means
 the named code/consumer exists, **gates-nothing** means the resolved
 value is published but no surface consumes it yet (a checked §28 box
 for such a key is not a finished feature), and **excluded** means
-future remainder listed in §31.11 for step 3, not a current
+future remainder listed in §31.11, owned by its issue, not a current
 requirement. The parity freeze in the header and the checkbox state
 in §1–§30 are unchanged by this section, which carries no boxes.
 Batch completion does not close the broad sections: the checklist
