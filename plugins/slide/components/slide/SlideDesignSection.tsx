@@ -336,9 +336,8 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
         className={inputClass}
         aria-label={t('slide.designSlideSize', { defaultValue: 'Slide size' })}
         value={
-          SLIDE_SIZE_PRESETS.find(
-            (s) => s.widthIn === deck.widthIn && s.heightIn === deck.heightIn,
-          )?.id ?? 'custom'
+          SLIDE_SIZE_PRESETS.find((s) => s.widthIn === deck.widthIn && s.heightIn === deck.heightIn)
+            ?.id ?? 'custom'
         }
         onValueChange={(e) => {
           const preset = SLIDE_SIZE_PRESETS.find((s) => s.id === e);
