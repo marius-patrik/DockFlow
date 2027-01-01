@@ -108,8 +108,10 @@ try {
   page.setDefaultTimeout(30_000);
   await page.addInitScript(SMOKE_REJECTION_INIT_SCRIPT);
   let inFlight = 0;
+  let lastRequestStartedAt = 0;
   page.on('request', () => {
     inFlight++;
+    lastRequestStartedAt = Date.now();
   });
   page.on('requestfinished', () => {
     inFlight = Math.max(0, inFlight - 1);
@@ -174,7 +176,20 @@ try {
       if (inFlight === 0) {
         if (!quietSince) quietSince = Date.now();
         if (Date.now() - quietSince >= quietMs) break;
-      } else quietSince = 0;
+      } else {
+        quietSince = 0;
+        // A long-lived request (stream/long-poll) never drains, so
+        // inFlight never reaches 0 and every click paid the full cap
+        // (CAD shard: 142 buttons x 10s > 1200s budget). Once no new
+        // request has started for the quiet window, the click's own
+        // work has either finished or is that long-lived request;
+        // blocker handlers still record its late errors.
+        if (
+          Date.now() - started >= quietMs &&
+          Date.now() - lastRequestStartedAt >= quietMs
+        )
+          break;
+      }
       await page.waitForTimeout(50);
     }
     await drainRejections();
