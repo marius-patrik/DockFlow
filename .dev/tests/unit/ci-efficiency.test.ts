@@ -338,16 +338,23 @@ describe('canonical CI definition (wave three)', () => {
   });
 
   test('Bun version and dependency install are defined once', () => {
-    for (const workflow of workflows) {
-      expect(workflow.env ?? {}).not.toHaveProperty('BUN_VERSION');
-    }
+    // Positive form (absence-assertion gate): collect every
+    // restatement and assert the list is exactly empty.
+    const restatements = [
+      ...workflows.flatMap((workflow) =>
+        'BUN_VERSION' in (workflow.env ?? {}) ? ['workflow env BUN_VERSION'] : [],
+      ),
+      // Installs live in the bun-deps composite; a workflow step
+      // running one restates that definition (and its cache).
+      ...steps.flatMap((step) =>
+        /(^|\n)\s*bun install\b/.test(step.run ?? '') ? [`step run: ${step.run}`] : [],
+      ),
+    ];
+    expect(restatements).toEqual([]);
     for (const step of steps) {
       if (step.uses?.startsWith('oven-sh/setup-bun@')) {
         expect(step.with).toEqual({ 'bun-version-file': 'package.json' });
       }
-      // Installs live in the bun-deps composite; a workflow step
-      // running one restates that definition (and its cache).
-      expect(step.run ?? '').not.toMatch(/(^|\n)\s*bun install\b/);
     }
     const action = parseYaml<{ runs: { steps: Step[] } }>(
       readFileSync(
