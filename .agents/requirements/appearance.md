@@ -172,6 +172,19 @@ cover small, base and large classes. Vendor component libraries
 (`hairline`, `react-bits`) are outside the source scan; Dockflow-owned
 icon wrappers and surfaces are inside it.
 
+Square icon buttons: an icon `Button` size (`icon-xs`, `icon-sm`, <!-- req:appearance-0043 -->
+`icon`, `icon-lg`) is one token, `--square-button-size`, and width,
+height, min/max bounds, aspect ratio, flex behaviour and padding all
+derive from it, merged after the caller's className so asymmetric
+overrides cannot make it rectangular or shrink one axis in a chrome
+row. A different square is requested through the one token
+(`[--square-button-size:var(--chrome-element-height)]` or the same
+custom property in style); a legacy square `size-*` class is honoured
+as that token. Labelled sizes keep their rectangular form. Shell
+chrome states icon-button geometry only through the token or the icon
+size variant. Enforcement:
+`.dev/tests/unit/button-square-geometry.test.ts`.
+
 Profile inheritance, layer diff, icon packs and theme-file import: <!-- req:appearance-0042 -->
 [styling-engine.md](styling-engine.md). Per-profile settings:
 [settings-theme.md](settings-theme.md).

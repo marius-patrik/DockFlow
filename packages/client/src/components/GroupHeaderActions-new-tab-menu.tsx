@@ -28,10 +28,10 @@ export function NewTabMenu({
           render={
             <Button
               variant="ghost"
-              size="default"
+              size="icon"
               type="button"
               aria-label="New tab"
-              className="flex size-(--tabbar-control-size) shrink-0 items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 active:bg-(--group-control-active-background) data-popup-open:bg-(--group-control-active-background)"
+              className="flex [--square-button-size:var(--tabbar-control-size)] items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 active:bg-(--group-control-active-background) data-popup-open:bg-(--group-control-active-background)"
               onPointerDown={(event) => event.stopPropagation()}
             >
               <Plus className="size-4" />

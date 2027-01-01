@@ -48,9 +48,8 @@ export function EdgeAreaToggleElement({
     <Tip content={label} shortcut={shortcut || undefined}>
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-sm"
         data-highlight-active={open || undefined}
-        className="size-7"
         aria-label={label}
         aria-pressed={open}
         onClick={onToggle}
