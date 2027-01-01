@@ -553,7 +553,11 @@ export default {
     manage: 'Pridať / spravovať servery',
     startupTitle: 'Vyberte server',
     startupEmpty:
-      'Zatiaľ žiadne servery. Server, ktorý tohto klienta obsluhuje, sa pri prvom spustení pridá automaticky; ďalšie pridajte podľa ich adresy, napr. https://host:8443.',
+      'Zatiaľ žiadne servery. Pridajte jeden podľa jeho adresy, napr. https://host:8443.',
+    startupNative:
+      'Na pokračovanie spárujte tohto klienta so serverom. Použite miestny server na tomto počítači, alebo pridajte vzdialený server podľa jeho adresy, napr. https://host:8443.',
+    localServerName: 'Miestny server',
+    chooseLocalServer: 'Použiť miestny server {{origin}}',
     startupPick: 'Vyberte server na prihlásenie.',
     continueWithout: 'Pokračovať bez servera',
     reachable: '{{name}} je dostupný',

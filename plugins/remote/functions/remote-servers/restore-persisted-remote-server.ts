@@ -1,3 +1,4 @@
+import { isNativeClientOrigin } from '@dockflow/lib/remote-servers/native-client-origin';
 import type { RemoteServerRegistry } from '@dockflow/lib/remote-servers/remote-server-types';
 import { activeRemoteServer } from './active-remote-server';
 import {
@@ -21,6 +22,8 @@ export async function restorePersistedRemoteServer(
   if (remoteSessionState.restoreAttempted) return remoteSessionState.state;
   remoteSessionState.restoreAttempted = true;
   const entry = activeRemoteServer(registry);
+  // A poisoned native asset-origin entry is never connected to.
+  if (entry && isNativeClientOrigin(entry.origin)) return remoteSessionState.state;
   if (!entry || getActiveRemoteServer()?.id === entry.id) return remoteSessionState.state;
   // The seeded current-origin entry IS this deployment: same-origin
   // session handling already covers it. Connecting to it as a remote

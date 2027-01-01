@@ -10,17 +10,26 @@
  *   production it derives from HOST/PORT when unset, in dev it stays
  *   the Rsbuild dev origin so the existing proxy flow is unchanged.
  * - TRUSTED_ORIGINS (fallback BETTER_AUTH_TRUSTED_ORIGINS), comma
- *   separated extra origins; the public + loopback origins are always
- *   derived, never hardcoded per deployment. This list is also the
+ *   separated extra origins; the public + loopback origins and the
+ *   native (Tauri) client origins are always derived, never
+ *   hardcoded per deployment, so the desktop client pairs with any
+ *   server without operator configuration. This list is also the
  *   exact-origin CORS/CSRF allowlist (cors.ts): a remote client
  *   origin must be listed here to call this server credentialed.
  *   Wildcards are refused — credentialed CORS is never `*`.
  * - DOCKFLOW_COOKIE_SAMESITE: lax | none | strict override for the
- *   session cookie. Default derives: `none` (with Secure) when a
- *   trusted client origin differs from PUBLIC_URL and PUBLIC_URL is
- *   https, so cross-site remote clients keep their session; `lax`
- *   otherwise. Misconfigurations that would silently drop the
- *   cookie surface as startup `warnings` or fail fast.
+ *   session cookie. The native client origin is cross-site to every
+ *   server origin, so the default derives `none` with Secure
+ *   whenever PUBLIC_URL is https or loopback http (loopback is a
+ *   trustworthy context: WebView2/WKWebView accept and send Secure
+ *   cookies over http://127.0.0.1, which is what makes local native
+ *   pairing keep its session). SameSite=Lax would withhold the
+ *   cookie on the native client's cross-site POSTs. A non-loopback
+ *   plaintext-http PUBLIC_URL cannot carry SameSite=None; it stays
+ *   `lax` with a startup warning instead of a silently dropped
+ *   session. The CSRF origin gate (cors.ts) still refuses mutations
+ *   from every untrusted origin, so `none` does not open the API
+ *   to arbitrary sites.
  * - BETTER_AUTH_SECRET — required (fail fast) in production or when
  *   binding a non-loopback address; placeholder/short values refused.
  * - DOCKFLOW_SIGNUP: bootstrap (default) | closed | open.
@@ -29,6 +38,8 @@
  * - CLIENT_DIST: built client directory the API server serves
  *   (default `dist` next to the working directory).
  */
+
+import { NATIVE_CLIENT_ORIGINS } from '@dockflow/lib/remote-servers/native-client-origin';
 
 export type SignupMode = 'bootstrap' | 'closed' | 'open';
 export type CookieSameSite = 'lax' | 'none' | 'strict';
@@ -130,7 +141,12 @@ function resolveCookiePolicy(
 ): { cookieSameSite: CookieSameSite; cookieSecure: boolean; warnings: string[] } {
   const warnings: string[] = [];
   const publicHttps = publicUrl.startsWith('https://');
-  const crossOriginClient = extraOrigins.some((origin) => origin !== publicUrl);
+  const publicLoopback = isLoopbackHost(new URL(publicUrl).hostname);
+  // Secure cookies are honoured over https and over loopback http
+  // (trustworthy context); only there can SameSite=None exist.
+  const secureContext = publicHttps || publicLoopback;
+  // The native client is always a cross-site client of this server.
+  const crossOriginClient = true;
   for (const origin of extraOrigins) {
     const { hostname, protocol } = new URL(origin);
     if (protocol === 'http:' && !isLoopbackHost(hostname)) {
@@ -145,23 +161,28 @@ function resolveCookiePolicy(
     throw new Error(`DOCKFLOW_COOKIE_SAMESITE must be lax, none or strict, got: ${raw}`);
   }
   const cookieSameSite: CookieSameSite =
-    (raw as CookieSameSite | undefined) ?? (crossOriginClient && publicHttps ? 'none' : 'lax');
-  if (cookieSameSite === 'none' && !publicHttps) {
-    // Browsers reject SameSite=None without Secure; failing fast beats
-    // a login that appears to succeed and then has no session.
+    (raw as CookieSameSite | undefined) ?? (secureContext ? 'none' : 'lax');
+  if (cookieSameSite === 'none' && !secureContext) {
+    // Browsers reject SameSite=None without Secure, and Secure is
+    // only honoured on https / loopback; failing fast beats a login
+    // that appears to succeed and then has no session.
     throw new Error(
-      'DOCKFLOW_COOKIE_SAMESITE=none requires an https PUBLIC_URL (SameSite=None cookies must be Secure)',
+      'DOCKFLOW_COOKIE_SAMESITE=none requires an https or loopback PUBLIC_URL (SameSite=None cookies must be Secure)',
     );
   }
   if (crossOriginClient && cookieSameSite !== 'none') {
     warnings.push(
-      'TRUSTED_ORIGINS lists a client origin different from PUBLIC_URL but the session ' +
-        `cookie is SameSite=${cookieSameSite}: cross-site remote clients will not keep ` +
-        'their session. Serve PUBLIC_URL over https (derives SameSite=None) or keep the ' +
-        'client same-site with the server',
+      'The session cookie is ' +
+        `SameSite=${cookieSameSite}: cross-site clients (the native desktop client, ` +
+        'remote web clients) will not keep their session. Serve PUBLIC_URL over https ' +
+        'or loopback (derives SameSite=None; Secure) so pairing keeps its session',
     );
   }
-  return { cookieSameSite, cookieSecure: publicHttps, warnings };
+  return {
+    cookieSameSite,
+    cookieSecure: publicHttps || cookieSameSite === 'none',
+    warnings,
+  };
 }
 
 /**
@@ -209,6 +230,7 @@ export function resolveServerConfig(env: Env): ServerConfig {
       publicUrl,
       `http://127.0.0.1:${port}`,
       `http://localhost:${port}`,
+      ...NATIVE_CLIENT_ORIGINS,
       ...(production ? [] : [DEV_CLIENT_ORIGIN, `http://localhost:${DEV_CLIENT_PORT}`]),
       ...extraOrigins,
     ]),
