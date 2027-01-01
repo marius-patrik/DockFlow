@@ -8,13 +8,15 @@
    Separate file: index.css is a god-file (row 28) and touching it trips
    the line-count lint in preflight.
 
-   The ring is a box-shadow, never an outline (#1865): an outline does
-   not follow border-radius in every engine (WebKit paints it
-   rectangular), so the Explorer input got a square highlight around
-   its rounded --input-radius corners. A box-shadow ring follows the
-   field's own radius token everywhere and matches the canonical
-   Input's focus-visible:ring-(length:--ring-width) ring-ring/50
-   exactly. Canonical field slots are excluded by data-slot, not only
+   The ring is a box-shadow, never an outline (#1868, duplicate
+   #1865): an outline does not follow border-radius in every engine
+   (WebKit paints it rectangular), so the Explorer input got a square
+   highlight around its rounded --input-radius corners. One mechanism
+   everywhere: fields, role controls and shell controls all take the
+   same box-shadow ring, which follows each control's own radius
+   token and matches the canonical Input's
+   focus-visible:ring-(length:--ring-width) ring-ring/50 exactly.
+   Canonical field slots are excluded by data-slot, not only
    by the class substring: this sheet is unlayered and loads after
    index.css, so it would beat the layered outline-none utility and
    double-paint a square outline the moment a caller class merge or a
@@ -43,9 +45,10 @@
   box-shadow: 0 0 0 var(--ring-width) color-mix(in oklab, var(--ring) 50%, transparent);
 }
 
-/* High contrast recolours outlines in index.css; the field ring is a
-   shadow now, so it takes the contrast border colour at full strength
-   instead of ring/50. */
+/* High contrast recolours outlines in index.css; the ring is a shadow
+   now, so every ring rule below takes the contrast border colour at
+   full strength instead of ring/50. Same three selector groups as the
+   ring rules: fields, role controls, shell controls. */
 html[data-high-contrast="on"]
   :is(
     input:not([type="hidden"]),
@@ -63,15 +66,37 @@ html[data-high-contrast="on"]
     [data-slot="textarea"],
     [data-slot="select-trigger"],
     [data-slot="input-group-control"]
-  ):not(.dv-tab *):not(.monaco-editor *):not(.xterm *):not(.tiptap):not(.tiptap *) {
+  ):not(.dv-tab *):not(.monaco-editor *):not(.xterm *):not(.tiptap):not(.tiptap *),
+html[data-high-contrast="on"]
+  :is(
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="option"],
+    [role="treeitem"],
+    [role="switch"],
+    [role="checkbox"],
+    [role="radio"],
+    [role="slider"],
+    [role="link"],
+    iframe
+  ):focus-visible:not([class*="focus-visible:ring"]):not(.dv-tab *):not(.monaco-editor *):not(
+    .xterm *
+  ):not(.tiptap):not(.tiptap *),
+html[data-high-contrast="on"]
+  :is(button, a, summary, [role="button"], [role="tab"], [tabindex]):focus-visible:not(
+    [class*="focus-visible:ring"]
+  ):not(.dv-tab *):not(.monaco-editor *):not(.xterm *) {
   box-shadow: 0 0 0 var(--ring-width) var(--contrast-border);
 }
 
 /* Role-based controls the shell rule misses (UX §8):
    menu/option/tree/switch/slider roles are focusable without a
-   native element or tabindex in some renderers. Editable surfaces
-   (contenteditable "true" / "" / "plaintext-only") are fields and
-   take the rounded shadow ring above, not this outline ring. */
+   native element or tabindex in some renderers. Same rounded shadow
+   ring as fields (#1868): an outline here painted square corners
+   around rounded role controls. Editable surfaces (contenteditable
+   "true" / "" / "plaintext-only") are fields and take the field rule
+   above. */
 :is(
   [role="menuitem"],
   [role="menuitemcheckbox"],
@@ -87,8 +112,9 @@ html[data-high-contrast="on"]
 ):focus-visible:not([class*="focus-visible:ring"]):not(.dv-tab *):not(.monaco-editor *):not(
   .xterm *
 ):not(.tiptap):not(.tiptap *) {
-  outline: var(--ring-width) solid var(--ring);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 var(--ring-width) color-mix(in oklab, var(--ring) 50%, transparent);
 }
 
 /* Focus is never clipped or hidden under sticky chrome (WCAG 2.4.11):
@@ -98,13 +124,16 @@ html[data-high-contrast="on"]
   scroll-margin: 8px;
 }
 
-/* Shell controls (buttons/links/tabs/[tabindex]) get the same
-   configurable width: index.css hardcodes 2px there while fields and
+/* Shell controls (buttons/links/tabs/[tabindex]) get the same ring:
+   index.css paints a hardcoded 2px outline there while fields and
    ring utilities read --ring-width, so the Focus ring width setting
-   changed only some surfaces. Same selector, later file wins. */
+   changed only some surfaces — and the outline's square corners
+   fought every rounded button (#1868). Same selector as index.css,
+   later file wins; outline:none retires that square shell outline. */
 :is(button, a, summary, [role="button"], [role="tab"], [tabindex]):focus-visible:not(
   [class*="focus-visible:ring"]
 ):not(.dv-tab *):not(.monaco-editor *):not(.xterm *) {
-  outline: var(--ring-width) solid var(--ring);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 var(--ring-width) color-mix(in oklab, var(--ring) 50%, transparent);
 }
