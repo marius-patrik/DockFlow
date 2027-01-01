@@ -137,13 +137,62 @@ describe('withCorsHeaders', () => {
   });
 });
 
+describe('native client origins (#1899)', () => {
+  test('server trusts native origins by default; preflight is credentialed exact-origin', () => {
+    const config = resolveServerConfig({ PUBLIC_URL: 'http://127.0.0.1:3001' });
+    for (const origin of [
+      'http://tauri.localhost',
+      'https://tauri.localhost',
+      'tauri://localhost',
+    ]) {
+      expect(config.trustedOrigins).toContain(origin);
+      const res = corsGate(
+        new Request('http://127.0.0.1:3001/api/trpc/setup.status', {
+          method: 'OPTIONS',
+          headers: {
+            origin,
+            'access-control-request-method': 'POST',
+            'access-control-request-headers': 'content-type',
+          },
+        }),
+        config.trustedOrigins,
+      );
+      expect(res?.status).toBe(204);
+      expect(res?.headers.get('access-control-allow-origin')).toBe(origin);
+      expect(res?.headers.get('access-control-allow-credentials')).toBe('true');
+    }
+  });
+  test('health: trusted native origin gets credentialed echo, others wildcard', () => {
+    const config = resolveServerConfig({ PUBLIC_URL: 'http://127.0.0.1:3001' });
+    const health = () => Response.json({ ok: true });
+    const trusted = withCorsHeaders(
+      new Request('http://127.0.0.1:3001/api/health', {
+        headers: { origin: 'http://tauri.localhost' },
+      }),
+      health(),
+      config.trustedOrigins,
+    );
+    expect(trusted.headers.get('access-control-allow-origin')).toBe('http://tauri.localhost');
+    expect(trusted.headers.get('access-control-allow-credentials')).toBe('true');
+    const other = withCorsHeaders(req('/api/health', { origin: EVIL }), health(), ALLOW);
+    expect(other.headers.get('access-control-allow-origin')).toBe('*');
+    expect(other.headers.get('access-control-allow-credentials')).toBeNull();
+  });
+});
+
 describe('cookie policy derivation (resolveServerConfig)', () => {
   const Secret = 'x'.repeat(64);
-  test('same-origin default stays Lax, not Secure over http dev', () => {
+  test('loopback default derives SameSite=None; Secure for native pairing', () => {
+    // The native shell origin is cross-site to the local server;
+    // Lax would withhold the session cookie on its POSTs (#1899).
+    // Loopback is a trustworthy context, so Secure is honoured.
     const config = resolveServerConfig({});
-    expect(config.cookieSameSite).toBe('lax');
-    expect(config.cookieSecure).toBe(false);
+    expect(config.cookieSameSite).toBe('none');
+    expect(config.cookieSecure).toBe(true);
     expect(config.warnings).toEqual([]);
+    const local = resolveServerConfig({ PUBLIC_URL: 'http://127.0.0.1:3001' });
+    expect(local.cookieSameSite).toBe('none');
+    expect(local.cookieSecure).toBe(true);
   });
   test('https public URL + trusted remote client derives SameSite=None; Secure', () => {
     const config = resolveServerConfig({
@@ -175,12 +224,18 @@ describe('cookie policy derivation (resolveServerConfig)', () => {
     });
     expect(config.cookieSameSite).toBe('strict');
     expect(config.warnings.join(' ')).toContain('SameSite=strict');
-    expect(() =>
+    expect(
       resolveServerConfig({
         PUBLIC_URL: 'http://127.0.0.1:3001',
         DOCKFLOW_COOKIE_SAMESITE: 'none',
+      }).cookieSecure,
+    ).toBe(true);
+    expect(() =>
+      resolveServerConfig({
+        PUBLIC_URL: 'http://192.168.1.10:3001',
+        DOCKFLOW_COOKIE_SAMESITE: 'none',
       }),
-    ).toThrow('https PUBLIC_URL');
+    ).toThrow('https or loopback PUBLIC_URL');
     expect(() => resolveServerConfig({ DOCKFLOW_COOKIE_SAMESITE: 'sometimes' })).toThrow(
       'DOCKFLOW_COOKIE_SAMESITE',
     );
