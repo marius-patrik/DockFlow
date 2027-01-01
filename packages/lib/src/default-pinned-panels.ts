@@ -15,5 +15,5 @@ export const DEFAULT_PINNED_PANELS: readonly string[] = [
   'browser',
   'keychain',
   'terminal',
-  'appearance',
+  'settings',
 ];

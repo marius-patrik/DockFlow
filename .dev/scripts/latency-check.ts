@@ -191,25 +191,25 @@ try {
   }
   report('panel open', panelSamples);
 
-  // Tab switch: Explorer <-> Appearance, both default-pinned.
+  // Tab switch: Explorer <-> Preferences, both default-pinned.
   await markFrame('tab-switch');
-  await measureClick('appearance');
+  await measureClick('settings');
   await page.waitForTimeout(800);
   const tabSamples: number[] = [];
-  for (const label of ['files', 'appearance', 'files', 'appearance', 'files']) {
+  for (const label of ['files', 'settings', 'files', 'settings', 'files']) {
     tabSamples.push(await measureClick(label));
     await page.waitForTimeout(300);
   }
   report('tab switch', tabSamples);
 
-  // Settings section open (UX §15): Appearance is pinned and carries
-  // the Layout/Appearance form sections; switching sections is the
-  // same nav -> form render Preferences uses for its sections.
+  // Settings section open (UX §15): the one Settings app is pinned and
+  // carries the Layout/Appearance form sections; switching sections is
+  // the same nav -> form render for every section.
   // Measured click -> second frame, and the sample only counts when
   // aria-current actually moved to the clicked section.
-  await measureClick('appearance');
+  await measureClick('settings');
   await page.waitForTimeout(800);
-  // Signed-out welcome has no pinned rail: open Appearance through
+  // Signed-out welcome has no pinned rail: open Preferences through
   // the palette so the section measurement still runs (and fails
   // honestly if the nav never appears).
   const navPresent = await page.evaluate(() =>
@@ -221,7 +221,7 @@ try {
     await page.evaluate(() =>
       document.querySelector<HTMLInputElement>('[data-slot="command-input"]')?.focus(),
     );
-    await page.keyboard.type('Open Appearance', { delay: 60 });
+    await page.keyboard.type('Open Preferences', { delay: 60 });
     await page.waitForTimeout(1200);
     await page.keyboard.press('Enter');
     await page.waitForTimeout(2000);

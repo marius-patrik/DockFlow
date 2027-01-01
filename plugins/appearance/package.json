@@ -8,10 +8,6 @@
       "default": "./components/*.tsx",
       "types": "./components/*.tsx"
     },
-    "./components/appearance-host/*": {
-      "default": "./components/appearance-host/*.ts",
-      "types": "./components/appearance-host/*.ts"
-    },
     "./functions/*": {
       "default": "./functions/*.ts",
       "types": "./functions/*.ts"

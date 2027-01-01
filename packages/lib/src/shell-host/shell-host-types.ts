@@ -35,6 +35,8 @@ export interface ShellHost {
   setSelectedShellInstance: (instanceId: string | null) => void;
   subscribeSelectedShellInstance: (listener: (instanceId: string | null) => void) => () => void;
   setShellEditMode: (edit: boolean) => void;
+  shellEditMode: () => boolean;
+  subscribeShellEditMode: (listener: (edit: boolean) => void) => () => void;
   zenMode: () => boolean;
   subscribeZenMode: (listener: (zenMode: boolean) => void) => () => void;
   omnibarVisible: () => boolean;

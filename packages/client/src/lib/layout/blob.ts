@@ -432,8 +432,12 @@ export function initLayout(event: DockviewReadyEvent) {
     } else if (
       typeof startPanel === 'string' &&
       startPanel !== 'none' &&
-      (PANEL_IDS as readonly string[]).includes(startPanel)
+      ((PANEL_IDS as readonly string[]).includes(startPanel) ||
+        startPanel === 'appearance' ||
+        startPanel === 'layout')
     ) {
+      // Legacy appearance/layout start panels open the one Settings
+      // app at the matching view (openPanel migrates the id).
       openPanel(startPanel as PanelId);
     }
   }

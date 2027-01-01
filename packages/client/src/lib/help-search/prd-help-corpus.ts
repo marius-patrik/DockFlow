@@ -111,8 +111,8 @@ export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
     body: 'A managed per-account Tailscale client userspace daemon, serve HTTPS share link/QR, funnel opt-in merged with SSH host management: subnet routes, exit-node advertising, DNS status, serve mappings, peer whois, account switching, Tailnet Lock status, route-approval readout, SSH-ser',
   },
   {
-    title: '5.23 Appearance, Preferences, and Layout editor --- done',
-    body: 'Appearance owns every appearance setting; Preferences owns the rest §4. The Layout editor edits the shell layout as movable elements with an inspector. Preferences sections today: general, labs, editor, workspace, terminal, browser, agent, document, diagram, database, keychain, c',
+    title: '5.23 Preferences (the one Settings app) --- done',
+    body: 'One Settings app user-visible name Preferences holds every setting: Appearance and the Layout editor are sections/views inside it, not separate panels §4. The canonical definition packages/lib/src/settings-app.ts enumerates its views once; navigation, omnibar, toolbar and deep li',
   },
   {
     title: '6. Data, server, and API requirements',

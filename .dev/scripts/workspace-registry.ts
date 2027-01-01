@@ -476,7 +476,7 @@ export const KNIP_WORKSPACE_CONFIG: Record<string, KnipWorkspaceConfig> = {
     project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
   },
   'plugins/appearance': {
-    entry: ['components/AppearancePanel.tsx', 'components/ThemeEditor.tsx'],
+    entry: ['components/ThemeEditor.tsx'],
     project: ['components/**/*.{ts,tsx}', 'functions/**/*.ts'],
   },
   'plugins/git': {

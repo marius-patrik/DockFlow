@@ -11,6 +11,7 @@ import { getPreferencesHost } from './preferences-host/get-preferences-host';
  * hover/focus prefetches them so the click still feels instant.
  */
 export const ThemeEditor = lazy(() => getPreferencesHost().loadThemeEditor());
+export const LayoutEditorView = lazy(() => getPreferencesHost().loadLayoutEditor());
 export const ProfileStackEditor = lazy(() => getPreferencesHost().loadProfileStackEditor());
 export const ContextMenuEditor = lazy(() => getPreferencesHost().loadContextMenuEditor());
 export const LanguageServersSettings = lazy(() =>
@@ -26,6 +27,7 @@ export const PluginsSettings = lazy(() =>
 export const prefetchPlugins = () => void import('./PluginsSettings');
 export const prefetchLanguageServers = () => void import('./LanguageServersSettings');
 export const prefetchThemeEditor = () => void getPreferencesHost().loadThemeEditor();
+export const prefetchLayoutEditor = () => void getPreferencesHost().loadLayoutEditor();
 export const prefetchContextMenuEditor = () => void getPreferencesHost().loadContextMenuEditor();
 export const prefetchProfileEditor = () => void getPreferencesHost().loadProfileStackEditor();
 export const prefetchJsonView = () => getPreferencesHost().prefetchJsonView();
