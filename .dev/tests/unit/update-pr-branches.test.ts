@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { decideUpdate } from '../../scripts/decide-update';
 import { formattableFiles } from '../../scripts/formattable-files';
 import type { PullRequestSummary } from '../../scripts/update-pr-branches';
@@ -57,5 +59,25 @@ describe('formattableFiles', () => {
       'data.json',
       'x.css',
     ]);
+  });
+});
+
+describe('update-branches workflow trigger', () => {
+  test('dispatch single-PR only; no push sweep resetting every head', () => {
+    // Regression (2027-01-01): the push-triggered sweep rebased
+    // every open PR on every dev push; GITHUB_TOKEN bot pushes
+    // retrigger no workflows, so every head reset to a commit
+    // whose exact-head CI never ran (action_required) and
+    // landing could not serialize.
+    const yml = readFileSync(
+      path.join(import.meta.dir, '../../../.github/workflows/update-branches.yml'),
+      'utf8',
+    );
+    const triggers = yml.slice(yml.indexOf('"on":'), yml.indexOf('permissions:'));
+    expect(triggers).toContain('workflow_dispatch:');
+    expect(triggers).not.toContain('push:');
+    expect(triggers).toContain('required: true');
+    expect(yml).toContain('--pr "$PR"');
+    expect(yml).not.toContain('update-pr-branches.ts --base');
   });
 });
