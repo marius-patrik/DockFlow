@@ -52,6 +52,9 @@ export interface ScreenshotSurface {
   /** User-visible panel/button label used to open it; null = shell. */
   label: string | null;
   aliases: string[];
+  /** DOM selector for surfaces whose opener carries no label
+   * (problems: the unlabelled status-bar count button). */
+  selector?: string;
 }
 
 /** Registry order is capture/comment order; shell always first. */
@@ -71,7 +74,12 @@ export const SCREENSHOT_SURFACES: ScreenshotSurface[] = [
   { id: 'sheet', label: 'Sheet', aliases: [] },
   { id: 'vector', label: 'Vector', aliases: ['Illustrator'] },
   { id: 'terminal', label: 'Terminal', aliases: [] },
-  { id: 'problems', label: 'Problems', aliases: [] },
+  {
+    id: 'problems',
+    label: 'Problems',
+    aliases: [],
+    selector: 'button:has(svg.lucide-circle-alert)',
+  },
   { id: 'remote', label: 'Remote', aliases: [] },
   { id: 'blender', label: '3D', aliases: ['3D Model', 'Blender'] },
   { id: 'pcb', label: 'PCB', aliases: ['KiCad', 'Kicad'] },
@@ -428,6 +436,14 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
 
     const openSurface = async (surface: ScreenshotSurface): Promise<boolean> => {
       if (!surface.label) return true;
+      if (surface.selector) {
+        const button = page.locator(surface.selector).first();
+        if ((await button.count().catch(() => 0)) > 0) {
+          await domClick(button);
+          await page.waitForTimeout(2500);
+          return true;
+        }
+      }
       for (const name of [surface.label, ...surface.aliases]) {
         // Never a same-named button inside an open panel: the one
         // Settings app's nav carries Terminal/Browser/Database/...
