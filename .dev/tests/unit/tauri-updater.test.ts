@@ -7,6 +7,14 @@ import { tauriReleaseConfig } from '../../scripts/tauri-release-config';
 import { buildUpdaterManifest } from '../../scripts/updater-manifest';
 
 const ROOT = path.join(import.meta.dir, '..', '..', '..');
+
+/** A Tauri .sig in the real shape: base64 minisign text whose trusted comment names the bundle version. */
+function sigFor(version: string): string {
+  return Buffer.from(
+    'untrusted comment: signature from tauri secret key\nAAAA\n' +
+      `trusted comment: timestamp:1798726571\tfile:Dockflow_${version}_x64-setup.exe\tversion:${version}\nBBBB\n`,
+  ).toString('base64');
+}
 const read = (rel: string) => readFileSync(path.join(ROOT, rel), 'utf8');
 const config = JSON.parse(read('apps/native/tauri.conf.json'));
 
@@ -52,28 +60,51 @@ describe('tauri updater + signing (row 111)', () => {
 
   test('manifest maps signed bundles to platform entries with release URLs', () => {
     const manifest = buildUpdaterManifest({
-      version: '0.0.4121',
-      tag: 'v4121',
+      version: '0.1.4121',
+      tag: 'v0.1.4121',
       pubDate: '2026-12-28T00:00:00.000Z',
       signatures: {
-        'dockflow-client-v4121-macos-arm64.app.tar.gz.sig': 'sig-mac\n',
-        'dockflow-client-v4121-windows-x64-setup.exe.sig': 'sig-win',
-        'dockflow-client-v4121-linux-x64.AppImage.sig': 'sig-linux',
+        'dockflow-client-v0.1.4121-macos-arm64.app.tar.gz.sig': sigFor('0.1.4121'),
+        'dockflow-client-v0.1.4121-windows-x64-setup.exe.sig': sigFor('0.1.4121'),
+        'dockflow-client-v0.1.4121-linux-x64.AppImage.sig': sigFor('0.1.4121'),
       },
     });
-    expect(manifest?.version).toBe('0.0.4121');
+    expect(manifest?.version).toBe('0.1.4121');
     expect(Object.keys(manifest?.platforms ?? {}).sort()).toEqual([
       'darwin-aarch64',
       'linux-x86_64',
       'windows-x86_64',
     ]);
     expect(manifest?.platforms['darwin-aarch64']).toEqual({
-      signature: 'sig-mac',
-      url: 'https://github.com/marius-patrik/DockFlow/releases/download/v4121/dockflow-client-v4121-macos-arm64.app.tar.gz',
+      signature: sigFor('0.1.4121'),
+      url: 'https://github.com/marius-patrik/DockFlow/releases/download/v0.1.4121/dockflow-client-v0.1.4121-macos-arm64.app.tar.gz',
     });
     expect(
-      buildUpdaterManifest({ version: '0.0.1', tag: 'v1', pubDate: 'x', signatures: {} }),
+      buildUpdaterManifest({ version: '0.1.1', tag: 'v0.1.1', pubDate: 'x', signatures: {} }),
     ).toBeNull();
+  });
+
+  test('manifest refuses sig/tag/version mismatch (update-forever gate)', () => {
+    // Issue #1905 shape: manifest ahead of the bundles it points at.
+    expect(() =>
+      buildUpdaterManifest({
+        version: '0.1.7915',
+        tag: 'v0.1.7915-dev',
+        pubDate: 'x',
+        signatures: { 'dockflow-client-v0.1.7915-dev-windows-x64-setup.exe.sig': sigFor('0.1.0') },
+      }),
+    ).toThrow('was made for version 0.1.0');
+    expect(() =>
+      buildUpdaterManifest({
+        version: '0.1.7915',
+        tag: 'v7915-dev',
+        pubDate: 'x',
+        signatures: {},
+      }),
+    ).toThrow('does not match version');
+    expect(() =>
+      buildUpdaterManifest({ version: '0.1.0', tag: 'v0.1.0', pubDate: 'x', signatures: {} }),
+    ).toThrow('must be <major>.<minor>.<build>');
   });
 
   test('native check offers the update; web shell skips the plugin', async () => {
@@ -101,11 +132,11 @@ describe('tauri updater + signing (row 111)', () => {
 describe('release update UX (TODO row 69)', () => {
   test('manifest carries changelog notes for the offer', () => {
     const manifest = buildUpdaterManifest({
-      version: '0.0.5000',
-      tag: 'v5000',
+      version: '0.1.5000',
+      tag: 'v0.1.5000',
       pubDate: '2026-12-28T00:00:00.000Z',
       notes: 'Faster panels\nFixes',
-      signatures: { 'dockflow-client-v5000-linux-x64.AppImage.sig': 'sig' },
+      signatures: { 'dockflow-client-v0.1.5000-linux-x64.AppImage.sig': sigFor('0.1.5000') },
     });
     expect(manifest?.notes).toBe('Faster panels\nFixes');
   });

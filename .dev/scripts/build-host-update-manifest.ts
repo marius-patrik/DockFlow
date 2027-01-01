@@ -1,6 +1,7 @@
 import type { HostAssetDigest, HostUpdateAsset, HostUpdateManifest } from './host-update-manifest';
 import { assertChannel } from './host-update-manifest-assert-channel';
 import { isHostUpdateAsset } from './host-update-manifest-is-host-update-asset';
+import { isReleaseTagForVersion } from './parse-release-tag';
 
 /**
  * Build the manifest from asset digests. Pure: the CLI supplies
@@ -19,6 +20,12 @@ export function buildHostUpdateManifest(input: {
   const channel = assertChannel(input.channel);
   if (!input.version.trim() || !input.tag.trim() || !input.sha.trim()) {
     throw new Error('host update manifest needs a version, tag and git sha');
+  }
+  if (!isReleaseTagForVersion(input.tag, input.version)) {
+    throw new Error(
+      `host update manifest tag ${input.tag} does not match version ${input.version} ` +
+        `(expected v${input.version} or v${input.version}-dev)`,
+    );
   }
   const repoSlug = input.repoSlug?.trim() || 'marius-patrik/DockFlow';
   const assets: Record<string, HostUpdateAsset> = {};

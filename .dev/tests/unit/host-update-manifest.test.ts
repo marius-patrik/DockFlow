@@ -44,16 +44,16 @@ function minisignFixture(algorithm: 'ED' | 'Ed' = 'ED') {
 describe('host update manifest (signing key reuse, D1)', () => {
   test('builder keeps host assets sorted with urls, digests and sizes', () => {
     const manifest = buildHostUpdateManifest({
-      version: '0.0.4121',
-      tag: 'v4121',
+      version: '0.1.4121',
+      tag: 'v0.1.4121',
       sha: 'abc123',
       channel: 'stable',
       pubDate: '2026-12-29T00:00:00.000Z',
       assets: [
-        { name: 'dockflow-web-v4121.tar.gz', sha256: SHA256_B, size: 200 },
-        { name: 'dockflow-client-v4121-linux-x64.AppImage', sha256: SHA256_A, size: 300 },
-        { name: 'dockflow-server-v4121-linux-x64.tar.gz', sha256: SHA256_A, size: 100 },
-        { name: 'dockflow-server-v4121-linux-x64.tar.gz.sig', sha256: SHA256_B, size: 10 },
+        { name: 'dockflow-web-v0.1.4121.tar.gz', sha256: SHA256_B, size: 200 },
+        { name: 'dockflow-client-v0.1.4121-linux-x64.AppImage', sha256: SHA256_A, size: 300 },
+        { name: 'dockflow-server-v0.1.4121-linux-x64.tar.gz', sha256: SHA256_A, size: 100 },
+        { name: 'dockflow-server-v0.1.4121-linux-x64.tar.gz.sig', sha256: SHA256_B, size: 10 },
         { name: 'SHA256SUMS', sha256: SHA256_B, size: 10 },
       ],
     });
@@ -61,18 +61,18 @@ describe('host update manifest (signing key reuse, D1)', () => {
       schema: 1,
       kind: 'dockflow-host-update',
       channel: 'stable',
-      version: '0.0.4121',
-      tag: 'v4121',
+      version: '0.1.4121',
+      tag: 'v0.1.4121',
       sha: 'abc123',
       pub_date: '2026-12-29T00:00:00.000Z',
       assets: {
-        'dockflow-server-v4121-linux-x64.tar.gz': {
-          url: 'https://github.com/marius-patrik/DockFlow/releases/download/v4121/dockflow-server-v4121-linux-x64.tar.gz',
+        'dockflow-server-v0.1.4121-linux-x64.tar.gz': {
+          url: 'https://github.com/marius-patrik/DockFlow/releases/download/v0.1.4121/dockflow-server-v0.1.4121-linux-x64.tar.gz',
           sha256: SHA256_A,
           size: 100,
         },
-        'dockflow-web-v4121.tar.gz': {
-          url: 'https://github.com/marius-patrik/DockFlow/releases/download/v4121/dockflow-web-v4121.tar.gz',
+        'dockflow-web-v0.1.4121.tar.gz': {
+          url: 'https://github.com/marius-patrik/DockFlow/releases/download/v0.1.4121/dockflow-web-v0.1.4121.tar.gz',
           sha256: SHA256_B,
           size: 200,
         },
@@ -83,24 +83,26 @@ describe('host update manifest (signing key reuse, D1)', () => {
 
   test('builder honours a configured repo slug and dev channel', () => {
     const manifest = buildHostUpdateManifest({
-      version: '0.0.9',
-      tag: 'dev-9',
+      version: '0.1.9',
+      tag: 'v0.1.9-dev',
       sha: 'def456',
       channel: 'dev',
       pubDate: '2026-12-29T00:00:00.000Z',
       repoSlug: 'example/dockflow-fork',
-      assets: [{ name: 'dockflow-server-dev-9-macos-arm64.tar.gz', sha256: SHA256_A, size: 1 }],
+      assets: [
+        { name: 'dockflow-server-v0.1.9-dev-macos-arm64.tar.gz', sha256: SHA256_A, size: 1 },
+      ],
     });
     expect(manifest.channel).toBe('dev');
-    expect(manifest.assets['dockflow-server-dev-9-macos-arm64.tar.gz']?.url).toBe(
-      'https://github.com/example/dockflow-fork/releases/download/dev-9/dockflow-server-dev-9-macos-arm64.tar.gz',
+    expect(manifest.assets['dockflow-server-v0.1.9-dev-macos-arm64.tar.gz']?.url).toBe(
+      'https://github.com/example/dockflow-fork/releases/download/v0.1.9-dev/dockflow-server-v0.1.9-dev-macos-arm64.tar.gz',
     );
   });
 
   test('builder and parser reject empty, digest-less and off-channel manifests', () => {
     const base = {
-      version: '0.0.1',
-      tag: 'v1',
+      version: '0.1.1',
+      tag: 'v0.1.1',
       sha: 'abc',
       channel: 'stable',
       pubDate: '2026-12-29T00:00:00.000Z',
@@ -109,27 +111,30 @@ describe('host update manifest (signing key reuse, D1)', () => {
     expect(() =>
       buildHostUpdateManifest({
         ...base,
-        assets: [{ name: 'dockflow-server-v1-linux-x64.tar.gz', sha256: 'nope', size: 1 }],
+        assets: [{ name: 'dockflow-server-v0.1.1-linux-x64.tar.gz', sha256: 'nope', size: 1 }],
       }),
     ).toThrow('no valid sha256');
     expect(() =>
       buildHostUpdateManifest({
         ...base,
         channel: 'nightly',
-        assets: [{ name: 'dockflow-server-v1-linux-x64.tar.gz', sha256: SHA256_A, size: 1 }],
+        assets: [{ name: 'dockflow-server-v0.1.1-linux-x64.tar.gz', sha256: SHA256_A, size: 1 }],
       }),
     ).toThrow('not one of stable|dev|pinned');
+    expect(() => buildHostUpdateManifest({ ...base, tag: 'v1', assets: [] })).toThrow(
+      'does not match version',
+    );
     expect(() =>
       parseHostUpdateManifest({
         schema: 1,
         kind: 'dockflow-host-update',
         channel: 'stable',
-        version: '0.0.1',
-        tag: 'v1',
+        version: '0.1.1',
+        tag: 'v0.1.1',
         sha: 'abc',
         pub_date: 'x',
         assets: {
-          'dockflow-server-v1-linux-x64.tar.gz': {
+          'dockflow-server-v0.1.1-linux-x64.tar.gz': {
             url: 'http://example.com/a.tar.gz',
             sha256: SHA256_A,
             size: 1,

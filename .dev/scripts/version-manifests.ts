@@ -3,11 +3,11 @@
  * package, plugin or app is stamped automatically: root plus
  * `packages/*`, `plugins/*` and `apps/*` package.json and Cargo.toml,
  * and every `apps/*` Tauri config. One scheme everywhere
- * (.agents/plans/commit-count-versioning.md): semver parts sum to the
- * total commit count. Stamping also rewrites the workspace versions
+ * (.agents/plans/commit-count-versioning.md): `<major>.<minor>.<build>`
+ * with the build number equal to the total commit count. Stamping also rewrites the workspace versions
  * recorded in bun.lock, so a committed stamp keeps
  * `bun install --frozen-lockfile` green. `app-version.ts --write`
- * (promotion snapshot) and `release-version.ts --stamp` (CI checkout)
+ * (promotion snapshot) and `release-version.ts --stamp-version` (CI checkout)
  * both stamp through here, so no manifest can drift onto its own
  * scheme.
  */

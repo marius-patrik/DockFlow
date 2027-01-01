@@ -42,19 +42,19 @@ describe('app version display', () => {
     expect(APP_COMMIT_COUNT).toBe(commitCountFromVersion(packageJson.version));
   });
 
-  test('semver parts sum to commit count, never reset', () => {
-    // 2026-12-29 example: commit 6347 -> 3.6340.4.
-    expect(versionForCommitCount('3.6340.0', 6347)).toBe('3.6340.4');
-    expect(versionForCommitCount('0.1.0', 2314)).toBe('0.1.2313');
-    expect(versionForCommitCount('1.0.2314', 2315)).toBe('1.0.2314');
-    expect(versionForCommitCount('2.3.9', 5001)).toBe('2.3.4996');
-    expect(commitCountFromVersion('3.6340.4')).toBe(6347);
+  test('version is <major>.<minor>.<build>, build = commit count exactly', () => {
+    // 2026-12-31: build 7915 is 0.1.7915 everywhere, never 0.1.7914.
+    expect(versionForCommitCount('0.1.0', 7915)).toBe('0.1.7915');
+    expect(versionForCommitCount('3.6340.0', 6347)).toBe('3.6340.6347');
+    expect(versionForCommitCount('1.0.2314', 2315)).toBe('1.0.2315');
+    expect(versionForCommitCount('2.3.9', 5001)).toBe('2.3.5001');
+    expect(commitCountFromVersion('0.1.7915')).toBe(7915);
     // Monotonic: every commit increments by exactly one.
     for (let count = 1; count < 50; count++) {
       expect(commitCountFromVersion(versionForCommitCount('0.1.0', count))).toBe(count);
     }
     // Junk-tolerant.
-    expect(versionForCommitCount('nonsense', 42)).toBe('0.1.41');
+    expect(versionForCommitCount('nonsense', 42)).toBe('0.1.42');
     expect(versionForCommitCount('0.1.0', Number.NaN)).toBe('0.1.0');
     expect(commitCountFromVersion('junk')).toBeNull();
   });
