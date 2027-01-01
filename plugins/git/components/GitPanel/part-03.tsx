@@ -256,6 +256,8 @@ export function DiffView({
       theme={monacoTheme}
       options={monacoOptions}
       onMount={hideDiffOriginalScrollbar}
+      keepCurrentOriginalModel
+      keepCurrentModifiedModel
     />
   );
 }

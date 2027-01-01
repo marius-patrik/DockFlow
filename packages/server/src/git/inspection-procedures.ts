@@ -43,7 +43,9 @@ export const gitInspectionProcedures = {
         untracked: [],
       };
     }
-    const status = await runGit(() => git.status());
+    // --untracked-files=all: untracked entries are always files,
+    // never a directory the diff view would try to read.
+    const status = await runGit(() => git.status(['--untracked-files=all']));
     const staged: Array<{ path: string; status: string }> = [];
     const unstaged: Array<{ path: string; status: string }> = [];
     const untracked: string[] = [];
