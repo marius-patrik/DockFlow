@@ -564,6 +564,7 @@ export type SchemaSettingKey =
   | 'appearance.sidebarWidth'
   | 'appearance.sidebarVisible'
   | 'appearance.titlebarVisible'
+  | 'appearance.toolbarVisible'
   | 'appearance.titlebarPlacement'
   | 'appearance.statusbarVisible'
   | 'appearance.statusbarPlacement'
