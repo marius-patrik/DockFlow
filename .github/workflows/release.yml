@@ -52,6 +52,8 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
       sha: ${{ steps.version.outputs.sha }}
+      apple_signing: ${{ steps.apple-signing.outputs.apple_signing }}
+      client_matrix: ${{ steps.apple-signing.outputs.client_matrix }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,6 +71,21 @@ jobs:
           else
             bun .dev/scripts/release-version.ts --github-output $DEV
           fi
+      # Fail-closed macOS gate (#1944): an unsigned/unnotarised macOS
+      # bundle is refused by Gatekeeper as "damaged", so macOS client
+      # assets publish only with the full Apple secret set. None set
+      # = macOS withheld (warning); partial set = fail here naming
+      # the missing secrets. Matrix + secret names are defined once
+      # in .dev/scripts/apple-signing.ts.
+      - id: apple-signing
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: bun .dev/scripts/apple-signing.ts --github-output
 
   server:
     name: Server ${{ matrix.label }}
@@ -154,33 +171,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - label: macos-arm64
-            # Cross-compile: arm64 macOS runners queue-starve (15m cancel x2);
-            # Intel runner builds aarch64 target fine.
-            runner: macos-15-intel
-            target: aarch64-apple-darwin
-            bundles: dmg,app
-          - label: macos-x64
-            runner: macos-15-intel
-            target: x86_64-apple-darwin
-            bundles: dmg,app
-          - label: windows-x64
-            runner: windows-2025
-            target: x86_64-pc-windows-msvc
-            bundles: nsis,msi
-          - label: windows-arm64
-            runner: windows-11-arm
-            target: aarch64-pc-windows-msvc
-            bundles: nsis,msi
-          - label: linux-x64
-            runner: ubuntu-24.04
-            target: x86_64-unknown-linux-gnu
-            bundles: deb,rpm,appimage
-          - label: linux-arm64
-            runner: ubuntu-24.04-arm
-            target: aarch64-unknown-linux-gnu
-            bundles: deb,rpm,appimage
+        # Defined in .dev/scripts/apple-signing.ts: macOS entries are
+        # present only when Apple signing is fully configured (#1944).
+        include: ${{ fromJSON(needs.version.outputs.client_matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -219,19 +212,21 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Stamp version (semver parts sum to commit count)
         run: bun .dev/scripts/release-version.ts --stamp
-      # Signing is opt-in via secrets; absent secrets = unsigned build
-      # (honest gaps in .agents/requirements/release-assets.md).
-      - name: Import Apple signing certificate (when configured)
+      # macOS jobs exist only when Apple signing is fully configured
+      # (matrix gate above); --require re-checks inside the job so a
+      # macOS client can never build unsigned by accident (#1944).
+      - name: Import Apple signing certificate
         if: runner.os == 'macOS'
         shell: bash
         env:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          if [ -z "$APPLE_CERTIFICATE" ]; then
-            echo "No APPLE_CERTIFICATE secret: building unsigned (Gatekeeper will warn)."
-            exit 0
-          fi
+          bun .dev/scripts/apple-signing.ts --require
           keychain="$RUNNER_TEMP/dockflow-signing.keychain-db"
           keychain_password="$(openssl rand -hex 16)"
           echo "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
@@ -281,6 +276,20 @@ jobs:
           fi
           bun run tauri build --target ${{ matrix.target }} \
             --bundles ${{ matrix.bundles }} "${config_args[@]}"
+      # Tauri signs/notarises/staples the .app; this signs, notarises
+      # and staples the .dmg too, then proves both the way Gatekeeper
+      # judges them. Failure blocks the macOS assets (#1944).
+      - name: Sign, notarise and verify macOS bundle
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          bun .dev/scripts/verify-macos-bundle.ts \
+            --bundle-dir "apps/native/target/${{ matrix.target }}/release/bundle"
       - name: Collect client assets
         shell: bash
         run: |
