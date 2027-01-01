@@ -249,6 +249,9 @@ root:
               extra:
                 align: auto
                 region: titlebar
+        - container: row
+          id: toolbar
+          children: []
         - split: horizontal
           id: main-split
           panes:
@@ -268,6 +271,11 @@ root:
                       region: sidebar
               size:
                 basis: 240px
+              collapsible: true
+            - node:
+                container: column
+                id: activitybar
+                children: []
               collapsible: true
             - node:
                 split: vertical
@@ -378,8 +386,3 @@ root:
           id: dialog-host
         - element: coach-marks
           id: coach-marks
-detached:
-  - element: pinned-list
-    id: pinned-list
-    props:
-      placement: hidden

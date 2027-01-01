@@ -150,6 +150,11 @@ root:
               collapsible: true
             - node:
                 container: column
+                id: activitybar
+                children: []
+              collapsible: true
+            - node:
+                container: column
                 id: centre-column
                 children:
                   - container: row

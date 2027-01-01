@@ -39,6 +39,8 @@ export function resolveDeclarativeShell(input: {
   mode: unknown;
   stored: unknown;
   derived: LayoutDocument;
+  /** Active generic bar container ids (#1897) for the parity check. */
+  barContainerIds?: readonly string[] | undefined;
 }): DeclarativeShellResolution {
   if (input.mode === 'legacy') {
     return { source: 'legacy', document: null, reason: 'renderer set to legacy' };
@@ -66,8 +68,8 @@ export function resolveDeclarativeShell(input: {
   if (input.mode === 'tree') {
     return { source: 'stored-tree', document: stored, reason: 'renderer set to tree' };
   }
-  const storedTokens = shellSurfaceTokens(stored.root);
-  const derivedTokens = shellSurfaceTokens(input.derived.root);
+  const storedTokens = shellSurfaceTokens(stored.root, input.barContainerIds);
+  const derivedTokens = shellSurfaceTokens(input.derived.root, input.barContainerIds);
   if (storedTokens.join('\n') === derivedTokens.join('\n')) {
     return {
       source: 'stored-tree',

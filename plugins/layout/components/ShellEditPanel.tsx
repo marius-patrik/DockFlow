@@ -70,6 +70,8 @@ import {
   type ShellBarPlacement,
   type ShellElementInstance,
   type ShellRegionId,
+  withShellBarLabel,
+  withShellBarOrder,
   withShellBarPlacement,
   withShellRegionVisible,
 } from '@dockflow/lib/shell-layout';
@@ -80,7 +82,7 @@ import {
 } from '@dockflow/lib/shell-layout-actions';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { DeclarativeLayoutEditor } from '@dockflow/plugin-layout/components/declarative-layout/DeclarativeLayoutEditor';
-import { Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 function PaletteItem({ elementId }: { elementId: string }) {
@@ -97,12 +99,15 @@ function PaletteItem({ elementId }: { elementId: string }) {
 
   const add = () => {
     const selected = selectedId ? findShellInstance(config, selectedId) : null;
-    const selectedBar = selected
-      ? resolveShellBars(config).find((bar) => bar.id === selected.region)
+    // A selected bar (empty bars have no element instance to select)
+    // is the add target when the element fits its orientation.
+    const selectedBarId = selectedId?.startsWith('bar:') ? selectedId.slice(4) : selected?.region;
+    const selectedBar = selectedBarId
+      ? resolveShellBars(config).find((bar) => bar.id === selectedBarId)
       : undefined;
     const region =
-      selected && selectedBar && isElementAllowedInBar(elementId, selectedBar)
-        ? selected.region
+      selectedBar && isElementAllowedInBar(elementId, selectedBar)
+        ? selectedBar.id
         : def.allowedRegions[0];
     if (region) addShellElement(elementId, region);
   };
@@ -166,10 +171,14 @@ function Inspector() {
   const found = selectedId ? findShellInstance(config, selectedId) : null;
   if (selectedId === TAB_BAR_SELECTION_ID) return <TabBarInspector />;
   if (!found) {
+    const selectedBar = selectedId?.startsWith('bar:')
+      ? resolveShellBars(config).find((bar) => bar.id === selectedId.slice(4))
+      : undefined;
     return (
       <p className="text-xs text-muted-foreground">
-        Click an element in the titlebar, sidebar, status bar or tab bar to edit it, or pick one
-        from the region list below. Drag the handle to move elements between regions.
+        {selectedBar
+          ? `${selectedBar.label} selected — add elements from the palette below, or drag them onto the bar.`
+          : 'Click an element in any bar or the tab bar to edit it, or pick one from the region list below. Drag the handle to move elements between bars.'}
       </p>
     );
   }
@@ -515,10 +524,39 @@ function RegionList() {
       {resolveShellBars(config).map(({ id, label, placement }) => (
         <div key={id} className="rounded-lg border border-border">
           <div className="flex items-center gap-2 px-2.5 py-2">
-            <span className="flex-1 text-xs font-medium">
+            <Button
+              variant="plain"
+              size="none"
+              type="button"
+              aria-pressed={selectedId === `bar:${id}`}
+              className="flex-1 text-start text-xs font-medium"
+              onClick={() => setSelected(`bar:${id}`)}
+            >
               {label}
               <span className="ms-1.5 font-normal text-muted-foreground">{placement}</span>
-            </span>
+            </Button>
+            {id !== 'sidebar' ? (
+              <>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-6 shrink-0"
+                  aria-label={`Move ${label} earlier`}
+                  onClick={() => applyShellLayout(withShellBarOrder(config, id, -1))}
+                >
+                  <ChevronUp className="size-3.5" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-6 shrink-0"
+                  aria-label={`Move ${label} later`}
+                  onClick={() => applyShellLayout(withShellBarOrder(config, id, 1))}
+                >
+                  <ChevronDown className="size-3.5" />
+                </Button>
+              </>
+            ) : null}
             {!isBuiltinShellBar(id) || id === 'activitybar' ? (
               <Select
                 value={placement}
@@ -565,6 +603,22 @@ function RegionList() {
               Show
             </label>
           </div>
+          {!isBuiltinShellBar(id) ? (
+            <div className="border-t border-border px-2.5 py-1.5">
+              <Input
+                className="h-7 text-xs"
+                aria-label={`Rename ${label}`}
+                defaultValue={label}
+                key={label}
+                onBlur={(event) =>
+                  applyShellLayout(withShellBarLabel(config, id, event.target.value))
+                }
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') event.currentTarget.blur();
+                }}
+              />
+            </div>
+          ) : null}
           <div className="grid border-t border-border py-1">
             <SortableContext
               items={(config.regions[id] ?? []).map((instance) => `row:${instance.instanceId}`)}

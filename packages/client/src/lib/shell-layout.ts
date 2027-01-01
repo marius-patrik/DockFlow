@@ -44,6 +44,8 @@ export {
   SHELL_REGIONS,
   shellBarOrientation,
   shellBarsAt,
+  withShellBarLabel,
+  withShellBarOrder,
   withShellBarPlacement,
 } from './shell-layout/shell-element-catalogue';
 export { shellRegionForLocation } from './shell-layout/shell-region-for-location';

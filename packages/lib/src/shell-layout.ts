@@ -39,6 +39,8 @@ export {
   SHELL_REGIONS,
   shellBarOrientation,
   shellBarsAt,
+  withShellBarLabel,
+  withShellBarOrder,
   withShellBarPlacement,
   withShellRegionVisibility,
   withShellRegionVisible,

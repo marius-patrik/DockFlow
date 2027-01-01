@@ -12,6 +12,8 @@ import {
   SHELL_ELEMENT_MAP,
   SHELL_REGION_VISIBILITY_KEYS,
   SHELL_REGIONS,
+  withShellBarLabel,
+  withShellBarOrder,
   withShellBarPlacement,
 } from '../../../packages/client/src/lib/shell-layout';
 
@@ -201,6 +203,60 @@ describe('generic shell bar container (#1897)', () => {
     expect(withShellBarPlacement(config, 'titlebar', 'bottom')).toBe(config);
     const parsed = mustParse(JSON.parse(JSON.stringify(moved)));
     expect(resolveShellBars(parsed).find((b) => b.id === 'activitybar')?.placement).toBe('right');
+  });
+
+  test('bars reorder within their placement and user bars rename', () => {
+    let config = addShellBar(addShellBar(defaultShellLayout(), 'top'), 'top');
+    // Top stack: titlebar, toolbar, bar-1, bar-2. Move bar-2 earlier twice.
+    config = withShellBarOrder(config, 'bar-2', -1);
+    config = withShellBarOrder(config, 'bar-2', -1);
+    const top = resolveShellBars(config)
+      .filter((bar) => bar.placement === 'top')
+      .sort((a, b) => a.order - b.order);
+    expect(top.map((bar) => `${bar.id}:${bar.order}`)).toEqual([
+      'titlebar:0',
+      'bar-2:1',
+      'toolbar:2',
+      'bar-1:3',
+    ]);
+    // At the stack edge the swap is a no-op.
+    expect(withShellBarOrder(config, 'titlebar', -1)).toBe(config);
+    const renamed = withShellBarLabel(config, 'bar-1', '  My tools  ');
+    expect(resolveShellBars(renamed).find((bar) => bar.id === 'bar-1')?.label).toBe('My tools');
+    expect(withShellBarLabel(config, 'titlebar', 'Nope')).toBe(config);
+    const parsed = mustParse(JSON.parse(JSON.stringify(renamed)));
+    expect(resolveShellBars(parsed).find((bar) => bar.id === 'bar-1')?.label).toBe('My tools');
+  });
+
+  test('moving a bar drops items its new orientation cannot host, live', () => {
+    let config = addShellBar(defaultShellLayout(), 'top');
+    config = {
+      ...config,
+      regions: {
+        ...config.regions,
+        'bar-1': [
+          { instanceId: 'menubar@bar-1', elementId: 'menubar' },
+          { instanceId: 'clock@bar-1', elementId: 'clock' },
+        ],
+      },
+    };
+    const moved = withShellBarPlacement(config, 'bar-1', 'left');
+    expect(ids(moved.regions['bar-1'])).toEqual(['clock']);
+    // Live config and re-parsed config agree exactly.
+    expect(ids(mustParse(JSON.parse(JSON.stringify(moved))).regions['bar-1'])).toEqual(['clock']);
+  });
+
+  test('whole-shell tree keeps empty and hidden bars as edit drop targets', () => {
+    let config = addShellBar(defaultShellLayout(), 'right');
+    config = { ...config, hiddenRegions: ['toolbar', 'bar-1'] };
+    const text = JSON.stringify(wholeShellLayoutDocument(config));
+    // Empty activity bar, hidden toolbar bar and hidden empty user
+    // bar all stay in the tree; their surfaces hide outside edit mode.
+    expect(text).toContain('"id":"activitybar"');
+    expect(text).toContain('"id":"toolbar"');
+    expect(text).toContain('"id":"bar-1"');
+    const doc = wholeShellLayoutDocument(config);
+    expect((doc.detached ?? []).map((node) => node.id)).toEqual([]);
   });
 
   test('whole-shell tree carries user and activity bars by placement', () => {

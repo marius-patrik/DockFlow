@@ -61,11 +61,20 @@ movable, removable, and configurable through general mechanisms.
   account menu at its bottom; git/setup/sync status and the sidebar
   toggle in the statusbar. The host selector lives in the account menu
   and is placeable as a shell element instead.
-- Shell layout edit mode moves 34 element types between titlebar, <!-- req:shell-0012 -->
-  statusbar, and sidebar, with an inspector, add-element palette, and
-  reset; it is reachable from the View menu, `Cmd+Shift+L`,
-  Appearance, the account menu, right-click on chrome, and the
-  palette.
+- Shell layout edit mode moves element types between shell bars, <!-- req:shell-0012 -->
+  with an inspector, add-element palette, and reset; it is reachable
+  from the View menu, `Cmd+Shift+L`, Appearance, the account menu,
+  right-click on chrome, and the palette. Every bar is an instance
+  of one generic container definition (titlebar, the toolbar bar
+  below it in the Dockflow profile, status bar, sidebar, activity
+  bar): users add any number of further bar instances at the top,
+  bottom, left or right, rename and reorder them within their
+  placement, hide or remove them, and move the activity bar to any
+  edge; items are per-instance and persist in the layout config.
+  Empty and hidden bars render nothing outside edit mode and stay
+  drop targets inside it, in both the declarative tree and the
+  legacy arrangement; moving a bar drops items its new orientation
+  cannot host, so the live layout is what reload keeps.
 - Pinned apps place in the sidebar, an activity bar on any edge, a <!-- req:shell-0013 -->
   macOS-style floating dock, or a Windows-style bottom taskbar, with
   drag-reorder and live switching. There is one primary shell sidebar

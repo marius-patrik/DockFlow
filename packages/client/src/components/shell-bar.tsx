@@ -36,10 +36,11 @@ export function ShellBar({
     <Tag
       data-shell-bar={bar.id}
       data-shell-region-chrome={bar.id}
+      {...(bar.id === 'titlebar' ? { 'data-shell-titlebar': '' } : {})}
       {...(chromeAttrs ?? {})}
       className={`relative z-20 flex shrink-0 select-none ${
         vertical
-          ? 'min-h-0 flex-col items-stretch py-(--shell-spacing)'
+          ? 'min-h-0 flex-1 flex-col items-stretch py-(--shell-spacing)'
           : 'items-center px-(--shell-spacing)'
       } ${className}`}
     >
@@ -60,21 +61,44 @@ const BOTTOM_BAR_CLASS =
 const SIDE_BAR_CLASS =
   'bg-(--sidebar-background) text-(--sidebar-foreground) border-(--sidebar-border)';
 
+/** Chrome classes for a bar at a placement, shared by every host
+ * (legacy arrangement and declarative tree) so a bar looks the same
+ * whichever renderer mounts it. */
+export function shellBarClassName(placement: ShellBarPlacement): string {
+  if (placement === 'top') return TOP_BAR_CLASS;
+  if (placement === 'bottom') return BOTTOM_BAR_CLASS;
+  return `${SIDE_BAR_CLASS} ${placement === 'right' ? 'border-s' : 'border-e'}`;
+}
+
+/** One bar instance by id, for hosts that address bars by container
+ * id (the declarative tree). Unknown ids render nothing. The
+ * activity bar at `side` placement borders by its effective side. */
+export function ShellBarById({ id }: { id: string }) {
+  const shellLayout = useAppStore((state) => state.shellLayout);
+  const activityBarSide = useSetting<string>('general.activityBarSide');
+  const bar = resolveShellBars(shellLayout).find((entry) => entry.id === id);
+  if (!bar) return null;
+  const placement =
+    bar.placement === 'side'
+      ? bar.id === 'activitybar' && activityBarSide === 'right'
+        ? 'right'
+        : 'left'
+      : bar.placement;
+  return <ShellBar bar={bar} className={shellBarClassName(placement)} />;
+}
+
 /** Bars at one placement, in stack order. The activity bar at `side`
  * placement follows general.activityBarSide; user bars use left/right.
  * The sidebar column itself is AppSidebar, excluded by its caller. */
 export function PlacementShellBars({
   placement,
   exclude = [],
-  titlebarHiddenBySetting = false,
 }: {
   placement: ShellBarPlacement;
   exclude?: string[];
-  titlebarHiddenBySetting?: boolean;
 }) {
   const shellLayout = useAppStore((state) => state.shellLayout);
   const bars = resolveShellBars(shellLayout);
-  const editMode = useAppStore((state) => state.shellEditMode);
   const activityBarSide = useSetting<string>('general.activityBarSide');
   const atPlacement = bars
     .filter((bar) => {
@@ -87,27 +111,9 @@ export function PlacementShellBars({
     .sort((a, b) => a.order - b.order);
   return (
     <>
-      {atPlacement.map((bar) =>
-        bar.id === 'titlebar' && titlebarHiddenBySetting && !editMode ? null : (
-          <ShellBar
-            key={bar.id}
-            bar={bar}
-            {...(bar.id === 'titlebar' ? { chromeAttrs: { 'data-shell-titlebar': '' } } : {})}
-            className={
-              placement === 'top'
-                ? TOP_BAR_CLASS
-                : placement === 'bottom'
-                  ? BOTTOM_BAR_CLASS
-                  : `${SIDE_BAR_CLASS} ${placement === 'left' ? 'border-e' : 'border-s'}`
-            }
-          />
-        ),
-      )}
+      {atPlacement.map((bar) => (
+        <ShellBar key={bar.id} bar={bar} className={shellBarClassName(placement)} />
+      ))}
     </>
   );
-}
-
-/** Top bars in order: titlebar, toolbar bar, then user top bars. */
-export function TopShellBars({ titlebarHiddenBySetting }: { titlebarHiddenBySetting: boolean }) {
-  return <PlacementShellBars placement="top" titlebarHiddenBySetting={titlebarHiddenBySetting} />;
 }

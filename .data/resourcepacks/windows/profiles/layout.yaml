@@ -122,20 +122,128 @@ root:
     - container: column
       id: shell
       children:
-        - split: vertical
-          id: window-split
+        - container: row
+          id: titlebar
+          children:
+            - element: menubar
+              id: titlebar-menubar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 0
+              style: {}
+              extra:
+                align: auto
+                region: titlebar
+            - element: window-title
+              id: titlebar-window-title
+              size:
+                basis: auto
+                grow: 1
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+                region: titlebar
+            - element: spacer
+              id: titlebar-spacer
+              size:
+                basis: auto
+                grow: 1
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+                region: titlebar
+            - element: toolbar-actions
+              id: titlebar-toolbar-actions
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+                region: titlebar
+        - container: row
+          id: toolbar
+          children: []
+        - split: horizontal
+          id: main-split
           panes:
             - node:
-                windowArea: true
-                id: window-area
-            - node:
-                element: secondary-panel-area
-                id: secondary-panel
+                container: column
+                id: activitybar
+                children: []
               collapsible: true
+            - node:
+                split: vertical
+                id: window-split
+                panes:
+                  - node:
+                      windowArea: true
+                      id: window-area
+                  - node:
+                      element: secondary-panel-area
+                      id: secondary-panel
+                    collapsible: true
         - element: pinned-list
           id: activity-bar
           props:
             placement: activity-bar-bottom
+        - container: row
+          id: statusbar
+          children:
+            - element: spacer
+              id: statusbar-spacer
+              size:
+                basis: auto
+                grow: 1
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+                region: statusbar
+            - element: git-status
+              id: statusbar-git-status
+              size:
+                basis: auto
+                grow: 0
+                shrink: 0
+              style: {}
+              extra:
+                align: auto
+                region: statusbar
+            - element: clipboard-button
+              id: statusbar-clipboard-button
+              size:
+                basis: auto
+                grow: 0
+                shrink: 0
+              style: {}
+              extra:
+                align: auto
+                region: statusbar
+            - element: clock
+              id: statusbar-clock
+              size:
+                basis: auto
+                grow: 0
+                shrink: 0
+              style: {}
+              extra:
+                align: auto
+                region: statusbar
+            - element: secondary-panel-toggle
+              id: statusbar-secondary-panel-toggle
+              size:
+                basis: auto
+                grow: 0
+                shrink: 0
+              style: {}
+              extra:
+                align: auto
+                region: statusbar
     - container: overlay
       id: overlay-layer
       children:
@@ -145,124 +253,3 @@ root:
           id: dialog-host
         - element: coach-marks
           id: coach-marks
-detached:
-  - container: row
-    id: titlebar
-    children:
-      - element: menubar
-        id: titlebar-menubar
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: titlebar
-      - element: window-title
-        id: titlebar-window-title
-        size:
-          basis: auto
-          grow: 1
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: titlebar
-      - element: spacer
-        id: titlebar-spacer
-        size:
-          basis: auto
-          grow: 1
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: titlebar
-      - element: toolbar-actions
-        id: titlebar-toolbar-actions
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: titlebar
-  - container: row
-    id: statusbar
-    children:
-      - element: spacer
-        id: statusbar-spacer
-        size:
-          basis: auto
-          grow: 1
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: statusbar
-      - element: git-status
-        id: statusbar-git-status
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: statusbar
-      - element: clipboard-button
-        id: statusbar-clipboard-button
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: statusbar
-      - element: clock
-        id: statusbar-clock
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: statusbar
-      - element: secondary-panel-toggle
-        id: statusbar-secondary-panel-toggle
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: statusbar
-  - container: column
-    id: sidebar
-    children:
-      - element: file-tree
-        id: sidebar-file-tree
-        size:
-          basis: auto
-          grow: 1
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: sidebar
-      - element: account-menu
-        id: sidebar-account-menu
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style:
-          marginAuto: true
-        extra:
-          align: auto
-          region: sidebar

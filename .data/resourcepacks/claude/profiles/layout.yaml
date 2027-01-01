@@ -147,6 +147,11 @@ root:
               collapsible: true
             - node:
                 container: column
+                id: activitybar
+                children: []
+              collapsible: true
+            - node:
+                container: column
                 id: centre-column
                 children:
                   - container: row
@@ -220,6 +225,9 @@ root:
                         extra:
                           align: auto
                           region: titlebar
+                  - container: row
+                    id: toolbar
+                    children: []
                   - split: vertical
                     id: window-split
                     panes:

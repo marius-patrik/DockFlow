@@ -175,6 +175,9 @@ root:
               extra:
                 align: auto
                 region: titlebar
+        - container: row
+          id: toolbar
+          children: []
         - split: horizontal
           id: main-split
           panes:
@@ -213,6 +216,11 @@ root:
                 basis: 280px
               collapsible: true
             - node:
+                container: column
+                id: activitybar
+                children: []
+              collapsible: true
+            - node:
                 split: vertical
                 id: window-split
                 panes:
@@ -227,6 +235,59 @@ root:
           id: activity-bar
           props:
             placement: activity-bar-bottom
+        - container: row
+          id: statusbar
+          children:
+            - element: spacer
+              id: statusbar-spacer
+              size:
+                basis: auto
+                grow: 1
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+                region: statusbar
+            - element: git-status
+              id: statusbar-git-status
+              size:
+                basis: auto
+                grow: 0
+                shrink: 0
+              style: {}
+              extra:
+                align: auto
+                region: statusbar
+            - element: clipboard-button
+              id: statusbar-clipboard-button
+              size:
+                basis: auto
+                grow: 0
+                shrink: 0
+              style: {}
+              extra:
+                align: auto
+                region: statusbar
+            - element: clock
+              id: statusbar-clock
+              size:
+                basis: auto
+                grow: 0
+                shrink: 0
+              style: {}
+              extra:
+                align: auto
+                region: statusbar
+            - element: secondary-panel-toggle
+              id: statusbar-secondary-panel-toggle
+              size:
+                basis: auto
+                grow: 0
+                shrink: 0
+              style: {}
+              extra:
+                align: auto
+                region: statusbar
     - container: overlay
       id: overlay-layer
       children:
@@ -236,57 +297,3 @@ root:
           id: dialog-host
         - element: coach-marks
           id: coach-marks
-detached:
-  - container: row
-    id: statusbar
-    children:
-      - element: spacer
-        id: statusbar-spacer
-        size:
-          basis: auto
-          grow: 1
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: statusbar
-      - element: git-status
-        id: statusbar-git-status
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: statusbar
-      - element: clipboard-button
-        id: statusbar-clipboard-button
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: statusbar
-      - element: clock
-        id: statusbar-clock
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: statusbar
-      - element: secondary-panel-toggle
-        id: statusbar-secondary-panel-toggle
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: statusbar
