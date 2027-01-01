@@ -40,12 +40,27 @@ export function bundleVersion(fileName: string): string | null {
   return /[_-](\d+\.\d+\.\d+)(?:[_.-]|$)/.exec(fileName)?.[1] ?? null;
 }
 
-function walk(dir: string): string[] {
-  return readdirSync(dir)
+/**
+ * Bundle outputs only: files directly inside a bundle-type
+ * directory (`bundle/deb/*.deb`, `bundle/appimage/*.AppImage`,
+ * `bundle/nsis/*-setup.exe`, `bundle/macos/*.app.tar.gz`, …).
+ * Anything deeper is not a bundle output — Tauri downloads its
+ * linuxdeploy tool into `bundle/appimage/tools/` and stages the
+ * whole app under `bundle/appimage/Dockflow.AppDir/`; walking
+ * either mistakes tooling/app contents for bundles (run
+ * 53162065632: `linuxdeploy-07333c6-x86_64.AppImage` collided
+ * with the real AppImage and collection refused, issue #1953).
+ */
+export function listBundleFiles(bundleDir: string): string[] {
+  return readdirSync(bundleDir)
     .sort()
     .flatMap((entry) => {
-      const full = path.join(dir, entry);
-      return statSync(full).isDirectory() ? walk(full) : [full];
+      const full = path.join(bundleDir, entry);
+      if (!statSync(full).isDirectory()) return [full];
+      return readdirSync(full)
+        .sort()
+        .map((child) => path.join(full, child))
+        .filter((child) => !statSync(child).isDirectory());
     });
 }
 
@@ -115,7 +130,7 @@ if (import.meta.main) {
   mkdirSync(outDir, { recursive: true });
   let planned: PlannedClientAsset[];
   try {
-    planned = planClientAssets(walk(bundleDir), namePrefix, version);
+    planned = planClientAssets(listBundleFiles(bundleDir), namePrefix, version);
   } catch (error) {
     console.error(`collect-client-assets: ${(error as Error).message}`);
     process.exit(1);
