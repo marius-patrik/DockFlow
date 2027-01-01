@@ -1,5 +1,5 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import type { RemoteServerStorage } from './remote-server-store';
+import type { RemoteServerStorage } from './remote-server-registry-key';
 
 export function defaultStorage(): RemoteServerStorage | null {
   try {

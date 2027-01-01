@@ -1,4 +1,5 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { isNativeClientOrigin } from '@dockflow/lib/remote-servers/native-client-origin';
 import type {
   RemoteServerAuthMethod,
   RemoteServerEntry,
@@ -36,6 +37,9 @@ function origin(value: unknown): string | null {
     return null;
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+  // The native shell's own asset origin is never a server; dropping
+  // it here also cleans registries poisoned by the old seeding.
+  if (isNativeClientOrigin(raw)) return null;
   // Credentials never ride in a stored origin.
   if (url.username || url.password) return null;
   return url.origin;

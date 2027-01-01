@@ -11,11 +11,11 @@
   ],
   "totals": {
     "files": 202,
-    "rows": 15353,
+    "rows": 15354,
     "byKind": {
       "frontmatter": 18,
       "heading": 1848,
-      "checkbox": 9398,
+      "checkbox": 9399,
       "bullet": 2947,
       "numbered": 70,
       "prose": 954,
@@ -26,8 +26,8 @@
     },
     "checkbox": {
       "done": 5059,
-      "open": 4339,
-      "total": 9398
+      "open": 4340,
+      "total": 9399
     },
     "filesWithCheckboxes": 32,
     "filesWithoutCheckboxes": 170
@@ -11060,16 +11060,17 @@
         ["remote-0037", "heading", "none", 205, "remote-0035", 3],
         ["remote-0038", "prose", "none", 207, "remote-0037", null],
         ["remote-0039", "checkbox", "done", 211, "remote-0037", null],
-        ["remote-0040", "checkbox", "done", 223, "remote-0037", null],
-        ["remote-0041", "checkbox", "done", 232, "remote-0037", null],
-        ["remote-0042", "checkbox", "done", 249, "remote-0037", null],
-        ["remote-0043", "checkbox", "open", 265, "remote-0037", null],
-        ["remote-0044", "checkbox", "open", 271, "remote-0037", null],
-        ["remote-0045", "checkbox", "open", 275, "remote-0037", null],
-        ["remote-0046", "checkbox", "open", 281, "remote-0037", null],
-        ["remote-0047", "heading", "none", 288, "remote-0037", 3],
-        ["remote-0048", "checkbox", "done", 290, "remote-0047", null],
-        ["remote-0049", "checkbox", "open", 300, "remote-0047", null]
+        ["remote-0040", "checkbox", "done", 232, "remote-0037", null],
+        ["remote-0041", "checkbox", "done", 241, "remote-0037", null],
+        ["remote-0042", "checkbox", "done", 258, "remote-0037", null],
+        ["remote-0043", "checkbox", "open", 281, "remote-0037", null],
+        ["remote-0050", "checkbox", "open", 287, "remote-0037", null],
+        ["remote-0044", "checkbox", "open", 300, "remote-0037", null],
+        ["remote-0045", "checkbox", "open", 304, "remote-0037", null],
+        ["remote-0046", "checkbox", "open", 310, "remote-0037", null],
+        ["remote-0047", "heading", "none", 317, "remote-0037", 3],
+        ["remote-0048", "checkbox", "done", 319, "remote-0047", null],
+        ["remote-0049", "checkbox", "open", 329, "remote-0047", null]
       ]
     },
     {

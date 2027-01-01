@@ -13,8 +13,11 @@ export default {
     empty: 'No servers yet — add one to log in',
     manage: 'Add / manage servers',
     startupTitle: 'Choose a server',
-    startupEmpty:
-      'No servers yet. The server serving this client is added automatically on first run; add others by their origin, e.g. https://host:8443.',
+    startupEmpty: 'No servers yet. Add one by its origin, e.g. https://host:8443.',
+    startupNative:
+      'Pair this client with a server to continue. Use the local server on this machine, or add a remote server by its origin, e.g. https://host:8443.',
+    localServerName: 'Local server',
+    chooseLocalServer: 'Use local server {{origin}}',
     startupPick: 'Pick the server to log in to.',
     continueWithout: 'Continue without a server',
     reachable: '{{name}} reachable',

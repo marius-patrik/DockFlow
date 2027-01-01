@@ -429,11 +429,11 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'device',
   ],
   [
-    'plugins/remote/functions/remote-servers/remote-server-store.ts :: storage.getItem(REMOTE_SERVER_REGISTRY_KEY)',
+    'plugins/remote/functions/remote-servers/load-remote-server-registry.ts :: storage.setItem(REMOTE_SERVER_REGISTRY_KEY)',
     'device',
   ],
   [
-    'plugins/remote/functions/remote-servers/remote-server-store.ts :: storage.setItem(REMOTE_SERVER_REGISTRY_KEY)',
+    'plugins/remote/functions/remote-servers/load-remote-server-registry.ts :: storage.setItem(REMOTE_SERVER_REGISTRY_KEY)',
     'device',
   ],
   [
