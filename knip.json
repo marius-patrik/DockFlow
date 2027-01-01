@@ -10,10 +10,11 @@
       "entry": [
         ".dev/scripts/*.ts",
         ".dev/tests/**/*.test.ts",
+        ".dev/explorer/run.ts",
         "rsbuild.config.ts",
         "drizzle.config.ts"
       ],
-      "project": [".dev/scripts/*.ts", ".dev/tests/**/*.ts"]
+      "project": [".dev/scripts/*.ts", ".dev/tests/**/*.ts", ".dev/explorer/**/*.ts"]
     },
     "packages/client": {
       "entry": ["src/index.tsx", "src/panels/*.tsx"],
@@ -36,7 +37,12 @@
       "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/server": {
-      "entry": ["src/index.ts", "src/acp/mock-agent.ts", "src/db/migrate.ts"],
+      "entry": [
+        "src/index.ts",
+        "src/acp/mock-agent.ts",
+        "src/db/migrate.ts",
+        "src/integrated-launcher.ts"
+      ],
       "project": ["src/**/*.{ts,tsx}"]
     },
     "plugins/diagram": {

@@ -134,6 +134,7 @@ export const FULL_INCLUDE = [
   'plugins',
   '.dev/scripts',
   '.dev/tests',
+  '.dev/explorer',
   'rsbuild.config.ts',
   'drizzle.config.ts',
 ];

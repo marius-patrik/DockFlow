@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { EDITOR_ACTION_COMMANDS } from '@dockflow/plugin-code/functions/editor-actions';
 import { VSCODE_COMMAND_ALIASES } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 import { parse as parseYaml } from 'yaml';
+import { whenClausesAreDisjoint } from '@/lib/keybinding-when/when-clauses-are-disjoint';
 
 const YAML_PATH = '.data/resourcepacks/vscode/profiles/keybindings.yaml';
 
@@ -66,10 +67,13 @@ describe('vscode next22 keymap (§16)', () => {
       if (claimants.length === 1) continue;
       // A key may repeat only across disjoint scopes: one claimant
       // gated on editorTextFocus, the other ungated (scoped wins in
-      // the editor, the ungated command keeps the key off-editor).
+      // the editor, the ungated command keeps the key off-editor),
+      // or two gated claimants whose when-clauses can never both
+      // match (f7: wordHighlight vs diffReview on isInDiffEditor).
       expect(claimants).toHaveLength(2);
-      const clauses = claimants.map((id) => whenClauses[id] ?? '').sort();
-      expect(clauses).toEqual(['', 'editorTextFocus']);
+      const clauses = claimants.map((id) => whenClauses[id] ?? '');
+      const scopedVsUngated = [...clauses].sort().join('|') === '|editorTextFocus';
+      expect(scopedVsUngated || whenClausesAreDisjoint(clauses[0], clauses[1])).toBe(true);
     }
   });
 

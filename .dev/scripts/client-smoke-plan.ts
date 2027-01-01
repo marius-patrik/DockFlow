@@ -310,7 +310,16 @@ export const IGNORED_ERROR =
 
 export interface SmokeBlocker {
   where: string;
-  kind: 'console' | 'page' | 'network' | 'panel' | 'menu' | 'sign-in';
+  kind:
+    | 'console'
+    | 'warning'
+    | 'page'
+    | 'rejection'
+    | 'network'
+    | 'trpc'
+    | 'panel'
+    | 'menu'
+    | 'sign-in';
   detail: string;
 }
 

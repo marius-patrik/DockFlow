@@ -204,7 +204,7 @@ export function AgentPanel() {
     }
   };
 
-  // Pinned Assistant conversation: created on first open when the bridge is
+  // Pinned Assistant conversation: created on first open when the Assistant is
   // available for this account.
   const assistantCreateAttempted = useRef(false);
   useEffect(() => {

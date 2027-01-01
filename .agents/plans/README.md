@@ -54,7 +54,6 @@ references stripped in the same change.
 | [github-without-gh-cli.md](github-without-gh-cli.md) | 4 |
 | [language-pack-format.md](language-pack-format.md) | 45 |
 | [multipackage-workspace.md](multipackage-workspace.md) | 33 |
-| [museic-signing-renewal.md](museic-signing-renewal.md) | 49 |
 | [project-management.md](project-management.md) | 109 |
 | [update-and-version-switching.md](update-and-version-switching.md) | 96 |
 | [vscode-format-extended.md](vscode-format-extended.md) | 26 |
@@ -87,7 +86,7 @@ index only by leaving the directory (retention rule above).
 
 <!-- generated-index:start -->
 
-127 documents, generated from this directory.
+126 documents, generated from this directory.
 
 ### anyone (1)
 
@@ -226,10 +225,6 @@ index only by leaving the directory (retention rule above).
 ### multipackage (1)
 
 - [multipackage-workspace.md](multipackage-workspace.md) — Multipackage workspace — plan
-
-### museic (1)
-
-- [museic-signing-renewal.md](museic-signing-renewal.md) — museic free-team signing renewal
 
 ### music (17)
 

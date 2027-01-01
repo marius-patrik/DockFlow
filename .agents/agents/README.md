@@ -23,11 +23,12 @@ in verify's docs shard); do not hand-edit between the markers.
 |---|---|---|---|
 | [alignment](alignment.md) | Alignment agent | makes records match reality | [alignment](../skills/alignment.md), [memory-hygiene](../skills/memory-hygiene.md), [evidence](../skills/evidence.md) |
 | [audit](audit.md) | Audit agent | finds where records and reality differ | [audit](../skills/audit.md), [evidence](../skills/evidence.md) |
-| [coordinator](coordinator.md) | Coordinator agent | runs dispatched tracks live and lands them in order | [coordination](../skills/coordination.md), [branch-and-stack](../skills/branch-and-stack.md), [decision-asking](../skills/decision-asking.md) |
+| [coordinator](coordinator.md) | Coordinator agent | runs dispatched tracks live and lands them in order | [coordination](../skills/coordination.md), [branch-and-stack](../skills/branch-and-stack.md), [decision-asking](../skills/decision-asking.md), [book-merge](../skills/book-merge.md) |
 | [implementation](implementation.md) | Implementation agent | builds one bounded unit and proves it done | [implementation](../skills/implementation.md), [configurability](../skills/configurability.md), [performance](../skills/performance.md), [evidence](../skills/evidence.md) |
-| [orchestrator](orchestrator.md) | Orchestrator agent | designs and adapts the structure of the work | [orchestration](../skills/orchestration.md), [branch-and-stack](../skills/branch-and-stack.md), [decision-asking](../skills/decision-asking.md) |
+| [merge](merge.md) | Merge agent | lands finished branches into dev through one book merge | [book-merge](../skills/book-merge.md), [branch-and-stack](../skills/branch-and-stack.md), [evidence](../skills/evidence.md) |
+| [orchestrator](orchestrator.md) | Orchestrator agent | designs and adapts the structure of the work | [orchestration](../skills/orchestration.md), [branch-and-stack](../skills/branch-and-stack.md), [decision-asking](../skills/decision-asking.md), [book-merge](../skills/book-merge.md) |
 | [planning](planning.md) | Planning agent | defines what done means before work starts | [issue-planning](../skills/issue-planning.md), [decision-asking](../skills/decision-asking.md), [interpretation](../skills/interpretation.md), [record-requests](../skills/record-requests.md) |
-| [review](review.md) | Review agent | verdict on a finished change against its acceptance | [review](../skills/review.md), [evidence](../skills/evidence.md) |
+| [review](review.md) | Review agent | verdict on a finished change against its acceptance | [review](../skills/review.md), [evidence](../skills/evidence.md), [book-merge](../skills/book-merge.md) |
 
 <!-- generated-index:end -->
 

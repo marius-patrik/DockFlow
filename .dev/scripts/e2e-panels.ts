@@ -26,6 +26,7 @@ const PANEL_TITLES: Record<PanelId, string> = {
   browser: 'Browser',
   keychain: 'Keychain',
   document: 'Document',
+  code: 'Code',
   image: 'Image',
   slide: 'Slide',
   sheet: 'Sheet',
@@ -51,6 +52,7 @@ const PANEL_PROBES: Record<PanelId, string> = {
   browser: 'Browser',
   keychain: 'Keychain',
   document: 'Document',
+  code: 'Code',
   image: 'Image',
   slide: 'Slide',
   sheet: 'Sheet',
@@ -63,9 +65,9 @@ const PANEL_PROBES: Record<PanelId, string> = {
   cad: 'CAD',
   music: 'Music',
   video: 'Video',
-  // One Settings app (issue #1859): the probe is a nav label from the
-  // unified app (Appearance/Layout editor are views inside it), so a
-  // blank panel cannot pass on the panel title alone.
+  // The one Settings app probes its unified nav content: a nav label
+  // only that app owns, so a blank panel or the wrong surface cannot
+  // pass on the panel title alone.
   settings: 'Profiles & themes',
 };
 

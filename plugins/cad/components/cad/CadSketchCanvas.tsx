@@ -63,6 +63,12 @@ export function CadSketchCanvas({
       ? occurrenceKeys(sketch.entities, (entity) => JSON.stringify(entity))
       : [];
   const draftPointKeys = occurrenceKeys(draftPoints, ([x, y]) => `draft-${x}-${y}`);
+  // Index solve diagnostics once: includes() per entity/constraint is
+  // O(entities × constraints) on a panel-grown sketch.
+  const selected = new Set(selectedEntities);
+  const unconstrained = new Set(solveResult?.unconstrainedEntities ?? []);
+  const conflictingIds = new Set(solveResult?.conflictingConstraintIds ?? []);
+  const redundantIds = new Set(solveResult?.redundantConstraintIds ?? []);
 
   const toSketchCoords = (event: React.MouseEvent<SVGSVGElement>): [number, number] => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -130,10 +136,10 @@ export function CadSketchCanvas({
         <title>Sketch canvas</title>
         {sketch?.kind === 'sketch' &&
           sketch.entities.map((entity, index) => {
-            const selected = selectedEntities.includes(index);
-            const stroke = selected
+            const isSelected = selected.has(index);
+            const stroke = isSelected
               ? 'var(--info)'
-              : solveResult?.unconstrainedEntities.includes(index)
+              : unconstrained.has(index)
                 ? 'var(--warning)'
                 : solveResult?.status === 'fully-constrained'
                   ? 'var(--success)'
@@ -149,7 +155,7 @@ export function CadSketchCanvas({
             // point) by 1 mm — the keyboard path for handle dragging.
             const entityProps = {
               role: 'switch' as const,
-              'aria-checked': selected,
+              'aria-checked': isSelected,
               'aria-label':
                 `Sketch entity ${index + 1}. Enter selects, arrow keys move ` +
                 'the start point, Shift and arrow keys move the end point.',
@@ -244,8 +250,8 @@ export function CadSketchCanvas({
             const entity = first === undefined ? undefined : sketch.entities[first];
             if (!entity) return null;
             const [gx, gy] = entityPoint(entity, 'mid');
-            const conflicting = solveResult?.conflictingConstraintIds.includes(constraint.id);
-            const redundant = solveResult?.redundantConstraintIds.includes(constraint.id);
+            const conflicting = conflictingIds.has(constraint.id);
+            const redundant = redundantIds.has(constraint.id);
             return (
               <text
                 key={constraint.id}

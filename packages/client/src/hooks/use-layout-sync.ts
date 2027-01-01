@@ -141,7 +141,19 @@ export function useLayoutSync() {
     const serverNewer =
       !localUpdatedAt ||
       new Date(serverLayout.data.updatedAt).getTime() > new Date(localUpdatedAt).getTime();
-    if (serverNewer && loadLayout(serverLayout.data.data)) {
+    // Identical blob: the live Dockview already shows exactly this
+    // layout (second context restored from the same storage, or the
+    // echo of our own save). Re-applying it remounts every panel —
+    // dozens of queries re-batch at once and every panel effect
+    // re-runs — for no visible change. Adopt the server base only.
+    if (
+      canonicalJson(useAppStore.getState().layoutBlob) === canonicalJson(serverLayout.data.data)
+    ) {
+      lastSavedLayoutJsonRef.current = canonicalJson(serverLayout.data.data);
+      if (localUpdatedAt !== serverLayout.data.updatedAt) {
+        useAppStore.setState({ layoutUpdatedAt: serverLayout.data.updatedAt });
+      }
+    } else if (serverNewer && loadLayout(serverLayout.data.data)) {
       // Applying the server layout echoes back as a layout change;
       // remember the server already holds this blob so the echo does
       // not re-save it (and stale every other client's base).
@@ -156,10 +168,6 @@ export function useLayoutSync() {
       // the next refetch pushes again (409-spam loop across tabs).
       const local = useAppStore.getState().layoutBlob;
       if (local) enqueueLayoutSave(local);
-    } else if (
-      canonicalJson(useAppStore.getState().layoutBlob) === canonicalJson(serverLayout.data.data)
-    ) {
-      lastSavedLayoutJsonRef.current = canonicalJson(serverLayout.data.data);
     }
   }, [userId, serverLayout.data, serverLayout.isPending, enqueueLayoutSave]);
 }

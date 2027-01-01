@@ -275,10 +275,11 @@ export const KNIP_WORKSPACE_CONFIG: Record<string, KnipWorkspaceConfig> = {
     entry: [
       '.dev/scripts/*.ts',
       '.dev/tests/**/*.test.ts',
+      '.dev/explorer/run.ts',
       'rsbuild.config.ts',
       'drizzle.config.ts',
     ],
-    project: ['.dev/scripts/*.ts', '.dev/tests/**/*.ts'],
+    project: ['.dev/scripts/*.ts', '.dev/tests/**/*.ts', '.dev/explorer/**/*.ts'],
   },
   'packages/client': {
     entry: ['src/index.tsx', 'src/panels/*.tsx'],
@@ -305,7 +306,16 @@ export const KNIP_WORKSPACE_CONFIG: Record<string, KnipWorkspaceConfig> = {
     project: ['src/**/*.{ts,tsx}'],
   },
   'packages/server': {
-    entry: ['src/index.ts', 'src/acp/mock-agent.ts', 'src/db/migrate.ts'],
+    // Beyond the bundled index, the raw runtime files package-server.ts
+    // copies beside server.js and spawns by path (RUNTIME_FILES) are
+    // entry points too: mock ACP agent, packaged migrator, and the
+    // integrated desktop launcher the native shell spawns.
+    entry: [
+      'src/index.ts',
+      'src/acp/mock-agent.ts',
+      'src/db/migrate.ts',
+      'src/integrated-launcher.ts',
+    ],
     project: ['src/**/*.{ts,tsx}'],
   },
   'plugins/diagram': {
@@ -637,6 +647,7 @@ export function typecheckShards(
   }
   shards.scripts = ['.dev/scripts'];
   shards.tests = ['.dev/tests', 'rsbuild.config.ts', 'drizzle.config.ts'];
+  shards.explorer = ['.dev/explorer'];
   return shards;
 }
 

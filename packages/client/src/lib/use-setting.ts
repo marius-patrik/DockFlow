@@ -1,18 +1,7 @@
-import { useSyncExternalStore } from 'react';
-import type { SettingKey } from '@/lib/settings-defaults';
-import { settingsState } from './settings';
-import { subscribeSettings } from './subscribe-settings';
-
-/**
- * Live value of one setting. Snapshot is the value itself, so
- * useSyncExternalStore only re-renders when THIS key changes (Object.is) —
- * previously a global version counter re-rendered every subscriber in the
- * shell on any settings write.
- */
-export function useSetting<T = unknown>(key: SettingKey): T {
-  return useSyncExternalStore(
-    subscribeSettings,
-    () => settingsState.currentValues[key] as T,
-    () => settingsState.currentValues[key] as T,
-  );
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/settings.
+ * This must stay a re-export, never a copy: currentValues/listeners are
+ * singletons. A client copy beside the lib copy (which the Preferences/
+ * Appearance plugins write through) let the shell account-sync push its
+ * stale record over a panel edit, so a density change applied live but
+ * reverted on reload (book PR #1920 headless flow). */
+export { useSetting } from './settings';

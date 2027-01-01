@@ -35,11 +35,15 @@ describe('menu available height', () => {
     const literals = tsStructure(
       readFileSync('packages/client/src/components/AuthControls/part-01.tsx', 'utf8'),
     ).stringLiterals;
-    expect(literals).toContain('truncate font-medium');
-    expect(literals).toContain(
+    expect(literals.filter((value) => value.includes('truncate'))).toEqual([
+      'max-w-28 truncate text-xs font-medium',
+      'min-w-0 flex-1 truncate',
+      'min-w-0 truncate',
+      'ms-auto min-w-0 truncate text-xs text-muted-foreground',
+      'truncate font-medium',
       'truncate text-(length:--account-detail-font-size) text-muted-foreground',
-    );
-    expect(literals).toContain('truncate text-xs text-muted-foreground');
+      'truncate text-xs text-muted-foreground',
+    ]);
     expect(literals.some((value) => value.startsWith('grid min-w-0'))).toBe(true);
   });
 });

@@ -120,8 +120,11 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
       scrollbar: {
         vertical: 'auto',
         horizontal: 'auto',
-        verticalScrollbarSize: compact ? 10 : spacious ? 14 : 12,
-        horizontalScrollbarSize: compact ? 10 : spacious ? 14 : 12,
+        // One scrollbar width everywhere: the adjustable
+        // --scrollbar-width token native overflow and the shared
+        // ScrollArea already use, not a density-hardcoded size.
+        verticalScrollbarSize: Math.round(varNumber('--scrollbar-width', 10, 4, 24)),
+        horizontalScrollbarSize: Math.round(varNumber('--scrollbar-width', 10, 4, 24)),
         useShadows: false,
         alwaysConsumeMouseWheel: false,
         ...scrollbar,

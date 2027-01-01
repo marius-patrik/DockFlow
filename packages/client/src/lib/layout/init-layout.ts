@@ -1,6 +1,4 @@
-import { DOCUMENT_APP_MODE_KEY } from '@dockflow/plugin-document/functions/document';
 import type { DockviewReadyEvent } from 'dockview-react';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { rafCoalesce } from '@/lib/drag/raf-coalesce';
 import { PANEL_IDS, type PanelId } from '@/lib/layout/panel-registry';
 import { loadLocalSettings } from '@/lib/settings';
@@ -19,6 +17,7 @@ import { setApplying } from './set-applying';
 import { disposables, setDisposables } from './set-disposables';
 import { setLastOpenTarget } from './set-last-open-target';
 import { syncStore } from './sync-store';
+import { trackSashDrag } from './track-sash-drag';
 
 /** Wire a ready Dockview instance: restore layout, mirror state, persist changes. */
 export function initLayout(event: DockviewReadyEvent) {
@@ -54,13 +53,8 @@ export function initLayout(event: DockviewReadyEvent) {
   if (dockApi.panels.length === 0) {
     const startPanel = loadLocalSettings().values['general.startPanel'];
     if (startPanel === 'editor') {
-      // Legacy Code start panel: Document app in code mode.
-      try {
-        writeScopedMirror(DOCUMENT_APP_MODE_KEY, 'code');
-      } catch {
-        // ignore
-      }
-      openPanel('document');
+      // Legacy Code start panel: the Code app.
+      openPanel('code');
     } else if (
       typeof startPanel === 'string' &&
       startPanel !== 'none' &&
@@ -70,14 +64,24 @@ export function initLayout(event: DockviewReadyEvent) {
     }
   }
 
-  // Dockview fires layout-change continuously while a window, tab
-  // or splitter drags; syncing the store per event re-renders the
-  // shell against the pointer. Coalesce to one sync per frame.
+  // Syncing the store per Dockview event re-renders the shell
+  // against the pointer, so coalesce to one sync per frame. Note
+  // Dockview does NOT fire layout-change for sash drags: grid
+  // splitviews fire only at sash end, and the shell splitviews
+  // holding the edge groups (secondary panel/sidebar) fire never —
+  // the sash tracking below mirrors geometry live instead.
   const coalescedSync = rafCoalesce<null>(() => {
     syncStore();
     schedulePersist();
   });
   const onChange = () => coalescedSync.schedule(null);
+  // Live geometry mirror during a sash drag, without persisting per
+  // frame: overlays sized from the store (empty edge-area hint,
+  // empty-workspace card) move/resize with the panel while it is
+  // being adjusted, not stay at the pre-drag size (issue #1857).
+  const coalescedGeometrySync = rafCoalesce<null>(() => {
+    syncStore();
+  });
   // Stamp the shared drag state for Dockview's own drags (tab,
   // floating header, sash) so CSS can drop transitions/blur.
   const onDragPointerDown = (event: PointerEvent) => {
@@ -89,14 +93,24 @@ export function initLayout(event: DockviewReadyEvent) {
     )
       return;
     document.documentElement.dataset.dragging = 'true';
-    window.addEventListener('pointerup', () => delete document.documentElement.dataset.dragging, {
-      once: true,
-    });
-    window.addEventListener(
-      'pointercancel',
-      () => delete document.documentElement.dataset.dragging,
-      { once: true },
-    );
+    const endDrag = () => delete document.documentElement.dataset.dragging;
+    if (target.closest('.dv-sash')) {
+      trackSashDrag(
+        window,
+        () => coalescedGeometrySync.schedule(null),
+        () => {
+          endDrag();
+          // Final exact size (Dockview's own pointerup handler on
+          // document has already run by the time this bubbles to
+          // window), then persist the adjusted size.
+          syncStore();
+          schedulePersist();
+        },
+      );
+    } else {
+      window.addEventListener('pointerup', endDrag, { once: true });
+      window.addEventListener('pointercancel', endDrag, { once: true });
+    }
   };
   window.addEventListener('pointerdown', onDragPointerDown, true);
   disposables.push({

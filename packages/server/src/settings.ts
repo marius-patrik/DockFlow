@@ -109,23 +109,38 @@ export const settingsRouter = t.router({
       }
       // Per-key diff write under the account lock (§1/§10): the
       // baseVersion/baseUpdatedAt check and the row writes are one
-      // transaction, so a concurrent save conflicts instead of
-      // being clobbered.
+      // transaction, so a concurrent save is never clobbered. A
+      // stale base returns the stored record as `conflict` data
+      // (mirrors `layouts.save`) instead of throwing CONFLICT, so
+      // the expected sync outcome never lands in the browser
+      // console/network log as a 409.
       const saved = await writeUserSettings(db, ctx.session.user.id, data, {
         baseVersion: input.baseVersion,
         baseUpdatedAt: input.baseUpdatedAt,
       });
-      const workspaceId = await ensurePersonalWorkspaceId(db, ctx.session.user.id);
-      const key = settingsCacheKey(ctx.session.user.id, workspaceId);
-      settingsCache.invalidate(key);
-      // Cross-instance invalidation poke (§17/§22); TTL bounds
-      // staleness if the poke is missed.
-      await db
-        .execute(sql`select pg_notify('dockflow_cache_invalidate', ${notifyPayload(key)})`)
-        .catch((error: unknown) => {
-          console.error('[cache] invalidation notify failed:', error);
-        });
-      return { updatedAt: saved.updatedAt.toISOString(), version: saved.version };
+      if (!saved.conflict) {
+        const workspaceId = await ensurePersonalWorkspaceId(db, ctx.session.user.id);
+        const key = settingsCacheKey(ctx.session.user.id, workspaceId);
+        settingsCache.invalidate(key);
+        // Cross-instance invalidation poke (§17/§22); TTL bounds
+        // staleness if the poke is missed.
+        await db
+          .execute(sql`select pg_notify('dockflow_cache_invalidate', ${notifyPayload(key)})`)
+          .catch((error: unknown) => {
+            console.error('[cache] invalidation notify failed:', error);
+          });
+      }
+      return {
+        updatedAt: saved.updatedAt.toISOString(),
+        version: saved.version,
+        conflict: saved.conflict
+          ? {
+              data: saved.conflict.data,
+              updatedAt: saved.conflict.updatedAt.toISOString(),
+              version: saved.conflict.version,
+            }
+          : null,
+      };
     }),
   /** Shared-workspace setting defaults: members read, owner/admin write. */
   workspaceGet: protectedProcedure
@@ -157,7 +172,18 @@ export const settingsRouter = t.router({
         Object.fromEntries(Object.entries(input.data)),
         { baseVersion: input.baseVersion, baseUpdatedAt: input.baseUpdatedAt },
       );
-      return { updatedAt: saved.updatedAt.toISOString(), version: saved.version };
+      // Same conflict-as-data contract as `save` above.
+      return {
+        updatedAt: saved.updatedAt.toISOString(),
+        version: saved.version,
+        conflict: saved.conflict
+          ? {
+              data: saved.conflict.data,
+              updatedAt: saved.conflict.updatedAt.toISOString(),
+              version: saved.conflict.version,
+            }
+          : null,
+      };
     }),
   /**
    * Effective settings for one workspace: workspace defaults under

@@ -115,11 +115,6 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'lib/language-pack/save-language-packs.ts :: storage.setItem(LANGUAGE_PACK_REGISTRY_KEY)',
     'device',
   ],
-  ['lib/load-local-settings.ts :: localStorage.getItem(LOCAL_KEY)', 'legacy'],
-  ['lib/load-local-settings.ts :: localStorage.getItem(LOCAL_KEY)', 'legacy'],
-  ['lib/load-local-settings.ts :: localStorage.getItem(key)', 'scoped'],
-  ['lib/load-local-settings.ts :: localStorage.removeItem(LOCAL_KEY)', 'legacy'],
-  ['lib/load-local-settings.ts :: localStorage.setItem(key)', 'scoped'],
   [
     'lib/palette/consume-pending-palette-query.ts :: sessionStorage.getItem(PENDING_PALETTE_QUERY_KEY)',
     'session',
@@ -131,11 +126,6 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   [
     'lib/palette/palette-open-request.ts :: sessionStorage.setItem(PENDING_PALETTE_QUERY_KEY)',
     'session',
-  ],
-  ['lib/save-local-settings.ts :: localStorage.removeItem(LOCAL_KEY)', 'legacy'],
-  [
-    'lib/save-local-settings.ts :: localStorage.setItem(accountMirrorKey(LOCAL_KEY, userId))',
-    'scoped',
   ],
   [
     'lib/version-history/load-versions.ts :: localStorage.getItem(storageKey(surface, id))',
@@ -428,6 +418,8 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'plugins/remote/functions/remote-servers/load-remote-server-registry.ts :: storage.getItem(REMOTE_SERVER_REGISTRY_KEY)',
     'device',
   ],
+  // First-run seed persistence: the registry defines the server
+  // scope itself, so it exists before any account (device).
   [
     'plugins/remote/functions/remote-servers/load-remote-server-registry.ts :: storage.setItem(REMOTE_SERVER_REGISTRY_KEY)',
     'device',

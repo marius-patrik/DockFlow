@@ -53,7 +53,12 @@ describe('vscode next34 editor keys (§16/§30)', () => {
     for (const [id, binding] of Object.entries(EXPECTED)) {
       expect(yaml['keybindings.overrides']?.[id]).toBe(binding);
       // Every shared key keeps its shell meaning off-editor.
-      expect(yaml['keybindings.whenClauses']?.[id]).toBe('editorTextFocus');
+      // wordHighlight additionally yields f7 to diffReview (next28)
+      // inside a diff editor, VS Code parity.
+      const clause = id.startsWith('editor.action.wordHighlight.')
+        ? 'editorTextFocus && !isInDiffEditor'
+        : 'editorTextFocus';
+      expect(yaml['keybindings.whenClauses']?.[id]).toBe(clause);
     }
   });
 
@@ -72,7 +77,16 @@ describe('vscode next34 editor keys (§16/§30)', () => {
       claims.set(binding, [...(claims.get(binding) ?? []), id]);
     }
     for (const binding of Object.values(EXPECTED)) {
-      expect(claims.get(binding)).toHaveLength(1);
+      // f7/shift+f7 are shared with diffReview (next28) under
+      // disjoint isInDiffEditor scopes; every other key is unique.
+      const expected =
+        binding === 'f7'
+          ? ['editor.action.wordHighlight.next', 'editor.action.diffReview.next']
+          : binding === 'shift+f7'
+            ? ['editor.action.wordHighlight.prev', 'editor.action.diffReview.prev']
+            : undefined;
+      if (expected) expect(claims.get(binding)).toEqual(expected);
+      else expect(claims.get(binding)).toHaveLength(1);
     }
   });
 
@@ -136,6 +150,7 @@ describe('vscode next34 editor keys (§16/§30)', () => {
       setWhenClauseOverrides(settings['keybindings.whenClauses'] ?? {});
 
       setContextKey('editorTextFocus', true);
+      setContextKey('isInDiffEditor', false);
       expect(handleBinding('mod+c', true)).toBe(true);
       expect(handleBinding('f7')).toBe(true);
       expect(ran).toEqual(['editor-copy', 'editor-next-highlight']);

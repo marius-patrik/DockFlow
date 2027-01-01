@@ -14,6 +14,11 @@ import { selectionPaneRows } from '../../../packages/client/src/lib/selection-pa
 import { shapeEffectCss } from '../../../packages/client/src/lib/shape-effect-css';
 import { ungroupShapes } from '../../../packages/client/src/lib/ungroup-shapes';
 import {
+  STANDARD_FILL_SWATCHES,
+  themeFillSwatches,
+} from '../../../plugins/slide/functions/fill-swatches';
+import { DESIGN_THEMES } from '../../../plugins/slide/functions/slide-design';
+import {
   QUICK_STYLES,
   SHAPE_CATEGORIES,
   SHAPE_GALLERY,
@@ -288,5 +293,41 @@ describe('slide drawing (slice 8)', () => {
     expect(s.fillType).toBe('solid');
     expect(s.arrowEnd).toBe('none');
     expect(s.groupId).toBe('');
+  });
+
+  test('fill swatches keep duplicate colours under unique slot keys', () => {
+    // Smoke blockers: Forest accent #16a34a and Ocean accent #0891b2 repeat
+    // fixed palette entries; Mono accent and text are both #000000. Those
+    // are distinct slots, so every swatch stays and slots are the keys.
+    const duplicateByTheme = [
+      ['Forest', '#16a34a'],
+      ['Mono', '#000000'],
+      ['Ocean', '#0891b2'],
+    ] as const;
+    for (const [name, duplicate] of duplicateByTheme) {
+      const theme = DESIGN_THEMES.find((candidate) => candidate.name === name);
+      if (!theme) throw new Error(`missing design theme ${name}`);
+      const swatches = themeFillSwatches(theme);
+      expect(swatches.map((swatch) => swatch.slot)).toEqual([
+        'accent',
+        'text',
+        'background',
+        'green',
+        'amber',
+        'red',
+        'purple',
+        'cyan',
+      ]);
+      expect(swatches.filter((swatch) => swatch.color === duplicate)).toHaveLength(2);
+    }
+    for (const theme of DESIGN_THEMES) {
+      const slots = themeFillSwatches(theme).map((swatch) => swatch.slot);
+      expect(new Set(slots).size).toBe(slots.length);
+    }
+    expect(STANDARD_FILL_SWATCHES).toHaveLength(15);
+    const standardSlots = STANDARD_FILL_SWATCHES.map((swatch) => swatch.slot);
+    expect(new Set(standardSlots).size).toBe(standardSlots.length);
+    expect(STANDARD_FILL_SWATCHES[0]).toEqual({ slot: 'black', color: '#000000' });
+    expect(STANDARD_FILL_SWATCHES[14]).toEqual({ slot: 'purple', color: '#7030a0' });
   });
 });

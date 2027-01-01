@@ -150,6 +150,8 @@ export const THEME_MANAGED_KEYS: readonly SettingKey[] = [
   // editor behaviour/appearance (VS Code slice 9 settings data; the
   // full list is EDITOR_SETTING_KEYS in lib/editor-options)
   'editor.fontFamily',
+  'editor.backgroundColor',
+  'editor.foregroundColor',
   'editor.fontLigatures',
   'editor.lineHeight',
   'editor.detectIndentation',
@@ -249,6 +251,8 @@ export const THEME_MANAGED_KEYS: readonly SettingKey[] = [
   'git.blame.editorDecoration.enabled',
   'git.blameEditorDecorationEnabled',
   'terminal.fontFamily',
+  'terminal.backgroundColor',
+  'terminal.foregroundColor',
   'terminal.copyOnSelection',
   'terminal.profiles',
   'terminal.defaultProfile',

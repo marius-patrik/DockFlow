@@ -6,7 +6,7 @@ import path from 'node:path';
  * cpu count with no headroom gate, so 4 heavy portable jobs spawned
  * on the 4-cpu / 8 GiB agent VM, available RAM fell under 0.7 GiB,
  * Verify (static) took 15.5m and Typecheck was killed by its job
- * timeout. Capacity is RAM-derived and spawning is headroom-gated;
+ * timeout. Capacity is dynamic per queued job and spawning is headroom-gated;
  * excess jobs queue for another host.
  */
 const autoscaler = path.join(import.meta.dir, '../../ops/ci-autoscaler.py');
@@ -28,32 +28,43 @@ function evaluateProgram(body: string): unknown {
   return JSON.parse(proc.stdout.toString());
 }
 
-describe('ci autoscaler capacity', () => {
-  test('capacity is bounded by RAM as well as cpu', () => {
-    // 4-cpu / 7.8 GiB agent VM: 1 runner, not 4.
-    expect(evaluate('mod.capacity_for(4, 7.8)')).toBe(1);
-    expect(evaluate('mod.capacity_for(4, 8)')).toBe(2);
-    // Large host stays cpu-bound; tiny host still runs one.
-    expect(evaluate('mod.capacity_for(16, 64)')).toBe(16);
-    expect(evaluate('mod.capacity_for(8, 2)')).toBe(1);
-    expect(evaluate('mod.capacity_for(4, None)')).toBe(4);
-  });
-
-  test('spawn budget queues jobs when RAM or load headroom is gone', () => {
-    // queued, idle, running, capacity, avail_gb, load1, cpu_count
+describe('ci autoscaler dynamic capacity', () => {
+  test('reserve agents/app first, CI remaining whole CPU, measured RAM', () => {
+    // queued, idle, running, avail, load1, cpu, measured_ram, reserve_cpu, reserve_ram
     const budget = (args: string) => evaluate(`mod.spawn_budget(${args})`);
-    // Healthy host spawns up to capacity.
-    expect(budget('7, 0, 0, 2, 20, 1, 4')).toBe(2);
-    // Idle runners already cover the queue.
-    expect(budget('2, 2, 0, 2, 20, 1, 4')).toBe(0);
-    // PR #1576 VM state: under 1 GiB available, load far past cpu.
-    expect(budget('7, 0, 0, 2, 0.6, 30, 4')).toBe(0);
-    // RAM for exactly one more runner.
-    expect(budget('7, 0, 0, 2, 4, 1, 4')).toBe(1);
-    // Load alone gates spawning even with RAM free.
-    expect(budget('7, 0, 0, 2, 20, 9, 4')).toBe(0);
-    // At capacity nothing spawns.
-    expect(budget('7, 0, 2, 2, 20, 1, 4')).toBe(0);
+    // Desktop reserve app/server: 12cpu-2 reserve, measured runner
+    // tree 0.35GiB, avail 4.7 reserveRam 4 -> RAM slots 2.
+    expect(budget('11, 0, 3, 4.7, None, 12, 0.35, 2, 1')).toBe(10);
+    // Idle desktop takes queue up to 2x remaining CPU (20).
+    expect(budget('11, 0, 0, 14, None, 12, 0.35, 2, 1')).toBe(11);
+    expect(budget('40, 0, 0, 40, None, 12, 0.35, 2, 1')).toBe(20);
+    // VM reserve agents: load1 49/4cpu saturates, CI spawns none.
+    expect(budget('9, 0, 0, 1.9, 49, 4, 0.35, 2, 1.5')).toBe(0);
+    // VM quiet: 2*(4cpu-2 agent reserve) = 4 CI slots.
+    expect(budget('9, 0, 0, 6, 1, 4, 0.35, 2, 1.5')).toBe(4);
+    // Unmeasured RAM: one probe runner only, no estimated budget.
+    expect(budget('9, 0, 0, 14, None, 12, None, 2, 1')).toBe(1);
+    expect(budget('9, 0, 1, 14, None, 12, None, 2, 1')).toBe(0);
+    // Reserve RAM never spent.
+    expect(budget('7, 0, 1, 0.9, 1, 12, 0.35, 2, 1')).toBe(0);
+    // Idle runners cover queue.
+    expect(budget('2, 2, 0, 20, 1, 4, 0.35, 2, 1.5')).toBe(0);
+    // Mac same as desktop (2027-01-01): macOS load1 19-62 at 68%
+    // CPU idle blocked every spawn; load signal is Linux-only, so
+    // 8cpu-2 reserve, avail 10.18, reserveRam 2, measured 0.91
+    // gives RAM slots 8, queue 7 spawns 7.
+    expect(evaluate("mod.load_signal('darwin')")).toBeNull();
+    expect(evaluate("mod.load_signal('win32')")).toBeNull();
+    expect(budget('7, 0, 0, 10.18, None, 8, 0.91, 2, 2')).toBe(7);
+    // macOS avail from vm_stat: (100000+500000+10000+40000) pages
+    // at 16384 B = 9.92 GiB; canonical mem_gb read /proc only, so
+    // Mac avail was None and RAM reserve never enforced.
+    const vmStat =
+      "'Mach Virtual Memory Statistics: (page size of 16384 bytes)\\n" +
+      'Pages free: 100000.\\nPages inactive: 500000.\\n' +
+      'Pages speculative: 10000.\\nPages purgeable: 40000.\\n' +
+      "Pages active: 300000.'";
+    expect(evaluate(`round(mod.parse_vm_stat_gb(${vmStat}), 2)`)).toBe(9.92);
   });
 
   test('reap kills only a runner proven idle, never unknown state', () => {
@@ -73,6 +84,40 @@ describe('ci autoscaler capacity', () => {
     expect(reap('10000, None')).toBe(false);
     expect(reap("10000, {'status': 'offline', 'busy': False}")).toBe(false);
     expect(reap("10000, {'status': 'online'}")).toBe(false);
+  });
+
+  test('orphan sweep only takes old, untracked, not-online dirs', () => {
+    // Regression (2026-12-31): 109 stale instance dirs on desktop,
+    // 25 on the VM. One rmtree(ignore_errors=True) aborted partway
+    // and the dir record was dropped, so nothing retried; dirs
+    // from crashed/restarted autoscalers were never swept at all.
+    const sweep = (args: string) => evaluate(`mod.should_sweep(${args})`);
+    const old = 'mod.ORPHAN_AGE + 1';
+    expect(sweep(`${old}, None, False`)).toBe(true);
+    expect(sweep(`${old}, {'status': 'offline'}, False`)).toBe(true);
+    // Young, tracked, or still registered online: never swept.
+    expect(sweep('10, None, False')).toBe(false);
+    expect(sweep(`${old}, None, True`)).toBe(false);
+    expect(sweep(`${old}, {'status': 'online', 'busy': True}, False`)).toBe(false);
+    expect(sweep(`${old}, {'status': 'online', 'busy': False}, False`)).toBe(false);
+  });
+
+  test('delete_instance removes read-only trees and verifies gone', () => {
+    const program = [
+      'import importlib.util, json, os, pathlib, stat, tempfile',
+      `spec = importlib.util.spec_from_file_location("autoscaler", ${JSON.stringify(autoscaler)})`,
+      'mod = importlib.util.module_from_spec(spec)',
+      'spec.loader.exec_module(mod)',
+      "d = tempfile.mkdtemp(prefix='eph-del-')",
+      "p = pathlib.Path(d) / 'obj'",
+      "p.write_text('x')",
+      'p.chmod(stat.S_IRUSR)',
+      'ok = mod.delete_instance(d, attempts=3, delay=0)',
+      'print(json.dumps([ok, os.path.exists(d)]))',
+    ].join('\n');
+    const proc = Bun.spawnSync(['python3', '-c', program]);
+    expect(proc.exitCode).toBe(0);
+    expect(JSON.parse(proc.stdout.toString())).toEqual([true, false]);
   });
 
   test('queued_jobs paginates runs and jobs exactly, dedupes transitioned runs', () => {
@@ -95,10 +140,75 @@ describe('ci autoscaler capacity', () => {
         '        return {"total_count": 102, "jobs": [{"status": "queued", "labels": ["dockflow-ci"]}, {"status": "queued", "labels": ["ubuntu-24.04"]}]}',
         '    return {"total_count": 0, "jobs": []}',
         'mod.gh = fake_gh',
+        'mod._mod.gh = fake_gh',
         'print(json.dumps(mod.queued_jobs()))',
       ].join('\n'),
     );
     expect(result).toBe(101);
+  });
+
+  test('backoff honours Retry-After and rate reset, else exponential capped', () => {
+    // Regression (2027-01-01): fixed 120s sleep after a 403
+    // stranded an idle Mac (81% idle, 0 runners) while desktop
+    // disk saturated; three hosts on one token must back off
+    // per server hints with jitter, not retry in lockstep.
+    const backoff = (args: string) => evaluate(`mod.backoff_seconds(${args})`);
+    expect(backoff('1, 300, None, 1000, 15, 900, 0')).toBe(300);
+    expect(backoff('1, None, 1600, 1000, 15, 900, 0')).toBe(600);
+    expect(backoff('1, None, None, 1000, 15, 900, 0')).toBe(15);
+    expect(backoff('3, None, None, 1000, 15, 900, 0')).toBe(60);
+    expect(backoff('20, None, None, 1000, 15, 900, 0')).toBe(900);
+    expect(backoff('1, 5, None, 1000, 15, 900, 2')).toBe(17);
+  });
+
+  test('parse_gh_response extracts status, retry and etag headers', () => {
+    const parsed = evaluateProgram(
+      [
+        'text = \'HTTP/2.0 403 Forbidden\\r\\nRetry-After: 120\\r\\nETag: W/"abc"\\r\\n\\r\\n{"message":"rate"}\'',
+        'status, headers, body = mod.parse_gh_response(text)',
+        'print(json.dumps([status, headers.get("retry-after"), headers.get("etag"), body]))',
+      ].join('\n'),
+    );
+    expect(parsed).toEqual([403, '120', 'W/"abc"', '{"message":"rate"}']);
+  });
+
+  test('stale spawn is bounded by last known deficit and capacity', () => {
+    // API down, last known queued=14 idle=0: Mac 8cpu-2 reserve
+    // density 2 = 12 slots, RAM avail 10.18 reserve 3 (default
+    // host class) measured 0.91 = 7 slots, never unbounded.
+    const stale = (args: string) => evaluate(`mod.stale_spawn_budget(${args})`);
+    expect(stale('14, 0, 0, 10.18, None, 8, 0.91')).toBe(7);
+    expect(stale('0, 0, 0, 10.18, None, 8, 0.91')).toBe(0);
+    expect(stale('None, 0, 0, 10.18, None, 8, 0.91')).toBe(0);
+    // Already at capacity: no stale spawn on top.
+    expect(stale('14, 0, 12, 40, None, 8, 0.35')).toBe(0);
+  });
+
+  test('queued_jobs reuses per-run cache keyed by updated_at', () => {
+    // Second poll with unchanged updated_at must not re-list
+    // jobs (the polling volume behind the secondary limit);
+    // a changed updated_at re-lists exactly that run.
+    const result = evaluateProgram(
+      [
+        'calls = {"jobs": 0}',
+        'state = {"updated": "t1"}',
+        'def fake_gh(path):',
+        '    if "runs?status=queued" in path:',
+        '        return {"total_count": 1, "workflow_runs": [{"id": 7, "updated_at": state["updated"]}]}',
+        '    if "runs?status=in_progress" in path:',
+        '        return {"total_count": 0, "workflow_runs": []}',
+        '    calls["jobs"] += 1',
+        '    return {"total_count": 2, "jobs": [{"status": "queued", "labels": ["dockflow-ci"]}] * 2}',
+        'mod.gh = fake_gh',
+        'mod._mod.gh = fake_gh',
+        'first = mod.queued_jobs()',
+        'second = mod.queued_jobs()',
+        'state["updated"] = "t2"',
+        'third = mod.queued_jobs()',
+        'print(json.dumps([first, second, third, calls["jobs"]]))',
+      ].join('\n'),
+    );
+    expect(result).toEqual([2, 2, 2, 2]);
   });
 
   test('queued_jobs is unknown (None), never partial, when a page fails', () => {
@@ -113,6 +223,7 @@ describe('ci autoscaler capacity', () => {
         '        return {"total_count": 101, "jobs": [{"status": "queued", "labels": ["dockflow-ci"]}] * 100}',
         '    return None',
         'mod.gh = fake_gh',
+        'mod._mod.gh = fake_gh',
         'print(json.dumps(mod.queued_jobs()))',
       ].join('\n'),
     );

@@ -54,6 +54,8 @@ import { setOsNotificationPreferences } from './os-notifications/os-notification
 import { resolveOsNotificationPreferences } from './os-notifications/resolve-os-notification-preferences';
 import { resolveCommandPalettePlacement } from './palette/resolve-command-palette-placement';
 import { resolveOmnibarBackdrop } from './palette/resolve-omnibar-backdrop';
+import { resolveSurfaceColorVars } from './resolve-surface-color-vars';
+import { reconcileSettingsValues } from './settings/reconcile-settings-values';
 import { recordSettingsHistory } from './settings-history/settings-history-store';
 import { getShellHost } from './shell-host/get-shell-host';
 import { onShellHostRegistered } from './shell-host/on-shell-host-registered';
@@ -128,6 +130,16 @@ import { resolveWorkbenchOptions } from './workbench-options/resolve-workbench-o
 // single entry point that updates the snapshot, the DOM, and the app store.
 
 let currentValues: SettingsValues = defaultValues();
+// True once an apply has run its side effects: a later apply whose
+// merged record is unchanged must not notify subscribers again (see
+// reconcileSettingsValues), but the first apply always notifies so
+// subscribers mounted against defaults pick up the loaded record.
+let hasAppliedSettings = false;
+// Monotonic apply generation: async profile-layer loads re-apply the
+// values captured when they started, so a stale capture must never
+// overwrite a newer apply (a layout/settings edit made while layers
+// loaded reverted on its own when the load landed).
+let applyGeneration = 0;
 const settingsListeners = new Set<() => void>();
 function emitSettings() {
   for (const listener of settingsListeners) listener();
@@ -250,6 +262,7 @@ function ensureHotExitGuard(): void {
 
 /** Apply every setting that has real app behaviour. */
 export function applySettings(unmigratedValues: SettingsValues): void {
+  const generation = ++applyGeneration;
   const migrated = migrateSettingKeys(unmigratedValues);
   // Locale/region/timezone are account settings seeded from the
   // browser (anyone programme): unset keys take this device's values
@@ -270,16 +283,20 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // profile renders as itself without waiting on every built-in; the
   // all-built-ins pass follows for snapshot repair. A failed load is
   // surfaced, never an unhandled rejection or a silent wrong profile.
+  // Re-apply only when this capture is still the latest apply: a
+  // newer apply kicked its own load and re-applies its own (newer)
+  // values when it lands, so skipping the stale capture loses
+  // nothing and never rolls a live layout/settings edit back.
   fireAndForget(
     'load active profile stack',
     ensureStackProfiles(profileState).then((loaded) => {
-      if (loaded) applySettings(rawValues);
+      if (loaded && generation === applyGeneration) applySettings(rawValues);
     }),
   );
   fireAndForget(
     'load builtin profiles',
     ensureAllBuiltinProfiles().then((loaded) => {
-      if (loaded) applySettings(rawValues);
+      if (loaded && generation === applyGeneration) applySettings(rawValues);
     }),
   );
   const values = resolveThemedValues(rawValues, profileState);
@@ -294,25 +311,37 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     }
     document.documentElement.dataset.profileApplied = String(profileStackApplied(profileState));
   }
-  const merged = mergeWithDefaults(values);
+  const mergedDraft = mergeWithDefaults(values);
   // A patch that doesn't mention the shell layout (e.g. Settings form state
   // captured before an edit) must not wipe a stored layout.
   if (!('general.shellLayout' in values) && 'general.shellLayout' in currentValues) {
-    merged['general.shellLayout'] = currentValues['general.shellLayout'];
+    mergedDraft['general.shellLayout'] = currentValues['general.shellLayout'];
   }
   // Same for the declarative layout document.
   if (!('general.declarativeLayout' in values) && 'general.declarativeLayout' in currentValues) {
-    merged['general.declarativeLayout'] = currentValues['general.declarativeLayout'];
+    mergedDraft['general.declarativeLayout'] = currentValues['general.declarativeLayout'];
   }
   // Same for the sidebar section view: a patch that doesn't mention it
   // (e.g. Settings form state captured before a switch) must not reset
   // the lower sidebar section back to Files.
   if (!('general.sidebarSection' in values) && 'general.sidebarSection' in currentValues) {
-    merged['general.sidebarSection'] = currentValues['general.sidebarSection'];
+    mergedDraft['general.sidebarSection'] = currentValues['general.sidebarSection'];
   }
   // Snapshot before overwriting: patches that omit density/tabStyle/accent
   // must keep the live choice, not fall back to schema defaults.
   const previousValues = currentValues;
+  // Identity-stable record: unchanged object values keep their previous
+  // reference, and an unchanged re-apply (mount + account effects,
+  // async profile re-apply, second-context sync apply) does not notify
+  // subscribers — effect deps on object settings must not churn when
+  // nothing changed (maximum-update-depth cascade in a restored
+  // many-panel layout).
+  const { values: merged, unchanged: settingsUnchanged } = reconcileSettingsValues(
+    previousValues,
+    mergedDraft,
+  );
+  const notifySettings = !settingsUnchanged || !hasAppliedSettings;
+  hasAppliedSettings = true;
   currentValues = merged;
   // Notification preferences + quiet hours (UX phase 23): the toast
   // gate reads these live from the same merged record.
@@ -778,6 +807,14 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // Parametric theme overrides apply last (win over accent colour).
   const themeOverrides = parseThemeOverrides(values['appearance.themeVars']);
   applyThemeOverrides(themeOverrides, resolved, accent);
+  // Editor/terminal colour settings pin their surface; empty follows
+  // the app theme (the variables' var() chain defaults).
+  for (const [variable, value] of Object.entries(
+    resolveSurfaceColorVars(values, themeOverrides[resolved]),
+  )) {
+    if (value === null) document.documentElement.style.removeProperty(variable);
+    else document.documentElement.style.setProperty(variable, value);
+  }
   // applyThemeOverrides clears previously applied vars, which would drop
   // the iconSize-derived base token above; restore it unless the theme
   // itself overrides --icon-size. Pinned small/large tokens stay.
@@ -856,7 +893,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   setWhenClauseOverrides(
     whenClauses && typeof whenClauses === 'object' ? (whenClauses as Record<string, string>) : {},
   );
-  emitSettings();
+  if (notifySettings) emitSettings();
 }
 
 /**
@@ -864,7 +901,19 @@ export function applySettings(unmigratedValues: SettingsValues): void {
  * apply live, and notify subscribers — the shell syncs to the account.
  */
 export function updateSettingsValues(patch: SettingsValues): SettingsValues {
-  const next = { ...currentValues, ...patch };
+  // The live shell layout is canonical in the store and persists on
+  // a debounce (applyShellLayout): a settings write inside that
+  // window must carry the live layout, not the record's older copy,
+  // or the write reverts the layout edit on its own. An explicit
+  // shellLayout in the patch (profile switch, layout persist) wins.
+  const liveShell = getShellHost().shellLayoutState();
+  const next = {
+    ...currentValues,
+    ...(liveShell?.customized && !('general.shellLayout' in patch)
+      ? { 'general.shellLayout': liveShell.config }
+      : {}),
+    ...patch,
+  };
   recordSettingsHistory(currentValues, next, 'app');
   saveLocalSettings(next, new Date().toISOString());
   applySettings(next);

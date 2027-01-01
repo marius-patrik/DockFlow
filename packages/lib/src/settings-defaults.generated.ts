@@ -235,6 +235,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'lsp.enabled': true,
   'editor.rulers': ['80'],
   'editor.fontFamily': '',
+  'editor.backgroundColor': '',
+  'editor.foregroundColor': '',
   'editor.fontLigatures': true,
   'editor.lineHeight': 0,
   'editor.detectIndentation': false,
@@ -348,6 +350,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'terminal.renderer': 'webgl',
   'terminal.shell': '',
   'terminal.fontFamily': '',
+  'terminal.backgroundColor': '',
+  'terminal.foregroundColor': '',
   'terminal.copyOnSelection': false,
   'terminal.profiles': '',
   'terminal.defaultProfile': '',
@@ -721,6 +725,8 @@ export type SchemaSettingKey =
   | 'lsp.enabled'
   | 'editor.rulers'
   | 'editor.fontFamily'
+  | 'editor.backgroundColor'
+  | 'editor.foregroundColor'
   | 'editor.fontLigatures'
   | 'editor.lineHeight'
   | 'editor.detectIndentation'
@@ -834,6 +840,8 @@ export type SchemaSettingKey =
   | 'terminal.renderer'
   | 'terminal.shell'
   | 'terminal.fontFamily'
+  | 'terminal.backgroundColor'
+  | 'terminal.foregroundColor'
   | 'terminal.copyOnSelection'
   | 'terminal.profiles'
   | 'terminal.defaultProfile'

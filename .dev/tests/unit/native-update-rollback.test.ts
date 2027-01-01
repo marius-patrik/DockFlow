@@ -31,7 +31,7 @@ describe('update rollback path (TODO row 69)', () => {
     expect(rollbackOffer(record, '0.1.4200', 1_000 + DAY)).toEqual({
       fromVersion: '0.1.4120',
       toVersion: '0.1.4200',
-      releaseUrl: 'https://github.com/marius-patrik/DockFlow/releases/tag/v4121',
+      releaseUrl: 'https://github.com/marius-patrik/DockFlow/releases/tag/v0.1.4120',
     });
   });
 

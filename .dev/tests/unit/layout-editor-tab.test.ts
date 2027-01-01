@@ -36,8 +36,10 @@ describe('layout editor view in the one Settings app', () => {
   });
 
   test('legacy layout/appearance tabs restore as the Settings app', () => {
-    expect(registry.calls).toContain(
-      "import('@dockflow/plugin-preferences/components/SettingsPanel')",
+    // Loader chains register-preferences-host first, then imports the
+    // one Settings app panel.
+    expect(registry.stringLiterals).toContain(
+      '@dockflow/plugin-preferences/components/SettingsPanel',
     );
     expect(registry.stringLiterals).toContain('layout-editor');
     expect(registry.stringLiterals).toContain('appearance');

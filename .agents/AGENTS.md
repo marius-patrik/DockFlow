@@ -18,9 +18,10 @@ Dockflow: desktop-style web app for anyone (Tauri native shell in
 `apps/native/`, never Electron; Rust CLI bootstrap in `apps/cli/` with
 clap, Rust TUI bootstrap in `apps/tui/` with ratatui), AGPL-3.0-only
 (`LICENSE`; dual licence later), public repo. Agents/dev run on a
-development VM; the live client is served from the configured serving
-host (`.dev/ops/host/`, tailnet-only via Tailscale Serve where
-configured), auto-updating to `origin/dev`. Landing rules: § Landing.
+development VM; the desktop host supervisor (`.dev/ops/desktop/`)
+keeps API+DB auto-updating to `origin/dev` and does not serve the web
+client — the native Tauri app is the client (Patrik, 2026-12-31).
+Landing rules: § Landing.
 
 ## Stack
 
@@ -70,6 +71,17 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   mutation-testing dependency, for example, may be an intended gate
   that was never wired, and a dead-code check cannot tell that from
   dead weight.
+- **Canonical definition** and **fix the root** are binding:
+  see `.agents/skills/canonical-definition.md` and
+  `.agents/skills/fix-the-root.md`.
+- **Book merge** is how finished branches land, owned by the
+  merge agent: see `.agents/skills/book-merge.md` and
+  `.agents/agents/merge.md`. **Ready means ready to merge**
+  (Patrik, 2026-12-31): contract complete and CI green on the
+  exact head, defined once in
+  `.agents/skills/branch-and-stack.md`, checked by
+  `.dev/scripts/pr-ready-gate.ts`; anything else is a draft, and
+  bound issues are In Review only while truly ready.
 - **Everything configurable**: ultracustomizable is the
   goal — every visual/behavioural value (theme vars, shell layout,
   keybindings, highlight/button/shadow styles, placements, sizes, motion)
@@ -210,9 +222,13 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   (`packages/client/src/components/Tip.tsx`, never native `title=`),
   omnibar contributions (`useOmnibarContribution`). Shell-aware
   defaults: `detectShellKind()` is the only Tauri probe;
-  browser-reserved Word bindings carry a catalogue `webBinding` remap
-  (align Mod+L/E/R/J native → Mod+Alt+Shift+L/E/R/J web), overrides win
-  both shells.
+  browser-reserved bindings carry a registry `webBinding` remap
+  (Word align Mod+L/E/R/J native → Mod+Alt+Shift+L/E/R/J web; close-tab
+  Mod+W native → Mod+Alt+W web, Mod+W still accepted where a browser
+  delivers it), overrides win both shells. macOS Tauri menu is the
+  standard menu minus predefined Close Window, so Cmd+W reaches the
+  webview and closes the active tab, never the window; macOS terminal
+  keeps Ctrl+W for the shell.
 
 - **One global toolbar for every tab** (ADR-0026, contract
   `.agents/requirements/global-toolbar.md`): `GlobalToolbar` component,
@@ -258,8 +274,14 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   non-active tab acts on that tab (by-id ops in
   `packages/client/src/lib/layout.ts`).
 
-- **Context menu fully customizable**
-  (`packages/client/src/lib/context-menu-config.ts`):
+- **Context menu fully customizable** (canonical registry
+  `packages/lib/src/context-menu-registry.ts`: sections, per-context
+  section order, groups/group order, Explorer file/folder defaults ---
+  GlobalContextMenu, Explorer grouping, the settings catalogue and the
+  Dockflow profile `context-menu.yaml` all derive from it, sync-tested;
+  config layer `packages/lib/src/context-menu-config.ts`, client shim
+  `packages/client/src/lib/context-menu-config.ts`; menu width from
+  `--context-menu-min-width`/`--context-menu-max-width` theme tokens):
   `general.contextMenu` JSON layer (profiles ship `context-menu.yaml`, a
   stackable theme layer) filters/renames/reorders/regroups hook actions
   per target type (`*` = everywhere; group = submenu, `primary` =
@@ -334,6 +356,15 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   `.dev/tests/unit/highlight-token.test.ts` registry vars +
   `.dev/scripts/highlight-surfaces.ts --gate` surface tranches).
 
+- One radius system: `--radius` (Shape, theme editor) is the single
+  canonical corner radius; the `--radius-xs/sm/md/lg/xl/2xl/3xl/4xl/full`
+  scale and every surface radius token derive from it by default
+  (explicit profile/editor pins win; flush surfaces stay square).
+  Bare Tailwind `rounded` is rebound to `--radius-sm` in index.css;
+  controls use `--input-radius`/`--button-radius`, list/highlight
+  rows the concentric or `--radius-md` step (gate
+  `.dev/tests/unit/radius-system.test.ts`).
+
 - One button system: every app button is the canonical `Button`
   (`packages/client/src/components/ui/button.tsx`, variants
   default/outline/secondary/ ghost/destructive/link/row/plain,
@@ -359,7 +390,14 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   missing name renders undefined and crashes the shell. Icon sizes:
   exactly three shared tokens (`--icon-size-sm`/`--icon-size`/
   `--icon-size-lg`, adjustable, gate
-  `.dev/tests/unit/icon-size-tokens.test.ts`).
+  `.dev/tests/unit/icon-size-tokens.test.ts`). The general repository
+  glyph is `folder-git`, registered once in `panel-icons.tsx` (both
+  packs + codicon `repo`): the repository panel default and sidebar
+  Repository view point at it, and `RepoIcon` renders the same
+  FolderGit2 glyph token-sized (plugin boundary: no client import),
+  so icon theme pack/mapping/colour/size govern them uniformly; the
+  GitHub brand glyph is only for specifically-GitHub surfaces (rows,
+  accounts, connect) and explicit icon-theme mappings.
 
 - Standards: fail-closed, no silent no-ops; honest not-done,
   live-verified before claiming done; positive tests (§ Verification);
@@ -659,7 +697,7 @@ binding cores that stay here:
 - **Slices** are worktree commits off `dev` (dependent work branches off
   its parent slice locally), dispatched via
   `bun .dev/scripts/dispatch.ts <task>` (slot + worktree/branch +
-  `.slot.env`; `--stack-on <branch>` for stacks; no shared checkout).
+  `.slot.env`; no shared checkout).
   One agent = one slot/worktree/branch/port/schema. Related things
   belong on the same branch: a branch is one related change with atomic
   commits on it, merged when done --- not a branch per row, theme,
@@ -684,7 +722,7 @@ binding cores that stay here:
   first-pass and held ≤2, else 10/6). Daemon parallel-forecasts
   conflicts, serial-merges clean tips, auto-biome-fixes the batch, held
   reasons lead with the first real error; queued/held tips contained in
-  a queued descendant stack absorb into it instead of claiming twice. A
+  a queued descendant branch absorb into it instead of claiming twice. A
   dead/wedged daemon (stale heartbeat) respawns via the watchdog in
   land-queue status and efficiency metrics, not only at post-commit
   enqueue. Red dev pauses non-fix landing at the first failed CI job and
@@ -719,25 +757,17 @@ binding cores that stay here:
   `dev` push; a red `dev` is fixed forward immediately. Own
   batcher/integrator, no vendor merge queue.
 
-- **Dependent/related streams are GitHub's native stacked PRs**
-  (2026-12-28, reaffirmed 2026-12-30): it is a native GitHub feature ---
-  use it, do not build wrapper tooling around it. A slice that needs
-  unlanded work opens its PR with base = its parent branch, not `dev`
-  (`dispatch.ts --stack-on <parent-branch>`); stacks come from stacks
-  and branches, so several dev streams run in parallel, each PR's diff
-  scoped to its own slice. Merge bottom-up: only a stack root (base
-  `dev`) is landable, explicitly enqueued with queue-state proof (pushed
-  is not queued); the land queue serves stacks, merging roots serially
-  into `dev` --- it does not replace stacks with loose branches. When a
-  root merges and its branch is deleted, GitHub retargets its children
-  to `dev`; the next layer is then the root and is enqueued. Never land
-  or auto-merge a child over its open parent (auto-merge on a child
-  merges it into the parent branch). Related things belong on the same
-  branch --- one related change, atomic commits, merged when done; a new
-  branch/PR is for a new stream or a dependent layer, not a row, theme,
-  checkbox or micro-slice. `dev`-\>`main` promotion, external
-  contributions and risky schema/auth/deps/gate changes also go by PR;
-  external PRs are never auto-merged or batch-landed --- the maintainer
+- **No native PR stacks** (Patrik, 2026-12-31, superseding the
+  2026-12-28/30 native-stack rule): ready work collapses into the
+  book merge; dependent unfinished work stays a draft branch off
+  its parent. Defined once in `.agents/skills/book-merge.md` and
+  `.agents/skills/branch-and-stack.md`; owned by the merge agent
+  (`.agents/agents/merge.md`). Related things belong on the same
+  branch --- one related change, atomic commits, merged when done;
+  a new branch/PR is for a new stream, not a row, theme, checkbox
+  or micro-slice. `dev`->`main` promotion, external contributions
+  and risky schema/auth/deps/gate changes also go by PR; external
+  PRs are never auto-merged or batch-landed --- the maintainer
   approves any outside PR. Opening a PR is not done.
 
 - **Done** = merged to `dev`, pushed, CI green on the `dev` push,

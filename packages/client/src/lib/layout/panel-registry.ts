@@ -6,11 +6,7 @@
  */
 
 import { terminalSessionNumber } from '@dockflow/lib/terminal-sessions/terminal-session-number';
-import {
-  DOCUMENT_FILE_COMPONENT,
-  documentPathFromPanelId,
-  LEGACY_PDF_FILE_COMPONENT,
-} from '@dockflow/plugin-document/functions/document';
+import { documentPathFromPanelId } from '@dockflow/plugin-document/functions/document';
 import type { SettingsPanelProps } from '@dockflow/plugin-preferences/components/SettingsPanel';
 import {
   isTerminalPanelId,
@@ -18,18 +14,34 @@ import {
   TERMINAL_SESSION_PREFIX,
 } from '@dockflow/plugin-terminal/functions/terminal-sessions/is-terminal-panel-id';
 import type { IDockviewPanelProps } from 'dockview-react';
-import { type ComponentType, createElement, type FunctionComponent, lazy, Suspense } from 'react';
+import {
+  type ComponentType,
+  createElement,
+  type FunctionComponent,
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+} from 'react';
 import { DockviewTab } from '@/components/DockviewTab';
 import { PanelToolbar } from '@/components/GlobalToolbar';
 import { PanelErrorBoundary } from '@/components/PanelStates';
 import i18n from '@/i18n';
 import { createPrefetchScheduler } from '@/lib/create-prefetch-scheduler';
+import { edgeThemeSize } from '@/lib/layout/edge-areas-edge-theme-size';
+import {
+  PANEL_MIN_HEIGHT_DEFAULT,
+  PANEL_MIN_WIDTH_DEFAULT,
+  panelConstraints,
+} from '@/lib/layout/panel-constraints';
 import {
   BROWSER_PAGE_COMPONENT,
   BROWSER_PAGE_PREFIX,
+  DOCKVIEW_COMPONENT_NAMES,
   EDITOR_FILE_COMPONENT,
   PANEL_IDS,
   type PanelId,
+  SEARCH_EDITOR_COMPONENT,
   SEARCH_EDITOR_PREFIX,
 } from '@/lib/layout/panel-ids';
 import { animatePanelOrigin } from '@/lib/motion-origin/animate-panel-origin';
@@ -39,9 +51,11 @@ import { HEAVY_PANELS, type PrefetchStrategy, panelIdsForPrefetch } from '@/lib/
 export {
   BROWSER_PAGE_COMPONENT,
   BROWSER_PAGE_PREFIX,
+  DOCKVIEW_COMPONENT_NAMES,
   EDITOR_FILE_COMPONENT,
   PANEL_IDS,
   type PanelId,
+  SEARCH_EDITOR_COMPONENT,
   SEARCH_EDITOR_PREFIX,
 };
 
@@ -79,8 +93,6 @@ export function pathFromPanelId(id: string | null | undefined): string | null {
   return id?.startsWith(EDITOR_FILE_PREFIX) ? id.slice(EDITOR_FILE_PREFIX.length) : null;
 }
 
-/** Search editors are dynamic tabs: id `search:<id>`, spec in params. */
-export const SEARCH_EDITOR_COMPONENT = 'search-editor';
 /** Extra terminal sessions: id `terminal:<n>`, one PTY per tab/split. */
 export { TERMINAL_SESSION_COMPONENT, TERMINAL_SESSION_PREFIX };
 
@@ -103,9 +115,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'git',
     titleKey: 'git',
     loader: () =>
-      import('@dockflow/plugin-git/components/GitPanel').then((module) => ({
-        default: module.GitPanel,
-      })),
+      import('@/store/register-git-host')
+        .then(() => import('@dockflow/plugin-git/components/GitPanel'))
+        .then((module) => ({ default: module.GitPanel })),
     loadingLabel: 'Loading Source Control…',
   },
   github: {
@@ -171,6 +183,15 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
         .then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
   },
+  code: {
+    id: 'code',
+    titleKey: 'document.appModeCode',
+    loader: () =>
+      import('@/store/register-code-host')
+        .then(() => import('@dockflow/plugin-code/components/EditorPanel'))
+        .then((m) => ({ default: m.EditorPanel })),
+    loadingLabel: 'Loading code…',
+  },
   image: {
     id: 'image',
     titleKey: 'image.title',
@@ -184,9 +205,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'slide',
     titleKey: 'slide.title',
     loader: () =>
-      import('@dockflow/plugin-slide/components/SlidePanel').then((m) => ({
-        default: m.SlidePanel,
-      })),
+      import('@/store/register-slide-host')
+        .then(() => import('@dockflow/plugin-slide/components/SlidePanel'))
+        .then((m) => ({ default: m.SlidePanel })),
     loadingLabel: 'Loading Slide…',
   },
   sheet: {
@@ -238,9 +259,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'blender',
     titleKey: 'blender',
     loader: () =>
-      import('@dockflow/plugin-3d/components/BlenderPanel').then((m) => ({
-        default: m.BlenderPanel,
-      })),
+      import('@/store/register-3d-host')
+        .then(() => import('@dockflow/plugin-3d/components/BlenderPanel'))
+        .then((m) => ({ default: m.BlenderPanel })),
     loadingLabel: 'Loading 3D Model…',
   },
   kicad: {
@@ -256,7 +277,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'cad',
     titleKey: 'cad',
     loader: () =>
-      import('@dockflow/plugin-cad/components/CadPanel').then((m) => ({ default: m.CadPanel })),
+      import('@/store/register-cad-host')
+        .then(() => import('@dockflow/plugin-cad/components/CadPanel'))
+        .then((m) => ({ default: m.CadPanel })),
     loadingLabel: 'Loading CAD…',
   },
   music: {
@@ -286,10 +309,11 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
 };
 
 /** Dynamic panel sources, keyed by the id pattern that selects them.
- * Legacy Code/PDF panels (saved layouts) restore as the unified Document
- * app in code mode (see .agents/requirements/document-code-merge.md).
- * Legacy Appearance / Layout editor panels restore as the one Settings
- * app at the matching section/view (settings-app.ts). */
+ * The legacy Code panel (`editor`, saved layouts) restores as the Code
+ * app; the legacy PDF panel restores as Document
+ * (see .agents/requirements/document-code-merge.md). Legacy Appearance
+ * / Layout editor panels restore as the one Settings app at the
+ * matching section/view (settings-app.ts). */
 export const DYNAMIC_PANEL_SOURCES = {
   browserPage: {
     loader: () =>
@@ -311,6 +335,13 @@ export const DYNAMIC_PANEL_SOURCES = {
         .then(() => import('@dockflow/plugin-document/components/DocumentPanel'))
         .then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
+  },
+  legacyCode: {
+    loader: () =>
+      import('@/store/register-code-host')
+        .then(() => import('@dockflow/plugin-code/components/EditorPanel'))
+        .then((m) => ({ default: m.EditorPanel })),
+    loadingLabel: 'Loading code…',
   },
   searchEditor: {
     loader: () =>
@@ -380,8 +411,8 @@ function panelSourceForId(id: string): { source: PanelSource; boundaryLabel: str
     return { source: DYNAMIC_PANEL_SOURCES.documentFile, boundaryLabel: 'Panel' };
   if (id.startsWith(TERMINAL_SESSION_PREFIX))
     return { source: DYNAMIC_PANEL_SOURCES.terminalSession, boundaryLabel: panelTitle(id) };
-  if (id === 'editor' || id === 'pdf')
-    return { source: DYNAMIC_PANEL_SOURCES.legacyDocument, boundaryLabel: 'Panel' };
+  if (id === 'editor') return { source: DYNAMIC_PANEL_SOURCES.legacyCode, boundaryLabel: 'Panel' };
+  if (id === 'pdf') return { source: DYNAMIC_PANEL_SOURCES.legacyDocument, boundaryLabel: 'Panel' };
   if (id === 'appearance')
     return { source: DYNAMIC_PANEL_SOURCES.legacyAppearance, boundaryLabel: panelTitle(id) };
   if (id === 'layout')
@@ -430,6 +461,35 @@ function LazyPanelContent({
  */
 function RegistryPanel(props: IDockviewPanelProps) {
   const resolved = panelSourceForId(props.api.id);
+  // Panel minimum size (#1842): every panel gets Dockview constraints
+  // from the adjustable `--panel-min-width`/`--panel-min-height`
+  // tokens, so no group can be sash-dragged or restored into a narrow
+  // strip that fragments text and clips buttons. Applied here, the
+  // one renderer every panel mounts through, so restored layouts are
+  // re-clamped on mount too. Re-read on every render (profile/token
+  // edits re-render the shell) and on location change (grid <-> edge
+  // swaps which axis the edge token bounds); the ref keeps
+  // setConstraints to actual changes only. Tokens are read via
+  // edgeThemeSize directly rather than edge-areas' `edgeMinSize` to
+  // avoid an import cycle (edge-areas -> sync -> this module); same
+  // fallback and clamp as there.
+  const appliedConstraints = useRef('');
+  useEffect(() => {
+    const apply = () => {
+      const constraints = panelConstraints(props.api.location, {
+        minWidth: edgeThemeSize('--panel-min-width', PANEL_MIN_WIDTH_DEFAULT, 0, 640),
+        minHeight: edgeThemeSize('--panel-min-height', PANEL_MIN_HEIGHT_DEFAULT, 0, 480),
+        edgeMinSize: edgeThemeSize('--secondary-panel-min-size', 96, 48, 400),
+      });
+      const key = JSON.stringify(constraints);
+      if (key === appliedConstraints.current) return;
+      appliedConstraints.current = key;
+      props.api.setConstraints(constraints);
+    };
+    apply();
+    const subscription = props.api.onDidLocationChange(apply);
+    return () => subscription.dispose();
+  });
   return createElement(
     'div',
     {
@@ -470,29 +530,6 @@ function RegistryPanel(props: IDockviewPanelProps) {
  * dynamic per-file editor component; saved layouts restore editor:<path>
  * panels through it, with the path in params). Every key renders through
  * RegistryPanel, which resolves the panel source from the instance id. */
-/**
- * Every Dockview content-component name that exists: the panel
- * catalogue plus the dynamic/legacy components. This is the one
- * definition both the Dockview component map and saved-layout
- * pruning (layout/blob.ts) derive from (#1730) — a component added
- * here restores from saved layouts in the same change.
- */
-export const DOCKVIEW_COMPONENT_NAMES: readonly string[] = [
-  ...PANEL_IDS,
-  BROWSER_PAGE_COMPONENT,
-  DOCUMENT_FILE_COMPONENT,
-  LEGACY_PDF_FILE_COMPONENT,
-  'editor',
-  'pdf',
-  // Legacy Appearance / Layout editor tabs restore as the one
-  // Settings app (legacyAppearance/legacyLayout sources above).
-  'appearance',
-  'layout',
-  SEARCH_EDITOR_COMPONENT,
-  EDITOR_FILE_COMPONENT,
-  TERMINAL_SESSION_COMPONENT,
-];
-
 export const dockviewComponents: Record<
   string,
   FunctionComponent<IDockviewPanelProps>
@@ -572,7 +609,7 @@ export function panelTitle(id: string): string {
     const number = terminalSessionNumber(id);
     return number !== null && number >= 2 ? `${i18n.t('terminal')} ${number}` : i18n.t('terminal');
   }
-  if (id === 'editor') return i18n.t('document.title');
+  if (id === 'editor') return i18n.t('document.appModeCode');
   // Legacy Appearance / Layout editor tabs are the one Settings app.
   if (id === 'appearance' || id === 'layout') return i18n.t('settings');
   const definition = PANEL_REGISTRY[id as PanelId];
