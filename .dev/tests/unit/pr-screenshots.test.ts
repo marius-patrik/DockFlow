@@ -4,16 +4,20 @@ import {
   COACH_MARK_STORAGE_KEY,
 } from '../../../packages/client/src/lib/coach-marks/coach-mark-registry';
 import { coachMarkSeedEntries } from '../../scripts/coach-mark-seed-entries';
-import { devScreenshotPrefix } from '../../scripts/dev-screenshot-prefix';
 import { planScreenshots } from '../../scripts/plan-screenshots';
 import {
   COMMENT_MARKER,
   MAX_SURFACES,
+  planScreenshots as planWithExisting,
   SCREENSHOT_SURFACES,
   SIGN_IN_BUTTON_TEXT,
   surfacePanel,
 } from '../../scripts/pr-screenshots';
 import { resolveDiffBase } from '../../scripts/resolve-diff-base';
+import {
+  canonicalScreenshotPath,
+  checkCanonicalScreenshots,
+} from '../../scripts/screenshot-canonical';
 import { screenshotComment } from '../../scripts/screenshot-comment';
 import { screenshotSummary } from '../../scripts/screenshot-summary';
 
@@ -90,17 +94,18 @@ describe('PR screenshot comment', () => {
     const comment = screenshotComment({
       repo: 'example-org/example-repo',
       pr: 706,
+      branch: 'agent/example',
       sha: 'abcdef1234567890',
       captured: [
-        { id: 'shell', label: 'Shell', file: 'shell.png', errors: [] },
-        { id: 'music', label: 'Music', file: null, errors: ['boom'] },
+        { id: 'shell', label: 'Shell', file: 'shell.png', opened: true, errors: [] },
+        { id: 'music', label: 'Music', file: null, opened: false, errors: ['boom'] },
       ],
       omitted: ['video'],
       artifactUrl: 'https://github.com/example-org/example-repo/actions/runs/1',
     });
     expect(comment).toContain(COMMENT_MARKER);
     expect(comment).toContain(
-      '![Shell](https://raw.githubusercontent.com/example-org/example-repo/screenshots/pr-706/shell.png?v=abcdef1234567890)',
+      '![Shell](https://raw.githubusercontent.com/example-org/example-repo/agent/example/.dev/screenshots/shell.png?v=abcdef1234567890)',
     );
     expect(comment).toContain('Capture failed for this surface');
     expect(comment).toContain('Console errors: `boom`');
@@ -153,25 +158,85 @@ describe('dev landing screenshots', () => {
     expect(resolveDiffBase('', 'HEAD')).toBe('HEAD^');
   });
 
-  test('summary renders inline images under the dev-<sha> prefix', () => {
+  test('summary renders inline images from the canonical dev files', () => {
     const sha = 'abcdef1234567890';
-    expect(devScreenshotPrefix(sha)).toBe('dev-abcdef123');
     const summary = screenshotSummary({
       repo: 'example-org/example-repo',
       sha,
       captured: [
-        { id: 'shell', label: 'Shell', file: 'shell.png', errors: [] },
-        { id: 'music', label: 'Music', file: null, errors: ['boom'] },
+        { id: 'shell', label: 'Shell', file: 'shell.png', opened: true, errors: [] },
+        { id: 'music', label: 'Music', file: null, opened: false, errors: ['boom'] },
       ],
       omitted: ['video'],
     });
     expect(summary).toContain('## Dev landing screenshots');
     expect(summary).toContain(
-      '![Shell](https://raw.githubusercontent.com/example-org/example-repo/screenshots/dev-abcdef123/shell.png?v=abcdef1234567890)',
+      '![Shell](https://raw.githubusercontent.com/example-org/example-repo/dev/.dev/screenshots/shell.png?v=abcdef1234567890)',
     );
     expect(summary).toContain('Capture failed for this surface');
     expect(summary).toContain('Console errors: `boom`');
     expect(summary).toContain('also changed: video');
+  });
+});
+
+describe('canonical screenshots: one per surface, replaced in place', () => {
+  test('canonical path is flat under .dev/screenshots by surface id', () => {
+    expect(canonicalScreenshotPath('shell')).toBe('.dev/screenshots/shell.png');
+    expect(canonicalScreenshotPath('source-control')).toBe('.dev/screenshots/source-control.png');
+  });
+
+  test('gate accepts exactly one canonical file per surface plus README', () => {
+    expect(
+      checkCanonicalScreenshots(['README.md', 'shell.png', 'music.png'], ['shell', 'music']),
+    ).toEqual([]);
+  });
+
+  test('gate names missing, extra, duplicate and nested entries', () => {
+    const problems = checkCanonicalScreenshots(
+      ['shell.png', 'shell.png', 'pr-1/shell.png', 'old-shell.png'],
+      ['shell', 'problems'],
+    );
+    expect(problems).toContain('duplicate screenshot entry: shell.png');
+    expect(problems).toContain('nested screenshot entry (canonical is flat): pr-1/shell.png');
+    expect(problems).toContain(
+      'non-canonical screenshot: old-shell.png (expected exactly one <surface-id>.png per registered surface)',
+    );
+    expect(problems).toContain('missing canonical screenshot: .dev/screenshots/problems.png');
+  });
+
+  test('a surface with no canonical screenshot yet is always planned', () => {
+    const plan = planWithExisting(
+      ['packages/server/src/index.ts'],
+      // every surface except problems already has its canonical file
+      [
+        'shell',
+        'explorer',
+        'source-control',
+        'repository',
+        'diagram',
+        'database',
+        'agent',
+        'browser',
+        'keychain',
+        'document',
+        'code',
+        'image',
+        'slide',
+        'sheet',
+        'vector',
+        'terminal',
+        'remote',
+        'blender',
+        'pcb',
+        'cad',
+        'music',
+        'video',
+        'preferences',
+        'appearance',
+        'layout',
+      ],
+    );
+    expect(plan.surfaces.map((surface) => surface.id)).toEqual(['problems']);
   });
 });
 

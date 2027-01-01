@@ -17,16 +17,18 @@
  *      credentials) against the CI client, opens each surface as a
  *      user would, screenshots it, and records per-surface console
  *      errors into manifest.json.
- *   3. PNGs upload as a workflow artifact always; same-repo PRs
- *      also get an upserted PR comment with inline images, and a
- *      `dev` landing push uploads to the screenshots branch under
- *      dev-<short-sha>/ with the inline images in the run's step
- *      summary, so each landed batch keeps its visual evidence past
- *      artifact expiry. GitHub has no image-attachment API, so
- *      inline images live on the dedicated `screenshots` branch
- *      (cache-busted by head SHA) and render via
- *      raw.githubusercontent.com. Fork PRs get the artifact only —
- *      their token cannot write here.
+ *   3. PNGs upload as a workflow artifact always. The canonical
+ *      screenshot of each captured surface — exactly one per
+ *      surface at `.dev/screenshots/<surface-id>.png` in the repo
+ *      (screenshot-canonical.ts, gated by screenshots-gate.ts) —
+ *      is replaced in place on the PR branch (same-repo PRs, with
+ *      an upserted inline-image comment) or on `dev` (landing
+ *      push, inline images in the run's step summary). There is
+ *      no separate screenshots branch and no archive: the old
+ *      capture is replaced, never accumulated. A surface with no
+ *      canonical screenshot yet is always planned, so the set
+ *      completes itself. Fork PRs get the artifact only — their
+ *      token cannot write here.
  *
  * Local: bun .dev/scripts/pr-screenshots.ts --base origin/dev --head HEAD
  *        bun .dev/scripts/pr-screenshots.ts --plan --files changed.txt
@@ -35,12 +37,15 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { devScreenshotPrefix } from './dev-screenshot-prefix';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 import { E2E_PANELS } from './e2e-panels';
 import { uploadCaptures } from './pr-screenshots-upload-captures';
 import { pwtestDir } from './pwtest-dir';
 import { resolveChromeBin } from './resolve-chrome-bin';
+import { resolveDiffBase } from './resolve-diff-base';
+import { existingCanonicalScreenshotIds } from './screenshot-canonical';
+import { screenshotComment } from './screenshot-comment';
+import { screenshotSummary } from './screenshot-summary';
 import { seedCoachMarksSeen } from './seed-coach-marks-seen';
 
 export interface ScreenshotSurface {
@@ -48,6 +53,9 @@ export interface ScreenshotSurface {
   /** User-visible panel/button label used to open it; null = shell. */
   label: string | null;
   aliases: string[];
+  /** DOM selector for surfaces whose opener carries no label
+   * (problems: the unlabelled status-bar count button). */
+  selector?: string;
 }
 
 /** Registry order is capture/comment order; shell always first. */
@@ -68,7 +76,12 @@ export const SCREENSHOT_SURFACES: ScreenshotSurface[] = [
   { id: 'sheet', label: 'Sheet', aliases: [] },
   { id: 'vector', label: 'Vector', aliases: ['Illustrator'] },
   { id: 'terminal', label: 'Terminal', aliases: [] },
-  { id: 'problems', label: 'Problems', aliases: [] },
+  {
+    id: 'problems',
+    label: 'Problems',
+    aliases: [],
+    selector: 'button:has(svg.lucide-circle-alert)',
+  },
   { id: 'remote', label: 'Remote', aliases: [] },
   { id: 'blender', label: '3D', aliases: ['3D Model', 'Blender'] },
   { id: 'pcb', label: 'PCB', aliases: ['KiCad', 'Kicad'] },
@@ -108,6 +121,8 @@ export const COMMENT_MARKER = '<!-- dockflow-pr-screenshots -->';
 export const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: '.github/workflows/pr-screenshots.yml', surfaces: ['shell'] },
   { prefix: '.dev/scripts/pr-screenshots.ts', surfaces: ['shell'] },
+  { prefix: '.dev/scripts/screenshot-', surfaces: ['shell'] },
+  { prefix: '.dev/scripts/screenshots-gate.ts', surfaces: ['shell'] },
   { prefix: 'plugins/appearance/', surfaces: ['preferences'] },
   { prefix: 'plugins/preferences/components/SettingsPanel', surfaces: ['preferences'] },
   { prefix: 'plugins/explorer/components/FileExplorerPanel', surfaces: ['explorer'] },
@@ -215,8 +230,16 @@ export const TOUR_FILES = [
   'packages/client/src/lib/coach-marks/',
 ];
 
-export function planScreenshots(files: string[]): ScreenshotPlan {
+export function planScreenshots(
+  files: string[],
+  existingCanonicalIds: string[] = SCREENSHOT_SURFACES.map((surface) => surface.id),
+): ScreenshotPlan {
   const wanted = new Set<string>();
+  // A surface with no canonical screenshot yet is always planned:
+  // the one-per-surface set completes itself instead of waiting
+  // for a change that happens to touch that surface.
+  for (const surface of SCREENSHOT_SURFACES)
+    if (!existingCanonicalIds.includes(surface.id)) wanted.add(surface.id);
   const uiFiles: string[] = [];
   for (const file of files) {
     const rule = RULES.find((r) => file.startsWith(r.prefix));
@@ -237,89 +260,10 @@ export interface CapturedSurface {
   id: string;
   label: string;
   file: string | null;
+  /** False when the surface could not be opened: the capture shows
+   * a prior surface and must never replace the canonical file. */
+  opened: boolean;
   errors: string[];
-}
-
-export function screenshotComment(input: {
-  repo: string;
-  pr: number;
-  sha: string;
-  captured: CapturedSurface[];
-  omitted: string[];
-  artifactUrl?: string | undefined;
-}): string {
-  const lines = [
-    COMMENT_MARKER,
-    '## PR screenshots',
-    '',
-    `Client surfaces changed by this PR, captured in CI at \`${input.sha.slice(0, 9)}\` (signed in as the e2e test account).`,
-    '',
-  ];
-  for (const shot of input.captured) {
-    lines.push(`### ${shot.label}`);
-    if (shot.file) {
-      const url = `https://raw.githubusercontent.com/${input.repo}/screenshots/pr-${input.pr}/${shot.file}?v=${input.sha}`;
-      lines.push(`![${shot.label}](${url})`);
-    } else {
-      lines.push('_Capture failed for this surface — see the workflow artifact/logs._');
-    }
-    if (shot.errors.length > 0)
-      lines.push(`Console errors: ${shot.errors.map((e) => `\`${e.slice(0, 160)}\``).join(', ')}`);
-    lines.push('');
-  }
-  if (input.omitted.length > 0)
-    lines.push(
-      `Capped at ${MAX_SURFACES} surfaces; also changed: ${input.omitted.join(', ')}.`,
-      '',
-    );
-  if (input.artifactUrl) lines.push(`[Workflow artifact](${input.artifactUrl})`, '');
-  lines.push('_Updated automatically on every push by the PR screenshots workflow._');
-  return lines.join('\n');
-}
-
-/**
- * Diff base for a capture run. A landing push reports the previous
- * `dev` tip as its base; a first push (or a missing base) reports
- * the all-zero SHA, which names no commit — diff the head commit
- * itself instead of failing the capture.
- */
-export function resolveDiffBase(base: string | undefined, head: string): string {
-  if (!base || /^0+$/.test(base)) return `${head}^`;
-  return base;
-}
-
-/** Step-summary markdown for a `dev` landing capture. */
-export function screenshotSummary(input: {
-  repo: string;
-  sha: string;
-  captured: CapturedSurface[];
-  omitted: string[];
-}): string {
-  const prefix = devScreenshotPrefix(input.sha);
-  const lines = [
-    '## Dev landing screenshots',
-    '',
-    `Client surfaces changed by this landing batch, captured in CI at \`${input.sha.slice(0, 9)}\` (signed in as the e2e test account).`,
-    '',
-  ];
-  for (const shot of input.captured) {
-    lines.push(`### ${shot.label}`);
-    if (shot.file) {
-      const url = `https://raw.githubusercontent.com/${input.repo}/screenshots/${prefix}/${shot.file}?v=${input.sha}`;
-      lines.push(`![${shot.label}](${url})`);
-    } else {
-      lines.push('_Capture failed for this surface — see the workflow artifact/logs._');
-    }
-    if (shot.errors.length > 0)
-      lines.push(`Console errors: ${shot.errors.map((e) => `\`${e.slice(0, 160)}\``).join(', ')}`);
-    lines.push('');
-  }
-  if (input.omitted.length > 0)
-    lines.push(
-      `Capped at ${MAX_SURFACES} surfaces; also changed: ${input.omitted.join(', ')}.`,
-      '',
-    );
-  return lines.join('\n');
 }
 
 // --- Capture ---------------------------------------------------------------
@@ -501,6 +445,14 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
 
     const openSurface = async (surface: ScreenshotSurface): Promise<boolean> => {
       if (!surface.label) return true;
+      if (surface.selector) {
+        const button = page.locator(surface.selector).first();
+        if ((await button.count().catch(() => 0)) > 0) {
+          await domClick(button);
+          await page.waitForTimeout(2500);
+          return true;
+        }
+      }
       for (const name of [surface.label, ...surface.aliases]) {
         // Never a same-named button inside an open panel: the one
         // Settings app's nav carries Terminal/Browser/Database/...
@@ -528,14 +480,16 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
       }
       // Unpinned panels: account menu carries Preferences;
       // View > Panels carries the rest, as a user would open them.
-      for (const menuName of ['Account', 'View']) {
+      for (const menuName of surface.id === 'preferences' ? ['Account', 'View'] : ['View']) {
         const menu = page.getByRole('button', { name: menuName, exact: true }).first();
         if ((await menu.count().catch(() => 0)) === 0) continue;
         await menu.click({ timeout: 10_000 }).catch(() => undefined);
         await page.waitForTimeout(800);
         for (const name of [surface.label, ...surface.aliases, 'Panels']) {
-          const item = page.getByRole('menuitem', { name, exact: true }).first();
+          const item = page.locator('[role="menuitem"]', { hasText: name }).first();
           if ((await item.count().catch(() => 0)) === 0) continue;
+          await item.hover({ timeout: 10_000 }).catch(() => undefined);
+          await page.waitForTimeout(800);
           await item.click({ timeout: 10_000 }).catch(() => undefined);
           await page.waitForTimeout(800);
           if (name !== 'Panels') {
@@ -545,7 +499,7 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
           }
           // Panels submenu opened: now click the panel itself.
           for (const panelName of [surface.label, ...surface.aliases]) {
-            const panelItem = page.getByRole('menuitem', { name: panelName, exact: true }).first();
+            const panelItem = page.locator('[role="menuitem"]', { hasText: panelName }).first();
             if ((await panelItem.count().catch(() => 0)) > 0) {
               await panelItem.click({ timeout: 10_000 }).catch(() => undefined);
               await page.waitForTimeout(2500);
@@ -555,6 +509,43 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
         }
         await page.keyboard.press('Escape').catch(() => undefined);
       }
+      // Last resort, as a user would: command palette search by
+      // surface label (problems has no labelled opener in the
+      // default layout). The palette input is focused on open;
+      // type into it, then click the matching option. If search
+      // finds nothing, the Panels tab lists every panel.
+      await page.keyboard.press('Control+k').catch(() => undefined);
+      await page.waitForTimeout(800);
+      await page.keyboard.type(surface.label).catch(() => undefined);
+      await page.waitForTimeout(1200);
+      let option = page.locator('[role="option"]', { hasText: surface.label }).first();
+      if ((await option.count().catch(() => 0)) === 0) {
+        const panelsTab = page.locator('button', { hasText: /^Panels$/ }).first();
+        if ((await panelsTab.count().catch(() => 0)) > 0) {
+          await domClick(panelsTab);
+          await page.waitForTimeout(800);
+          option = page.locator('[role="option"]', { hasText: surface.label }).first();
+        }
+      }
+      if ((await option.count().catch(() => 0)) > 0) {
+        await domClick(option);
+        await page.waitForTimeout(2500);
+        return true;
+      }
+      await page.keyboard.press('Escape').catch(() => undefined);
+      const labels = await page
+        .evaluate(() =>
+          [...document.querySelectorAll('button, [role="menuitem"]')]
+            .map(
+              (el) => el.getAttribute('aria-label') ?? el.textContent?.trim().replace(/\s+/g, ' '),
+            )
+            .filter(Boolean)
+            .slice(0, 120),
+        )
+        .catch(() => []);
+      console.log(
+        `pr-screenshots: open failed for ${surface.id}; labels=${JSON.stringify(labels)}`,
+      );
       return false;
     };
 
@@ -584,13 +575,20 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
           id: surface.id,
           label,
           file,
+          opened,
           errors: opened
             ? [...errors]
             : [`could not open ${label}; screenshot shows prior surface`, ...errors],
         });
         console.log(`pr-screenshots: captured ${surface.id}${opened ? '' : ' (open failed)'}`);
       } catch (error) {
-        captured.push({ id: surface.id, label, file: null, errors: [...errors, String(error)] });
+        captured.push({
+          id: surface.id,
+          label,
+          file: null,
+          opened: false,
+          errors: [...errors, String(error)],
+        });
         console.error(`pr-screenshots: FAIL ${surface.id} — ${String(error)}`);
       }
     }
@@ -603,12 +601,13 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
 async function postToPr(input: {
   repo: string;
   pr: number;
+  branch: string;
   sha: string;
   outDir: string;
   captured: CapturedSurface[];
   omitted: string[];
 }): Promise<void> {
-  await uploadCaptures({ ...input, prefix: `pr-${input.pr}`, label: `PR #${input.pr}` });
+  const replaced = await uploadCaptures({ ...input, label: `PR #${input.pr}` });
   const runUrl =
     process.env.GITHUB_SERVER_URL && process.env.GITHUB_RUN_ID
       ? `${process.env.GITHUB_SERVER_URL}/${input.repo}/actions/runs/${process.env.GITHUB_RUN_ID}`
@@ -642,6 +641,37 @@ async function postToPr(input: {
     if (posted.code !== 0) throw new Error('PR comment post failed');
     console.log(`pr-screenshots: posted PR #${input.pr} comment`);
   }
+  // The canonical-screenshot commit above was made with the
+  // workflow token, whose pushes trigger no workflows: dispatch
+  // CI and Up-to-date on the PR branch so the exact new head
+  // carries its required checks instead of stale ones.
+  if (replaced > 0) {
+    for (const workflow of ['ci.yml', 'up-to-date.yml']) {
+      const dispatched = await gh(
+        [
+          'api',
+          '--method',
+          'POST',
+          `repos/${input.repo}/actions/workflows/${workflow}/dispatches`,
+          '--input',
+          '-',
+        ],
+        JSON.stringify({ ref: input.branch }),
+      );
+      if (dispatched.code !== 0) {
+        // ci.yml dispatch is load-bearing (exact-head checks);
+        // up-to-date only gains workflow_dispatch once this
+        // mechanism is on dev, so its failure is named, not fatal.
+        if (workflow === 'ci.yml')
+          throw new Error(`dispatch ${workflow} on ${input.branch} failed`);
+        console.error(
+          `pr-screenshots: dispatch ${workflow} on ${input.branch} failed (named, non-fatal until on dev)`,
+        );
+        continue;
+      }
+      console.log(`pr-screenshots: dispatched ${workflow} on ${input.branch}`);
+    }
+  }
 }
 
 /** Publish a `dev` landing batch: branch upload + run step summary. */
@@ -654,7 +684,7 @@ async function postToDevLanding(input: {
 }): Promise<void> {
   await uploadCaptures({
     ...input,
-    prefix: devScreenshotPrefix(input.sha),
+    branch: 'dev',
     label: `dev landing ${input.sha.slice(0, 9)}`,
   });
   const summary = screenshotSummary(input);
@@ -664,49 +694,6 @@ async function postToDevLanding(input: {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
   }
   console.log(`pr-screenshots: published dev landing ${input.sha.slice(0, 9)} summary`);
-}
-
-export interface ScreenshotSurface {
-  id: string;
-  /** User-visible panel/button label used to open it; null = shell. */
-  label: string | null;
-  aliases: string[];
-}
-
-/** Registry order is capture/comment order; shell always first. */
-/**
- * Exact text only (same fix as e2e-flow.ts): the statusbar's
- * "sign in for git" contains "Sign in" as a case-insensitive
- * substring and opens no auth dialog, so a substring locator clicks
- * it and capture dies with "auth dialog did not open".
- */
-/**
- * Path-prefix rules: first match wins per file. Panel areas map to
- * their panel; shell/theme/design-system changes map to shell (plus
- * Appearance where the change is appearance-owned); everything else
- * under packages/client/src/components is a shell surface. Server/db/.dev/scripts/.dev/tests/
- * docs map to nothing — except this mechanism's own files, which map
- * to shell so the PR that changes screenshot capture proves itself.
- */
-export interface ScreenshotPlan {
-  surfaces: ScreenshotSurface[];
-  /** Surface ids dropped by the cap, named so nothing hides. */
-  omitted: string[];
-  /** Changed files that mapped to a surface. */
-  uiFiles: string[];
-  /**
-   * Keep the first-use tour overlay in frame: only when the change
-   * itself touches the coach-mark surfaces. Every other capture
-   * seeds the tour as seen so it never obscures the changed surface.
-   */
-  keepTour: boolean;
-}
-
-export interface CapturedSurface {
-  id: string;
-  label: string;
-  file: string | null;
-  errors: string[];
 }
 
 if (import.meta.main) {
@@ -727,7 +714,7 @@ if (import.meta.main) {
   const behind = !filesArg && !isAncestor(base, head);
   const plan = behind
     ? { surfaces: [], omitted: [], uiFiles: [], keepTour: false }
-    : planScreenshots(files);
+    : planScreenshots(files, existingCanonicalScreenshotIds(process.cwd()));
   console.log(
     `pr-screenshots: ${files.length} changed file(s), ${plan.uiFiles.length} UI, surfaces=[${plan.surfaces.map((s) => s.id).join(', ')}]${plan.omitted.length ? ` omitted=[${plan.omitted.join(', ')}]` : ''}${behind ? ' (behind base: skipped)' : ''}`,
   );
@@ -756,8 +743,10 @@ if (import.meta.main) {
   if (args.includes('--post')) {
     const repo = process.env.GITHUB_REPOSITORY;
     const pr = Number(process.env.PR_NUMBER);
-    if (!repo || !pr) throw new Error('--post needs GITHUB_REPOSITORY and PR_NUMBER');
-    await postToPr({ repo, pr, sha, outDir, captured, omitted: plan.omitted });
+    const branch = process.env.PR_HEAD_REF;
+    if (!repo || !pr || !branch)
+      throw new Error('--post needs GITHUB_REPOSITORY, PR_NUMBER and PR_HEAD_REF');
+    await postToPr({ repo, pr, branch, sha, outDir, captured, omitted: plan.omitted });
   }
   if (args.includes('--post-dev')) {
     const repo = process.env.GITHUB_REPOSITORY;
