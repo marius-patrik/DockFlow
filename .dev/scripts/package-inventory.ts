@@ -525,6 +525,7 @@ export const SHELL_COMPONENT_FILES = new Set([
   'form-recovered-notice.tsx',
   'panel-icons.tsx',
   'profile-patch-undo.ts',
+  'root-error-boundary.tsx',
   'shell-edit-generated-forms.tsx',
   'shell-elements.tsx',
   'status-elements.tsx',
