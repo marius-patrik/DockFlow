@@ -34,3 +34,7 @@ for roots landing first; batch landing remains the drain path.
 ## Amendment (2026-12-29)
 
 Desktop runner pool is kept. `dev` is direct-push (branch-protection future deferred, PLAN DECISIONS); full CI runs on dev/main push, promotion and batch PRs.
+
+## Amendment (2027-01-01, governance #1973)
+
+Stack-child queue guard and fixed desktop pool are superseded: no stacked PRs (2026-12-31, dependent work collapses into the book PR) and CI capacity is dynamic per queued jobs across GitHub-hosted (first priority), desktop, Mac and VM (#1733). The historical measurement above stands as evidence, not as current policy.
