@@ -1,7 +1,7 @@
 name: Request
 description: Record a maintainer request as an issue, with the exact words kept verbatim.
 title: "[Request] "
-labels: ["enhancement"]
+labels: ["Backlog"]
 body:
   - type: markdown
     attributes:
@@ -47,6 +47,30 @@ body:
         The full plan for this request and what counts as done, or a link
         to the owning issue that holds them. Progress is tracked in this
         issue's comments.
+    validations:
+      required: true
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Contract checklist
+      description: One row per deliverable; a PR binding names which rows it completes and which remain.
+      placeholder: |
+        - [ ] <row 1>
+        - [ ] <row 2>
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Applied as the matching priority/p0..p3 label; exactly one priority label per issue.
+      options:
+        - priority/p0
+        - priority/p1
+        - priority/p2
+        - priority/p3
+    validations:
+      required: true
   - type: checkboxes
     id: checks
     attributes:

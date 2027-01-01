@@ -1,0 +1,73 @@
+name: Human decision
+description: A maintainer decision that blocks work — context, elaborated options, recommendation. Sits at project status Draft until decided.
+title: "[Decision] "
+labels: ["decision", "Draft", "needs-maintainer-approval"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One decision per issue, brought only when ready: context first,
+        every option elaborated, a recommendation given
+        (`.agents/skills/decision-asking.md`). This issue sits at
+        project status **Draft** while the decision is pending and
+        clears only when the decision is recorded here and in the
+        owning issue. Do not include secrets, tokens, or `.env` values.
+  - type: textarea
+    id: decision
+    attributes:
+      label: The one decision
+      description: Stated in plain words — what exactly is being decided?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and evidence
+      description: The situation, what is known, and what happens if nothing is chosen.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: Each option in full detail — what it means, what it costs, what it forecloses.
+      placeholder: |
+        1. <option> — <meaning, cost, what it forecloses>
+        2. <option> — <meaning, cost, what it forecloses>
+    validations:
+      required: true
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: Recommendation
+      description: The recommended option and the reason for it.
+    validations:
+      required: true
+  - type: input
+    id: blocks
+    attributes:
+      label: Blocks / owning issue
+      description: The issue(s) this decision blocks, e.g. #123.
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Applied as the matching priority/p0..p3 label; exactly one priority label per issue.
+      options:
+        - priority/p0
+        - priority/p1
+        - priority/p2
+        - priority/p3
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: This is one ready decision, with every option elaborated and a recommendation.
+          required: true
+        - label: This issue contains no secrets, tokens, or `.env` values.
+          required: true

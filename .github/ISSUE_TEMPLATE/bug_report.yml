@@ -1,7 +1,7 @@
 name: Bug report
 description: Something in Dockflow is broken or behaves incorrectly.
 title: "[Bug] "
-labels: ["bug"]
+labels: ["bug", "Todo"]
 body:
   - type: markdown
     attributes:
@@ -17,11 +17,11 @@ body:
         - Files / Code / Document
         - Source Control / GitHub / Repository
         - Database / Diagram
-        - Chat / agents
+        - Agent
         - Browser
         - Sheet / Slide / Image / Vector / Video / Music
         - CAD / PCB / 3D
-        - Settings / accounts / auth
+        - Preferences / accounts / auth
         - Server / API / deployment
         - Tauri desktop
         - Docs
@@ -60,6 +60,28 @@ body:
     attributes:
       label: Evidence
       description: Screenshots, console errors, or logs (redact anything private).
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Contract checklist
+      description: One row per deliverable; a PR binding names which rows it completes and which remain.
+      placeholder: |
+        - [ ] <row 1>
+        - [ ] <row 2>
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Applied as the matching priority/p0..p3 label; exactly one priority label per issue.
+      options:
+        - priority/p0
+        - priority/p1
+        - priority/p2
+        - priority/p3
+    validations:
+      required: true
   - type: checkboxes
     id: checks
     attributes:
