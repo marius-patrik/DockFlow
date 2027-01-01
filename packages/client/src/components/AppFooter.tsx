@@ -1,6 +1,6 @@
-import { ShellRegion } from '@/components/shell-region';
+import { PlacementShellBars, ShellBar } from '@/components/shell-bar';
 import { useChromePlan } from '@/hooks/use-breakpoint';
-import { isShellRegionHidden } from '@/lib/shell-layout';
+import { isShellRegionHidden, resolveShellBars } from '@/lib/shell-layout';
 import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
@@ -19,15 +19,22 @@ export function AppFooter() {
   const editMode = useAppStore((state) => state.shellEditMode);
   const statusBarVisible = useSetting<boolean>('appearance.statusbarVisible') !== false;
   const plan = useChromePlan();
-  if ((hidden || !statusBarVisible) && !editMode) return null;
+  const shellLayout = useAppStore((state) => state.shellLayout);
+  const statusBar = resolveShellBars(shellLayout).find((bar) => bar.id === 'statusbar');
   return (
-    <footer
-      data-shell-region-chrome="statusbar"
-      data-breakpoint={plan.breakpoint}
-      data-statusbar-shed-level={plan.statusbarShedLevel}
-      className="flex h-(--statusbar-height-px) shrink-0 items-center bg-(--statusbar-background) px-(--shell-spacing) text-(length:--statusbar-font-size,0.75rem) text-(--statusbar-foreground) border-t border-(--statusbar-border)"
-    >
-      <ShellRegion region="statusbar" className="flex-1 gap-(--shell-spacing) self-stretch" />
-    </footer>
+    <>
+      {(hidden || !statusBarVisible) && !editMode ? null : statusBar ? (
+        <ShellBar
+          bar={statusBar}
+          chromeAttrs={{
+            'data-breakpoint': plan.breakpoint,
+            'data-statusbar-shed-level': String(plan.statusbarShedLevel),
+          }}
+          className="h-(--statusbar-height-px) bg-(--statusbar-background) text-(length:--statusbar-font-size,0.75rem) text-(--statusbar-foreground) border-t border-(--statusbar-border)"
+        />
+      ) : null}
+      {/* User bottom bars stack below the status bar (#1897). */}
+      <PlacementShellBars placement="bottom" exclude={['statusbar']} />
+    </>
   );
 }

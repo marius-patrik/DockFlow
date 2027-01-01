@@ -36,7 +36,7 @@ settings:
         - instanceId: titlebar-menubar
           elementId: menubar
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: titlebar-window-title
@@ -61,7 +61,7 @@ settings:
         - instanceId: statusbar-location-switcher
           elementId: location-switcher
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: statusbar-spacer
@@ -73,25 +73,25 @@ settings:
         - instanceId: statusbar-git-status
           elementId: git-status
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: statusbar-clipboard-button
           elementId: clipboard-button
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: statusbar-clock
           elementId: clock
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: statusbar-secondary-panel-toggle
           elementId: secondary-panel-toggle
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
       sidebar:
@@ -104,7 +104,7 @@ settings:
         - instanceId: sidebar-account-menu
           elementId: account-menu
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
           style:
@@ -145,3 +145,124 @@ root:
           id: dialog-host
         - element: coach-marks
           id: coach-marks
+detached:
+  - container: row
+    id: titlebar
+    children:
+      - element: menubar
+        id: titlebar-menubar
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: titlebar
+      - element: window-title
+        id: titlebar-window-title
+        size:
+          basis: auto
+          grow: 1
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: titlebar
+      - element: spacer
+        id: titlebar-spacer
+        size:
+          basis: auto
+          grow: 1
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: titlebar
+      - element: toolbar-actions
+        id: titlebar-toolbar-actions
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: titlebar
+  - container: row
+    id: statusbar
+    children:
+      - element: spacer
+        id: statusbar-spacer
+        size:
+          basis: auto
+          grow: 1
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar
+      - element: git-status
+        id: statusbar-git-status
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar
+      - element: clipboard-button
+        id: statusbar-clipboard-button
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar
+      - element: clock
+        id: statusbar-clock
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar
+      - element: secondary-panel-toggle
+        id: statusbar-secondary-panel-toggle
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar
+  - container: column
+    id: sidebar
+    children:
+      - element: file-tree
+        id: sidebar-file-tree
+        size:
+          basis: auto
+          grow: 1
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: sidebar
+      - element: account-menu
+        id: sidebar-account-menu
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style:
+          marginAuto: true
+        extra:
+          align: auto
+          region: sidebar

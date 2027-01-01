@@ -221,59 +221,53 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
           <>
             <FeatureTipLine onOpenPalette={onOpenPalette} />
             <div className="flex w-full flex-col gap-4 pt-2">
-              {launchpad.files.length > 0 && (
-                <section className="flex flex-col gap-2">
-                  <SectionHeading>{t('launchpad.recentFiles')}</SectionHeading>
+              {launchpad.recent.length > 0 && (
+                <section className="flex flex-col gap-2" data-launchpad-recent>
+                  <SectionHeading>{t('launchpad.recent')}</SectionHeading>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                    {launchpad.files.map((path) => (
-                      <Button
-                        variant="outline"
-                        size="default"
-                        key={path}
-                        type="button"
-                        className={cardClass}
-                        aria-label={path}
-                        onClick={() => openFileInEditor(path, { permanent: true })}
-                      >
-                        <span className="w-full truncate text-sm font-medium">
-                          {fileName(path)}
-                        </span>
-                        <span className="w-full truncate text-xs text-muted-foreground">
-                          {fileFolder(path) || path}
-                        </span>
-                      </Button>
-                    ))}
-                  </div>
-                </section>
-              )}
-              {launchpad.conversations.length > 0 && (
-                <section className="flex flex-col gap-2">
-                  <SectionHeading>{t('launchpad.recentConversations')}</SectionHeading>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                    {launchpad.conversations.map((conversation) => (
-                      <Button
-                        variant="outline"
-                        size="default"
-                        key={conversation.id}
-                        type="button"
-                        className={cardClass}
-                        onClick={() => openConversation(conversation.id)}
-                      >
-                        <span className="w-full truncate text-sm font-medium">
-                          {conversation.title.trim() ||
-                            t(
-                              conversation.kind === 'assistant'
-                                ? 'launchpad.assistantAgent'
-                                : 'launchpad.untitledAgent',
-                            )}
-                        </span>
-                        <span className="w-full truncate text-xs text-muted-foreground">
-                          {Number.isNaN(Date.parse(conversation.updatedAt))
-                            ? ''
-                            : dateFormat.format(new Date(conversation.updatedAt))}
-                        </span>
-                      </Button>
-                    ))}
+                    {launchpad.recent.map((entry) =>
+                      entry.kind === 'file' ? (
+                        <Button
+                          variant="outline"
+                          size="default"
+                          key={`file:${entry.path}`}
+                          type="button"
+                          className={cardClass}
+                          aria-label={entry.path}
+                          onClick={() => openFileInEditor(entry.path, { permanent: true })}
+                        >
+                          <span className="w-full truncate text-sm font-medium">
+                            {fileName(entry.path)}
+                          </span>
+                          <span className="w-full truncate text-xs text-muted-foreground">
+                            {fileFolder(entry.path) || entry.path}
+                          </span>
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="default"
+                          key={`conversation:${entry.conversation.id}`}
+                          type="button"
+                          className={cardClass}
+                          onClick={() => openConversation(entry.conversation.id)}
+                        >
+                          <span className="w-full truncate text-sm font-medium">
+                            {entry.conversation.title.trim() ||
+                              t(
+                                entry.conversation.kind === 'assistant'
+                                  ? 'launchpad.assistantAgent'
+                                  : 'launchpad.untitledAgent',
+                              )}
+                          </span>
+                          <span className="w-full truncate text-xs text-muted-foreground">
+                            {Number.isNaN(Date.parse(entry.conversation.updatedAt))
+                              ? ''
+                              : dateFormat.format(new Date(entry.conversation.updatedAt))}
+                          </span>
+                        </Button>
+                      ),
+                    )}
                   </div>
                 </section>
               )}

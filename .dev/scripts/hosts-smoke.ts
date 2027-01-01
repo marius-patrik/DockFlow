@@ -66,30 +66,30 @@ const local = await runOnHost(LOCAL_HOST, 'echo dockflow-host-ok');
 check('local exec', local.exitCode === 0 && local.stdout.includes('dockflow-host-ok'));
 
 const layout = defaultShellLayout({});
-const elementIds = (region: 'titlebar' | 'statusbar' | 'sidebar') =>
-  layout.regions[region].map((instance) => instance.elementId);
+const elementIds = (region: string) =>
+  (layout.regions[region] ?? []).map((instance) => instance.elementId);
 check(
-  'layout v9: titlebar menubar, repo, separator, omnibar, global toolbar',
-  elementIds('titlebar').slice(0, 5).join(',') ===
-    'menubar,repo-selector,separator,omnibar,toolbar-actions',
+  'layout v11: titlebar menubar, repo, separator, omnibar; toolbar bar holds global toolbar',
+  elementIds('titlebar').slice(0, 4).join(',') === 'menubar,repo-selector,separator,omnibar' &&
+    elementIds('toolbar').join(',') === 'toolbar-actions',
 );
 check(
-  'layout v9: host selector in account menu, location inside omnibar',
+  'layout v11: host selector in account menu, location inside omnibar',
   elementIds('sidebar').includes('account-menu') &&
     !elementIds('statusbar').includes('host-switcher') &&
     !elementIds('statusbar').includes('location-switcher') &&
-    layout.version === 9,
+    layout.version === 11,
 );
 const migrated = parseShellLayout({
   version: 6,
   regions: { titlebar: [], statusbar: [], sidebar: [] },
 });
 check(
-  'v6 migration lands on v9 with host-switcher out of the bars',
-  migrated?.version === 9 &&
+  'v6 migration lands on v11 with host-switcher out of the bars',
+  migrated?.version === 11 &&
     !Object.values(migrated.regions)
       .flat()
-      .some((instance) => instance.elementId === 'host-switcher') &&
+      .some((instance) => instance?.elementId === 'host-switcher') &&
     migrated.regions.statusbar.some((instance) => instance.elementId === 'layout-controls'),
 );
 

@@ -52,6 +52,15 @@ export interface EditorSink {
 
 const IDLE_SHUTDOWN_MS = 10 * 60 * 1000;
 const STDERR_RING_LINES = 200;
+// Push-only servers publish on their own schedule, and returning
+// the empty cache early reads as a false "no problems". Two races:
+// a cold daemon (Biome lsp-proxy) under load can take well over 5s
+// to publish anything, and Biome commonly publishes an empty set
+// first with the real diagnostics tens of ms behind it. So wait up
+// to the deadline for a first publish, and after an empty publish
+// wait for a quiet settle window before believing it is clean.
+const PUSH_DIAGNOSTICS_WAIT_MS = 30_000;
+const PUSH_DIAGNOSTICS_SETTLE_MS = 750;
 
 /**
  * One language-server process per (user, workspace root, server).
@@ -72,6 +81,7 @@ export class LspSession {
   private ready: Promise<void> | null = null;
   private documents = new Map<string, OpenDocument>();
   private diagnostics = new Map<string, Diagnostic[]>();
+  private diagnosticPublishAt = new Map<string, number>();
   private diagnosticResultIds = new Map<string, string>();
   private editors = new Set<EditorSink>();
   private editorRequestCounter = 0;
@@ -215,6 +225,7 @@ export class LspSession {
     this.ready = null;
     this.documents.clear();
     this.diagnostics.clear();
+    this.diagnosticPublishAt.clear();
   }
 
   // ---- server -> client -------------------------------------------------
@@ -225,6 +236,7 @@ export class LspSession {
       const doc = this.documents.get(documentKey(p.uri));
       const uri = doc?.uri ?? p.uri;
       this.diagnostics.set(documentKey(uri), p.diagnostics ?? []);
+      this.diagnosticPublishAt.set(documentKey(uri), Date.now());
       this.broadcast({ jsonrpc: '2.0', method, params: { ...p, uri } });
       return;
     }
@@ -367,6 +379,7 @@ export class LspSession {
     if (doc.owners.size > 0) return;
     this.documents.delete(key);
     this.diagnostics.delete(key);
+    this.diagnosticPublishAt.delete(key);
     this.connection?.notify('textDocument/didClose', { textDocument: { uri: doc.uri } });
   }
 
@@ -384,9 +397,19 @@ export class LspSession {
       // Push-only server: wait for its publishDiagnostics for this
       // document (an empty publish still creates the cache entry).
       const key = documentKey(doc.uri);
-      const deadline = Date.now() + 5000;
-      while (!this.diagnostics.has(key) && Date.now() < deadline) {
-        await Bun.sleep(50);
+      const deadline = Date.now() + PUSH_DIAGNOSTICS_WAIT_MS;
+      while (this.running && Date.now() < deadline) {
+        const items = this.diagnostics.get(key);
+        const publishedAt = this.diagnosticPublishAt.get(key);
+        if (items && items.length > 0) break;
+        if (
+          items &&
+          publishedAt !== undefined &&
+          Date.now() - publishedAt >= PUSH_DIAGNOSTICS_SETTLE_MS
+        ) {
+          break;
+        }
+        await Bun.sleep(25);
       }
       return this.diagnostics.get(key) ?? [];
     }

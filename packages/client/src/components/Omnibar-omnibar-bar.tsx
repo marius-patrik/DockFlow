@@ -47,10 +47,16 @@ export function OmnibarBar({
   // Usable minimum per breakpoint (UX §11): the theme var wins when a
   // profile/user sets one; otherwise the chrome plan's minimum holds,
   // capped to a viewport share so compact windows never clip controls.
+  // The 100% cap is the bar-pressure release (#1854): the omnibar is
+  // the flexible absorber, so its floor yields to the width the shell
+  // actually allocated instead of pushing fixed-content neighbours
+  // (menubar, repo selector, app-version readout) below their
+  // intrinsic width. At unconstrained widths the adjustable
+  // --omnibar-min-width floor holds exactly as before.
   const themeOmnibarMin = parseThemeVarNumber(computedThemeVar('--omnibar-min-width'), 0, 0, 960);
   const omnibarMinWidth =
     variant === 'header' || variant === 'statusbar'
-      ? `min(${themeOmnibarMin > 0 ? themeOmnibarMin : chromePlan.omnibarMinWidthPx}px, 45vw)`
+      ? `min(${themeOmnibarMin > 0 ? themeOmnibarMin : chromePlan.omnibarMinWidthPx}px, 45vw, 100%)`
       : undefined;
   // Location selector + chevron are part of the omnibar by default
   // (2026-12-29); general.omnibarLocationSelector hides the

@@ -16,7 +16,7 @@ export function createShellInstance(
     instanceId: `${elementId}-${Date.now().toString(36)}-${instanceCounter}`,
     elementId,
     flexGrow: elementId === 'omnibar' && region === 'titlebar' ? 1 : (def?.defaultFlexGrow ?? 0),
-    flexShrink: def?.defaultFlexShrink ?? 1,
+    flexShrink: def?.defaultFlexShrink ?? 0,
     flexBasis: 'auto',
     align: 'auto',
     ...(elementId === 'label' ? { props: { text: 'Label' } } : {}),

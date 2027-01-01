@@ -9,6 +9,10 @@
  */
 
 export type {
+  BuiltinShellRegionId,
+  ShellBarDef,
+  ShellBarInstance,
+  ShellBarPlacement,
   ShellElementInstance,
   ShellElementStyle,
   ShellLayoutConfig,
@@ -16,14 +20,26 @@ export type {
 } from './shell-layout/part-01';
 /** Split into declaration parts under ./shell-layout/ so no single file is a god-file. */
 export {
+  addShellBar,
   createShellInstance,
+  defaultShellBars,
   defaultShellLayout,
+  isBuiltinShellBar,
+  isElementAllowedInBar,
+  isFlexibleShellElement,
   isShellElementVisible,
   isShellRegionHidden,
+  parseShellBars,
+  removeShellBar,
+  resolveShellBars,
+  SHELL_BARS,
   SHELL_ELEMENT_MAP,
   SHELL_ELEMENTS,
   SHELL_REGION_VISIBILITY_KEYS,
   SHELL_REGIONS,
+  shellBarOrientation,
+  shellBarsAt,
+  withShellBarPlacement,
   withShellRegionVisibility,
   withShellRegionVisible,
 } from './shell-layout/part-01';

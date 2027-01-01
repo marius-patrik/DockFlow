@@ -1,30 +1,38 @@
 import { isRecord } from './is-record';
 import {
+  isElementAllowedInBar,
   SHELL_ELEMENT_MAP,
+  type ShellBarInstance,
   type ShellElementDef,
   type ShellElementInstance,
   type ShellRegionId,
 } from './shell-element-catalogue';
 
 /**
- * A canonically non-shrinking element (defaultFlexShrink 0, e.g.
- * app-version) keeps that floor in stored layouts written before the
- * declaration, instead of reviving their flexShrink: 1.
+ * Fixed-content elements (no declared shrink, or a declared 0 such as
+ * app-version) keep their intrinsic width even in stored layouts
+ * written before the contract existed, whose instances still carry
+ * the old flexShrink: 1 default (#1853/#1854). Only registry-declared
+ * flexible absorbers keep a stored, user-chosen shrink.
  */
 function flexShrinkFor(def: ShellElementDef, raw: unknown): number {
-  if (def.defaultFlexShrink === 0) return 0;
-  return typeof raw === 'number' && Number.isFinite(raw) ? raw : (def.defaultFlexShrink ?? 1);
+  const declared = def.defaultFlexShrink;
+  if (!declared) return 0;
+  return typeof raw === 'number' && Number.isFinite(raw) ? raw : declared;
 }
 
 export function parseInstance(
   raw: unknown,
   region: ShellRegionId,
   index: number,
+  bar?: ShellBarInstance,
 ): ShellElementInstance | null {
   if (!isRecord(raw)) return null;
   const elementId = typeof raw.elementId === 'string' ? raw.elementId : '';
   const def = SHELL_ELEMENT_MAP.get(elementId);
-  if (!def?.allowedRegions.includes(region)) return null;
+  if (!def) return null;
+  if (bar ? !isElementAllowedInBar(elementId, bar) : !def.allowedRegions.includes(region))
+    return null;
   // Missing ids derive deterministically (element + region + position):
   // parseShellLayout runs on every settings write and ids are React keys.
   const instanceId =

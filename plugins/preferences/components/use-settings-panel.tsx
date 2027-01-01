@@ -50,11 +50,7 @@ import { scoreSettingMatch } from '@dockflow/lib/settings-search/score-setting-m
 import { validateSettings } from '@dockflow/lib/settings-validation';
 import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
 import { useShellEditMode } from '@dockflow/lib/shell-host/use-shell-edit-mode';
-import {
-  isShellRegionHidden,
-  SHELL_REGION_VISIBILITY_KEYS,
-  SHELL_REGIONS,
-} from '@dockflow/lib/shell-layout';
+import { isShellRegionHidden, SHELL_REGION_VISIBILITY_KEYS } from '@dockflow/lib/shell-layout';
 import { saveSettingsWithConflictChoice } from '@dockflow/lib/sync-conflict/save-settings-with-conflict-choice';
 import { findProfile, parseProfileState } from '@dockflow/lib/theme-stack';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
@@ -441,8 +437,8 @@ export function useSettingsPanel(initialSectionId?: string, initialView?: string
   const shellLayout = host.useShellLayoutState().config;
   const displayValues = useMemo(() => {
     const next = { ...values };
-    for (const { id } of SHELL_REGIONS) {
-      next[SHELL_REGION_VISIBILITY_KEYS[id]] = !isShellRegionHidden(shellLayout, id);
+    for (const [id, key] of Object.entries(SHELL_REGION_VISIBILITY_KEYS)) {
+      next[key] = !isShellRegionHidden(shellLayout, id);
     }
     return next;
   }, [values, shellLayout]);
