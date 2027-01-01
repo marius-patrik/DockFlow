@@ -4,4 +4,4 @@
  * whole what's-new corpus into the shell chunk. A unit test pins it
  * to WHATS_NEW[0].date.
  */
-export const LATEST_WHATS_NEW_DATE = '2026-12-31';
+export const LATEST_WHATS_NEW_DATE = '2027-01-01';
