@@ -1,5 +1,5 @@
-import { devScreenshotPrefix } from './dev-screenshot-prefix';
 import { type CapturedSurface, MAX_SURFACES } from './pr-screenshots';
+import { canonicalScreenshotUrl } from './screenshot-canonical';
 
 /** Step-summary markdown for a `dev` landing capture. */
 export function screenshotSummary(input: {
@@ -8,7 +8,6 @@ export function screenshotSummary(input: {
   captured: CapturedSurface[];
   omitted: string[];
 }): string {
-  const prefix = devScreenshotPrefix(input.sha);
   const lines = [
     '## Dev landing screenshots',
     '',
@@ -17,8 +16,13 @@ export function screenshotSummary(input: {
   ];
   for (const shot of input.captured) {
     lines.push(`### ${shot.label}`);
-    if (shot.file) {
-      const url = `https://raw.githubusercontent.com/${input.repo}/screenshots/${prefix}/${shot.file}?v=${input.sha}`;
+    if (shot.file && shot.opened) {
+      const url = canonicalScreenshotUrl({
+        repo: input.repo,
+        branch: 'dev',
+        surfaceId: shot.id,
+        sha: input.sha,
+      });
       lines.push(`![${shot.label}](${url})`);
     } else {
       lines.push('_Capture failed for this surface — see the workflow artifact/logs._');

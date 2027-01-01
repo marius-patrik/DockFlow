@@ -200,6 +200,10 @@ if (inSection('docs')) await run('secret scan', ['bun', '.dev/scripts/secret-sca
 // Flaky quarantine (autonomy item 13): skips only via the registry,
 // owner + reason + expiry <= 30 days; expired/stale/unregistered fail.
 if (inSection('static')) await run('flaky quarantine', ['bun', '.dev/scripts/flaky-quarantine.ts']);
+// Canonical screenshots gate: exactly one .dev/screenshots/<surface>.png
+// per registered surface, replaced in place by the screenshots
+// automation; no archive, no separate screenshots branch.
+if (inSection('static')) await run('screenshots gate', ['bun', '.dev/scripts/screenshots-gate.ts']);
 // Merge-artefact gate (autonomy item 17): no conflict markers, fused
 // whats-new entries, or duplicate/invalid JSON from parallel merges.
 if (inSection('docs')) await run('merge artefacts', ['bun', '.dev/scripts/merge-artefacts.ts']);
