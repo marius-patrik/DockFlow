@@ -618,16 +618,47 @@ try {
           .catch(() => false);
         assertExercised('fixture-prefetch fixture row hovered', fixtureHovered);
         await page.waitForTimeout(400);
-        // Twistie span expands; row click only focuses.
-        await fixtureRow
-          .evaluate((el: HTMLElement) => (el.querySelector('span') as HTMLElement | null)?.click())
-          .catch(() => undefined);
-        await settle(200, 5_000);
+        // Ensure expanded, never blind-toggle: the panel tour clicks
+        // Explorer rows, so the fixture may already be open and a
+        // twistie click would collapse it (binary row then absent).
+        // aria-expanded is the row's own state; click only while
+        // closed, bounded, re-checking after each click.
         const binaryRow = page.locator('[data-explorer-path=".e2e-fixture/binary.bin"]').first();
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const expanded = await fixtureRow.getAttribute('aria-expanded').catch(() => null);
+          if (expanded === 'true') break;
+          if (attempt === 0) {
+            await fixtureRow
+              .evaluate((el: HTMLElement) =>
+                (el.querySelector('span') as HTMLElement | null)?.click(),
+              )
+              .catch(() => undefined);
+          } else {
+            // Twistie click did not expand; the whole row is the
+            // collapsible trigger in single-click expand mode.
+            await domClick(fixtureRow).catch(() => undefined);
+          }
+          await settle(200, 5_000);
+          if ((await binaryRow.count().catch(() => 0)) > 0) break;
+        }
+        await settle(200, 5_000);
         const secretRow = page
           .locator('[data-explorer-path=".e2e-fixture/.credentials_rsaparams"]')
           .first();
         await binaryRow.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
+        if ((await binaryRow.count().catch(() => 0)) === 0) {
+          const diag = await page
+            .evaluate(() => ({
+              expanded: document
+                .querySelector('[data-explorer-path=".e2e-fixture"]')
+                ?.getAttribute('aria-expanded'),
+              children: [...document.querySelectorAll('[data-explorer-path]')]
+                .map((el) => el.getAttribute('data-explorer-path'))
+                .filter((p) => p?.startsWith('.e2e-fixture')),
+            }))
+            .catch(() => null);
+          console.log(`client-smoke: binary row absent; fixture diag=${JSON.stringify(diag)}`);
+        }
         assertExercised(
           'fixture-prefetch binary row listed',
           (await binaryRow.count().catch(() => 0)) > 0,
