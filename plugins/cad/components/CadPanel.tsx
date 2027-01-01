@@ -73,6 +73,13 @@ export function CadPanel() {
   const fileRef = useRef<HTMLInputElement>(null);
   const baseUpdatedAt = useRef<string | undefined>(undefined);
   const saveTimer = useRef<number | null>(null);
+  // One save/recompute in flight, latest design wins: overlapping
+  // saves shared one baseUpdatedAt and 409'd against each other, and
+  // every click stacked another full-document recompute behind them.
+  const saveInFlight = useRef(false);
+  const pendingSave = useRef<CadDesign | null>(null);
+  const recomputeInFlight = useRef(false);
+  const pendingRecompute = useRef<CadDesign | null>(null);
   const [announcement, setAnnouncement] = useState({ polite: '', assertive: '' });
   const prevFeatureCount = useRef<number | null>(null);
   const prevError = useRef<string | null>(null);
@@ -130,11 +137,23 @@ export function CadPanel() {
 
   const runRecompute = useCallback(
     async (doc: CadDesign) => {
+      if (recomputeInFlight.current) {
+        pendingRecompute.current = doc;
+        return;
+      }
+      recomputeInFlight.current = true;
       try {
-        setResult(await recompute.mutateAsync({ document: doc }));
-        setError(null);
+        let current: CadDesign | null = doc;
+        while (current) {
+          pendingRecompute.current = null;
+          setResult(await recompute.mutateAsync({ document: current }));
+          setError(null);
+          current = pendingRecompute.current;
+        }
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Recompute failed');
+      } finally {
+        recomputeInFlight.current = false;
       }
     },
     [recompute],
@@ -204,17 +223,31 @@ export function CadPanel() {
     fireAndForget('run cad recompute', runRecompute(next));
     if (designId === null || normalizeCadDocumentMeta(next.documentMeta).readOnly) return;
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(async () => {
-      try {
-        const saved = await save.mutateAsync({
-          id: designId,
-          document: next,
-          baseUpdatedAt: baseUpdatedAt.current,
-        });
-        baseUpdatedAt.current = saved.updatedAt;
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Save failed');
-      }
+    saveTimer.current = window.setTimeout(() => {
+      pendingSave.current = next;
+      if (saveInFlight.current) return;
+      saveInFlight.current = true;
+      fireAndForget(
+        'save cad design',
+        (async () => {
+          try {
+            while (pendingSave.current) {
+              const document = pendingSave.current;
+              pendingSave.current = null;
+              const saved = await save.mutateAsync({
+                id: designId,
+                document,
+                baseUpdatedAt: baseUpdatedAt.current,
+              });
+              baseUpdatedAt.current = saved.updatedAt;
+            }
+          } catch (e) {
+            setError(e instanceof Error ? e.message : 'Save failed');
+          } finally {
+            saveInFlight.current = false;
+          }
+        })(),
+      );
     }, 600);
   };
 
