@@ -132,11 +132,11 @@ export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
   },
   {
     title: '10. Direction and scope boundaries',
-    body: 'TODO holds everything except editor parity checklist work and explicitly later work companion browser extension, hosted instance, dual licence, which live in BACKLOG; approval-gated rows live in DECISIONS. The work list itself lives in .agents/PLAN.md; this section records the pr',
+    body: 'Work is tracked as GitHub issues with project status defined once in .agents/skills/issue-planning.md, derivation in .agents/skills/reconcile-issues.md: fixes and landed-with-remaining work queue as Todo, human decisions wait at Draft, other open work is Backlog, and parity or',
   },
   {
     title: 'Contributing',
-    body: "dev is the integration branch and integrates by direct-push batches; main is promoted from dev on demand. External contributions come through pull requests into dev and merge with the maintainer's approval --- branch off origin/dev, keep the change scoped to one concern, and open",
+    body: "dev is the integration branch; finished work lands on it only through a pull request — a single task's own PR, or one book PR folding many finished branches the one landing model is defined in .agents/skills/book-merge.md. main is promoted from dev on demand. External contributio",
   },
   {
     title: 'Licence',
