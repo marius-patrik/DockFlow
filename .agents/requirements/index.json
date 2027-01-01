@@ -2394,7 +2394,7 @@
       "rows": [
         ["commands-inventory-0001", "heading", "none", 1, null, 1],
         ["commands-inventory-0002", "prose", "none", 3, "commands-inventory-0001", null],
-        ["commands-inventory-0003", "table", "none", 14, "commands-inventory-0001", null]
+        ["commands-inventory-0003", "table", "none", 18, "commands-inventory-0001", null]
       ]
     },
     {
