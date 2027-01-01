@@ -14,7 +14,7 @@ import { windowMinimizeMotion } from './workspaces-window-minimize-motion';
  * Minimize: float (if tiled), play the minimize effect into the
  * pinned icon, then hide; restore returns mode+geometry with the
  * effect in reverse. State changes immediately; only the element
- * hide/show waits for the animation (.agents/notes/plans/styling-minimize-effect.md).
+ * hide/show waits for the animation (.agents/requirements/styling-minimize-effect.md).
  */
 export function minimizePanelById(id: string): boolean {
   const panel = api?.getPanel(id);

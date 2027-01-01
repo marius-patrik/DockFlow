@@ -1,7 +1,7 @@
 import type { WindowMode, WindowRect } from './window-types';
 
 /**
- * Overview mini-map extraction (.agents/notes/plans/desktop-tiling.md slice 2):
+ * Overview mini-map extraction (.agents/requirements/desktop-tiling.md slice 2):
  * turn a persisted Dockview layout (a workspace slot's blob `layout`)
  * into normalised window rects (0..1 of the workspace area) so the
  * overview can draw a live thumbnail per workspace without mounting

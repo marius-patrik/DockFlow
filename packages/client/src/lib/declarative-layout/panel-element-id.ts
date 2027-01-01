@@ -4,7 +4,7 @@
  * profile or user layout can declare e.g. a fixed terminal strip
  * or an Agent column outside the window area. The prefix is the
  * whole mechanism — no per-panel special cases.
- * Contract: .agents/notes/plans/declarative-layout.md
+ * Contract: .agents/requirements/declarative-layout.md
  */
 export function panelElementId(panelId: string): string {
   return `panel:${panelId}`;
