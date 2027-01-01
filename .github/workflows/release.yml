@@ -328,6 +328,12 @@ jobs:
           verbose_args=()
           if [ "${{ matrix.class }}" = "integrated" ] && [ "$RUNNER_OS" = "Linux" ]; then
             export NO_STRIP=true
+            # Embedded-Postgres PL/Python links libpython3.6m, which
+            # no current system provides; package-server prunes the
+            # extensions, and this exclusion keeps any residual
+            # reference from failing dependency deployment
+            # (run 53176754184 blocked the whole dev publish).
+            export LINUXDEPLOY_EXCLUDED_LIBRARIES="libpython3.6m.so.1.0"
             verbose_args=(--verbose)
           fi
           bun run tauri build --target ${{ matrix.target }} \
