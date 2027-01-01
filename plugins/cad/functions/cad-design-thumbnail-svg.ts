@@ -4,6 +4,13 @@ function escapeXml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+/** Ring points rendered into the SVG. A panel-grown sketch has
+ * thousands of entities; rendering every point made each thumbnail
+ * ~44 KB and version/library lists (one thumbnail per row) seconds
+ * of string building plus megabytes of payload. Framing still uses
+ * every point; only the drawn ring is stride-sampled. */
+export const CAD_THUMBNAIL_MAX_POINTS = 256;
+
 /**
  * Server-generated design thumbnail: isometric-ish wireframe of the
  * first sketch profile extruded by the first extrude depth. Derived
@@ -32,12 +39,18 @@ export function cadDesignThumbnailSvg(design: CadDesign, name = ''): string {
   if (points.length === 0) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90"><rect width="120" height="90" fill="#1c1c22"/><rect x="35" y="20" width="50" height="40" fill="none" stroke="#7aa2f7"/>${label}</svg>`;
   }
-  const xs = points.map((point) => point[0]);
-  const ys = points.map((point) => point[1]);
-  const minX = Math.min(...xs);
-  const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const [x, y] of points) {
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  const stride = Math.max(1, Math.ceil(points.length / CAD_THUMBNAIL_MAX_POINTS));
+  const drawn = stride === 1 ? points : points.filter((_, index) => index % stride === 0);
   const span = Math.max(maxX - minX, maxY - minY, 1);
   const scale = 70 / span;
   const project = (x: number, y: number, z: number): [number, number] => [
@@ -45,15 +58,15 @@ export function cadDesignThumbnailSvg(design: CadDesign, name = ''): string {
     42 - (y - (minY + maxY) / 2) * scale - z * scale * 0.35,
   ];
   const ring = (z: number) =>
-    points
+    drawn
       .map(([x, y]) =>
         project(x, y, z)
           .map((value) => value.toFixed(1))
           .join(','),
       )
       .join(' ');
-  const spokes = points
-    .filter((_, index) => index % Math.max(1, Math.floor(points.length / 8)) === 0)
+  const spokes = drawn
+    .filter((_, index) => index % Math.max(1, Math.floor(drawn.length / 8)) === 0)
     .map(([x, y]) => {
       const [x1, y1] = project(x, y, 0);
       const [x2, y2] = project(x, y, depth);

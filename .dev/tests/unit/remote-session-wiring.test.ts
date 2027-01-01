@@ -81,6 +81,10 @@ function fakeRunner(
     stopTunnel: async (serverId) => {
       events.push(`tunnel-stop:${serverId}`);
     },
+    signChallenge: async (_challenge, identityFile) => {
+      events.push(`sign:${identityFile}`);
+      return '-----BEGIN SSH SIGNATURE-----\nU1NIU0lH\n-----END SSH SIGNATURE-----';
+    },
   };
   return { runner, events };
 }
@@ -361,11 +365,16 @@ describe('ssh host shell', () => {
       handshake: async () => okHandshake,
       fetchSession: async () => session,
       sshRunner: runner,
+      challengeLogin: async () => {
+        throw new Error('signature does not match');
+      },
     });
     expect(state).toMatchObject({
       status: 'needs-auth',
       serverId: 'box',
       verifiedUsername: 'user',
+      challengeIdentity: null,
+      challengeLoginError: 'signature does not match',
       origin: `http://127.0.0.1:${deriveLocalForwardPort('box', 15173)}`,
     });
     expect(events.filter((e) => e === 'tunnel-stop:box')).toEqual([]);
@@ -376,6 +385,47 @@ describe('ssh host shell', () => {
       verifiedUsername: 'user',
     });
     expect(events.filter((e) => e === 'tunnel-stop:box')).toEqual([]);
+  });
+
+  test('needs-auth + verified probe: challenge signed locally -> connected', async () => {
+    const { runner, events } = fakeRunner();
+    let session: { userId: string; username: string } | null = null;
+    const boxWithIdentity: RemoteServerEntry = {
+      ...sshBox,
+      ssh: { ...sshBox.ssh!, identityFile: '~/.ssh/work' },
+    };
+    const state = await connectRemoteServer(boxWithIdentity, {
+      handshake: async () => okHandshake,
+      fetchSession: async () => session,
+      sshRunner: runner,
+      challengeLogin: async ({ username, sign }) => {
+        expect(username).toBe('user');
+        const signature = await sign('chal-123');
+        expect(signature).toContain('BEGIN SSH SIGNATURE');
+        session = { userId: 'u1', username: 'User' };
+        return { verifiedIdentity: 'user', user: { userId: 'u1', username: 'User' } };
+      },
+    });
+    expect(state).toMatchObject({
+      status: 'connected',
+      verifiedUsername: 'user',
+      challengeIdentity: 'user',
+      userId: 'u1',
+    });
+    // Signed with the entry's configured identity file.
+    expect(events).toContain('sign:~/.ssh/work');
+    expect(events.filter((e) => e.startsWith('tunnel-stop'))).toEqual([]);
+  });
+
+  test('ssh-key needs-auth without a local signer is honestly unavailable', async () => {
+    const state = await connectRemoteServer(mac, {
+      handshake: async () => okHandshake,
+      fetchSession: signedOut,
+    });
+    expect(state).toMatchObject({ status: 'needs-auth', challengeIdentity: null });
+    expect(state.status === 'needs-auth' ? state.challengeLoginError : null).toContain(
+      'desktop shell',
+    );
   });
 
   test('auth-denied probe never starts a tunnel and never asks for a password', async () => {

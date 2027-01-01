@@ -63,6 +63,7 @@ duplicate or malformed id, an unclassified line, or a stale index.
 - [Browser](browser.md) <!-- req:readme-0014 -->
 - [Keychain](keychain.md) <!-- req:readme-0015 -->
 - [Document / Word](document.md) <!-- req:readme-0016 -->
+- [Code](code.md) <!-- req:readme-0079 -->
 - [Image](image.md) <!-- req:readme-0017 -->
 - [Slide / PowerPoint](slide.md) <!-- req:readme-0018 -->
 - [Sheet / Excel](sheet.md) <!-- req:readme-0019 -->
@@ -132,7 +133,7 @@ complete index of record. Do not hand-edit between the markers.
 
 <!-- generated-index:start -->
 
-278 documents, generated from this directory.
+279 documents, generated from this directory.
 
 ### agent (1)
 
@@ -208,9 +209,10 @@ complete index of record. Do not hand-edit between the markers.
 
 - [ci-up-to-date-branches.md](ci-up-to-date-branches.md) — CI up-to-date branches + easy rebasing
 
-### code (1)
+### code (2)
 
 - [code-quality.md](code-quality.md) — Code quality — current state + refactor queue
+- [code.md](code.md) — Code requirements (`code`)
 
 ### commands (1)
 
@@ -266,7 +268,7 @@ complete index of record. Do not hand-edit between the markers.
 - [document-accessibility.md](document-accessibility.md) — Document requirements — Accessibility (§17)
 - [document-arrange.md](document-arrange.md) — Document requirements — Layout > Arrange (§6)
 - [document-charts.md](document-charts.md) — Document requirements — Charts (Insert > Illustrations)
-- [document-code-merge.md](document-code-merge.md) — Document requirements — Document + Code merge
+- [document-code-merge.md](document-code-merge.md) — Document requirements — Document and Code are separate apps
 - [document-collaboration.md](document-collaboration.md) — Document requirements — collaboration / co-authoring (§21)
 - [document-content-controls.md](document-content-controls.md) — Document requirements — Content Controls (§11)
 - [document-contract.md](document-contract.md) — Document contract

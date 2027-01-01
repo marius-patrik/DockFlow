@@ -143,6 +143,7 @@ describe('highlight token', () => {
       '--settings-row-hover-background',
       '--setup-row-hover-background',
       '--statusbar-item-hover-background',
+      '--tab-close-hover-background',
       '--tab-hover-background',
       '--window-control-button-hover-background',
       '--window-control-close-hover-background',

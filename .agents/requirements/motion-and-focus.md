@@ -26,11 +26,14 @@ Status: implemented. This file is the module contract code links to; parity stat
   `--motion-duration-fast`; panel switches stay instant (latency budget,
   Dockview keeps panels mounted); menus/dialogs/popovers/selects/tooltips share
   the fast token; sheets/sidebar share the base token.
-- **Focus**: one visible ring everywhere — 2px `var(--ring)`. Controls with <!-- req:motion-and-focus-0014 -->
-  a `focus-visible:ring-*` utility keep it; every other focusable element
-  gets the global `:focus-visible` outline in index.css (Dockview tabs,
-  Monaco and xterm keep their own focus rendering). Focus indication is
-  instant (never transitioned in).
+- **Focus**: one visible ring everywhere — `--ring-width` of `--ring` at <!-- req:motion-and-focus-0014 -->
+  50% over a `--ring` border, painted as a box-shadow so it always
+  follows the control's border radius (an outline paints square corners
+  around rounded fields in WebKit-class renderers). Controls with a
+  `focus-visible:ring-*` utility keep it; every other focusable element
+  gets the same shadow ring from `focus-ring.css` (Dockview tabs,
+  Monaco and xterm keep their own focus rendering; forced colors keeps
+  a real outline). Focus indication is instant (never transitioned in).
 - **Motion package**: first-party adoption wraps the subtree in <!-- req:motion-and-focus-0015 -->
   `MotionConfig reducedMotion="user"` and uses the token durations/easings
   as transition values, so JS and CSS motion match.

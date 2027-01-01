@@ -1,5 +1,6 @@
 import type { ContextItem } from '@dockflow/client/lib/context-bus-core';
 import { TRPCError } from '@trpc/server';
+import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { promptAcpSession, startAcpSession } from '../acp';
 import { ensureConversationParticipant } from '../conversation-participants';
@@ -7,7 +8,6 @@ import { conversations } from '../db/schema';
 import { isAssistantOwner } from '../is-assistant-owner';
 import { protectedProcedure } from '../procedure';
 import { requireDb } from '../require-db';
-import { sendAssistantMessage } from '../send-assistant-message';
 import { appendContextUserMessage } from './append-context-user-message';
 import { contextItemsInput } from './context-item-input';
 import { ownedConversation } from './owned-conversation';
@@ -69,7 +69,7 @@ export const sendContextProcedure = protectedProcedure
       if (!(await isAssistantOwner(user))) {
         throw new TRPCError({
           code: 'FORBIDDEN',
-          message: 'destination-unavailable: Assistant bridge is owner-only',
+          message: 'destination-unavailable: Assistant is owner-only',
         });
       }
       const messageId = await appendContextUserMessage(
@@ -79,8 +79,15 @@ export const sendContextProcedure = protectedProcedure
         rendered,
         items,
       );
-      const bridge = await sendAssistantMessage(user, text, items);
-      return { conversationId, messageId, bridgeId: bridge.id, rendered };
+      // Direct API: the persisted user message is the queue entry; the
+      // assistant answers via assistant.pending / assistant.reply over
+      // MCP, and the panel polls after this seq cursor.
+      const [row] = await db
+        .select({ lastSeq: conversations.lastSeq })
+        .from(conversations)
+        .where(eq(conversations.id, conversationId))
+        .limit(1);
+      return { conversationId, messageId, assistantAfterSeq: row?.lastSeq ?? 0, rendered };
     }
 
     if (input.destination.kind === 'acp') {

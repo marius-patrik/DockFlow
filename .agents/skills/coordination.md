@@ -28,3 +28,5 @@ redefining the work.
 - A blocker, collision or dead premise goes back to the orchestrator
   with evidence so the structure can adapt. Stopping one wrong track
   never stops everything.
+- Coordination follows the fix-the-root skill
+  (`.agents/skills/fix-the-root.md`).

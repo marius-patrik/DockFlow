@@ -23,7 +23,8 @@ and confirmation gates as the UI.
   on action over stdio, streamed output with replay, and a
   permission queue.
 - Assistant: a pinned conversation wired to the user's own assistant <!-- req:agent-0008 -->
-  agent through a file mailbox, as a general per-install mechanism.
+  agent over the direct API (`assistant.pending`/`assistant.reply`
+  over MCP, owner bearer; ADR-0040), as a general per-install mechanism.
 - Context bus: typed context items from any panel (selection, file, <!-- req:agent-0009 -->
   diff, terminal, database, page, diagram, document, issue/PR) sent
   via menu, toolbar, keybinding, omnibar, palette, or @mentions to a
@@ -42,8 +43,8 @@ and confirmation gates as the UI.
 
 Preferences → Agent: `agent.*` (default model, system prompt, <!-- req:agent-0014 -->
 temperature, send key, composer layout, message alignment, inline
-assist). The Assistant display name and mailbox location are
-per-install configuration. Provider keys are per-account in
+assist). The Assistant display name is per-install
+configuration; availability requires `DOCKFLOW_MCP_TOKEN`. Provider keys are per-account in
 Keychain → Service keys (provider, base URL, default model;
 encrypted per account, plan `service-keys.md`), with the host
 LiteLLM gateway as the fallback route (PRD §6).
@@ -71,7 +72,7 @@ is the smoke-tested preset.
   [host access](host-access.md)
 - Decisions: [0011 LiteLLM gateway](../decisions/0011-litellm-gateway.md), <!-- req:agent-0024 -->
   [0012 ACP agents](../decisions/0012-acp-agents.md),
-  [0013 Assistant bridge](../decisions/0013-assistant-bridge.md),
+  [0040 Assistant direct API](../decisions/0040-assistant-direct-api.md),
   [0028 entire app API as MCP](../decisions/0028-entire-app-api-as-mcp.md),
   [0030 context bus / create-PR loop](../decisions/0030-context-bus-create-pr-loop.md)
 
@@ -107,7 +108,7 @@ implemented 2026-12-27, ADR-0030) and `.agents/requirements/mcp-app-api.md`
   caps and exclusions.
 - [x] Items render to one canonical markdown block per item (header <!-- req:agent-0031 -->
   with label + ref, fenced body) in `renderContextItems()` on the
-  server; Chat chip preview, Assistant bridge text, and ACP prompt
+  server; Chat chip preview, Assistant message text, and ACP prompt
   use that exact rendering.
 - [x] Producers register like context actions <!-- req:agent-0032 -->
   (`ContextProducer { targetTypes, capture }`,
@@ -130,7 +131,7 @@ implemented 2026-12-27, ADR-0030) and `.agents/requirements/mcp-app-api.md`
   rendered markdown); destination is current conversation, new Chat
   conversation (model picker), Assistant, or an ACP agent (existing
   or new session); destination defaults to last used, Assistant
-  first when the bridge is available. `@` opens file mention search;
+  first when the Assistant is available. `@` opens file mention search;
   `@selection`, `@diff`, `@terminal`, `@page` insert the focused
   equivalents. Chips persist in the sent message as a `data-context`
   part; re-sending reuses items verbatim. No new tables; composer
@@ -143,12 +144,13 @@ implemented 2026-12-27, ADR-0030) and `.agents/requirements/mcp-app-api.md`
   @mentions, enforces caps/exclusions, renders canonical markdown,
   appends the user message (text + `data-context` parts), then
   dispatches — chat via `POST /api/chat` streaming with context
-  prepended; assistant via the bridge inbox (`text` = instruction +
-  rendered context, optional structural `context` array); acp via
+  prepended; assistant via the persisted conversation (the user
+  message carries instruction + rendered context; the assistant
+  reads `assistant.pending` and replies with `assistant.reply`); acp via
   `acp.prompt` with rendered context as prefix and ACP resource-link
   blocks for `ref.path` files when the agent advertises support.
   Ownership stays owner-scoped; Assistant keeps the owner-only
-  bridge gate; ACP keeps workspace-root restrictions. Failures are
+  gate; ACP keeps workspace-root restrictions. Failures are
   typed errors (`context-too-large`, `sensitive-source`,
   `destination-unavailable`) as toasts with the chip set preserved
   for retry.
@@ -172,8 +174,7 @@ implemented 2026-12-27, ADR-0030) and `.agents/requirements/mcp-app-api.md`
   the GitHub section and the action explains itself in its tooltip.
 - Verification: `.dev/scripts/context-bus-smoke.ts` (validation, <!-- req:agent-0038 -->
   caps/truncation, sensitive exclusion, canonical rendering,
-  @mention hydration, send to each destination against mock ACP +
-  bridge tmp dirs), headless flows, `bun run verify`. No new
+  @mention hydration, send to each destination against mock ACP), headless flows, `bun run verify`. No new
   dependencies.
 
 ### MCP app API <!-- req:agent-0039 -->
@@ -194,8 +195,8 @@ same surface: one capability/permission model for humans and agents.
   stateless fallback), body capped at 64 MB like tRPC.
   Authentication is the Better Auth session cookie, or
   `Authorization: Bearer <DOCKFLOW_MCP_TOKEN>` (env, unset =
-  disabled) acting as the owner account (same owner rule as the
-  Assistant bridge) for headless agents. Unauthenticated requests
+  disabled) acting as the owner account for headless agents
+  (including the Assistant, ADR-0040). Unauthenticated requests
   get 401 before any MCP handling. Every tool call runs with a tRPC
   caller built from that session: owner-scoping, protected
   procedures and per-account data behave identically to the UI. The

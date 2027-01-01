@@ -253,11 +253,11 @@ Assistant conversation in one surface with a conversation sidebar.
   environment allowlist. The Mock agent is smoke-tested; real-agent runs
   depend on the host's installed CLIs and keys.
 
-- **Assistant bridge:** a pinned conversation wired to the user's own
-  assistant agent through a file mailbox
-  (`.dev/ops/assistant-bridge.md`), with the display name and mailbox
-  location as per-install configuration --- a general mechanism any
-  self-hoster can point at their own agent. ADR-0013.
+- **Assistant:** a pinned conversation wired to the user's own
+  assistant agent over the direct API --- the persisted conversation
+  is the queue, the assistant reads `assistant.pending` and answers
+  with `assistant.reply` over MCP (owner bearer), display name
+  per-install configuration. ADR-0040.
 
 - **Context bus:** typed context items from any panel (selection, file,
   diff, terminal, database, page, diagram, document, issue/PR) sent via
@@ -507,7 +507,7 @@ agent-callable in the same change that adds them. Authentication is by
 session cookie or a host-configured bearer token; destructive and secret
 tools are two-step confirmation-gated. Model conversations consume the
 tools through search/call meta-tools, coding agents through
-`mcpServers`, and the Assistant bridge through its payload. Contract
+`mcpServers`, and the Assistant directly (`assistant.pending`/`reply`). Contract
 `.agents/requirements/mcp-app-api.md`, ADR-0028.
 
 Per-user API keys (AI providers, media services) belong in the Keychain,

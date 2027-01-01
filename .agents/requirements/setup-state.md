@@ -42,7 +42,9 @@ staleTime 30 s).
 - `sync-status` shell element (status bar by default, movable): <!-- req:setup-state-0011 -->
   saved / syncing / offline / conflict from `packages/client/src/lib/sync-status.ts`.
   Layout + settings save queues report start/success/failure; a
-  `CONFLICT` tRPC error maps to conflict, other failures to offline.
+  stale-base conflict (returned as data, surfaced as a local
+  conflict error — never a 409) maps to conflict, other failures
+  to offline.
   Browser online/offline events feed the same store. Shell-layout v6
   migration appends it once.
 

@@ -229,6 +229,7 @@ run the named operation.
 | `edit.clipboard-history` | Clipboard history | Edit | `mod+shift+v` | registry | registry handler | <!-- req:commands-inventory-0208 -->
 | `edit.redo` | Redo | Edit | `mod+shift+z` | registry | registry handler | <!-- req:commands-inventory-0209 -->
 | `edit.undo` | Undo | Edit | `mod+z` | registry | registry handler | <!-- req:commands-inventory-0210 -->
+| `editor.action.accessibleView` | Open accessible view | Editor |  | editor action catalogue | code editor action handler | <!-- req:commands-inventory-0833 -->
 | `editor.action.addCommentLine` | Add Comment Line | Editor |  | editor action catalogue | code editor action handler | <!-- req:commands-inventory-0211 -->
 | `editor.action.addSelectionToNextFindMatch` | Add selection to next find match | Editor |  | editor action catalogue | code editor action handler | <!-- req:commands-inventory-0212 -->
 | `editor.action.autoFix` | Auto Fix | Editor |  | editor action catalogue | code editor action handler | <!-- req:commands-inventory-0213 -->
@@ -241,6 +242,8 @@ run the named operation.
 | `editor.action.copyLinesDownAction` | Copy line down | Editor |  | editor action catalogue | code editor action handler | <!-- req:commands-inventory-0220 -->
 | `editor.action.copyLinesUpAction` | Copy line up | Editor |  | editor action catalogue | code editor action handler | <!-- req:commands-inventory-0221 -->
 | `editor.action.deleteLines` | Delete line | Editor |  | editor action catalogue | code editor action handler | <!-- req:commands-inventory-0222 -->
+| `editor.action.diffReview.next` | Next change | Editor |  | editor action catalogue | code editor action handler | <!-- req:commands-inventory-0834 -->
+| `editor.action.diffReview.prev` | Previous change | Editor |  | editor action catalogue | code editor action handler | <!-- req:commands-inventory-0835 -->
 | `editor.action.formatDocument` | Format document | Editor |  | editor action catalogue | code editor action handler | <!-- req:commands-inventory-0223 -->
 | `editor.action.formatSelection` | Format selection | Editor |  | editor action catalogue | code editor action handler | <!-- req:commands-inventory-0224 -->
 | `editor.action.goToImplementation` | Go To Implementation | Editor |  | editor action catalogue | code editor action handler | <!-- req:commands-inventory-0225 -->
@@ -467,6 +470,7 @@ run the named operation.
 | `panel.open.blender` | Open 3D Model | Panels |  | panel catalogue (template) | registry handler | <!-- req:commands-inventory-0446 -->
 | `panel.open.browser` | Open Browser | Panels |  | panel catalogue (template) | registry handler | <!-- req:commands-inventory-0447 -->
 | `panel.open.cad` | Open CAD | Panels |  | panel catalogue (template) | registry handler | <!-- req:commands-inventory-0448 -->
+| `panel.open.code` | Open Code | Panels |  | panel catalogue (template) | registry handler | <!-- req:commands-inventory-0836 -->
 | `panel.open.data` | Open Database | Panels |  | panel catalogue (template) | registry handler | <!-- req:commands-inventory-0449 -->
 | `panel.open.document` | Open Document | Panels |  | panel catalogue (template) | registry handler | <!-- req:commands-inventory-0450 -->
 | `panel.open.files` | Open Explorer | Panels |  | panel catalogue (template) | registry handler | <!-- req:commands-inventory-0451 -->
@@ -671,7 +675,7 @@ run the named operation.
 | `window.cascade-floating` | Cascade floating windows | Window |  | registry | registry handler | <!-- req:commands-inventory-0642 -->
 | `window.centre-floating` | Centre floating window | Window |  | registry | registry handler | <!-- req:commands-inventory-0643 -->
 | `window.close` | Close window | Window |  | registry | registry handler | <!-- req:commands-inventory-0644 -->
-| `window.close-panel` | Close active panel | Window | `mod+w` | registry | registry handler | <!-- req:commands-inventory-0645 -->
+| `window.close-panel` | Close active panel | Window |  | registry | registry handler | <!-- req:commands-inventory-0645 -->
 | `window.cycle-display-zones` | Cycle display zones layout | Window |  | registry | registry handler | <!-- req:commands-inventory-0646 -->
 | `window.cycle-floating` | Cycle floating windows | Window |  | registry | registry handler | <!-- req:commands-inventory-0647 -->
 | `window.cycle-floating-reverse` | Cycle floating windows (reverse) | Window |  | registry | registry handler | <!-- req:commands-inventory-0648 -->
@@ -799,6 +803,7 @@ run the named operation.
 | `workbench.action.openSettings` | Open Settings (UI) (alias of general.settings) | Preferences |  | vscode alias catalogue, registry | alias: runs its target command | <!-- req:commands-inventory-0770 -->
 | `workbench.action.openSettingsJson` | Open User Settings (JSON) (alias of general.settings-json) | Preferences |  | vscode alias catalogue, registry | alias: runs its target command | <!-- req:commands-inventory-0771 -->
 | `workbench.action.openWalkthrough` | Open Walkthrough... (alias of help.tour) | Help |  | vscode alias catalogue, registry | alias: runs its target command | <!-- req:commands-inventory-0772 -->
+| `workbench.action.pinEditor` | Pin Editor (alias of window.toggle-pin-tab) | View |  | vscode alias catalogue, registry | alias: runs its target command | <!-- req:commands-inventory-0837 -->
 | `workbench.action.previousEditor` | Open Previous Editor (alias of window.previous-editor-in-tab-order) | View |  | vscode alias catalogue, registry | alias: runs its target command | <!-- req:commands-inventory-0773 -->
 | `workbench.action.quickOpen` | Go to File... (alias of palette.open) | View |  | vscode alias catalogue, registry | alias: runs its target command | <!-- req:commands-inventory-0774 -->
 | `workbench.action.reopenClosedEditor` | Reopen Closed Editor (alias of window.reopen-closed) | View |  | vscode alias catalogue, registry | alias: runs its target command | <!-- req:commands-inventory-0775 -->

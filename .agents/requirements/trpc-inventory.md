@@ -49,7 +49,9 @@ Namespaces: `acp`, `admin`, `agent`, `assistant`, `authProviders`, `backup`, `bl
 | `agent.messages.page` | query | <!-- req:trpc-inventory-0037 -->
 | `agent.messages.replace` | mutation | <!-- req:trpc-inventory-0038 -->
 | `agent.models` | query | <!-- req:trpc-inventory-0039 -->
+| `assistant.pending` | query | <!-- req:trpc-inventory-3229 -->
 | `assistant.poll` | query | <!-- req:trpc-inventory-0040 -->
+| `assistant.reply` | mutation | <!-- req:trpc-inventory-3230 -->
 | `assistant.send` | mutation | <!-- req:trpc-inventory-0041 -->
 | `assistant.status` | query | <!-- req:trpc-inventory-0042 -->
 | `authProviders` | query | <!-- req:trpc-inventory-0043 -->

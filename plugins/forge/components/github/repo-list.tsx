@@ -4,7 +4,6 @@ import { ChoiceSelect } from '@dockflow/lib/components/choice-select';
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { RelativeTime } from '@dockflow/lib/components/RelativeTime';
 import { Badge } from '@dockflow/lib/components/ui/badge';
-import { Button } from '@dockflow/lib/components/ui/button';
 import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
@@ -12,12 +11,13 @@ import { ctxAttrs } from '@dockflow/lib/context-target';
 import { useAppSearchInputVisible } from '@dockflow/lib/use-app-search-input';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { Archive, CircleDot, GitFork, Lock, Star } from 'lucide-react';
+import { Archive, GitFork, Lock } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GitHubRoute } from '../../functions/github-route';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { ImportRepoButton } from './explore';
+import { RepositoryRow } from './repository-row';
 import { selectClassName } from './shared';
 import { CreateRepoButton, StarToggle } from './social';
 
@@ -169,27 +169,25 @@ export function RepoList({
               {t('repository.noRepositoriesMatch', { total: repos.data?.total ?? 0 })}
             </p>
           ) : (
-            visible.map((repo) => {
-              const active = selectedRepo === repo.fullName;
-              return (
-                <div key={repo.id} className="flex min-w-0 items-start">
-                  <Button
-                    variant="row"
-                    size="none"
-                    type="button"
-                    {...ctxAttrs('github-repo', {
+            visible.map((repo) => (
+              <div key={repo.id} className="flex min-w-0 items-start">
+                <div className="min-w-0 flex-1">
+                  <RepositoryRow
+                    fullName={repo.fullName}
+                    description={repo.description}
+                    language={repo.language}
+                    stars={repo.stars}
+                    forks={repo.forks}
+                    openIssues={repo.openIssues}
+                    topics={repo.topics}
+                    compact={compact}
+                    active={selectedRepo === repo.fullName}
+                    contextAttrs={ctxAttrs('github-repo', {
                       'full-name': repo.fullName,
                       label: repo.fullName,
                     })}
-                    data-highlight-active={active || undefined}
-                    onClick={() => navigate({ kind: 'repo', repo: repo.fullName, tab: 'overview' })}
-                    className={cn(
-                      'min-w-0 flex-1 rounded-md px-2 text-start hover:bg-accent',
-                      compact ? 'py-1' : 'py-2',
-                    )}
-                  >
-                    <span className="flex min-w-0 items-center gap-1.5">
-                      {repo.private ? (
+                    leading={
+                      repo.private ? (
                         <Lock className="size-3.5 shrink-0 text-muted-foreground" />
                       ) : repo.fork ? (
                         <GitFork className="size-3.5 shrink-0 text-muted-foreground" />
@@ -197,56 +195,36 @@ export function RepoList({
                         <Archive className="size-3.5 shrink-0 text-muted-foreground" />
                       ) : (
                         <Github className="size-3.5 shrink-0 text-muted-foreground" />
-                      )}
-                      <span
-                        className={cn(
-                          'min-w-0 truncate font-medium',
-                          compact ? 'text-sm' : 'text-sm',
-                        )}
-                      >
-                        {repo.fullName}
-                      </span>
-                      {repo.private ? (
-                        <Badge variant="outline" className="shrink-0 px-1 text-mini">
-                          {t('repository.privateBadge')}
-                        </Badge>
-                      ) : null}
-                      {repo.archived ? (
-                        <Badge variant="secondary" className="shrink-0 px-1 text-mini">
-                          {t('repository.archivedBadge')}
-                        </Badge>
-                      ) : null}
-                      {!compact ? (
+                      )
+                    }
+                    badges={
+                      <>
+                        {repo.private ? (
+                          <Badge variant="outline" className="shrink-0 px-1 text-mini">
+                            {t('repository.privateBadge')}
+                          </Badge>
+                        ) : null}
+                        {repo.archived ? (
+                          <Badge variant="secondary" className="shrink-0 px-1 text-mini">
+                            {t('repository.archivedBadge')}
+                          </Badge>
+                        ) : null}
+                      </>
+                    }
+                    trailing={
+                      !compact ? (
                         <RelativeTime
                           value={repo.pushedAt}
-                          className="ms-auto shrink-0 text-caption text-muted-foreground"
+                          className="shrink-0 text-caption text-muted-foreground"
                         />
-                      ) : null}
-                    </span>
-                    {!compact && repo.description ? (
-                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                        {repo.description}
-                      </span>
-                    ) : null}
-                    {!compact ? (
-                      <span className="mt-1 flex flex-wrap items-center gap-3 text-caption text-muted-foreground">
-                        {repo.language ? <span>{repo.language}</span> : null}
-                        <span className="inline-flex items-center gap-0.5">
-                          <Star className="size-3" /> {repo.stars}
-                        </span>
-                        <span className="inline-flex items-center gap-0.5">
-                          <GitFork className="size-3" /> {repo.forks}
-                        </span>
-                        <span className="inline-flex items-center gap-0.5">
-                          <CircleDot className="size-3" /> {repo.openIssues}
-                        </span>
-                      </span>
-                    ) : null}
-                  </Button>
-                  {!compact ? <StarToggle fullName={repo.fullName} /> : null}
+                      ) : null
+                    }
+                    onClick={() => navigate({ kind: 'repo', repo: repo.fullName, tab: 'overview' })}
+                  />
                 </div>
-              );
-            })
+                {!compact ? <StarToggle fullName={repo.fullName} /> : null}
+              </div>
+            ))
           )}
         </div>
       </ScrollArea>

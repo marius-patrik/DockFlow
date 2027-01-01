@@ -74,6 +74,8 @@ handedness selects, depth type, placement mode (face point / sketch
 points list / concentric), thread mode + length/offset, callout
 readout, add hole / add thread buttons. EN/CS/SK.
 
+- [x] Hole & thread controls share the inspector layout: registered inspector spacing/label variables, minmax(0,1fr) field grid with wrapping captions, default-size selects matching numeric-field height and input radius, action buttons at the input radius with the primary action following the accent variable, no native select and no clipping in the narrow sidebar. <!-- req:cad-hole-thread-0033 -->
+
 ## Preserved contract detail (former plan: cad-hole-thread.md; disposition: preserved) <!-- req:cad-hole-thread-0024 -->
 
 Contract detail from the former plan that the rows above do not carry <!-- req:cad-hole-thread-0025 -->

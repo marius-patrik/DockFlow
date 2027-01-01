@@ -90,8 +90,8 @@ current same-change.
   park a reveal request (, editor consumes it).
   `git.discard` endpoint: worktree/staged/untracked modes.
 - Agent: AI SDK → LiteLLM; ACP agents stdio, fs/terminal restricted to project <!-- req:architecture-0012 -->
-  root; Assistant bridge via `~/workspace/assistant-bridge/{inbox,outbox,processed}`
-  (protocol `.dev/ops/assistant-bridge.md`) — inbox messages are the owner's own
+  root; Assistant over the direct API (`assistant.pending`/`reply`
+  over MCP, ADR-0040) — pending messages are the owner's own
   authenticated messages.
 - Browser: Scramjet rewriting proxy, native iframes, SW scope `/scramjet/`, <!-- req:architecture-0013 -->
   server-mediated transport, auth-gated wisp endpoint. Hard limits accepted:

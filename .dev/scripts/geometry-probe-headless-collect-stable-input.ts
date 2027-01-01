@@ -24,6 +24,7 @@ export async function collectStableInput(page: Page): Promise<ProbeInput | undef
         next.regions.map((r) => [r.id, r.elements.length]),
         next.pinned?.kind ?? null,
         next.pinned?.buttons.length ?? 0,
+        Boolean(next.shellRoot),
         Boolean(next.mainCard),
       ]);
       input = next;

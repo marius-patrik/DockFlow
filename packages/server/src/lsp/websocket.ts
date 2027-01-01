@@ -24,10 +24,16 @@ export interface LspSocketData {
 
 let editorCounter = 0;
 
-/** Server binary not installed/resolved: graceful empty LSP, never an
- * initialize error (Monaco surfaces that as an uncaught rejection). */
+/** Server binary not installed/resolved, or the process exited
+ * before/during initialize (e.g. a rustup shim whose component is
+ * not installed): graceful empty LSP, never an initialize error
+ * (Monaco surfaces that as an uncaught rejection). The failed state
+ * and lastError still show in Settings/language-server status. */
 function isUnavailable(error: unknown): boolean {
-  return error instanceof Error && /server (available|on )/.test(error.message);
+  return (
+    error instanceof Error &&
+    /server (available|on |exited)|connection closed|not running/.test(error.message)
+  );
 }
 
 export async function lspSocketData(userId: string, serverId: string): Promise<LspSocketData> {

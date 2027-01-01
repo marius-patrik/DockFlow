@@ -84,6 +84,8 @@ end radius / chord / setback / continuity / face-set / tangent-chain
 controls, chamfer mode + angle + flip, resolved-law readout
 (radius at 0/50/100%), add fillet / add chamfer buttons. EN/CS/SK.
 
+- [x] Fillet & chamfer controls share the inspector layout: registered inspector spacing/label variables, minmax(0,1fr) field grid with wrapping captions, default-size selects matching numeric-field height and input radius, action buttons at the input radius with the primary action and checked checkboxes following the accent variable, no native select/checkbox and no clipping in the narrow sidebar. <!-- req:cad-dress-up-0042 -->
+
 ## Preserved contract detail (former plan: cad-dress-up.md; disposition: preserved) <!-- req:cad-dress-up-0033 -->
 
 Contract detail from the former plan that the rows above do not carry <!-- req:cad-dress-up-0034 -->

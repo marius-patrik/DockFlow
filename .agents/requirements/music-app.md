@@ -949,7 +949,7 @@ not in licensed content.
   shell bindings win conflicts; global media keys always active.
 - Explorer integration: open-with for audio files/folders, send-to <!-- req:music-app-0106 -->
   Music library; context-bus item kinds for track/playlist (send to
-  Agent/assistant-bridge/ACP).
+  Agent/assistant/ACP).
   Agent/assistant/ACP).
 - Persistence: library catalogue/queue/playlists/history in Postgres <!-- req:music-app-0107 -->
   per account + localStorage mirror ("data everywhere"); audio bytes

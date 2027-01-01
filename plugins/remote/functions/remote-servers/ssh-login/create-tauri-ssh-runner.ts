@@ -26,5 +26,22 @@ export function createTauriSshRunner(invoke: TauriInvoke): SshRunner {
     async stopTunnel(serverId) {
       await invoke('ssh_tunnel_stop', { serverId });
     },
+    async signChallenge(challenge, identityFile) {
+      const result = await invoke('ssh_sign_challenge', { challenge, identityFile });
+      const signature =
+        typeof result === 'string'
+          ? result
+          : result && typeof result === 'object'
+            ? (result as Record<string, unknown>).signature
+            : null;
+      if (
+        typeof signature !== 'string' ||
+        !signature.includes('-----BEGIN SSH SIGNATURE-----') ||
+        !signature.includes('-----END SSH SIGNATURE-----')
+      ) {
+        throw new Error('Local SSH signing returned no signature');
+      }
+      return signature;
+    },
   };
 }

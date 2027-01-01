@@ -27,6 +27,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
+      # Ready means ready to merge: contract complete and CI green
+      # on the exact head (.agents/skills/branch-and-stack.md).
+      # Required checks enforce CI green; this step enforces the
+      # contract half at the ready transition, from the event body.
+      - name: Ready means contract complete
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          ok=1
+          grep -qiE '^- \[x\] Contract complete' <<<"$PR_BODY" || { echo "::error::Ready PR without contract-complete checkbox checked. Ready means ready to merge: contract complete and CI green on the exact head, otherwise draft."; ok=0; }
+          grep -qiE '^- \[x\] Code review complete' <<<"$PR_BODY" || { echo "::error::Ready PR without code-review checkbox checked."; ok=0; }
+          [ "$ok" = 1 ]
       - name: Head contains base tip
         env:
           GH_TOKEN: ${{ github.token }}

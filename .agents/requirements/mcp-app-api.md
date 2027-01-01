@@ -45,7 +45,7 @@ and `InMemoryTransport` (smoke tests without HTTP).
 - Authentication is the same Better Auth session as the UI: the request <!-- req:mcp-app-api-0015 -->
   must carry a valid session cookie, **or** `Authorization: Bearer
   <DOCKFLOW_MCP_TOKEN>` (env, unset = disabled) which acts as the owner
-  account (same owner rule as the Assistant bridge: `ASSISTANT_BRIDGE_EMAIL` or
+  account (`DOCKFLOW_OWNER_EMAIL` or
   first registered user) for headless agents (Assistant, external MCP
   clients). Unauthenticated requests get 401 before any MCP handling.
 - Every tool call runs with a tRPC caller built from that session, so <!-- req:mcp-app-api-0016 -->
@@ -164,9 +164,9 @@ Resources read through the same session-scoped caller as tools. <!-- req:mcp-app
   when `DOCKFLOW_MCP_TOKEN` is set, so spawned agents control the app
   natively. Without a token the list stays empty (agents cannot use
   the browser cookie).
-- **Assistant**: bridge inbox payloads gain `mcp: { url, auth: 'bearer <!-- req:mcp-app-api-0054 -->
-  DOCKFLOW_MCP_TOKEN' }` so Assistant can call the app API directly instead
-  of only chatting; the token itself never enters the payload.
+- **Assistant**: connects over MCP with the `DOCKFLOW_MCP_TOKEN` <!-- req:mcp-app-api-0067 -->
+  bearer and uses `assistant.pending` / `assistant.reply` plus the
+  whole app API directly (ADR-0040, no file mailbox).
 
 ### Verification <!-- req:mcp-app-api-0055 -->
 

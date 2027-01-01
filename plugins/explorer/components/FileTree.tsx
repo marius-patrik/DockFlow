@@ -18,6 +18,7 @@ import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
+import { explorerActionGroup } from '@dockflow/lib/context-menu-config';
 import { ctxAttrs, useContextActions } from '@dockflow/lib/context-target';
 import { isBinaryFileName } from '@dockflow/lib/is-binary-file-name';
 import { createIntentPrefetch } from '@dockflow/lib/perf/create-intent-prefetch';
@@ -54,7 +55,6 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { canDropFileEntry } from '../functions/file-tree/can-drop-file-entry';
-import { explorerActionGroup } from '../functions/file-tree/explorer-action-group';
 import { fileHoverPreviewLines } from '../functions/file-tree/file-hover-preview';
 import { parseFileFavourites } from '../functions/file-tree/parse-file-favourites';
 import { parseFileTags } from '../functions/file-tree/parse-file-tags';

@@ -105,7 +105,7 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
     // Non-schema extras that ride along in the same record (account-synced):
     // pinned panels + keybinding overrides.
     if (Array.isArray(values['general.pinnedPanels'])) {
-      // Document + Code merge: legacy 'editor' pin becomes 'document'.
+      // Legacy 'editor' pin becomes the Code app ('code').
       merged['general.pinnedPanels'] = migratePinnedPanels(values['general.pinnedPanels']);
     }
     merged['general.pinnedPanelsDocumentMigrated'] = true;

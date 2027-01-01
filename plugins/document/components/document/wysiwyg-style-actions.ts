@@ -259,6 +259,7 @@ export function useWysiwygStyleActions({
         label: shortcut.labels.en,
         category: 'Document',
         defaultBinding: shortcut.binding,
+        webBinding: shortcut.webBinding,
         allowInInput: true,
         when: () => editor?.isFocused ?? false,
         handler: () => runShortcutRef.current(shortcut.slug),

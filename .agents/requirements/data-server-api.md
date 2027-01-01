@@ -36,7 +36,7 @@ its operator chooses.
   actions, state resources, and workflow prompts: a new procedure is
   an MCP tool in the same change that adds it. Model conversations
   consume the tools through search/call meta-tools, coding agents
-  through `mcpServers`, and the Assistant bridge through its payload.
+  through `mcpServers`, and the Assistant directly (`assistant.pending`/`reply`).
   Agents get exactly human-level control through the same API,
   permissions, and confirmation gates; there is no bespoke
   per-feature AI plumbing.
