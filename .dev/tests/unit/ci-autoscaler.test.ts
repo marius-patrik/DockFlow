@@ -243,10 +243,7 @@ describe('ci autoscaler dynamic capacity', () => {
     expect(want("'darwin', 0")).toBe(false);
     expect(want("'linux', 3")).toBe(false);
     const cfg = JSON.parse(
-      readFileSync(
-        path.join(import.meta.dir, '../../ci-runners/config.json'),
-        'utf8',
-      ),
+      readFileSync(path.join(import.meta.dir, '../../ci-runners/config.json'), 'utf8'),
     );
     for (const host of Object.values(cfg.hosts) as { pollSeconds: number }[]) {
       expect(host.pollSeconds).toBeGreaterThanOrEqual(30);
