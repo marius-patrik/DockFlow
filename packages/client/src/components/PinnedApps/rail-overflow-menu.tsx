@@ -47,12 +47,17 @@ export function RailOverflowMenu({
           render={
             <Button
               variant="ghost"
-              size="default"
+              size="icon"
               type="button"
               data-rail-overflow-button=""
               aria-label={label}
-              className="relative flex shrink-0 items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-              style={{ width: buttonSize, height: buttonSize }}
+              className="relative flex items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              style={
+                {
+                  '--square-button-size':
+                    typeof buttonSize === 'number' ? `${buttonSize}px` : buttonSize,
+                } as React.CSSProperties
+              }
             >
               <Chevron size={iconSize} animateOnHover />
               <span className="absolute top-1 end-1 rounded-full bg-primary px-1 text-micro leading-badge text-primary-foreground">

@@ -321,7 +321,7 @@ export function PinnedAppButton({
   const button = (
     <Button
       variant="plain"
-      size="none"
+      size={label ? 'none' : 'icon'}
       type="button"
       {...ctxAttrs('pinned-app', { 'panel-id': id, label: panelTitle(id) })}
       {...dragProps}
@@ -339,9 +339,12 @@ export function PinnedAppButton({
       } ${dragging ? 'opacity-40' : ''}`}
       style={
         {
-          width: label ? undefined : buttonSize,
-          height: buttonSize,
-          minWidth: buttonSize,
+          ...(label
+            ? { height: buttonSize, minWidth: buttonSize }
+            : {
+                '--square-button-size':
+                  typeof buttonSize === 'number' ? `${buttonSize}px` : buttonSize,
+              }),
           borderRadius: buttonRadius,
           transform: scale !== 1 ? `scale(${scale})` : undefined,
           transformOrigin,
@@ -481,7 +484,7 @@ export function ExtraButton({
     <Tip content={label} side={tooltipSide}>
       <Button
         variant="ghost"
-        size="default"
+        size={className ? 'default' : 'icon'}
         type="button"
         aria-label={label}
         onClick={onClick}
@@ -489,7 +492,10 @@ export function ExtraButton({
         style={
           className
             ? { minWidth: buttonSize, height: buttonSize }
-            : { width: buttonSize, height: buttonSize }
+            : ({
+                '--square-button-size':
+                  typeof buttonSize === 'number' ? `${buttonSize}px` : buttonSize,
+              } as React.CSSProperties)
         }
       >
         {children}
@@ -556,12 +562,17 @@ export function RailOverflowMenu({
           render={
             <Button
               variant="ghost"
-              size="default"
+              size="icon"
               type="button"
               data-rail-overflow-button=""
               aria-label={label}
-              className="relative flex shrink-0 items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-              style={{ width: buttonSize, height: buttonSize }}
+              className="relative flex items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              style={
+                {
+                  '--square-button-size':
+                    typeof buttonSize === 'number' ? `${buttonSize}px` : buttonSize,
+                } as React.CSSProperties
+              }
             >
               <Chevron size={iconSize} animateOnHover />
               <span className="absolute top-1 end-1 rounded-full bg-primary px-1 text-micro leading-badge text-primary-foreground">
