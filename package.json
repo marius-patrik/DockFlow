@@ -83,7 +83,6 @@
     "github:protection": "bun run .dev/scripts/branch-protection.ts",
     "prepare": "bun .dev/scripts/install-hooks.ts",
     "preflight": "bun run .dev/scripts/preflight.ts",
-    "plan:renumber": "bun run .dev/scripts/plan-renumber.ts",
     "theme:css": "bun .dev/scripts/generate-theme-css.ts",
     "settings:defaults": "bun .dev/scripts/generate-settings-defaults.ts",
     "plugins:index": "bun .dev/scripts/generate-plugin-index.ts",

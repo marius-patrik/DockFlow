@@ -2,7 +2,8 @@
  * Capacity watchdog (2026-12-28): capacity kept draining until
  * the owner prodded, on both coordinators. This is the mechanism:
  * one reconciled count, a load-aware cap, and concrete refill
- * assignments from TODO whenever running < cap.
+ * assignments from open GitHub issues (the work list; project
+ * status labels) whenever running < cap.
  *
  *   bun .dev/scripts/capacity-watchdog.ts --running <n> [--cap 8]
  *     [--owner integrator|coordinator|both] [--json] [--check]
@@ -15,16 +16,14 @@
  * assignments — spawning agents is the coordinator's job, this
  * script makes the shortfall impossible to miss or miscount.
  *
- * Partition: the integrator (owner id `integrator`) owns odd TODO rows
- * + integration/landing, the second coordinator (owner id `coordinator`)
- * even TODO rows (deterministic, no negotiation). Dependent rows
- * (files overlap an active branch's row) stack on that branch;
- * independent rows are new stack roots into dev.
+ * Partition: owner id `integrator` owns odd issue numbers plus
+ * landing, owner id `coordinator` even issue numbers (deterministic,
+ * no negotiation). Draft / needs-maintainer-approval issues are
+ * blocked and never assigned.
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseTodoRows } from './capacity-watchdog-parse-todo-rows';
 import { evaluateLoad } from './evaluate-load';
 import { parseLoadThresholds } from './parse-load-thresholds';
 import { planCapacity } from './plan-capacity';
@@ -79,13 +78,38 @@ export const BLOCKED =
 if (import.meta.main) {
   const args = process.argv.slice(2);
   const root = path.resolve(import.meta.dir, '../..');
-  const planFile = ['.agents/PLAN.md', '.agents/TODO.md']
-    .map((f) => path.join(root, f))
-    .find((f) => existsSync(f));
-  if (!planFile) {
-    console.error('capacity-watchdog: no .agents/PLAN.md or TODO.md');
+  const gh = Bun.spawnSync(
+    ['gh', 'api', '--paginate', 'repos/marius-patrik/DockFlow/issues?state=open&per_page=100'],
+    { cwd: root, stdout: 'pipe', stderr: 'pipe' },
+  );
+  if (gh.exitCode !== 0) {
+    console.error(`capacity-watchdog: gh issue list failed: ${gh.stderr.toString().trim()}`);
     process.exit(64);
   }
+  const rows: TodoRow[] = (
+    JSON.parse(gh.stdout.toString()) as {
+      number: number;
+      title: string;
+      pull_request?: unknown;
+      labels: { name: string }[];
+    }[]
+  )
+    .filter((issue) => !issue.pull_request)
+    .map((issue) => {
+      const labels = issue.labels.map((label) => label.name);
+      const priority = labels.find((label) => label.startsWith('priority/'));
+      const blocked =
+        labels.includes('Draft') || labels.includes('needs-maintainer-approval');
+      return {
+        number: issue.number,
+        title: issue.title,
+        priority: priority ? priority.replace('priority/', '').toUpperCase() : '',
+        active: labels.includes('In Progress') || labels.includes('In Review'),
+        branch: '',
+        files: [],
+        status: blocked ? 'needs maintainer approval' : (labels[0] ?? ''),
+      };
+    });
   const running = Number(argValue(args, '--running') ?? process.env.DOCKFLOW_RUNNING_AGENTS ?? 0);
   const cap = Number(argValue(args, '--cap') ?? process.env.DOCKFLOW_CAPACITY_CAP ?? 8);
   const owner = (argValue(args, '--owner') ?? 'both') as 'integrator' | 'coordinator' | 'both';
@@ -97,7 +121,7 @@ if (import.meta.main) {
   }
   const load = evaluateLoad(readLoadSample(), parseLoadThresholds());
   const plan = planCapacity({
-    rows: parseTodoRows(readFileSync(planFile, 'utf8')),
+    rows,
     running,
     cap,
     loadOk: load.ok,
@@ -112,7 +136,7 @@ if (import.meta.main) {
       `capacity: running ${plan.running}/${plan.effectiveCap} effective cap (cap ${plan.cap}, load ${plan.loadOk ? 'ok' : `overloaded: ${plan.loadReasons.join('; ')}`})`,
     );
     console.log(
-      `counts: TODO ${plan.counts.todo} = active ${plan.counts.active} + unclaimed P0 ${plan.counts.unclaimed} (integrator ${plan.counts.integrator} + coordinator ${plan.counts.coordinator}) + blocked/other ${plan.counts.todo - plan.counts.active - plan.counts.unclaimed}`,
+      `counts: open issues ${plan.counts.todo} = active ${plan.counts.active} + unclaimed P0 ${plan.counts.unclaimed} (integrator ${plan.counts.integrator} + coordinator ${plan.counts.coordinator}) + blocked/other ${plan.counts.todo - plan.counts.active - plan.counts.unclaimed}`,
     );
     for (const a of plan.assignments)
       console.log(`refill [${a.owner}] row ${a.row} ${a.title}\n  ${a.command}`);
