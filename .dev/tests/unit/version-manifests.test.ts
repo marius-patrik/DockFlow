@@ -58,7 +58,11 @@ describe('one version scheme across every manifest', () => {
 
   test('stamp discovers new packages/plugins/apps and rewrites every manifest + bun.lock', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
-    write(root, 'package.json', '{\n  "name": "dockflow",\n  "version": "0.1.9"\n}\n');
+    write(
+      root,
+      'package.json',
+      '{\n  "name": "dockflow",\n  "version": "0.1.9",\n  "workspaces": ["packages/newpkg", "plugins/newplugin"]\n}\n',
+    );
     write(root, 'packages/newpkg/package.json', '{"name":"@dockflow/newpkg","version":"0.0.1"}\n');
     write(
       root,
@@ -104,7 +108,11 @@ describe('one version scheme across every manifest', () => {
 
   test('stamp refuses a manifest without a version field, writing nothing', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
-    write(root, 'package.json', '{"name":"dockflow","version":"0.1.9"}\n');
+    write(
+      root,
+      'package.json',
+      '{"name":"dockflow","version":"0.1.9","workspaces":["packages/broken"]}\n',
+    );
     write(root, 'packages/broken/package.json', '{"name":"@dockflow/broken"}\n');
     expect(() => stampVersionManifests(root, '0.1.10')).toThrow(
       'no version field to stamp in packages/broken/package.json',
@@ -147,7 +155,11 @@ describe('one version scheme across every manifest', () => {
     expect(committed.version).toBe(manifestVersions(repoRoot)['package.json'] ?? null);
 
     const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
-    write(root, 'package.json', '{"name":"dockflow","version":"0.1.6115"}\n');
+    write(
+      root,
+      'package.json',
+      '{"name":"dockflow","version":"0.1.6115","workspaces":["packages/client"]}\n',
+    );
     write(
       root,
       'packages/client/package.json',
@@ -186,7 +198,11 @@ describe('one version scheme across every manifest', () => {
 
   test('stamp discovers apps package.json, packages Cargo.toml and any Tauri config', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
-    write(root, 'package.json', '{"name":"dockflow","version":"0.1.9"}\n');
+    write(
+      root,
+      'package.json',
+      '{"name":"dockflow","version":"0.1.9","workspaces":["packages/engine"]}\n',
+    );
     write(root, 'apps/web/package.json', '{"name":"@dockflow/web","version":"0.0.1"}\n');
     write(root, 'packages/engine/Cargo.toml', '[package]\nname = "engine"\nversion = "0.0.2"\n');
     write(root, 'apps/desktop/tauri.conf.json', '{"version":"0.0.3"}\n');
@@ -208,7 +224,11 @@ describe('one version scheme across every manifest', () => {
       '    "packages/client": {\n      "name": "@dockflow/client",\n      "version": "0.1.6115",\n    },\n' +
       `    "plugins/image": {\n      "name": "@dockflow/plugin-image",\n      "version": "${pluginVersion}",\n    },\n` +
       '  },\n}\n';
-    write(root, 'package.json', '{"name":"dockflow","version":"0.1.6115"}\n');
+    write(
+      root,
+      'package.json',
+      '{"name":"dockflow","version":"0.1.6115","workspaces":["packages/client","plugins/image"]}\n',
+    );
     write(
       root,
       'packages/client/package.json',
@@ -253,7 +273,7 @@ describe('one version scheme across every manifest', () => {
       '{\n  "workspaces": {\n    "packages/client": {\n      "name": "@dockflow/client",\n      "version": "0.1.6115",\n    },\n  },\n}\n',
     );
     expect(checkVersionManifests(root).problems).toEqual([
-      'bun.lock records 1 workspace versions for 2 workspace manifests (packages/*, plugins/*)',
+      'bun.lock records 1 workspace versions for 2 workspace manifests (root package.json workspaces)',
     ]);
     expect(() => stampVersionManifests(root, '0.1.6116')).toThrow(
       'bun.lock records 1 workspace versions for 2 workspace manifests',
@@ -265,5 +285,31 @@ describe('one version scheme across every manifest', () => {
     stampVersionManifests(root, '0.1.6116');
     expect(checkVersionManifests(root)).toMatchObject({ version: '0.1.6116', problems: [] });
     expect(manifestVersions(root)['plugins/image/package.json']).toBe('0.1.6116');
+  });
+});
+
+describe('version manifest workspace derivation', () => {
+  test('workspace membership comes from root workspaces, any parent directory', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
+    write(
+      root,
+      'package.json',
+      '{"name":"dockflow","version":"0.1.9","workspaces":["libs/tool"]}\n',
+    );
+    write(root, 'libs/tool/package.json', '{"name":"@dockflow/tool","version":"0.0.1"}\n');
+    write(
+      root,
+      'bun.lock',
+      '{\n  "workspaces": {\n    "libs/tool": {\n      "name": "@dockflow/tool",\n      "version": "0.0.1",\n    },\n  },\n}\n',
+    );
+    expect(versionManifests(root).map((manifest) => manifest.path)).toEqual([
+      'package.json',
+      'libs/tool/package.json',
+    ]);
+    stampVersionManifests(root, '0.1.6116');
+    expect(checkVersionManifests(root)).toMatchObject({ version: '0.1.6116', problems: [] });
+    expect(lockWorkspaceVersions(readFileSync(path.join(root, 'bun.lock'), 'utf8'))).toEqual([
+      { workspace: 'libs/tool', version: '0.1.6116' },
+    ]);
   });
 });

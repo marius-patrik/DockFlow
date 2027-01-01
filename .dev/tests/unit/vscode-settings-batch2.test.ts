@@ -110,7 +110,7 @@ describe('settings batch 2 contract', () => {
     'workbench.editor.showTabs',
     'git.autofetch',
     'git.autofetchPeriod',
-  ];
+  ] as const;
   test('schema field, default, theme-managed, workspace key', () => {
     const sections = schema.sections;
     const schemaKeys = new Set(sections.flatMap((s) => s.fields.map((f) => f.key)));

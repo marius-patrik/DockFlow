@@ -1,4 +1,7 @@
-export async function gh(args: string[], stdin?: string): Promise<{ code: number; out: string }> {
+export async function gh(
+  args: string[],
+  stdin?: string,
+): Promise<{ code: number; out: string; err: string }> {
   const proc = Bun.spawn(['gh', ...args], {
     stdin: stdin === undefined ? 'ignore' : 'pipe',
     stdout: 'pipe',
@@ -8,6 +11,10 @@ export async function gh(args: string[], stdin?: string): Promise<{ code: number
     proc.stdin.write(stdin);
     await proc.stdin.end();
   }
-  const [out, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-  return { code, out: out.trim() };
+  const [out, err, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  return { code, out: out.trim(), err: err.trim() };
 }
