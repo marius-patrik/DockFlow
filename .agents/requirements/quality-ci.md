@@ -64,9 +64,13 @@ numbers are measured, timestamped, and reconciled before quoting.
 - UI changes carry headless screenshots of the changed surfaces, <!-- req:quality-ci-0011 -->
   captured as the e2e test account; screenshot automation plans
   surfaces from the diff and names any omitted, on PRs (inline
-  comment) and on every direct `dev` landing push (step summary,
-  images under `dev-<short-sha>/` on the screenshots branch), so a
-  landed batch carries its visual evidence without a PR.
+  comment) and on every direct `dev` landing push (step summary),
+  so a landed batch carries its visual evidence without a PR.
+  Exactly one canonical screenshot per surface lives in the repo at
+  `.dev/screenshots/<surface-id>.png`, replaced in place by the
+  automation on the PR branch / `dev` and gated for exact naming
+  and completeness; there is no separate screenshots branch and no
+  per-PR/per-landing archive.
 
 ## Data and persistence <!-- req:quality-ci-0012 -->
 
