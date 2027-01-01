@@ -126,6 +126,35 @@ duplicate or malformed id, an unclassified line, or a stale index.
 - [Golden-task eval](golden-tasks.md) <!-- req:readme-0058 -->
 - [Golden eval runs](golden-eval-runs.md) <!-- req:readme-0059 -->
 
+## Reconstructability audit <!-- req:readme-0080 -->
+
+The requirements reconstruct the whole app exactly when every audit <!-- req:readme-0081 -->
+lane passes on the same head; a verdict from mixed heads, or from a
+subset of lanes, is not a verdict. The lanes and their gates are:
+corpus structure and enumerability
+(`.dev/scripts/requirements-rows.ts --check`), checkbox state against
+row text (`.dev/scripts/requirements-state.ts --check`), behaviour
+rather than implementation detail
+(`.dev/scripts/requirements-detail.ts --check`), code-to-requirements
+inventories for commands, settings, procedures and file types
+(`.dev/scripts/requirements-inventories.ts --check`), live work and
+former-plan coverage (`.dev/scripts/requirements-live-work.ts
+--check`), and panel coverage
+(`.dev/tests/unit/requirements-coverage.test.ts`). Counts in a verdict
+are measured by those gates at verdict time, never restated here as
+the record. A failing lane produces bound fix issues, one branch per
+fix; the audit verdict, its ranked gaps and its measured counts are
+recorded on the audit issue, and no fix merges without green
+exact-head checks and an owned verdict.
+
+- Every block in the corpus is one enumerable row with a stable identity, and the generated index matches the corpus exactly <!-- req:readme-0082 -->
+- Checkbox state matches row text in both directions, and rows state behaviour rather than implementation history <!-- req:readme-0083 -->
+- Every registered panel, command, setting, procedure and file type is enumerated in the requirements, derived from its registry rather than hand-listed <!-- req:readme-0084 -->
+- Advertised file formats equal openable file formats, both derived from the same registry <!-- req:readme-0085 -->
+- Every live issue carries exactly one live-work row naming its behaviour, acceptance and owning checklist, and every former plan maps to the requirements carrying its contract <!-- req:readme-0086 -->
+- Intent checks consult the requirements first: a requirement row for a command means wire it, and no requirement row means the command is dead <!-- req:readme-0087 -->
+- A reconstructability verdict names its head, its measured counts, its ranked gaps and its bound fix issues, and claims nothing beyond the lanes that ran on that head <!-- req:readme-0088 -->
+
 ## Complete index <!-- req:readme-0060 -->
 
 Every requirements file, grouped by family, generated from this <!-- req:readme-0061 -->
