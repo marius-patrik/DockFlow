@@ -35,6 +35,7 @@ in verify's docs shard); do not hand-edit between the markers.
 | [memory-hygiene](memory-hygiene.md) | Memory hygiene | Keep the written record one canonical, current, deduplicated source of truth. |
 | [orchestration](orchestration.md) | Orchestration | Decompose a confirmed task into bounded units and adapt the structure as results return. |
 | [performance](performance.md) | Performance | Performance is an architectural property, not a finishing step. |
+| [reconcile-issues](reconcile-issues.md) | Reconcile issues | Reconcile every issue in DockFlow and DarkFactory against reality: canonical status derived once, labels and project boards matching it, PR bindings real, fix issues in Todo, staleness, gaps and contradictions named with exact counts. |
 | [record-requests](record-requests.md) | Record requests | Requests are GitHub issues, not files. |
 | [review](review.md) | Review | Check a finished change against its owning issue's acceptance and give a verdict with reasons. |
 
