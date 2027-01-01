@@ -163,14 +163,14 @@ export function LocationSwitcher({ embedded = false }: { embedded?: boolean } = 
             size="sm"
             className={
               embedded
-                ? 'h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] max-w-40 gap-1.5 rounded-(--omnibar-chip-radius) px-1.5 font-normal'
-                : 'h-7 max-w-56 gap-1.5 px-2 font-normal'
+                ? 'h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] max-w-40 min-w-0 shrink gap-1.5 rounded-(--omnibar-chip-radius) px-1.5 font-normal'
+                : 'h-7 max-w-56 min-w-0 shrink gap-1.5 px-2 font-normal'
             }
           />
         }
       >
         {iconPosition === 'left' ? selectionIcon : null}
-        <span className="truncate">{currentLabel}</span>
+        <span className="min-w-0 truncate">{currentLabel}</span>
         {iconPosition === 'right' ? selectionIcon : null}
         {/* Chevron is decorative only — it never collapses anything. */}
         <ChevronsUpDown
