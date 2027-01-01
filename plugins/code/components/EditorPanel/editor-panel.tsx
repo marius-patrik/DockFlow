@@ -1,7 +1,7 @@
 import { UntitledCodeEditor } from './untitled-code-editor';
 
-/** Code panel: untitled buffer when no file tab is open. Legacy
- * `editor` panel id; the Document app hosts the same surface. */
-export function EditorPanel() {
-  return <UntitledCodeEditor panelId="editor" />;
+/** Code app panel (`code`; legacy saved layouts restore it as
+ * `editor`): untitled Monaco buffer when no file tab is open. */
+export function EditorPanel(props: { api?: { id: string } }) {
+  return <UntitledCodeEditor panelId={props.api?.id ?? 'code'} />;
 }

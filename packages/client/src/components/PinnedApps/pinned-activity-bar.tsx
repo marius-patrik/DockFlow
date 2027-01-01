@@ -74,7 +74,11 @@ export function PinnedActivityBar({
         paddingRight: side === 'right' ? `calc((${barWidth} - ${buttonSize}) / 2)` : 0,
       }}
     >
-      <ActivityBarOmnibar orientation="vertical" />
+      <ActivityBarOmnibar
+        orientation="vertical"
+        controlSize={buttonSize}
+        iconSize={compact ? 16 : 20}
+      />
       <div
         ref={(element) => {
           rail.ref.current = element;

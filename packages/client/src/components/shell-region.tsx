@@ -71,7 +71,7 @@ function SortableElement({
       data-shell-instance={instance.instanceId}
       data-shell-region={region}
       data-highlight-active={(editMode && selected) || undefined}
-      className={`relative flex min-w-0 ${
+      className={`relative flex max-w-full min-w-0 ${
         vertical ? 'w-full flex-col' : 'shrink-0 items-center overflow-visible'
       } ${instance.elementId === 'file-tree' ? 'min-h-0' : ''} ${
         editMode
@@ -93,13 +93,13 @@ function SortableElement({
           size="default"
           type="button"
           aria-label={`Drag ${def?.label ?? instance.elementId}`}
-          className="absolute -top-2.5 -start-1 z-30 flex h-5 cursor-grab items-center gap-0.5 rounded-full bg-primary pe-1.5 ps-0.5 text-micro font-medium whitespace-nowrap text-primary-foreground shadow-(--menu-shadow) active:cursor-grabbing"
+          className="absolute -top-2.5 -start-1 z-30 flex h-5 max-w-full cursor-grab items-center gap-0.5 overflow-hidden rounded-full bg-primary pe-1.5 ps-0.5 text-micro font-medium whitespace-nowrap text-primary-foreground shadow-(--menu-shadow) active:cursor-grabbing"
           {...attributes}
           {...listeners}
           onClick={(event) => event.stopPropagation()}
         >
-          <GripVertical className="size-3" />
-          {def?.label ?? instance.elementId}
+          <GripVertical className="size-3 shrink-0" />
+          <span className="min-w-0 truncate">{def?.label ?? instance.elementId}</span>
         </Button>
       ) : null}
       {editMode ? (
@@ -138,7 +138,7 @@ function SortableElement({
           Children keep their natural size unless they opt into
           w-full/flex-1 themselves. */}
       <div
-        className={`flex min-w-0 ${vertical ? 'flex-1' : 'flex-[1_1_auto]'} ${
+        className={`flex max-w-full min-w-0 ${vertical ? 'flex-1' : 'flex-[1_1_auto]'} ${
           vertical
             ? // Collapsed rail: centre fixed-width children (the 24/28/32px
               // sidebar toggle) in the 32px column instead of left-aligning
@@ -204,7 +204,7 @@ export function ShellRegion({
             }
           : undefined
       }
-      className={`relative flex min-w-0 outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 ${
+      className={`relative flex max-w-full min-w-0 outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 ${
         vertical ? 'min-h-0 flex-1 flex-col gap-1' : 'items-center'
       } ${editMode && isOver ? 'bg-primary/5' : ''} ${className}`}
     >

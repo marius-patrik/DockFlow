@@ -11,7 +11,7 @@ import type { ImageOutputs } from '../image-host/image-host-types';
 type Doc = ImageOutputs['get'];
 type LutFormat = 'cube' | '3dl' | 'look' | 'icc';
 type PathsFormat = 'ai' | 'eps';
-const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
+const inputCls = 'rounded-(--input-radius) border bg-transparent px-1 py-0.5 text-xs';
 const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
 
 function download(name: string, base64: string) {

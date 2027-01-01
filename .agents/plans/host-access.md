@@ -31,7 +31,7 @@ Host access is the permission to touch the machine Dockflow runs on.
 
 ## Administration
 
-- The machine owner (Assistant-bridge rule: `ASSISTANT_BRIDGE_EMAIL`, else
+- The machine owner (`DOCKFLOW_OWNER_EMAIL`, else
   first registered user) manages the flag in Settings → Host access
   (`admin.users`, `admin.setHostAccess`, owner-only server-side).
 - The owner account itself is granted in the database; the toggle

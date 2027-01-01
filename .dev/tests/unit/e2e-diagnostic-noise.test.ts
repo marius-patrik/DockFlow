@@ -38,7 +38,7 @@ describe('e2e diagnostic noise', () => {
       const guard = [...context.matchAll(/if \(!(\w+)\)/g)].at(-1)?.[1];
       return guard ? [guard] : [];
     });
-    expect([...new Set(guards)].sort()).toEqual(['opened', 'signedIn']);
-    expect(guards).toHaveLength(4);
+    expect([...new Set(guards)].sort()).toEqual(['opened', 'panelOpened', 'signedIn']);
+    expect(guards).toHaveLength(5);
   });
 });

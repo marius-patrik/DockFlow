@@ -1,8 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { parseYaml } from '@/lib/parse-yaml';
 import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
 import { resolveChevronAction } from '@/lib/shell-sidebar/resolve-chevron-action';
+import {
+  EMPTY_PROFILE_STATE,
+  expandedProfileStack,
+  resolveStack,
+  SCHEMA_DEFAULTS,
+} from '@/lib/theme-stack';
 
 /**
  * Dockflow layout (2026-12-29 00:52): titlebar menubar, repo
@@ -39,17 +43,24 @@ describe('default Dockflow layout', () => {
   });
 
   test('Dockflow profile: inset bars, sidebar collapsed hidden, items icon left', () => {
-    const doc = parseYaml<{ settings: Record<string, unknown> }>(
-      readFileSync('.data/resourcepacks/dockflow/profiles/layout.yaml', 'utf8'),
-    );
-    expect(doc.settings['appearance.titlebarPlacement']).toBe('inset');
-    expect(doc.settings['appearance.statusbarPlacement']).toBe('inset');
-    expect(doc.settings['appearance.sidebarPosition']).toBe('right');
-    expect(doc.settings['appearance.sidebarCollapsed']).toBe(false);
-    expect(doc.settings['appearance.sidebarCollapseMode']).toBe('hidden');
-    expect(doc.settings['general.locationSwitcherIconPosition']).toBe('left');
-    expect(doc.settings['appearance.tabBarVisibility']).toBe('auto-hide-empty');
-    expect(doc.settings['appearance.toolbarVisible']).toBe(true);
+    // The Dockflow profile is the defaults: its layers carry only the
+    // non-schema extras, so these values resolve from the schema
+    // defaults under the resolved stack, not from restated layer data.
+    const resolved = {
+      ...SCHEMA_DEFAULTS,
+      ...resolveStack({
+        ...EMPTY_PROFILE_STATE,
+        stack: expandedProfileStack(EMPTY_PROFILE_STATE, 'dockflow'),
+      }),
+    };
+    expect(resolved['appearance.titlebarPlacement']).toBe('inset');
+    expect(resolved['appearance.statusbarPlacement']).toBe('inset');
+    expect(resolved['appearance.sidebarPosition']).toBe('right');
+    expect(resolved['appearance.sidebarCollapsed']).toBe(false);
+    expect(resolved['appearance.sidebarCollapseMode']).toBe('hidden');
+    expect(resolved['general.locationSwitcherIconPosition']).toBe('left');
+    expect(resolved['appearance.tabBarVisibility']).toBe('auto-hide-empty');
+    expect(resolved['appearance.toolbarVisible']).toBe(true);
   });
 
   test('chevrons resolve decorative through the action resolver', () => {

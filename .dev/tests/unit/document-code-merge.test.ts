@@ -1,33 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { migratePinnedPanels } from '../../../packages/client/src/lib/migrate-pinned-panels';
-import { resolveDocumentAppMode } from '../../../plugins/document/functions/document';
-
-describe('resolveDocumentAppMode', () => {
-  test('legacy Code panel restores in code mode', () => {
-    expect(resolveDocumentAppMode('editor', 'rich')).toBe('code');
-    expect(resolveDocumentAppMode('editor', null)).toBe('code');
-  });
-
-  test('Document always opens rich; persisted code never sticks', () => {
-    expect(resolveDocumentAppMode('document', 'code')).toBe('rich');
-    expect(resolveDocumentAppMode('document', 'rich')).toBe('rich');
-  });
-
-  test('junk resolves to rich', () => {
-    expect(resolveDocumentAppMode('document', undefined)).toBe('rich');
-    expect(resolveDocumentAppMode(null, 'CODE')).toBe('rich');
-    expect(resolveDocumentAppMode(undefined, 42)).toBe('rich');
-  });
-});
 
 describe('migratePinnedPanels', () => {
-  test('editor becomes document, deduped, order preserved', () => {
-    expect(migratePinnedPanels(['files', 'editor', 'flow', 'document'])).toEqual([
+  test('editor becomes code, deduped, order preserved', () => {
+    expect(migratePinnedPanels(['files', 'editor', 'flow', 'code'])).toEqual([
       'files',
-      'document',
+      'code',
       'flow',
     ]);
-    expect(migratePinnedPanels(['document', 'editor'])).toEqual(['document']);
+    expect(migratePinnedPanels(['code', 'editor'])).toEqual(['code']);
+    expect(migratePinnedPanels(['document', 'editor'])).toEqual(['document', 'code']);
   });
 
   test('junk entries drop, non-arrays empty', () => {

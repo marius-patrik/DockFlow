@@ -1,26 +1,9 @@
-import {
-  isShellRegionHidden,
-  SHELL_REGION_VISIBILITY_KEYS,
-  type ShellLayoutConfig,
-} from '@/lib/shell-layout';
-import { updateSettingsValues } from '@/lib/update-settings-values';
-import { useAppStore } from '@/store/app-store';
+/** Strangler shim: canonical implementation lives in
+ * @dockflow/lib/apply-shell-layout. This must stay a re-export, never
+ * a copy: each copy held its own persist debounce timer, so a layout
+ * edit through one copy and a profile/settings apply through the
+ * other could persist a stale captured config over the live layout
+ * (layout changing on its own). */
+import '../store/register-shell-host';
 
-let persistTimer: ReturnType<typeof setTimeout> | null = null;
-
-/** Apply a layout change live; persist (debounced) into the settings
- * record, keeping the Settings → Layout visibility switches in sync. */
-export function applyShellLayout(config: ShellLayoutConfig, persist = true) {
-  useAppStore.getState().setShellLayout(config, true);
-  if (!persist) return;
-  if (persistTimer) clearTimeout(persistTimer);
-  persistTimer = setTimeout(() => {
-    const visibility = Object.fromEntries(
-      Object.entries(SHELL_REGION_VISIBILITY_KEYS).map(([id, key]) => [
-        key,
-        !isShellRegionHidden(config, id),
-      ]),
-    );
-    updateSettingsValues({ 'general.shellLayout': config, ...visibility });
-  }, 400);
-}
+export { applyShellLayout } from '@dockflow/lib/apply-shell-layout';

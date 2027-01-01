@@ -28,6 +28,14 @@ export function evaluateProfileGeometry(
   // Regions present but unmeasured is still a failure.
   if (input.regions.length > 0 && !kinds.has('region-inset') && !kinds.has('sibling-gap'))
     problems.push('no shell junction spacing measurement (region inset or sibling gap)');
+  // The shell frame must fill the viewport exactly; a reserved root
+  // scrollbar gutter once put 10px on the right edge alone while
+  // every interior junction stayed exact (issue #1824). Absence is
+  // a failure, not a skip: without the root rect the window edges
+  // went unmeasured.
+  if (!input.shellRoot) problems.push('shell root not collected');
+  else if (!kinds.has('shell-inset'))
+    problems.push('shell root present but no shell-inset measurement');
   if (!input.mainCard) problems.push('main card not collected');
   else if (!kinds.has('main-inset'))
     problems.push('main card present but no main-inset measurement');

@@ -1,6 +1,6 @@
 # ADR-0013: Assistant bridge via file mailbox
 
-- Status: Accepted 2026-12-27
+- Status: Superseded by ADR-0040 (2026-12-31)
 - Date: 2026-12-27 (backfilled from AGENTS.md/README/git history)
 
 ## Context

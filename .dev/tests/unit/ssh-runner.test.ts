@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { SshBootstrapPlan } from '../../../plugins/remote/functions/remote-servers/ssh-login/build-ssh-bootstrap-plan';
+import { createTauriSshRunner as createSplitTauriSshRunner } from '../../../plugins/remote/functions/remote-servers/ssh-login/create-tauri-ssh-runner';
 import {
   forgetKnownHostKey,
   knownHostKeyFingerprint,
@@ -151,6 +152,27 @@ describe('ssh runner helpers', () => {
       argv: ['ssh', '-N', 'u@box'],
       localForwardPort: 15173,
     });
+  });
+
+  test('tauri runner signs challenges locally, signature only', async () => {
+    const calls: [string, Record<string, unknown>][] = [];
+    const signature = '-----BEGIN SSH SIGNATURE-----\nU1NIU0lH\n-----END SSH SIGNATURE-----';
+    const runner = createTauriSshRunner(async (command, args) => {
+      calls.push([command, args]);
+      return { signature };
+    });
+    expect(await runner.signChallenge('chal-123', '~/.ssh/work')).toBe(signature);
+    expect(await runner.signChallenge('chal-123', null)).toBe(signature);
+    expect(calls).toEqual([
+      ['ssh_sign_challenge', { challenge: 'chal-123', identityFile: '~/.ssh/work' }],
+      ['ssh_sign_challenge', { challenge: 'chal-123', identityFile: null }],
+    ]);
+    const broken = createTauriSshRunner(async () => ({ signature: 'not-a-signature' }));
+    await expect(broken.signChallenge('chal-123', null)).rejects.toThrow('returned no signature');
+    // The split runner unit (default-ssh-runner) carries the same
+    // signChallenge contract as the canonical ssh-runner module.
+    const split = createSplitTauriSshRunner(async () => ({ signature }));
+    expect(await split.signChallenge('chal-123', null)).toBe(signature);
   });
 
   test('tunnel start failure carries the run result for classification', async () => {

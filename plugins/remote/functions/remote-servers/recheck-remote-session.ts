@@ -12,7 +12,8 @@ import { remoteSessionState } from './remote-session-state';
 export async function recheckRemoteSession(): Promise<RemoteSessionState> {
   if (remoteSessionState.state.status !== 'needs-auth' || !remoteSessionState.lastSwitch)
     return remoteSessionState.state;
-  const { entry, effective, deps, verifiedUsername, version } = remoteSessionState.lastSwitch;
+  const { entry, effective, deps, verifiedUsername, challengeIdentity, version } =
+    remoteSessionState.lastSwitch;
   let user: RemoteSessionUser | null;
   try {
     user = await (deps.fetchSession ?? defaultFetchSession)(effective);
@@ -32,6 +33,7 @@ export async function recheckRemoteSession(): Promise<RemoteSessionState> {
     userId: user.userId,
     username: user.username,
     verifiedUsername,
+    challengeIdentity,
     version,
   });
 }

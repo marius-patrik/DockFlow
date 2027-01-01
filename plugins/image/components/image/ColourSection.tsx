@@ -24,7 +24,7 @@ const hexToRgb = (hex: string): [number, number, number] => {
   const n = Number.parseInt(hex.replace('#', '').slice(0, 6), 16);
   return Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [0, 0, 0];
 };
-const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
+const inputCls = 'rounded-(--input-radius) border bg-transparent px-1 py-0.5 text-xs';
 const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
 
 /** Slice 29 panel section: colour management & ICC verification

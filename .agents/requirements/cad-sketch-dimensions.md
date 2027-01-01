@@ -25,14 +25,22 @@ angle, point-line). Pure engine shared by panel, server and agents.
 - **Auto-dimension**: generate driving dimensions + fix/horizontal/ <!-- req:cad-sketch-dimensions-0009 -->
   vertical constraints that fully constrain a sketch (lengths,
   radius/diameter, centre/endpoint distances), skipping anything
-  already constrained; generated set is solver-ready.
+  already constrained; generated set is solver-ready. Idempotent:
+  applying it to its own output generates nothing, and the
+  already-constrained lookup is indexed, so a sketch grown to
+  hundreds of entities / thousands of constraints stays interactive.
 - **Constraint glyphs**: glyph catalogue (symbol per constraint kind) <!-- req:cad-sketch-dimensions-0010 -->
   + placement at constrained geometry with hover-highlight entity <!-- req:cad-sketch-dimensions-0011 -->
   indexes. <!-- req:cad-sketch-dimensions-0012 -->
 - **Inference**: infer coincident / horizontal / vertical / parallel / <!-- req:cad-sketch-dimensions-0013 -->
   perpendicular / equal / concentric / midpoint / tangent candidates
   from geometry within tolerance, each with confidence + reason;
-  never auto-applied silently — panel applies on click.
+  never auto-applied silently — panel applies on click. Transitive
+  relations (coincident, parallel, equal, concentric) are emitted as
+  a spanning forest seeded with existing constraints, perpendicular
+  once per pair of parallel classes: the complete graph over
+  pattern/offset copies is quadratic and carries no more constraint
+  than the forest.
 - **Show dimensions toggle** per sketch (`showDimensions`, default <!-- req:cad-sketch-dimensions-0014 -->
   shown) + panel dimension list with value edit (expression or number)
   that writes the constraint back through `onChange`.
@@ -67,6 +75,9 @@ inputs; entity/constraint input shared with cad-input.
 precision, dimension list (formatted value, driven marker, radius/
 diameter toggle, expression edit + apply), Auto-dimension and
 Infer constraints buttons (inferred applied on click), glyph readout.
-EN/CS/SK `cadSketch.dim.*` strings.
+EN/CS/SK `cadSketch.dim.*` strings. Dimension and constraint lists
+render bounded (first 200 rows, total named, explicit show-all) so
+a sketch with thousands of constraints does not crash the renderer;
+health/dimension/glyph derivations are memoized per sketch change.
 
 No new dependencies, no profile special cases. <!-- req:cad-sketch-dimensions-0022 -->

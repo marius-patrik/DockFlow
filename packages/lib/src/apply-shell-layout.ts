@@ -15,6 +15,12 @@ export function applyShellLayout(config: ShellLayoutConfig, persist = true) {
   if (!persist) return;
   if (persistTimer) clearTimeout(persistTimer);
   persistTimer = setTimeout(() => {
+    // A newer layout (profile/settings apply, another edit) replaced
+    // this config while the debounce ran: persisting the captured
+    // config would roll the live layout back on its own. The newer
+    // layout's own persist path owns saving it.
+    const live = getShellHost().shellLayoutState()?.config;
+    if (live && live !== config) return;
     const visibility = Object.fromEntries(
       Object.entries(SHELL_REGION_VISIBILITY_KEYS).map(([id, key]) => [
         key,

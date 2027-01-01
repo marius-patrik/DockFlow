@@ -1,11 +1,9 @@
-import { recordClosedEditor } from './panels-record-closed-editor';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { requestClosePanelById } from './request-close-panel-by-id';
 import { api } from './set-api';
-import { syncStore } from './sync-store';
 
 export function closeActivePanel() {
   const active = api?.activePanel;
   if (!active) return;
-  recordClosedEditor(active);
-  active.api.close();
-  syncStore();
+  fireAndForget('close active panel', requestClosePanelById(active.id));
 }

@@ -12,7 +12,13 @@ import { useOmnibarMode } from '@/lib/use-omnibar-mode';
 import { OmnibarBar } from './Omnibar-omnibar-bar';
 import { usePaletteBinding } from './Omnibar-use-palette-binding';
 
-export function ActivityBarOmnibarField({ inSidebar = false }: { inSidebar?: boolean }) {
+export function ActivityBarOmnibarField({
+  inSidebar = false,
+  controlSize,
+}: {
+  inSidebar?: boolean;
+  controlSize?: string | undefined;
+}) {
   const { t } = useTranslation();
   const binding = usePaletteBinding();
   const { state } = useSidebar();
@@ -36,5 +42,5 @@ export function ActivityBarOmnibarField({ inSidebar = false }: { inSidebar?: boo
       </SidebarMenu>
     );
   }
-  return <OmnibarBar variant="activity-bar" />;
+  return <OmnibarBar variant="activity-bar" controlSize={controlSize} />;
 }

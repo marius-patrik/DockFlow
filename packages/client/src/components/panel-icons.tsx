@@ -5,10 +5,12 @@ import {
   CircleAlert,
   CircuitBoard,
   Clapperboard,
+  Code2,
   Compass,
   Database,
   FilePenLine,
   FileText,
+  FolderGit2,
   FolderTree,
   GitBranch,
   Image,
@@ -40,6 +42,15 @@ import { lazyAnimatedIcon } from './lazy-animated-icon';
  * (animated/static/codicons), per-panel mapping overrides, custom uploaded SVGs,
  * colour mode/tint, size and stroke. Consumers keep using PANEL_ICONS[id]
  * as a component; resolution happens inside.
+ *
+ * This registry is also the canonical home of the general repository
+ * glyph: `folder-git` (lucide FolderGit2). The repository panel
+ * default and the sidebar Repository view point here (RepoIcon
+ * renders the same glyph across the plugin boundary),
+ * so pack/mapping/colour/`--icon-size` adjustability governs them
+ * uniformly. The `github` brand glyph stays registered for
+ * specifically-GitHub surfaces (GitHub rows, accounts, connect) and
+ * for users who map a panel to it explicitly.
  */
 export type AnimatedIcon = ComponentType<IconProps>;
 
@@ -61,6 +72,11 @@ function GithubStatic({ size, className, style }: IconProps) {
   );
 }
 
+// One glyph per icon name: the animated lookup name is the icon's own
+// name, never another icon's. Names with no lucide-animated equivalent
+// (presentation, table, circuit-board, music, clapperboard, ...) are
+// absent from the animated set, so lazyAnimatedIcon keeps their own
+// static glyph instead of borrowing a neighbour's animated one.
 const ANIMATED: Record<string, AnimatedIcon> = {
   box: lazyAnimatedIcon('Box', Box, 'Box'),
   compass: lazyAnimatedIcon('Compass', Compass, 'Compass'),
@@ -68,6 +84,9 @@ const ANIMATED: Record<string, AnimatedIcon> = {
   'file-pen-line': lazyAnimatedIcon('FilePenLine', FilePenLine, 'FilePenLine'),
   'file-text': lazyAnimatedIcon('FileText', FileText, 'FileText'),
   'folder-tree': lazyAnimatedIcon('FolderTree', FolderTree, 'FolderTree'),
+  // lucide-animated has no FolderGit glyph: the static form renders in
+  // every pack (lazyAnimatedIcon falls back when the name is absent).
+  'folder-git': lazyAnimatedIcon('FolderGit', FolderGit2, 'FolderGit'),
   'git-branch': lazyAnimatedIcon('GitBranch', GitBranch, 'GitBranch'),
   github: lazyAnimatedIcon('Github', GithubStatic, 'Github'),
   key: lazyAnimatedIcon('Key', KeyRound, 'Key'),
@@ -76,14 +95,15 @@ const ANIMATED: Record<string, AnimatedIcon> = {
   'layout-dashboard': lazyAnimatedIcon('LayoutDashboard', LayoutDashboard, 'LayoutDashboard'),
   terminal: lazyAnimatedIcon('Terminal', Terminal, 'Terminal'),
   workflow: lazyAnimatedIcon('Workflow', Workflow, 'Workflow'),
-  presentation: lazyAnimatedIcon('Workflow', Presentation, 'Presentation'),
-  table: lazyAnimatedIcon('Workflow', Table2, 'Table'),
+  presentation: lazyAnimatedIcon('Presentation', Presentation, 'Presentation'),
+  table: lazyAnimatedIcon('Table', Table2, 'Table'),
   image: ImagePanelIcon,
   'pen-tool': lazyAnimatedIcon('PenTool', PenTool, 'PenTool'),
-  'circuit-board': lazyAnimatedIcon('Workflow', CircuitBoard, 'CircuitBoard'),
-  music: lazyAnimatedIcon('Workflow', Music2, 'Music'),
-  clapperboard: lazyAnimatedIcon('Workflow', Clapperboard, 'Clapperboard'),
+  'circuit-board': lazyAnimatedIcon('CircuitBoard', CircuitBoard, 'CircuitBoard'),
+  music: lazyAnimatedIcon('Music', Music2, 'Music'),
+  clapperboard: lazyAnimatedIcon('Clapperboard', Clapperboard, 'Clapperboard'),
   'circle-alert': lazyAnimatedIcon('CircleAlert', CircleAlert, 'CircleAlert'),
+  code: lazyAnimatedIcon('Code2', Code2, 'Code2'),
 };
 
 const STATIC: Record<string, ComponentType<IconProps>> = {
@@ -93,6 +113,7 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
   'file-pen-line': FilePenLine,
   'file-text': FileText,
   'folder-tree': FolderTree,
+  'folder-git': FolderGit2,
   'git-branch': GitBranch,
   github: GithubStatic,
   key: KeyRound,
@@ -109,20 +130,22 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
   music: Music2,
   clapperboard: Clapperboard,
   'circle-alert': CircleAlert,
+  code: Code2,
 };
 
 export const PANEL_ICON_NAMES = Object.keys(ANIMATED);
 
-const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
+export const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   files: 'folder-tree',
   git: 'git-branch',
-  github: 'github',
+  github: 'folder-git',
   flow: 'workflow',
   data: 'database',
   agent: 'message-square',
   browser: 'compass',
   keychain: 'key',
   document: 'file-text',
+  code: 'code',
   illustrator: 'pen-tool',
   slide: 'presentation',
   sheet: 'table',
@@ -234,6 +257,9 @@ function KeychainPanelIcon(props: IconProps) {
 function DocumentPanelIcon(props: IconProps) {
   return <PanelIconWithTheme panelId="document" {...props} />;
 }
+function CodePanelIcon(props: IconProps) {
+  return <PanelIconWithTheme panelId="code" {...props} />;
+}
 function IllustratorPanelIcon(props: IconProps) {
   return <PanelIconWithTheme panelId="illustrator" {...props} />;
 }
@@ -284,6 +310,7 @@ export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = {
   browser: BrowserPanelIcon,
   keychain: KeychainPanelIcon,
   document: DocumentPanelIcon,
+  code: CodePanelIcon,
   illustrator: IllustratorPanelIcon,
   slide: SlidePanelIcon,
   sheet: SheetPanelIcon,

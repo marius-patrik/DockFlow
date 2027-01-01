@@ -12,6 +12,8 @@ import { Tip } from '@dockflow/lib/components/Tip';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
+import { isBinaryFileName } from '@dockflow/lib/is-binary-file-name';
+import { hideDiffOriginalScrollbar } from '@dockflow/lib/scroll/hide-diff-original-scrollbar';
 import { useSetting } from '@dockflow/lib/settings';
 import { getGitHost } from '../git-host/get-git-host';
 import { HunkReview } from '../source-control/HunkReview';
@@ -57,6 +59,10 @@ export function DiffView({
   });
   const trpc = host.useGitApi();
   const isImage = /\.(png|jpe?g|gif|webp|bmp|avif|svg|ico)$/i.test(selected.path);
+  // Binary contents have no text diff; files.read/git show can only
+  // refuse them (400 per selected binary file).
+  const isBinary = isBinaryFileName(selected.path);
+  const textSide = view === 'side' && !isBinary;
   const imageBefore = useQuery({
     ...trpc.git.imageAt.queryOptions({ path: selected.path, ref: 'HEAD' }),
     enabled: isImage,
@@ -78,17 +84,17 @@ export function DiffView({
   );
   const original = useQuery({
     ...trpc.git.show.queryOptions({ path: selected.path, ref: 'HEAD' }),
-    enabled: view === 'side',
+    enabled: textSide,
     retry: false,
   });
   const modifiedStaged = useQuery({
     ...trpc.git.show.queryOptions({ path: selected.path, ref: 'index' }),
-    enabled: view === 'side' && selected.staged,
+    enabled: textSide && selected.staged,
     retry: false,
   });
   const modifiedWorking = useQuery({
     ...trpc.files.read.queryOptions({ path: selected.path }),
-    enabled: view === 'side' && !selected.staged,
+    enabled: textSide && !selected.staged,
     retry: false,
   });
 
@@ -143,6 +149,16 @@ export function DiffView({
           )}
         </div>
       </ScrollArea>
+    );
+  }
+
+  if (isBinary) {
+    return (
+      <PanelEmpty
+        kind="no-results"
+        title="Binary file"
+        description="This change has no text diff to show."
+      />
     );
   }
 
@@ -239,6 +255,7 @@ export function DiffView({
       language={languageFor(selected.path)}
       theme={monacoTheme}
       options={monacoOptions}
+      onMount={hideDiffOriginalScrollbar}
     />
   );
 }

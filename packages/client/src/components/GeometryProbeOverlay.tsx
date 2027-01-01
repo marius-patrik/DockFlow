@@ -73,6 +73,7 @@ function collectProbeInput(dockOffset: number): ProbeInput {
       elements,
     });
   }
+  const shellRoot = document.querySelector('[data-window-backdrop]');
   const mainCard = document.querySelector('.dockflow-main-card');
   const pinnedEl = document.querySelector('[data-pinned-surface]');
   const pinnedKind = pinnedEl?.getAttribute('data-pinned-surface') ?? '';
@@ -97,6 +98,7 @@ function collectProbeInput(dockOffset: number): ProbeInput {
     mainGap,
     viewport: { width: window.innerWidth, height: window.innerHeight },
     regions,
+    shellRoot: shellRoot ? toRect('shell', 'Shell', shellRoot) : undefined,
     mainCard: mainCard ? toRect('main', 'Main card', mainCard) : undefined,
     pinned,
     dockOffset,

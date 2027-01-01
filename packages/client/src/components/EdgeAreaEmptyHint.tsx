@@ -57,6 +57,7 @@ export function EdgeAreaEmptyHint({
     <div
       className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-2 overflow-hidden px-4 text-center"
       style={style}
+      data-edge-empty-hint={nameKey}
     >
       <p className="max-w-xs text-sm text-muted-foreground">
         {t(variant === 'add-tab' ? 'edgeArea.emptyAdd' : 'edgeArea.emptyDrag', { name })}

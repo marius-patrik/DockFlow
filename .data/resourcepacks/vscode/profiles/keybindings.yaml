@@ -225,6 +225,10 @@ settings:
     editor.action.transposeLetters: mod+t
     editor.action.gotoLine: mod+g
     editor.action.quickOutline: mod+shift+o
+    editor.action.diffReview.next: f7
+    editor.action.diffReview.prev: shift+f7
+    editor.action.accessibleView: alt+f2
+    workbench.action.pinEditor: mod+k shift+enter
   keybindings.whenClauses:
     editor.action.insertLineAfter: editorTextFocus
     actions.find: editorTextFocus
@@ -296,8 +300,8 @@ settings:
     cursorColumnSelectRight: editorTextFocus
     editor.action.inPlaceReplace.up: editorTextFocus
     editor.action.inPlaceReplace.down: editorTextFocus
-    editor.action.wordHighlight.next: editorTextFocus
-    editor.action.wordHighlight.prev: editorTextFocus
+    editor.action.wordHighlight.next: editorTextFocus && !isInDiffEditor
+    editor.action.wordHighlight.prev: editorTextFocus && !isInDiffEditor
     editor.action.clipboardCopyAction: editorTextFocus
     editor.action.clipboardCutAction: editorTextFocus
     editor.action.clipboardPasteAction: editorTextFocus
@@ -335,3 +339,6 @@ settings:
     editor.action.transposeLetters: editorTextFocus
     editor.action.gotoLine: editorTextFocus
     editor.action.quickOutline: editorTextFocus
+    editor.action.diffReview.next: editorTextFocus && isInDiffEditor
+    editor.action.diffReview.prev: editorTextFocus && isInDiffEditor
+    editor.action.accessibleView: editorTextFocus

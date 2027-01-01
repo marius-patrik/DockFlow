@@ -184,7 +184,7 @@ export function ToolbarRow({
     <div
       ref={setContainer}
       data-global-toolbar
-      className={`relative flex min-w-0 shrink items-center gap-0.5 ${
+      className={`relative flex max-w-full min-w-0 shrink items-center gap-0.5 ${
         region === 'sidebar' ? 'flex-wrap' : 'overflow-hidden'
       }`}
       style={

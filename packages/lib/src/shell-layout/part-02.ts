@@ -42,7 +42,10 @@ export function parseInstance(
     instanceId,
     elementId,
     flexGrow: num(raw.flexGrow, def.defaultFlexGrow ?? 0),
-    flexShrink: num(raw.flexShrink, def.defaultFlexShrink ?? 1),
+    // Canonically non-truncating elements (defaultFlexShrink: 0) stay
+    // non-shrinking even in stored layouts saved before the declaration
+    // existed, whose instances still carry flexShrink: 1 (#1853).
+    flexShrink: def.defaultFlexShrink === 0 ? 0 : num(raw.flexShrink, def.defaultFlexShrink ?? 1),
     flexBasis: typeof raw.flexBasis === 'string' && raw.flexBasis ? raw.flexBasis : 'auto',
     align:
       raw.align === 'start' ||

@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Music2 } from 'lucide-react';
 import {
+  type ComponentType,
   lazy,
   type ReactNode,
   Suspense,
@@ -27,13 +28,13 @@ import {
   Clock,
   FolderTree,
   GitBranch,
-  Github,
   GripVertical,
   List,
   Search,
   X,
 } from '@/components/AnimatedIcon';
 import { PanelError } from '@/components/PanelStates';
+import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -58,6 +59,7 @@ import '@/store/register-code-host';
 import { requestLineReveal, scanSymbols } from '@dockflow/plugin-code/functions/outline';
 import { useSession } from '@/lib/auth-client';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { isBinaryFileName } from '@/lib/is-binary-file-name';
 import { useKeyCommand } from '@/lib/keybindings';
 import { closePanelById, openPanel } from '@/lib/layout';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
@@ -117,13 +119,13 @@ type SidebarView = {
   id: SidebarSectionView;
   labelKey: string;
   label: string;
-  icon: typeof FolderTree | typeof Music2;
+  icon: ComponentType<{ className?: string }>;
 };
 
 const VIEWS: [SidebarView, ...SidebarView[]] = [
   { id: 'files', labelKey: 'files', label: 'Explorer', icon: FolderTree },
   { id: 'source-control', labelKey: 'sourceControl', label: 'Source Control', icon: GitBranch },
-  { id: 'github', labelKey: 'github', label: 'Repository', icon: Github },
+  { id: 'github', labelKey: 'github', label: 'Repository', icon: PANEL_ICONS.github },
   { id: 'outline', labelKey: 'outline', label: 'Outline', icon: List },
   { id: 'search', labelKey: 'workspaceSearch', label: 'Search', icon: Search },
   { id: 'music', labelKey: 'music.title', label: 'Music', icon: Music2 },
@@ -321,7 +323,7 @@ export function SidebarSection() {
                 data-sidebar-section-header=""
                 className="flex h-(--sidebar-header-height,1.5rem) w-full min-w-0 shrink-0 items-center gap-1.5 rounded-md px-2 text-start text-(length:--sidebar-header-font-size,0.75rem) font-(--sidebar-header-font-weight,500) tracking-(--sidebar-header-letter-spacing,normal) [text-transform:var(--sidebar-header-transform,none)] text-sidebar-foreground/70 outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:ring-(length:--ring-width) focus-visible:ring-sidebar-ring data-popup-open:bg-accent data-popup-open:text-accent-foreground group-data-[collapsible=icon]:hidden"
               >
-                <ActiveIcon className="size-3.5 shrink-0" />
+                <ActiveIcon className="size-(--icon-size-sm) shrink-0" />
                 <span className="min-w-0 truncate">
                   {t(active.labelKey, { defaultValue: active.label })}
                 </span>
@@ -345,7 +347,7 @@ export function SidebarSection() {
                   aria-checked={isActive}
                   onClick={() => selectView(entry.id)}
                 >
-                  <Icon className="size-4" />
+                  <Icon className="size-(--icon-size)" />
                   <span className="flex-1">{t(entry.labelKey, { defaultValue: entry.label })}</span>
                   {isActive ? <Check className="size-4" /> : null}
                 </DropdownMenuItem>
@@ -362,7 +364,7 @@ export function SidebarSection() {
       >
         {duplicatedInTab ? (
           <div className="flex flex-col items-start gap-1 px-2 py-2 text-xs text-muted-foreground">
-            <ActiveIcon className="size-4" />
+            <ActiveIcon className="size-(--icon-size)" />
             <p>
               {t(active.labelKey, { defaultValue: active.label })} is open in the active tab. Switch
               the sidebar view above to use this space for something else.
@@ -730,9 +732,8 @@ function OutlineView() {
 
   // Binary documents have no text outline (files.read would return
   // garbage); text/code/markdown files scan fine.
-  const isBinary = /\.(pdf|docx?|xlsx?|pptx?|odt|png|jpe?g|gif|webp|zip|gz)$/i.test(
-    activeFile ?? '',
-  );
+  const isBinary =
+    isBinaryFileName(activeFile ?? '') || /\.(pdf|docx?|xlsx?|pptx?|odt)$/i.test(activeFile ?? '');
   const file = useQuery({
     ...trpc.files.read.queryOptions({ path: activeFile ?? '' }),
     enabled: Boolean(session) && Boolean(activeFile) && !isBinary,
