@@ -3,7 +3,12 @@ import { isEnvFile } from '../is-env-file';
 import { NO_REPO, remoteGit } from './remote-git';
 
 export async function remoteGitStatus(host: HostInfo) {
-  const out = await remoteGit(host, ['status', '--porcelain=v2', '--branch', '--untracked-files=all']).catch(
+  const out = await remoteGit(host, [
+    'status',
+    '--porcelain=v2',
+    '--branch',
+    '--untracked-files=all',
+  ]).catch(
     (error: unknown) => {
       // Plain folder on the host: expected empty state, not a 400.
       if (NO_REPO.test(error instanceof Error ? error.message : '')) return null;
