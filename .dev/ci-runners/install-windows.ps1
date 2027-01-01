@@ -10,7 +10,8 @@ $Cfg = Get-Content "$Dir\config.json" -Raw | ConvertFrom-Json
 $HostCfg = $Cfg.hosts.'windows-desktop'
 $InstallDir = 'C:\dockflow-ci-autoscaler'
 New-Item -ItemType Directory -Force $InstallDir | Out-Null
-Copy-Item "$Dir\autoscaler.py","$Dir\config.json" $InstallDir -Force
+# Copy-Item onto itself errors when run from the install dir.
+if ($Dir -ne $InstallDir) { Copy-Item "$Dir\autoscaler.py","$Dir\config.json" $InstallDir -Force }
 $Python = (Get-Command python).Source
 $Action = New-ScheduledTaskAction -Execute $Python -Argument "$InstallDir\autoscaler.py" -WorkingDirectory $InstallDir
 $Triggers = @((New-ScheduledTaskTrigger -AtStartup), (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME))
