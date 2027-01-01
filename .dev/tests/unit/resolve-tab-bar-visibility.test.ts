@@ -44,12 +44,20 @@ describe('emptyWorkspaceReservesTabBarTop', () => {
     }
   });
 
-  test('Dockflow, Windows and macOS profile data hide the empty main tab bar', () => {
+  test('Dockflow, Windows and macOS profiles hide the empty main tab bar', () => {
     for (const profile of ['dockflow', 'windows', 'macos']) {
       const layout = parseYaml<{ settings: Record<string, unknown> }>(
         readFileSync(`.data/resourcepacks/${profile}/profiles/layout.yaml`, 'utf8'),
       );
-      expect(layout.settings['appearance.tabBarVisibility']).toBe('auto-hide-empty');
+      // The Dockflow profile is the defaults, so its layers do not
+      // restate the canonical default; it resolves through
+      // resolveTabBarVisibility. Windows/macOS carry it explicitly.
+      expect(resolveTabBarVisibility(layout.settings['appearance.tabBarVisibility'])).toBe(
+        'auto-hide-empty',
+      );
+      if (profile !== 'dockflow') {
+        expect(layout.settings['appearance.tabBarVisibility']).toBe('auto-hide-empty');
+      }
     }
   });
 });
