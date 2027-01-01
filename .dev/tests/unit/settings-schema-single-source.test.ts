@@ -21,8 +21,9 @@ describe('settings schema has one canonical source (PLAN 36)', () => {
   });
 
   test('server archive ships exactly the canonical file set', () => {
+    // Headless archive ships no web client (no `dist`): API +
+    // pairing only, clients are integrated/brainless.
     expect(ARCHIVE_FILES.map(([, to]) => to)).toEqual([
-      'dist',
       'LICENSE',
       'settings.yaml',
       '.env.example',
@@ -32,7 +33,6 @@ describe('settings schema has one canonical source (PLAN 36)', () => {
     ]);
     expect(REQUIRED_ARCHIVE_PATHS).toEqual([
       'server.js',
-      'dist/index.html',
       'LICENSE',
       'settings.yaml',
       '.env.example',
@@ -43,6 +43,7 @@ describe('settings schema has one canonical source (PLAN 36)', () => {
       'acp/mock-agent.ts',
       'db/migrations/meta/_journal.json',
       'db/migrate.ts',
+      'integrated-launcher.ts',
       'node_modules/pg/package.json',
     ]);
   });

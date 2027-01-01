@@ -664,6 +664,7 @@ try {
   // Panel-render assertion: collect the panel host's own facts and
   // let panelRenderVerdict decide — body text carries every panel
   // title in the sidebar/tab strip, so it never proves a render.
+  let lastPanelFacts: PanelRenderFacts | null = null;
   const panelRendered = async (panel: (typeof E2E_PANELS)[number]): Promise<boolean> => {
     const facts = (await page
       .evaluate(
@@ -694,22 +695,29 @@ try {
             tabSelected: tab?.getAttribute('aria-selected') === 'true',
             loading: host?.querySelector('[role="status"][aria-label^="Loading"]') != null,
             probeInHost: text.includes(probe),
-            errorFallback: text.includes(`Unknown panel: ${id}`),
+            errorFallback:
+              text.includes(`Unknown panel: ${id}`) || text.includes('Sign in to use this panel'),
             contentElements,
           };
         },
         { id: panel.id, probe: panel.probe },
       )
       .catch(() => null)) as PanelRenderFacts | null;
-    if (facts && !panelRenderVerdict(facts))
-      console.log(`FAIL diagnostic ${panel.title} facts=${JSON.stringify(facts)}`);
+    // Record, do not print: this probe polls every 500ms while a panel
+    // chunk loads, so a FAIL line per poll floods verify's failure
+    // window (Music: 39+ identical loading facts in book PR #1920,
+    // hiding the real failures) even when the panel then opens. The
+    // facts print once below, only if the panel never opens.
+    lastPanelFacts = facts;
     return facts !== null && panelRenderVerdict(facts);
   };
   for (const panel of E2E_PANELS) {
     const pageBefore = pageErrors.length;
     const consoleBefore = consoleErrors.length;
     const badBefore = badResponses.length;
-    await openPanel(panel.title, () => panelRendered(panel));
+    const panelOpened = await openPanel(panel.title, () => panelRendered(panel));
+    if (!panelOpened)
+      console.log(`FAIL diagnostic ${panel.title} facts=${JSON.stringify(lastPanelFacts)}`);
     if (screenshotDir) {
       await page
         .screenshot({ path: path.join(screenshotDir, `panel-${panel.id}.png`) })

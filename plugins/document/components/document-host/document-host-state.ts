@@ -63,6 +63,6 @@ export const documentHostState: { host: DocumentHost } = {
     useMonacoTheme: () => 'vs',
     useMonacoOptions: () => ({}),
     registerMonacoClipboard: () => () => undefined,
-    loadUntitledCodeEditor: async () => ({ default: () => null }),
+    openPanel: () => undefined,
   },
 };

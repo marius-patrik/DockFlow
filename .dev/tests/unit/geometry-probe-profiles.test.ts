@@ -35,6 +35,7 @@ function profileInput(): ProbeInput {
         elements: [rect('menubar', 4, 4, 104, 31), rect('omnibar', 108, 4, 408, 31)],
       },
     ],
+    shellRoot: rect('shell', 0, 0, 1600, 1000),
     mainCard: rect('main', 302, 37, 1598, 998),
     pinned: {
       kind: 'dock-floating',
@@ -62,10 +63,20 @@ describe('geometry assertions per profile', () => {
     expect(result.ok).toBe(true);
     expect(result.problems).toEqual([]);
     const kinds = new Set(result.measurements.map((m) => m.kind));
+    expect(kinds.has('shell-inset')).toBe(true);
     expect(kinds.has('sibling-gap')).toBe(true);
     expect(kinds.has('dock-offset')).toBe(true);
     expect(kinds.has('rail-pitch')).toBe(true);
     expect(result.measurements.find((m) => m.kind === 'dock-offset')?.value).toBe(5);
+  });
+
+  test('an absent shell root fails coverage, never skips (issue #1824)', () => {
+    const input = profileInput();
+    input.shellRoot = undefined;
+    const result = evaluateProfileGeometry('dockflow', input);
+    expect(result.ok).toBe(false);
+    expect(result.problems.join(' ')).toContain('shell root not collected');
+    expect(result.measurements.some((m) => m.kind === 'shell-inset')).toBe(false);
   });
 
   test('a floating dock without its offset setting fails coverage', () => {

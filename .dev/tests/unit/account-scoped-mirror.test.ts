@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { setCurrentAccount as setLibCurrentAccount } from '@dockflow/lib/account-epoch';
 import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
 import {
   fetchSchematicClipboard,
@@ -13,11 +12,10 @@ import { setCurrentAccount as setClientCurrentAccount } from '../../../packages/
 // Plugin extraction left two account-identity copies: client mirrors
 // (read/write, cookie banner) read the client copy, lib/plugin
 // mirrors (remove, KiCad clipboard) read the @dockflow/lib copy.
-// Until they are unified into one module, sign-in must stamp both,
-// exactly as the app shell has to.
+// The client shell entry point stamps both, so this helper uses it
+// alone — exactly as App does.
 function setCurrentAccount(userId: string | null): void {
   setClientCurrentAccount(userId);
-  setLibCurrentAccount(userId);
 }
 
 /**

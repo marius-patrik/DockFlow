@@ -1,10 +1,8 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import { assertRecordVersionCurrent } from '../assert-record-version-current';
-import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { userSettings } from '../db/schema';
 import { assertReadableSchemaVersion, CURRENT_PAYLOAD_SCHEMA_VERSION } from '../db/schema-version';
 import type { requireDb } from '../require-db';
-import { assembleSettingsObject } from './assemble-settings-object';
+import { type AssembledSettings, assembleSettingsObject } from './assemble-settings-object';
 import { diffSettingsObject } from './diff-settings-object';
 import { SETTINGS_VERSION_KEY } from './settings-version-key';
 
@@ -16,20 +14,67 @@ export interface WriteSettingsOptions {
 }
 
 /**
+ * A stale-base save is a sync outcome, not an HTTP error (mirrors
+ * `layouts.save`): the stored record travels back as data so the
+ * client records the keep-mine/use-server choice without a 409 in
+ * the browser console/network log. `version` is null only when the
+ * named base version's record no longer exists.
+ */
+export interface SettingsWriteConflict {
+  data: Record<string, unknown>;
+  updatedAt: Date;
+  version: number | null;
+}
+
+export interface WriteSettingsResult {
+  updatedAt: Date;
+  version: number;
+  conflict: SettingsWriteConflict | null;
+}
+
+/**
+ * The stale-base verdict shared by the user and workspace writers:
+ * the stored record as a conflict when it moved past the caller's
+ * `baseUpdatedAt`/`baseVersion`, else null. Omitting both bases
+ * keeps last-write-wins (backup restore relies on exactly that).
+ */
+export function settingsWriteConflict(
+  current: AssembledSettings | null,
+  options: WriteSettingsOptions,
+): SettingsWriteConflict | null {
+  const staleByStamp =
+    options.baseUpdatedAt !== undefined &&
+    current !== null &&
+    current.updatedAt.getTime() > new Date(options.baseUpdatedAt).getTime();
+  const staleByVersion =
+    options.baseVersion !== undefined && current?.version !== options.baseVersion;
+  if (!staleByStamp && !staleByVersion) return null;
+  return {
+    data: current?.data ?? {},
+    updatedAt: current?.updatedAt ?? new Date(),
+    version: current?.version ?? null,
+  };
+}
+
+/**
  * Whole-object settings save as per-key row writes (database.md §1,
  * PLAN row 20): one transaction under a per-account advisory lock, so
  * the base-version check and the diff apply atomically against the
  * same rows. Only changed keys upsert (per-key version +1), absent
  * keys delete, the sentinel counter increments once per effective
  * save, and an identical re-save writes nothing and returns the
- * stored version/stamp (no stale-base churn for other clients).
+ * stored version/stamp (no stale-base churn for other clients) —
+ * checked before the stale-base verdict, like `layouts.save`, so a
+ * re-save of exactly what the server holds never conflicts. A
+ * genuinely stale base returns the stored record as `conflict`
+ * data and writes nothing.
  */
 export async function writeUserSettings(
   db: Db,
   userId: string,
   data: Record<string, unknown>,
   options: WriteSettingsOptions = {},
-): Promise<{ updatedAt: Date; version: number }> {
+): Promise<WriteSettingsResult> {
   const next = { ...data };
   delete next[SETTINGS_VERSION_KEY];
   return db.transaction(async (tx) => {
@@ -49,11 +94,17 @@ export async function writeUserSettings(
     // Settings written by a newer build are never overwritten by this one.
     for (const row of rows) assertReadableSchemaVersion('user_settings', row.schemaVersion);
     const current = assembleSettingsObject(rows);
-    if (options.baseUpdatedAt) assertWriteBaseCurrent(options.baseUpdatedAt, current?.updatedAt);
-    assertRecordVersionCurrent(options.baseVersion, current?.version);
     const diff = diffSettingsObject(new Map(Object.entries(current?.data ?? {})), next);
     if (diff.upserts.length === 0 && diff.deletes.length === 0) {
-      return { updatedAt: current?.updatedAt ?? new Date(), version: current?.version ?? 0 };
+      return {
+        updatedAt: current?.updatedAt ?? new Date(),
+        version: current?.version ?? 0,
+        conflict: null,
+      };
+    }
+    const conflict = settingsWriteConflict(current, options);
+    if (conflict) {
+      return { updatedAt: conflict.updatedAt, version: conflict.version ?? 0, conflict };
     }
     const updatedAt = new Date();
     for (const upsert of diff.upserts) {
@@ -96,6 +147,6 @@ export async function writeUserSettings(
         target: [userSettings.userId, userSettings.key],
         set: { value: version, schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION, version, updatedAt },
       });
-    return { updatedAt, version };
+    return { updatedAt, version, conflict: null };
   });
 }

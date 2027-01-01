@@ -529,8 +529,18 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   the panel behind it, `packages/client/src/ux-foundations.css`. Overlay where
   appropriate: the shared ScrollArea floats its thumb + edge fades
   over content; native containers reserve the stable gutter so
-  content never shifts. Specimen
-  `~/workspace/screenshots/todo-final-a/specimen.png`.)
+  content never shifts. One style everywhere (#1860): native overflow,
+  the shared ScrollArea thumb and Monaco all derive
+  width/thumb/hover/active/track/radius from the adjustable
+  `--scrollbar-*` tokens (the shared ScrollArea from
+  `--scrollbar-width`/`--scrollbar-thumb*`/`--scrollbar-thumb-radius`);
+  a side-by-side Monaco diff shows exactly one vertical scrollbar (the
+  modified pane's, the original pane's duplicate hidden on mount + CSS
+  guard, `hideDiffOriginalScrollbar`, unit-tested).
+  ScrollArea/Tabs/Select wrappers carry `min-w-0`/`min-h-0`, TabsList
+  scrolls triggers at label width, Select value/item text truncates
+  (gate `.dev/tests/unit/wrapper-constraint-contract.test.ts`, #1867).
+  Specimen `~/workspace/screenshots/todo-final-a/specimen.png`.)
 - [x] **P1** Dividers/borders: one hairline system; elevation/shadow scale <!-- req:ux-0079 -->
   for floating windows, menus, dialogs, dock. (Done 2026-12-28 audit:
   `--border-width` hairline token; `--shadow-sm/md/lg` scale consumed
@@ -972,7 +982,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   account-scoped (7-day expiry, caps, secret-named fields never
   stored), restore with a "recovered" notice + discard, clear on
   submit; adopted in GitHub create issue/pull and new-file forms.
-  Remaining: adopt in the remaining long forms. Phase 27 detail: chat drafts per conversation across Agent/ACP/assistant-bridge composers, debounced write + flush on unmount/pagehide, clear-on-send writes through, unit tests 9/9. Phase 8: reload/close confirms while editor files are dirty.)
+  Remaining: adopt in the remaining long forms. Phase 27 detail: chat drafts per conversation across Agent/ACP/assistant composers, debounced write + flush on unmount/pagehide, clear-on-send writes through, unit tests 9/9. Phase 8: reload/close confirms while editor files are dirty.)
   Evidence 2026-12-29: form recovery adopted in Source Control commit message + Database row form with recovered notice/discard, secret-named fields dropped.
 - [x] **P0** Sync conflicts surfaced with diff/choice; local copy always <!-- req:ux-0133 -->
   kept until resolved; sync status visible (synced/syncing/offline/
@@ -1069,7 +1079,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   action deep-linking via `conversationRequest` + `openPanel`, and
   2+ waiting requests show a queue count above the cards. Non-ACP
   completion now shares the mechanism: gateway agent turns and
-  Assistant bridge replies notify on finish with the same deep link,
+  Assistant replies notify on finish with the same deep link,
   and video convert/merge background jobs notify on the observed
   active → done/failed transition (`resolveBackgroundTaskNotifications`
   + `buildBackgroundTaskToast` in `packages/client/src/lib/background-notifications/`, <!-- req:ux-0142 -->
@@ -2417,7 +2427,7 @@ stay with the account across profile switches):
   never surfaces the previous account's drafts. Reads/writes fail
   silent (quota, private mode). Draft ids are kind-prefixed
   (`chat:<id>`, `acp:<id>`, `assistant:<id>`) across the Agent, ACP
-  agent and assistant-bridge composers.
+  agent and assistant composers.
 - The draft hook loads the saved draft synchronously (no flash of <!-- req:ux-0292 -->
   empty composer), writes debounced at 300ms with a flush on unmount,
   and clearing (send, cancel edit) writes through immediately so a

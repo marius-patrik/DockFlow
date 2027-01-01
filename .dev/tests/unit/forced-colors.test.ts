@@ -55,7 +55,8 @@ describe('forced-colors completeness (UX §8)', () => {
       expect(sheet.customProperties.has(name), name).toBe(true);
     }
     // Focus/selection/disabled survive colour forcing without colour alone.
-    expect(sheet.declaration(':focus-visible', 'outline')).toBe('2px solid Highlight');
+    // !important: must beat focus-ring.css's outline:none (issue #1868).
+    expect(sheet.declaration(':focus-visible', 'outline')).toBe('2px solid Highlight !important');
     expect(sheet.declaration('::selection', 'background')).toBe('Highlight');
     expect(sheet.declaration(':disabled', 'color')).toBe('GrayText');
   });

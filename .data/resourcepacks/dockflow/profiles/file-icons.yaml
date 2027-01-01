@@ -1,5 +1,3 @@
 kind: file-icons
 label: Dockflow file icons
-settings:
-  appearance.fileIconPack: brand
-  appearance.fileIconColorMode: brand
+settings: {}

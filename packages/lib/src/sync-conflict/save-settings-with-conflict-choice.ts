@@ -11,23 +11,36 @@ export interface SettingsSaveOutcome {
   outcome: 'saved' | 'already-synced';
 }
 
+export interface SettingsSaveResult {
+  updatedAt: string;
+  version?: number | null;
+  conflict?: {
+    data?: Record<string, unknown>;
+    updatedAt: string;
+    version?: number | null;
+  } | null;
+}
+
 /**
- * Save the settings record, turning a CONFLICT into a choice instead
- * of a dead end. Previously a stale base 409'd every later save too
- * (the base only advanced on success), so settings silently stopped
- * syncing until reload and the server copy was eventually overwritten
- * unseen. Now: fetch the server copy; if it already matches, adopt
- * its base and report synced; if it genuinely differs, keep the
- * local copy in effect, record the pending conflict with the exact
- * key-level diff for the sync-status choice dialog, and rethrow so
- * the caller reports the conflict state. Neither side is overwritten
- * until the user chooses.
+ * Save the settings record, turning a stale base into a choice
+ * instead of a dead end. Previously a stale base 409'd every later
+ * save too (the base only advanced on success), so settings silently
+ * stopped syncing until reload and the server copy was eventually
+ * overwritten unseen. Now the server returns the conflict as data
+ * (mirrors `saveLayoutWithConflictChoice`, no HTTP 409 in the
+ * console): if the server copy already matches, adopt its base and
+ * report synced; if it genuinely differs, keep the local copy in
+ * effect, record the pending conflict with the exact key-level diff
+ * for the sync-status choice dialog, and throw a local Error so the
+ * caller reports the conflict state. Neither side is overwritten
+ * until the user chooses. A thrown CONFLICT (older server) keeps
+ * the fetch-the-server-copy path below.
  */
 export async function saveSettingsWithConflictChoice(
   save: (
     baseUpdatedAt: string | undefined,
     baseVersion: number | undefined,
-  ) => Promise<{ updatedAt: string; version?: number | null }>,
+  ) => Promise<SettingsSaveResult>,
   fetchServer: () => Promise<{
     data: Record<string, unknown> | null;
     updatedAt: string | null;
@@ -39,7 +52,29 @@ export async function saveSettingsWithConflictChoice(
 ): Promise<SettingsSaveOutcome> {
   try {
     const result = await save(baseUpdatedAt, baseVersion);
-    return { updatedAt: result.updatedAt, version: result.version ?? null, outcome: 'saved' };
+    if (!result.conflict)
+      return { updatedAt: result.updatedAt, version: result.version ?? null, outcome: 'saved' };
+    // Conflict arrives as data (no HTTP 409 in the console): same
+    // choice recording as the thrown-CONFLICT path below, without
+    // the extra fetch — the server copy rode along.
+    const serverData = result.conflict.data ?? {};
+    const entries = diffSettingsRecords(local, serverData);
+    if (entries.length === 0) {
+      return {
+        updatedAt: result.conflict.updatedAt,
+        version: result.conflict.version ?? result.version ?? null,
+        outcome: 'already-synced',
+      };
+    }
+    recordPendingSyncConflict({
+      kind: 'settings',
+      local,
+      server: serverData,
+      serverUpdatedAt: result.conflict.updatedAt,
+      serverVersion: result.conflict.version ?? result.version ?? null,
+      entries,
+    });
+    throw new Error('Settings sync conflict: server settings changed since base');
   } catch (error) {
     if (!isConflictError(error)) throw error;
     const server = await fetchServer().catch((error: unknown) => {

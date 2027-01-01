@@ -23,7 +23,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { caseNotExercised } from './case-not-exercised';
 import { classifySmokeControl } from './classify-smoke-control';
-import type { SmokeBlocker, SmokeReport } from './client-smoke-plan';
+import type { SmokeBlocker, SmokeControl, SmokeReport } from './client-smoke-plan';
 import { dedupeBlockers } from './dedupe-blockers';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 import { E2E_PANELS } from './e2e-panels';
@@ -125,8 +125,10 @@ try {
     }).length;
   const seenCount = (needle: string) => countIn(seenResponses, needle);
   const seenCount2 = (needle: string) => countIn(seenResponses2, needle);
+  let lastRequestStartedAt = 0;
   page.on('request', () => {
     inFlight++;
+    lastRequestStartedAt = Date.now();
   });
   page.on('requestfinished', () => {
     inFlight = Math.max(0, inFlight - 1);
@@ -192,7 +194,16 @@ try {
       if (inFlight === 0) {
         if (!quietSince) quietSince = Date.now();
         if (Date.now() - quietSince >= quietMs) break;
-      } else quietSince = 0;
+      } else {
+        quietSince = 0;
+        // A long-lived request (stream/long-poll) never drains, so
+        // inFlight never reaches 0 and every click paid the full cap
+        // (CAD shard: 142 buttons x 10s > 1200s budget). Once no new
+        // request has started for the quiet window, the click's own
+        // work has either finished or is that long-lived request;
+        // blocker handlers still record its late errors.
+        if (Date.now() - started >= quietMs && Date.now() - lastRequestStartedAt >= quietMs) break;
+      }
       await page.waitForTimeout(50);
     }
     await drainRejections();
@@ -423,7 +434,7 @@ try {
 
   const panelTitles = new Set(E2E_PANELS.map((panel) => panel.title));
   const seenControls = new Set<string>();
-  async function safeClickButtons(panelTitle: string) {
+  async function safeClickButtons(panelTitle: string, panelId?: string) {
     const controls = await page
       .evaluate(() =>
         [...document.querySelectorAll('button')]
@@ -436,11 +447,16 @@ try {
           .map((el) => {
             const button = el as HTMLButtonElement;
             const panel = button.closest<HTMLElement>('[data-panel-id]');
-            const scope = panel
-              ? ('panel' as const)
-              : button.closest('[data-shell-element="toolbar-actions"]')
-                ? ('toolbar' as const)
-                : ('shell' as const);
+            // Sidebar file tree is the Explorer surface in shell
+            // chrome, not shell chrome itself: scope it to the
+            // files panel so other shards do not re-open every file.
+            const fileTree = !panel && button.closest('[data-shell-element="file-tree"]');
+            const scope =
+              panel || fileTree
+                ? ('panel' as const)
+                : button.closest('[data-shell-element="toolbar-actions"]')
+                  ? ('toolbar' as const)
+                  : ('shell' as const);
             return {
               label: (
                 button.getAttribute('aria-label') ??
@@ -456,13 +472,24 @@ try {
               visible: true,
               smokeOptOut: button.dataset.smoke === 'skip',
               scope,
-              ...(panel?.dataset.panelId ? { panelId: panel.dataset.panelId } : {}),
+              ...(panel?.dataset.panelId
+                ? { panelId: panel.dataset.panelId }
+                : fileTree
+                  ? { panelId: 'files' }
+                  : {}),
             };
           }),
       )
       .catch(() => []);
     let clickedHere = 0;
-    for (const control of orderSmokeControls(controls)) {
+    // Only the panel under test plus shell/toolbar: other mounted
+    // panels (Explorer sidebar, editor tabs opened by earlier clicks)
+    // are clicked in their own panel pass/shard. Clicking them here
+    // re-opened hundreds of files per shard and blew the smoke cap.
+    const scoped = controls.filter(
+      (control: SmokeControl) => control.scope !== 'panel' || control.panelId === panelId,
+    );
+    for (const control of orderSmokeControls(scoped)) {
       if (clickedHere >= maxButtons) break;
       if (panelTitles.has(control.label)) continue;
       if (['Show sidebar', 'Hide sidebar', 'Account', 'Sign in', 'Menu'].includes(control.label))
@@ -493,13 +520,16 @@ try {
                 .slice(0, 80);
               if (text !== want.label) return false;
               const panel = button.closest<HTMLElement>('[data-panel-id]');
-              const scope = panel
-                ? 'panel'
-                : button.closest('[data-shell-element="toolbar-actions"]')
-                  ? 'toolbar'
-                  : 'shell';
+              const fileTree = !panel && button.closest('[data-shell-element="file-tree"]');
+              const scope =
+                panel || fileTree
+                  ? 'panel'
+                  : button.closest('[data-shell-element="toolbar-actions"]')
+                    ? 'toolbar'
+                    : 'shell';
               if (scope !== want.scope) return false;
-              if (want.scope === 'panel' && panel?.dataset.panelId !== want.panelId) return false;
+              const panelId = panel?.dataset.panelId ?? (fileTree ? 'files' : undefined);
+              if (want.scope === 'panel' && panelId !== want.panelId) return false;
               return (
                 button.offsetParent !== null &&
                 !button.disabled &&
@@ -565,7 +595,7 @@ try {
         continue;
       }
       report.panelsChecked.push(panel.title);
-      const clicked = await safeClickButtons(panel.title);
+      const clicked = await safeClickButtons(panel.title, panel.id);
       console.log(
         `client-smoke: panel ${panel.title} ok, ${clicked} buttons clicked, ` +
           `${((Date.now() - panelStarted) / 1000).toFixed(1)}s`,

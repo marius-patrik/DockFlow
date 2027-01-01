@@ -624,6 +624,9 @@ const ROWS: Row[] = [
 ];
 
 const WEB_BINDINGS: Record<string, string> = {
+  // mod+w closes the browser tab before the page sees it; the web
+  // fallback matches window.close-panel's webBinding.
+  'file-close': 'mod+alt+w',
   'align-left': 'mod+alt+shift+l',
   'align-center': 'mod+alt+shift+e',
   'align-right': 'mod+alt+shift+r',

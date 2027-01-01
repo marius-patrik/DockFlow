@@ -1,8 +1,6 @@
 kind: color
 label: Dockflow colour
 settings:
-  appearance.theme: dark
-  appearance.accentColor: "#a3a3a3"
   appearance.themeVars:
     dark: {}
     light: {}

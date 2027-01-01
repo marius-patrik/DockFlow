@@ -10,7 +10,7 @@ import type { ImageOutputs } from '../image-host/image-host-types';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';
-const inputCls = 'w-full rounded border bg-transparent px-1 py-0.5 text-xs';
+const inputCls = 'w-full rounded-(--input-radius) border bg-transparent px-1 py-0.5 text-xs';
 const STACK_MODES = [
   'mean',
   'median',
@@ -98,7 +98,7 @@ export function AnalysisSection({
               size="sm"
               key={state.entryId}
               type="button"
-              className="block w-full rounded px-1 text-start text-xs hover:bg-accent"
+              className="block w-full rounded-(--radius-md) px-1 text-start text-xs hover:bg-accent"
               onClick={() => jump.mutate({ id: doc.id, steps: state.steps })}
             >
               {state.label}
@@ -111,7 +111,7 @@ export function AnalysisSection({
               size="sm"
               key={state.entryId}
               type="button"
-              className="block w-full rounded px-1 text-start text-xs opacity-60 hover:bg-accent"
+              className="block w-full rounded-(--radius-md) px-1 text-start text-xs opacity-60 hover:bg-accent"
               onClick={() => jump.mutate({ id: doc.id, steps: state.steps })}
             >
               {state.label}

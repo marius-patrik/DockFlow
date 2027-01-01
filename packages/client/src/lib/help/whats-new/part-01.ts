@@ -18,8 +18,22 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-31',
     title:
+      'Folders open again: clicking a folder in the sidebar Explorer or the Explorer panel expands it and lists its contents, with the hover preview on',
+    surface: 'Explorer, sidebar',
+    target: { kind: 'panel', panelId: 'files' },
+  },
+  {
+    date: '2026-12-31',
+    title:
       'Git blame editor decoration now annotates every line of a commit, hides while the file has unsaved changes, and refreshes after saving',
     surface: 'Editor / Source Control',
+  },
+  {
+    date: '2026-12-31',
+    title:
+      'One scrollbar in the Source Control diff: the side-by-side Monaco diff no longer shows a duplicate vertical scrollbar on the original pane, and native lists, the shared scroll area and Monaco all share the same adjustable scrollbar width, thumb colours and radius',
+    surface: 'Source Control, Editor',
+    target: { kind: 'panel', panelId: 'git' },
   },
   {
     date: '2026-12-30',
@@ -434,7 +448,7 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Agent assistant is now for anyone: the pinned conversation bridges to your own assistant agent, with a per-install display name (DOCKFLOW_ASSISTANT_NAME) instead of a hardcoded one',
+      'Agent assistant is now for anyone: the pinned conversation connects directly to your own assistant agent over the API, with a per-install display name (DOCKFLOW_ASSISTANT_NAME) instead of a hardcoded one',
     surface: 'Agent',
   },
   {

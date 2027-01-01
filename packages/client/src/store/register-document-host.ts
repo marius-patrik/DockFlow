@@ -14,6 +14,7 @@ import {
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
+import { openPanel, type PanelId } from '@/lib/layout';
 import { type RouterInputs, type RouterOutputs, useTRPCClient } from '@/lib/trpc';
 import { registerMonacoClipboard } from '../lib/register-monaco-clipboard';
 import { useMonacoOptions } from '../lib/use-monaco-options';
@@ -179,6 +180,5 @@ registerDocumentHost({
   useMonacoTheme,
   useMonacoOptions,
   registerMonacoClipboard,
-  loadUntitledCodeEditor: () =>
-    import('@/panels/EditorPanel').then((module) => ({ default: module.UntitledCodeEditor })),
+  openPanel: (panelId) => openPanel(panelId as PanelId),
 });

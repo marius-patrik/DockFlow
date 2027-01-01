@@ -140,9 +140,9 @@ function TopicsTab({ navigate }: { navigate: Navigate }) {
                   type: 'repositories',
                 })
               }
-              className="rounded-md px-2 py-1.5 text-start hover:bg-accent"
+              className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] items-stretch justify-start gap-0.5 overflow-hidden rounded-md px-2 py-1.5 text-start hover:bg-accent"
             >
-              <span className="flex items-center gap-1.5 text-sm font-medium">
+              <span className="flex min-w-0 items-center gap-1.5 truncate text-sm font-medium">
                 <Tag className="size-3.5 text-muted-foreground" />
                 {topic.displayName ?? topic.name}
                 {topic.featured ? (
@@ -152,7 +152,7 @@ function TopicsTab({ navigate }: { navigate: Navigate }) {
                 ) : null}
               </span>
               {topic.shortDescription ? (
-                <span className="block truncate text-xs text-muted-foreground">
+                <span className="block min-w-0 truncate text-xs text-muted-foreground">
                   {topic.shortDescription}
                 </span>
               ) : null}

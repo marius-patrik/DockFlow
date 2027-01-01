@@ -14,7 +14,7 @@ const hexToRgb = (hex: string) => {
   const n = parseInt(hex.slice(1, 7), 16);
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 };
-const inputCls = 'w-full rounded border bg-transparent px-1 py-0.5 text-xs';
+const inputCls = 'w-full rounded-(--input-radius) border bg-transparent px-1 py-0.5 text-xs';
 const labelCls = 'text-caption opacity-70';
 /** New text layer size (px, document content). */
 const DEFAULT_TEXT_LAYER_FONT_SIZE_PX = 48;

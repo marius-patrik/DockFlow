@@ -49,7 +49,9 @@ Namespaces: `acp`, `admin`, `agent`, `assistant`, `authProviders`, `backup`, `bl
 | `agent.messages.page` | query |
 | `agent.messages.replace` | mutation |
 | `agent.models` | query |
+| `assistant.pending` | query |
 | `assistant.poll` | query |
+| `assistant.reply` | mutation |
 | `assistant.send` | mutation |
 | `assistant.status` | query |
 | `authProviders` | query |

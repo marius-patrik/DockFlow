@@ -145,9 +145,12 @@
   }
 
   /* Focus must survive colour forcing: a real outline, never a
-     shadow/ring that forced-colors strips. */
+     shadow/ring that forced-colors strips. !important because the
+     shadow-ring rules in focus-ring.css set `outline: none` at higher
+     specificity than this selector can reach. */
   :focus-visible {
-    outline: 2px solid Highlight;
+    /* biome-ignore lint/complexity/noImportantStyles: must beat focus-ring.css outline:none */
+    outline: 2px solid Highlight !important;
     outline-offset: 1px;
   }
 

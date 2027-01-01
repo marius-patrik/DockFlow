@@ -14,6 +14,28 @@ describe('scrollbars never shift layout (UX §6, row 42)', () => {
     }
   });
 
+  test('the stable gutter covers exactly the overflow utilities and the xterm viewport (issue #1824)', () => {
+    // The shell root never scrolls (fixed-height frame, panels
+    // scroll internally), so the gutter set is the panel scroll
+    // containers only: reserving it on the root put
+    // --scrollbar-width of dead space on the right window edge
+    // with none on the left. The xterm viewport is such a panel
+    // scroll container (overflow-y: scroll in xterm.css), so it
+    // reserves the same gutter instead of shifting terminal text.
+    const gutter = sheet.rules.filter((rule) => rule.declarations['scrollbar-gutter']);
+    expect(gutter.map((rule) => rule.selectors)).toEqual([
+      [
+        '.overflow-auto',
+        '.overflow-y-auto',
+        '.overflow-x-auto',
+        '.overflow-scroll',
+        '.overflow-y-scroll',
+        '.overflow-x-scroll',
+        '.xterm .xterm-viewport',
+      ],
+    ]);
+  });
+
   test('hover does not widen the scrollbar', () => {
     expect(sheet.declaration('*::-webkit-scrollbar:hover', 'width')).toBe('var(--scrollbar-width)');
     expect(sheet.declaration('*::-webkit-scrollbar:hover', 'height')).toBe(
@@ -32,6 +54,33 @@ describe('scrollbars never shift layout (UX §6, row 42)', () => {
     expect(importLines.indexOf("import './index.css';")).toBeGreaterThanOrEqual(0);
     expect(importLines.indexOf("import './scrollbars.css';")).toBeGreaterThan(
       importLines.indexOf("import './index.css';"),
+    );
+  });
+
+  test('terminal viewport takes the canonical scrollbar tokens', () => {
+    expect(sheet.declaration('.xterm .xterm-viewport', 'background-color')).toBe(
+      'var(--terminal-background)',
+    );
+    expect(sheet.declaration('.xterm .xterm-viewport', 'scrollbar-color')).toBe(
+      'var(--scrollbar-thumb) var(--scrollbar-track)',
+    );
+    expect(sheet.declaration('.xterm .xterm-viewport::-webkit-scrollbar', 'width')).toBe(
+      'var(--scrollbar-width)',
+    );
+    expect(sheet.declaration('.xterm .xterm-viewport::-webkit-scrollbar-thumb', 'background')).toBe(
+      'var(--scrollbar-thumb)',
+    );
+    expect(
+      sheet.declaration('.xterm .xterm-viewport::-webkit-scrollbar-thumb', 'border-radius'),
+    ).toBe('var(--scrollbar-thumb-radius)');
+    expect(
+      sheet.declaration('.xterm .xterm-viewport::-webkit-scrollbar-thumb:hover', 'background'),
+    ).toBe('var(--scrollbar-thumb-hover)');
+    expect(
+      sheet.declaration('.xterm .xterm-viewport::-webkit-scrollbar-thumb:active', 'background'),
+    ).toBe('var(--scrollbar-thumb-active)');
+    expect(sheet.declaration('.xterm .xterm-viewport::-webkit-scrollbar-track', 'background')).toBe(
+      'var(--scrollbar-track)',
     );
   });
 

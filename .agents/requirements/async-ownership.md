@@ -76,9 +76,15 @@ Consumers: <!-- req:async-ownership-0017 -->
 Server side, the same rule: `settings.save`, `layouts.save`, <!-- req:async-ownership-0022 -->
 `document.state.save` and `diagrams.update` accept an optional
 `baseUpdatedAt` precondition. When present and the stored row is newer,
-the write is refused with `CONFLICT` and the current `updatedAt`, so a
-stale writer reconciles instead of clobbering. Omitting it keeps the
-previous last-write-wins behaviour for older clients.
+the write is refused so a stale writer reconciles instead of
+clobbering: `settings.save`/`settings.workspaceSave` and
+`layouts.save` return the stored record as `conflict` data (an
+expected sync outcome, never a browser-console 409; an identical
+re-save is a clean no-op even on a stale base), while
+`document.state.save` and `diagrams.update` refuse with `CONFLICT`
+and the current `updatedAt`. Omitting it keeps the previous
+last-write-wins behaviour for older clients (backup restore relies
+on exactly that).
 
 ### 2. Account guards on mirrors <!-- req:async-ownership-0023 -->
 

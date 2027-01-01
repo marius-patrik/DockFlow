@@ -71,9 +71,8 @@ server that answers 200/`ok:true` with an unreachable database.
 Ports: client 5173, API 3001, embedded Postgres 5432
 (Windows: 55432, above). `.env` is generated locally with a
 random secret and holds server secrets only; never commit it.
-Logs and pid files: `data/host-logs/`. The assistant mailbox
-defaults inside the checkout at `data/assistant-bridge/`
-(`.dev/ops/assistant-bridge.md`). Backups are scheduled separately
+Logs and pid files: `data/host-logs/`. The Assistant connects over
+the direct API/MCP (ADR-0040); no mailbox on disk. Backups are scheduled separately
 (`.dev/ops/backup.md`) — the host scaffold does not run them.
 
 RLS enforcement on a host checkout: `bun run db:roles -- --apply

@@ -25,6 +25,10 @@ export function trpcErrorFromPayload(body: string): string | null {
     if (typeof error === 'object') {
       const e = error as Record<string, unknown>;
       const message = typeof e.message === 'string' ? e.message : 'tRPC error';
+      // Honest unavailable state, not a defect: the CAD kernel is an
+      // optional server install; procedures that need it refuse with
+      // PRECONDITION_FAILED naming it. Smoke servers have no OCCT.
+      if (/CAD kernel \(OCCT\) is not installed/.test(message)) continue;
       const code = typeof e.code === 'number' || typeof e.code === 'string' ? ` (${e.code})` : '';
       return `${message}${code}`;
     }
