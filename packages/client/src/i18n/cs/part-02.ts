@@ -497,6 +497,7 @@ export default {
     channelStable: 'Stabilní kanál',
     channelInsider: 'Insider kanál',
     failed: 'Aktualizace se nezdařila — zkuste to při dalším spuštění',
+    checkFailed: 'Kontrola aktualizací se nezdařila',
     stagedTitle: 'Dockflow {{version}} se zavádí postupně',
     stagedBody:
       'Tato aktualizace nejprve dorazí k {{percent}} % instalací, aby se problémy projevily brzy. Vaše instalace přijde na řadu v další fázi — nebo nainstalujte hned.',

@@ -7,12 +7,18 @@
  * endpoint reads. Usage:
  *   bun .dev/scripts/updater-manifest.ts --assets-dir release-assets \
  *     --version 0.1.7915 --tag v0.1.7915
+ * Refuses to emit when the tag is not `v<version>[-dev]` or any
+ * included signature's trusted-comment version differs from
+ * `--version`: a manifest ahead of the bundles it points at offers
+ * the same update forever (issue #1905).
  * Writes `<assets-dir>/latest.json`, or nothing when no signatures
  * exist (unsigned release: the endpoint keeps the previous signed
  * manifest, clients simply see no newer signed update).
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { isReleaseTagForVersion } from './parse-release-tag';
+import { signatureVersion } from './signature-version';
 
 export interface UpdaterPlatform {
   signature: string;
@@ -52,11 +58,30 @@ export function buildUpdaterManifest(input: {
   signatures: Record<string, string>;
   notes?: string;
 }): UpdaterManifest | null {
+  if (!/^\d+\.\d+\.[1-9]\d*$/.test(input.version)) {
+    throw new Error(
+      `updater manifest version must be <major>.<minor>.<build>, got ${input.version}`,
+    );
+  }
+  if (!isReleaseTagForVersion(input.tag, input.version)) {
+    throw new Error(
+      `updater manifest tag ${input.tag} does not match version ${input.version} ` +
+        `(expected v${input.version} or v${input.version}-dev)`,
+    );
+  }
   const platforms: Record<string, UpdaterPlatform> = {};
   for (const [label, { key, suffix }] of Object.entries(PLATFORMS)) {
     const asset = `dockflow-${input.assetClass ?? 'brainless'}-${input.tag}-${label}${suffix}`;
     const signature = input.signatures[`${asset}.sig`]?.trim();
     if (!signature) continue;
+    const signedVersion = signatureVersion(signature);
+    if (signedVersion !== input.version) {
+      throw new Error(
+        `updater signature ${asset}.sig was made for version ` +
+          `${signedVersion ?? '(none in trusted comment)'}, manifest version is ` +
+          `${input.version}; refusing to publish a manifest the bundles cannot satisfy`,
+      );
+    }
     platforms[key] = { signature, url: `${RELEASE_BASE}/${input.tag}/${asset}` };
   }
   if (Object.keys(platforms).length === 0) return null;

@@ -2,7 +2,13 @@
  * Collect Tauri bundle outputs into release asset names
  * (.agents/requirements/release-assets.md). Usage:
  *   bun .dev/scripts/collect-client-assets.ts --bundle-dir <dir> \
- *     --name-prefix dockflow-brainless-v0.1.7915-macos-arm64 --out-dir <dir>
+ *     --name-prefix dockflow-brainless-v0.1.7915-dev-macos-arm64 \
+ *     --version 0.1.7915 --out-dir <dir>
+ * With `--version`, every bundle filename carrying a version must
+ * carry exactly it and the asset prefix must name `v<version>`:
+ * an installer stamped with a different version than the release
+ * it ships in is the update-forever bug (issue #1905), refused here
+ * before anything is collected.
  */
 import { copyFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -29,6 +35,11 @@ export function clientAssetName(fileName: string, namePrefix: string): string | 
   return null;
 }
 
+/** Version embedded in a Tauri bundle filename, or null when it carries none (.app.tar.gz). */
+export function bundleVersion(fileName: string): string | null {
+  return /[_-](\d+\.\d+\.\d+)(?:[_.-]|$)/.exec(fileName)?.[1] ?? null;
+}
+
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
     const full = path.join(dir, entry);
@@ -47,11 +58,27 @@ if (import.meta.main) {
   const bundleDir = path.resolve(option('--bundle-dir'));
   const namePrefix = option('--name-prefix');
   const outDir = path.resolve(option('--out-dir'));
+  const versionAt = args.indexOf('--version');
+  const version = versionAt === -1 ? null : (args[versionAt + 1] ?? '');
+  if (version !== null && !namePrefix.includes(`-v${version}`)) {
+    console.error(`collect-client-assets: asset prefix ${namePrefix} does not name v${version}`);
+    process.exit(1);
+  }
   mkdirSync(outDir, { recursive: true });
   const collected: string[] = [];
   for (const file of walk(bundleDir)) {
     const assetName = clientAssetName(path.basename(file), namePrefix);
     if (!assetName) continue;
+    if (version !== null) {
+      const carried = bundleVersion(path.basename(file));
+      if (carried !== null && carried !== version) {
+        console.error(
+          `collect-client-assets: bundle ${path.basename(file)} carries version ` +
+            `${carried}, release version is ${version}; refusing to collect`,
+        );
+        process.exit(1);
+      }
+    }
     copyFileSync(file, path.join(outDir, assetName));
     collected.push(assetName);
   }

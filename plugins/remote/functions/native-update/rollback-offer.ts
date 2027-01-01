@@ -8,7 +8,7 @@ import {
 export interface RollbackOffer {
   fromVersion: string;
   toVersion: string;
-  /** Exact previous signed release (canonical tag `v0.1.<build>`). */
+  /** Exact previous signed release (tag carries the full version, `v0.1.4120`). */
   releaseUrl: string;
 }
 

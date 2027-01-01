@@ -96,13 +96,20 @@ describe('host update manifest (signing key reuse, D1)', () => {
 
   test('builder and parser reject empty, digest-less and off-channel manifests', () => {
     const base = {
-      version: '0.0.1',
+      version: '0.1.1',
       tag: 'v0.1.1',
       sha: 'abc',
       channel: 'stable',
       pubDate: '2026-12-29T00:00:00.000Z',
     };
     expect(() => buildHostUpdateManifest({ ...base, assets: [] })).toThrow('no host assets');
+    expect(() =>
+      buildHostUpdateManifest({
+        ...base,
+        tag: 'v0.1.2',
+        assets: [{ name: 'dockflow-headless-v0.1.1-linux-x64.tar.gz', sha256: SHA256_A, size: 1 }],
+      }),
+    ).toThrow('does not match version');
     expect(() =>
       buildHostUpdateManifest({
         ...base,
