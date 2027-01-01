@@ -383,7 +383,7 @@
   {
     "number": 1001,
     "title": "Encode, enforce and automate all efficiency lessons",
-    "labels": ["priority/p0", "In Review"],
+    "labels": ["priority/p0", "Backlog"],
     "behaviour": "Encode in rules, enforce mechanically where mechanical, automate everything learned: Percy orchestrator no coordinator layer; parallelize everything N branches N runs script tournament merge divide by 2; every CI job parallel sharded all runners cancel-in-progress dev; auto-rebase PR branches no conflicts; related same branch native stacks no wrappers; one task per issue, decisions only dev-blocking choices; every branch PR every PR bound issue; local matches GitHub worktrees cleaned; progress todo issues closed me…",
     "acceptance": [
       "Automatically add all issues to project",
@@ -465,7 +465,7 @@
   {
     "number": 1012,
     "title": "Audit verification and smoke gates",
-    "labels": ["priority/p0", "In Review"],
+    "labels": ["priority/p0", "Backlog"],
     "behaviour": "smoke tests run the app in a container in CI; UI changes carry screenshots; tests assert positive behaviour · Issue #577",
     "acceptance": [
       "Scope above complete, whole task not a fragment",
@@ -1279,7 +1279,7 @@
   {
     "number": 1588,
     "title": "Host update + version switching",
-    "labels": ["In Review"],
+    "labels": ["Backlog"],
     "behaviour": "Any Dockflow install (self-hosted server, dev checkout; the Tauri client already updates) updates itself and can switch versions/channels from inside the app: stable (`main` releases), dev (latest `dev`), pinned version, or a specific commit — with rollback, no terminal, no scaffold scripts. Self-hosting is primary and the server runs anywhere; the update mechanism assumes no particular host, OS scheduler, or serving origin.",
     "acceptance": [
       "Acceptance is implicit; checkable items from the plan: signed `host-manifest.json` verified before apply, checksum verification, expand-only migrations during update, health gate with auto-rollback on failure, channel defaults honoured (unset/junk → stable, explicit `none`/`insider` honoured), autostart registration explicit opt-in only, scaffold deleted only after the desktop live client proves the in-app path panel by panel."
@@ -1325,15 +1325,6 @@
       "Headless screenshot of the live client (welcome setup surface + sidebar panel menu) and the Setup dialog, judged at production commercial polish; maintainer confirms in the live client before this closes.",
       "Unit tests for theme-registry coverage of the vars green; Biome on touched files; theme-var usage index regenerated.",
       "Readable type confirmed as rendered. Note plan-vs-code drift: the plan's final flat defaults say 30rem width / 18-15-14px type, registry defaults are 36rem and 1.375/1.125/1rem — requirements record the code values; reco…"
-    ]
-  },
-  {
-    "number": 1594,
-    "title": "Dependabot fix PR from an open alert (Repository slice 44)",
-    "labels": ["In Review"],
-    "behaviour": "Contract: from an open Dependabot alert, create a fix pull request in-app. GitHub has no \"create Dependabot PR\" API for user tokens, so Dockflow does what Dependabot would: bump the vulnerable dependency in its manifest to the alert's first patched version on a new branch and open a PR against the default branch.",
-    "acceptance": [
-      "Acceptance is implicit; checkable items from the contract: each supported manifest bumps correctly with prefix preserved and unsupported/transitive cases refuse plainly (never silent no-op); server re-fetch enforces open state + first patched version + manifest path; branch name git-ref safe; PR title/body name package, vulnerable range, patched version, GHSA/CVE and alert number; returns `{ number, url, branch, from, to }`."
     ]
   },
   {
@@ -1694,7 +1685,7 @@
   {
     "number": 1632,
     "title": "Remote server system-login password prompts + live two-server proof",
-    "labels": ["priority/p1", "In Review"],
+    "labels": ["priority/p1", "Backlog"],
     "behaviour": "Programme #1627 (remote-server-login plan, host-shell finish remainder). System-login password prompts are OpenSSH/OS-owned only — the runner's closed stdin means key/agent auth is the working path today. Live proof needs a Tauri build/run on a desktop (no Rust on the agent VM) and two reachable Dockflow servers with SSH-key access, verified in the live client against two distinct servers, not headless checks alone. Contract: `remote.md`.",
     "acceptance": [
       "Password prompt, where offered, is owned by OpenSSH/OS; Dockflow never receives or stores the password",
@@ -2758,7 +2749,7 @@
   {
     "number": 1721,
     "title": "Proper no-client-errors CI gate on seeded realistic state",
-    "labels": ["In Review"],
+    "labels": ["Backlog"],
     "behaviour": "CI must verify the client runs with no errors on realistic seeded state, not only a fresh empty account.",
     "acceptance": [
       "Gate fails on planted console, page, network, warning, rejection and tRPC-payload errors (unit-tested classification + planted-error self-check).",
@@ -2769,7 +2760,7 @@
   {
     "number": 1730,
     "title": "Full codebase audit against canonical-definition and fix-at-root formulations",
-    "labels": ["In Review"],
+    "labels": ["Backlog"],
     "behaviour": "A — Engineering approach: Define once, canonically, in a form everything else derives from, including copies. Anything hand-maintained in parallel is a second definition, and the design is wrong. If it cannot be enumerated from the definition, the design is wrong. Derived/generated copies are derivation; hand-synced copies, restatements, parallel lists/schemas/constants are violations; variation is delta over canonical base; external-tooling copies generated, never edited.",
     "acceptance": [
       "Full codebase audit against A, results in this issue with counts and file evidence",
@@ -2778,17 +2769,6 @@
       "Fix branches tournament/book-merged into one PR targeting dev for Patrik review",
       "Dead/unreachable reported, not deleted",
       "No merge to dev without Patrik's go"
-    ]
-  },
-  {
-    "number": 1731,
-    "title": "Encode canonical-definition and fix-the-root formulations as rule and skills",
-    "labels": ["In Review"],
-    "behaviour": "Encode the two maintainer-approved formulations so they govern design and dispatch from the start. A (engineering): Define once, canonically, in a form everything else derives from, including copies. Anything hand-maintained in parallel is a second definition, and the design is wrong. If it cannot be enumerated from the definition, the design is wrong. B (operating): Do not compensate, fix the root. Prose and process carry judgement only, never what structure can enforce.",
-    "acceptance": [
-      "Both formulations verbatim in AGENTS.md binding rules.",
-      "Named skills reference them without restating.",
-      "CI green on exact PR head; PR ready for review, not merged without maintainer go."
     ]
   },
   {
@@ -2807,7 +2787,7 @@
   {
     "number": 1735,
     "title": "Exhaustive client explorer: frontier-empty verification replacing sampled smoke",
-    "labels": ["In Review"],
+    "labels": ["Backlog"],
     "behaviour": "Exhaustive client explorer replacing sampled client-smoke: prove frontier empty over defined abstract state space, or fail naming frontier. Never percentage acceptance.",
     "acceptance": [
       "Explorer core: abstract state, frontier accounting, certificate (empty frontier or named remainder), unit tests incl planted unreachable/unregistered",
@@ -2821,7 +2801,7 @@
   {
     "number": 1739,
     "title": "Remove unrelated separate-track material from DockFlow",
-    "labels": ["In Review"],
+    "labels": ["Backlog"],
     "behaviour": "Material unrelated to DockFlow does not belong in this repository or its issues. Remove unrelated separate-track plan material from the repo tree.; Scrub mentions from issue and PR titles, bodies and comments where editable.; Close issues that exist solely for the unrelated track.",
     "acceptance": [
       "Repo tree grep for the unrelated terms returns zero on dev.",
@@ -2830,31 +2810,9 @@
     ]
   },
   {
-    "number": 1741,
-    "title": "Wire Stryker mutation testing per accepted ADR-0038",
-    "labels": ["In Review"],
-    "behaviour": "Plan: - Flip ADR-0038 to Accepted. - Add @stryker-mutator/core to knip ignoreDependencies (tooling/runtime bin, invoked not imported; without this dead-code pruning removes intended gate). - Verify mutate patterns resolve post-994 plugin extraction. - Nightly/manual only, score reported never gated (no thresholds). - Confirm a run actually executes mutants. - Stacked on PR994 branch; merges with/after 994, not to dev before it.",
-    "acceptance": [
-      "ADR Accepted, knip clean with dependency retained, every mutate pattern resolves to real files on 994 tree, workflow dispatch run executes mutants and reports score without gating."
-    ]
-  },
-  {
-    "number": 1743,
-    "title": "fix(vector): toolbar tool labels overlap neighbouring actions",
-    "labels": ["In Review"],
-    "behaviour": "Verdict defect (group D, vector/diagram), verified present on dev d6843b89e. Vector tool actions (48 tools in plugins/vector/components/illustrator-toolbar.ts) carry no icon. GlobalToolbar renders the full text label for icon-less actions (showLabel || !action.icon) but sizes the button as icon-only (size-7) whenever general.toolbarLabels is icons, so whitespace-nowrap labels overflow their 28px buttons and overlap neighbouring actions.…",
-    "acceptance": [
-      "A toolbar button that shows a label is sized to its label (measured widths reflect the label, overflow partitioning works).",
-      "Vector tool actions carry icons, so default icons mode shows icons (labels via tooltip / icons-labels setting, adjustable via general.toolbarLabels).",
-      "Regression test for the label-visibility/sizing decision.",
-      "Screenshot evidence on the PR (pr-screenshots workflow, vector surface).",
-      "No merge without maintainer go."
-    ]
-  },
-  {
     "number": 1744,
     "title": "fix(diagram): shape palette rail items off-centre when scrollbar appears",
-    "labels": ["In Review"],
+    "labels": ["bug", "Todo"],
     "behaviour": "Verdict defect (group D, vector/diagram), verified present on dev d6843b89e. Diagram shape palette rail (plugins/diagram/components/diagram/Palette.tsx) is a fixed w-16 column with p-1 and fixed w-14 buttons: the button exactly fills the content box only until the vertical scrollbar appears, then the content box shrinks by the scrollbar width and the fixed-width buttons sit off-centre/clipped in the rail.",
     "acceptance": [
       "Rail items stay centred in the rail with or without a scrollbar (scrollbar gutter reserved symmetrically, button width derives from the rail content box).",
@@ -2864,30 +2822,9 @@
     ]
   },
   {
-    "number": 1745,
-    "title": "fix(vector,diagram): start-align tab and inspector row text",
-    "labels": ["In Review"],
-    "behaviour": "Verdict defect (group D, vector/diagram), verified present on dev d6843b89e. Text rows in these surfaces are centre-aligned where they read as a list from the beginning: the vector sidebar tab strip labels are centred in their flex-auto buttons, and diagram inspector action buttons (icon + text rows) are centred. Row/tab text should start-align (logical start, RTL-safe) like the rest of the shell lists.",
-    "acceptance": [
-      "Vector sidebar tab labels start-aligned.",
-      "Diagram inspector icon+text action rows start-aligned.",
-      "Screenshot evidence on the PR (pr-screenshots workflow, vector + diagram surfaces).",
-      "No merge without maintainer go."
-    ]
-  },
-  {
-    "number": 1746,
-    "title": "fix(ci): no-client-errors deterministic cases must assert they exercised (fixture/Monaco/layout)",
-    "labels": ["In Review"],
-    "behaviour": "Verification of PR #1722 head b53c5e83 (code identical to 31ab445c, docs-only delta) found the deterministic cases can pass without exercising the defect classes: - Layout concurrency: toggles a \"Show/Hide sidebar\" button that does not exist in the shell (only Document panel toolbar has that label), and sidebar toggle persists via cookie, not layouts.save. No assertion a save happened; second context lacks tRPC-payload and rejection capture.…",
-    "acceptance": [
-      "gate fails if a case does not exercise; CI green on exact head (not verified live until then)."
-    ]
-  },
-  {
     "number": 1750,
     "title": "Explorer context menu: one canonical registry (sections/groups/file-folder defaults), derived catalogue + Dockflow profile, width variables",
-    "labels": ["In Review"],
+    "labels": ["Backlog"],
     "behaviour": "Explorer (file/folder) context menu is huge/scattered: GlobalContextMenu appends every generic section (target primary verbs + Send to + clipboard root rows + New/Organize/Music groups + Panel contributions + Window/Layout/View/App submenus = 17-18 root rows) because the definitions are scattered and the Dockflow profile ships empty targets:",
     "acceptance": [
       "Registry in packages/lib is the single definition; no hardcoded canonicalSections in GlobalContextMenu, no separate explorer grouping switch.",
@@ -2901,7 +2838,7 @@
   {
     "number": 1751,
     "title": "Repository icon: register general folder-git glyph in panel-icon registry, point panel + sidebar at it",
-    "labels": ["In Review"],
+    "labels": ["Backlog"],
     "behaviour": "Repository icon is inconsistent: the general repository glyph is FolderGit2 ( repo selector), but the SidebarSection \"Repository\" view uses the GitHub brand glyph (`Github` from AnimatedIcon) and the panel-icon registry defaults the `github` panel to `DEFAULT_PANEL_ICON.github = 'github'` (Simple Icons brand path). There is no folder-git entry in the canonical panel-icon registry, so panel + sidebar cannot point at the general glyph and icon-theme mapping/size cannot govern it uniformly.",
     "acceptance": [
       "`folder-git` (general repo glyph) registered in both packs; renders a glyph (panel-icons test).",
@@ -2912,31 +2849,9 @@
     ]
   },
   {
-    "number": 1755,
-    "title": "fix(icons): panel glyphs collapse to Workflow in tabs and panel picker",
-    "labels": ["In Review"],
-    "behaviour": "Verdict defect (group B, dev d6843b89e): doubled/stray glyphs in tabs and the panel picker. Verified present on dev: maps presentation, table, circuit-board, music and clapperboard to `lazyAnimatedIcon('Workflow', ...)`, so once the animated icon chunk loads, Slide/Sheet/PCB/Music/Video all render the Workflow glyph instead of their own.",
-    "acceptance": [
-      "Each panel icon resolves its own glyph in animated and static packs; no panel borrows another panel's animated glyph.",
-      "Gate test enumerates the mapping so a borrowed glyph cannot return.",
-      "Screenshot evidence on the PR (CI pr-screenshots)."
-    ]
-  },
-  {
-    "number": 1759,
-    "title": "fix(shell): apps button and search are not symmetrical in the activity bar",
-    "labels": ["In Review"],
-    "behaviour": "Verdict defect (group C, dev d6843b89e): apps button/search not symmetrical. Verified present on dev: in the horizontal activity bar the apps/start button sizes from --activitybar-button-size capped by --activitybar-horizontal-height, while the search field sizes from --chrome-element-height, so the two controls differ in height (Windows profile: 40px button vs chrome-height search in a 48px bar). The vertical search button also ignores compact mode that shrinks every pinned button.",
-    "acceptance": [
-      "Apps button and search derive their control size from one definition in both orientations, including compact mode.",
-      "Styling from existing theme variables.",
-      "Screenshot evidence on the PR."
-    ]
-  },
-  {
     "number": 1764,
     "title": "[Bug] Settings sidebar column is oversized and hardcoded (w-44), not variable/adjustable",
-    "labels": ["bug", "In Review"],
+    "labels": ["bug", "Todo"],
     "behaviour": "Verdict defect group A (human run), re-verified on dev d6843b89e. Already fixed and verified in current code (settings-layout.test.ts, 3 pass): nav labels left-align/stretch, native edge scrollbar (no floating Base UI ScrollArea thumb), Keybindings rows wrap with min-w-0/flex-wrap and bottom padding, settings form left-anchored.",
     "acceptance": [
       "--settings-nav-width registered in theme registry, generated CSS regenerated, consumed by SettingsNav (no hardcoded width class).",
@@ -2958,7 +2873,7 @@
   {
     "number": 1773,
     "title": "Requirements capability audit: reconstructable definition of the whole app",
-    "labels": ["In Review"],
+    "labels": ["Todo"],
     "behaviour": "Patrik: requirements must be capable of reconstructing the whole app. They serve audits and exact intent questions; one requirement row outweighs a thousand closed issues full of implementation detail. Intent checks (e.g. dead commands) consult requirements first: requirement exists = wire it, no requirement = dead.",
     "acceptance": [
       "Audit results with counts and file evidence in this issue",
@@ -3451,7 +3366,7 @@
   {
     "number": 1815,
     "title": "Requirements: checkbox state must match row text",
-    "labels": ["In Review"],
+    "labels": ["Todo"],
     "behaviour": "490 unchecked say partial; checked contain remain; 719 unchecked say partial/live/landed; checked-for-opposite database.md:85-86. Reconcile state vs text both ways, gate hedge words in checked rows. Parent #1773.",
     "acceptance": [
       "490 unchecked say partial; checked contain remain; 719 unchecked say partial/live/landed; checked-for-opposite database.md:85-86. Reconcile state vs text both ways, gate hedge words in checked rows. Parent #1773. — implemented and verified end to end"
@@ -3460,7 +3375,7 @@
   {
     "number": 1816,
     "title": "Requirements: remove implementation detail and stale restated counts",
-    "labels": ["In Review"],
+    "labels": ["Todo"],
     "behaviour": "21% rows impl detail; slice refs 39%; parity-status.md wrong every row; stale counts github/kicad/music/cad/data. Strip changelog/slice/path detail to behaviour, derive counts, delete restatements. Parent #1773.",
     "acceptance": [
       "21% rows impl detail; slice refs 39%; parity-status.md wrong every row; stale counts github/kicad/music/cad/data. Strip changelog/slice/path detail to behaviour, derive counts, delete restatements. Parent #1773. — implemented and verified end to end"
@@ -3469,7 +3384,7 @@
   {
     "number": 1817,
     "title": "Requirements: define native commands, settings sections, tRPC namespaces exactly",
-    "labels": ["In Review"],
+    "labels": ["Todo"],
     "behaviour": "Commands 180/693 exact (native 0% document/kicad/video); settings 293/476, plugins/clipboard 0; tRPC ~3234 procedures code-only. Enumerate from registries, derive requirement tables. Parent #1773.",
     "acceptance": [
       "Commands 180/693 exact (native 0% document/kicad/video); settings 293/476, plugins/clipboard 0; tRPC ~3234 procedures code-only. Enumerate from registries, derive requirement tables. Parent #1773. — implemented and verified end to end"
@@ -3478,132 +3393,10 @@
   {
     "number": 1821,
     "title": "Requirements: live work with no row and Document family conversion",
-    "labels": ["In Review"],
+    "labels": ["Todo"],
     "behaviour": "open issues mention neither requirements nor plans (13 p0, all bugs); Document #284 unconverted stub, open boxes. Add rows for live behaviour, convert Document contracts. Parent #1773.",
     "acceptance": [
       "open issues mention neither requirements nor plans (13 p0, all bugs); Document #284 unconverted stub, open boxes. Add rows for live behaviour, convert Document contracts. Parent #1773. — implemented and verified end to end"
-    ]
-  },
-  {
-    "number": 1824,
-    "title": "[Bug] Extra spacing on right side of shell, not on left",
-    "labels": ["bug", "In Review"],
-    "behaviour": "Maintainer live verdict,: extra spacing on the right side of the screen, not on the left. (Exact verbatim wording was not in the dispatch handoff; this records the reported defect, not a quote.) Expected: the unified chrome keeps one uniform gap on all sides — left and right shell spacing equal, both derived from the adjustable `--shell-spacing` token.",
-    "acceptance": [
-      "the unified chrome keeps one uniform gap on all sides — left and right shell spacing equal, both derived from the adjustable `--shell-spacing` token."
-    ]
-  },
-  {
-    "number": 1825,
-    "title": "[Bug] Top-bar menubar (File/Edit/View/Window/Help) wraps into fragments and overlaps",
-    "labels": ["bug", "In Review"],
-    "behaviour": "Maintainer screenshot verdict,: the File / Edit / View / Window / Help menubar in the top bar wraps into fragments and overlaps neighbouring top-bar elements. (Exact verbatim wording was not in the dispatch handoff; this records the reported defect, not a quote.) Expected: menubar labels stay on one line at their natural width; flexible neighbours (omnibar) absorb width pressure instead.",
-    "acceptance": [
-      "menubar labels stay on one line at their natural width; flexible neighbours (omnibar) absorb width pressure instead."
-    ]
-  },
-  {
-    "number": 1826,
-    "title": "[Bug] Search/files breadcrumb in top bar collides and text overlaps",
-    "labels": ["bug", "In Review"],
-    "behaviour": "Maintainer screenshot verdict,: the search/files breadcrumb in the top bar collides and its text overlaps neighbouring text. (Exact verbatim wording was not in the dispatch handoff; this records the reported defect, not a quote.) Expected: breadcrumb/search segments truncate with ellipsis inside their allocated width; no text paints over a neighbour.",
-    "acceptance": [
-      "breadcrumb/search segments truncate with ellipsis inside their allocated width; no text paints over a neighbour."
-    ]
-  },
-  {
-    "number": 1827,
-    "title": "[Bug] Music/Vector/Image tabs are cramped below content width",
-    "labels": ["bug", "In Review"],
-    "behaviour": "Maintainer screenshot verdict,: the Music / Vector / Image tabs are cramped. (Exact verbatim wording was not in the dispatch handoff; this records the reported defect, not a quote.) Expected: short panel tabs keep a readable minimum width — icon, full label and close affordance with the uniform `--tab-spacing` insets — and overflow scrolls instead of crushing tabs.",
-    "acceptance": [
-      "short panel tabs keep a readable minimum width — icon, full label and close affordance with the uniform `--tab-spacing` insets — and overflow scrolls instead of crushing tabs."
-    ]
-  },
-  {
-    "number": 1828,
-    "title": "[Bug] Tab close buttons render as oversized rectangular highlighted boxes",
-    "labels": ["In Review"],
-    "behaviour": "Tab close buttons are rectangular, ugly, and highlighted for no reason. The intended design already exists in: `.dv-tab button` is a 12px transparent circle (`border-radius: 999px`, hover disc only). It never wins the cascade:",
-    "acceptance": [
-      "Close button box equals `--tab-close-size` square, radius equals `--tab-close-radius`, slot matches, gaps uniform.",
-      "No background at rest in any tab style/state; highlight only hover/focus-visible/active.",
-      "Tokens adjustable in theme editor (registry + generated defaults).",
-      "Screenshot close-up + geometry measurements attached to PR.",
-      "Not verified in maintainer live view until he checks after landing."
-    ]
-  },
-  {
-    "number": 1829,
-    "title": "[Bug] Opening folders in sidebar and Explorer does not work",
-    "labels": ["bug", "In Review"],
-    "behaviour": "Patrik verdict: opening folders in the sidebar does not work, and the Explorer neither works. Clicking a folder row in either surface does not expand/open it. 1. Open Dockflow with default settings (Explorer hover preview on, tooltips on, single-click tree expand). 2. In the sidebar Explorer, click a folder row. 3. Open the Explorer panel and click a folder row. 4. Expected: folder expands and its children list. Actual: nothing expands in either surface.",
-    "acceptance": [
-      "folder expands and its children list. Actual: nothing expands in either surface."
-    ]
-  },
-  {
-    "number": 1831,
-    "title": "[Bug] Top bar jiggles side to side: global-toolbar overflow width feeds its own ResizeObserver",
-    "labels": ["bug", "In Review"],
-    "behaviour": "Maintainer live verdict: the top bar moves side to side, jiggling — horizontal layout oscillation, not a re-render flash.  `ToolbarRow` is the only ResizeObserver in the top bar (menubar / window title / spacer / toolbar-actions / account). Its overflow partition feeds its own measurement:",
-    "acceptance": [
-      "Regression tests: fractional row total at exact fit keeps every action visible; basis width is independent of overflow outcome and ≥ fractional total; simulated partition/allocation loop converges (no oscillation) across…",
-      "Geometry trace after fix: stable x/width, render count settles.",
-      "Targeted unit tests + preflight pass.",
-      "Not verified in the maintainer's live view until he checks it there."
-    ]
-  },
-  {
-    "number": 1833,
-    "title": "[Bug] Image editor canvas mostly black, sometimes appears (WebGPU texture lifecycle)",
-    "labels": ["bug", "In Review"],
-    "behaviour": "Area: Sheet / Slide / Image / Vector / Video / Music What happened: Patrik reports the image editor canvas is mostly black and only sometimes appears.",
-    "acceptance": [
-      "the document/composite renders reliably on open, resize, pan/zoom and edits, with a clean console (no WebGPU texture-destroyed/expired validation errors)."
-    ]
-  },
-  {
-    "number": 1834,
-    "title": "[Bug] Editor: white vertical line through the editor (column ruler mis-coloured from translucent border variable)",
-    "labels": ["bug", "In Review"],
-    "behaviour": "Opening `drizzle.config.ts` in the code editor (dark theme, current `dev` `d6843b89e`) shows a bright white vertical line running the full height of the editor on the right side of the short file. It reads as a rendering artefact, not as a column guide. The line is the Monaco column ruler, mis-coloured:",
-    "acceptance": [
-      "`withAlpha` scales the source alpha (a derived colour is never more opaque than the variable it derives from); opaque sources unchanged.",
-      "Ruler colour is adjustable through the theme registry (`--editor-ruler-foreground`, defaulting to `var(--border)`), consistent with `--editor-indent-guide` / `--editor-widget-border`; `editor.rulers` setting keeps contro…",
-      "Scrollbar slider hover/active derive from the adjustable `--scrollbar-thumb-hover` / `--scrollbar-thumb-active` variables instead of brightening the thumb by replacement.",
-      "Unit tests pin translucent-source derivation (ruler/guide/scrollbar) so it cannot regress to near-white.",
-      "Before/after screenshot evidence of `drizzle.config.ts` in Monaco with the stock dark variables and rulers `[80]`.",
-      "PR against `dev` bound to this issue; no merge without maintainer go."
-    ]
-  },
-  {
-    "number": 1835,
-    "title": "[Bug] Inconsistent corner radii: panel list, Image highlight, selects, Camera Raw",
-    "labels": ["bug", "In Review"],
-    "behaviour": "Audit radius tokens and usages; fix hardcoded/divergent defaults in the canonical registry and the named surfaces.; Coordinate with Camera Raw (#1664, #1667), native-select replacement, highlight token audit and omnibar highlight — this issue owns radius derivation only, not their behaviour.; Screenshot evidence: panel list, Image highlight, select, Camera Raw.; Branch + PR against `dev`, bound to this issue. No merge without Patrik's go.",
-    "acceptance": [
-      "Audit radius tokens and usages; fix hardcoded/divergent defaults in the canonical registry and the named surfaces.; Coordinate with Camera Raw (#1664, #1667), native-select replacement, highlight token audit and omnibar highlight — this issue owns radius derivation only, not their behaviour.; Screen… — implemented and verified end to end"
-    ]
-  },
-  {
-    "number": 1836,
-    "title": "Camera Raw & Merge panel: native-looking selects/sliders inconsistent with rest of UI",
-    "labels": ["In Review"],
-    "behaviour": "Patrik screenshot verdict: the Camera Raw & Merge panel (plugins/image/components/image/RawSection.tsx) looks inconsistent with the rest of DockFlow — native-looking selects and sliders. Follow-up same day: Camera Raw sliders should use the accent colour variable. - RawSection: 5 native <select>, 8 native range-input sites (25 sliders rendered), 3 native checkboxes, 1 native text input; ad-hoc labelCls/inputCls classes.…",
-    "acceptance": [
-      "No native select/range/checkbox/text input left in RawSection.",
-      "Sliders visibly follow the accent variable (change accent -> sliders follow).",
-      "Typecheck/lint/gates for touched files pass; screenshot attached to PR."
-    ]
-  },
-  {
-    "number": 1837,
-    "title": "[Bug] Image editor tool rail icons clipped/overlapping (rail narrower than its buttons)",
-    "labels": ["In Review"],
-    "behaviour": "Sheet / Slide / Image / Vector / Video / Music Maintainer screenshot verdict,: image editor side rail icons are clipped/overlapping. The white/red pills at the bottom are fine and must not change. Canvas-edge black bar is owned by #1833 (black canvas / WebGPU lifecycle incl. resize) unless proven clipping-related; this issue is the rail only.",
-    "acceptance": [
-      "Sheet / Slide / Image / Vector / Video / Music Maintainer screenshot verdict,: image editor side rail icons are clipped/overlapping. The white/red pills at the bottom are fine and must not change. Canvas-edge black bar is owned by #1833 (black canvas / WebGPU lifecycle incl.… — implemented and verified end to end"
     ]
   },
   {
@@ -3621,38 +3414,18 @@
     ]
   },
   {
-    "number": 1840,
-    "title": "fix(ops): supervisor must restart DB on connection reset; install must guarantee embedded-postgres platform package",
-    "labels": ["In Review"],
-    "behaviour": "Live incident: embedded Postgres postmaster could not fork new processes, every DB connection reset, hosts.list/layouts/settings/db.tables/agent.conversations 500 while API stayed up. Supervisor health recovery restarted only api+dev, never db, looping every minute. On clean restart DB failed: @embedded-postgres/windows-x64 unresolvable (trustedDependencies only listed linux-x64).…",
-    "acceptance": [
-      "supervisor health recovery restarts db+api+dev when ports up but unhealthy; install verifies platform package resolves and force-reinstalls if not; trustedDependencies covers all embedded-postgres platform packages; cano…"
-    ]
-  },
-  {
     "number": 1842,
     "title": "[Bug] Panel squeezed to narrow strip: text fragments per line, Draw/Select buttons clipped",
-    "labels": ["bug", "In Review"],
+    "labels": ["bug", "Todo"],
     "behaviour": "Maintainer screenshot verdict,: a panel is squeezed to a narrow strip, its text breaks into fragments per line and buttons (Draw / Select visible) are clipped. (Exact verbatim wording was not in the dispatch handoff; this records the reported defect, not a quote.) Expected: a docked panel cannot be resized/restored below a readable minimum width (adjustable token); below that the layout clamps instead of fragmenting text and clipping buttons.",
     "acceptance": [
       "a docked panel cannot be resized/restored below a readable minimum width (adjustable token); below that the layout clamps instead of fragmenting text and clipping buttons."
     ]
   },
   {
-    "number": 1844,
-    "title": "[Bug] KiCad Libraries cards/rows clip labels (Amplifier_Operational, Device)",
-    "labels": ["bug", "In Review"],
-    "behaviour": "Patrik screenshot: labels clipped on the KiCad Libraries surface — e.g. `Amplifier_Operational` and `Device` library/device cards. Verified on `origin/dev` (18ad27f9a) in: - Catalogue cards and PCM rows carry copied button chrome (`inline-flex h-7 ... whitespace-nowrap`) around two stacked text lines, so the fixed 28px height clips the label/description vertically and `whitespace-nowrap` fights truncation.…",
-    "acceptance": [
-      "Catalogue card + PCM row + library-table row labels no longer clip vertically; long labels ellipsis + full-text tooltip when clipped.",
-      "Widths driven by adjustable tokens registered in the theme registry (generated CSS regenerated).",
-      "Targeted tests/preflight pass; PR to `dev` binds this issue; no merge without maintainer go."
-    ]
-  },
-  {
     "number": 1846,
     "title": "[Request] Cmd+W closes the active tab (Tauri + web fallback, limits named)",
-    "labels": ["enhancement", "In Review"],
+    "labels": ["enhancement", "Backlog"],
     "behaviour": "Support Cmd+W closing tabs if possible, with the Tauri/web limits named. Exact verbatim wording was not supplied to this track, so none is quoted here. - `window.close-panel` already exists, default binding `mod+w`, rebindable via `keybindings.overrides` / keybindings.json, VS Code alias `workbench.action.closeActiveEditor` targets it. No profile overrides it. - The shell installs one capture-phase keydown listener; `handleKeybindingEvent` preventDefaults + stopPropagation when a command handles the key.…",
     "acceptance": [
       "Native (Tauri): Cmd+W (macOS) / Ctrl+W (Windows/Linux) closes the active tab, preventDefaulted, never closes the window while a tab is active.",
@@ -3664,18 +3437,9 @@
     ]
   },
   {
-    "number": 1849,
-    "title": "Code editor as separate app again",
-    "labels": ["In Review"],
-    "behaviour": "Patrik: there is no way to open code editor; document/code merge reversed, implement Code as separate app. Acceptance: Code in panel registry/palette/pinned/MCP/e2e, opens Monaco untitled buffer, Document View>Code opens Code panel, legacy editor layouts/pins migrate to code, requirements updated.",
-    "acceptance": [
-      "Patrik: there is no way to open code editor; document/code merge reversed, implement Code as separate app. Acceptance: Code in panel registry/palette/pinned/MCP/e2e, opens Monaco untitled buffer, Document View>Code opens Code panel, legacy editor layouts/pins migrate to code, requirements updated. — implemented and verified end to end"
-    ]
-  },
-  {
     "number": 1851,
     "title": "[Bug] Ask anything model selector truncates model names and red gateway dot is unexplained",
-    "labels": ["bug", "In Review"],
+    "labels": ["bug", "Todo"],
     "behaviour": "In the \"Ask anything\" agent composer, the model selector truncates long model names (the trigger is a fixed `w-44` and the dropdown menu is locked to the trigger width, so names are clipped in both), and the gateway status dot next to it is a bare red/green circle with only an `aria-label` — nothing visible explains that red means the model gateway is unreachable.",
     "acceptance": [
       "Model selector trigger sizes to its content up to a sane cap instead of fixed `w-44`; the full selected model name is readable via the custom `Tip` tooltip when it still has to truncate.",
@@ -3686,36 +3450,9 @@
     ]
   },
   {
-    "number": 1852,
-    "title": "[Bug] Document status bar wraps inside fixed height and clips, covering shell search / Ctrl+K",
-    "labels": ["In Review"],
-    "behaviour": "Maintainer screenshot verdict,: the document status bar (Print layout / Read mode / Web layout / Outline / Draft / Focus / Immersive reader, page/words/proofing/accessibility/print, zoom) is clipped at the bottom, and the shell search with its Ctrl+K hint below it is clipped too. Verified present on `origin/dev` `18ad27f9a` (file identical to checkout `d6843b89e`): .",
-    "acceptance": [
-      "Maintainer screenshot verdict,: the document status bar (Print layout / Read mode / Web layout / Outline / Draft / Focus / Immersive reader, page/words/proofing/accessibility/print, zoom) is clipped at the bottom, and the shell search with its Ctrl+K hint below it is clipped too.… — implemented and verified end to end"
-    ]
-  },
-  {
-    "number": 1853,
-    "title": "[Bug] Dockflow app-version readout truncated in top bar",
-    "labels": ["bug", "In Review"],
-    "behaviour": "Maintainer screenshot verdict,: the \"Dockflow …\" app-version readout in the top bar is truncated. (Exact verbatim wording was not in the dispatch handoff; this records the reported defect, not a quote.) Expected: the readout keeps its intrinsic width (\"Dockflow <version>\", or the configured `general.appVersionFormat`); flexible neighbours (omnibar) absorb width pressure instead.",
-    "acceptance": [
-      "the readout keeps its intrinsic width (\"Dockflow <version>\", or the configured `general.appVersionFormat`); flexible neighbours (omnibar) absorb width pressure instead."
-    ]
-  },
-  {
-    "number": 1854,
-    "title": "[Bug] Dockflow label in top bar truncated: fixed-content shell elements shrink below content",
-    "labels": ["In Review"],
-    "behaviour": "Maintainer screenshot verdict, (top-bar layout): the \"Dockflow\" text in the top bar is truncated. (Exact verbatim wording and screenshot were not in the dispatch handoff; this records the reported defect, not a quote. Viewport width in the screenshot was not supplied to this agent; a sibling track measured the shell at a 1600px viewport for #1824.)",
-    "acceptance": [
-      "fixed-content titlebar elements (app-version \"Dockflow …\" readout, repo selector) keep their intrinsic width; the flexible omnibar/spacer absorbs width pressure. No label clips or paints over a neighbour."
-    ]
-  },
-  {
     "number": 1857,
     "title": "Secondary panel empty content does not move when panel size is adjusted",
-    "labels": ["In Review"],
+    "labels": ["Backlog"],
     "behaviour": "Patrik verdict ( relayed): with the secondary panel open and empty, adjusting the panel size (sash drag) does not move/resize the empty-state content. The empty hint (EdgeAreaEmptyHint) is a React overlay outside Dockview, sized from the store mirror (secondarySize / secondarySidebarSize), which only updates in syncStore on Dockview onDidLayoutChange.…",
     "acceptance": [
       "Empty secondary panel/sidebar hint moves and resizes live with the panel during sash drag, and lands centred in the content box on release, at every location (bottom/top/left/right).",
@@ -3723,18 +3460,6 @@
       "Geometry stays token-driven (--main-gap, --border-width, --tabbar-height); no hardcoded px geometry added.",
       "Screenshot + measured rect geometry evidence (hint box vs edge-group content box, before/during/after resize).",
       "Not verified in Patrik's live view until he checks it there."
-    ]
-  },
-  {
-    "number": 1858,
-    "title": "[Bug] Solid panel Fillet/Chamfer/Hole sections: native controls, mixed heights/radii, clipping in narrow sidebar",
-    "labels": ["In Review"],
-    "behaviour": "Patrik screenshot verdict: the Solid (CAD) panel's Fillet & chamfer (DressUpSection.tsx) and Hole & thread (HoleThreadSection.tsx) sections look inconsistent with the rest of DockFlow and clip in the 256px sidebar. - Native controls: DressUp 5 native `<select>` + 2 native checkboxes; Hole 9 native `<select>`. PR #1725 already converts these to ChoiceSelect/Checkbox — do not duplicate; stack on it like #1845.…",
-    "acceptance": [
-      "No native select/checkbox left in either section; selects/numerics/buttons share height + radius tokens.",
-      "No clipping/overlap at 256px sidebar width (and narrower); long labels/options degrade cleanly.",
-      "Accent change visibly follows on checkbox/primary action.",
-      "Typecheck/lint/preflight for touched files pass; screenshots on PR."
     ]
   },
   {
@@ -3754,49 +3479,18 @@
     ]
   },
   {
-    "number": 1860,
-    "title": "[Bug] Source Control diff shows two vertical scrollbars (Monaco original + modified)",
-    "labels": ["bug", "In Review"],
-    "behaviour": "Patrik reported two scrollbars in the Monaco Source Control diff. The side-by-side `DiffEditor` in inherits `scrollbar.vertical: 'auto'` from the shared `useMonacoOptions` for both sub-editors, so the original (left) pane renders its own vertical scrollbar in addition to the modified (right) pane's, even though the panes scroll in sync and one vertical scrollbar owns the diff. The same construction exists in the Editor conflict-compare `DiffEditor` .",
-    "acceptance": [
-      "Exactly one vertical scrollbar in the Source Control side-by-side diff (the modified pane's; horizontal scrolling per pane stays).",
-      "Same fix on the Editor conflict-compare diff (audit: only two `DiffEditor` surfaces exist).",
-      "One scrollbar style everywhere from the adjustable `--scrollbar-width` / `--scrollbar-thumb` / `--scrollbar-thumb-hover` / `--scrollbar-thumb-active` / `--scrollbar-track` / `--scrollbar-thumb-radius` tokens: native over…",
-      "Screenshot evidence of the Source Control diff with one scrollbar, plus regression tests.",
-      "PR against `dev`, not merged without Patrik's go."
-    ]
-  },
-  {
-    "number": 1862,
-    "title": "fix(terminal): scrollbar inconsistent with canonical scrollbar system",
-    "labels": ["In Review"],
-    "behaviour": "Defect (Patrik verdict): terminal scrollbar inconsistent. Verified on origin/dev 18ad27f9a: xterm's .xterm-viewport (overflow-y:scroll, background #000 from @xterm/xterm/css/xterm.css) has no DockFlow override, so its track paints over hardcoded black instead of var(--terminal-background) (#0a0a0a dark / #ffffff light) and it does not explicitly take the canonical --scrollbar-* tokens (width/thumb/track/hover/active/radius) every other scroll surface uses via packages/client/src/index.css + scrollbars.css.",
-    "acceptance": [
-      "Defect (Patrik verdict): terminal scrollbar inconsistent. Verified on origin/dev 18ad27f9a: xterm's .xterm-viewport (overflow-y:scroll, background #000 from @xterm/xterm/css/xterm.css) has no DockFlow override, so its track paints over hardcoded black instead of var(--terminal-background) (#0a0a0a d… — implemented and verified end to end"
-    ]
-  },
-  {
     "number": 1863,
     "title": "fix(switch): thumb alignment flush/off-centre in every switch",
-    "labels": ["In Review"],
+    "labels": ["bug", "Todo"],
     "behaviour": "Defect (Patrik verdict): switch alignment isn't right, none are. Verified on origin/dev 18ad27f9a: canonical ui/switch track is var(--switch-width)=32px x var(--switch-height)=18.4px with 1px border, thumb var(--switch-thumb-size)=16px, no inset, checked travel calc(100%-2px). Thumb sits flush against the inner edge at both ends (1px from outer edge) while vertical gap is (18.4-16)/2=1.2px, so it is not concentric and does not derive from the adjustable variables if width/height/thumb change. Same for sm size.",
     "acceptance": [
       "Defect (Patrik verdict): switch alignment isn't right, none are. Verified on origin/dev 18ad27f9a: canonical ui/switch track is var(--switch-width)=32px x var(--switch-height)=18.4px with 1px border, thumb var(--switch-thumb-size)=16px, no inset, checked travel calc(100%-2px).… — implemented and verified end to end"
     ]
   },
   {
-    "number": 1864,
-    "title": "fix(settings): trailing separator at end with nothing below it",
-    "labels": ["In Review"],
-    "behaviour": "Defect (Patrik verdict): settings end separator, nothing below. Verified on origin/dev 18ad27f9a: packages/client/src/components/settings/SettingsForm.tsx renders <Separator /> unconditionally at the end of every section, including the last visible section, leaving a dangling hairline above the bottom padding with no content below it. Search-filtered section lists have the same trailing separator.",
-    "acceptance": [
-      "Defect (Patrik verdict): settings end separator, nothing below. Verified on origin/dev 18ad27f9a: packages/client/src/components/settings/SettingsForm.tsx renders <Separator /> unconditionally at the end of every section, including the last visible section, leaving a dangling hairline above the bott… — implemented and verified end to end"
-    ]
-  },
-  {
     "number": 1865,
     "title": "[Bug] Explorer input focus highlight is square instead of following the rounded input token",
-    "labels": ["In Review"],
+    "labels": ["bug", "Todo"],
     "behaviour": "The Explorer input's focus highlight renders as a square-cornered box around the rounded field (maintainer verdict: square highlight, ugly). The canonical `Input` is rounded via `rounded-(--input-radius)` and carries its own `focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50` box-shadow ring, which follows the radius token.",
     "acceptance": [
       "Explorer search + inline rename inputs: focus highlight follows --input-radius, no square outline, in the rendered close-up.",
@@ -3808,7 +3502,7 @@
   {
     "number": 1867,
     "title": "Structural: verdict defects share missing layout-constraint/wrapper/variable/scrollbar systems — fix foundation, not one by one",
-    "labels": ["In Review"],
+    "labels": ["Backlog"],
     "behaviour": "Maintainer direction: stop fixing verdict defects one by one; audit the pattern — layout constraints / min widths / wrapper components / variables / scrollbar system / switch alignment / settings separator — identify the canonical systems that are missing or wrong, fix the foundation on bounded parallel branches, and turn verdict screenshots into geometry/visual regression cases. No merge without maintainer go.",
     "acceptance": [
       "Maintainer direction: stop fixing verdict defects one by one; audit the pattern — layout constraints / min widths / wrapper components / variables / scrollbar system / switch alignment / settings separator — identify the canonical systems that are missing or wrong, fix the foundation on bounded para… — implemented and verified end to end"
@@ -3817,7 +3511,7 @@
   {
     "number": 1868,
     "title": "[Bug] Explorer input focus highlight renders square around the rounded field",
-    "labels": ["bug", "In Review"],
+    "labels": ["bug", "Todo"],
     "behaviour": "The Explorer search input's focus highlight renders with square corners against the rounded input, which looks broken next to every other rounded surface. - Explorer search is the canonical `AppSearchInput` over the Base UI `Input`: `rounded-(--input-radius)` + `focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50`, `--radius: 0.625rem`, `--input-radius: var(--radius)`, `--ring-width: 3px`.…",
     "acceptance": [
       "One focus-highlight mechanism everywhere: a box-shadow ring from the shared `--ring-width`/`--ring` tokens that always follows the control's border radius, identical on the Explorer input and every other field/control; f…",
@@ -3826,20 +3520,9 @@
     ]
   },
   {
-    "number": 1881,
-    "title": "Terminal: installed apps not found on Windows (env allowlist strips PATHEXT and Windows vars)",
-    "labels": ["In Review"],
-    "behaviour": "Patrik: why dont my installed apps work in the terminal in the app?  allowlist is POSIX-only. On Windows the PTY env was exactly PATH,HOME,USER,LOGNAME,SHELL,TMPDIR,TERM. PATH itself was full (3428 chars) but PATHEXT was stripped, so PowerShell command resolution cannot match .exe/.cmd/.bat: simulated exact spawn env on desktop, Get-Command gh,bun,git,python found NONE (only extensionless code), exit 1. Adding PATHEXT back found gh.exe,bun.exe,git.exe,python.exe,code.cmd, same as full env.…",
-    "acceptance": [
-      "Unit tests: Windows vars pass, secrets dropped, case-insensitive lookup, registry PATH parse/merge/expand",
-      "Desktop simulation with new env finds gh/bun/git/python/code",
-      "Requirements terminal.md states platform env contract"
-    ]
-  },
-  {
     "number": 1897,
     "title": "Generic shell bar container: one canonical bar definition, second toolbar bar in Dockflow profile",
-    "labels": ["In Review"],
+    "labels": ["Todo"],
     "behaviour": "Patrik decision: title/activity/status bars become ONE generic container element, addable many times, placed anywhere. Dockflow profile: second bar below the titlebar with the global toolbar in it. Root cause on dev 20b4771dd9: shell layout has exactly three fixed regions (titlebar/statusbar/sidebar) with separate chrome components; no second top bar exists, so the global toolbar is forced into the titlebar.",
     "acceptance": [
       "One canonical bar definition deriving title/toolbar/status/sidebar instances (placement, orientation, order, visibility)",
@@ -3853,7 +3536,7 @@
   {
     "number": 1898,
     "title": "Dockflow default layout: welcome/Recent single section, tab bar auto-hide, clipboard removal persists",
-    "labels": ["In Review"],
+    "labels": ["Todo"],
     "behaviour": "Patrik decision: default Dockflow layout = his welcome screenshot (Continue where you left off, right panel list+Explorer, bottom status/search) plus second toolbar bar and tab bar disappearing when no tabs (option, default on for Dockflow profile). Recent merged into a single RECENT section (files+conversations, less cluttered). Clipboard removal from status bar must persist; label it Clipboard, not a panel button.",
     "acceptance": [
       "Dockflow profile data: tabBarVisibility auto-hide-empty, right sidebar, bottom status, toolbar bar",
@@ -3866,7 +3549,7 @@
   {
     "number": 1899,
     "title": "Native first run black screen: Tauri origin seeded as server, picker suppressed",
-    "labels": ["In Review"],
+    "labels": ["Backlog"],
     "behaviour": "Native (Tauri) first run shows a flash then a pure black screen. Diagnosis evidence: - Bundled Tauri UI origin is `http://tauri.localhost`. - seeds the server registry from `location.origin` for any http(s) origin, so the Tauri asset origin is mistaken for a DockFlow server. - `should-auto-open-server-picker` then suppresses the picker, and restore-persisted skips connecting.…",
     "acceptance": [
       "Native (Tauri) first run shows a flash then a pure black screen. Diagnosis evidence: - Bundled Tauri UI origin is `http://tauri.localhost`. - seeds the server registry from `location.origin` for any http(s) origin, so the Tauri asset origin is mistaken for a DockFlow server.… — implemented and verified end to end"
@@ -3875,22 +3558,10 @@
   {
     "number": 1900,
     "title": "Release asset matrix: headless, integrated, brainless, iOS, Android, canonical 0.1.xxxx version",
-    "labels": ["In Review"],
+    "labels": ["Backlog"],
     "behaviour": "Patrik verbatim: \"release assets missing ios and android and there should be headless server assets integrated server and client assets and brainless client only assets\"; \"the versions dnt match whats inside the client\"; \"we want the 0.1.xxxx gh has just xxxx\"; \"no github should match it dfoes not\". Canonical matrix once, derive workflow/naming/docs/requirements.…",
     "acceptance": [
       "Patrik verbatim: \"release assets missing ios and android and there should be headless server assets integrated server and client assets and brainless client only assets\"; \"the versions dnt match whats inside the client\"; \"we want the 0.1.xxxx gh has just xxxx\"; \"no github should match it dfoes not\".… — implemented and verified end to end"
-    ]
-  },
-  {
-    "number": 1901,
-    "title": "[Bug] Terminal colours ignore app theme; terminal/Monaco font+colours separately configurable, defaulting app theme",
-    "labels": ["bug", "In Review"],
-    "behaviour": "Maintainer direction,: the terminal uses the app font and colours; terminal and Monaco (editor) font and colours are separately configurable in settings, each defaulting to the app theme. Verified on dev 20b4771dd9: editor colours already derive from the shell palette (`--editor-background: var(--background)` etc. in theme-registry part-04), but terminal background/foreground/cursor/selection are hardcoded hex (`#0a0a0a`/`#e5e5e5`/…) so the terminal ignores the app theme.…",
-    "acceptance": [
-      "Terminal colour theme variables default to app-theme variables (background/foreground/selection/cursor), like the editor already does; ANSI palette stays terminal-specific.",
-      "Settings: terminal and editor background/foreground colour overrides, empty = app theme, persisted, applied immediately, no dead settings (positive tests).",
-      "Font settings verified live-wired for both surfaces (existing keys), defaults documented as app theme.",
-      "Screenshot/test evidence on the PR. Fixed means verified in the maintainer's live view."
     ]
   },
   {
@@ -3907,7 +3578,7 @@
   {
     "number": 1903,
     "title": "[Bug] Icon buttons render non-square",
-    "labels": ["bug", "In Review"],
+    "labels": ["bug", "Todo"],
     "behaviour": "Maintainer verdict,: buttons are not square. The canonical Button icon sizes are square (`size-8` etc.), but callers override with asymmetric height/width/padding classes, and the base button allows flex shrink below its square size, so icon buttons render rectangular in chrome rows.",
     "acceptance": [
       "Canonical square icon-button token: icon sizes derive width and height from one token and cannot shrink asymmetrically.",
@@ -3918,71 +3589,40 @@
   {
     "number": 1904,
     "title": "[Bug] Commit graph dots/lines misaligned, disconnected, truncation broken",
-    "labels": ["bug", "In Review"],
+    "labels": ["bug", "Todo"],
     "behaviour": "Maintainer verdict,: commit graph dots, lines and truncation are wrong in Source Control recent commits. Verified on dev 20b4771dd9 (plugins/git/components/SourceControl.tsx): dot centre (lane*12+6) does not align with lane line (lane*12+5); no incoming line to the dot; merge/parent lane changes have no diagonal connector, so lines float disconnected; row gap breaks vertical lines between rows; dot is centred on the two-line row instead of the message line; meta line does not truncate and the text column has no fle…",
     "acceptance": [
-      "Graph geometry from tokens (lane width, dot size, line width/colour), dot centred on its lane, continuous lines across rows, diagonal connectors for merge/parent lane changes.",
-      "Message and meta truncate inside the row; graph gutter cannot squeeze text below a readable minimum.",
-      "Geometry/unit tests plus screenshot evidence. Fixed means verified in the maintainer's live view."
-    ]
-  },
-  {
-    "number": 1905,
-    "title": "Release bundles stamp 0.1.0 (shallow checkout) while manifest says 0.1.<count>: update offered forever; GitHub tag/assets must match 0.1.<build>",
-    "labels": ["In Review"],
-    "behaviour": "Release bundles stamp `0.1.0` while the updater manifest says `0.1.<count-1>`, so the installed client is offered the same update forever. Patrik: \"the versions dnt match whats inside the client\", \"we want the 0.1.xxxx gh has just xxxx\", \"no github should match it dfoes not\". Evidence (dev `20b4771dd9`, release `v7915-dev`): `updater-dev/latest.json` version `0.1.7914`, but every signature trusted comment and installer bundle version is `0.1.0` (e.g. `Dockflow_0.1.0_x64-setup.exe`, sig `version:0.1.0`).…",
-    "acceptance": [
-      "Release bundles stamp `0.1.0` while the updater manifest says `0.1.<count-1>`, so the installed client is offered the same update forever. Patrik: \"the versions dnt match whats inside the client\", \"we want the 0.1.xxxx gh has just xxxx\", \"no github should match it dfoes not\".… — implemented and verified end to end"
-    ]
-  },
-  {
-    "number": 1911,
-    "title": "CI bottleneck: pool split, docker/bun caching, no coverage loss",
-    "labels": ["In Review"],
-    "behaviour": "Patrik: if ci is such a bottleneck maybe optimize it? caching or some shit idk everything. Measured: queue 31 runs, 8 desktop runners busy, dev last merge ~1h. Last 100 CI runs: 26 queued, 24 cancelled, 44 action_required (mostly screenshots branch), 4 success. Successful run queue wait median 8.1m, wall median 15.6m max 30.9m. Job medians: smoke-container 4.7m, dead-code 4.4m, static 3.8m, docs 3.6m, lint 2.7m, format 2.5m, typecheck 2.0m, build 1.9m.",
-    "acceptance": [
-      "lint/format (OS-independent) run hosted, portable desktop keeps docs/static/build/typecheck/dead-code",
-      "smoke-container uses bun-deps cache + docker buildx GHA layer cache",
-      "node_modules cache paths derived glob packages/*/node_modules plugins/*/node_modules",
-      "same checks/coverage, no path-filter skipping required checks, cancel superseded already present verified",
-      "exact-head green, planted failure still fails (aggregator unchanged)",
-      "before/after queue+duration reported"
+      "Fixed means verified in the maintainer's live view."
     ]
   },
   {
     "number": 1915,
     "title": "fix(native): first run pairs local server instead of black unpaired shell",
-    "labels": ["In Review"],
+    "labels": ["bug", "Todo"],
     "behaviour": "Patrik: installed app UI flashes briefly then black; desktop client does not pair with a server, API base not configurable; web client serving stopped, no workaround. Root evidence: Tauri origin http://tauri.localhost is seeded as current-origin server, suppressing startup picker while API calls remain same-origin to tauri.localhost; local server 127.0.0.1:3001 health connected; server trusted origins do not include Tauri origin.",
     "acceptance": [
       "Patrik: installed app UI flashes briefly then black; desktop client does not pair with a server, API base not configurable; web client serving stopped, no workaround.… — implemented and verified end to end"
     ]
   },
   {
-    "number": 1941,
-    "title": "fix(ci): hosted-first routing wave one — self-hosted pool as overflow only",
-    "labels": ["In Review"],
-    "behaviour": "Patrik approved Option 1 wave one with amendments: GitHub-hosted runners FIRST priority, used as much as possible; self-hosted pool is overflow only (not the previous pool-first / hosted-overflow-past-threshold routing); no book cap. Scope: `.github/workflows/*`, and their unit tests only. Infra lands as its own PR, not folded into the book. Canonical allocator/changes work exists only on the book branch (PRs #1938/#1939 merged into, not dev), so the PR bases on book head and stays separate.",
+    "number": 1944,
+    "title": "macOS client DMG is 'damaged': unsigned/unnotarised build ships silently",
+    "labels": ["Backlog"],
+    "behaviour": "`dockflow-client-v7952-dev-macos-arm64.dmg` downloaded from the v7952-dev release: macOS says Dockflow is damaged and should be moved to the Trash. It cannot be opened at all (right-click → Open does not apply). The shipped macOS client is not Developer ID signed and not notarised; it is not even bundle-sealed:",
     "acceptance": [
-      "All portable CI jobs route GitHub-hosted first; self-hosted `dockflow-ci` pool engages only as overflow past hosted-queue saturation (canonical threshold), never for fork heads, and probe failure fails to hosted",
-      "Jobs that cannot overflow to the mixed-OS pool (Linux/Docker/Postgres service jobs) stay hosted, with the reason named",
-      "Cancel-superseded concurrency per PR verified: one live CI run per PR, newest wins",
-      "PR body edits / checklist ticks do not retrigger CI",
-      "Path-based job selection: docs/skills-only (all-Markdown) changes run only the docs shard + Verify aggregator, fail-safe to full CI when the changed-file set is unknown",
-      "Unit tests cover routing inversion, overflow probe, docs-only classification/verdict, trigger and concurrency contract",
-      "Exact-head CI green (workflow_dispatch on the PR head, since CI triggers only on dev/main bases and this PR bases on the book branch)"
+      "Maintainer adds the six secrets from a paid Apple Developer"
     ]
   },
   {
-    "number": 1944,
-    "title": "macOS client DMG is 'damaged': unsigned/unnotarised build ships silently",
-    "labels": ["In Review"],
-    "behaviour": "`dockflow-client-v7952-dev-macos-arm64.dmg` downloaded from the v7952-dev release: macOS says Dockflow is damaged and should be moved to the Trash. It cannot be opened at all (right-click → Open does not apply). The shipped macOS client is not Developer ID signed and not notarised; it is not even bundle-sealed:",
+    "number": 1953,
+    "title": "fix(release): Linux desktop jobs fail — collector walks linuxdeploy tool, server bundle ships foreign prebuilds",
+    "labels": ["bug", "In Review"],
+    "behaviour": "Dev release run 53162065632 (dev e53eb342, version 0.1.8496) cannot publish: all four Linux desktop jobs fail, and Publish needs every desktop job. - brainless linux-x64 and linux-arm64 build and bundle successfully (deb, rpm, AppImage all produced), then collect refuses: `collect-client-assets: bundles Dockflow_0.1.8496_amd64.AppImage and linuxdeploy-07333c6-x86_64.AppImage both map to asset dockflow-brainless-v0.1.8496-dev-linux-x64.AppImage; refusing to collect either` (arm64 equivalent).…",
     "acceptance": [
-      "Fail-closed gate: macOS client assets (`.dmg`, `.app.tar.gz`)",
-      "When configured: Developer ID sign + notarise + staple the app",
-      "Requirements + release-notes signing status tell the truth.",
-      "Maintainer adds the six secrets from a paid Apple Developer"
+      "Collector ignores `appimage/tools/` and `*.AppDir/` contents; duplicate/stale bundle refusal still fires for real bundle outputs.",
+      "Staged server bundle (headless archive and integrated resource) contains only the host platform/arch prebuilds.",
+      "Regression tests for both.",
+      "Next Dev release publishes with Linux integrated + brainless assets present; Windows/macOS behaviour unchanged (macOS still withheld without Apple secrets, #1944)."
     ]
   }
 ]
