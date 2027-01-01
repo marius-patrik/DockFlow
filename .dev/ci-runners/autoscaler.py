@@ -186,6 +186,9 @@ def kill_tree(proc):
 HOST_CLASS = os.environ.get("DOCKFLOW_AUTOSCALER_HOST_CLASS", "")
 _host_cfg = _cfg.get("hosts", {}).get(HOST_CLASS, {})
 RESERVE_CPU = int(_host_cfg.get("reserveCpu", 2))
+# Canonical density lives in config.json dynamic; hardcoding it here
+# was a second definition that drifted from the documented value.
+RUNNERS_PER_CPU = int(_cfg.get("dynamic", {}).get("runnersPerRemainingCpu", 2))
 RESERVE_RAM_GB = float(_host_cfg.get("reserveRamGb", 3))
 RESERVE_FOR = _host_cfg.get("reserveFor", "agents/app")
 _STATE = pathlib.Path(__file__).parent / ".measured-runner-ram.json"
@@ -252,7 +255,12 @@ def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count,
         return 0
     rc = RESERVE_CPU if reserve_cpu is None else reserve_cpu
     rr = RESERVE_RAM_GB if reserve_ram_gb is None else reserve_ram_gb
-    slots = min(want, 3 * (cpu_count - rc) - running)  # 3 runners/remaining cpu: 15 runners CPU44-80% measured, saturate remaining CPU
+    # Density from canonical config (2/remaining cpu since
+    # 2027-01-01: 3/cpu = 25-30 desktop runners, CPU only 33-67%
+    # but disk queue 50-58 and bun install 20-30m — install is
+    # metadata-bound hardlinking ~100k files per job, so runner
+    # count past disk saturation lengthens every job).
+    slots = min(want, RUNNERS_PER_CPU * (cpu_count - rc) - running)
     if slots <= 0:
         return 0
     if avail_gb is not None:

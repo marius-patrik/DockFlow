@@ -37,11 +37,11 @@ describe('ci autoscaler dynamic capacity', () => {
     expect(budget('11, 0, 3, 4.7, None, 12, 0.35, 2, 1')).toBe(10);
     // Idle desktop takes queue up to 2x remaining CPU (20).
     expect(budget('11, 0, 0, 14, None, 12, 0.35, 2, 1')).toBe(11);
-    expect(budget('40, 0, 0, 40, None, 12, 0.35, 2, 1')).toBe(30);
+    expect(budget('40, 0, 0, 40, None, 12, 0.35, 2, 1')).toBe(20);
     // VM reserve agents: load1 49/4cpu saturates, CI spawns none.
     expect(budget('9, 0, 0, 1.9, 49, 4, 0.35, 2, 1.5')).toBe(0);
     // VM quiet: 2*(4cpu-2 agent reserve) = 4 CI slots.
-    expect(budget('9, 0, 0, 6, 1, 4, 0.35, 2, 1.5')).toBe(6);
+    expect(budget('9, 0, 0, 6, 1, 4, 0.35, 2, 1.5')).toBe(4);
     // Unmeasured RAM: one probe runner only, no estimated budget.
     expect(budget('9, 0, 0, 14, None, 12, None, 2, 1')).toBe(1);
     expect(budget('9, 0, 1, 14, None, 12, None, 2, 1')).toBe(0);
