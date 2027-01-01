@@ -46,6 +46,7 @@ Wants=network-online.target
 ExecStart=/usr/bin/python3 $DIR/autoscaler.py
 Restart=always
 RestartSec=10
+LimitNOFILE=8192
 Environment=HOME=/home/hatch
 Environment=PATH=/opt/hatch/bin:/opt/hatch-image/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Environment=DOCKFLOW_AUTOSCALER_HOST=annie-vm

@@ -63,17 +63,60 @@ children = {}  # name -> (proc, spawned_at, dir)
 pending_deletes = set()  # instance dirs whose delete has not succeeded yet
 _deleting = set()  # dirs with a delete thread already running
 _delete_lock = threading.Lock()
+# Bounded file-heavy concurrency: unbounded delete threads plus
+# parallel copytree spawns exhaust the fd limit and thrash the
+# disk (Mac 2027-01-01: EMFILE on every spawn/delete, autoscaler
+# itself at 80% CPU). Two deletes, four spawns at a time.
+_delete_sem = threading.Semaphore(2)
+_spawn_sem = threading.Semaphore(4)
 
 
 def instances_dir():
     return os.path.join(os.path.dirname(TEMPLATE.rstrip("/\\")), "runner-instances")
 
 
-def _chmod_and_retry(func, path, _exc):
+def raise_nofile(target=8192):
+    """Raise the open-file soft limit (returns the new soft limit).
+
+    launchd gives agents/daemons a 256 soft limit; parallel
+    copytree spawns + delete threads then fail every spawn and
+    delete with EMFILE — measured on the Mac 2027-01-01: 0
+    runners online, 138 instance dirs, autoscaler at 80% CPU
+    retrying deletes. The plist also sets SoftResourceLimits;
+    this covers systemd/shell launches with a low limit too."""
+    if WINDOWS:
+        return None
+    try:
+        import resource
+        soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+        want = min(target, hard) if hard > 0 else target
+        if soft < want:
+            resource.setrlimit(resource.RLIMIT_NOFILE, (want, hard))
+            soft = want
+        return soft
+    except Exception:
+        return None
+
+
+def _chmod_and_retry(func, path, exc):
     # Windows read-only files (git objects) refuse unlink until the
-    # read-only bit is cleared.
-    os.chmod(path, stat.S_IRWXU)
-    func(path)
+    # read-only bit is cleared. Only unlink-family funcs can be
+    # retried as func(path): pre-3.12 rmtree also reports os.open /
+    # os.listdir failures here, and calling those with one arg
+    # raised TypeError ("open() missing required argument 'flags'",
+    # Mac log 2027-01-01) masking the real error. For those, clear
+    # the bit and re-raise the original so delete_instance retries
+    # the whole tree.
+    try:
+        os.chmod(path, stat.S_IRWXU)
+    except OSError:
+        pass
+    if func in (os.remove, os.rmdir, getattr(os, "unlink", None)):
+        func(path)
+        return True
+    if exc is not None:
+        raise exc
+    return False
 
 
 def delete_instance(dest, attempts=5, delay=1.0):
@@ -99,7 +142,7 @@ def delete_instance(dest, attempts=5, delay=1.0):
             if sys.version_info >= (3, 12):
                 shutil.rmtree(dest, onexc=_chmod_and_retry)
             else:
-                shutil.rmtree(dest, onerror=lambda f, p, _e: _chmod_and_retry(f, p, None))
+                shutil.rmtree(dest, onerror=lambda f, p, e: _chmod_and_retry(f, p, e[1]))
         except Exception as e:
             print(f"delete {dest} attempt {attempt + 1}/{attempts} failed: {e}",
                   flush=True)
@@ -124,7 +167,9 @@ def queue_delete(dest):
 
     def run():
         try:
-            if delete_instance(dest):
+            with _delete_sem:
+                deleted = delete_instance(dest)
+            if deleted:
                 with _delete_lock:
                     pending_deletes.discard(dest)
                 print(f"deleted instance dir {dest}", flush=True)
@@ -639,6 +684,11 @@ _token_cache = {}
 
 
 def spawn(use_cached_token=False):
+    with _spawn_sem:
+        _spawn(use_cached_token)
+
+
+def _spawn(use_cached_token=False):
     name = f"{HOST}-eph-{uuid.uuid4().hex[:8]}"
     token = None
     if use_cached_token and _token_cache.get("token") \
@@ -692,7 +742,39 @@ def reap(all_runners):
                 gh("-X", "DELETE", f"repos/{REPO}/actions/runners/{by_name[name]['id']}")
             queue_delete(dest); del children[name]
 
+_caffeinate = None
+
+
+def want_caffeinate(platform, running_children):
+    """Hold idle-sleep off only while runners work (pure; tested).
+
+    Patrik: the Mac is used automatically when it is on
+    (caffeine/open). The autoscaler must not set his power policy
+    while idle, but a job must not be slept mid-run when Caffeine
+    is closed: caffeinate -i runs exactly while children run."""
+    return platform == "darwin" and running_children > 0
+
+
+def manage_caffeinate():
+    global _caffeinate
+    running = sum(1 for proc, _b, _d in children.values() if proc.poll() is None)
+    if want_caffeinate(sys.platform, running):
+        if _caffeinate is None or _caffeinate.poll() is not None:
+            try:
+                _caffeinate = subprocess.Popen(["caffeinate", "-i"],
+                                               stdout=subprocess.DEVNULL,
+                                               stderr=subprocess.DEVNULL)
+                print(f"caffeinate -i on (children={running})", flush=True)
+            except Exception as e:
+                print(f"caffeinate failed: {e}", flush=True)
+    elif _caffeinate is not None and _caffeinate.poll() is None:
+        _caffeinate.terminate()
+        _caffeinate = None
+        print("caffeinate off (no children)", flush=True)
+
+
 def main():
+    print(f"nofile soft limit={raise_nofile()}", flush=True)
     print(f"autoscaler host={HOST} class={HOST_CLASS} capacity=dynamic cpu={CPU_COUNT} "
           f"reserve_cpu={RESERVE_CPU} reserve_ram_gb={RESERVE_RAM_GB} reserve_for={RESERVE_FOR} "
           f"measured_ram_gb={MEASURED_RAM_GB} total_ram_gb={_total_gb} label={LABEL}", flush=True)
@@ -728,6 +810,7 @@ def main():
             _last_gh_error.get("rate_reset"),
             jitter=random.uniform(0, POLL))
         print(f"{reason}; backoff {wait:.0f}s (failures={failures})", flush=True)
+        manage_caffeinate()
         time.sleep(wait)
 
     while True:
@@ -758,11 +841,13 @@ def main():
                   f"measured_ram_gb={measured} spawn={want}", flush=True)
             ts=[threading.Thread(target=spawn) for _ in range(want)]
             [t.start() for t in ts]; [t.join() for t in ts]
+            manage_caffeinate()
         except Exception as e:
             print(f"error {e}", flush=True)
-        # Deterministic per-host offset: three hosts on one token
-        # must not poll in lockstep.
-        time.sleep(POLL + (hash(HOST) % 5))
+        # Per-host offset across the whole poll interval: three
+        # hosts on one token must not poll in lockstep (the
+        # secondary-rate-limit trigger, 2027-01-01).
+        time.sleep(POLL + (hash(HOST) % max(1, POLL)))
 
 if __name__ == "__main__":
     main()

@@ -1,5 +1,7 @@
 # Canonical desktop install (see config.json): dynamic ephemeral pool,
-# supervised by Scheduled Task at startup, restart on failure.
+# supervised by Scheduled Task at boot AND logon (S4U principal:
+# runs whether logged on or not, no stored password), restart on
+# failure, IgnoreNew so boot+logon triggers never double-start.
 # Run elevated once; derives everything from this directory. No secrets:
 # registration tokens are fetched at spawn time via gh CLI auth.
 $ErrorActionPreference = 'Stop'
@@ -11,8 +13,8 @@ New-Item -ItemType Directory -Force $InstallDir | Out-Null
 Copy-Item "$Dir\autoscaler.py","$Dir\config.json" $InstallDir -Force
 $Python = (Get-Command python).Source
 $Action = New-ScheduledTaskAction -Execute $Python -Argument "$InstallDir\autoscaler.py" -WorkingDirectory $InstallDir
-$Trigger = New-ScheduledTaskTrigger -AtStartup
-$Settings = New-ScheduledTaskSettingsSet -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit (New-TimeSpan -Hours 0) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+$Triggers = @((New-ScheduledTaskTrigger -AtStartup), (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME))
+$Settings = New-ScheduledTaskSettingsSet -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit (New-TimeSpan -Hours 0) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -StartWhenAvailable
 $Env = @{ DOCKFLOW_AUTOSCALER_HOST = $HostCfg.namePrefix; DOCKFLOW_AUTOSCALER_HOST_CLASS = 'windows-desktop'; DOCKFLOW_AUTOSCALER_POLL = "$($HostCfg.pollSeconds)"; DOCKFLOW_RUNNER_TEMPLATE = $HostCfg.template }
 # Persist env for the task via a launcher so the task itself stays canonical.
 $Launcher = "$InstallDir\launch.ps1"
@@ -29,6 +31,7 @@ $InstancesDir = Join-Path (Split-Path -Parent $HostCfg.template) 'runner-instanc
 foreach ($Path in @($InstancesDir, $HostCfg.template, $InstallDir, "$env:USERPROFILE\.bun")) {
   Add-MpPreference -ExclusionPath $Path -ErrorAction SilentlyContinue
 }
-Register-ScheduledTask -TaskName 'DockFlow-CI-Autoscaler' -Action $Action -Trigger $Trigger -Settings $Settings -User $env:USERNAME -RunLevel Highest -Force | Out-Null
+$Principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType S4U -RunLevel Highest
+Register-ScheduledTask -TaskName 'DockFlow-CI-Autoscaler' -Action $Action -Trigger $Triggers -Settings $Settings -Principal $Principal -Force | Out-Null
 Start-ScheduledTask -TaskName 'DockFlow-CI-Autoscaler'
 Get-ScheduledTask -TaskName 'DockFlow-CI-Autoscaler' | Select-Object TaskName, State

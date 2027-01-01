@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
@@ -209,6 +210,48 @@ describe('ci autoscaler dynamic capacity', () => {
       ].join('\n'),
     );
     expect(result).toEqual([2, 2, 2, 2]);
+  });
+
+  test('delete retry never calls non-unlink funcs with one arg; nofile raised', () => {
+    // Regression (Mac 2027-01-01): launchd soft limit 256 made
+    // every parallel spawn/delete fail EMFILE (0 Mac runners, 138
+    // instance dirs), and pre-3.12 rmtree reporting os.open
+    // failures made _chmod_and_retry raise TypeError masking the
+    // real error. Non-unlink funcs re-raise the original error.
+    const result = evaluateProgram(
+      [
+        'import os, tempfile',
+        'd = tempfile.mkdtemp(prefix="eph-chmod-")',
+        'try:',
+        '    mod._chmod_and_retry(os.open, d, OSError(24, "Too many open files"))',
+        '    outcome = "no-raise"',
+        'except OSError as e:',
+        '    outcome = e.errno',
+        'print(json.dumps([outcome, mod.raise_nofile() >= 1024]))',
+      ].join('\n'),
+    );
+    expect(result).toEqual([24, true]);
+  });
+
+  test('caffeinate held exactly while Mac runners run; poll is economical', () => {
+    // Patrik: Mac used automatically when on (caffeine/open) —
+    // idle-sleep held only while children run, never as a power
+    // policy. Poll 30s/host (was 15s on three hosts, secondary
+    // rate limit) with cache+ETag doing the rest.
+    const want = (args: string) => evaluate(`mod.want_caffeinate(${args})`);
+    expect(want("'darwin', 3")).toBe(true);
+    expect(want("'darwin', 0")).toBe(false);
+    expect(want("'linux', 3")).toBe(false);
+    const cfg = JSON.parse(
+      readFileSync(
+        path.join(import.meta.dir, '../../ci-runners/config.json'),
+        'utf8',
+      ),
+    );
+    for (const host of Object.values(cfg.hosts) as { pollSeconds: number }[]) {
+      expect(host.pollSeconds).toBeGreaterThanOrEqual(30);
+    }
+    expect(cfg.dynamic.runnersPerRemainingCpu).toBe(2);
   });
 
   test('queued_jobs is unknown (None), never partial, when a page fails', () => {
