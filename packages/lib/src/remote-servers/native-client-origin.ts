@@ -14,6 +14,8 @@
  * Dockflow server must trust these exact origins by default, or
  * the native client can never pair with it credentialed.
  */
+import { ignoreCaughtError } from '../caught-error/ignore-caught-error';
+
 export const NATIVE_CLIENT_ORIGINS = [
   'http://tauri.localhost',
   'https://tauri.localhost',
@@ -33,7 +35,12 @@ export function isNativeClientOrigin(origin: string | null | undefined): boolean
   let url: URL;
   try {
     url = new URL(origin);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse native client origin',
+      error,
+      'a malformed origin is not the native shell origin',
+    );
     return false;
   }
   if (url.protocol === 'tauri:') return true;

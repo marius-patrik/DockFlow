@@ -1,11 +1,13 @@
 import { Component, type ReactNode } from 'react';
+import { Button } from './ui/button';
 
 /**
  * Root error boundary: a render crash anywhere in the shell shows a
  * visible failure state with the error and a reload affordance —
  * never a silent black screen (native first run proved how
- * undiagnosable that is). Deliberately dependency-light (no i18n, no
- * UI kit): it must render even when the failure is in those layers.
+ * undiagnosable that is). Deliberately dependency-light (no i18n;
+ * only the DockFlow Button): it must render even when the failure
+ * is in those layers.
  * The error also goes to the console, which the native shell
  * surfaces in its log/devtools.
  */
@@ -62,20 +64,9 @@ export class RootErrorBoundary extends Component<
             {this.state.error.message}
           </pre>
           <div>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              style={{
-                padding: '0.5rem 1rem',
-                borderRadius: '0.5rem',
-                border: '1px solid var(--border)',
-                background: 'var(--primary)',
-                color: 'var(--primary-foreground)',
-                cursor: 'pointer',
-              }}
-            >
+            <Button type="button" onClick={() => window.location.reload()}>
               Reload Dockflow
-            </button>
+            </Button>
           </div>
         </div>
       </div>

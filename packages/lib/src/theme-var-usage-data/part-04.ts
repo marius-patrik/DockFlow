@@ -169,6 +169,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 3,
     },
     {
+      area: 'client',
+      count: 2,
+    },
+    {
       area: 'document',
       count: 2,
     },
