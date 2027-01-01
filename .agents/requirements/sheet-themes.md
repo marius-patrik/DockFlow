@@ -34,7 +34,7 @@ through the sheet procedures (auto-MCP), the panel renders.
   colours; fonts equal to the old major/minor theme font remap to the
   new major/minor. Colours/fonts that match no slot are untouched
   (Excel behaviour for non-theme colours). Charts/shapes/pivots have
-  no drawing model yet (noted since slice 15); they inherit the theme
+  no drawing model yet (noted since); they inherit the theme
   part on xlsx export, so Excel renders them themed.
 
 ## Contract <!-- req:sheet-themes-0010 -->
@@ -93,7 +93,7 @@ Panel: `SheetThemesSection` sidebar section (gallery swatches, <!-- req:sheet-th
 12 colour slots with the shared `ColorPicker`, major/minor selects,
 effects select, save-custom name + list, export/import `.thmx`),
 EN/CS/SK i18n. Workbook extras preserve `theme`/`customThemes`
-across Univer snapshots (same mechanism as slice-12 styles).
+across Univer snapshots (same mechanism as styles).
 
 ## Verification <!-- req:sheet-themes-0020 -->
 

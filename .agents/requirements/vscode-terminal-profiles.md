@@ -1,4 +1,4 @@
-# VS Code terminal profiles & shell integration (slice 9 remainder) <!-- req:vscode-terminal-profiles-0001 -->
+# VS Code terminal profiles & shell integration (remainder) <!-- req:vscode-terminal-profiles-0001 -->
 
 Preserved contract detail (former plan: vscode-terminal-profiles.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:vscode-terminal-profiles-0002 -->
 

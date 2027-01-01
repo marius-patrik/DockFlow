@@ -1,4 +1,4 @@
-# VS Code panel alignment + preferred colour themes (slice 9 long tail 8) <!-- req:vscode-panel-preferred-themes-0001 -->
+# VS Code panel alignment + preferred colour themes (long tail 8) <!-- req:vscode-panel-preferred-themes-0001 -->
 
 Preserved contract detail (former plan: vscode-panel-preferred-themes.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:vscode-panel-preferred-themes-0002 -->
 

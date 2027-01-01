@@ -1,4 +1,4 @@
-# Geometry Nodes core (slice 27, parity §9) <!-- req:blender-geometry-nodes-0001 -->
+# Geometry Nodes core (parity §9) <!-- req:blender-geometry-nodes-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:blender-geometry-nodes-0002 -->
 

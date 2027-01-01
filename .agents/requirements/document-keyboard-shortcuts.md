@@ -37,7 +37,7 @@ Form follows function. <!-- req:document-keyboard-shortcuts-0003 -->
 Existing bindings stay (TipTap Mod-B/I/U, sub/superscript, caps, <!-- req:document-keyboard-shortcuts-0014 -->
 Ctrl+M indent, page break, F3/F4/F7/F8, fields F9/F11, Ctrl+K,
 Ctrl+F/H/G, Ctrl+Alt+M, Ctrl+Shift+E, Ctrl+Shift+8, Alt+=).
-Slice 19 adds the missing §19 handlers in the same keydown surface:
+adds the missing §19 handlers in the same keydown surface:
 word/double underline, clear character/paragraph formatting,
 grow/shrink font, alignment, hanging indent, line spacing, space
 before, Normal/Heading/List styles, F5 Go To, Shift+F5 last-edit

@@ -4,17 +4,13 @@
 
 ## Slide <!-- req:slide-0003 -->
 
-Status: partial (PRD §5.13). The canvas presentation editor is live; <!-- req:slide-0004 -->
-counted boxes at the last contract extraction: / 328
-open in the checklist below, which is the parity record, and
-parity work resumes after the freeze (PRD §10). Checklist
-annotations record slices through 22, beyond the master plan's
-slice scopes. The exact contract extracted from the master plan
-and the Record/Review slice plans, merged and deduplicated with
-status checked against code, is in the Contract sections below
-and the module contracts linked there; future remainder, open
-decisions and honest partials are not in this header and live in
-the open checklist boxes.
+Status: partial (PRD §5.13). The canvas presentation editor is live. <!-- req:slide-0004 -->
+The checklist below is the parity record; counts derive from
+`bun .dev/scripts/parity-count.ts`. Parity work resumes after the
+freeze (PRD §10). The exact contract is in the Contract sections
+below and the module contracts linked there; future remainder,
+open decisions and honest partials live in the open checklist
+boxes.
 
 ### Purpose <!-- req:slide-0005 -->
 
@@ -46,7 +42,7 @@ server, so a deck round-trips between Dockflow and PowerPoint files.
   properties, final flag, slides), `Slide` (background, notes, layout,
   hidden, transition, shapes), `SlideShape` (kind, geometry in inches,
   text and format fields, table/chart/image/ink payloads). Fields
-  added after slice 1 carry zod defaults, so older decks parse
+  added after carry zod defaults, so older decks parse
   unchanged.
 - tRPC `presentations.*` (`packages/server/src/presentations.ts`): <!-- req:slide-0013 -->
   list/get/create/update/delete, duplicate, templates, statistics,
@@ -101,7 +97,7 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
   table/chart/image/ink payloads). Shape kinds are text, rect,
   ellipse, line, image, triangle, diamond, arrow, star, table,
   chart and ink. Coordinates are inches, origin top-left — the
-  PPTX unit. Every field added after slice 1 carries a zod
+  PPTX unit. Every field added after carries a zod
   default/prefault, so decks saved by older builds parse unchanged.
 - Layouts, themes and sizes live in <!-- req:slide-0686 -->
   `plugins/slide/functions/slide-layouts.ts`: 8 layouts (title,

@@ -1,4 +1,4 @@
-# Music performance & scale (slice 25) <!-- req:music-performance-0001 -->
+# Music performance & scale <!-- req:music-performance-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:music-performance-0002 -->
 
@@ -76,7 +76,7 @@ Panel: <!-- req:music-performance-0021 -->
 
 - Track lists virtualise above 60 rows: own scroll container, <!-- req:music-performance-0022 -->
   fixed row height, spacer geometry from `virtualWindow`, keyboard
-  navigation scrolls the focused row into the window (slice 24
+  navigation scrolls the focused row into the window
   roving tabindex preserved).
 - New Performance sidebar section: catalogue budgets, live <!-- req:music-performance-0023 -->
   server-search timing (query → `libraryPage`, elapsed/cached/total),

@@ -1,6 +1,6 @@
-# KiCad board navigation, inspect, measure, find (slice 40) <!-- req:kicad-board-navigation-0001 -->
+# KiCad board navigation, inspect, measure, find <!-- req:kicad-board-navigation-0001 -->
 
-Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [kicad.md](kicad.md) §5. Canvas gesture wiring for box select, click cycling and the visibility toggles is the slice-44 contract in [kicad-board-canvas.md](kicad-board-canvas.md). <!-- req:kicad-board-navigation-0002 -->
+Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [kicad.md](kicad.md) §5. Canvas gesture wiring for box select, click cycling and the visibility toggles is the contract in [kicad-board-canvas.md](kicad-board-canvas.md). <!-- req:kicad-board-navigation-0002 -->
 
 ## Engine (`plugins/pcb/functions/board-navigation.ts`, pure) <!-- req:kicad-board-navigation-0003 -->
 

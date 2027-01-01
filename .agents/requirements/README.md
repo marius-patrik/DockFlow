@@ -16,8 +16,10 @@ compound rows into a checked part and an open `<behaviour>: remaining
 part` row. The gate is `.dev/scripts/requirements-state.ts`
 (`--write` reconciles, preserving row ids). Rows state behaviour, not
 history: no slice/batch references, dates, branch names, restated
-checkbox counts, or source/test paths in checkbox rows; prose contracts
-may name source paths that exist. The gate is
+checkbox counts, or source/test paths in checkbox rows, and no
+slice/batch/PLAN-row/audit-repeat references or restated parity/section
+counts in prose or headings either; prose contracts may name source
+paths that exist. The gate is
 `.dev/scripts/requirements-detail.ts` (`--write` strips/derives).
 Counts are measured by
 `bun .dev/scripts/parity-count.ts`, never restated as the record.
@@ -170,13 +172,13 @@ complete index of record. Do not hand-edit between the markers.
 
 ### blender (8)
 
-- [blender-animation.md](blender-animation.md) — Blender animation — contract (parity §13, slice 31)
-- [blender-armature.md](blender-armature.md) — Blender armature & rigging — contract (parity §12, slice 30)
+- [blender-animation.md](blender-animation.md) — Blender animation — contract (parity §13)
+- [blender-armature.md](blender-armature.md) — Blender armature & rigging — contract (parity §12)
 - [blender-editor.md](blender-editor.md) — Blender-parity 3D editor panel — umbrella contract
-- [blender-geometry-nodes.md](blender-geometry-nodes.md) — Geometry Nodes core (slice 27, parity §9)
-- [blender-grease-pencil.md](blender-grease-pencil.md) — Blender Grease Pencil — contract (parity §14, slice 32)
-- [blender-particles.md](blender-particles.md) — Particles & Hair core (slice 28, parity §10)
-- [blender-physics.md](blender-physics.md) — Physics & Simulation core (slice 29, parity §11)
+- [blender-geometry-nodes.md](blender-geometry-nodes.md) — Geometry Nodes core (parity §9)
+- [blender-grease-pencil.md](blender-grease-pencil.md) — Blender Grease Pencil — contract (parity §14)
+- [blender-particles.md](blender-particles.md) — Particles & Hair core (parity §10)
+- [blender-physics.md](blender-physics.md) — Physics & Simulation core (parity §11)
 - [blender.md](blender.md) — Blender — Blender Parity Checklist
 
 ### browser (2)
@@ -186,23 +188,23 @@ complete index of record. Do not hand-edit between the markers.
 
 ### cad (18)
 
-- [cad-accessibility-i18n.md](cad-accessibility-i18n.md) — CAD accessibility & internationalisation — contract (Fusion parity §18 + §19 core, slice 17)
+- [cad-accessibility-i18n.md](cad-accessibility-i18n.md) — CAD accessibility & internationalisation — contract (Fusion parity §18 + §19 core)
 - [cad-bodies.md](cad-bodies.md) — CAD bodies & components in modelling — contract (Fusion parity §4)
-- [cad-draft-combine.md](cad-draft-combine.md) — CAD draft / combine / move / align depth — contract (Fusion parity §4, slice 31)
-- [cad-dress-up.md](cad-dress-up.md) — CAD dress-up depth: fillet + chamfer — contract (Fusion parity §4, slice 29)
-- [cad-export.md](cad-export.md) — CAD export breadth — contract (Fusion parity §1, slice 23)
-- [cad-form.md](cad-form.md) — CAD form / T-spline sculpting — contract (Fusion parity §6, slice 33)
-- [cad-history-depth.md](cad-history-depth.md) — CAD history depth — contract (Fusion parity §9, slice 34)
-- [cad-hole-thread.md](cad-hole-thread.md) — CAD hole + thread depth — contract (Fusion parity §4, slice 28)
-- [cad-import.md](cad-import.md) — CAD import breadth — contract (Fusion parity §1, slice 22)
-- [cad-patterns.md](cad-patterns.md) — CAD patterns & mirror depth — contract (Fusion parity §4, slice 30)
-- [cad-sketch-dimensions.md](cad-sketch-dimensions.md) — CAD sketch dimensions + constraint glyphs — contract (Fusion parity §3, slice 27)
-- [cad-sketch-geometry.md](cad-sketch-geometry.md) — CAD sketch geometry — contract (Fusion parity §3, slice 25)
-- [cad-sketch-planes.md](cad-sketch-planes.md) — CAD sketch planes, roles, text and projection — contract (Fusion parity §3, slice 26)
-- [cad-surface-depth.md](cad-surface-depth.md) — CAD surface depth (Fusion parity §5, slice 32)
-- [cad-surfaces.md](cad-surfaces.md) — CAD surfaces: creation, boundary editing, depth & analysis — contract (Fusion parity §5, slice 32)
-- [cad-viewport-interaction.md](cad-viewport-interaction.md) — CAD viewport interaction depth — contract (Fusion parity §2 remainder + §1 close, slice 35)
-- [cad-viewport.md](cad-viewport.md) — CAD viewport, navigation, selection — contract (Fusion parity §2, slice 24)
+- [cad-draft-combine.md](cad-draft-combine.md) — CAD draft / combine / move / align depth — contract (Fusion parity §4)
+- [cad-dress-up.md](cad-dress-up.md) — CAD dress-up depth: fillet + chamfer — contract (Fusion parity §4)
+- [cad-export.md](cad-export.md) — CAD export breadth — contract (Fusion parity §1)
+- [cad-form.md](cad-form.md) — CAD form / T-spline sculpting — contract (Fusion parity §6)
+- [cad-history-depth.md](cad-history-depth.md) — CAD history depth — contract (Fusion parity §9)
+- [cad-hole-thread.md](cad-hole-thread.md) — CAD hole + thread depth — contract (Fusion parity §4)
+- [cad-import.md](cad-import.md) — CAD import breadth — contract (Fusion parity §1)
+- [cad-patterns.md](cad-patterns.md) — CAD patterns & mirror depth — contract (Fusion parity §4)
+- [cad-sketch-dimensions.md](cad-sketch-dimensions.md) — CAD sketch dimensions + constraint glyphs — contract (Fusion parity §3)
+- [cad-sketch-geometry.md](cad-sketch-geometry.md) — CAD sketch geometry — contract (Fusion parity §3)
+- [cad-sketch-planes.md](cad-sketch-planes.md) — CAD sketch planes, roles, text and projection — contract (Fusion parity §3)
+- [cad-surface-depth.md](cad-surface-depth.md) — CAD surface depth (Fusion parity §5)
+- [cad-surfaces.md](cad-surfaces.md) — CAD surfaces: creation, boundary editing, depth & analysis — contract (Fusion parity §5)
+- [cad-viewport-interaction.md](cad-viewport-interaction.md) — CAD viewport interaction depth — contract (Fusion parity §2 remainder + §1 close)
+- [cad-viewport.md](cad-viewport.md) — CAD viewport, navigation, selection — contract (Fusion parity §2)
 - [cad.md](cad.md) — CAD — panel requirements
 
 ### ci (1)
@@ -334,8 +336,8 @@ complete index of record. Do not hand-edit between the markers.
 ### github (5)
 
 - [github-client.md](github-client.md) — Plan + contract: GitHub client (full parity)
-- [github-codespaces-copilot.md](github-codespaces-copilot.md) — GitHub Codespaces + Copilot settings (Repository slice 26)
-- [github-dependabot-fix.md](github-dependabot-fix.md) — Dependabot fix PR (Repository slice 44)
+- [github-codespaces-copilot.md](github-codespaces-copilot.md) — GitHub Codespaces + Copilot settings (Repository)
+- [github-dependabot-fix.md](github-dependabot-fix.md) — Dependabot fix PR (Repository)
 - [github-without-gh-cli.md](github-without-gh-cli.md) — GitHub without the gh CLI — plan
 - [github.md](github.md) — GitHub — Full Client Parity Checklist
 
@@ -371,9 +373,9 @@ complete index of record. Do not hand-edit between the markers.
 
 ### image (4)
 
-- [image-detail-verification.md](image-detail-verification.md) — Image additional detail verification (§41, slice 26)
-- [image-filter-verification.md](image-filter-verification.md) — Image filter-by-filter verification (§35, slice 20)
-- [image-raw-verification.md](image-raw-verification.md) — Image Camera Raw panel-by-panel verification (§36, slice 21)
+- [image-detail-verification.md](image-detail-verification.md) — Image additional detail verification (§41)
+- [image-filter-verification.md](image-filter-verification.md) — Image filter-by-filter verification (§35)
+- [image-raw-verification.md](image-raw-verification.md) — Image Camera Raw panel-by-panel verification (§36)
 - [image.md](image.md) — Image requirements — status: partial
 
 ### import (1)
@@ -390,17 +392,17 @@ complete index of record. Do not hand-edit between the markers.
 
 ### kicad (12)
 
-- [kicad-board-canvas.md](kicad-board-canvas.md) — KiCad PCB canvas & navigation (slice 44)
-- [kicad-board-navigation.md](kicad-board-navigation.md) — KiCad board navigation, inspect, measure, find (slice 40)
-- [kicad-board-setup.md](kicad-board-setup.md) — KiCad board setup completion (slice 33)
-- [kicad-board-sync.md](kicad-board-sync.md) — KiCad board synchronisation (slice 31)
-- [kicad-custom-rules.md](kicad-custom-rules.md) — KiCad custom design rules (`.kicad_dru`) — slice 35 contract
-- [kicad-design-rule-settings.md](kicad-design-rule-settings.md) — KiCad design-rule settings depth — slice 36 contract
+- [kicad-board-canvas.md](kicad-board-canvas.md) — KiCad PCB canvas & navigation
+- [kicad-board-navigation.md](kicad-board-navigation.md) — KiCad board navigation, inspect, measure, find
+- [kicad-board-setup.md](kicad-board-setup.md) — KiCad board setup completion
+- [kicad-board-sync.md](kicad-board-sync.md) — KiCad board synchronisation
+- [kicad-custom-rules.md](kicad-custom-rules.md) — KiCad custom design rules (`.kicad_dru`) — contract
+- [kicad-design-rule-settings.md](kicad-design-rule-settings.md) — KiCad design-rule settings depth — contract
 - [kicad-editor.md](kicad-editor.md) — Plan + contract: KiCad-parity PCB designer panel
-- [kicad-placement-depth.md](kicad-placement-depth.md) — KiCad placement depth — slice 37 contract
-- [kicad-schematic-clipboard.md](kicad-schematic-clipboard.md) — KiCad schematic clipboard + drag-keep-connections (slice 43)
-- [kicad-schematic-editor.md](kicad-schematic-editor.md) — KiCad schematic editor depth (slice 26)
-- [kicad-view3d-models.md](kicad-view3d-models.md) — KiCad 3D viewer models & presentation (slice 41, parity §6)
+- [kicad-placement-depth.md](kicad-placement-depth.md) — KiCad placement depth — contract
+- [kicad-schematic-clipboard.md](kicad-schematic-clipboard.md) — KiCad schematic clipboard + drag-keep-connections
+- [kicad-schematic-editor.md](kicad-schematic-editor.md) — KiCad schematic editor depth
+- [kicad-view3d-models.md](kicad-view3d-models.md) — KiCad 3D viewer models & presentation (parity §6)
 - [kicad.md](kicad.md) — KiCad — PCB Designer Parity Checklist
 
 ### language (1)
@@ -422,7 +424,7 @@ complete index of record. Do not hand-edit between the markers.
 
 ### lsp (1)
 
-- [lsp.md](lsp.md) — LSP requirements — status: implemented (slices 0-5), remainder excluded for step 3
+- [lsp.md](lsp.md) — LSP requirements — status: implemented, remainder excluded for step 3
 
 ### mcp (1)
 
@@ -439,27 +441,27 @@ complete index of record. Do not hand-edit between the markers.
 
 ### music (22)
 
-- [music-accessibility.md](music-accessibility.md) — Music accessibility & input (slice 24)
-- [music-acquisition.md](music-acquisition.md) — Music acquisition depth (slice 45)
+- [music-accessibility.md](music-accessibility.md) — Music accessibility & input
+- [music-acquisition.md](music-acquisition.md) — Music acquisition depth
 - [music-app.md](music-app.md) — Music app — umbrella contract (Spotify + Apple Music parity, personal files)
-- [music-browsing-depth.md](music-browsing-depth.md) — Music browsing depth (slice 36)
-- [music-catalogue-depth.md](music-catalogue-depth.md) — Music catalogue depth — Discogs, artist/album pages, wishlist (slice 35)
-- [music-dynamic-mixes.md](music-dynamic-mixes.md) — Music dynamic mixes (slice 38)
-- [music-formats.md](music-formats.md) — Music formats & codecs (slice 28)
-- [music-library-health.md](music-library-health.md) — Music library health (slice 30)
-- [music-library-sources.md](music-library-sources.md) — Music library sources & ingestion (slice 39)
-- [music-lyrics-depth.md](music-lyrics-depth.md) — Music lyrics depth (slice 40)
-- [music-mcp-automation.md](music-mcp-automation.md) — Music MCP & automation (slice 23)
-- [music-metadata-depth.md](music-metadata-depth.md) — Music metadata & artwork depth (slice 29)
-- [music-performance.md](music-performance.md) — Music performance & scale (slice 25)
-- [music-playback-engine.md](music-playback-engine.md) — Music playback engine depth (slice 32)
-- [music-playlist-depth.md](music-playlist-depth.md) — Music playlist depth (slice 37)
-- [music-podcast-depth.md](music-podcast-depth.md) — Music podcast & audiobook depth (slice 41)
-- [music-privacy.md](music-privacy.md) — Music privacy, safety & legal (slice 26)
-- [music-remote-sources.md](music-remote-sources.md) — Music free & legal remote sources (slice 33)
-- [music-residency-depth.md](music-residency-depth.md) — Music library residency depth — client-device sources (slice 44)
-- [music-residency.md](music-residency.md) — Music library residency — locations model (slice 34)
-- [music-settings-depth.md](music-settings-depth.md) — Music settings depth (slice 27)
+- [music-browsing-depth.md](music-browsing-depth.md) — Music browsing depth
+- [music-catalogue-depth.md](music-catalogue-depth.md) — Music catalogue depth — Discogs, artist/album pages, wishlist
+- [music-dynamic-mixes.md](music-dynamic-mixes.md) — Music dynamic mixes
+- [music-formats.md](music-formats.md) — Music formats & codecs
+- [music-library-health.md](music-library-health.md) — Music library health
+- [music-library-sources.md](music-library-sources.md) — Music library sources & ingestion
+- [music-lyrics-depth.md](music-lyrics-depth.md) — Music lyrics depth
+- [music-mcp-automation.md](music-mcp-automation.md) — Music MCP & automation
+- [music-metadata-depth.md](music-metadata-depth.md) — Music metadata & artwork depth
+- [music-performance.md](music-performance.md) — Music performance & scale
+- [music-playback-engine.md](music-playback-engine.md) — Music playback engine depth
+- [music-playlist-depth.md](music-playlist-depth.md) — Music playlist depth
+- [music-podcast-depth.md](music-podcast-depth.md) — Music podcast & audiobook depth
+- [music-privacy.md](music-privacy.md) — Music privacy, safety & legal
+- [music-remote-sources.md](music-remote-sources.md) — Music free & legal remote sources
+- [music-residency-depth.md](music-residency-depth.md) — Music library residency depth — client-device sources
+- [music-residency.md](music-residency.md) — Music library residency — locations model
+- [music-settings-depth.md](music-settings-depth.md) — Music settings depth
 - [music.md](music.md) — Music — Spotify + Apple Music Parity (and more) Checklist
 
 ### native (1)
@@ -580,10 +582,10 @@ complete index of record. Do not hand-edit between the markers.
 ### slide (6)
 
 - [slide-app.md](slide-app.md) — Plan + contract: Slide app (PowerPoint parity)
-- [slide-record.md](slide-record.md) — Slide Record (§9, slice 19)
-- [slide-review.md](slide-review.md) — Slide Review (§10, slice 20)
-- [slide-show.md](slide-show.md) — Slide §8 Slide Show (slice 18)
-- [slide-transitions.md](slide-transitions.md) — Slide §6 Transitions (slice 16)
+- [slide-record.md](slide-record.md) — Slide Record (§9)
+- [slide-review.md](slide-review.md) — Slide Review (§10)
+- [slide-show.md](slide-show.md) — Slide §8 Slide Show
+- [slide-transitions.md](slide-transitions.md) — Slide §6 Transitions
 - [slide.md](slide.md) — Slide — PowerPoint Parity Checklist
 
 ### ssh (1)
@@ -648,32 +650,32 @@ complete index of record. Do not hand-edit between the markers.
 
 ### video (6)
 
-- [video-cast-dlna.md](video-cast-dlna.md) — Video UPnP/DLNA, Cast & Renderers (slice 20, §24)
-- [video-disc-navigation.md](video-disc-navigation.md) — Video slice 22 — Disc Navigation Depth (§22 remainder)
-- [video-extensions-control.md](video-extensions-control.md) — Video slice 21 — Extensions, Scripting & Control Interfaces (§25)
+- [video-cast-dlna.md](video-cast-dlna.md) — Video UPnP/DLNA, Cast & Renderers (§24)
+- [video-disc-navigation.md](video-disc-navigation.md) — Video — Disc Navigation Depth (§22 remainder)
+- [video-extensions-control.md](video-extensions-control.md) — Video — Extensions, Scripting & Control Interfaces (§25)
 - [video-player.md](video-player.md) — Video player — umbrella contract (VLC parity)
-- [video-sout-watch.md](video-sout-watch.md) — Video stream output + watch together (slice 19, §21/§20/§32)
+- [video-sout-watch.md](video-sout-watch.md) — Video stream output + watch together (§21/§20/§32)
 - [video.md](video.md) — Video Player — VLC Parity Checklist (and more)
 
 ### vscode (18)
 
 - [vscode-color-keys.md](vscode-color-keys.md) — VS Code theme colour keys (§29 batch)
-- [vscode-commands-batch3.md](vscode-commands-batch3.md) — VS Code commands batch 3 (parity §30)
-- [vscode-commands-batch4.md](vscode-commands-batch4.md) — VS Code commands batch 4 (parity §30)
+- [vscode-commands-batch3.md](vscode-commands-batch3.md) — VS Code commands (parity §30)
+- [vscode-commands-batch4.md](vscode-commands-batch4.md) — VS Code commands (parity §30)
 - [vscode-format-extended.md](vscode-format-extended.md) — VS Code format, extended — icons, settings, profiles
-- [vscode-keybindings-json.md](vscode-keybindings-json.md) — VS Code slice 9 remainder — keybindings.json schema + editor
-- [vscode-panel-preferred-themes.md](vscode-panel-preferred-themes.md) — VS Code panel alignment + preferred colour themes (slice 9 long tail 8)
+- [vscode-keybindings-json.md](vscode-keybindings-json.md) — VS Code remainder — keybindings.json schema + editor
+- [vscode-panel-preferred-themes.md](vscode-panel-preferred-themes.md) — VS Code panel alignment + preferred colour themes (long tail 8)
 - [vscode-profile.md](vscode-profile.md) — VS Code profile — exact-match plan + contract
-- [vscode-settings-batch2.md](vscode-settings-batch2.md) — VS Code parity — settings batch 2 (§28)
-- [vscode-settings-batch3.md](vscode-settings-batch3.md) — VS Code parity — settings batch 3 (§28)
-- [vscode-settings-batch4.md](vscode-settings-batch4.md) — VS Code parity — settings batch 4 (§28)
-- [vscode-settings-batch5.md](vscode-settings-batch5.md) — VS Code parity next21 — settings batch 5 (§28) + colour batch 6 (§29)
-- [vscode-terminal-profiles.md](vscode-terminal-profiles.md) — VS Code terminal profiles & shell integration (slice 9 remainder)
+- [vscode-settings-batch2.md](vscode-settings-batch2.md) — VS Code parity — settings (§28)
+- [vscode-settings-batch3.md](vscode-settings-batch3.md) — VS Code parity — settings (§28)
+- [vscode-settings-batch4.md](vscode-settings-batch4.md) — VS Code parity — settings (§28)
+- [vscode-settings-batch5.md](vscode-settings-batch5.md) — VS Code parity — settings (§28) + colour (§29)
+- [vscode-terminal-profiles.md](vscode-terminal-profiles.md) — VS Code terminal profiles & shell integration (remainder)
 - [vscode-theme-format.md](vscode-theme-format.md) — VS Code theme format as Dockflow's theme format, extended
-- [vscode-when-clauses.md](vscode-when-clauses.md) — VS Code slice 9 remainder — when-clause keybindings
-- [vscode-workbench-behaviour.md](vscode-workbench-behaviour.md) — VS Code workbench behaviour settings (slice 9 long tail 6)
-- [vscode-workbench-chrome-2.md](vscode-workbench-chrome-2.md) — VS Code workbench chrome settings (slice 9 long tail 7)
-- [vscode-workbench-chrome.md](vscode-workbench-chrome.md) — VS Code workbench chrome & tree settings (slice 9 long tail 5)
+- [vscode-when-clauses.md](vscode-when-clauses.md) — VS Code remainder — when-clause keybindings
+- [vscode-workbench-behaviour.md](vscode-workbench-behaviour.md) — VS Code workbench behaviour settings (long tail 6)
+- [vscode-workbench-chrome-2.md](vscode-workbench-chrome-2.md) — VS Code workbench chrome settings (long tail 7)
+- [vscode-workbench-chrome.md](vscode-workbench-chrome.md) — VS Code workbench chrome & tree settings (long tail 5)
 - [vscode.md](vscode.md) — VS Code — Full Parity Checklist
 
 ### yaml (2)

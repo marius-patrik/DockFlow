@@ -1,4 +1,4 @@
-# CAD import breadth — contract (Fusion parity §1, slice 22) <!-- req:cad-import-0001 -->
+# CAD import breadth — contract (Fusion parity §1) <!-- req:cad-import-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Proprietary-format status notes are current; remaining CAD import work is tracked in GitHub issues, parity state in [fusion360.md](fusion360.md). <!-- req:cad-import-0002 -->
 

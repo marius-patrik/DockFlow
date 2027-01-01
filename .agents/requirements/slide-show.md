@@ -1,4 +1,4 @@
-# Slide §8 Slide Show (slice 18) <!-- req:slide-show-0001 -->
+# Slide §8 Slide Show <!-- req:slide-show-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:slide-show-0002 -->
 
@@ -12,7 +12,7 @@ Status: implemented. This file is the module contract code links to; parity stat
   manually / using timings, multiple monitors (show-on display,
   presenter-view toggle, resolution, swap views recorded).
 - Custom Slide Show: create named show (subset/order), edit, copy, <!-- req:slide-show-0005 -->
-  remove, show; builds on slice-12 `customShows`.
+  remove, show; builds on `customShows`.
 - Hide Slide honoured by the show sequence; hidden slides stay <!-- req:slide-show-0006 -->
   reachable by typed number / hyperlink jump.
 - Rehearse Timings: per-slide timer model, pause/restart/next, <!-- req:slide-show-0007 -->

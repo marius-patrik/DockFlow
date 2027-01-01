@@ -1,4 +1,4 @@
-# CAD surfaces: creation, boundary editing, depth & analysis — contract (Fusion parity §5, slice 32) <!-- req:cad-surfaces-0001 -->
+# CAD surfaces: creation, boundary editing, depth & analysis — contract (Fusion parity §5) <!-- req:cad-surfaces-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:cad-surfaces-0002 -->
 parity state and open clauses live in the owning requirements
@@ -9,10 +9,10 @@ authority. Two pure engines share the `cad.surface.*` router:
 `packages/client/src/lib/cad/surface.ts` (depth operations + analysis);
 both are junk-tolerant and never throw. Existing surface features
 (extrude/revolve/loft/patch/offset/stitch/unstitch/reverse-normal/
-thicken) stay; slice 32 adds the operations below as first-class
+thicken) stay; adds the operations below as first-class
 timeline features. All fields are optional — old saves valid.
 
-## Survivor semantics (both slice-32 halves, as merged in code) <!-- req:cad-surfaces-0003 -->
+## Survivor semantics (both halves, as merged in code) <!-- req:cad-surfaces-0003 -->
 
 The two halves coexist; neither supersedes the other. Where they <!-- req:cad-surfaces-0004 -->
 overlap, the model is the union and the kernel dispatches on fields:

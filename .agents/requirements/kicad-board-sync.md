@@ -1,4 +1,4 @@
-# KiCad board synchronisation (slice 31) <!-- req:kicad-board-sync-0001 -->
+# KiCad board synchronisation <!-- req:kicad-board-sync-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [kicad.md](kicad.md) §2. <!-- req:kicad-board-sync-0002 -->
 

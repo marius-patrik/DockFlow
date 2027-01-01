@@ -1,4 +1,4 @@
-# GitHub Codespaces + Copilot settings (Repository slice 26) <!-- req:github-codespaces-copilot-0001 -->
+# GitHub Codespaces + Copilot settings (Repository) <!-- req:github-codespaces-copilot-0001 -->
 
 Preserved contract detail (former plan: github-codespaces-copilot.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:github-codespaces-copilot-0002 -->
 

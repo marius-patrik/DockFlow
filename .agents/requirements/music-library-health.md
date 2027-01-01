@@ -1,4 +1,4 @@
-# Music library health (slice 30) <!-- req:music-library-health-0001 -->
+# Music library health <!-- req:music-library-health-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:music-library-health-0002 -->
 

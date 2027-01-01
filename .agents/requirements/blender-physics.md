@@ -1,4 +1,4 @@
-# Physics & Simulation core (slice 29, parity §11) <!-- req:blender-physics-0001 -->
+# Physics & Simulation core (parity §11) <!-- req:blender-physics-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:blender-physics-0002 -->
 

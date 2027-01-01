@@ -1,4 +1,4 @@
-# CAD draft / combine / move / align depth — contract (Fusion parity §4, slice 31) <!-- req:cad-draft-combine-0001 -->
+# CAD draft / combine / move / align depth — contract (Fusion parity §4) <!-- req:cad-draft-combine-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:cad-draft-combine-0002 -->
 parity state and open clauses live in the owning requirements
