@@ -498,6 +498,23 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
         }
         await page.keyboard.press('Escape').catch(() => undefined);
       }
+      // Last resort, as a user would: command centre search by
+      // surface label (problems has no labelled opener in the
+      // default layout).
+      await page.keyboard.press('Control+k').catch(() => undefined);
+      await page.waitForTimeout(800);
+      const search = page.locator('input[placeholder*="Search files and commands"]').first();
+      if ((await search.count().catch(() => 0)) > 0) {
+        await search.fill(surface.label).catch(() => undefined);
+        await page.waitForTimeout(1200);
+        const option = page.locator('[role="option"]', { hasText: surface.label }).first();
+        if ((await option.count().catch(() => 0)) > 0) {
+          await domClick(option);
+          await page.waitForTimeout(2500);
+          return true;
+        }
+      }
+      await page.keyboard.press('Escape').catch(() => undefined);
       return false;
     };
 
@@ -610,7 +627,17 @@ async function postToPr(input: {
         ],
         JSON.stringify({ ref: input.branch }),
       );
-      if (dispatched.code !== 0) throw new Error(`dispatch ${workflow} on ${input.branch} failed`);
+      if (dispatched.code !== 0) {
+        // ci.yml dispatch is load-bearing (exact-head checks);
+        // up-to-date only gains workflow_dispatch once this
+        // mechanism is on dev, so its failure is named, not fatal.
+        if (workflow === 'ci.yml')
+          throw new Error(`dispatch ${workflow} on ${input.branch} failed`);
+        console.error(
+          `pr-screenshots: dispatch ${workflow} on ${input.branch} failed (named, non-fatal until on dev)`,
+        );
+        continue;
+      }
       console.log(`pr-screenshots: dispatched ${workflow} on ${input.branch}`);
     }
   }
