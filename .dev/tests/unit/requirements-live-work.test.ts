@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import {
   distillIssueBody,
   liveWorkFindings,
@@ -110,5 +112,17 @@ describe('requirements live work', () => {
     expect(distilled.behaviour).toContain('EPS licence');
     expect(distilled.acceptance[0]).toContain('File / Backstage');
     expect(liveWorkFindings([{ number: 8, title: 'x', labels: [] }])).toHaveLength(2);
+  });
+
+  test('Document contract enumerates exactly the document module files', () => {
+    const requirements = path.resolve(import.meta.dir, '../../../.agents/requirements');
+    const modules = readdirSync(requirements)
+      .filter((file) => file.startsWith('document-') && file !== 'document-contract.md')
+      .sort();
+    const contract = readFileSync(path.join(requirements, 'document-contract.md'), 'utf8');
+    const listed = [...contract.matchAll(/\]\((document-[a-z-]+\.md)\)/g)]
+      .map((match) => match[1] ?? '')
+      .sort();
+    expect(listed).toEqual(modules);
   });
 });
