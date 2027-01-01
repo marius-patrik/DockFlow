@@ -18,8 +18,8 @@ directly observed difference.
   point at it, or remove the copies.
 - Issues end up holding the full plan, acceptance and accurate
   progress; PR bodies bind their owning issue and state progress
-  truthfully, draft while in progress and ready when ready for
-  review.
+  truthfully against the ready definition in
+  [branch-and-stack](branch-and-stack.md).
 - Contradictions between records are resolved from evidence or
   flagged for a maintainer decision, never merged away silently.
   Superseded material is marked with provenance, not quietly

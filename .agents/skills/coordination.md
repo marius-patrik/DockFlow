@@ -18,10 +18,15 @@ redefining the work.
 - Dispatch review of a finished unit to a different agent than the
   one that built it, with the owning issue, the diff and the
   evidence.
-- Integrate in the agreed order, bottom-up through stacks. Resolve
-  conflicts by understanding both sides; never union-merge code.
-- Keep PR state truthful: draft while in progress, ready when ready
-  for review.
+- Finished tracks land through the book merge
+  ([book-merge](book-merge.md)), owned by the merge role;
+  coordination sequences tracks into it and never lands work
+  itself. Resolve conflicts by understanding both sides; never
+  union-merge code.
+- Keep PR state truthful against the ready definition in
+  [branch-and-stack](branch-and-stack.md): draft until the
+  contract, review and screenshots are complete, In Review
+  only while truly ready.
 - Report progress as it happens: what is running, what landed, what
   is blocked and on what. Activity is not progress; a track with no
   output is reported as unproven.
@@ -29,4 +34,10 @@ redefining the work.
   with evidence so the structure can adapt. Stopping one wrong track
   never stops everything.
 - Coordination follows the fix-the-root skill
-  (`.agents/skills/fix-the-root.md`).
+  (`.agents/skills/fix-the-root.md`): the coordinator role
+  moves dispatched tracks live and prevents collisions; it is
+  not a layer compensating for a broken structure, and it
+  holds no landing, scope or decision authority of its own.
+- Capacity is stated in role terms only — how many tracks the
+  measured machine headroom and landing rate sustain — never
+  partitioned by named person.
