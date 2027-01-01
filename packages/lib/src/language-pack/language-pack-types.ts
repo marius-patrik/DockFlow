@@ -53,6 +53,12 @@ export interface LanguagePack {
   /** languageId -> message key -> raw message (vscode or ICU per format). */
   messages: Record<string, Record<string, string>>;
   messageFormat: LanguagePackMessageFormat;
+  /** Non-Dockflow translation files (e.g. a real VS Code pack's
+   * `vscode` id), preserved verbatim per language/translation id and
+   * re-exported losslessly (plan §6.1); never merged into `messages`. */
+  foreignMessages?: Record<string, Record<string, Record<string, string>>>;
+  /** package.nls strings per locale ('' = package.nls.json source). */
+  manifestStrings?: Record<string, Record<string, string>>;
   /** Where the pack came from: file name, URL, or 'built-in'. */
   source: string;
   installedAt: number;

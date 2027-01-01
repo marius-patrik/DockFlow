@@ -4,6 +4,7 @@ import { importLanguagePack } from '@/lib/language-pack/import-language-pack';
 import { installLanguagePack } from '@/lib/language-pack/install-language-pack';
 import { installedPackLanguages } from '@/lib/language-pack/installed-pack-languages';
 import { loadLanguagePacks } from '@/lib/language-pack/load-language-packs';
+import { sourceCatalogueOptions } from '@/lib/language-pack/source-catalogue-options';
 import { useSetting } from '@/lib/use-setting';
 import { LANGUAGES } from './LanguageMenu';
 
@@ -21,7 +22,11 @@ export function useAvailableLanguages(): { code: string; label: string }[] {
         void fetch(updateUrl)
           .then(async (response) => {
             if (!response.ok) return;
-            const fresh = await importLanguagePack(await response.blob(), updateUrl);
+            const fresh = await importLanguagePack(
+              await response.blob(),
+              updateUrl,
+              await sourceCatalogueOptions(),
+            );
             if (fresh.manifest.version !== pack.manifest.version) {
               installLanguagePack(fresh);
               window.dispatchEvent(new Event('dockflow-language-packs-changed'));
