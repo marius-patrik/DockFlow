@@ -4,11 +4,7 @@ import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 import { ToolbarRow } from './GlobalToolbar-toolbar-row';
 
-export function GlobalToolbar({
-  region,
-}: {
-  region: 'titlebar' | 'toolbar' | 'statusbar' | 'sidebar';
-}) {
+export function GlobalToolbar({ region }: { region: string }) {
   const actionsLocation = resolveEditorActionsLocation(
     useSetting('workbench.editor.editorActionsLocation'),
   );

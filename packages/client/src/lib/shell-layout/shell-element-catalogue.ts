@@ -133,7 +133,8 @@ export interface ShellLayoutConfig {
   version: 11;
   /** Every bar instance (builtin + user-added); absent = builtin set. */
   bars?: ShellBarInstance[] | undefined;
-  regions: Record<string, ShellElementInstance[]>;
+  regions: Record<BuiltinShellRegionId, ShellElementInstance[]> &
+    Record<string, ShellElementInstance[] | undefined>;
   /**
    * Regions whose chrome bar is not rendered at all (elements stay
    * placed and reappear when the region is unhidden). General
@@ -148,9 +149,10 @@ export interface ShellLayoutConfig {
  * "Show titlebar / status bar / sidebar"). One general mechanism: the
  * keys, the Customize Layout menu and shell edit mode all write the
  * same hiddenRegions state. */
-export const SHELL_REGION_VISIBILITY_KEYS: Record<string, string> = Object.fromEntries(
-  SHELL_BARS.flatMap((bar) => (bar.visibilityKey ? [[bar.id, bar.visibilityKey]] : [])),
-);
+export const SHELL_REGION_VISIBILITY_KEYS: Partial<Record<BuiltinShellRegionId, string>> =
+  Object.fromEntries(
+    SHELL_BARS.flatMap((bar) => (bar.visibilityKey ? [[bar.id, bar.visibilityKey]] : [])),
+  );
 
 export interface ShellElementDef {
   id: string;

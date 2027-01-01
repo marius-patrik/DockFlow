@@ -134,6 +134,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: menubar
               id: titlebar-menubar
               size:
@@ -143,6 +144,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: window-title
               id: titlebar-window-title
               size:
@@ -152,6 +154,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: spacer
               id: titlebar-spacer
               size:
@@ -161,6 +164,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: toolbar-actions
               id: titlebar-toolbar-actions
               size:
@@ -170,6 +174,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
         - split: horizontal
           id: main-split
           panes:
@@ -186,6 +191,7 @@ root:
                     style: {}
                     extra:
                       align: auto
+                      region: sidebar
                   - element: account-menu
                     id: sidebar-account-menu
                     size:
@@ -196,6 +202,7 @@ root:
                       marginAuto: true
                     extra:
                       align: auto
+                      region: sidebar
               size:
                 basis: 232px
               collapsible: true
@@ -229,3 +236,57 @@ root:
           id: dialog-host
         - element: coach-marks
           id: coach-marks
+detached:
+  - container: row
+    id: statusbar
+    children:
+      - element: spacer
+        id: statusbar-spacer
+        size:
+          basis: auto
+          grow: 1
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar
+      - element: git-status
+        id: statusbar-git-status
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar
+      - element: clipboard-button
+        id: statusbar-clipboard-button
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar
+      - element: clock
+        id: statusbar-clock
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar
+      - element: secondary-panel-toggle
+        id: statusbar-secondary-panel-toggle
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar

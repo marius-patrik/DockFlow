@@ -145,6 +145,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: window-title
               id: titlebar-window-title
               size:
@@ -154,6 +155,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: settings-button
               id: titlebar-settings-button
               size:
@@ -163,6 +165,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: toolbar-actions
               id: titlebar-toolbar-actions
               size:
@@ -172,6 +175,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: account-menu
               id: titlebar-account-menu
               size:
@@ -181,6 +185,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
         - windowArea: true
           id: window-area
     - container: overlay
@@ -197,3 +202,70 @@ root:
           props:
             placement: dock-floating
             dockPosition: bottom
+detached:
+  - container: row
+    id: statusbar
+    children:
+      - element: git-status
+        id: statusbar-git-status
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar
+      - element: spacer
+        id: statusbar-spacer
+        size:
+          basis: auto
+          grow: 1
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar
+      - element: clipboard-button
+        id: statusbar-clipboard-button
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar
+      - element: clock
+        id: statusbar-clock
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar
+  - container: column
+    id: sidebar
+    children:
+      - element: pinned-list
+        id: sidebar-pinned-list
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: sidebar
+      - element: file-tree
+        id: sidebar-file-tree
+        size:
+          basis: auto
+          grow: 1
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: sidebar

@@ -216,7 +216,7 @@ description names; a key that changes nothing is a dead-setting bug.
 | Appearance (appearance) | `appearance.iconSize` | Icon size (px) | slider | `16` | Base size for panel and file icons. |
 | Appearance (appearance) | `appearance.iconStrokeWidth` | Icon stroke width | slider | `2` | Base stroke width for every icon, animated and static; small and large icons adjust optically around it. |
 | Appearance (appearance) | `appearance.tabBarPosition` | Tab bar position | select | `"top"` | Which edge of each panel group the tab bar sits on. Drag the tab bar in layout edit mode to change it. Applies immediately. |
-| Appearance (appearance) | `appearance.tabBarVisibility` | Tab bar visibility | select | `"always"` | Always show each group's tab bar, or hide it while the group has no tabs. Windows and macOS profiles hide the empty tab bar. Applies immediately. |
+| Appearance (appearance) | `appearance.tabBarVisibility` | Tab bar visibility | select | `"auto-hide-empty"` | Always show each group's tab bar, or hide it while the group has no tabs (the Dockflow default). Applies immediately. |
 | Appearance (appearance) | `workbench.preferredDarkColorTheme` | Preferred dark colour theme | text | `""` | Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves dark. Empty keeps the active profile. |
 | Appearance (appearance) | `workbench.preferredLightColorTheme` | Preferred light colour theme | text | `""` | Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves light. Empty keeps the active profile. |
 | Editor (editor) | `editor.tabSize` | Tab size | number | `2` | Spaces per indentation level in the code editor. |

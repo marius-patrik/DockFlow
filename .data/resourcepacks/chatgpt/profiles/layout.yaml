@@ -110,6 +110,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: toolbar-actions
               id: toolbar-actions@titlebar
               size:
@@ -119,6 +120,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: account-menu
               id: account-menu@titlebar
               size:
@@ -128,6 +130,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
         - split: horizontal
           id: main-split
           panes:
@@ -150,3 +153,40 @@ root:
           id: dialog-host
         - element: coach-marks
           id: coach-marks
+detached:
+  - container: row
+    id: statusbar
+    children:
+      - element: spacer
+        id: spacer@statusbar
+        size:
+          basis: auto
+          grow: 1
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: statusbar
+  - container: column
+    id: sidebar
+    children:
+      - element: pinned-list
+        id: pinned-list@sidebar
+        size:
+          basis: auto
+          grow: 0
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: sidebar
+      - element: file-tree
+        id: file-tree@sidebar
+        size:
+          basis: auto
+          grow: 1
+          shrink: 1
+        style: {}
+        extra:
+          align: auto
+          region: sidebar
