@@ -18,7 +18,10 @@ profile special cases.
   (frame, type keyframe/breakdown/extreme/jitter/moving-hold,
   blank flag, strokes).
 - Stroke: material id, cyclic, start/end caps, selected, points <!-- req:blender-grease-pencil-0006 -->
-  (position, radius, opacity, rotation, UV, vertex colour, weight).
+  (position, radius, opacity, rotation, UV, vertex colour, weight),
+  optional texture-brush placement (pattern checker/dots/stripes/
+  noise, placement stroke arc-length or world XY, scale, rotation,
+  offset, opacity, strength) persisted on the stroke.
 - Material: stroke colour/style (solid/texture/dots/dashes), <!-- req:blender-grease-pencil-0007 -->
   fill colour/style (solid/gradient/texture/hatch), holdout,
   self-overlap, show stroke/fill.
@@ -33,11 +36,21 @@ profile special cases.
 - Presets: blank, stroke, monkey, scene line art (object bounds <!-- req:blender-grease-pencil-0012 -->
   projected to strokes).
 - Brush catalogue: pencil, pen, ink, marker, airbrush, chalk, <!-- req:blender-grease-pencil-0013 -->
-  fill, eraser point/stroke/soft with radius/strength/hardness/
-  aspect/angle/jitter/stabilizer/pressure-curve defaults.
+  fill, texture, textureFill, eraser point/stroke/soft with
+  radius/strength/hardness/aspect/angle/jitter/stabilizer/
+  pressure-curve defaults; texture brushes carry pattern,
+  placement, scale, opacity and strength defaults.
 - Drawing: stroke capture with stabilizer smoothing, seeded <!-- req:blender-grease-pencil-0014 -->
   jitter, pressure radius/opacity, placement offset, auto-merge
   endpoints, fill closes the stroke; eraser point/stroke/soft.
+  Texture strokes store placed UVs and evaluate with the pattern
+  applied to point opacity (strength blends, opacity caps; stored
+  base opacity unchanged, re-evaluation stable). Raster fill
+  (`fillRegion` operator, `floodFillGreasePencilRegion`): flood
+  over the stroke-enclosed region with threshold barrier dilation,
+  leakage-fix gap bridging, extend, dilate/erode, invert,
+  transparent-area and unoccluded layer handling; a flood reaching
+  the bounds fails honestly as leaked and adds no stroke.
 - Sculpt strokes: smooth, thickness, strength, grab, push, twist, <!-- req:blender-grease-pencil-0015 -->
   pinch, randomize, clone with radius falloff. Vertex paint and
   weight paint write per-point colour/weight.
@@ -63,6 +76,8 @@ echoes the same engine.
 ## Panel <!-- req:blender-grease-pencil-0021 -->
 
 Grease Pencil sidebar section: add preset, draw pad (pointer <!-- req:blender-grease-pencil-0022 -->
-capture → server stroke), brush picker + radius/strength,
-layers, materials, keyframe insert/duplicate/blank, frame scrub,
-onion toggle, modifiers/effects add, SVG export readout.
+capture → server stroke), brush picker + radius/strength, texture
+pattern/scale/opacity controls for texture brushes, fill
+threshold/leakage controls with fill-at-centre, layers, materials,
+keyframe insert/duplicate/blank, frame scrub, onion toggle,
+modifiers/effects add, SVG export readout.

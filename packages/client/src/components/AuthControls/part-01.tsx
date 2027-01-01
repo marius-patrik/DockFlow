@@ -286,11 +286,15 @@ export function AccountMenu({
       className="w-(--account-menu-width)"
     >
       <DropdownMenuGroup>
-        <DropdownMenuLabel className="font-normal">
-          <span className="grid text-sm leading-compact">
-            <span className="font-medium">{session.user.name}</span>
-            <span className="text-xs text-muted-foreground">{session.user.email}</span>
-            <span className="text-xs text-muted-foreground" role="status">
+        <DropdownMenuLabel className="min-w-0 font-normal">
+          {/* min-w-0 + truncate: the menu width is the adjustable
+              --account-menu-width token and the popup hides x-overflow,
+              so a long name/email must ellipsise inside the menu
+              instead of clipping at its edge. */}
+          <span className="grid min-w-0 text-sm leading-compact">
+            <span className="truncate font-medium">{session.user.name}</span>
+            <span className="truncate text-xs text-muted-foreground">{session.user.email}</span>
+            <span className="truncate text-xs text-muted-foreground" role="status">
               {syncState === 'saved'
                 ? 'All changes saved to your account'
                 : syncState === 'syncing'
@@ -338,9 +342,9 @@ export function AccountMenu({
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
           <LayoutGrid className="size-4" />
-          Profile
+          <span className="min-w-0 truncate">Profile</span>
           {profileState.activeProfileId ? (
-            <span className="ms-auto text-xs text-muted-foreground">
+            <span className="ms-auto min-w-0 truncate text-xs text-muted-foreground">
               {profileState.activeProfileId}
             </span>
           ) : null}
@@ -356,9 +360,9 @@ export function AccountMenu({
                 if (patch) applyProfilePatchWithUndo(previous, patch, profile.manifest.label);
               }}
             >
-              {profile.manifest.label}
+              <span className="min-w-0 flex-1 truncate">{profile.manifest.label}</span>
               {profileState.activeProfileId === profile.manifest.id ? (
-                <span className="ms-auto text-xs text-muted-foreground">active</span>
+                <span className="ms-auto shrink-0 text-xs text-muted-foreground">active</span>
               ) : null}
             </DropdownMenuItem>
           ))}

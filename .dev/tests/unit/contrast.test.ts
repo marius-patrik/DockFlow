@@ -92,6 +92,7 @@ describe('contrastPairs', () => {
       '--chat-working-progress-stable-icon-foreground',
       '--diff-editor-overview-removed-foreground',
       '--text-separator-foreground',
+      '--editor-ruler-foreground',
       '--activitybar-background',
       '--activitybar-inactive-foreground',
       '--chat-lines-added-foreground',
@@ -104,6 +105,9 @@ describe('contrastPairs', () => {
       expect(pairs).toContainEqual({ foreground, background: '--background', threshold: 3 });
     }
     expect(pairs.some((pair) => pair.foreground === '--text-separator-foreground')).toBe(false);
+    // The faint editor column ruler is a decorative guide line (#1834),
+    // not text: exempt like a separator.
+    expect(pairs.some((pair) => pair.foreground === '--editor-ruler-foreground')).toBe(false);
     expect(pairs).toContainEqual({
       foreground: '--activitybar-inactive-foreground',
       background: '--activitybar-background',

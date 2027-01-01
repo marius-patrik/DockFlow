@@ -69,7 +69,27 @@ export function exportLanguagePack(
         },
       };
     }
-    return { ...localization, translations: [{ id: 'dockflow.dockflow', path: `./${path}` }] };
+    const translations = [{ id: 'dockflow.dockflow', path: `./${path}` }];
+    // Foreign translation files ride back out verbatim (plan §6.1).
+    for (const [id, foreign] of Object.entries(
+      pack.foreignMessages?.[localization.languageId] ?? {},
+    )) {
+      const foreignPath = `translations/${id}.${localization.languageId}.i18n.json`;
+      files[`extension/${foreignPath}`] = JSON.stringify(
+        { '': ['Preserved from the imported pack.'], contents: { [id]: foreign } },
+        null,
+        2,
+      );
+      translations.push({ id, path: `./${foreignPath}` });
+    }
+    // bundle.l10n.<locale>.json (plan §1.2): the same strings in the
+    // VS Code runtime authoring format, keyed by stable id.
+    files[`extension/l10n/bundle.l10n.${localization.languageId}.json`] = JSON.stringify(
+      messages,
+      null,
+      2,
+    );
+    return { ...localization, translations };
   });
   manifest.contributes = { ...manifest.contributes, localizations };
   // Direction rides in the manifest (plan §3): a declared value is
@@ -86,15 +106,20 @@ export function exportLanguagePack(
       };
     }
   }
+  if (pack.messageFormat !== 'icu') manifest.l10n = './l10n';
   files['extension/package.json'] = JSON.stringify(manifest, null, 2);
   files['extension/package.nls.json'] = JSON.stringify(
-    {
+    pack.manifestStrings?.[''] ?? {
       displayName: manifest.displayName ?? manifest.name,
       description: manifest.description ?? '',
     },
     null,
     2,
   );
+  for (const [locale, strings] of Object.entries(pack.manifestStrings ?? {})) {
+    if (!locale) continue;
+    files[`extension/package.nls.${locale}.json`] = JSON.stringify(strings, null, 2);
+  }
   const languages = localizations
     .map((entry) => `- ${entry.localizedLanguageName} (${entry.languageId})`)
     .join('\n');

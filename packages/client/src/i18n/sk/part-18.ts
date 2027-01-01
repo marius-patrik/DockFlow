@@ -69,6 +69,10 @@ export default {
     packInstalled: 'Nainštalované {{name}} ({{language}})',
     packFailed: 'Jazykový balíček odmietnutý: {{reason}}',
     exportPack: 'Exportovať {{name}}…',
+    enablePack: 'Povoliť {{name}}',
+    disablePack: 'Zakázať {{name}}',
+    removePack: 'Odobrať {{name}}',
+    exportBuiltin: 'Exportovať vstavaný jazyk {{language}} ako upraviteľný balíček…',
   },
   deepLink: {
     confirmTitle: 'Spustiť akciu tohto odkazu?',

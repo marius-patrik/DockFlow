@@ -235,7 +235,7 @@ export function ToolbarRow({
               <Ellipsis className="size-4" />
             </DropdownMenuTrigger>
           </Tip>
-          <DropdownMenuContent align="end" className="max-h-[70vh] overflow-y-auto">
+          <DropdownMenuContent align="end" className="max-h-(--available-height) overflow-y-auto">
             <ToolbarDropdownItems items={overflow} />
             {customiseItems.length > 0 ? (
               <>

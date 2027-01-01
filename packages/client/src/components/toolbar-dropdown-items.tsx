@@ -25,7 +25,7 @@ export function ToolbarDropdownItems({ items }: { items: ToolbarAction[] }) {
                 {item.icon ? <item.icon /> : null}
                 <ActionLabel item={item} />
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="max-h-[70vh] overflow-y-auto">
+              <DropdownMenuSubContent className="max-h-(--available-height) overflow-y-auto">
                 <ToolbarDropdownItems items={item.submenu} />
               </DropdownMenuSubContent>
             </DropdownMenuSub>

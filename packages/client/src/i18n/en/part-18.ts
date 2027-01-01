@@ -69,6 +69,10 @@ export default {
     packInstalled: 'Installed {{name}} ({{language}})',
     packFailed: 'Language pack refused: {{reason}}',
     exportPack: 'Export {{name}}…',
+    enablePack: 'Enable {{name}}',
+    disablePack: 'Disable {{name}}',
+    removePack: 'Remove {{name}}',
+    exportBuiltin: 'Export built-in {{language}} as editable pack…',
   },
   deepLink: {
     confirmTitle: 'Run this link action?',

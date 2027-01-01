@@ -1,38 +1,33 @@
+import type { PanelMenuSection } from '@/components/PanelMenu';
 import { PANEL_ICONS } from '@/components/panel-icons';
-import {
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-} from '@/components/ui/dropdown-menu';
 import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';
 import { type PanelId, panelTitle } from '@/lib/layout';
 
 /**
- * The one panel picker list (UX §2 discoverability): every catalogue
- * panel as a canonical dropdown row — panel icon at the shared icon
- * token, truncated label — shared by the tab-group "+" menu and the
- * empty edge-area hint so both pickers enumerate and render
- * identically. Callers own the menu shell and what opening means.
+ * The panel picker as one section of the canonical panel menu
+ * (PanelMenu): every catalogue panel as a menu item — panel icon at
+ * the shared icon token, panel title — shared by the tab-group "+"
+ * menu and the empty edge-area hint so both pickers enumerate and
+ * render identically to the tab list. Callers own the menu shell
+ * (PanelMenuContent) and what opening means.
  */
-export function PanelPickerItems({
+export function panelPickerSection({
   label,
   onOpenPanel,
 }: {
   label: string;
   onOpenPanel: (id: PanelId) => void;
-}) {
-  return (
-    <DropdownMenuGroup>
-      <DropdownMenuLabel>{label}</DropdownMenuLabel>
-      {panelCatalogueIds().map((id) => {
-        const Icon = PANEL_ICONS[id];
-        return (
-          <DropdownMenuItem key={id} onClick={() => onOpenPanel(id)}>
-            <Icon className="size-(--icon-size) shrink-0" animateOnHover />
-            <span className="min-w-0 flex-1 truncate">{panelTitle(id)}</span>
-          </DropdownMenuItem>
-        );
-      })}
-    </DropdownMenuGroup>
-  );
+}): PanelMenuSection {
+  return {
+    label,
+    items: panelCatalogueIds().map((id) => {
+      const Icon = PANEL_ICONS[id];
+      return {
+        id,
+        title: panelTitle(id),
+        icon: <Icon className="size-(--icon-size) shrink-0" animateOnHover />,
+        onSelect: () => onOpenPanel(id),
+      };
+    }),
+  };
 }

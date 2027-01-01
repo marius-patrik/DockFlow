@@ -33,6 +33,18 @@ export const BUNDLED_WALLPAPERS: readonly BundledWallpaper[] = [
       'radial-gradient(100% 80% at 20% 90%, oklch(0.6 0.19 350 / 55%) 0%, transparent 55%), radial-gradient(100% 80% at 85% 85%, oklch(0.65 0.16 45 / 50%) 0%, transparent 55%), linear-gradient(200deg, oklch(0.3 0.09 320) 0%, oklch(0.18 0.06 300) 100%)',
   },
   {
+    // Windows-bloom-style: layered blue/teal petals over deep blue.
+    id: 'windows-bloom',
+    image:
+      'radial-gradient(70% 90% at 72% 18%, oklch(0.72 0.14 215 / 75%) 0%, transparent 55%), radial-gradient(65% 85% at 30% 78%, oklch(0.55 0.17 245 / 70%) 0%, transparent 58%), radial-gradient(55% 70% at 58% 55%, oklch(0.8 0.11 190 / 55%) 0%, transparent 55%), linear-gradient(155deg, oklch(0.38 0.13 250) 0%, oklch(0.2 0.09 260) 100%)',
+  },
+  {
+    // macOS-horizon-style: warm horizon glow over violet dusk.
+    id: 'macos-horizon',
+    image:
+      'radial-gradient(90% 60% at 50% 88%, oklch(0.78 0.15 55 / 80%) 0%, transparent 58%), radial-gradient(80% 55% at 18% 12%, oklch(0.55 0.16 330 / 55%) 0%, transparent 55%), radial-gradient(75% 55% at 85% 20%, oklch(0.5 0.15 275 / 55%) 0%, transparent 55%), linear-gradient(180deg, oklch(0.3 0.1 300) 0%, oklch(0.42 0.12 340) 55%, oklch(0.55 0.13 35) 100%)',
+  },
+  {
     id: 'grid',
     image:
       'repeating-linear-gradient(0deg, oklch(0.7 0.05 250 / 18%) 0 1px, transparent 1px 48px), repeating-linear-gradient(90deg, oklch(0.7 0.05 250 / 18%) 0 1px, transparent 1px 48px), linear-gradient(180deg, oklch(0.24 0.04 255) 0%, oklch(0.15 0.03 260) 100%)',

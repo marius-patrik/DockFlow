@@ -1672,6 +1672,12 @@ sections:
             value: bloom
           - label: Grid
             value: grid
+          - label: Windows bloom
+            value: windows-bloom
+          - label: macOS horizon
+            value: macos-horizon
+          - label: Solid colour
+            value: color
           - label: Custom image
             value: custom
       - key: appearance.wallpaperCustom
@@ -1679,6 +1685,16 @@ sections:
         description: "Upload an image (stored on the server, synced to your account as a reference) or paste an image URL. Used when Wallpaper is Custom image."
         type: wallpaper
         default: ""
+      - key: appearance.wallpaperColor
+        label: Wallpaper colour
+        description: Solid colour used when Wallpaper is Solid colour. Applies immediately.
+        type: color
+        default: "#1e3a5f"
+      - key: appearance.wallpaperOnEmptyArea
+        label: Wallpaper on welcome / empty area
+        description: Show the wallpaper in the welcome and empty main area as well as behind the shell chrome. Turn off to keep the empty area on the stock main background. Applies immediately.
+        type: boolean
+        default: true
       - key: appearance.wallpaperFit
         label: Wallpaper fit
         description: "How the wallpaper fills the window: cover crops to fill, contain letterboxes, fill stretches, tile repeats at natural size. Applies immediately."
@@ -1824,6 +1840,26 @@ sections:
         min: 0
         max: 100
         step: 1
+      - key: general.commandPalettePlacement
+        label: Command palette placement
+        description: Where the command palette anchors when it opens. The Windows profile places it bottom-left, Start-search style. Applies immediately.
+        type: select
+        default: top-center
+        options:
+          - label: Top centre
+            value: top-center
+          - label: Centre
+            value: center
+          - label: Top left
+            value: top-left
+          - label: Top right
+            value: top-right
+          - label: Bottom left
+            value: bottom-left
+          - label: Bottom centre
+            value: bottom-center
+          - label: Bottom right
+            value: bottom-right
       - key: appearance.uiIconPack
         label: UI icon pack
         description: Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react, Codicons = VS Code product icons.
