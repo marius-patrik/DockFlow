@@ -40,3 +40,12 @@ How to apply it:
 - Defaults are design choices, not constants: a default is the
   token's or setting's initial value, and changing the default
   changes every surface that has not overridden it.
+- Named exception classes, and only these: derived tokens
+  (values computed from a canonical token, such as the spacing
+  multiples and the exactly-three icon-size tokens — the
+  canonical token stays adjustable and the derived set stays
+  closed), protocol and mathematical constants, and governance
+  constants (capacity caps, status vocabulary, branch rules),
+  which are maintainer decisions recorded in governance, not
+  user settings. Anything outside these classes that shapes
+  appearance or behaviour is configurable.
