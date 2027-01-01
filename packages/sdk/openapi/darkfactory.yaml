@@ -1,0 +1,51 @@
+openapi: 3.1.0
+info:
+  title: DarkFactory
+  version: 0.1.0
+  description: >-
+    Canonical DarkFactory contract. The clap CLI and axum adapter in
+    marius-patrik/DarkFactory, the tRPC-OpenAPI procedures in the
+    DockFlow server, and the DarkFactory panel in the DockFlow client
+    all derive from this one document. No hand-maintained parallel
+    command, route, or procedure list may exist.
+paths:
+  /health:
+    get:
+      operationId: health
+      summary: Service health
+      responses:
+        '200':
+          description: Healthy
+  /operations:
+    get:
+      operationId: operations.list
+      summary: List operations
+      responses:
+        '200':
+          description: Canonical operation set
+  /operations/{operationId}:
+    post:
+      operationId: operations.call
+      summary: Call one operation by id
+      parameters:
+        - name: operationId
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - ci.matrix
+              - ci.run
+              - board.sync
+              - pipeline.run
+              - release.cut
+              - config.materialize
+              - keychain.sign
+              - keychain.verify
+      responses:
+        '200':
+          description: Operation result
+        '404':
+          description: Unknown operation
+        '501':
+          description: Named not_ported refusal naming the TypeScript owner

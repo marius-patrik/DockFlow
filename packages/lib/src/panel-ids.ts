@@ -32,6 +32,7 @@ export const PANEL_CATALOGUE = [
   { id: 'cad', title: 'CAD' },
   { id: 'music', title: 'Music' },
   { id: 'video', title: 'Video' },
+  { id: 'darkfactory', title: 'DarkFactory' },
   { id: 'settings', title: 'Preferences' },
 ] as const;
 

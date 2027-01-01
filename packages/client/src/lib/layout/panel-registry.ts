@@ -165,6 +165,15 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
         .then((m) => ({ default: m.BrowserPanel })),
     loadingLabel: 'Loading browser…',
   },
+  darkfactory: {
+    id: 'darkfactory',
+    titleKey: 'darkfactory',
+    loader: () =>
+      import('@/panels/DarkFactoryPanel').then((module) => ({
+        default: module.DarkFactoryPanel,
+      })),
+    loadingLabel: 'Loading DarkFactory…',
+  },
   keychain: {
     id: 'keychain',
     titleKey: 'keychain.title',
