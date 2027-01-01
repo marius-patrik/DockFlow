@@ -517,6 +517,15 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
         }
       }
       await page.keyboard.press('Escape').catch(() => undefined);
+      const labels = await page
+        .evaluate(() =>
+          [...document.querySelectorAll('button, [role="menuitem"]')]
+            .map((el) => el.getAttribute('aria-label') ?? el.textContent?.trim().replace(/\s+/g, ' '))
+            .filter(Boolean)
+            .slice(0, 120),
+        )
+        .catch(() => []);
+      console.log(`pr-screenshots: open failed for ${surface.id}; labels=${JSON.stringify(labels)}`);
       return false;
     };
 
