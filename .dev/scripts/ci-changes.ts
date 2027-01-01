@@ -265,7 +265,7 @@ if (import.meta.main && process.argv.includes('--docs-only-verdict')) {
   );
   // Headless matrix is generated, not hand-listed: client-smoke
   // panels shard across elastic hosted runners, so shard count is
-  // a computed value (6 smoke shards + flow/geometry/shell).
+  // a computed value (6 smoke shards + flow/geometry/shell-explorer).
   const smokeShards = 6;
   const headlessMatrix = [
     ...Array.from({ length: smokeShards }, (_, i) => ({
@@ -275,7 +275,13 @@ if (import.meta.main && process.argv.includes('--docs-only-verdict')) {
     })),
     { part: 'flow', smoke_shard: '', explorer_shard: '' },
     { part: 'geometry', smoke_shard: '', explorer_shard: '' },
-    { part: 'shell', smoke_shard: '', explorer_shard: '' },
+    // Shell + explorer share one job (wave two, #1950): each part's
+    // verify step is ~23s median but job setup (containers, deps,
+    // browser, servers) is ~50s, so two jobs paid setup twice for
+    // under a minute of work. verify.ts reads a comma list.
+    ...(process.env.EXPLORER_FULL === '1'
+      ? [{ part: 'shell', smoke_shard: '', explorer_shard: '' }]
+      : [{ part: 'shell,explorer', smoke_shard: '', explorer_shard: '' }]),
     // Explorer (issue #1735): one frontier-empty cell gates today.
     // EXPLORER_FULL=1 expands to the full panel x profile x data
     // space, sharded by the computed count; matrix jobs are the
@@ -287,7 +293,7 @@ if (import.meta.main && process.argv.includes('--docs-only-verdict')) {
           smoke_shard: '',
           explorer_shard: `${i}/${explorerShardCount()}`,
         }))
-      : [{ part: 'explorer', smoke_shard: '', explorer_shard: '' }]),
+      : []),
   ];
   console.log(`portable_runner=${JSON.stringify(runner)}`);
   if (GITHUB_OUTPUT)

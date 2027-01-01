@@ -33,7 +33,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: up-to-date-${{ github.ref }}
+  group: up-to-date-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:

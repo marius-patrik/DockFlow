@@ -37,7 +37,7 @@ env:
 concurrency:
   # PR pushes supersede each other; landing batches queue so every
   # batch that changed UI keeps its own capture.
-  group: ui-screenshots-${{ github.event.pull_request.number || github.ref }}
+  group: ui-screenshots-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
