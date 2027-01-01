@@ -723,9 +723,10 @@ if (import.meta.main) {
     .stdout.toString()
     .trim();
   const screenshotCommit = headSubject.startsWith('screenshots:');
-  const plan = behind || screenshotCommit
-    ? { surfaces: [], omitted: [], uiFiles: [], keepTour: false }
-    : planScreenshots(files, existingCanonicalScreenshotIds(process.cwd()));
+  const plan =
+    behind || screenshotCommit
+      ? { surfaces: [], omitted: [], uiFiles: [], keepTour: false }
+      : planScreenshots(files, existingCanonicalScreenshotIds(process.cwd()));
   console.log(
     `pr-screenshots: ${files.length} changed file(s), ${plan.uiFiles.length} UI, surfaces=[${plan.surfaces.map((s) => s.id).join(', ')}]${plan.omitted.length ? ` omitted=[${plan.omitted.join(', ')}]` : ''}${behind ? ' (behind base: skipped)' : ''}${screenshotCommit ? ' (screenshot commit: skipped)' : ''}`,
   );
