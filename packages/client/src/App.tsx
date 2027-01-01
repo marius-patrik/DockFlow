@@ -24,7 +24,7 @@ import { PromptDialogHost } from '@/components/PromptDialogHost';
 import { SecondaryEmptyHints } from '@/components/SecondaryEmptyHints';
 import { SessionExpiryWarning } from '@/components/SessionExpiryWarning';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
-import { PlacementShellBars } from '@/components/shell-bar';
+import { PlacementShellBars, ShellBarById } from '@/components/shell-bar';
 import { SHELL_ELEMENT_RENDERERS } from '@/components/shell-elements';
 import { TitleBar } from '@/components/TitleBar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
@@ -51,6 +51,7 @@ import { resolveEditModeRegion } from '@/lib/layout-edit-forms';
 import { installMotionOriginCapture } from '@/lib/motion-origin/install-motion-origin-capture';
 import { sessionUserId } from '@/lib/session-user-id';
 import { setCurrentAccount } from '@/lib/set-current-account';
+import { resolveShellBars } from '@/lib/shell-layout';
 
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
 // the shell chunk that is not visible at first paint).
@@ -596,11 +597,24 @@ function DockflowShell() {
   // `tree` lets the stored tree win (layout-editor edits), and
   // `legacy` is the pre-tree arrangement below. Any unusable stored
   // tree falls back to the derived whole-shell tree.
+  // Generic bars beyond the three fixed surfaces (#1897): active
+  // when they hold items or while editing, so the stored-tree parity
+  // check diverges (derived tree renders) exactly when a bar the
+  // stored tree lacks must appear.
   const declarativeShell = useMemo(
     () =>
       resolveDeclarativeShell({
         mode: declarativeShellRenderer,
         stored: declarativeLayoutSetting,
+        barContainerIds: resolveShellBars(shellLayoutConfig)
+          .filter(
+            (bar) =>
+              bar.id !== 'titlebar' &&
+              bar.id !== 'statusbar' &&
+              bar.id !== 'sidebar' &&
+              (shellEditMode || (shellLayoutConfig.regions[bar.id] ?? []).length > 0),
+          )
+          .map((bar) => bar.id),
         derived: wholeShellLayoutDocument(shellLayoutConfig, {
           sidebarPosition,
           sidebarWidth: sidebarWidthSetting,
@@ -622,6 +636,7 @@ function DockflowShell() {
     [
       declarativeShellRenderer,
       declarativeLayoutSetting,
+      shellEditMode,
       shellLayoutConfig,
       sidebarPosition,
       sidebarWidthSetting,
@@ -643,6 +658,11 @@ function DockflowShell() {
   const titlebarSurface = <TitleBar />;
   const sidebarSurface = <AppSidebar />;
   const statusbarSurface = <AppFooter />;
+  // Legacy arrangement mounts sibling top/bottom bars with their
+  // fixed surface; the declarative tree mounts each at its own
+  // container, so the surfaces above stay single-bar there.
+  const legacyTitlebarSurface = <TitleBar includeSiblingTopBars />;
+  const legacyStatusbarSurface = <AppFooter includeSiblingBottomBars />;
   const pinnedTopSurface = (
     <PanelErrorBoundary compact label="Dock">
       <PinnedAppsHost position="top" />
@@ -760,6 +780,10 @@ function DockflowShell() {
                   activePanelId: activePanelId ?? undefined,
                 }}
                 settings={getSettingsValues()}
+                isShellBar={(id) =>
+                  resolveShellBars(shellLayoutConfig).some((bar) => bar.id === id)
+                }
+                renderShellBar={(id) => <ShellBarById id={id} />}
                 surfaces={{
                   titlebar: titlebarSurface,
                   sidebar: sidebarSurface,
@@ -797,7 +821,7 @@ function DockflowShell() {
             </>
           ) : (
             <>
-              {titlebarFull && !chromeHidden ? titlebarSurface : null}
+              {titlebarFull && !chromeHidden ? legacyTitlebarSurface : null}
               {chromeHidden ? null : pinnedTopSurface}
               <div
                 className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
@@ -813,7 +837,7 @@ function DockflowShell() {
                 )}
                 {chromeHidden ? null : sidebarSurface}
                 <SidebarInset className="min-h-0 min-w-0">
-                  {!titlebarFull && !chromeHidden ? titlebarSurface : null}
+                  {!titlebarFull && !chromeHidden ? legacyTitlebarSurface : null}
                   {/* Uniform --main-inset gap on all sides (main↔titlebar/
                     sidebar/statusbar/window edge, main↔secondary, split
                     groups): <main> pads half the inset, each group card is
@@ -822,7 +846,7 @@ function DockflowShell() {
                     --main-inset and the grid fills this content box
                     exactly — no margin/padding compensation anywhere. */}
                   {mainSurface}
-                  {!statusbarFull && !chromeHidden ? statusbarSurface : null}
+                  {!statusbarFull && !chromeHidden ? legacyStatusbarSurface : null}
                 </SidebarInset>
                 {chromeHidden ? null : (
                   <PlacementShellBars
@@ -834,7 +858,7 @@ function DockflowShell() {
               {/* Floating dock overlays; bottom activity bar takes flow
                 space between the shell row and the status bar. */}
               {chromeHidden ? null : pinnedSurface}
-              {statusbarFull && !chromeHidden ? statusbarSurface : null}
+              {statusbarFull && !chromeHidden ? legacyStatusbarSurface : null}
             </>
           )}
         </ShellLayoutProvider>

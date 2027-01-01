@@ -133,7 +133,9 @@ describe('whole-shell declarative tree (slice 2)', () => {
       'appearance.sidebarPosition': 'right',
       'appearance.sidebarWidth': 300,
     });
-    // Sidebar (right) is the last main-split pane; secondary sidebar first.
+    // Sidebar (right) is the last main-split pane; secondary sidebar
+    // first; the (empty) activity bar pane stays in the tree as an
+    // edit-mode drop target (#1897).
     const root = parsed.root as { children: { children: unknown[] }[] };
     const shell = root.children[0]!;
     const main = shell.children.find(
@@ -142,6 +144,7 @@ describe('whole-shell declarative tree (slice 2)', () => {
     )!;
     expect(main.panes.map((p) => p.node.id)).toEqual([
       'secondary-sidebar',
+      'activitybar',
       'centre-column',
       'sidebar',
     ]);

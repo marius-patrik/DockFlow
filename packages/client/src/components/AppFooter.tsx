@@ -14,7 +14,13 @@ import { useAppStore } from '@/store/app-store';
  * shows it for editing). `appearance.statusbarVisible` off hides it
  * the same way.
  */
-export function AppFooter() {
+export function AppFooter({
+  includeSiblingBottomBars = false,
+}: {
+  /** Legacy arrangement only: the declarative tree mounts every
+   * bottom bar at its own container. */
+  includeSiblingBottomBars?: boolean;
+} = {}) {
   const hidden = useAppStore((state) => isShellRegionHidden(state.shellLayout, 'statusbar'));
   const editMode = useAppStore((state) => state.shellEditMode);
   const statusBarVisible = useSetting<boolean>('appearance.statusbarVisible') !== false;
@@ -33,8 +39,9 @@ export function AppFooter() {
           className="h-(--statusbar-height-px) bg-(--statusbar-background) text-(length:--statusbar-font-size,0.75rem) text-(--statusbar-foreground) border-t border-(--statusbar-border)"
         />
       ) : null}
-      {/* User bottom bars stack below the status bar (#1897). */}
-      <PlacementShellBars placement="bottom" exclude={['statusbar']} />
+      {includeSiblingBottomBars ? (
+        <PlacementShellBars placement="bottom" exclude={['statusbar']} />
+      ) : null}
     </>
   );
 }
