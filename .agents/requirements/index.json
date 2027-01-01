@@ -10993,9 +10993,9 @@
         ["quality-ci-0031", "checkbox", "done", 151, "quality-ci-0028", null],
         ["quality-ci-0032", "checkbox", "done", 155, "quality-ci-0028", null],
         ["quality-ci-0033", "checkbox", "done", 158, "quality-ci-0028", null],
-        ["quality-ci-0034", "checkbox", "done", 170, "quality-ci-0028", null],
-        ["quality-ci-0035", "checkbox", "done", 174, "quality-ci-0028", null],
-        ["quality-ci-0036", "bullet", "none", 178, "quality-ci-0028", null]
+        ["quality-ci-0034", "checkbox", "done", 174, "quality-ci-0028", null],
+        ["quality-ci-0035", "checkbox", "done", 180, "quality-ci-0028", null],
+        ["quality-ci-0036", "bullet", "none", 184, "quality-ci-0028", null]
       ]
     },
     {
