@@ -256,6 +256,12 @@ RESERVE_CPU = int(_host_cfg.get("reserveCpu", 2))
 # Canonical density lives in config.json dynamic; hardcoding it here
 # was a second definition that drifted from the documented value.
 RUNNERS_PER_CPU = int(_cfg.get("dynamic", {}).get("runnersPerRemainingCpu", 2))
+# Disk reserve floor (canonical config dynamic.minFreeDiskGb):
+# desktop C: filled to full 2027-01-01 while CPU/RAM gates still
+# allowed spawns — each ephemeral copies the template and checks
+# out the repo plus node_modules, so free disk is a spawn gate
+# of its own, checked per poll and again before each copytree.
+MIN_FREE_DISK_GB = float(_cfg.get("dynamic", {}).get("minFreeDiskGb", 20))
 RESERVE_RAM_GB = float(_host_cfg.get("reserveRamGb", 3))
 RESERVE_FOR = _host_cfg.get("reserveFor", "agents/app")
 _STATE = pathlib.Path(__file__).parent / ".measured-runner-ram.json"
@@ -358,8 +364,23 @@ def load_signal(platform=None):
         return None
 
 
+def free_disk_gb(path=None):
+    """Free GiB on the volume holding runner instances, or None.
+
+    Measured at the instances parent (the volume spawns actually
+    fill; desktop C: full 2027-01-01), falling back to the
+    template parent before instances exist. None = unmeasurable,
+    which does not block (same contract as avail RAM)."""
+    target = path or os.path.dirname(instances_dir())
+    try:
+        return shutil.disk_usage(target).free / 1024**3
+    except Exception:
+        return None
+
+
 def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count,
-                 measured_ram_gb=None, reserve_cpu=None, reserve_ram_gb=None):
+                 measured_ram_gb=None, reserve_cpu=None, reserve_ram_gb=None,
+                 disk_free_gb=None, min_free_disk_gb=None):
     """Runners to spawn this poll (pure; unit-tested).
 
     Reserve agents/app first: CI slots = 2*(cpu - reserve_cpu), IO-bound oversubscription.
@@ -367,12 +388,16 @@ def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count,
     whole CPU; VM measured load1 ~49/4cpu agents, avail 1.9GiB).
     RAM above reserve at measured runner-tree RSS; unmeasured
     hosts spawn at most one probe runner to measure, never an
-    estimated budget.
+    estimated budget. No spawn at or below the free-disk floor
+    (desktop C: filled full while CPU/RAM still allowed spawns).
     """
     want = queued - idle
     if want <= 0:
         return 0
     if load1 is not None and load1 > cpu_count:
+        return 0
+    floor = MIN_FREE_DISK_GB if min_free_disk_gb is None else min_free_disk_gb
+    if disk_free_gb is not None and disk_free_gb <= floor:
         return 0
     rc = RESERVE_CPU if reserve_cpu is None else reserve_cpu
     rr = RESERVE_RAM_GB if reserve_ram_gb is None else reserve_ram_gb
@@ -663,7 +688,7 @@ def host_running(all_runners):
                and r["name"].startswith(f"{HOST}-eph-"))
 
 def stale_spawn_budget(last_queued, idle, running, avail_gb, load1,
-                       cpu_count, measured_ram_gb=None):
+                       cpu_count, measured_ram_gb=None, disk_free_gb=None):
     """Spawn bound from last known queue while API is down (pure).
 
     Same reserve/density/RAM formula as a live poll, fed the
@@ -674,7 +699,8 @@ def stale_spawn_budget(last_queued, idle, running, avail_gb, load1,
     if not last_queued:
         return 0
     return spawn_budget(last_queued, idle, running, avail_gb, load1,
-                        cpu_count, measured_ram_gb)
+                        cpu_count, measured_ram_gb,
+                        disk_free_gb=disk_free_gb)
 
 
 # Last registration token fetched (valid ~1h): stale spawns
@@ -689,6 +715,16 @@ def spawn(use_cached_token=False):
 
 
 def _spawn(use_cached_token=False):
+    # Per-spawn disk recheck: a batch approved by spawn_budget
+    # fills the volume as it copies, so later spawns in the same
+    # batch must stop at the floor instead of filling the disk
+    # the poll measured as merely low (desktop C: full).
+    free = free_disk_gb()
+    if free is not None and free <= MIN_FREE_DISK_GB:
+        print(f"disk gate: free_disk_gb={free:.1f} <= "
+              f"min_free_disk_gb={MIN_FREE_DISK_GB}; not spawning",
+              flush=True)
+        return
     name = f"{HOST}-eph-{uuid.uuid4().hex[:8]}"
     token = None
     if use_cached_token and _token_cache.get("token") \
@@ -853,7 +889,8 @@ def main():
             running = max(len(children), last_known["running"])
             want = stale_spawn_budget(
                 last_known["queued"], last_known["idle"], running,
-                avail_gb, load_signal(), CPU_COUNT, measure_runner_ram())
+                avail_gb, load_signal(), CPU_COUNT, measure_runner_ram(),
+                disk_free_gb=free_disk_gb())
             if want:
                 print(f"{reason}; stale spawn={want} "
                       f"(last queued={last_known['queued']} age={int(age)}s)",
@@ -890,10 +927,13 @@ def main():
             last_known = {"queued": q, "idle": idle,
                           "running": running, "at": time.time()}
             measured = measure_runner_ram()
+            disk_free = free_disk_gb()
             want = spawn_budget(q, idle, running,
-                                avail_gb, load1, CPU_COUNT, measured)
+                                avail_gb, load1, CPU_COUNT, measured,
+                                disk_free_gb=disk_free)
             print(f"queued={q} running={running} avail_gb={avail_gb} "
                   f"load1={load1} reserve_cpu={RESERVE_CPU} reserve_ram_gb={RESERVE_RAM_GB} "
+                  f"free_disk_gb={disk_free} min_free_disk_gb={MIN_FREE_DISK_GB} "
                   f"measured_ram_gb={measured} spawn={want}", flush=True)
             ts=[threading.Thread(target=spawn) for _ in range(want)]
             [t.start() for t in ts]; [t.join() for t in ts]
