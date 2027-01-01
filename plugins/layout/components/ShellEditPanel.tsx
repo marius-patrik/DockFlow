@@ -61,6 +61,7 @@ import {
   findShellInstance,
   isBuiltinShellBar,
   isElementAllowedInBar,
+  isFlexibleShellElement,
   isShellElementPlaced,
   removeShellBar,
   resolveShellBars,
@@ -319,9 +320,14 @@ function Inspector() {
       {numberRow('Flex grow', instance.flexGrow ?? 0, 0, 4, 0.25, (value) =>
         updateShellInstance(instance.instanceId, { flexGrow: value }),
       )}
-      {numberRow('Flex shrink', instance.flexShrink ?? 1, 0, 3, 0.25, (value) =>
-        updateShellInstance(instance.instanceId, { flexShrink: value }),
-      )}
+      {/* Shrink is registry-declared (#1854): only flexible absorbers
+          can give up width, so the control exists only for them —
+          a shrink row on a fixed-content element would be dead. */}
+      {isFlexibleShellElement(instance.elementId)
+        ? numberRow('Flex shrink', instance.flexShrink ?? 1, 0, 3, 0.25, (value) =>
+            updateShellInstance(instance.instanceId, { flexShrink: value }),
+          )
+        : null}
       <div className="grid grid-cols-[72px_1fr] items-center gap-2">
         <Label className="text-xs">Flex basis</Label>
         <Input

@@ -1,8 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { SHELL_ELEMENTS as LIB_SHELL_ELEMENTS } from '@dockflow/lib/shell-layout';
+import { instanceStyle } from '@/components/ShellLayout-instance-style';
 import { parseYaml } from '@/lib/parse-yaml';
 import {
+  createShellInstance,
   defaultShellLayout,
   findShellElementInstance,
+  isFlexibleShellElement,
   isShellRegionHidden,
   parseShellLayout,
   removeShellInstance,
@@ -128,5 +132,87 @@ describe('customize layout', () => {
       },
     });
     expect(stored && findShellElementInstance(stored, 'app-version')?.instance.flexShrink).toBe(0);
+  });
+});
+
+describe('bar width-pressure contract (#1854)', () => {
+  // The complete flexible-absorber set: content designed to give up
+  // width. Everything else is fixed-content and keeps its intrinsic
+  // width, so a new element is non-truncating by default.
+  const flexible = [
+    'command-centre',
+    'file-tree',
+    'omnibar',
+    'spacer',
+    'toolbar-actions',
+    'window-title',
+  ];
+
+  test('registry declares exactly the flexible absorbers, both copies agreeing', () => {
+    const declared = (elements: typeof SHELL_ELEMENTS) =>
+      elements
+        .filter((def) => (def.defaultFlexShrink ?? 0) > 0)
+        .map((def) => def.id)
+        .sort();
+    expect(declared(SHELL_ELEMENTS)).toEqual(flexible);
+    expect(declared(LIB_SHELL_ELEMENTS)).toEqual(flexible);
+    for (const id of ['menubar', 'repo-selector', 'app-version', 'clock', 'label']) {
+      expect(isFlexibleShellElement(id)).toBe(false);
+    }
+  });
+
+  test('created and default instances derive shrink from the registry', () => {
+    expect(createShellInstance('app-version', 'titlebar').flexShrink).toBe(0);
+    expect(createShellInstance('repo-selector', 'titlebar').flexShrink).toBe(0);
+    expect(createShellInstance('omnibar', 'titlebar').flexShrink).toBe(1);
+    const titlebar = defaultShellLayout().regions.titlebar;
+    for (const instance of titlebar) {
+      expect(instance.flexShrink).toBe(isFlexibleShellElement(instance.elementId) ? 1 : 0);
+    }
+  });
+
+  test('stored layouts cannot reintroduce truncation for fixed content', () => {
+    const stored = parseShellLayout({
+      version: 9,
+      regions: {
+        titlebar: [
+          { instanceId: 'menubar@titlebar', elementId: 'menubar', flexShrink: 1 },
+          { instanceId: 'repo@titlebar', elementId: 'repo-selector', flexShrink: 1 },
+          { instanceId: 'version@titlebar', elementId: 'app-version', flexShrink: 1 },
+          { instanceId: 'omnibar@titlebar', elementId: 'omnibar', flexShrink: 0.5 },
+        ],
+        statusbar: [],
+        sidebar: [],
+      },
+    });
+    expect(stored && findShellElementInstance(stored, 'menubar')?.instance.flexShrink).toBe(0);
+    expect(stored && findShellElementInstance(stored, 'repo-selector')?.instance.flexShrink).toBe(
+      0,
+    );
+    expect(stored && findShellElementInstance(stored, 'app-version')?.instance.flexShrink).toBe(0);
+    // A flexible absorber keeps its stored, user-chosen shrink.
+    expect(stored && findShellElementInstance(stored, 'omnibar')?.instance.flexShrink).toBe(0.5);
+  });
+
+  test('instanceStyle floors fixed content and lets absorbers shrink', () => {
+    const fixed = instanceStyle(
+      { instanceId: 'v', elementId: 'app-version', flexGrow: 0, flexShrink: 1 },
+      'titlebar',
+    );
+    expect(fixed.flexShrink).toBe(0);
+    expect(fixed.minWidth).toBeUndefined();
+    const absorber = instanceStyle(
+      { instanceId: 'o', elementId: 'omnibar', flexGrow: 1, flexShrink: 1 },
+      'titlebar',
+    );
+    expect(absorber.flexShrink).toBe(1);
+    expect(absorber.minWidth).toBe(0);
+    // Sidebar cross axis still truncates column content.
+    const sidebar = instanceStyle(
+      { instanceId: 'a', elementId: 'account-menu', flexGrow: 0, flexShrink: 1 },
+      'sidebar',
+    );
+    expect(sidebar.flexShrink).toBe(0);
+    expect(sidebar.minWidth).toBe(0);
   });
 });

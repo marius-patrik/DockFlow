@@ -26,6 +26,7 @@ export {
   defaultShellLayout,
   isBuiltinShellBar,
   isElementAllowedInBar,
+  isFlexibleShellElement,
   isShellElementVisible,
   isShellRegionHidden,
   parseShellBars,

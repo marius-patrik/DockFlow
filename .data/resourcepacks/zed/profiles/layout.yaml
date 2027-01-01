@@ -71,7 +71,7 @@ settings:
         - instanceId: sidebar-toggle@titlebar
           elementId: sidebar-toggle
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: window-title@titlebar
@@ -95,26 +95,26 @@ settings:
         - instanceId: secondary-sidebar-toggle@titlebar
           elementId: secondary-sidebar-toggle
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
       statusbar:
         - instanceId: git-status@statusbar
           elementId: git-status
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: problems-status@statusbar
           elementId: problems-status
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: sync-status@statusbar
           elementId: sync-status
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: spacer@statusbar
@@ -126,25 +126,25 @@ settings:
         - instanceId: app-version@statusbar
           elementId: app-version
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: panel-status@statusbar
           elementId: panel-status
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: notifications-status@statusbar
           elementId: notifications-status
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: secondary-panel-toggle@statusbar
           elementId: secondary-panel-toggle
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
       sidebar:
@@ -204,7 +204,7 @@ root:
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
@@ -244,7 +244,7 @@ root:
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
@@ -294,7 +294,7 @@ root:
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
@@ -304,7 +304,7 @@ root:
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
@@ -314,7 +314,7 @@ root:
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
@@ -344,7 +344,7 @@ root:
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
@@ -354,7 +354,7 @@ root:
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto
@@ -364,7 +364,7 @@ root:
               size:
                 basis: auto
                 grow: 0
-                shrink: 1
+                shrink: 0
               style: {}
               extra:
                 align: auto

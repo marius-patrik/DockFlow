@@ -37,6 +37,7 @@ export {
   removeShellBar,
   resolveShellBars,
   SHELL_BARS,
+  isFlexibleShellElement,
   SHELL_ELEMENT_MAP,
   SHELL_ELEMENTS,
   SHELL_REGION_VISIBILITY_KEYS,

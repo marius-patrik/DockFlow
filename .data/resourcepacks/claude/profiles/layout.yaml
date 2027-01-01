@@ -23,7 +23,7 @@ settings:
         - instanceId: titlebar-sidebar-toggle
           elementId: sidebar-toggle
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: titlebar-spacer
@@ -35,7 +35,7 @@ settings:
         - instanceId: titlebar-settings-button
           elementId: settings-button
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: titlebar-toolbar-actions
@@ -54,13 +54,13 @@ settings:
         - instanceId: statusbar-clipboard-button
           elementId: clipboard-button
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: statusbar-secondary-panel-toggle
           elementId: secondary-panel-toggle
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
       sidebar:
@@ -73,7 +73,7 @@ settings:
         - instanceId: sidebar-pinned-list
           elementId: pinned-list
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
         - instanceId: sidebar-file-tree
@@ -85,7 +85,7 @@ settings:
         - instanceId: sidebar-account-menu
           elementId: account-menu
           flexGrow: 0
-          flexShrink: 1
+          flexShrink: 0
           flexBasis: auto
           align: auto
           style:
@@ -110,7 +110,7 @@ root:
                     size:
                       basis: auto
                       grow: 0
-                      shrink: 1
+                      shrink: 0
                     style: {}
                     extra:
                       align: auto
@@ -130,7 +130,7 @@ root:
                     size:
                       basis: auto
                       grow: 0
-                      shrink: 1
+                      shrink: 0
                     style:
                       marginAuto: true
                     extra:
@@ -157,7 +157,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         extra:
                           align: auto
                           region: titlebar
@@ -166,7 +166,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -186,7 +186,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -196,7 +196,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         extra:
                           align: auto
                           region: titlebar
@@ -248,7 +248,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -258,7 +258,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         style: {}
                         extra:
                           align: auto
@@ -268,7 +268,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         extra:
                           align: auto
                           region: statusbar
@@ -277,7 +277,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         extra:
                           align: auto
                           region: statusbar
@@ -286,7 +286,7 @@ root:
                         size:
                           basis: auto
                           grow: 0
-                          shrink: 1
+                          shrink: 0
                         extra:
                           align: auto
                           region: statusbar
