@@ -565,9 +565,9 @@ export function PinnedListElement({ region }: ShellElementProps) {
                 {...ctxAttrs('pinned-app', { 'panel-id': id, label: panelTitle(id) })}
                 {...drag.propsFor(id)}
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 data-highlight-active={activePanelId === id || undefined}
-                className="relative size-7"
+                className="relative"
                 aria-label={panelTitle(id)}
                 onClick={() => openPanel(id)}
               >

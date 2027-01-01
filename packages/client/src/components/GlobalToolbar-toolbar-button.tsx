@@ -20,8 +20,8 @@ export function ToolbarButton({
   const button = (
     <Button
       variant="ghost"
-      size={showLabel ? 'sm' : 'icon'}
-      className={`${showLabel ? 'h-7 gap-1.5 px-2 text-xs' : 'size-7'} shrink-0 ${
+      size={showLabel ? 'sm' : 'icon-sm'}
+      className={`${showLabel ? 'h-7 shrink-0 gap-1.5 px-2 text-xs' : ''} ${
         action.destructive ? 'text-destructive hover:text-destructive' : ''
       }`}
       disabled={action.disabled}
