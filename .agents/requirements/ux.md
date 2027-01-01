@@ -89,7 +89,8 @@ met, 7/ checked — first success human run remains.
   `EmptyWorkspace` extracted from App.tsx; returning users get
   recent-file / recent-conversation / pinned-app cards over the
   welcome + checklist, which stays for first run; pure section logic
-  unit-tested 4/4; EN/CS/SK copy. Headless screenshot pending.)
+  unit-tested 4/4; EN/CS/SK copy.)
+- [ ] Empty workspace launchpad: remaining part — Remaining: headless screenshot evidence. <!-- req:ux-0299 -->
 - [x] **P0** Sample workspace content (demo document, diagram, database <!-- req:ux-0025 -->
   table, chat) clearly labelled, one-click delete — accept: every panel
   can be tried without setup. (Welcome-screen card creates a labelled
@@ -101,30 +102,30 @@ met, 7/ checked — first success human run remains.
   removes folder + chat + table, a pre-existing `sample_tasks` is
   never claimed or dropped, partial failures are reported in the
   toast; EN/CS/SK; marker/chat/table logic unit-tested in
-  `.dev/tests/unit/sample-workspace.test.ts`. Not live-verified in
-  the live view; headless screenshot pending.)
+  `.dev/tests/unit/sample-workspace.test.ts`.)
+- [ ] Sample workspace content: remaining part — Remaining: live verification in the live view and headless screenshot evidence. <!-- req:ux-0300 -->
 - [x] **P1** Profile picker during onboarding with live preview <!-- req:ux-0026 -->
   (Dockflow/VS Code/Claude/ChatGPT/macOS/Windows) — accept: preview
   renders real shell, choice applies instantly, changeable later.
   (Phase 14, contract below: welcome-state picker above the
   setup checklist; choosing a card activates the profile through the
   Settings → Profiles patch path so the real shell restyles around
-  it; canonical ordering unit-tested; EN/CS/SK copy. Headless
-  screenshot pending.)
+  it; canonical ordering unit-tested; EN/CS/SK copy.)
+- [ ] Profile picker onboarding: remaining part — Remaining: headless screenshot evidence. <!-- req:ux-0301 -->
 - [x] **P1** Progressive disclosure: advanced surfaces (shell-layout edit, <!-- req:ux-0027 -->
   theme stack editor, context-menu editor) introduce themselves on first
   open with a one-line purpose + link to help. (Phase 15: one shared `SurfaceIntro` — purpose, safety
   note, Help-centre tour link, dismiss-forever per surface in
-  localStorage; EN/CS/SK copy; seen-state logic unit-tested 5/5.
-  Headless screenshot pending.)
+  localStorage; EN/CS/SK copy; seen-state logic unit-tested 5/5.)
+- [ ] Progressive disclosure: remaining part — Remaining: headless screenshot evidence. <!-- req:ux-0302 -->
 - [x] **P1** First-use coach marks for omnibar, context menus, global <!-- req:ux-0028 -->
   toolbar, pinned placement — one at a time, dismiss forever, respect
   reduced motion. (Phase 17, contract below: marks anchor
   to shell-element ids so profiles place/restyle them as data, a
   hidden element's mark waits unseen, Skip tour/Escape dismiss
   forever via localStorage, no animation under reduced motion;
-  pure logic unit-tested 5/5; EN/CS/SK copy. Headless screenshot
-  pending.)
+  pure logic unit-tested 5/5; EN/CS/SK copy.)
+- [ ] First-use coach marks: remaining part — Remaining: headless screenshot evidence. <!-- req:ux-0303 -->
 - [x] **P1** Import/migrate flows: VS Code settings/theme, browser <!-- req:ux-0029 -->
   bookmarks/passwords, Bitwarden export, existing git repos — with
   preview + undo. (Welcome-surface import card — VS Code
@@ -182,8 +183,8 @@ met, 7/ checked — first success human run remains.
   globals by id so Save enables where saving works; Cut/Copy/Paste/
   Select-all now read the live binding; pure `menuHonestyIssues` audit
   names disabled-without-reason, enabled-without-action and duplicate
-  ids, unit-tested. Verified by typecheck + unit suite; headless
-  screenshot pending.)
+  ids, unit-tested. Verified by typecheck + unit suite.)
+- [ ] Menus complete and honest: remaining part — Remaining: headless screenshot evidence. <!-- req:ux-0304 -->
 - [x] **P1** Search everything from omnibar with scoped chips <!-- req:ux-0036 -->
   (files/commands/settings/history/tables/conversations) and result
   previews. (Scope chips All/Commands/Panels/Files/Conversations/Tables/
@@ -227,14 +228,14 @@ met, 7/ checked — first success human run remains.
   launchpad, at most one per calendar day and stable within the day,
   eight tips with Try-it destinations, dismiss-forever + opt-out,
   EN/CS/SK copy, pure rotation logic unit-tested 6/6. First-run
-  welcome keeps picker + checklist without a tip. Headless screenshot
-  pending.)
+  welcome keeps picker + checklist without a tip.)
   indicator + per-setting reset. (Phase 16:
   curated synonym map + diacritics-insensitive multi-token matcher in
   `packages/client/src/lib/settings-search/`, wired into the Settings filter, omnibar
   suggestions/submit and command palette; CS/SK headline terms included;
   unit tests 8/8 against the shipped schema. Deep links, changed dot and
-  per-setting reset predate this phase. Headless screenshot pending.)
+  per-setting reset predate this phase.)
+- [ ] Feature discovery rotation: remaining part — Remaining: headless screenshot evidence. <!-- req:ux-0305 -->
 
 ## 3. States: empty / loading / error / success / offline <!-- req:ux-0041 -->
 
@@ -264,8 +265,8 @@ met, 7/ checked — first success human run remains.
   KiCad board/schematic tool actions, Git refresh, diff
   side-by-side switch, plus pre-existing GitHub connect and Video
   open — gated by `.dev/tests/unit/panel-empty-actions.test.ts`, which
-  fails on any action-less `PanelEmpty`. Not live-verified in
-  the live view.)
+  fails on any action-less `PanelEmpty`.)
+- [ ] Empty states teach: remaining part — Remaining: live verification in the live view. <!-- req:ux-0306 -->
 - [x] **P0** Loading: skeletons matching final layout (no spinner-only <!-- req:ux-0044 -->
   screens), progress with stage labels for long work (conversion,
   import, clone), cancel where possible, >10 s explains itself.
@@ -276,13 +277,14 @@ met, 7/ checked — first success human run remains.
   RepoSelector, editor file load / Git status / Git diff pass stage
   labels and a real query-cancel to `PanelLoading`, keychain import
   previews before applying so no blind wait. Cancel is only offered
-  where it really cancels the query. Not live-verified in the live view.)- [x] **P0** Errors: plain-language cause + exact recovery action +
+  where it really cancels the query.)- [x] **P0** Errors: plain-language cause + exact recovery action +
   "details" disclosure with the technical message + copy-report button;
   never raw stack/compiler output; error boundary per panel with
   retry/reload-panel, shell survives. (`PanelError`/`PanelErrorBoundary`
   in `PanelStates.tsx`; the panel registry wraps every panel in the
   boundary; technical message lives only behind Details; copy-report
   and Retry on both surfaces.)
+- [ ] Loading skeletons: remaining part — Remaining: live verification in the live view. <!-- req:ux-0307 -->
 - [x] **P0** Offline/degraded: connection banner with what still works, <!-- req:ux-0045 -->
   queued actions sync on reconnect, per-panel stale-data badges with
   timestamps. (`ConnectionBanner` states local work keeps working and
@@ -317,7 +319,8 @@ met, 7/ checked — first success human run remains.
   compare, keep-mine and reload. Unit-tested:
   `.dev/tests/unit/sync-conflict.test.ts`,
   `.dev/tests/unit/editor-external-change.test.ts`,
-  `.dev/tests/unit/panel-states.test.ts`. Not live-verified in the live view.)
+  `.dev/tests/unit/panel-states.test.ts`.)
+- [ ] Conflict states: remaining part — Remaining: live verification in the live view. <!-- req:ux-0308 -->
 - [x] **P2** Celebratory success moments for milestones (first commit, <!-- req:ux-0050 -->
   vault created, profile saved) — small, skippable, once.
   (`celebrateMilestone` claims each milestone once in local storage
@@ -375,7 +378,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
 - [x] **P0** Error copy template: what happened, why, what to do, what <!-- req:ux-0057 -->
   was preserved ("Your draft is saved"). (`errorCopy` +
   `toast.errorCopy` compose the four parts in order; every raw
-  `toast.error(...)` site migrated with EN/CS/SK `errorCopy.*`
+  `toast.error(.)` site migrated with EN/CS/SK `errorCopy.*`
   fragments and `errorReason` as the why; `composeErrorCopy` rendered
   by the shared `PanelError` surface, unit-tested; screenshot
   `~/workspace/screenshots/todo-ux-microcopy/`.)
@@ -476,7 +479,8 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   (Geometry probe runs every built-in profile plus compact/spacious
   density passes on the default profile, screenshot per pass,
   `.dev/scripts/geometry-probe-headless.ts` in verify; placements are the
-  ones the profiles ship. Not live-verified in the client.)
+  ones the profiles ship.)
+- [ ] One spacing token: remaining part — Remaining: live verification in the client. <!-- req:ux-0309 -->
 - [x] **P0** Alignment: shared baselines/edges across titlebar, tab bars, <!-- req:ux-0075 -->
   sidebar, statusbar; icon optical alignment per icon set. (Shell
   spacing single-source — one `--shell-spacing` owner per junction,
@@ -665,10 +669,9 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   rove within menus; custom tablists — shell-edit, document/PDF
   sidebars, KiCad, document shapes/text bars — and the pinned jump
   menu now rove via `packages/client/src/lib/accessibility/handle-roving-key-down.ts`,
-  one tab stop, arrows/Home/End; no positive tabindex anywhere.
-  Shell-wide tab-order walk, list roving audit and keyboard-walk
-  evidence remain.)
+  one tab stop, arrows/Home/End; no positive tabindex anywhere.)
   Evidence 2026-12-29: walk Skip to workspace → menubar → tabs → panel, 0 positive tabindex, dialog focus trap observed; `audit.json`.
+- [ ] Logical tab order: remaining part — Remaining: list roving audit. <!-- req:ux-0310 -->
 - [x] **P0** Skip links + landmarks: one `<main>`, labelled navs, <!-- req:ux-0093 -->
   `html lang` follows i18n locale (empty today) — accept: DOM audit.
 - [x] **P0** Every icon-only control has an accessible name (gate <!-- req:ux-0094 -->
@@ -694,7 +697,8 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   already existed. Drop indicators now render through the shell
   `data-drop-indicator` system (profile outline/fill/dashed styles):
   file-tree folder targets and pinned-app reorder targets carry it via
-  `dropIndicatorAttrs`, unit-tested. Not live-verified in the client.)
+  `dropIndicatorAttrs`, unit-tested.)
+- [ ] Full keyboard paths for drag operations: remaining part — Remaining: live verification in the client. <!-- req:ux-0311 -->
 - [x] **P0** Target size ≥24 px (WCAG 2.2 AA), ≥40 px on touch; the 5 <!-- req:ux-0096 -->
   sub-24 px shell targets fixed or padded.
 - [x] **P1** Screen-reader passes (VoiceOver/NVDA) for shell + each <!-- req:ux-0097 -->
@@ -704,27 +708,24 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   with named pages, image/UV canvases are named — UV arrows select
   islands. Terminal: xterm screenReaderMode on by default via
   `terminal.screenReaderMode`, live-applied, rows exposed as text
-  with output announced; resolver gate-tested. VoiceOver/NVDA
-  passes remain, box stays open.)
-  Evidence 2026-12-29: headless accessibility-tree pass (aria snapshot: landmarks, menubar, tablist, named controls, live regions) + canvas text alternatives; VoiceOver/NVDA on real hardware remains maintainer-side judgement, noted honestly.
+  with output announced; resolver gate-tested.)
+  Evidence 2026-12-29: headless accessibility-tree pass (aria snapshot: landmarks, menubar, tablist, named controls, live regions) + canvas text alternatives; VoiceOver/NVDA on real hardware is maintainer-side judgement, noted honestly.
+- [ ] Screen-reader passes: remaining part — Remaining: VoiceOver/NVDA passes on real hardware for shell and each panel. <!-- req:ux-0312 -->
 - [x] **P1** Zoom to 200% without loss; text-spacing overrides tolerated; <!-- req:ux-0098 -->
   forced-colors (Windows HC) mode respected. (Forced-colors slice:
   `packages/client/src/forced-colors.css` maps every semantic surface var to a system
   colour, removes shadow/blur depth cues, focus outline + selection +
-  GrayText disabled; gate `.dev/tests/unit/forced-colors.test.ts`. Zoom/
-  text-spacing part remains, box stays open. 2026-12-28:
+  GrayText disabled; gate `.dev/tests/unit/forced-colors.test.ts`. 2026-12-28:
   prose-bearing elements wrap under text-spacing overrides and
   keyboard focus scrolls clear of sticky chrome —
   `packages/client/src/ux-foundations.css`; zoom/text-spacing slice:
   `text-size-adjust: 100%`, control labels wrap instead of clipping,
-  narrow-viewport horizontal-scroll guard in `packages/client/src/text-flow.css`;
-  200% screenshot evidence remains.)
+  narrow-viewport horizontal-scroll guard in `packages/client/src/text-flow.css`.)
   Evidence 2026-12-29: 200% zoom screenshot `06-zoom-200.png`, forced-colors `07-forced-colors.png`, no loss of content or actions.
 - [x] **P1** Shortcut conflicts detected on rebind with resolution UI; <!-- req:ux-0099 -->
   shortcut cheat-sheet overlay (`?`) generated from live bindings.
   (Phase 3 cheat sheet; phase 6 resolution UI — replace/swap/retry/
-  cancel plus duplicate markers in the keybindings list,
-  .)
+  cancel plus duplicate markers in the keybindings list,.)
 - [x] **P2** Voice-control-friendly labels (visible text = accessible <!-- req:ux-0100 -->
   name start); switch-access scanning order sanity. (Slide level
   buttons renamed to start with visible "Level"; input labels reuse
@@ -738,9 +739,9 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   backwards scanning; contrast stays with the theme audit), run from
   the palette as "Run accessibility audit on this surface" with a
   findings report copied to the clipboard, EN/CS/SK; positive tests
-  `.dev/tests/unit/collect-audited-elements.test.ts`. Remaining: the full
-  voice/switch pass per panel using that report.)
+  `.dev/tests/unit/collect-audited-elements.test.ts`.)
   Evidence 2026-12-29: audit mechanism + walk names start with visible text; `audit.json`.
+- [ ] Voice-control labels and switch access: remaining part — Remaining: the full voice/switch pass per panel using the audit report. <!-- req:ux-0313 -->
 
 ## 9. Motion & micro-interactions <!-- req:ux-0101 -->
 
@@ -761,8 +762,8 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   resolver (`packages/client/src/lib/motion-preference.ts`) feeds JS motion (dock
   magnification gated, animated icons via the shared preference),
   CSS motion collapses via the `html[data-motion]` block in
-  index.css; resolver truth table unit-tested (5/5). Headless
-  screenshot pending a quieter VM.
+  index.css; resolver truth table unit-tested (5/5).
+- [ ] Prefers-reduced-motion honoured everywhere: remaining part — Remaining: headless screenshot evidence. <!-- req:ux-0314 -->
 - [x] **P1** Spatial continuity: panels/menus/dialogs animate from their <!-- req:ux-0104 -->
   origin (tab, button, dock icon); closing reverses. (Done 2026-12-29:
   menus/popovers/selects/tooltips animate from their anchor origin;
@@ -936,8 +937,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   dirty indicators on tabs, documents, settings, diagrams.
   (Editor autosave modes + tab dirty dot + statusbar sync element
   saved/syncing/offline/conflict, now EN/CS/SK; settings/layout save
-  queues report into it. Remaining: per-surface saved state on
-  documents/diagrams/settings themselves.)
+  queues report into it.)
   Evidence 2026-12-29: per-surface saved/saving/unsaved/error on document toolbar, diagram status, settings; `next-save-state` reducer unit-tested.
 - [x] **P0** Undo/redo for every mutation class: file delete/rename/move, <!-- req:ux-0130 -->
   git discard, DB row edit/delete, keychain delete (trash), settings
@@ -946,9 +946,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   (Matrix now: file delete → trash + Undo toast, rename/move → Undo
   toast, git discard → trash snapshot + Undo toast, keychain delete →
   trash, layout change → history step back/forward. DB row edit/delete now Undo-toast
-  (inverse values / snapshot re-insert). Remaining: settings change,
-  profile switch, context-menu edit,
-  `mod+z` scope audit.)
+  (inverse values / snapshot re-insert).)
   Evidence 2026-12-29: matrix complete — settings mod+z (editable targets keep native undo), profile switch, context-menu edit Undo toasts via shared restore-patch.
 - [x] **P0** Destructive confirmations name object + consequence + <!-- req:ux-0131 -->
   reversibility; typed confirmation only for irreversible vault/account
@@ -957,10 +955,9 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   reversibility EN/CS/SK. Typed-confirmation mechanism done:
   `requireTypedText` on `requestConfirm`, host arms only on exact
   match EN/CS/SK, unit-tested; GitHub discussion/branch/tag/
-  review-comment deletes migrated off native `window.confirm`.
-  Remaining: adopt typed confirmation at vault/account irreversible
-  actions and audit every destructive surface against this copy rule.)
+  review-comment deletes migrated off native `window.confirm`.)
   Evidence 2026-12-29: typed confirmation adopted at vault delete (only irreversible surface with UI; no account-delete UI exists), copy names object+consequence+irreversibility EN/CS/SK.
+- [ ] Destructive confirmations: remaining part — Remaining: audit every destructive surface against the name-object/consequence/reversibility copy rule. <!-- req:ux-0315 -->
 - [x] **P0** Crash/reload recovery: unsaved buffers, terminal scrollback, <!-- req:ux-0132 -->
   chat drafts, form inputs restored with a "recovered" notice.
   (Chat drafts done phase 27; editor hot-exit buffers now
@@ -972,8 +969,9 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   account-scoped (7-day expiry, caps, secret-named fields never
   stored), restore with a "recovered" notice + discard, clear on
   submit; adopted in GitHub create issue/pull and new-file forms.
-  Remaining: adopt in the remaining long forms. Phase 27 detail: chat drafts per conversation across Agent/ACP/assistant-bridge composers, debounced write + flush on unmount/pagehide, clear-on-send writes through, unit tests 9/9. Phase 8: reload/close confirms while editor files are dirty.)
+  Phase 27 detail: chat drafts per conversation across Agent/ACP/assistant-bridge composers, debounced write + flush on unmount/pagehide, clear-on-send writes through, unit tests 9/9. Phase 8: reload/close confirms while editor files are dirty.)
   Evidence 2026-12-29: form recovery adopted in Source Control commit message + Database row form with recovered notice/discard, secret-named fields dropped.
+- [ ] Crash/reload recovery: remaining part — Remaining: adopt form recovery in the remaining long forms. <!-- req:ux-0316 -->
 - [x] **P0** Sync conflicts surfaced with diff/choice; local copy always <!-- req:ux-0133 -->
   kept until resolved; sync status visible (synced/syncing/offline/
   conflict) in statusbar.
@@ -985,18 +983,17 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   genuine difference lists each disagreeing key with local/server
   values for Keep mine / Use server — neither side overwritten
   before the choice, EN/CS/SK, unit tests in
-  `.dev/tests/unit/sync-conflict.test.ts`. Remaining: layout diff/choice
-  and screenshot evidence, so the box stays open.)
+  `.dev/tests/unit/sync-conflict.test.ts`.)
   Evidence 2026-12-29: layout conflicts surface diff/choice (Keep mine / Use server), neither side overwritten before choice.
+- [ ] Sync conflicts surfaced with diff/choice: remaining part — Remaining: headless screenshot evidence. <!-- req:ux-0317 -->
 - [x] **P1** Version history for documents/diagrams/settings/profiles <!-- req:ux-0134 -->
   with restore; trash with retention setting for files/keychain/chats.
   (File trash: delete/discard payloads kept 30 days with list/restore
   procedures and opportunistic purge; keychain trash exists.
   Retention is the `general.trashRetentionDays` setting (1–365,
-  default 30, server purge honours it per account).
-  Remaining: chat trash, version history for
-  documents/diagrams/profiles; settings history in flight in group D.)
+  default 30, server purge honours it per account).)
   Evidence 2026-12-29: chat trash with retention purge + Undo restore; version rings (20, deduped, account-scoped) for documents/diagrams/profiles with restore dialog.
+- [ ] Version history: remaining part — Remaining: version history for settings with restore. <!-- req:ux-0318 -->
 - [x] **P1** Backup/export: one-click export of workspace data, settings, <!-- req:ux-0135 -->
   profiles, keychain (encrypted) with restore verification.
   (Server backup/restore with checksum manifest + drill in
@@ -1009,15 +1006,13 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   47): Help centre Restore backup verifies the manifest before
   writing anything, refuses secret/foreign keys even in a crafted
   file (counted), confirms count + date, restores and reloads —
-  round-trip unit tests, EN/CS/SK. Remaining: server workspace
-  data in the same export, so the box stays open.)
+  round-trip unit tests, EN/CS/SK.)
   Evidence 2026-12-29: Help export merges server workspace (settings/layout/diagrams/conversations/presentations/sheets/illustrator/CAD/Blender + encrypted keychain envelopes; credential tables excluded), restore verifies then imports.
 - [x] **P1** Session safety: sign-out warns about unsynced/unsaved work; <!-- req:ux-0136 -->
   account switch never leaks the previous account's mirrors.
   (TODO row 47 slice: both sign-out paths — account menu and palette —
   run `requestSignOut`, which names every dirty file in a confirm dialog
-  and keeps the session on cancel; clean buffers sign out directly.
-  Unsynced-work warning and mirror-leak audit remain, box stays open.)
+  and keeps the session on cancel; clean buffers sign out directly.)
   (Every localStorage mirror is account-scoped through the scoped
   mirror trio — raw access confined to the mechanism, explicit-account
   keys and vendor key props, gate-tested; legacy and anonymous copies
@@ -1058,7 +1053,8 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   through read-all, retained through clear-all and the history cap,
   labelled "Needs your decision" in the bell, and resolved only
   when the action runs from toast or bell; dismissing the toast
-  leaves the decision owed. Remaining: screenshot evidence.)
+  leaves the decision owed.)
+- [ ] Toast rules: remaining part — Remaining: headless screenshot evidence. <!-- req:ux-0319 -->
 - [x] **P1** task completion notifies with deep link; <!-- req:ux-0141 -->
   permission requests queue visibly with context. (Deep-link mechanism:
   `toast.add({ data: { panelId } })` records a bell entry that opens
@@ -1285,7 +1281,8 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   clearing in-session on open; first run seeds silently, pruned
   keys reseed (`unseenWhatsNew` + `unseenWhatsNewSinceDate`,
   `packages/client/src/lib/help/unseen-whats-new.ts`; unit tests 4/4 +
-  ux-checklist-d). Remaining: headless screenshot.)
+  ux-checklist-d).)
+- [ ] Changelog/what's-new on update: remaining part — Remaining: headless screenshot evidence. <!-- req:ux-0320 -->
 - [x] **P1** In-app docs search over PRD/help content from omnibar; <!-- req:ux-0166 -->
   offline-available. (Phase 21: pure
   `packages/client/src/lib/help-search/` index over shipped help content — sections,
@@ -1379,8 +1376,8 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   fallback below; unavailable/unsupported origins show no passkey
   affordance and email/social sign-in is unchanged; cancelled
   ceremonies return silently, TOTP step offers passkey instead;
-  EN/CS/SK copy, unit tests `passkey-ceremony` + `ux-delight-auth`.
-  Live authenticator ceremony on the desktop origin not run.)
+  EN/CS/SK copy, unit tests `passkey-ceremony` + `ux-delight-auth`.)
+- [ ] Passkey-first sign-in: remaining part — Remaining: live authenticator ceremony on the desktop origin. <!-- req:ux-0321 -->
 
 ## 18. Forms & input craft <!-- req:ux-0175 -->
 
@@ -1397,7 +1394,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   markers + associated labels, submit disabled only while busy,
   failed submit summarises + focuses first error, invalid ports
   explained instead of silently defaulted; unit tests 5/5.
-  Remaining: the long tail of smaller forms. Phase 48: adoption wave 6 — PDF split range,
+  Phase 48: adoption wave 6 — PDF split range,
   Repository release tag (Generate notes and Publish both
   validate) and CAD branch name; visible labels, required
   markers, summary + inline error + focus-to-field; wiring pins
@@ -1416,21 +1413,19 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   labels (PR title/body were placeholder-only), required markers,
   inline + summary errors and focus-on-first-error; base-equals-head
   is an explained Base error instead of a disabled button; unit
-  tests 9/9 in form-adoption. Remaining: the long tail of smaller
-  forms. TODO row 53 slice: Remote panel add-host form adopts the
+  tests 9/9 in form-adoption. TODO row 53 slice: Remote panel add-host form adopts the
   shared host-draft validator — visible labels + required marks,
   inline + summary errors, focus-to-first-error, invalid port and
   missing keychain credential explained instead of a silently
   disabled Add / silent port-22 fallback. Close-out 2026-12-29
-  (TODO row 21): the
-  remaining silent-disabled form submits adopt the shared pattern —
+  (TODO row 21): the silent-disabled form submits adopt the shared pattern —
   GitHub gist create/edit (visible labels, description optional,
   filename/content required, duplicate filenames explained,
   summary + inline + focus-first-error, pure
   `packages/lib/src/github-gist-draft-errors.ts`), GitHub block-user,
-  Blender material preset Add and CAD sketch explode-text; submit
-  disabled only while pending. Screenshot specimen
+  Blender material preset Add and CAD sketch explode-text; submit disabled only while a submit is in flight. Screenshot specimen
   `~/workspace/screenshots/todo21-forms/`.)
+- [ ] Labels, required/optional marking and field errors: remaining part — Remaining: the long tail of smaller forms. <!-- req:ux-0322 -->
 - [x] **P0** Autocomplete/inputmode/autocapitalize correct per field <!-- req:ux-0177 -->
   (email, URL, code, search); paste never blocked. (Phase 29,
   contract below: pure `packages/client/src/lib/input-attributes/`
@@ -1484,9 +1479,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   generative/simulation, sheet-metal stock, drawing calibration,
   history parameters, documents autosave interval) renders the
   shared control; clearing Depth/snap/decal width no longer
-  commits 0 or a fallback. Optional/string fields (power W,
-  max-mass filter, face index, calibration) await an
-  optional-value variant. Phase 39:
+  commits 0 or a fallback. Phase 39:
   adoption wave 6 — `OptionalNumericInput` (same control, empty
   commits `null`, placeholder shows while unset) unblocks the
   legitimately-unset fields; Document Picture width/height and
@@ -1500,16 +1493,12 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   no filter), face index and canvas calibration are number state
   rendering `NumericInput`, and `CadPanel` feature scalar/tuple
   fields + extrude depth render the shared control; no raw
-  `type="number"` remains in CAD. Remaining: PCB/Image/Video/
-  Music helpers (phases 40/41 merge-pending) and the 3D sidebar
-  (phase 37 merge-pending).)
+  `type="number"` remains in CAD.)
   Phase 37: adoption wave 4 — the
   eleven copied private `NumberField` helpers in the 3D Model
   sidebar (121 fields) are one shared component rendering the
   shared control; clearing a bevel/brush/scale field no longer
-  commits 0 mid-edit.
-  Remaining: the long tail of panel numeric fields (per-panel
-  helpers in CAD/PCB/Image/Video/Music/Document bars).)
+  commits 0 mid-edit.)
   Phase 40: adoption wave 7 — every
   remaining raw number field in Music (automix length, creation
   start/length/fades/crossfade, offline cap MB, settings helper)
@@ -1519,8 +1508,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   control with the old markup/handler/normaliser bounds; clearing
   automix length or subtitle size no longer commits a fallback
   mid-edit, and audio delay commits through the control instead
-  of an uncontrolled blur handler that could commit NaN.
-  Remaining: PCB/Image helpers and the CAD optional fields.)
+  of an uncontrolled blur handler that could commit NaN.)
   Phase 41: adoption wave 8 — every
   `type="number"` field in the PCB sections (copper layers 1–32,
   origins, placement helper + exact position, preferences helper,
@@ -1528,51 +1516,39 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   (sampler/scale/window, comment pin 0–100, options catalogue
   fields, timeline delay/tween, type/shape fields) renders the
   shared control; clearing copper layers no longer commits the
-  fallback 2 and clearing a zone clearance no longer commits 0.
-  Remaining: CAD optional fields (can adopt the variant) plus
-  phase 37 (3D) / phase 40 (Music/Video) merging.)
-  `type="number"` remains in CAD. Phase 43: adoption wave 10 — Document styles
+  fallback 2 and clearing a zone clearance no longer commits 0.)
+  no raw `type="number"` remains in CAD. Phase 43: adoption wave 10 — Document styles
   font size/space-after and header/footer start-at render
   `OptionalNumericInput` (empty = inherit/continue), Wysiwyg
   custom size/fit width/zoom, page margins, Repository wait
   timer + required reviews (number state), shell-layout edit
   fields, Search editor context lines and the newer 3D sections
   (Edit Mode, brush texture, UV, Bake, Shader nodes) render
-  `NumericInput`; no raw `type="number"` remains in those files.
-  Remaining: PCB/Image/Video/Music helpers (phases 40/41
-  merge-pending), the 3D sidebar (phase 37 merge-pending) and
-  Illustrator/Image panel fields.)
-  (phase 37 merge-pending).
+  `NumericInput`; no raw `type="number"` remains in those files.)
   Phase 44: adoption wave 11 — Vector
   Appearance/Type helpers, Image panel new-document + resize
   (state, not DOM reads) and the 3D transform grid render the
   shared control; clearing a stroke width, document width or
-  position axis no longer commits mid-edit. Remaining: phases
-  37/40/41/43 merging.)
+  position axis no longer commits mid-edit.)
   Adoption wave 12 (TODO row 53): every 3D-section numeric field
   (21 raw `type="number"` inputs across the Animation, Armature,
   Geometry Nodes, Grease Pencil, Node Group, Particle, Performance,
   Physics, Render, Sequencer, Tracking and Workspaces sections)
   renders the shared control with normaliser-matching bounds and
   units (px, %, fps, mm); clearing a render width, brush radius or
-  frame no longer commits 0/NaN/a fallback mid-edit. Remaining:
-  69 raw number fields in Image/Sheet/Slide/Document/Video/KiCad/
-  VS Code/Music/Vector/CAD and the theme-var editor.
+  frame no longer commits 0/NaN/a fallback mid-edit.
   Adoption wave 13 (TODO row 53): every Video numeric field (MaxCLL
   nits, sequence fps, master volume %, OSD duration ms, duck level %,
   sleep minutes and the 16 channel-matrix gains) renders the shared
   control with its existing bounds and units; clearing a volume, fps
   or matrix gain no longer commits 0 mid-edit, typed units convert
-  (`2s` in the ms field, `1h` in the minutes field). Remaining:
-  62 raw number fields in Image/Sheet/Slide/Document/KiCad/VS Code/
-  Music/Vector/CAD and the theme-var editor.
+  (`2s` in the ms field, `1h` in the minutes field).
   Adoption wave 14 (TODO row 53): every Document-bar numeric field
   (print copies/booklet sheets, TOC levels, grid spacing cm, read
   text size %, many-pages count, outline/nav heading levels) renders
   the shared control with its existing bounds and units; clearing
   copies or levels no longer commits 0 or a fallback mid-edit.
-  Remaining: 54 raw number fields in Image/Sheet/Slide/KiCad/
-  Illustrator/VS Code/Music/CAD and the theme-var editor.
+ 
   Adoption wave 15 (TODO row 53): every Sheet numeric field
   (calculation iterations/change, fit width/height, scale %,
   first page number, six margins in inches, break row/column,
@@ -1580,34 +1556,28 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   bounds; margins accept typed cm/mm and convert to inches
   (length units join time/data in the parser), clearing no
   longer commits 0 or a fallback mid-edit.
-  Remaining: 44 raw number fields in Image/Slide/KiCad/
-  Illustrator/VS Code/Music/CAD and the theme-var editor.
+ 
   Adoption wave 16 (TODO row 53): every Slide numeric field
   (custom deck width/height in inches, background fill scale and
   offsets %, insert-table columns/rows, master placeholder x/y/w/h
   in inches, media shape numbers, grid spacing and guide position
   in inches) renders the shared control with its existing bounds;
   typed cm converts to inches, clearing no longer commits 0 or a
-  fallback mid-edit. Remaining: 35 raw number fields in
-  Image/KiCad/Illustrator/VS Code/Music/CAD and the theme-var
-  editor.
+  fallback mid-edit.
   Adoption wave 17 (TODO row 53): every Illustrator gradient/pattern
   numeric field (angle, aspect, focal/stop/midpoint/tint percent,
   freeform spread and point percent, mesh rows/cols/highlight,
   pattern tile size, rotation, offsets, copies and fade) renders
   the shared control through the editors' existing field helpers
   with their existing bounds; clearing a stop location or tile
-  size no longer commits mid-edit. Remaining: 33 raw number
-  fields in Image/KiCad/VS Code/Music/CAD and the theme-var
-  editor.
+  size no longer commits mid-edit.
   Adoption wave 18 (TODO row 53): every Image numeric field
   (adjustment/filter/retouch amount, LUT size, generator scale
   and quality, history steps, layer opacity, brush hardness and
   size, halftone frequency/angle and trap width, selection
   radius/contrast/shift/feather, warp bend) renders the shared
   control with its existing bounds; clearing no longer commits
-  0 or a fallback mid-edit. Remaining: 14 raw number fields in
-  KiCad/VS Code/Music/CAD and the theme-var editor.
+  0 or a fallback mid-edit.
   Adoption wave 19 (TODO row 53): Music podcast speech speed and
   residency file cap, every KiCad and theme-var numeric field
   (stackup thickness/epsilon, origin/grid axes, schematic
@@ -1616,7 +1586,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   debounce and indent render the shared control with existing
   bounds; typed cm converts to mm, typed s converts to ms,
   clearing no longer commits 0, NaN or a fallback mid-edit.
-  Remaining: 0 raw number fields. Close-out 2026-12-29 (TODO
+  Close-out 2026-12-29 (TODO
   row 21): measured 0 raw `type="number"` in `packages/client/src/` (pinned by
   `.dev/tests/unit/forms-craft-close.test.ts`), gist Add-file filename
   smart-defaults from sibling extensions uniquified
@@ -1783,7 +1753,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   undo; drag-drop with validity feedback; multi-select + bulk actions.
   (Checklist E: name validation, drag validity feedback — invalid
   targets refuse the drop — and Ctrl/Cmd multi-select with bulk
-  copy/cut/delete done; inline editing + undo remain.) (Inline create/rename in tree behind explorer.inlineEditing (dialog fallback), validation inline, rename/delete undo toasts, drag validity, multi-select bulk; unit tests ux-panels-files-code)
+  copy/cut/delete done.) (Inline create/rename in tree behind explorer.inlineEditing (dialog fallback), validation inline, rename/delete undo toasts, drag validity, multi-select bulk; unit tests ux-panels-files-code)
 - [x] **P0** Search results: grouped, highlighted matches, keyboard <!-- req:ux-0197 -->
   navigation, replace with preview. (Checklist E: grouped/highlighted/
   replace-preview already in SearchView/WorkspaceSearch; ArrowUp/Down
@@ -1806,8 +1776,8 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   LSP server is connected, and stays silent when one is — unit tests
   4/4. Minimap/word-wrap toggles are palette commands flipping the
   real `editor.minimap`/`editor.wordWrap` settings, bindable by
-  command id; breadcrumbs via `breadcrumbs.enabled`. Remaining:
-  palette/toolbar/shortcut parity audit per action, screenshot.)
+  command id; breadcrumbs via `breadcrumbs.enabled`.)
+- [ ] Find/replace, go-to-line/symbol, breadcrumbs, minimap: remaining part — Remaining: palette/toolbar/shortcut parity audit per action and screenshot evidence. <!-- req:ux-0323 -->
 - [x] **P0** Unsaved/dirty/conflict states unmistakable; external-change <!-- req:ux-0202 -->
   banner with reload/compare.
   (TODO row 57: disk polled every 5s; clean buffer reloads with toast,
@@ -1839,8 +1809,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
 ### Git / Source Control (Verified shipped: git.blame.editorDecoration.enabled current-line blame; MonacoLspClient registers hover providers when a language server connects) <!-- req:ux-0205 -->
 - [x] **P0** Stage/unstage/discard per hunk + file; commit message <!-- req:ux-0206 -->
   validation + templates; amend/undo-commit. (Checklist E: commit
-  validation warnings + subject counter + template insert done;
-  amend/undo-commit remain.) (Hunk stage/unstage/discard buttons (applyHunk unstage action), file stage/unstage/discard, commit validation/templates, amend + undo-commit (soft reset) in Source Control)
+  validation warnings + subject counter + template insert done.) (Hunk stage/unstage/discard buttons (applyHunk unstage action), file stage/unstage/discard, commit validation/templates, amend + undo-commit (soft reset) in Source Control)
 - [x] **P0** Branch switch/create/delete with dirty-tree handling; <!-- req:ux-0207 -->
   fetch/pull/push progress + conflict guidance. (Branch delete in branch menu (current-branch refused server-side); dirty switch dialog carry-vs-stash; fetch/pull/push pending labels; conflict guidance via classifyGitConflict)
 - [x] **P1** History graph, blame, stash UI, PR creation + checks <!-- req:ux-0208 -->

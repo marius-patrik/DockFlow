@@ -63,6 +63,14 @@ describe('generated doc indexes', () => {
     );
   });
 
+  test('req id carriers on the H1 are not copied into the index', () => {
+    const entry = parseDocEntry('agent.md', '# Agent requirements <!-- req:agent-0001 -->\n');
+    expect(entry.title).toBe('Agent requirements');
+    const rendered = renderGroupedIndex([entry]);
+    expect(rendered).toContain('- [agent.md](agent.md) — Agent requirements');
+    expect(rendered).not.toContain('req:');
+  });
+
   test('grouped index derives family counts from file names', () => {
     const entries = [
       parseDocEntry('music-app.md', '# Music app\n'),

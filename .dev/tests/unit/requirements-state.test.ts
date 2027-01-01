@@ -39,6 +39,43 @@ describe('requirements checkbox state', () => {
     expect(reconcileChecklist(once)).toBe(once);
   });
 
+  test('remainder on a continuation line counts (full row block)', () => {
+    const text = [
+      '- [x] **P0** Autosave everywhere <!-- req:ux-0129 -->',
+      '  with visible state. (Queues report into it. Remaining: per-surface',
+      '  saved state on documents themselves.)',
+      '  Evidence: queues report into the statusbar element.',
+      '- [x] Toast rules — manager records every toast. Remaining:',
+      '  screenshot evidence.',
+      '- [x] Cross-reference — engine unit-tested (live click-through',
+      '  not verified)',
+      '- [x] Sync conflicts — diff/choice dialog; screenshot evidence,',
+      '  so the box stays open.',
+    ].join('\n');
+    const findings = stateFindings('ux.md', text);
+    expect(findings.map((finding) => finding.line)).toEqual([1, 5, 7, 9]);
+    expect(findings.every((finding) => finding.kind === 'checked-remainder')).toBe(true);
+  });
+
+  test('status head does not exempt a real remainder', () => {
+    const text =
+      '- [x] Sync status visible in statusbar — Remaining: layout diff/choice, so the box stays open.';
+    expect(stateFindings('ux.md', text)).toHaveLength(1);
+    const statusOnly = '- [x] .dwg read/write status — status-only entry in FORMAT_MATRIX';
+    expect(stateFindings('x.md', statusOnly)).toEqual([]);
+  });
+
+  test('reconcile unchecks a multi-line checked block carrying a remainder', () => {
+    const text = [
+      '- [x] Voice labels (visible text starts the name).',
+      '  (Audit mechanism landed. Remaining: the full voice pass.)',
+    ].join('\n');
+    const next = reconcileChecklist(text);
+    expect(next).toContain('- [ ] Voice labels');
+    expect(stateFindings('ux.md', next)).toEqual([]);
+    expect(reconcileChecklist(next)).toBe(next);
+  });
+
   test('real requirements corpus state matches row text', () => {
     const dir = path.resolve(import.meta.dir, '../../../.agents/requirements');
     const findings = readdirSync(dir)

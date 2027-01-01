@@ -180,7 +180,8 @@
 - [x] Perspective / orthographic camera toggle, focal length — camera mode + focal length; unit tests + cad-smoke <!-- req:fusion360-0124 -->
 - [x] Camera bookmarks per workspace (design/render/animation) — named views carry workspace (design/render/animation); unit tests + cad-smoke <!-- req:fusion360-0125 -->
 - [x] Turntable / constrained orbit modes — turntable auto-rotate + constrained polar clamp; unit tests + cad-smoke <!-- req:fusion360-0126 -->
-- [x] SpaceMouse (3Dconnexion) support status — honest status surface + axis catalogue; driver dependency decision pending, not faked <!-- req:fusion360-0127 -->
+- [x] SpaceMouse (3Dconnexion) support status — honest status surface + axis catalogue <!-- req:fusion360-0127 -->
+- [ ] SpaceMouse support: remaining part — Remaining: driver dependency decision. <!-- req:fusion360-0820 -->
 - [x] Touch gestures: one-finger orbit, pinch zoom, two-finger pan — OrbitControls touch orbit/pinch/pan; unit tests + cad-smoke <!-- req:fusion360-0128 -->
 - [x] Display styles: shaded, shaded with edges, wireframe, wireframe with hidden edges — shaded/shaded-edges/wireframe/wireframe-hidden; unit tests + cad-smoke <!-- req:fusion360-0129 -->
 - [x] Hidden-line removal quality controls — edge overlay angle by quality (low/medium/high); unit tests + cad-smoke <!-- req:fusion360-0130 -->
