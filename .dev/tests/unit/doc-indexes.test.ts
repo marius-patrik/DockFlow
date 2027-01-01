@@ -34,22 +34,22 @@ describe('generated doc indexes', () => {
     }
   });
 
-  test('every plans file is linked from the generated index', () => {
-    const plans = renderedRoot.get('.agents/plans/README.md');
-    if (!plans) return; // plans directory deleted by the conversion
-    const block = plans.slice(
-      plans.indexOf(GENERATED_INDEX_START),
-      plans.indexOf(GENERATED_INDEX_END),
+  test('every requirements file is linked from the generated index', () => {
+    const requirements = renderedRoot.get('.agents/requirements/README.md') ?? '';
+    expect(requirements).not.toBe('');
+    const block = requirements.slice(
+      requirements.indexOf(GENERATED_INDEX_START),
+      requirements.indexOf(GENERATED_INDEX_END),
     );
-    const files = readdirSync(path.join(root, '.agents/plans')).filter(
+    const files = readdirSync(path.join(root, '.agents/requirements')).filter(
       (file) => file.endsWith('.md') && file !== 'README.md',
     );
     expect(block).toContain(`${files.length} documents`);
     for (const file of files) expect(block).toContain(`](${file})`);
     // The drift this gate exists for: oauth-grants.md existed while
-    // the hand index said 126 plans and never linked it.
-    if (existsSync(path.join(root, '.agents/plans/oauth-grants.md')))
-      expect(block).toContain('[oauth-grants.md](oauth-grants.md)');
+    // the hand index understated the count and never linked it.
+    expect(existsSync(path.join(root, '.agents/requirements/oauth-grants.md'))).toBe(true);
+    expect(block).toContain('[oauth-grants.md](oauth-grants.md)');
   });
 
   test('frontmatter title and status win over the H1', () => {

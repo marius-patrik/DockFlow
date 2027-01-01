@@ -72,7 +72,7 @@ export function evaluateQuarantine(
   }
   if (entries.length > 0) {
     warnings.push(
-      `${entries.length} test(s) quarantined — count must trend to zero (.agents/notes/plans/autonomy.md item 13)`,
+      `${entries.length} test(s) quarantined — count must trend to zero (.agents/requirements/autonomy.md)`,
     );
   }
   return { ok: violations.length === 0, violations, warnings, active: entries.length };

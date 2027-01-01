@@ -1,6 +1,6 @@
 /**
  * Release version: the one Dockflow scheme
- * (.agents/plans/commit-count-versioning.md) — the build number is
+ * (.agents/requirements/commit-count-versioning.md) — the build number is
  * the total git commit count and the version is
  * `<major>.<minor>.<build>` exactly (build 7915 is `0.1.7915`
  * everywhere: GitHub tag `v0.1.7915-dev`, release name, asset names,
