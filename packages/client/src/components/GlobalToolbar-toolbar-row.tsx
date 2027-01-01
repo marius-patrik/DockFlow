@@ -33,7 +33,7 @@ export function ToolbarRow({
   helpPanelId,
 }: {
   contributions: MergedContributions;
-  region: 'titlebar' | 'toolbar' | 'statusbar' | 'sidebar' | 'panel';
+  region: string;
   extraActions?: ToolbarAction[];
   /** Panel the contextual-help `?` explains, when it has a topic. */
   helpPanelId?: string | null;

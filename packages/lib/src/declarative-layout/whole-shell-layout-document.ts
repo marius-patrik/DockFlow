@@ -2,6 +2,7 @@ import { omitUndefined } from '../omit-undefined';
 import type { ShellLayoutConfig, ShellRegionId } from '../shell-layout';
 import { isShellRegionHidden, resolveShellBars } from '../shell-layout';
 import { shellRegionNode } from './layout-document-from-shell-layout';
+import { parseLayoutDocument } from './parse-layout-document';
 import type { JsonValue, LayoutDocument, LayoutNode, LayoutSplitNode } from './types';
 
 /**
@@ -258,7 +259,9 @@ export function wholeShellLayoutDocument(
     if (value !== undefined) seedSettings[key] = value as JsonValue;
   }
 
-  return {
+  // Normalise through the parser: derived tree carries no undefined
+  // fields, identical in shape to an explicit shipped tree.
+  return parseLayoutDocument({
     kind: 'layout',
     version: 1,
     root: {
@@ -271,5 +274,5 @@ export function wholeShellLayoutDocument(
     },
     settings: Object.keys(seedSettings).length ? seedSettings : undefined,
     detached: detached.length ? detached : undefined,
-  };
+  });
 }
