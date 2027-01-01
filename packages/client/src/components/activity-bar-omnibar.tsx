@@ -41,15 +41,16 @@ export function ActivityBarOmnibar({
       <Tip content={`${t('search')} (${binding})`} side="right">
         <Button
           variant="ghost"
-          size="default"
+          size="icon"
           type="button"
           aria-label={t('search')}
           onClick={openGlobalPalette}
-          className="flex shrink-0 items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-          style={{
-            width: controlSize ?? 'var(--activitybar-button-size)',
-            height: controlSize ?? 'var(--activitybar-button-size)',
-          }}
+          className="flex items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+          style={
+            {
+              '--square-button-size': controlSize ?? 'var(--activitybar-button-size)',
+            } as Record<string, string>
+          }
         >
           <Search size={iconSize ?? 20} animateOnHover />
         </Button>

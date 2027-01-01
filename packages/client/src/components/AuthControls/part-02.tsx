@@ -506,8 +506,8 @@ export function AuthDialog() {
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon"
-                    className="absolute top-1/2 end-1 size-7 -translate-y-1/2"
+                    size="icon-sm"
+                    className="absolute top-1/2 end-1 -translate-y-1/2"
                     aria-label={
                       showPassword ? t('authForm.hidePassword') : t('authForm.showPassword')
                     }

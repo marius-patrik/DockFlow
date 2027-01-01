@@ -415,10 +415,10 @@ export function OmnibarBar({
         <Tip content={contribution.submitLabel ?? t('omnibar.open', { defaultValue: 'Open' })}>
           <Button
             variant="plain"
-            size="none"
+            size="icon"
             type="button"
             aria-label={contribution.submitLabel ?? t('omnibar.open', { defaultValue: 'Open' })}
-            className="group flex shrink-0 items-center justify-center rounded-(--omnibar-chip-radius) px-0 text-muted-foreground outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 disabled:opacity-40"
+            className="group flex [--square-button-size:calc(var(--chrome-element-height)_-_2*var(--shell-spacing))] items-center justify-center rounded-(--omnibar-chip-radius) text-muted-foreground outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 disabled:opacity-40"
             disabled={contribution.disabled}
             onMouseDown={(event) => event.preventDefault()}
             onClick={submit}
