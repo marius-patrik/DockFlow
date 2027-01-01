@@ -20,7 +20,10 @@ CRUD; editing belongs to the per-file editor and Document tabs it opens.
   `.ai`/`.ait`/`.svg`/`.svgz`/`.eps`/`.dxf`/`.dwg` open in the
   Illustrator panel by workspace path, other files in editor tabs.
   Advertised equals openable: a format that cannot open says so in
-  its catalogue instead of being listed readable.
+  its catalogue instead of being listed readable. The advertised
+  sets are enumerated row by row in the generated
+  [file types inventory](file-types-inventory.md), derived from the
+  registry and never hand-maintained.
 - Tools live in the chrome: global toolbar, omnibar (files), context <!-- req:files-0008 -->
   menu, and keybindings, per the contribution systems.
 - The active repo from the repo selector drives the tree root. <!-- req:files-0009 -->

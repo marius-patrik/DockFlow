@@ -405,16 +405,16 @@ land together.
 
 | Concern | Server | Client |
 | --- | --- | --- |
-| Document, history, parameters | authoritative, Postgres | view model + optimistic echo |
-| Sketch solver | solves, diagnostics | drag echo, glyph/dimension rendering |
-| B-rep kernel | all modelling ops, worker pool | — |
-| Tessellation | mesh generation, LOD tiers, diffs | GPU render, picking against mesh ids |
-| Mass properties / measure / inspect | computed from B-rep | display, markers |
-| Simulation / generative | meshing + solve jobs, result fields | contour rendering from streamed fields |
-| CAM | toolpaths, simulation, post-processing | toolpath line rendering, stock preview |
-| Drawings | view projection, dimension values, PDF/DWG | sheet rendering, annotation placement input |
-| Render | deterministic server rasterizer jobs | progressive preview display |
-| Import/export | all format conversion | file pick, download |
+| Document, history, parameters | authoritative, Postgres | view model + optimistic echo | <!-- req:fusion360-editor-0131 -->
+| Sketch solver | solves, diagnostics | drag echo, glyph/dimension rendering | <!-- req:fusion360-editor-0132 -->
+| B-rep kernel | all modelling ops, worker pool | — | <!-- req:fusion360-editor-0133 -->
+| Tessellation | mesh generation, LOD tiers, diffs | GPU render, picking against mesh ids | <!-- req:fusion360-editor-0134 -->
+| Mass properties / measure / inspect | computed from B-rep | display, markers | <!-- req:fusion360-editor-0135 -->
+| Simulation / generative | meshing + solve jobs, result fields | contour rendering from streamed fields | <!-- req:fusion360-editor-0136 -->
+| CAM | toolpaths, simulation, post-processing | toolpath line rendering, stock preview | <!-- req:fusion360-editor-0137 -->
+| Drawings | view projection, dimension values, PDF/DWG | sheet rendering, annotation placement input | <!-- req:fusion360-editor-0138 -->
+| Render | deterministic server rasterizer jobs | progressive preview display | <!-- req:fusion360-editor-0139 -->
+| Import/export | all format conversion | file pick, download | <!-- req:fusion360-editor-0140 -->
 
 - **Viewport**: three.js in the CAD chunk; shaded + edges, picking, <!-- req:fusion360-editor-0069 -->
   section planes, sketch overlay ([`cad-viewport.md`](cad-viewport.md)).

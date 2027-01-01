@@ -41,16 +41,16 @@ styling engine:
 
 | Primitive | Instances |
 | --- | --- |
-| Window chrome | titlebar / menu bar / traffic lights / caption buttons |
-| Navigation rail | activity bar, dock, taskbar, sidebar pinned list |
-| Sidebar | file tree, chat list, explorer, secondary sidebar |
-| Tab strip | editor tabs, browser tabs, document tabs |
-| Content card | editor group, chat column, canvas, panel |
-| Bottom bar | status bar, taskbar, composer, panel (terminal) |
-| Command surface | omnibar / command centre / palette / search field |
-| Transient layers | menus, context menus, dialogs, popovers, tooltips, toasts |
-| Controls | buttons, inputs, toggles, sliders, segmented controls |
-| Text surfaces | editor, terminal, chat transcript, lists/trees |
+| Window chrome | titlebar / menu bar / traffic lights / caption buttons | <!-- req:styling-engine-0367 -->
+| Navigation rail | activity bar, dock, taskbar, sidebar pinned list | <!-- req:styling-engine-0368 -->
+| Sidebar | file tree, chat list, explorer, secondary sidebar | <!-- req:styling-engine-0369 -->
+| Tab strip | editor tabs, browser tabs, document tabs | <!-- req:styling-engine-0370 -->
+| Content card | editor group, chat column, canvas, panel | <!-- req:styling-engine-0371 -->
+| Bottom bar | status bar, taskbar, composer, panel (terminal) | <!-- req:styling-engine-0372 -->
+| Command surface | omnibar / command centre / palette / search field | <!-- req:styling-engine-0373 -->
+| Transient layers | menus, context menus, dialogs, popovers, tooltips, toasts | <!-- req:styling-engine-0374 -->
+| Controls | buttons, inputs, toggles, sliders, segmented controls | <!-- req:styling-engine-0375 -->
+| Text surfaces | editor, terminal, chat transcript, lists/trees | <!-- req:styling-engine-0376 -->
 
 Each primitive is parameterised by the same axes: **geometry** <!-- req:styling-engine-0014 -->
 (size, position, alignment, inset), **spacing** (padding, gap,
@@ -212,23 +212,23 @@ parameter values. Every row must be a Dockflow parameter:
 
 | Parameter | macOS Dock | Win11 taskbar | VS Code activity bar | Dockflow |
 | --- | --- | --- | --- | --- |
-| Placement | bottom/left/right, floating | bottom (edge-flush) | left/right/top/bottom/hidden | sidebar/activity side/top/bottom/floating/hidden |
-| Top placement | no | no (registry only) | yes | **yes (dock + activity)** |
-| Alignment along edge | centre (fixed) | centre/left | start (fixed) | start/centre/end |
-| Edge offset | ~5px float | 0 flush | 0 flush | `general.pinnedDockOffset` |
-| Icon/button size | 16–128 slider | fixed 48 bar, small mode | 48 bar / 24 icon | dock 16–128, activity vars |
-| Magnification | on/off + max size | no | no | on/off + scale 1–2.5 |
-| Auto-hide | yes | yes | hide only | dock auto-hide; activity hidden placement |
-| Labels | tooltip only | never/always/full | tooltip only | labels toggle + tooltips |
-| Running indicator | dot on/off | underline long/short | active border + badge | dot toggle + badge + highlight style |
-| Badges | count | count/flash | count | count (git changes) |
-| Separator / sections | recents + Trash | tray section | account/settings bottom | separator + settings toggle |
-| Start/search in bar | no | Start + search box | command centre in titlebar | start button + omnibar in activity bar |
-| Material | translucent blur, hairline, radius | acrylic, top border | flat, 1px border | `--dock-*` / `--activitybar-*` vars |
-| Drag reorder | yes | yes | yes | yes, all surfaces |
-| Right-click options | position/hide/magnify | taskbar settings | hide/move views | Dock submenu (position/align/hide/magnify/labels) |
-| Minimize/open animation | genie/scale, bounce | thumbnail preview | none | motion tokens; bounce/preview in checklist |
-| Multi-display | per-display dock | per-display taskbar | n/a | n/a (single window) |
+| Placement | bottom/left/right, floating | bottom (edge-flush) | left/right/top/bottom/hidden | sidebar/activity side/top/bottom/floating/hidden | <!-- req:styling-engine-0377 -->
+| Top placement | no | no (registry only) | yes | **yes (dock + activity)** | <!-- req:styling-engine-0378 -->
+| Alignment along edge | centre (fixed) | centre/left | start (fixed) | start/centre/end | <!-- req:styling-engine-0379 -->
+| Edge offset | ~5px float | 0 flush | 0 flush | `general.pinnedDockOffset` | <!-- req:styling-engine-0380 -->
+| Icon/button size | 16–128 slider | fixed 48 bar, small mode | 48 bar / 24 icon | dock 16–128, activity vars | <!-- req:styling-engine-0381 -->
+| Magnification | on/off + max size | no | no | on/off + scale 1–2.5 | <!-- req:styling-engine-0382 -->
+| Auto-hide | yes | yes | hide only | dock auto-hide; activity hidden placement | <!-- req:styling-engine-0383 -->
+| Labels | tooltip only | never/always/full | tooltip only | labels toggle + tooltips | <!-- req:styling-engine-0384 -->
+| Running indicator | dot on/off | underline long/short | active border + badge | dot toggle + badge + highlight style | <!-- req:styling-engine-0385 -->
+| Badges | count | count/flash | count | count (git changes) | <!-- req:styling-engine-0386 -->
+| Separator / sections | recents + Trash | tray section | account/settings bottom | separator + settings toggle | <!-- req:styling-engine-0387 -->
+| Start/search in bar | no | Start + search box | command centre in titlebar | start button + omnibar in activity bar | <!-- req:styling-engine-0388 -->
+| Material | translucent blur, hairline, radius | acrylic, top border | flat, 1px border | `--dock-*` / `--activitybar-*` vars | <!-- req:styling-engine-0389 -->
+| Drag reorder | yes | yes | yes | yes, all surfaces | <!-- req:styling-engine-0390 -->
+| Right-click options | position/hide/magnify | taskbar settings | hide/move views | Dock submenu (position/align/hide/magnify/labels) | <!-- req:styling-engine-0391 -->
+| Minimize/open animation | genie/scale, bounce | thumbnail preview | none | motion tokens; bounce/preview in checklist | <!-- req:styling-engine-0392 -->
+| Multi-display | per-display dock | per-display taskbar | n/a | n/a (single window) | <!-- req:styling-engine-0393 -->
 
 <!-- req:styling-engine-0056 -->
 

@@ -78,33 +78,33 @@ Setup vars (registered default, dark = light unless noted): <!-- req:setup-state
 
 | Var | Default |
 | --- | --- |
-| `--setup-width` | `36rem` |
-| `--setup-radius` | `var(--radius-xl)` |
-| `--setup-padding` | `0px` |
-| `--setup-gap` | `1.25rem` |
-| `--setup-background` | `transparent` |
-| `--setup-border` | `transparent` |
-| `--setup-shadow` | `none` |
-| `--setup-title-size` | `1.375rem` |
-| `--setup-label-size` | `1.125rem` |
-| `--setup-hint-size` | `1rem` |
-| `--setup-hint-foreground` | `color-mix(in oklch, var(--foreground) 80%, transparent)` |
-| `--setup-progress-height` | `0.375rem` |
-| `--setup-progress-background` | `var(--muted)` |
-| `--setup-progress-fill` | `var(--primary)` |
-| `--setup-row-radius` | `var(--radius-lg)` |
-| `--setup-row-padding-x` | `0.875rem` |
-| `--setup-row-padding-y` | `1rem` |
-| `--setup-row-gap` | `0.875rem` |
-| `--setup-row-hover-background` | `var(--accent)` |
-| `--setup-row-next-background` | `transparent` |
-| `--setup-row-next-border` | `transparent` |
-| `--setup-chip-size` | `2.25rem` |
-| `--setup-chip-radius` | `999px` |
-| `--setup-chip-background` | `var(--muted)` |
-| `--setup-chip-foreground` | `color-mix(in oklch, var(--foreground) 85%, transparent)` |
-| `--setup-chip-done-background` | `var(--primary)` |
-| `--setup-chip-done-foreground` | `var(--primary-foreground)` |
+| `--setup-width` | `36rem` | <!-- req:setup-state-0031 -->
+| `--setup-radius` | `var(--radius-xl)` | <!-- req:setup-state-0032 -->
+| `--setup-padding` | `0px` | <!-- req:setup-state-0033 -->
+| `--setup-gap` | `1.25rem` | <!-- req:setup-state-0034 -->
+| `--setup-background` | `transparent` | <!-- req:setup-state-0035 -->
+| `--setup-border` | `transparent` | <!-- req:setup-state-0036 -->
+| `--setup-shadow` | `none` | <!-- req:setup-state-0037 -->
+| `--setup-title-size` | `1.375rem` | <!-- req:setup-state-0038 -->
+| `--setup-label-size` | `1.125rem` | <!-- req:setup-state-0039 -->
+| `--setup-hint-size` | `1rem` | <!-- req:setup-state-0040 -->
+| `--setup-hint-foreground` | `color-mix(in oklch, var(--foreground) 80%, transparent)` | <!-- req:setup-state-0041 -->
+| `--setup-progress-height` | `0.375rem` | <!-- req:setup-state-0042 -->
+| `--setup-progress-background` | `var(--muted)` | <!-- req:setup-state-0043 -->
+| `--setup-progress-fill` | `var(--primary)` | <!-- req:setup-state-0044 -->
+| `--setup-row-radius` | `var(--radius-lg)` | <!-- req:setup-state-0045 -->
+| `--setup-row-padding-x` | `0.875rem` | <!-- req:setup-state-0046 -->
+| `--setup-row-padding-y` | `1rem` | <!-- req:setup-state-0047 -->
+| `--setup-row-gap` | `0.875rem` | <!-- req:setup-state-0048 -->
+| `--setup-row-hover-background` | `var(--accent)` | <!-- req:setup-state-0049 -->
+| `--setup-row-next-background` | `transparent` | <!-- req:setup-state-0050 -->
+| `--setup-row-next-border` | `transparent` | <!-- req:setup-state-0051 -->
+| `--setup-chip-size` | `2.25rem` | <!-- req:setup-state-0052 -->
+| `--setup-chip-radius` | `999px` | <!-- req:setup-state-0053 -->
+| `--setup-chip-background` | `var(--muted)` | <!-- req:setup-state-0054 -->
+| `--setup-chip-foreground` | `color-mix(in oklch, var(--foreground) 85%, transparent)` | <!-- req:setup-state-0055 -->
+| `--setup-chip-done-background` | `var(--primary)` | <!-- req:setup-state-0056 -->
+| `--setup-chip-done-foreground` | `var(--primary-foreground)` | <!-- req:setup-state-0057 -->
 
 Panel-menu vars (registered default, dark = light): <!-- req:setup-state-0019 -->
 
@@ -112,17 +112,17 @@ Panel-menu vars (registered default, dark = light): <!-- req:setup-state-0019 --
 
 | Var | Default |
 | --- | --- |
-| `--panel-menu-row-height` | `var(--density-row-height)` |
-| `--panel-menu-row-gap` | `2px` |
-| `--panel-menu-row-radius` | `var(--radius-md)` |
-| `--panel-menu-row-padding-x` | `0.5rem` |
-| `--panel-menu-font-size` | `0.8125rem` |
-| `--panel-menu-hover-background` | `color-mix(in oklch, var(--highlight-color) 10%, transparent)` |
-| `--panel-menu-active-background` | `var(--highlight-fill)` |
-| `--panel-menu-active-foreground` | `var(--highlight-foreground)` |
-| `--panel-menu-active-indicator` | `transparent` |
-| `--panel-menu-badge-background` | `var(--primary)` |
-| `--panel-menu-badge-foreground` | `var(--primary-foreground)` |
+| `--panel-menu-row-height` | `var(--density-row-height)` | <!-- req:setup-state-0058 -->
+| `--panel-menu-row-gap` | `2px` | <!-- req:setup-state-0059 -->
+| `--panel-menu-row-radius` | `var(--radius-md)` | <!-- req:setup-state-0060 -->
+| `--panel-menu-row-padding-x` | `0.5rem` | <!-- req:setup-state-0061 -->
+| `--panel-menu-font-size` | `0.8125rem` | <!-- req:setup-state-0062 -->
+| `--panel-menu-hover-background` | `color-mix(in oklch, var(--highlight-color) 10%, transparent)` | <!-- req:setup-state-0063 -->
+| `--panel-menu-active-background` | `var(--highlight-fill)` | <!-- req:setup-state-0064 -->
+| `--panel-menu-active-foreground` | `var(--highlight-foreground)` | <!-- req:setup-state-0065 -->
+| `--panel-menu-active-indicator` | `transparent` | <!-- req:setup-state-0066 -->
+| `--panel-menu-badge-background` | `var(--primary)` | <!-- req:setup-state-0067 -->
+| `--panel-menu-badge-foreground` | `var(--primary-foreground)` | <!-- req:setup-state-0068 -->
 
 Panel-menu icons resolve through the three shared icon-size tokens <!-- req:setup-state-0021 -->
 ([appearance.md](appearance.md)); there is no panel-menu icon-size

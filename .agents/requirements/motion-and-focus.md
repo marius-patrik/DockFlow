@@ -47,10 +47,10 @@ Status: implemented. This file is the module contract code links to; parity stat
 
   | Setting | OS reduced | OS not reduced |
   | --- | --- | --- |
-  | `full` | `full` | `full` |
-  | `reduced` | `reduced` | `reduced` |
-  | `off` | `off` | `off` |
-  | `system` or unknown | `reduced` | `full` |
+  | `full` | `full` | `full` | <!-- req:motion-and-focus-0023 -->
+  | `reduced` | `reduced` | `reduced` | <!-- req:motion-and-focus-0024 -->
+  | `off` | `off` | `off` | <!-- req:motion-and-focus-0025 -->
+  | `system` or unknown | `reduced` | `full` | <!-- req:motion-and-focus-0026 -->
 
   So `full` overrides the OS, `reduced`/`off` always still motion, <!-- req:motion-and-focus-0019 -->
   and `system` (and any unknown value) follows the OS.

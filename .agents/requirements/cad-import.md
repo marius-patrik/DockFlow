@@ -24,13 +24,13 @@ decision are catalogued with an honest status and refused plainly
 
 | Format | Status | Interchange path today | What unlocks it |
 |---|---|---|---|
-| SAT/ACIS (.sat) | No ACIS kernel in the stack | STEP | Licensed ACIS kernel decision |
-| Parasolid (.x_t/.x_b) | No Parasolid kernel in the stack | STEP | Licensed Parasolid kernel decision |
-| Fusion archive (.f3d/.f3z) | Proprietary container, no public decoder | STEP export from Fusion | Public decoder or Autodesk SDK decision |
-| Inventor/SolidWorks/CATIA/NX/Creo native | Proprietary native formats, no licensed SDKs | STEP | Commercial translator decision |
-| DWG (.dwg) | LibreDWG dwg2dxf wired server-side; host provisioner installs `tools/libredwg`; CAD sketch import status until a real DWG verifies end to end | DXF (same geometry) | Real-file DWG verification, then sketch wiring |
-| Rhino .3dm | openNURBS not in the stack | STEP/IGES from Rhino | openNURBS/rhino3dm dependency decision |
-| SketchUp .skp | Proprietary container | STL/OBJ/3MF export from SketchUp | SketchUp SDK decision |
+| SAT/ACIS (.sat) | No ACIS kernel in the stack | STEP | Licensed ACIS kernel decision | <!-- req:cad-import-0032 -->
+| Parasolid (.x_t/.x_b) | No Parasolid kernel in the stack | STEP | Licensed Parasolid kernel decision | <!-- req:cad-import-0033 -->
+| Fusion archive (.f3d/.f3z) | Proprietary container, no public decoder | STEP export from Fusion | Public decoder or Autodesk SDK decision | <!-- req:cad-import-0034 -->
+| Inventor/SolidWorks/CATIA/NX/Creo native | Proprietary native formats, no licensed SDKs | STEP | Commercial translator decision | <!-- req:cad-import-0035 -->
+| DWG (.dwg) | LibreDWG dwg2dxf wired server-side; host provisioner installs `tools/libredwg`; CAD sketch import status until a real DWG verifies end to end | DXF (same geometry) | Real-file DWG verification, then sketch wiring | <!-- req:cad-import-0036 -->
+| Rhino .3dm | openNURBS not in the stack | STEP/IGES from Rhino | openNURBS/rhino3dm dependency decision | <!-- req:cad-import-0037 -->
+| SketchUp .skp | Proprietary container | STL/OBJ/3MF export from SketchUp | SketchUp SDK decision | <!-- req:cad-import-0038 -->
 - **Insert component from another design** (linked reference) and <!-- req:cad-import-0008 -->
   **standard-part catalogue** (McMaster-Carr-style parametric
   fasteners generated as features) land in this slice.

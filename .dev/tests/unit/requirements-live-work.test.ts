@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { planCoverage, renderLiveWork } from '../../scripts/requirements-live-work';
+import {
+  planCoverage,
+  renderLiveWork,
+  renderPlansCoverage,
+} from '../../scripts/requirements-live-work';
 
 describe('requirements live work', () => {
   test('one open row per issue, grouped, detail stripped, carrier preserved', () => {
@@ -32,5 +36,18 @@ describe('requirements live work', () => {
     expect(coverage.find((c) => c.plan === 'README.md')?.status).toBe('semantic-successor');
     expect(coverage.find((c) => c.plan === 'same.md')?.status).toBe('converted');
     expect(coverage.find((c) => c.plan === 'orphan.md')?.status).toBe('unmapped');
+  });
+
+  test('plans coverage rows preserve req ids by plan across status changes', () => {
+    const coverage = [{ plan: 'alpha.md', requirements: ['alpha.md'], status: 'linked' as const }];
+    const first = renderPlansCoverage(coverage);
+    const existing = first.replace('| linked |', '| linked | <!-- req:plans-coverage-0004 -->');
+    const changed = renderPlansCoverage(
+      [{ plan: 'alpha.md', requirements: [], status: 'unmapped' as const }],
+      existing,
+    );
+    expect(changed).toContain(
+      '| `.agents/plans/alpha.md` |  | unmapped | <!-- req:plans-coverage-0004 -->',
+    );
   });
 });

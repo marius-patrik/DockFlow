@@ -245,10 +245,10 @@ tunnel RTT + evaluation exceeds one frame):
 
 | Tier | Work | Budget |
 | --- | --- | --- |
-| T0 client echo | camera orbit/pan/zoom, gizmo drag transform of evaluated buffers, selection highlight, brush cursor, overlay updates | same frame |
-| T1 client prediction | modal transform of selected elements, sculpt stroke displacement on the local buffer copy, paint stroke colour, curve handle drag | same frame, reconciled |
-| T2 server operator | operator commit on release / coalesced during drag (≤ 30/s), full re-evaluation, evaluated-buffer diff back | RTT + evaluation; client prediction covers the gap |
-| T3 server job | render, simulation bake, texture bake, tracking solve, export, script run: queued, progress-streamed, cancellable | seconds–hours |
+| T0 client echo | camera orbit/pan/zoom, gizmo drag transform of evaluated buffers, selection highlight, brush cursor, overlay updates | same frame | <!-- req:blender-editor-0077 -->
+| T1 client prediction | modal transform of selected elements, sculpt stroke displacement on the local buffer copy, paint stroke colour, curve handle drag | same frame, reconciled | <!-- req:blender-editor-0078 -->
+| T2 server operator | operator commit on release / coalesced during drag (≤ 30/s), full re-evaluation, evaluated-buffer diff back | RTT + evaluation; client prediction covers the gap | <!-- req:blender-editor-0079 -->
+| T3 server job | render, simulation bake, texture bake, tracking solve, export, script run: queued, progress-streamed, cancellable | seconds–hours | <!-- req:blender-editor-0080 -->
 
 - Reconciliation: server evaluation replaces predicted buffers <!-- req:blender-editor-0047 -->
   wholesale per object. Server evaluation is authoritative: the
@@ -271,16 +271,16 @@ formats and this contract states routes:
 
 | Format | Direction | Route | Status |
 | --- | --- | --- | --- |
-| Native (`.dockblend` zip) | read/write | own schema, lossless (§2 storage split) | still open; name/extension unconfirmed |
-| `.blend` | import/export | headless Blender bridge server-side (§8 D5) | still open |
-| glTF 2.0 `.gltf`/`.glb` | import/export | own reader/writer; Draco option (§8 D7) | implemented; Draco still open |
-| FBX | import/export | ufbx/assimp-class server library (§8 D7) | still open |
-| OBJ + MTL, STL, PLY | import/export | own reader/writer | still open |
-| USD `.usd/.usda/.usdc/.usdz` | import/export | OpenUSD tooling server-side (§8 D7) | still open |
-| Alembic `.abc` | import/export | Alembic library server-side (§8 D7) | still open |
-| OpenVDB `.vdb` | import/export | volume grid IO server-side | still open (dense grid model implemented) |
-| Collada, X3D, DXF, SVG | import/export | own reader/writer, later slices | still open; SVG implemented for Grease Pencil/UV only |
-| Images/video/audio | import/export | server ffmpeg + image codecs; EXR multilayer for render/bake | still open |
+| Native (`.dockblend` zip) | read/write | own schema, lossless (§2 storage split) | still open; name/extension unconfirmed | <!-- req:blender-editor-0081 -->
+| `.blend` | import/export | headless Blender bridge server-side (§8 D5) | still open | <!-- req:blender-editor-0082 -->
+| glTF 2.0 `.gltf`/`.glb` | import/export | own reader/writer; Draco option (§8 D7) | implemented; Draco still open | <!-- req:blender-editor-0083 -->
+| FBX | import/export | ufbx/assimp-class server library (§8 D7) | still open | <!-- req:blender-editor-0084 -->
+| OBJ + MTL, STL, PLY | import/export | own reader/writer | still open | <!-- req:blender-editor-0085 -->
+| USD `.usd/.usda/.usdc/.usdz` | import/export | OpenUSD tooling server-side (§8 D7) | still open | <!-- req:blender-editor-0086 -->
+| Alembic `.abc` | import/export | Alembic library server-side (§8 D7) | still open | <!-- req:blender-editor-0087 -->
+| OpenVDB `.vdb` | import/export | volume grid IO server-side | still open (dense grid model implemented) | <!-- req:blender-editor-0088 -->
+| Collada, X3D, DXF, SVG | import/export | own reader/writer, later slices | still open; SVG implemented for Grease Pencil/UV only | <!-- req:blender-editor-0089 -->
+| Images/video/audio | import/export | server ffmpeg + image codecs; EXR multilayer for render/bake | still open | <!-- req:blender-editor-0090 -->
 
 Mapping fidelity per format is stated in the slice contract that <!-- req:blender-editor-0051 -->
 lands it: which data survives (materials, skinning, shape keys,

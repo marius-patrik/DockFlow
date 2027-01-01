@@ -37,15 +37,15 @@ errors surface their message as `BAD_REQUEST`.
 
 | Procedure | Input | Output |
 | --- | --- | --- |
-| `inspect` | `{ dataBase64 }` | `{ pageCount, fields: PdfFormField[] }` |
-| `merge` | `{ partsBase64: string[] }` | `{ dataBase64, bytes, pageCount }` |
-| `reorder` | `{ dataBase64, order: number[] }` (1-based) | same |
-| `split` | `{ dataBase64, range: string }` (`"1-3,5"`) | same |
-| `rotate` | `{ dataBase64, page, deltaDegrees }` | same |
-| `fillForm` | `{ dataBase64, values: Record<string,string>, flatten }` | same |
-| `redactCover` | `{ dataBase64, rects: RedactRect[] }` | same |
-| `redactRasterized` | `{ dataBase64, replacements: [{ page, pngBase64, width, height }] }` | same |
-| `extractText` | `{ dataBase64 }` | `{ pages: ExtractedPdfPage[], doc: TiptapNode, pageCount }` |
+| `inspect` | `{ dataBase64 }` | `{ pageCount, fields: PdfFormField[] }` | <!-- req:server-processing-phase-1-0028 -->
+| `merge` | `{ partsBase64: string[] }` | `{ dataBase64, bytes, pageCount }` | <!-- req:server-processing-phase-1-0029 -->
+| `reorder` | `{ dataBase64, order: number[] }` (1-based) | same | <!-- req:server-processing-phase-1-0030 -->
+| `split` | `{ dataBase64, range: string }` (`"1-3,5"`) | same | <!-- req:server-processing-phase-1-0031 -->
+| `rotate` | `{ dataBase64, page, deltaDegrees }` | same | <!-- req:server-processing-phase-1-0032 -->
+| `fillForm` | `{ dataBase64, values: Record<string,string>, flatten }` | same | <!-- req:server-processing-phase-1-0033 -->
+| `redactCover` | `{ dataBase64, rects: RedactRect[] }` | same | <!-- req:server-processing-phase-1-0034 -->
+| `redactRasterized` | `{ dataBase64, replacements: [{ page, pngBase64, width, height }] }` | same | <!-- req:server-processing-phase-1-0035 -->
+| `extractText` | `{ dataBase64 }` | `{ pages: ExtractedPdfPage[], doc: TiptapNode, pageCount }` | <!-- req:server-processing-phase-1-0036 -->
 
 `PdfFormField = { name, type: 'text'|'checkbox'|'radio'|'dropdown'| <!-- req:server-processing-phase-1-0013 -->
 'option-list'|'other', value, options?, readOnly }`.
@@ -59,9 +59,9 @@ fractions, top-left origin as displayed.
 
 | Procedure | Input | Output |
 | --- | --- | --- |
-| `serialize` | `{ doc, pageSetup?, includePreamble? }` | `{ source, unsupported: string[] }` |
-| `parse` | `{ source }` | `{ doc: TiptapNode, unsupported: string[] }` |
-| `applyPreamble` | `{ body, pageSetup }` | `{ source }` |
+| `serialize` | `{ doc, pageSetup?, includePreamble? }` | `{ source, unsupported: string[] }` | <!-- req:server-processing-phase-1-0037 -->
+| `parse` | `{ source }` | `{ doc: TiptapNode, unsupported: string[] }` | <!-- req:server-processing-phase-1-0038 -->
+| `applyPreamble` | `{ body, pageSetup }` | `{ source }` | <!-- req:server-processing-phase-1-0039 -->
 
 `compileTypst` gains optional `pageSetup`: the server applies the <!-- req:server-processing-phase-1-0016 -->
 preamble before compiling, so the client sends body + setup.

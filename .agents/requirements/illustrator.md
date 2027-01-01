@@ -251,16 +251,16 @@ These picks are settled and in code; they are not open decisions. <!-- req:illus
 
 | Area | Settled choice | Evidence in code |
 | --- | --- | --- |
-| Renderer | Custom WebGPU renderer, Canvas2D fallback | `plugins/vector/components/illustrator/webgpu-renderer.ts` |
-| Scene graph | Custom shared model, no Paper.js/Fabric/Konva | `plugins/vector/functions/illustrator/model.ts` |
-| Boolean/offset geometry | Clipper2 (`clipper2-wasm`) server-side, adaptive curve flattening | Pathfinder, Live Paint and path-operations engines |
-| Text shaping | HarfBuzz (`harfbuzzjs`) server-side, server hyphenation/composer | `packages/server/src/illustrator-text.ts` |
-| PDF write / AI write | pdf-lib; `.ai` is PDF-compatible artwork plus Dockflow private editing data, reopening losslessly in Dockflow and as PDF artwork in Illustrator | `packages/server/src/illustrator-formats.ts` |
-| EPS/DXF | Pure operator-subset EPS reader (incl. legacy AI) and R2000 DXF reader/writer; every import returns an itemised conversion report | `plugins/vector/functions/illustrator/formats.ts` |
-| DWG read | LibreDWG `dwg2dxf` server-side (decided 2026-12-28), DWG to DXF to the DXF importer, fails closed when the binary is absent; no DWG writer, DXF is the write path | `packages/server/src/dwg-convert.ts` |
-| Image trace | Deterministic custom trace (median-cut quantisation, connected regions, boundary rings, RDP simplification) with server sharp decode; no potrace/VTracer | `packages/server/src/illustrator-automation.ts` |
-| Raster export/effects | sharp server-side | `packages/server/src/illustrator-web.ts` |
-| 3D effects | Custom vector extrude/revolve/inflate/rotate evaluation through the evaluated form | `plugins/vector/functions/illustrator/three-d.ts` |
+| Renderer | Custom WebGPU renderer, Canvas2D fallback | `plugins/vector/components/illustrator/webgpu-renderer.ts` | <!-- req:illustrator-0836 -->
+| Scene graph | Custom shared model, no Paper.js/Fabric/Konva | `plugins/vector/functions/illustrator/model.ts` | <!-- req:illustrator-0837 -->
+| Boolean/offset geometry | Clipper2 (`clipper2-wasm`) server-side, adaptive curve flattening | Pathfinder, Live Paint and path-operations engines | <!-- req:illustrator-0838 -->
+| Text shaping | HarfBuzz (`harfbuzzjs`) server-side, server hyphenation/composer | `packages/server/src/illustrator-text.ts` | <!-- req:illustrator-0839 -->
+| PDF write / AI write | pdf-lib; `.ai` is PDF-compatible artwork plus Dockflow private editing data, reopening losslessly in Dockflow and as PDF artwork in Illustrator | `packages/server/src/illustrator-formats.ts` | <!-- req:illustrator-0840 -->
+| EPS/DXF | Pure operator-subset EPS reader (incl. legacy AI) and R2000 DXF reader/writer; every import returns an itemised conversion report | `plugins/vector/functions/illustrator/formats.ts` | <!-- req:illustrator-0841 -->
+| DWG read | LibreDWG `dwg2dxf` server-side (decided 2026-12-28), DWG to DXF to the DXF importer, fails closed when the binary is absent; no DWG writer, DXF is the write path | `packages/server/src/dwg-convert.ts` | <!-- req:illustrator-0842 -->
+| Image trace | Deterministic custom trace (median-cut quantisation, connected regions, boundary rings, RDP simplification) with server sharp decode; no potrace/VTracer | `packages/server/src/illustrator-automation.ts` | <!-- req:illustrator-0843 -->
+| Raster export/effects | sharp server-side | `packages/server/src/illustrator-web.ts` | <!-- req:illustrator-0844 -->
+| 3D effects | Custom vector extrude/revolve/inflate/rotate evaluation through the evaluated form | `plugins/vector/functions/illustrator/three-d.ts` | <!-- req:illustrator-0845 -->
 
 ### Contract — formats and fidelity <!-- req:illustrator-0817 -->
 

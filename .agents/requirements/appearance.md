@@ -132,9 +132,9 @@ Dockflow UI icons use exactly three shared size tokens: <!-- req:appearance-0034
 
 | Token | Default | Use |
 | --- | --- | --- |
-| `--icon-size-sm` | `calc(var(--icon-size) * 0.875)` | dense rows, tab/search affordances |
-| `--icon-size` | `1rem` | default UI, file, panel and menu icons |
-| `--icon-size-lg` | `calc(var(--icon-size) * 1.25)` | activity bar, dock, empty states, prominent actions |
+| `--icon-size-sm` | `calc(var(--icon-size) * 0.875)` | dense rows, tab/search affordances | <!-- req:appearance-0043 -->
+| `--icon-size` | `1rem` | default UI, file, panel and menu icons | <!-- req:appearance-0044 -->
+| `--icon-size-lg` | `calc(var(--icon-size) * 1.25)` | activity bar, dock, empty states, prominent actions | <!-- req:appearance-0045 -->
 
 `appearance.iconSize` (default 16, slider 12–24) sets the base token <!-- req:appearance-0036 -->
 (`--icon-size` = `iconSize / 16` rem). Small and large derive from it

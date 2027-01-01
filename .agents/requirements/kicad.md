@@ -226,17 +226,17 @@ These picks are settled and in code; they are not open decisions. <!-- req:kicad
 
 | Area | Settled choice | Evidence in code |
 | --- | --- | --- |
-| Geometry kernel | Clipper2 (`clipper2-wasm`) server-side for zone fill and clearance | `packages/server/src/kicad-zones.ts` |
-| Interactive router | Custom push-and-shove/walk-around on the server, 45°/90°/free corner modes, diff pairs, length tuning | `packages/client/src/lib/kicad/routing.ts` |
-| SPICE | ngspice server binary, host-gated argv-only runner, validated user SPICE text (no `.control`/shell) | `packages/server/src/kicad-spice.ts` |
-| File format parser | Custom s-expression parser/serialiser in TypeScript with unknown-node preservation; no `kicad-cli` subprocess | library-files, round-trip engines |
-| Libraries | Native KiCad library formats and PCM package metadata; official libraries drop in unchanged | `plugins/pcb/functions/library-manager.ts` |
-| 3D models | Custom STEP (AP203/AP214 subset) and VRML97 parsers into one `ModelMesh` form, canvas presentation; no three.js scene in this panel | [kicad-view3d-models.md](kicad-view3d-models.md) |
-| Gerber/drill writers | Custom, golden-file tested | manufacturing engines |
-| DXF | Custom reader/writer subset with `$INSUNITS` scaling and layer mapping | interchange engine |
-| Waveform plotting | Custom canvas | Simulation panel |
-| Barcode/QR | `qrcode` server-side for QR matrices; Code 39/EAN-13 encoded in the graphics engine | `packages/server/src/kicad-graphics.ts` |
-| Sequencing | Schematic first, PCB viewer/editor after, sync as the joining slice | landed slice order |
+| Geometry kernel | Clipper2 (`clipper2-wasm`) server-side for zone fill and clearance | `packages/server/src/kicad-zones.ts` | <!-- req:kicad-0657 -->
+| Interactive router | Custom push-and-shove/walk-around on the server, 45°/90°/free corner modes, diff pairs, length tuning | `packages/client/src/lib/kicad/routing.ts` | <!-- req:kicad-0658 -->
+| SPICE | ngspice server binary, host-gated argv-only runner, validated user SPICE text (no `.control`/shell) | `packages/server/src/kicad-spice.ts` | <!-- req:kicad-0659 -->
+| File format parser | Custom s-expression parser/serialiser in TypeScript with unknown-node preservation; no `kicad-cli` subprocess | library-files, round-trip engines | <!-- req:kicad-0660 -->
+| Libraries | Native KiCad library formats and PCM package metadata; official libraries drop in unchanged | `plugins/pcb/functions/library-manager.ts` | <!-- req:kicad-0661 -->
+| 3D models | Custom STEP (AP203/AP214 subset) and VRML97 parsers into one `ModelMesh` form, canvas presentation; no three.js scene in this panel | [kicad-view3d-models.md](kicad-view3d-models.md) | <!-- req:kicad-0662 -->
+| Gerber/drill writers | Custom, golden-file tested | manufacturing engines | <!-- req:kicad-0663 -->
+| DXF | Custom reader/writer subset with `$INSUNITS` scaling and layer mapping | interchange engine | <!-- req:kicad-0664 -->
+| Waveform plotting | Custom canvas | Simulation panel | <!-- req:kicad-0665 -->
+| Barcode/QR | `qrcode` server-side for QR matrices; Code 39/EAN-13 encoded in the graphics engine | `packages/server/src/kicad-graphics.ts` | <!-- req:kicad-0666 -->
+| Sequencing | Schematic first, PCB viewer/editor after, sync as the joining slice | landed slice order | <!-- req:kicad-0667 -->
 
 KiCad itself is GPL-3.0; Dockflow reimplements formats and <!-- req:kicad-0640 -->
 behaviour (file formats are facts, the s-expression grammar is

@@ -247,8 +247,14 @@ if (inSection('docs'))
 // count/path history; counts derive, never restate (issue #1816).
 if (inSection('docs'))
   await run('requirements detail', ['bun', '.dev/scripts/requirements-detail.ts']);
-// Generated inventories: native commands, settings sections, and tRPC
-// namespaces defined exactly from their registries (issue #1817).
+// Requirements rows: every block and every table body line is an
+// enumerable row with a stable id and state, and the generated index
+// is current (issue #1814). Dependency-free.
+if (inSection('docs'))
+  await run('requirements rows', ['bun', '.dev/scripts/requirements-rows.ts', '--check']);
+// Generated inventories: native commands, settings sections, tRPC
+// namespaces and file-type sets defined exactly from their
+// registries, one enumerable row per entry (issue #1817).
 if (inSection('docs'))
   await run('requirements inventories', ['bun', '.dev/scripts/requirements-inventories.ts']);
 // Live work + plans coverage: every open issue has a row, every plan

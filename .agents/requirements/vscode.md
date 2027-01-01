@@ -1196,15 +1196,15 @@ visual test 0/9.
 
 | Source plan | Class | Converted to |
 | --- | --- | --- |
-| `vscode-profile.md` | governing contract, live residual | §31.1, residual §31.11 |
-| `vscode-color-keys.md` | implemented | §31.2 |
-| `vscode-commands-batch3.md`, `vscode-commands-batch4.md` | implemented | §31.3 |
-| `vscode-keybindings-json.md`, `vscode-when-clauses.md` | implemented | §31.4 |
-| `vscode-settings-batch2.md`, `vscode-panel-preferred-themes.md`, `vscode-settings-batch4.md`, `vscode-settings-batch5.md` | implemented, gates-nothing parts named | §31.5, §31.10 |
-| `vscode-terminal-profiles.md` | implemented | §31.6 |
-| `vscode-workbench-behaviour.md`, `vscode-workbench-chrome.md`, `vscode-workbench-chrome-2.md` | implemented | §31.7 |
-| `vscode-format-extended.md`, `vscode-theme-format.md` | live; built cores implemented | §31.8, remainder §31.11 |
-| `vscode-settings-batch3.md` | superseded, not a current requirement | §31.9 |
+| `vscode-profile.md` | governing contract, live residual | §31.1, residual §31.11 | <!-- req:vscode-1159 -->
+| `vscode-color-keys.md` | implemented | §31.2 | <!-- req:vscode-1160 -->
+| `vscode-commands-batch3.md`, `vscode-commands-batch4.md` | implemented | §31.3 | <!-- req:vscode-1161 -->
+| `vscode-keybindings-json.md`, `vscode-when-clauses.md` | implemented | §31.4 | <!-- req:vscode-1162 -->
+| `vscode-settings-batch2.md`, `vscode-panel-preferred-themes.md`, `vscode-settings-batch4.md`, `vscode-settings-batch5.md` | implemented, gates-nothing parts named | §31.5, §31.10 | <!-- req:vscode-1163 -->
+| `vscode-terminal-profiles.md` | implemented | §31.6 | <!-- req:vscode-1164 -->
+| `vscode-workbench-behaviour.md`, `vscode-workbench-chrome.md`, `vscode-workbench-chrome-2.md` | implemented | §31.7 | <!-- req:vscode-1165 -->
+| `vscode-format-extended.md`, `vscode-theme-format.md` | live; built cores implemented | §31.8, remainder §31.11 | <!-- req:vscode-1166 -->
+| `vscode-settings-batch3.md` | superseded, not a current requirement | §31.9 | <!-- req:vscode-1167 -->
 
 ### 31.1 VS Code profile contract <!-- req:vscode-1065 -->
 
@@ -1806,10 +1806,10 @@ here; do not reintroduce batch-3 semantics from that file:
 
 | Key | Superseded batch-3 semantics | Survivor semantics (current) |
 | --- | --- | --- |
-| `workbench.panel.alignment` | tab-strip alignment inside the bottom panel edge group | §31.5: bottom/top panel insets to 75% (`center`/`left`/`right`), `justify` full width |
-| `workbench.preferredDark/LightColorTheme` | theme-name → mode inference publishing `data-preferred-color-theme`; empty/junk fell back to Default Dark/Light Modern names | §31.5: profile-id activation under auto-detect, account-level meta keys, empty = keep active profile |
-| `workbench.editor.editorActionsLocation` | `hidden`/`titleBar` both hide group right-actions | §31.7 chrome-2: `titleBar` suppresses per-panel fallback, `hidden` also suppresses global toolbar actions |
-| `terminal.integrated.tabs.enabled`, `files.hotExit` | batch-3 behaviour text | §31.5 semantics as credited to long-tail work (tab hide; draft persist/restore + `off` prompt) |
+| `workbench.panel.alignment` | tab-strip alignment inside the bottom panel edge group | §31.5: bottom/top panel insets to 75% (`center`/`left`/`right`), `justify` full width | <!-- req:vscode-1168 -->
+| `workbench.preferredDark/LightColorTheme` | theme-name → mode inference publishing `data-preferred-color-theme`; empty/junk fell back to Default Dark/Light Modern names | §31.5: profile-id activation under auto-detect, account-level meta keys, empty = keep active profile | <!-- req:vscode-1169 -->
+| `workbench.editor.editorActionsLocation` | `hidden`/`titleBar` both hide group right-actions | §31.7 chrome-2: `titleBar` suppresses per-panel fallback, `hidden` also suppresses global toolbar actions | <!-- req:vscode-1170 -->
+| `terminal.integrated.tabs.enabled`, `files.hotExit` | batch-3 behaviour text | §31.5 semantics as credited to long-tail work (tab hide; draft persist/restore + `off` prompt) | <!-- req:vscode-1171 -->
 
 Code discrepancy recorded honestly: at this base `index.css` still <!-- req:vscode-1145 -->
 also aligns edge-group tab strips from `data-panel-alignment`, and
@@ -1846,17 +1846,17 @@ consumer is named below.
 
 | Key | Values / stock default | Published | Consumer status |
 | --- | --- | --- | --- |
-| `telemetry.telemetryLevel` | `off`/`error`/`crash`/`all`, stock `off`, VS Code profile `all` | `data-telemetry-level`, `telemetryAllows(level, kind)` predicate (`off` sends nothing, `error`/`crash` only their kind, `all` everything) | gates nothing: Dockflow sends no telemetry at any level |
-| `update.channel` | `none`/`stable`/`insider`, stock/VS Code `stable` | `data-update-channel` | partly consumed since batch 4: check-for-updates command and native update check read it (`none` off, `insider` opt-in only); no web self-updater |
-| `extensions.autoUpdate` | `true`/`false`/`onlyEnabledExtensions`, stock/VS Code `true` | `data-extensions-auto-update` | consumed by the extension-updates engine; no VS Code extension host is claimed |
-| `extensions.ignoreRecommendations` | boolean, stock/VS Code `false` | `data-extensions-ignore-recommendations` | consumed by extension recommendation resolution (suppressed list); no recommendations UI surface claimed |
-| `git.openRepositoryInParentFolders` | `never`/`always`/`prompt`, stock `never` | `data-open-repository-in-parent-folders` | gates nothing: no parent-folder repo discovery surface |
-| `debug.toolBarLocation` | `floating`/`docked`/`commandCenter`/`hidden`, stock `floating` | `data-debug-tool-bar-location` | gates nothing: no debug session surface (debug settings engine reads it; §12/§30 debug tail open) |
-| `debug.openDebug` | `never`/`openOnDebugBreak`/`openOnFirstSessionStart`/`openOnSessionStart`, stock `openOnDebugBreak` | `data-debug-open-debug` | gates nothing: same debug surface |
-| `security.workspace.trust.enabled` | boolean, stock `true` | `data-workspace-trust-enabled` | gates nothing: no trust prompt |
-| `remote.autoForwardPorts` | boolean, stock `true` | `data-auto-forward-ports` | gates nothing: no port forwarding |
-| `inlineAgent.enabled` (batch-5 name `inlineChat.enabled`, read alias) | boolean, stock `true` | `data-inline-agent-enabled` | gates nothing: no inline chat/agent surface |
-| `files.simpleDialog.enable` | boolean, stock `false` | `data-simple-dialog-enable` | gates nothing: no simple file dialog |
+| `telemetry.telemetryLevel` | `off`/`error`/`crash`/`all`, stock `off`, VS Code profile `all` | `data-telemetry-level`, `telemetryAllows(level, kind)` predicate (`off` sends nothing, `error`/`crash` only their kind, `all` everything) | gates nothing: Dockflow sends no telemetry at any level | <!-- req:vscode-1172 -->
+| `update.channel` | `none`/`stable`/`insider`, stock/VS Code `stable` | `data-update-channel` | partly consumed since batch 4: check-for-updates command and native update check read it (`none` off, `insider` opt-in only); no web self-updater | <!-- req:vscode-1173 -->
+| `extensions.autoUpdate` | `true`/`false`/`onlyEnabledExtensions`, stock/VS Code `true` | `data-extensions-auto-update` | consumed by the extension-updates engine; no VS Code extension host is claimed | <!-- req:vscode-1174 -->
+| `extensions.ignoreRecommendations` | boolean, stock/VS Code `false` | `data-extensions-ignore-recommendations` | consumed by extension recommendation resolution (suppressed list); no recommendations UI surface claimed | <!-- req:vscode-1175 -->
+| `git.openRepositoryInParentFolders` | `never`/`always`/`prompt`, stock `never` | `data-open-repository-in-parent-folders` | gates nothing: no parent-folder repo discovery surface | <!-- req:vscode-1176 -->
+| `debug.toolBarLocation` | `floating`/`docked`/`commandCenter`/`hidden`, stock `floating` | `data-debug-tool-bar-location` | gates nothing: no debug session surface (debug settings engine reads it; §12/§30 debug tail open) | <!-- req:vscode-1177 -->
+| `debug.openDebug` | `never`/`openOnDebugBreak`/`openOnFirstSessionStart`/`openOnSessionStart`, stock `openOnDebugBreak` | `data-debug-open-debug` | gates nothing: same debug surface | <!-- req:vscode-1178 -->
+| `security.workspace.trust.enabled` | boolean, stock `true` | `data-workspace-trust-enabled` | gates nothing: no trust prompt | <!-- req:vscode-1179 -->
+| `remote.autoForwardPorts` | boolean, stock `true` | `data-auto-forward-ports` | gates nothing: no port forwarding | <!-- req:vscode-1180 -->
+| `inlineAgent.enabled` (batch-5 name `inlineChat.enabled`, read alias) | boolean, stock `true` | `data-inline-agent-enabled` | gates nothing: no inline chat/agent surface | <!-- req:vscode-1181 -->
+| `files.simpleDialog.enable` | boolean, stock `false` | `data-simple-dialog-enable` | gates nothing: no simple file dialog | <!-- req:vscode-1182 -->
 
 ### 31.11 Excluded future remainder for step 3 <!-- req:vscode-1150 -->
 

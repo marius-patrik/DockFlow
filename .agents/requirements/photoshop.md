@@ -177,17 +177,17 @@ These picks are settled and in code; they are not open decisions. <!-- req:photo
 
 | Area | Settled choice | Evidence in code |
 | --- | --- | --- |
-| Client tile rendering | WebGPU tile renderer | panel renderer, slice 1 |
-| PSD/PSB read/write | `ag-psd`, with a PSD/PSB fidelity report (30k limit guidance, per-feature preserved/partial/flattened/status) | `ag-psd` dependency, format registry |
-| Server imaging core | sharp (libvips) as codec/resize/convert engine plus custom tile compositor and brush/adjustment maths in TypeScript | `sharp` dependency, server image engines |
-| Brush engine | Custom TypeScript brush engine, deterministic dab stamping | painting core |
-| Colour management | Custom binary ICC v2 matrix profiles, assign versus convert, proof/gamut; no LittleCMS binding | `packages/server/src/image-icc.ts` |
-| RAW development | Non-destructive develop (source PNG + settings/masks on layer, re-render on edit); DNG/TIFF open via sharp, camera RAW via LibRaw `dcraw_emu` when installed | `packages/server/src/image-raw.ts`, `packages/server/src/image-decoders.ts` |
-| Type rendering | HarfBuzz-measured type shared with the Vector engine, server-rendered PNG cache | type/shape layers |
-| PDF/EPS/SVG | PDF rasterise via poppler (page/dpi/anti-alias/crop box), SVG rasterise via sharp; EPS refuses plainly without Ghostscript | import engine |
-| AI compute | Deterministic classical-CV/procedural engines over sharp behind the `image.ai*` procedures, model registry with pinned versions, prompt guardrail/history, provenance hash chain and PNG content-credentials embed/verify | `packages/server/src/image-ai.ts` |
-| Video/timeline | Server ffmpeg pipeline for animated GIF and MP4/WebM render, frame animation and video timeline | timeline engine |
-| Scripting/plugins | Sandboxed JavaScript object model (no host access, declarative ops applied server-side), declarative plugin manifests with permission allowlist and lifecycle; no native/UXP code | scripting engine |
+| Client tile rendering | WebGPU tile renderer | panel renderer, slice 1 | <!-- req:photoshop-0897 -->
+| PSD/PSB read/write | `ag-psd`, with a PSD/PSB fidelity report (30k limit guidance, per-feature preserved/partial/flattened/status) | `ag-psd` dependency, format registry | <!-- req:photoshop-0898 -->
+| Server imaging core | sharp (libvips) as codec/resize/convert engine plus custom tile compositor and brush/adjustment maths in TypeScript | `sharp` dependency, server image engines | <!-- req:photoshop-0899 -->
+| Brush engine | Custom TypeScript brush engine, deterministic dab stamping | painting core | <!-- req:photoshop-0900 -->
+| Colour management | Custom binary ICC v2 matrix profiles, assign versus convert, proof/gamut; no LittleCMS binding | `packages/server/src/image-icc.ts` | <!-- req:photoshop-0901 -->
+| RAW development | Non-destructive develop (source PNG + settings/masks on layer, re-render on edit); DNG/TIFF open via sharp, camera RAW via LibRaw `dcraw_emu` when installed | `packages/server/src/image-raw.ts`, `packages/server/src/image-decoders.ts` | <!-- req:photoshop-0902 -->
+| Type rendering | HarfBuzz-measured type shared with the Vector engine, server-rendered PNG cache | type/shape layers | <!-- req:photoshop-0903 -->
+| PDF/EPS/SVG | PDF rasterise via poppler (page/dpi/anti-alias/crop box), SVG rasterise via sharp; EPS refuses plainly without Ghostscript | import engine | <!-- req:photoshop-0904 -->
+| AI compute | Deterministic classical-CV/procedural engines over sharp behind the `image.ai*` procedures, model registry with pinned versions, prompt guardrail/history, provenance hash chain and PNG content-credentials embed/verify | `packages/server/src/image-ai.ts` | <!-- req:photoshop-0905 -->
+| Video/timeline | Server ffmpeg pipeline for animated GIF and MP4/WebM render, frame animation and video timeline | timeline engine | <!-- req:photoshop-0906 -->
+| Scripting/plugins | Sandboxed JavaScript object model (no host access, declarative ops applied server-side), declarative plugin manifests with permission allowlist and lifecycle; no native/UXP code | scripting engine | <!-- req:photoshop-0907 -->
 
 ### Contract — formats <!-- req:photoshop-0887 -->
 

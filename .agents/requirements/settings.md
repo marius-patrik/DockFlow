@@ -181,23 +181,23 @@ profile and user.
 
   | Old | Current |
   | --- | --- |
-  | `general.pinnedDockLabels` | `general.activityBarLabels` |
-  | `general.pinnedActivityBarSide` | `general.activityBarSide` |
-  | `pdf.defaultZoom` | `document.pdfDefaultZoom` |
-  | `pdf.invertInDarkMode` | `document.pdfInvertInDarkMode` |
-  | `git.blameEditorDecorationEnabled` | `git.blame.editorDecoration.enabled` |
-  | `workbench.editorShowTabs` | `workbench.editor.showTabs` |
-  | `workbench.panelAlignment` | `workbench.panel.alignment` |
-  | `workbench.editorActionsLocation` | `workbench.editor.editorActionsLocation` |
-  | `workbench.walkthroughsOpenOnInstall` | `workbench.welcomePage.walkthroughs.openOnInstall` |
-  | `workbench.statusBarVisible` | `appearance.statusbarVisible` |
-  | `chat.defaultModel` | `agent.defaultModel` |
-  | `chat.systemPrompt` | `agent.systemPrompt` |
-  | `chat.composerLayout` | `agent.composerLayout` |
-  | `chat.sendKey` | `agent.sendKey` |
-  | `chat.messageAlignment` | `agent.messageAlignment` |
-  | `chat.temperature` | `agent.temperature` |
-  | `inlineChat.enabled` | `inlineAgent.enabled` |
+  | `general.pinnedDockLabels` | `general.activityBarLabels` | <!-- req:settings-0046 -->
+  | `general.pinnedActivityBarSide` | `general.activityBarSide` | <!-- req:settings-0047 -->
+  | `pdf.defaultZoom` | `document.pdfDefaultZoom` | <!-- req:settings-0048 -->
+  | `pdf.invertInDarkMode` | `document.pdfInvertInDarkMode` | <!-- req:settings-0049 -->
+  | `git.blameEditorDecorationEnabled` | `git.blame.editorDecoration.enabled` | <!-- req:settings-0050 -->
+  | `workbench.editorShowTabs` | `workbench.editor.showTabs` | <!-- req:settings-0051 -->
+  | `workbench.panelAlignment` | `workbench.panel.alignment` | <!-- req:settings-0052 -->
+  | `workbench.editorActionsLocation` | `workbench.editor.editorActionsLocation` | <!-- req:settings-0053 -->
+  | `workbench.walkthroughsOpenOnInstall` | `workbench.welcomePage.walkthroughs.openOnInstall` | <!-- req:settings-0054 -->
+  | `workbench.statusBarVisible` | `appearance.statusbarVisible` | <!-- req:settings-0055 -->
+  | `chat.defaultModel` | `agent.defaultModel` | <!-- req:settings-0056 -->
+  | `chat.systemPrompt` | `agent.systemPrompt` | <!-- req:settings-0057 -->
+  | `chat.composerLayout` | `agent.composerLayout` | <!-- req:settings-0058 -->
+  | `chat.sendKey` | `agent.sendKey` | <!-- req:settings-0059 -->
+  | `chat.messageAlignment` | `agent.messageAlignment` | <!-- req:settings-0060 -->
+  | `chat.temperature` | `agent.temperature` | <!-- req:settings-0061 -->
+  | `inlineChat.enabled` | `inlineAgent.enabled` | <!-- req:settings-0062 -->
 
 - Dead keys: every schema key has a live consumer <!-- req:settings-0043 -->
   (`.dev/scripts/settings-dead-keys.ts`). Group C audit scope
