@@ -109,17 +109,22 @@ try {
   page.setDefaultTimeout(30_000);
   await page.addInitScript(SMOKE_REJECTION_INIT_SCRIPT);
   let inFlight = 0;
-  // Every response URL (both contexts) so deterministic cases can
-  // assert their defect class was actually exercised, not assumed.
+  // Every response URL, per context, so deterministic cases can
+  // assert their defect class was actually exercised, not assumed —
+  // and, for layout concurrency, exercised in each context, not
+  // merely twice in one of them.
   const seenResponses: string[] = [];
-  const seenCount = (needle: string) =>
-    seenResponses.filter((u) => {
+  const seenResponses2: string[] = [];
+  const countIn = (urls: string[], needle: string) =>
+    urls.filter((u) => {
       try {
         return decodeURIComponent(u).includes(needle);
       } catch {
         return u.includes(needle);
       }
     }).length;
+  const seenCount = (needle: string) => countIn(seenResponses, needle);
+  const seenCount2 = (needle: string) => countIn(seenResponses2, needle);
   page.on('request', () => {
     inFlight++;
   });
@@ -585,8 +590,13 @@ try {
       where = 'case:fixture-prefetch';
       await openPanel('Explorer', 'package.json');
       const fixtureRow = page.locator('[data-explorer-path=".e2e-fixture"]').first();
+      await fixtureRow.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
       if (assertExercised('fixture-prefetch', (await fixtureRow.count().catch(() => 0)) > 0)) {
-        await fixtureRow.hover({ timeout: 5_000 }).catch(() => undefined);
+        const fixtureHovered = await fixtureRow
+          .hover({ timeout: 5_000 })
+          .then(() => true)
+          .catch(() => false);
+        assertExercised('fixture-prefetch fixture row hovered', fixtureHovered);
         await page.waitForTimeout(400);
         // Twistie span expands; row click only focuses.
         await fixtureRow
@@ -597,13 +607,18 @@ try {
         const secretRow = page
           .locator('[data-explorer-path=".e2e-fixture/.credentials_rsaparams"]')
           .first();
+        await binaryRow.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
         assertExercised(
           'fixture-prefetch binary row listed',
           (await binaryRow.count().catch(() => 0)) > 0,
         );
         if ((await secretRow.count().catch(() => 0)) > 0)
           block('panel', 'secret-named fixture file is listed in Explorer');
-        await binaryRow.hover({ timeout: 5_000 }).catch(() => undefined);
+        const binaryHovered = await binaryRow
+          .hover({ timeout: 5_000 })
+          .then(() => true)
+          .catch(() => false);
+        assertExercised('fixture-prefetch binary row hovered', binaryHovered);
         await page.waitForTimeout(600);
         await settle();
         if (seenCount('.credentials_rsaparams') > 0)
@@ -618,11 +633,15 @@ try {
       // diff/status request ran — the git-400 class), then switch
       // panels rapidly and repeatedly; any page error blocks.
       where = 'case:monaco-diff-switch';
+      // Snapshot before opening Source Control: a git request from an
+      // earlier panel must not satisfy this case's git-400 assertion.
+      const gitBefore = seenCount('git.');
       await openPanel('Source Control', 'Source Control');
       await settle(200, 5_000);
       const changedFile = page
         .locator('button, [role="button"]', { hasText: /\.gitignore|changed\.txt/ })
         .first();
+      await changedFile.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
       if (
         assertExercised(
           'monaco-diff-switch changed file listed',
@@ -636,8 +655,12 @@ try {
           .then(() => true)
           .catch(() => false);
         assertExercised('monaco-diff-switch editor mounted', mounted);
+        await settle(200, 5_000);
       }
-      assertExercised('git status/diff request', seenCount('git.') > 0);
+      console.log(
+        `client-smoke: monaco-diff-switch git requests in case=${seenCount('git.') - gitBefore}`,
+      );
+      assertExercised('git status/diff request', seenCount('git.') > gitBefore);
       for (let i = 0; i < 5; i++) {
         await openPanel('Explorer', 'package.json', false);
         await openPanel('Source Control', 'Source Control', false);
@@ -666,7 +689,7 @@ try {
         page2.on(
           'response',
           (response: { url: () => string; status: () => number; text: () => Promise<string> }) => {
-            seenResponses.push(response.url());
+            seenResponses2.push(response.url());
             if (isSmokeBlockerResponse(response.url(), response.status(), origin))
               block('network', `${response.status()} ${response.url().slice(origin.length)}`);
             if (response.status() < 400 && isTrpcUrl(response.url())) {
@@ -695,11 +718,16 @@ try {
               .catch(() => undefined);
         };
         const savesBefore = seenCount('layouts.save');
+        const savesBefore2 = seenCount2('layouts.save');
         await Promise.all([switchPanel(page, 'Explorer'), switchPanel(page2, 'Terminal')]);
         await page.waitForTimeout(2_000);
         await Promise.all([switchPanel(page, 'Source Control'), switchPanel(page2, 'Explorer')]);
         await settle();
         await page2.waitForTimeout(1_500);
+        console.log(
+          `client-smoke: layout-concurrency layouts.save first=${seenCount('layouts.save') - savesBefore} ` +
+            `second=${seenCount2('layouts.save') - savesBefore2}`,
+        );
         const rejections2 = await page2
           .evaluate(() => {
             const w = window as unknown as { __dockflowSmokeRejections?: string[] };
@@ -708,8 +736,12 @@ try {
           .catch(() => [] as string[]);
         for (const rejection of rejections2) block('rejection', rejection);
         assertExercised(
-          'layout-concurrency layouts.save in both contexts',
-          seenCount('layouts.save') - savesBefore >= 2,
+          'layout-concurrency layouts.save in first context',
+          seenCount('layouts.save') - savesBefore >= 1,
+        );
+        assertExercised(
+          'layout-concurrency layouts.save in second context',
+          seenCount2('layouts.save') - savesBefore2 >= 1,
         );
         await second.close();
         console.log(`client-smoke: layout-concurrency case done at ${elapsed()}`);
