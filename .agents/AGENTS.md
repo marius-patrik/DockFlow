@@ -3,12 +3,12 @@
 **Self-maintaining:** this file holds binding rules only; every agent
 updates it in the same change when a rule, convention or gotcha changes,
 replacing stale lines so it stays short, accurate and positive-only.
-Product = `.agents/PRD.md`; orchestration/work list = `.agents/PLAN.md`;
-the maintainer's verbatim asks = `.agents/requests/`; live plans =
-owning GitHub issues (full plan, acceptance, progress); contracts =
+Product = `.agents/PRD.md`; the work list is defined once in
+`.agents/skills/issue-planning.md` (GitHub issues + project
+status; no plan file or requests directory exists); contracts =
 `.agents/requirements/`; task brief template = `.agents/templates/`; skills =
-`.agents/skills/`; agent definitions = `.agents/agents/`; decisions,
-requests and requirements live directly under `.agents/`, and
+`.agents/skills/`; agent definitions = `.agents/agents/`; decisions
+and requirements live directly under `.agents/`, and
 area notes live in `.agents/notes/`
 (e.g. `.agents/notes/resourcepacks.md`) --- never as an `AGENTS.md`
 inside a data/resource-pack folder. Secrets/personal data stay out.
@@ -61,6 +61,10 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
 - **This codebase is entirely the agents'**: do anything to make it
   better; never be scared to delete or rewrite anything. No legacy
   preservation for its own sake --- if a rewrite is cleaner, rewrite.
+  The licence is bounded by the rules below: maintainer decisions
+  (`.agents/skills/decision-asking.md`), the dead-code rule, and
+  the branch-deletion rule (`.agents/skills/branch-and-stack.md`)
+  still govern what may be deleted or decided without a go.
 
 - **A dead-code finding is evidence something is unused, not an
   instruction to delete it.** Something can simply be removed when
@@ -75,14 +79,17 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
 - **Canonical definition** and **fix the root** are binding:
   see `.agents/skills/canonical-definition.md` and
   `.agents/skills/fix-the-root.md`.
-- **Book merge** is how finished branches land, owned by the
-  merge agent: see `.agents/skills/book-merge.md` and
-  `.agents/agents/merge.md`. **Ready means ready to merge**
-  (Patrik, 2026-12-31): contract complete and CI green on the
-  exact head, defined once in
-  `.agents/skills/branch-and-stack.md`, checked by
-  `.dev/scripts/pr-ready-gate.ts`; anything else is a draft, and
-  bound issues are In Review only while truly ready.
+- **One operating model**: the work list
+  (`.agents/skills/issue-planning.md`), one branch one task,
+  ready, and branch deletion
+  (`.agents/skills/branch-and-stack.md`), landing by book PR
+  (`.agents/skills/book-merge.md`, owned by the merge agent),
+  issue status derivation
+  (`.agents/skills/reconcile-issues.md`) and the decision
+  protocol (`.agents/skills/decision-asking.md`) are each
+  defined once in their skill and referenced, never restated,
+  everywhere else. § Landing below is a pointer into that
+  model, not a second definition.
 - **Everything configurable**: ultracustomizable is the
   goal — every visual/behavioural value (theme vars, shell layout,
   keybindings, highlight/button/shadow styles, placements, sizes, motion)
@@ -97,15 +104,29 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   components or `if (profile === …)` branches. If a profile look (e.g.
   VS Code exact match, `.agents/requirements/vscode-profile.md`) needs something,
   add a general customisation option usable by all profiles.
-- **Plan first, proper contracts**: before building a
-  feature/system, write the full plan, acceptance and progress in the
-  owning GitHub issue (one task per issue) and the contract in
-  `.agents/requirements/` (types, APIs, JSON schemas, hook interfaces,
-  persistence, migration); build against both. Implemented behaviour is
-  requirements: every implemented panel and system has current
-  requirements in `.agents/requirements/` (index
-  `.agents/requirements/README.md`, coverage gate-tested against the
-  panel registry), updated in the same change when reality changes.
+- **Plan first, proper contracts, reconstructable requirements**:
+  before building a feature/system, write the full plan, acceptance
+  and progress in the owning GitHub issue (one task per issue) and
+  the contract for the intended behaviour in
+  `.agents/requirements/` (types, APIs, JSON schemas, hook
+  interfaces, persistence, migration); build against both, and the
+  implementing change updates the requirements to the implemented
+  behaviour in the same change. Requirements are therefore neither
+  future-only nor implemented-only: at any moment they state the
+  intended system and mark what is implemented, so the repo can
+  reconstruct the whole system — every panel, surface and system
+  with its behaviour, parameters and defaults, invariants,
+  settings and acceptance criteria enumerated as rows — from
+  `.agents/requirements/` plus the PRD vision, without reading
+  code or issues. That is what **reconstructable** means, and a
+  requirements file that omits a surface, a parameter/default, an
+  invariant or an acceptance criterion for behaviour it covers is
+  incomplete, not merely brief. Every implemented panel and system
+  has current requirements in `.agents/requirements/` (index
+  `.agents/requirements/README.md`, coverage gate-tested against
+  the panel registry), updated in the same change when reality
+  changes; intended-but-unbuilt behaviour lives there too, marked
+  as such, never only in an issue.
   Every block in
   a requirements file is an enumerable row with a stable `req:` id
   under the one canonical schema in `.dev/scripts/requirements-rows.ts`
@@ -114,56 +135,30 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   no plans or contracts directory. Architecture decisions live in
   `.agents/decisions/`.
 
-- **Docs positive-only and always current**: PLAN, PRD, AGENTS, README,
+- **Docs positive-only and always current**: PRD, AGENTS, README,
   notes and requirements state what the system is and does, with current facts
   and next actions. Past info that is useless now is removed, not kept:
   no changelogs, maintenance logs, dated one-off audit/review reports,
   raw evidence dumps or superseded sections in artefacts --- git history
   is the record. Stale/negative framing gets rewritten in the same
   change, never appended to. Agents apply this by judgement in the same
-  change; no string-matching gate.
+  change; no string-matching gate. Provenance belongs in decisions
+  (`.agents/decisions/`), where supersession history is the record;
+  product and status documents state current truth only.
 
-- `.agents/PLAN.md` **is the canonical work list**: TODO, BACKLOG and
-  DECISIONS are sections in one file, each section containing only its
-  table, all frontmatter (rules + orchestration) at the top. Columns
-  Item (number merged in, `1. Name`) \| Priority \| Active \| Branch \|
-  Files \| Status/counts --- no Section column, the PLAN section is the
-  section. Section rule: TODO = agent-closable work that is not editor
-  parity checklist work or explicitly later work (companion browser
-  extension, hosted instance, dual licence), whatever its priority;
-  BACKLOG = editor parity checklist work plus explicitly later work,
-  carrying the `Editor parity checklist — BACKLOG` or `Later — BACKLOG`
-  marker, Active: no, gate-enforced; DECISIONS = decisions awaiting the
-  maintainer plus anything that is not agent-closable (planning is TODO
-  only while the plan is being written; plan written + approval pending
-  carries the
-  `Needs maintainer approval — do not implement until approved` marker,
-  and a human/host/live-gated row carries the
-  `Not agent-closable — DECISIONS` marker naming its exact blocker,
-  Active: no, lives in DECISIONS --- gate-enforced; a partially closable
-  row keeps its agent part in TODO with its gated remainder as a
-  DECISIONS row). Priority P0/P1/P2/P3 shared; rows order within each
-  section by priority band, then dependency/efficiency sequence
-  (unblockers and near-complete work first, programme groups together,
-  separate tracks last in their band --- sequence in PLAN frontmatter
-  Order), and a new/moved row inserts at its sequence position; numbers
-  are sequential position 1..N in file order across all sections (every
-  add/remove/move/reorder renumbers same-change via
-  `bun run plan:renumber`). Every completion/merge/request/decision
-  updates the owning PLAN row same-change; todo answers read PLAN
-  complete, no sample. Active: yes only with live evidence (existing
-  Branch or open PR linked in Status/counts), otherwise Active: no +
-  Branch: ---. **One row is one task**: no umbrella, programme or
-  consolidated rows in any section --- a row names one deliverable one
-  agent can finish and verify in hours, anything bigger explodes into
-  constituent task rows same-change; checklist work explodes by
-  checklist section group with at most 12 open boxes per row stated in
-  Status/counts (gate: umbrella markers, larger open-box counts and rows
-  without an issue link are refused); Item titles stay short and
-  list-free (gate: at most 72 characters, no semicolon list), detail in
-  Status/counts. Merge driver renumbers on merge; merge-artefacts gate
-  enforces section placement, sequential 1..N, active-with-evidence and
-  single-task titles.
+- **dfconfig stays minimal and DRY; PR #886 does not merge.**
+  DarkFactory configuration (`dfconfig`) is one canonical,
+  minimal definition from which config and workflow copies
+  derive; hand-maintained parallel config, duplicated workflow
+  definitions and config that restates what the canonical
+  definition already enumerates are defects, however convenient
+  the copy. PR #886 (`feat(df): stage DarkFactory transition on
+  dev`) must not merge — not as a book constituent, not
+  piecemeal — until the maintainer explicitly lifts this rule;
+  the DarkFactory transition proceeds as minimal dfconfig work
+  bound to its owning issue instead. This bullet is the
+  canonical home of the rule; the merge skill and PR template
+  reference it, and an ADR records any change to it.
 
 - **Entire app API as MCP**: AI features work by exposing the whole app
   API (tRPC procedures + panel actions) as an MCP server; agents get
@@ -209,10 +204,11 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   through the shell-element/toolbar registries; tab-area layout controls
   are separate and stay. Judgement rule, no string gate.
 
-- **Dependency choices: discuss first.** Before adding features, propose
-  dependencies with trade-offs and ask. Never pick libraries
-  unilaterally. Inherent deps of an explicit "add all" install are OK;
-  flag them.
+- **Dependency choices** follow the decision protocol
+  (`.agents/skills/decision-asking.md`): proposed with trade-offs,
+  never picked unilaterally where the choice is a maintainer
+  decision; inherent deps of an explicit "add all" install are
+  execution, flagged not asked.
 
 - Panels/apps are content-focused: **no secondary headers/toolbars
   inside panels**. Tools live in the titlebar via hook/contribution
@@ -306,15 +302,14 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   everywhere"); DB contract `.agents/requirements/database-design.md`
   (owner-scoped + FK-indexed tables enforced by
   `.dev/scripts/db-audit.ts`, UUIDv7 for new user-visible tables via
-  `uuidv7PrimaryKey()` (`packages/client/src/db/uuidv7.ts`; legacy
-  serial PKs are defects to migrate, § Database design), jsonb
+  UUIDv7 primary keys (legacy serial PKs are defects to migrate), jsonb
   payloads + promoted columns). App tables live one-per-file in
-  `packages/client/src/db/tables/` (re-exported by
-  `packages/client/src/db/schema.ts`); checked-in migrations live under
+  `packages/server/src/db/tables/` (re-exported by
+  `packages/server/src/db/schema.ts`); checked-in migrations live under
   the server in `packages/server/src/db/migrations/`
   (`drizzle.config.ts` `out`, shipped in the server archive as
   `db/migrations/`); db-audit, db-migrations and db-uuidv7 scanners all
-  include `packages/client/src/db/tables/*.ts` --- a scanner that only
+  include `packages/server/src/db/tables/*.ts` --- a scanner that only
   reads `*-schema.ts` silently drops tables. Workspace invites
   (`workspace_invites`): hashed single-use expiring tokens, owner/admin
   issue, admin invites member-only, never grants owner.
@@ -450,8 +445,10 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
   3D, Fusion 360 CAD --- implemented requirements and checklists in
   `.agents/requirements/` (`kicad-editor`, `blender-editor`,
   `fusion360-editor`), inventories in
-  `.agents/requirements/parity-status.md` (editor parity checklist work
-  lives in PLAN BACKLOG; everything else is TODO). Parity means every
+  `.agents/requirements/parity-status.md` (parity work is labelled and prioritised on its issues like
+  any other work; status is derived in
+  `.agents/skills/reconcile-issues.md`, never a parity section).
+  Parity means every
   checklist box checked + verified. KiCad stack Clipper2/custom
   router/ngspice/three.js/OCCT, `kicad.*` auto-MCP,
   `.dev/scripts/kicad-smoke.ts`; Blender server-side
@@ -479,7 +476,7 @@ measurement instead of shrinking the median
 shell spacing per profile (junctions on the token, main-card inset, dock
 offset, rail pitch; `.dev/scripts/geometry-probe-headless.ts`) and the
 e2e flow asserts every panel renders from its own host, never from its
-title in the shell (`.dev/scripts/e2e-panels.tspanelRenderVerdict`).
+title in the shell (`.dev/scripts/e2e-panels.ts`, `panelRenderVerdict`).
 Panel open is instant from idle-prefetched chunk, skeleton immediately
 otherwise; shell interactive fast. Heavy editors stay out of the initial
 chunk (architectural zero, gated).
@@ -609,13 +606,12 @@ binding cores that stay here:
   only builds (host smokes run in a full local verify). The `Verify`
   aggregator (`.dev/scripts/verify-aggregator.ts`, unit-tested) needs
   every shard, named job and `smoke-container`, so a container smoke
-  failure fails Verify. Full CI runs on `dev`/`main` push,
-  `workflow_dispatch`, promotion PRs to `main` and batch PRs
-  (`agent/land-*`/`agent/batch-*` heads); per-slice PRs skip every job
-  --- local preflight + targeted tests prove the slice, the `dev` push
-  proves the tree. Verify + Typecheck/Lint/Format/Dead code + Up-to-date
-  are required on `main`; `dev` runs the same CI on push with no
-  required-check gate (§ Landing). Docs-only (all-Markdown,
+  failure fails Verify. Full CI runs on every non-draft PR to `dev`/`main` and on
+  `dev`/`main` pushes; draft PRs run no CI, which is why the
+  ready flag is set only to prove the exact head (ready
+  definition: `.agents/skills/branch-and-stack.md`). Verify + Typecheck/Lint/Format/Dead code + Up-to-date
+  are required on `main` and on PRs to `dev` (§ Landing).
+  Docs-only (all-Markdown,
   `.dev/scripts/ci-changes.ts`, fail-safe to full CI) runs only the
   dependency-free docs shard + aggregator; named checks are explicit
   jobs, never a matrix (a skipped matrix never expands, so required
@@ -624,25 +620,35 @@ binding cores that stay here:
   `.dev/scripts/verify.ts`, never workflow YAML; never edit gates to
   pass.
 
-- **Screenshots for any UI change:** capture the changed surfaces
-  (headless, `~/workspace/tools/pwtest/` against
-  `http://127.0.0.1:5173`, test account only, never a real user's
-  credentials) and attach them as evidence on the slice;
-  `.github/workflows/pr-screenshots.yml` (non-required) plans surfaces
-  from the diff (`.dev/scripts/pr-screenshots.ts --plan`, capped,
-  omitted named), captures as the e2e account and uploads an artifact
-  --- exactly one canonical screenshot per surface lives in the repo
-  at `.dev/screenshots/<surface-id>.png`, replaced in place (old
+- **Screenshots for any UI change:** exactly one canonical
+  screenshot per surface lives in the repo at
+  `.dev/screenshots/<surface-id>.png`, replaced in place (old
   capture overwritten, never archived; no separate screenshots
-  branch), gated by `.dev/scripts/screenshots-gate.ts`. On a PR the
-  workflow replaces it on the PR branch and upserts an inline-image
-  comment for same-repo heads (forks artifact-only); on every direct
-  `dev` landing push it replaces it on `dev` with inline images in
-  the run step summary. A surface with no canonical screenshot yet
-  is always planned, so the set completes itself.
-  Drafts/behind-base/non-UI changes skip client setup. The maintainer
-  reviews judgement, not click-throughs: error hunting is automated
-  (e2e/visual/headless gates). Measure geometry instead of guessing.
+  branch), gated by `.dev/scripts/screenshots-gate.ts`. That
+  path is the only screenshot home: PR bodies, reviews and task
+  briefs name the surface id and that path, never "attached"
+  screenshots as the record. Capture the changed surfaces
+  (headless, `~/workspace/tools/pwtest/` against
+  `http://127.0.0.1:5173`, test account only, never a real
+  user's credentials); `.github/workflows/pr-screenshots.yml`
+  plans surfaces from the diff (`.dev/scripts/pr-screenshots.ts
+  --plan`, capped, omitted named), captures as the e2e account,
+  replaces the canonical file on the PR branch and upserts an
+  inline-image comment for same-repo heads (forks
+  artifact-only). Ordering against exact-head CI: a screenshot
+  commit moves the head, so it lands before the exact-head CI
+  run that makes the PR ready, or CI re-runs on the new head —
+  a PR is never ready on a head whose canonical screenshots
+  were replaced after its green run. Screenshots reviewed is
+  part of ready (`.agents/skills/branch-and-stack.md`); a UI PR
+  without current canonical screenshots, or with them
+  unreviewed, is not ready. Drafts and non-UI changes skip
+  capture, so a draft turning ready captures first. A surface
+  with no canonical screenshot yet is always planned, so the
+  set completes itself. The maintainer reviews judgement, not
+  click-throughs: error hunting is automated
+  (e2e/visual/headless gates). Measure geometry instead of
+  guessing.
 
 - **Gates: mechanism where mechanical, judgement where semantic.** A
   gate/test may check parse/types, zero-defect counts, duplicates,
@@ -660,7 +666,7 @@ binding cores that stay here:
   pinning the exact source lines that implement a fix is not.
   Merge-artefacts gate (`.dev/scripts/merge-artefacts-code.ts`) catches
   fused duplicate TS declarations/imports/exports/object
-  keys/methods/cases, duplicate YAML/TOML keys, malformed PLAN rows and
+  keys/methods/cases, duplicate YAML/TOML keys, malformed generated-index rows and
   repeated adjacent blocks.
 
 - **Tests prove what the app does:** a test asserts a positive
@@ -693,102 +699,69 @@ binding cores that stay here:
 
 ## Landing
 
-- **Branches:** `dev` = integration, direct-push; `main` = promotion
-  only (PR `dev` -\> `main` on demand, strict up-to-date + full required
-  checks, admins incl.; no other merges to `main`). `dev` protection: no
-  PR requirement, no strict up-to-date, no required status checks;
-  force-push/deletion blocked, admins incl.
-  (`.dev/scripts/branch-protection.ts --apply` encodes both branches).
+The landing model is defined once in
+`.agents/skills/book-merge.md` with the branch, ready and
+deletion rules in `.agents/skills/branch-and-stack.md`. This
+section records only the branch-protection and capacity facts
+those skills assume; it does not restate the model.
 
-- **Slices** are worktree commits off `dev` (dependent work branches off
-  its parent slice locally), dispatched via
-  `bun .dev/scripts/dispatch.ts <task>` (slot + worktree/branch +
-  `.slot.env`; no shared checkout).
-  One agent = one slot/worktree/branch/port/schema. Related things
-  belong on the same branch: a branch is one related change with atomic
-  commits on it, merged when done --- not a branch per row, theme,
-  checkbox or micro-slice. Related commits go on the same branch because
-  they are related, full stop; branch count is merge debt. Follow-up
-  commits for the same related change stack on its branch instead of
-  opening a new one. Direct `dev`/`main` commits are blocked by
-  `.dev/scripts/worktree-guard.ts` + `.githooks/pre-commit` (escape
-  `DOCKFLOW_ALLOW_MAIN_COMMIT=1`).
-
-- **Max efficiency = rows closed/hour at high first-pass landing**,
-  never agent count. Frozen closable batch (`bun run efficiency batch`),
-  collision partition by domain/files (one Percy + one Annie
-  coordinator, existing claims override), claims outside PLAN
-  (`bun run efficiency claim/checkpoint/release`), slices do not edit
-  PLAN --- integrator updates PLAN once per landed batch. Slice
-  contract: one closable unit, checkpoint at 30--45m,
-  `bun run preflight -- --push` (biome/rules/targeted tests/conflict
-  forecast) before push. WIP follows landing quality
-  (`bun run efficiency metrics`: rows/h, first-pass, held age,
-  slice/branch median, rework, CI, TODO delta; 16 only at ≥90%
-  first-pass and held ≤2, else 10/6). Daemon parallel-forecasts
-  conflicts, serial-merges clean tips, auto-biome-fixes the batch, held
-  reasons lead with the first real error; queued/held tips contained in
-  a queued descendant branch absorb into it instead of claiming twice. A
-  dead/wedged daemon (stale heartbeat) respawns via the watchdog in
-  land-queue status and efficiency metrics, not only at post-commit
-  enqueue. Red dev pauses non-fix landing at the first failed CI job and
-  clears only on a green run on the head or a superseded red head whose
-  replacement stays inconclusive (cancelled/no run) past grace; gh query
-  failure re-queries and clears nothing. Migration-number collisions
-  renumber mechanically at merge (`.dev/scripts/migration-renumber.ts`):
-  the incoming block shifts after dev's last migration with journal,
-  snapshots and tag references rewritten, never a manual renumber round.
-  The database requirements checklist
-  (`.agents/requirements/database.md`) merges semantically at merge
-  (`.dev/scripts/database-requirements-merge.ts`): checkbox lines keyed
-  by title, evidence clauses union, header counts recomputed from the
-  merged boxes; only a true same-box disagreement (opposite checked
-  states, rival `remains:` clauses, delete/modify, prose conflicts)
-  holds. A tip held only on rule-resolved paths (PLAN, append-only
-  union, database checklist, migration renumber) requeues once per dev
-  advance instead of waiting for a new commit on its branch.
-
-- **Integrator batch-merges locally, automated:** coordinators dispatch
-  subagents; the land-queue daemon (`.dev/scripts/land-queue.ts`,
-  `bun run land:queue`) is the single integrator for `dev` ---
-  post-commit enqueues every pushed slice branch and ensures the daemon,
-  which claims batches under a claim lock, merges ready slice branches
-  into `dev` locally, serially, 3-way (ort; conflicts resolved once in
-  the batch; union only for append-only files plus the structured
-  PLAN/database-checklist merges, never line-dedupe code), verifies once
-  per batch (batch preflight; targeted tests run in each slice's
-  `preflight --push`, and a batch that changes a status from status-only
-  to implemented updates the stale status assertions in the same batch),
-  then pushes `dev` directly. CI runs the full verify sections on the
-  `dev` push; a red `dev` is fixed forward immediately. Own
-  batcher/integrator, no vendor merge queue.
-
-- **No native PR stacks** (Patrik, 2026-12-31, superseding the
-  2026-12-28/30 native-stack rule): ready work collapses into the
-  book merge; dependent unfinished work stays a draft branch off
-  its parent. Defined once in `.agents/skills/book-merge.md` and
-  `.agents/skills/branch-and-stack.md`; owned by the merge agent
-  (`.agents/agents/merge.md`). Related things belong on the same
-  branch --- one related change, atomic commits, merged when done;
-  a new branch/PR is for a new stream, not a row, theme, checkbox
-  or micro-slice. `dev`->`main` promotion, external contributions
-  and risky schema/auth/deps/gate changes also go by PR; external
-  PRs are never auto-merged or batch-landed --- the maintainer
-  approves any outside PR. Opening a PR is not done.
-
-- **Done** = merged to `dev`, pushed, CI green on the `dev` push,
-  cleaned up, and verified live on the client. Production is capped by
-  landing rate: a new slice starts only when WIP (unmerged slice
-  branches) is under the cap in `.dev/scripts/dispatch.ts`; max load
-  means max landed, not max started. Editor parity checklist work stays
-  in BACKLOG (PLAN rule above); everything else is TODO.
-
-- **Hygiene is automatic:** merged branches and their clean worktrees
-  are deleted, superseded branches closed out, local branches always
-  match GitHub --- every commit pushed straight to GitHub, enforced by
-  `.githooks/post-commit` + `bun run github:sync` exit-failure on
-  mismatch. PLAN rows are reconciled in the merged tree (merge driver
-  renumbers; § Rules, PLAN bullet).
+- **Branches:** `dev` = integration, landed only by PR (the
+  task's own PR or one book PR; no direct pushes, no integrator
+  or land-queue direct-push batches); `main` = promotion only
+  (PR `dev` -> `main` on demand, strict up-to-date + full
+  required checks, admins incl.; no other merges to `main`).
+  PRs to `dev` carry the required checks (Verify, Typecheck,
+  Lint, Format, Dead code, Up to date with base);
+  force-push/deletion of `dev`/`main` blocked, admins incl.
+  (`.dev/scripts/branch-protection.ts --apply` encodes both
+  branches). External contributions merge only with the
+  maintainer's approval and are never auto-merged.
+- **Tasks** are worktree branches off `dev`, one branch one
+  task, dispatched with an exclusive write scope per track
+  (slot + worktree/branch; no shared checkout). Dependent
+  unfinished work is a draft branch off its parent and
+  collapses into the book when finished; there are no native
+  PR stacks. Direct `dev`/`main` commits are blocked by
+  `.dev/scripts/worktree-guard.ts` + `.githooks/pre-commit`
+  (escape `DOCKFLOW_ALLOW_MAIN_COMMIT=1`).
+- **Capacity** is dynamic, stated in role terms only, never
+  partitioned by named person: as many parallel tracks as
+  measured machine headroom and the landing rate sustain,
+  bounded by the WIP cap in `.dev/scripts/dispatch.ts` — that
+  cap is the one canonical capacity value, read from there,
+  not restated as a number in prose. Max efficiency is rows
+  closed per hour at high first-pass landing, never agent
+  count; a new task starts only when unmerged work is under
+  the cap, and a finished slot refills in the same turn.
+  Collision partition is by domain/files, existing claims
+  override. Status counts are measured live and reconciled
+  before quoting; running/queued/planned/stale stay distinct
+  and sum to the total. Red `dev` pauses non-fix landing until
+  a green run on the head or a superseded red head whose
+  replacement stays inconclusive past grace; a failed status
+  query clears nothing. Migration-number collisions renumber
+  mechanically at merge (`.dev/scripts/migration-renumber.ts`);
+  the database requirements checklist merges semantically
+  (`.dev/scripts/database-requirements-merge.ts`); only a true
+  same-box disagreement holds.
+- **Done, landed and accepted are three different claims.**
+  Work is *landed* when its PR or book merged to `dev` and
+  `dev` CI is green on the merged head. An issue is *Done*
+  only by the status derivation in
+  `.agents/skills/reconcile-issues.md` (closed with acceptance
+  met; landed-with-remaining is Todo; dropped/superseded keep
+  their terminal labels). *Live acceptance* is verified in
+  the maintainer's live client; green CI, mocks and previews
+  are evidence, not acceptance, and unverified live state is
+  named as such.
+- **Hygiene is automatic** under the deletion rule in
+  `.agents/skills/branch-and-stack.md`: proven-contained
+  branches and their clean worktrees are deleted with exact
+  counts, unique-commit branches only with the maintainer's
+  explicit go; every commit is pushed straight to GitHub,
+  enforced by `.githooks/post-commit` + `bun run github:sync`
+  exit-failure on mismatch. Issue status, labels and boards
+  are reconciled to the derivation, not to a file.
 
 ## Autonomy & gates
 
@@ -798,20 +771,21 @@ human only for irreversible risk.
 
 - Risk tiers (`bun .dev/scripts/risk-tier.ts` on your change): 0
   docs-only, 1 ordinary (agent review + skim), 2 schema/auth/deps/\>25
-  files (human deep review), 3 gates/CI/secrets/AGENTS/ADR/frozen tests
-  (human-only decision, agent drafts). Never edit gates, CI,
+  files (deep review), 3 gates/CI/secrets/AGENTS/ADR/frozen tests
+  (deepest review, evidence recorded on the PR). Tiers set review
+  depth, not a separate human gate: a maintainer decision is
+  needed only where the decision-asking definition is met
+  (`.agents/skills/decision-asking.md`). Never edit gates, CI,
   `.dev/tests/acceptance/` to make your own change pass. PR use and
   external-PR approval: § Landing.
 
-- **Capacity:** coordinators keep running at the load-aware cap (default
-  8/VM) within the PLAN section rule and the landing WIP cap, refill in
-  the same turn a slot finishes, and partition work by files so slices
-  land without colliding.
-  `bun .dev/scripts/dispatch.ts --check --running <n>` exits 1 with
-  concrete refill assignments while below cap. Status counts are
-  measured and reconciled before quoting --- every coordinator's running
-  count, exact, partitioned by coordinator; running/queued/planned/stale
-  stay distinct and sum to the total.
+- **Capacity** is the one rule in § Landing: dynamic by measured
+  headroom and landing rate, canonical cap value in
+  `.dev/scripts/dispatch.ts`
+  (`bun .dev/scripts/dispatch.ts --check --running <n>` exits 1
+  with concrete refill assignments while below cap), partitioned
+  by files so tracks land without colliding, refilled in the
+  same turn a slot finishes.
 
 - Heavy commands via semaphore:
   `bun .dev/scripts/heavy-gate.ts -- <cmd>` (detail:
@@ -845,7 +819,7 @@ human only for irreversible risk.
   function per file is the convention, measured and reported in verify
   static (`.dev/scripts/one-function-report.ts`, multi-function +
   part-NN counts, no baseline to pin --- new files follow it by review,
-  the burn-down is ordinary TODO work). Docs update in the same change
+  the burn-down is ordinary issue work). Docs update in the same change
   as behaviour (no docs-freshness count gate).
 
 - Strict-plus TS (`.dev/scripts/strict-plus.ts`): flags beyond `strict`
