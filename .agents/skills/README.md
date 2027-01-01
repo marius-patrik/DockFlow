@@ -21,7 +21,7 @@ in verify's docs shard); do not hand-edit between the markers.
 | [alignment](alignment.md) | Alignment | Repair records so they match reality, from audit findings or a directly observed difference. |
 | [audit](audit.md) | Audit | Compare records with reality and report every difference with evidence. |
 | [book-merge](book-merge.md) | Book merge | Landing many finished branches is one book merge, never a sequence of per-branch landings each gated on CI. |
-| [branch-and-stack](branch-and-stack.md) | Branch and stack | One branch is one issue. |
+| [branch-and-stack](branch-and-stack.md) | Branch and landing | This skill is the one canonical home for the branch rule, the ready definition and the branch-deletion rule. |
 | [branch-check](branch-check.md) | Branch check | Audit every remote branch, clean up only proven superseded branches, and keep every surviving work branch owned by an open PR with a bound issue. |
 | [canonical-definition](canonical-definition.md) | Canonical definition | Define once, canonically, in a form everything else derives from, including copies. |
 | [configurability](configurability.md) | Configurability | Everything is configurable. |
