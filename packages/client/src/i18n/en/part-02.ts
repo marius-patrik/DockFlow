@@ -495,6 +495,7 @@ export default {
     channelStable: 'Stable channel',
     channelInsider: 'Insider channel',
     failed: 'Update failed — try again next launch',
+    checkFailed: 'Update check failed',
     stagedTitle: 'Dockflow {{version}} is rolling out gradually',
     stagedBody:
       'This update reaches {{percent}}% of installs first so problems surface early. Your install joins a later stage — or install now anyway.',
