@@ -19,8 +19,7 @@
  * Overflow mechanism: runs-on labels are AND, so there is no
  * hosted-or-pool route for one job; the Changes job therefore
  * counts queued hosted (`ubuntu-24.04`) jobs across live CI runs
- * and, only past the canonical threshold
- * (.dev/ci-runners/config.json pool.overflowQueuedJobs), routes
+ * and, only past HOSTED_OVERFLOW_QUEUED_JOBS, routes
  * this run's portable jobs to the self-hosted pool, which the
  * autoscalers then feed by spawning ephemeral runners for the
  * queued `dockflow-ci` jobs. At or under the threshold — the
@@ -46,6 +45,19 @@
 export const POOL_RUNNER = ['self-hosted', 'dockflow-ci'];
 export const HOSTED_RUNNER = ['ubuntu-24.04'];
 
+/**
+ * Queued hosted jobs past which the self-hosted pool engages as
+ * overflow. Scale is hosted-queue depth, not pool depth: one CI
+ * run queues ~12 hosted jobs and hosted concurrency is ~20, so
+ * the old pool-overflow threshold (24 queued pool jobs) would
+ * route to self-hosted routinely with just two runs live —
+ * pool-first in disguise. 96 is roughly five runs of hosted jobs
+ * queued beyond concurrency: hosted is genuinely saturated and
+ * the pool absorbing portable jobs relieves it. Below it, hosted
+ * takes everything, as approved.
+ */
+export const HOSTED_OVERFLOW_QUEUED_JOBS = 96;
+
 export interface PortableRoute {
   runner: string[];
   route: 'pool' | 'hosted';
@@ -65,7 +77,7 @@ export function portableRoute(input: {
    * fail to hosted-first, never overflow on a guess.
    */
   queuedHostedJobs?: number;
-  /** Canonical threshold: .dev/ci-runners/config.json pool.overflowQueuedJobs. */
+  /** Overflow threshold; canonical value HOSTED_OVERFLOW_QUEUED_JOBS. */
   overflowThreshold?: number;
 }): PortableRoute {
   const { variable } = input;

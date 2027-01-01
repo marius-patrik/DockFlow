@@ -9,7 +9,12 @@ import {
   overflowThreshold,
   queuedHostedJobs,
 } from '../../scripts/ci-changes';
-import { HOSTED_RUNNER, POOL_RUNNER, portableRoute } from '../../scripts/ci-runner-allocator';
+import {
+  HOSTED_OVERFLOW_QUEUED_JOBS,
+  HOSTED_RUNNER,
+  POOL_RUNNER,
+  portableRoute,
+} from '../../scripts/ci-runner-allocator';
 import {
   NAMED_JOB_SECTIONS,
   sectionsForShard,
@@ -74,7 +79,8 @@ describe('hosted-first runner allocation', () => {
       ).toEqual(HOSTED_RUNNER);
     }
     // Threshold is the canonical config value, one definition.
-    expect(overflowThreshold()).toBe(24);
+    expect(overflowThreshold()).toBe(HOSTED_OVERFLOW_QUEUED_JOBS);
+    expect(HOSTED_OVERFLOW_QUEUED_JOBS).toBeGreaterThan(24);
   });
   test('fork head never overflows to self-hosted', () => {
     const fork = portableRoute({

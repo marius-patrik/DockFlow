@@ -6,8 +6,8 @@
  * Hosted-first allocation (ci-runner-allocator.ts, Patrik
  * 2027-01-01): portable jobs run on GitHub-hosted runners; the
  * self-hosted pool is overflow only, engaged when queued hosted
- * jobs across live CI runs pass the canonical threshold
- * (.dev/ci-runners/config.json pool.overflowQueuedJobs). This job
+ * jobs across live CI runs pass HOSTED_OVERFLOW_QUEUED_JOBS
+ * (ci-runner-allocator.ts). This job
  * probes that queue (actions:read token, early-exit past the
  * threshold); probe failure fails to hosted. The chosen route and
  * its reason are logged on every run.
@@ -40,10 +40,9 @@
  * result fails closed. The heavy job list is the aggregator's
  * canonical one, imported, not restated.
  */
-import { appendFileSync, readFileSync } from 'node:fs';
-import path from 'node:path';
+import { appendFileSync } from 'node:fs';
 import { explorerShardCount } from '../explorer/space';
-import { portableRoute } from './ci-runner-allocator';
+import { HOSTED_OVERFLOW_QUEUED_JOBS, portableRoute } from './ci-runner-allocator';
 import { VERIFY_AGGREGATOR_HEAVY_JOBS } from './verify-aggregator/evaluate-verify-aggregator';
 
 interface RunList {
@@ -113,15 +112,13 @@ export async function queuedHostedJobs(input: {
   }
 }
 
-/** Canonical overflow threshold; one definition, in config.json. */
+/**
+ * Canonical overflow threshold, defined once in the allocator.
+ * (The old .dev/ci-runners/config.json pool.overflowQueuedJobs
+ * was pool-queue scale; hosted-queue scale differs, see allocator.)
+ */
 export function overflowThreshold(): number {
-  const config = JSON.parse(
-    readFileSync(path.join(import.meta.dir, '../ci-runners/config.json'), 'utf8'),
-  ) as { pool?: { overflowQueuedJobs?: number } };
-  const value = config.pool?.overflowQueuedJobs;
-  if (typeof value !== 'number')
-    throw new Error('.dev/ci-runners/config.json pool.overflowQueuedJobs must be a number');
-  return value;
+  return HOSTED_OVERFLOW_QUEUED_JOBS;
 }
 
 /**
