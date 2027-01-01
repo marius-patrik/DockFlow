@@ -89,7 +89,7 @@ check(
   migrated?.version === 11 &&
     !Object.values(migrated.regions)
       .flat()
-      .some((instance) => instance.elementId === 'host-switcher') &&
+      .some((instance) => instance?.elementId === 'host-switcher') &&
     migrated.regions.statusbar.some((instance) => instance.elementId === 'layout-controls'),
 );
 
