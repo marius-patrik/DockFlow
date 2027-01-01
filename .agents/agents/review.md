@@ -20,13 +20,16 @@ reasons. The reviewer does not fix the change.
 ## Inputs
 
 - The owning issue, its acceptance contract, and the task brief.
-- The diff, commits, evidence, CI screenshots where the change is UI,
+- The diff, commits, evidence, the canonical screenshots at
+  `.dev/screenshots/<surface-id>.png` where the change is UI,
   and live behaviour where the change is user-visible.
 
 ## Outputs
 
 - A verdict: meets acceptance, meets it with named residuals, or does
-  not meet it.
+  not meet it. Residuals block ready and closing until fixed,
+  split into remaining rows, or accepted by the maintainer
+  (see [review](../skills/review.md)).
 - Findings ordered by severity, each with checkable evidence.
 
 ## Boundaries

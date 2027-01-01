@@ -1,13 +1,23 @@
 # Decisions
 
 > Self-maintaining: add a new numbered ADR in the same change as any
-> architecture decision; supersede (don't rewrite) old ones by marking
-> their status and linking the replacement. Backfilled 2026-12-27.
-> Amended ADRs carry a dated Amendment section; the index marks them.
-> ADR-0033 was never issued (numbering gap, no file). The list
-> below is generated from this directory (`bun run docs:index`,
-> checked in verify's docs shard); do not hand-edit between the
-> markers.
+> architecture or governance decision, from
+> `.agents/templates/adr.md`. Status vocabulary: `Proposed`,
+> `Accepted <date>`, `Superseded by ADR-<nnnn> (<date>)`. An
+> amendment changes part of a decision whose premise still stands
+> and carries a dated Amendment section; a change that replaces
+> the premise supersedes — a new ADR, the old one marked and
+> linked, never rewritten. Governance decisions live here as ADRs
+> when they set a rule, with the rule itself defined once in its
+> skill or in `.agents/AGENTS.md` and the ADR recording why.
+> ADR-0036 (stack-child queue guard) and ADR-0037 (DIY batch-train
+> merge queue) state premises the book-merge model replaced:
+> landing is defined in `.agents/skills/book-merge.md`, and those
+> ADRs are superseded in premise until their bodies are amended
+> or superseded in their own change. ADR-0033 was never issued
+> (numbering gap, no file). The list below is generated from this
+> directory (`bun run docs:index`, checked in verify's docs
+> shard); do not hand-edit between the markers.
 
 <!-- generated-index:start -->
 
