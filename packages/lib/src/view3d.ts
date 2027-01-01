@@ -1,5 +1,5 @@
 /**
- * PCB 3D viewer scene engine (slice 11, .agents/plans/kicad-editor.md §6):
+ * PCB 3D viewer scene engine (slice 11, .agents/requirements/kicad-editor.md §6):
  * pure board → 3D scene compilation. The substrate is extruded from the
  * Edge.Cuts outline, copper/silk/paste become thin surface boxes, and each
  * footprint becomes a component body (courtyard footprint, height estimated

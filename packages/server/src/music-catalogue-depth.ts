@@ -16,7 +16,7 @@ import { requireDb } from './require-db';
 
 /**
  * Catalogue depth procedures (slice 35,
- * .agents/plans/music-catalogue-depth.md): provider status, MusicBrainz
+ * .agents/requirements/music-catalogue-depth.md): provider status, MusicBrainz
  * artist page + discography, release/album page, wishlist matching
  * against the account library, hit-action resolution. All
  * auto-projected as MCP tools.

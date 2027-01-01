@@ -59,8 +59,8 @@ PR screenshots of the live client.
 ## Links <!-- req:git-0021 -->
 
 - [PRD §5.3](../PRD.md) · [VS Code requirements](vscode.md) <!-- req:git-0022 -->
-- Plans: [repo selector](../requirements/repo-selector.md), <!-- req:git-0023 -->
-  [context bus](../plans/context-bus.md),
+- Contracts: [repo selector](../requirements/repo-selector.md), <!-- req:git-0023 -->
+  [context bus](context-bus.md),
   [global toolbar](../requirements/global-toolbar.md)
 - Decisions: [0007 hook/contribution systems](../decisions/0007-hook-contribution-systems.md), <!-- req:git-0024 -->
   [0017 server processing](../decisions/0017-server-processing-client-frontend.md),

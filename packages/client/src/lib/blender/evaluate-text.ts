@@ -1,6 +1,6 @@
 import type { BlenderCurve, BlenderMesh, BlenderSpline, BlenderText, Vec3 } from './scene-types';
 
-/** Text evaluation (slice 9, .agents/plans/blender-editor.md §5):
+/** Text evaluation (slice 9, .agents/requirements/blender-editor.md §5):
  * HarfBuzz-shaped glyph outlines (em units, y-up, from the server
  * type engine) are laid out (alignment, spacing factors, shear,
  * text-box wrap + justify, follow-curve bend), flattened, grouped

@@ -1,6 +1,6 @@
 import type { BlenderMesh, Vec3 } from './scene-types';
 
-/** Bisect (.agents/plans/blender-editor.md slice 5, parity §4): plane cut
+/** Bisect (.agents/requirements/blender-editor.md slice 5, parity §4): plane cut
  * with optional fill and clear-inner/outer. Pure operator executed
  * server-side via blender.meshOperator so the panel and MCP agents
  * share one path.

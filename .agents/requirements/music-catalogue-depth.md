@@ -59,3 +59,49 @@ for search, and the provider reports needs-key instead of faking
 results. Genius lyrics body is not fetched (terms); LRCLIB
 synced/plain is the lyrics route. The wishlist newly-available list
 is the notify surface; there are no push notifications.
+
+## Preserved contract detail (former plan: music-catalogue-depth.md; disposition: preserved) <!-- req:music-catalogue-depth-0013 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:music-catalogue-depth-0014 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for the Catalogue search & acquisition parity section depth. <!-- req:music-catalogue-depth-0015 -->
+
+`plugins/music/functions/music-catalogue-depth.ts` so panel, server procedures <!-- req:music-catalogue-depth-0016 -->
+(auto-MCP) and tests share one implementation; network fetchers stay
+server-side behind the existing privacy-gated remote fetch.
+
+  search results (release/master) into catalogue tracks (artist split <!-- req:music-catalogue-depth-0017 -->
+  from `Artist - Title`, year, label, catno, cover, community
+
+  `catalogueProviders` reports every provider honestly <!-- req:music-catalogue-depth-0018 -->
+  (ready / needs-key with the env name), never faked.
+
+  id) so a catalogue album is inspectable before acquiring. <!-- req:music-catalogue-depth-0019 -->
+
+  `wishlistStatus` matches entries against the owned library <!-- req:music-catalogue-depth-0020 -->
+  (ISRC first, then folded artist+title) and reports
+  owned / wanted plus the newly-available list — the notify surface
+  when a source appears in the library. Server procedure
+  `wishlistCheck` runs the same match against the account library.
+
+- **Panel**: new **Catalogue** section (sidebar-customisable) — <!-- req:music-catalogue-depth-0021 -->
+  provider status chips, artist search → artist page with
+  discography, album page with tracklist, wishlist list with
+  owned/wanted badges and remove, add-to-wishlist from search
+  results. EN/CS/SK.
+
+Out of scope, stated plainly: Discogs without a token (their API <!-- req:music-catalogue-depth-0022 -->
+requires auth for search), Genius lyrics body (terms — LRCLIB
+synced/plain is the lyrics route), wishlist push notifications
+(the newly-available list is the in-app notify surface), and
+acquisition-pipeline boxes (magnet/YouTube/HTTP import already
+exist; their parity boxes stay open until the full pipeline audit).
+
+Unit tests over Discogs parsing, artist/discography parsing and <!-- req:music-catalogue-depth-0023 -->
+grouping, release tracklist parsing, wishlist dedupe/matching,
+hit-action resolution and provider status; smoke checks procedure
+presence; i18n parity EN/CS/SK; live MusicBrainz artist/album
+fetch where the network allows.

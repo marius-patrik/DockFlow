@@ -1,5 +1,5 @@
 /**
- * Autonomy metrics (.agents/plans/autonomy.md item 15).
+ * Autonomy metrics (.agents/requirements/autonomy.md item 15).
  *
  * The plan's "metrics to watch" — merge throughput, revert rate,
  * fix-after-merge rate, merge-conflict repair rate — computed

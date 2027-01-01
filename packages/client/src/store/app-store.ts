@@ -50,7 +50,7 @@ export interface LayoutBlob {
   };
   /** Same meta for the secondary sidebar edge group (see `secondary`). */
   /** Desktop window-manager meta (workspaces/float geometry/minimized/
-   * always-on-top/tiling layout; .agents/plans/desktop-tiling.md). */
+   * always-on-top/tiling layout; .agents/requirements/desktop-tiling.md). */
   windows?: unknown;
   secondarySidebar?: {
     open: boolean;

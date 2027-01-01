@@ -1,6 +1,6 @@
 /**
  * Music slice 26: privacy, safety & legal server procedures
- * (.agents/plans/music-privacy.md). Protections catalogue, full
+ * (.agents/requirements/music-privacy.md). Protections catalogue, full
  * per-account data export, delete-my-music-data (rows + unshared
  * server audio objects), upload dry-run, and the shared
  * per-provider rate limiter + response cache remote catalogue

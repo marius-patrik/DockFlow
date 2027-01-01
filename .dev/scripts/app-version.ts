@@ -1,5 +1,5 @@
 /**
- * Commit-count version (.agents/plans/commit-count-versioning.md):
+ * Commit-count version (.agents/requirements/commit-count-versioning.md):
  * version is `<major>.<minor>.<build>` exactly, build number = total
  * git commit count, never resetting (build 7915 is `0.1.7915`).
  * Major increments on `main` promotion; the base version in the root

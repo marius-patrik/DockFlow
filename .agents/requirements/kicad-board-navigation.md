@@ -61,3 +61,26 @@ selection buttons. EN/CS/SK `kicadNavigation.*`.
 ## Verification <!-- req:kicad-board-navigation-0019 -->
 
 Unit tests `.dev/tests/unit/kicad-board-navigation.test.ts`; smoke checks in `.dev/scripts/kicad-smoke.ts`. <!-- req:kicad-board-navigation-0020 -->
+
+## Preserved contract detail (former plan: kicad-board-navigation.md; disposition: preserved) <!-- req:kicad-board-navigation-0021 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:kicad-board-navigation-0022 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for parity §5 PCB canvas/navigation + DRC-analysis inspect <!-- req:kicad-board-navigation-0023 -->
+remainder (421 checked / 110 open on slice 39): selection filter by
+type/layer, click cycling + drag-box selection, find footprint/net/
+text with jump, measure with snap, net/clearance/length inspectors,
+zoom-to-fit board/selection. No new dependencies, no profile
+special cases; engine pure, panel renders, procedures auto-MCP.
+
+### Parity flips <!-- req:kicad-board-navigation-0024 -->
+
+§5: selection filter; find footprint/net/text; inspect <!-- req:kicad-board-navigation-0025 -->
+net/clearance/length; measure with snap. Partials annotated:
+click cycling + drag box (engine + procedures; canvas gesture
+wiring pending), pan/zoom zoom-to-fit (fit engine + panel buttons;
+canvas gesture parity pending), visibility toggles (state model;
+canvas rendering pending).

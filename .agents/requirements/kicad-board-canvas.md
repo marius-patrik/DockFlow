@@ -30,3 +30,12 @@ remainders of parity §5 "PCB canvas and navigation".
 Verification: `.dev/tests/unit/kicad-board-canvas.test.ts` (anchored-zoom <!-- req:kicad-board-canvas-0009 -->
 invariant, flip round-trip, layer cycling/pair, box mode) plus the
 slice-40 navigation suite; parity §5 rows updated with evidence.
+
+## Preserved contract detail (former plan: kicad-board-canvas.md; disposition: preserved) <!-- req:kicad-board-canvas-0010 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:kicad-board-canvas-0011 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### PCB canvas & navigation (slice 44) <!-- req:kicad-board-canvas-0012 -->

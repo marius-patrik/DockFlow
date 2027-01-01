@@ -6,7 +6,10 @@ and data, configuration, invariants, verification), alongside the
 feature-by-feature parity, UX, styling-engine, anyone, customisation,
 and improvement checklists. A box flips only when the item is
 implemented and verified end to end; compound boxes flip only when
-every clause verifies. Checkbox state matches row text: a checked row
+every clause verifies. Evidence shared by several rows is marked
+`shared evidence:` and names the test, smoke, procedure or catalogue
+that covers each row; a bare batch label is not evidence. Checkbox
+state matches row text: a checked row
 carries no remainder clause, and an open row with an implemented subset
 names what remains (`— Remaining: … Implemented part: …`), splitting
 compound rows into a checked part and an open `<behaviour>: remaining
@@ -19,11 +22,13 @@ may name source paths that exist. The gate is
 Counts are measured by
 `bun .dev/scripts/parity-count.ts`, never restated as the record.
 
-Future work is a plan in `.agents/plans/`, linked from the owning <!-- req:readme-0003 -->
+Future work is a live plan in the owning GitHub issue, linked from the owning <!-- req:readme-0003 -->
 requirements file. A contract is either a plan (future) or requirements
 (implemented); there is no contracts directory. Product status lives in
 `.agents/PRD.md`, the work list in GitHub issues, and architecture
 decisions in `.agents/decisions/`.
+
+Former plan index and retention rule (former plan: README.md; disposition: semantic-successor): superseded by this index, the generated complete index below, and the live-plans rule in `.agents/AGENTS.md`; the former index rows are navigation, not contract. <!-- req:readme-0078 -->
 
 A change that adds a panel or system, or changes its behaviour, API, <!-- req:readme-0004 -->
 persistence, or configuration, updates its requirements in the same
@@ -58,7 +63,7 @@ duplicate or malformed id, an unclassified line, or a stale index.
 - [Browser](browser.md) <!-- req:readme-0014 -->
 - [Keychain](keychain.md) <!-- req:readme-0015 -->
 - [Document / Word](document.md) <!-- req:readme-0016 -->
-- [Code](code.md) <!-- req:readme-0078 -->
+- [Code](code.md) <!-- req:readme-0079 -->
 - [Image](image.md) <!-- req:readme-0017 -->
 - [Slide / PowerPoint](slide.md) <!-- req:readme-0018 -->
 - [Sheet / Excel](sheet.md) <!-- req:readme-0019 -->
@@ -128,27 +133,32 @@ complete index of record. Do not hand-edit between the markers.
 
 <!-- generated-index:start -->
 
-202 documents, generated from this directory.
+279 documents, generated from this directory.
 
 ### agent (1)
 
-- [agent.md](agent.md) — Agent requirements (`agent`) <!-- req:agent-0001 -->
+- [agent.md](agent.md) — Agent requirements (`agent`)
 
-### anyone (1)
+### anyone (2)
 
-- [anyone.md](anyone.md) — Anyone requirements <!-- req:anyone-0001 -->
+- [anyone-ssh-and-invites.md](anyone-ssh-and-invites.md) — Anyone: per-user SSH access + invite flow — plan & contract
+- [anyone.md](anyone.md) — Anyone requirements
+
+### app (1)
+
+- [app-version-display.md](app-version-display.md) — App version display
 
 ### appearance (1)
 
-- [appearance.md](appearance.md) — Appearance — Settings app view requirements <!-- req:appearance-0001 -->
+- [appearance.md](appearance.md) — Appearance — Settings app view requirements
 
 ### architecture (1)
 
-- [architecture.md](architecture.md) — Architecture notes (moved from AGENTS.md, autonomy phase 2 split) <!-- req:architecture-0001 -->
+- [architecture.md](architecture.md) — Architecture notes (moved from AGENTS.md, autonomy phase 2 split)
 
 ### async (1)
 
-- [async-ownership.md](async-ownership.md) — async ownership <!-- req:async-ownership-0001 -->
+- [async-ownership.md](async-ownership.md) — async ownership
 
 ### auth (1)
 
@@ -160,52 +170,70 @@ complete index of record. Do not hand-edit between the markers.
 
 ### blender (8)
 
-- [blender-animation.md](blender-animation.md) — Blender animation — contract (parity §13, slice 31) <!-- req:blender-animation-0001 -->
-- [blender-armature.md](blender-armature.md) — Blender armature & rigging — contract (parity §12, slice 30) <!-- req:blender-armature-0001 -->
-- [blender-editor.md](blender-editor.md) — Blender-parity 3D editor panel — umbrella contract <!-- req:blender-editor-0001 -->
-- [blender-geometry-nodes.md](blender-geometry-nodes.md) — Geometry Nodes core (slice 27, parity §9) <!-- req:blender-geometry-nodes-0001 -->
-- [blender-grease-pencil.md](blender-grease-pencil.md) — Blender Grease Pencil — contract (parity §14, slice 32) <!-- req:blender-grease-pencil-0001 -->
-- [blender-particles.md](blender-particles.md) — Particles & Hair core (slice 28, parity §10) <!-- req:blender-particles-0001 -->
-- [blender-physics.md](blender-physics.md) — Physics & Simulation core (slice 29, parity §11) <!-- req:blender-physics-0001 -->
-- [blender.md](blender.md) — Blender — Blender Parity Checklist <!-- req:blender-0001 -->
+- [blender-animation.md](blender-animation.md) — Blender animation — contract (parity §13, slice 31)
+- [blender-armature.md](blender-armature.md) — Blender armature & rigging — contract (parity §12, slice 30)
+- [blender-editor.md](blender-editor.md) — Blender-parity 3D editor panel — umbrella contract
+- [blender-geometry-nodes.md](blender-geometry-nodes.md) — Geometry Nodes core (slice 27, parity §9)
+- [blender-grease-pencil.md](blender-grease-pencil.md) — Blender Grease Pencil — contract (parity §14, slice 32)
+- [blender-particles.md](blender-particles.md) — Particles & Hair core (slice 28, parity §10)
+- [blender-physics.md](blender-physics.md) — Physics & Simulation core (slice 29, parity §11)
+- [blender.md](blender.md) — Blender — Blender Parity Checklist
 
 ### browser (2)
 
-- [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md) — Browser / keychain trust boundary <!-- req:browser-keychain-trust-boundary-0001 -->
-- [browser.md](browser.md) — Browser requirements (`browser`) <!-- req:browser-0001 -->
+- [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md) — Browser / keychain trust boundary
+- [browser.md](browser.md) — Browser requirements (`browser`)
 
-### cad (17)
+### cad (18)
 
-- [cad-accessibility-i18n.md](cad-accessibility-i18n.md) — CAD accessibility & internationalisation — contract (Fusion parity §18 + §19 core, slice 17) <!-- req:cad-accessibility-i18n-0001 -->
-- [cad-bodies.md](cad-bodies.md) — CAD bodies & components in modelling — contract (Fusion parity §4) <!-- req:cad-bodies-0001 -->
-- [cad-draft-combine.md](cad-draft-combine.md) — CAD draft / combine / move / align depth — contract (Fusion parity §4, slice 31) <!-- req:cad-draft-combine-0001 -->
-- [cad-dress-up.md](cad-dress-up.md) — CAD dress-up depth: fillet + chamfer — contract (Fusion parity §4, slice 29) <!-- req:cad-dress-up-0001 -->
-- [cad-export.md](cad-export.md) — CAD export breadth — contract (Fusion parity §1, slice 23) <!-- req:cad-export-0001 -->
-- [cad-form.md](cad-form.md) — CAD form / T-spline sculpting — contract (Fusion parity §6, slice 33) <!-- req:cad-form-0001 -->
-- [cad-history-depth.md](cad-history-depth.md) — CAD history depth — contract (Fusion parity §9, slice 34) <!-- req:cad-history-depth-0001 -->
-- [cad-hole-thread.md](cad-hole-thread.md) — CAD hole + thread depth — contract (Fusion parity §4, slice 28) <!-- req:cad-hole-thread-0001 -->
-- [cad-import.md](cad-import.md) — CAD import breadth — contract (Fusion parity §1, slice 22) <!-- req:cad-import-0001 -->
-- [cad-patterns.md](cad-patterns.md) — CAD patterns & mirror depth — contract (Fusion parity §4, slice 30) <!-- req:cad-patterns-0001 -->
-- [cad-sketch-dimensions.md](cad-sketch-dimensions.md) — CAD sketch dimensions + constraint glyphs — contract (Fusion parity §3, slice 27) <!-- req:cad-sketch-dimensions-0001 -->
-- [cad-sketch-geometry.md](cad-sketch-geometry.md) — CAD sketch geometry — contract (Fusion parity §3, slice 25) <!-- req:cad-sketch-geometry-0001 -->
-- [cad-sketch-planes.md](cad-sketch-planes.md) — CAD sketch planes, roles, text and projection — contract (Fusion parity §3, slice 26) <!-- req:cad-sketch-planes-0001 -->
-- [cad-surfaces.md](cad-surfaces.md) — CAD surfaces: creation, boundary editing, depth & analysis — contract (Fusion parity §5, slice 32) <!-- req:cad-surfaces-0001 -->
-- [cad-viewport-interaction.md](cad-viewport-interaction.md) — CAD viewport interaction depth — contract (Fusion parity §2 remainder + §1 close, slice 35) <!-- req:cad-viewport-interaction-0001 -->
-- [cad-viewport.md](cad-viewport.md) — CAD viewport, navigation, selection — contract (Fusion parity §2, slice 24) <!-- req:cad-viewport-0001 -->
-- [cad.md](cad.md) — CAD — panel requirements <!-- req:cad-0001 -->
+- [cad-accessibility-i18n.md](cad-accessibility-i18n.md) — CAD accessibility & internationalisation — contract (Fusion parity §18 + §19 core, slice 17)
+- [cad-bodies.md](cad-bodies.md) — CAD bodies & components in modelling — contract (Fusion parity §4)
+- [cad-draft-combine.md](cad-draft-combine.md) — CAD draft / combine / move / align depth — contract (Fusion parity §4, slice 31)
+- [cad-dress-up.md](cad-dress-up.md) — CAD dress-up depth: fillet + chamfer — contract (Fusion parity §4, slice 29)
+- [cad-export.md](cad-export.md) — CAD export breadth — contract (Fusion parity §1, slice 23)
+- [cad-form.md](cad-form.md) — CAD form / T-spline sculpting — contract (Fusion parity §6, slice 33)
+- [cad-history-depth.md](cad-history-depth.md) — CAD history depth — contract (Fusion parity §9, slice 34)
+- [cad-hole-thread.md](cad-hole-thread.md) — CAD hole + thread depth — contract (Fusion parity §4, slice 28)
+- [cad-import.md](cad-import.md) — CAD import breadth — contract (Fusion parity §1, slice 22)
+- [cad-patterns.md](cad-patterns.md) — CAD patterns & mirror depth — contract (Fusion parity §4, slice 30)
+- [cad-sketch-dimensions.md](cad-sketch-dimensions.md) — CAD sketch dimensions + constraint glyphs — contract (Fusion parity §3, slice 27)
+- [cad-sketch-geometry.md](cad-sketch-geometry.md) — CAD sketch geometry — contract (Fusion parity §3, slice 25)
+- [cad-sketch-planes.md](cad-sketch-planes.md) — CAD sketch planes, roles, text and projection — contract (Fusion parity §3, slice 26)
+- [cad-surface-depth.md](cad-surface-depth.md) — CAD surface depth (Fusion parity §5, slice 32)
+- [cad-surfaces.md](cad-surfaces.md) — CAD surfaces: creation, boundary editing, depth & analysis — contract (Fusion parity §5, slice 32)
+- [cad-viewport-interaction.md](cad-viewport-interaction.md) — CAD viewport interaction depth — contract (Fusion parity §2 remainder + §1 close, slice 35)
+- [cad-viewport.md](cad-viewport.md) — CAD viewport, navigation, selection — contract (Fusion parity §2, slice 24)
+- [cad.md](cad.md) — CAD — panel requirements
+
+### ci (1)
+
+- [ci-up-to-date-branches.md](ci-up-to-date-branches.md) — CI up-to-date branches + easy rebasing
 
 ### code (2)
 
-- [code-quality.md](code-quality.md) — Code quality — current state + refactor queue <!-- req:code-quality-0001 -->
-- [code.md](code.md) — Code requirements (`code`) <!-- req:code-0001 -->
+- [code-quality.md](code-quality.md) — Code quality — current state + refactor queue
+- [code.md](code.md) — Code requirements (`code`)
 
 ### commands (1)
 
-- [commands-inventory.md](commands-inventory.md) — Native commands inventory <!-- req:commands-inventory-0001 -->
+- [commands-inventory.md](commands-inventory.md) — Native commands inventory
 
-### cordis (1)
+### commit (1)
 
+- [commit-count-versioning.md](commit-count-versioning.md) — Commit-count versioning
+
+### context (1)
+
+- [context-bus.md](context-bus.md) — Plan + contract: context bus
+
+### cordis (2)
+
+- [cordis-plugin-system.md](cordis-plugin-system.md) — Cordis plugin system — plan
 - [cordis.md](cordis.md) — Cordis plugin system requirements — status: approved 2026-12-29; facade, generated index, scope state, drop-in loader and plugins UI implemented; kernel services and plugin extractions in progress
+
+### cursors (1)
+
+- [cursors-deeplinks-verification.md](cursors-deeplinks-verification.md) — Verification runbook: diagram cursors two-window + deep links installed-app
 
 ### custom (1)
 
@@ -213,203 +241,259 @@ complete index of record. Do not hand-edit between the markers.
 
 ### customization (1)
 
-- [customization.md](customization.md) — Customisation requirements <!-- req:customization-0001 -->
+- [customization.md](customization.md) — Customisation requirements
 
-### data (2)
+### data (3)
 
+- [data-folder.md](data-folder.md) — `.data/` folder and resource packs
 - [data-server-api.md](data-server-api.md) — Data, server, and API requirements — status: implemented; database-foundations wiring is backlog
-- [data.md](data.md) — Database requirements (`data`) <!-- req:data-0001 -->
+- [data.md](data.md) — Database requirements (`data`)
 
-### database (1)
+### database (3)
 
-- [database.md](database.md) — DB programme — PostgreSQL + Drizzle checklist <!-- req:database-0001 -->
+- [database-contracts.md](database-contracts.md) — Plan + contract: database contracts (nodes, workspaces, RLS, JSONB, migrations, outbox, search, blobs)
+- [database-design.md](database-design.md) — Database design contract
+- [database.md](database.md) — DB programme — PostgreSQL + Drizzle checklist
+
+### declarative (1)
+
+- [declarative-layout.md](declarative-layout.md) — Declarative layout JSON — plan & contract
+
+### desktop (1)
+
+- [desktop-tiling.md](desktop-tiling.md) — Desktop tiling + floating windows — plan & contract
 
 ### document (35)
 
-- [document-accessibility.md](document-accessibility.md) — Document requirements — Accessibility (§17) <!-- req:document-accessibility-0001 -->
-- [document-arrange.md](document-arrange.md) — Document requirements — Layout > Arrange (§6) <!-- req:document-arrange-0001 -->
-- [document-charts.md](document-charts.md) — Document requirements — Charts (Insert > Illustrations) <!-- req:document-charts-0001 -->
-- [document-code-merge.md](document-code-merge.md) — Document requirements — Document and Code are separate apps <!-- req:document-code-merge-0001 -->
-- [document-collaboration.md](document-collaboration.md) — Document requirements — collaboration / co-authoring (§21) <!-- req:document-collaboration-0001 -->
-- [document-content-controls.md](document-content-controls.md) — Document requirements — Content Controls (§11) <!-- req:document-content-controls-0001 -->
-- [document-contract.md](document-contract.md) — Document contract <!-- req:document-contract-0001 -->
-- [document-design.md](document-design.md) — Document requirements — Design tab (Word §5) <!-- req:document-design-0001 -->
-- [document-dictate-editor.md](document-dictate-editor.md) — Document requirements — Dictate + Editor pane <!-- req:document-dictate-editor-0001 -->
-- [document-draw.md](document-draw.md) — Document requirements — Draw (Word parity §4) <!-- req:document-draw-0001 -->
-- [document-equations.md](document-equations.md) — Document requirements — Equations (§16) <!-- req:document-equations-0001 -->
-- [document-fields.md](document-fields.md) — Document requirements — Fields (§11) <!-- req:document-fields-0001 -->
-- [document-file-formats.md](document-file-formats.md) — Document requirements — file formats & round-trip fidelity (§22) <!-- req:document-file-formats-0001 -->
-- [document-header-footer.md](document-header-footer.md) — Document requirements — Insert > Header & Footer <!-- req:document-header-footer-0001 -->
-- [document-insert-pages.md](document-insert-pages.md) — Document requirements — Insert > Pages <!-- req:document-insert-pages-0001 -->
-- [document-insert-pictures.md](document-insert-pictures.md) — Document requirements — Insert > Illustrations > Pictures (Word parity §3) <!-- req:document-insert-pictures-0001 -->
-- [document-insert-tables.md](document-insert-tables.md) — Document requirements — Insert > Tables (Word parity §3) <!-- req:document-insert-tables-0001 -->
-- [document-insert-text.md](document-insert-text.md) — Document requirements — Insert > Text <!-- req:document-insert-text-0001 -->
-- [document-keyboard-shortcuts.md](document-keyboard-shortcuts.md) — Document requirements — keyboard shortcuts (Word parity §19) <!-- req:document-keyboard-shortcuts-0001 -->
-- [document-layout.md](document-layout.md) — Document requirements — Layout tab (§6) <!-- req:document-layout-0001 -->
-- [document-links.md](document-links.md) — Document requirements — Insert > Links (Word parity §3) <!-- req:document-links-0001 -->
-- [document-lists.md](document-lists.md) — Document requirements — §15 Lists & Multilevel <!-- req:document-lists-0001 -->
-- [document-macros.md](document-macros.md) — Document requirements — macros / VBA status (§20) <!-- req:document-macros-0001 -->
-- [document-mailings.md](document-mailings.md) — Document requirements — §8 Mailings <!-- req:document-mailings-0001 -->
-- [document-printing.md](document-printing.md) — Document requirements — Printing (§18) <!-- req:document-printing-0001 -->
-- [document-references.md](document-references.md) — Document requirements — §7 References <!-- req:document-references-0001 -->
-- [document-review.md](document-review.md) — Document requirements — Review (§9) <!-- req:document-review-0001 -->
-- [document-sections.md](document-sections.md) — Document requirements — Sections, Headers & Footers (§12) <!-- req:document-sections-0001 -->
-- [document-shapes-icons.md](document-shapes-icons.md) — Document requirements — Insert > Illustrations > Shapes & Icons (Word parity §3) <!-- req:document-shapes-icons-0001 -->
-- [document-smartart.md](document-smartart.md) — Document requirements — SmartArt (Insert > Illustrations) <!-- req:document-smartart-0001 -->
-- [document-style-sets.md](document-style-sets.md) — Document requirements — styles & style sets (§13) <!-- req:document-style-sets-0001 -->
-- [document-symbols.md](document-symbols.md) — Document requirements — Insert > Symbols <!-- req:document-symbols-0001 -->
-- [document-tables.md](document-tables.md) — Document requirements — Tables (§14) <!-- req:document-tables-0001 -->
-- [document-view.md](document-view.md) — Document requirements — View (§10) <!-- req:document-view-0001 -->
-- [document.md](document.md) — Document — Microsoft Word Parity Checklist <!-- req:document-0001 -->
+- [document-accessibility.md](document-accessibility.md) — Document requirements — Accessibility (§17)
+- [document-arrange.md](document-arrange.md) — Document requirements — Layout > Arrange (§6)
+- [document-charts.md](document-charts.md) — Document requirements — Charts (Insert > Illustrations)
+- [document-code-merge.md](document-code-merge.md) — Document requirements — Document and Code are separate apps
+- [document-collaboration.md](document-collaboration.md) — Document requirements — collaboration / co-authoring (§21)
+- [document-content-controls.md](document-content-controls.md) — Document requirements — Content Controls (§11)
+- [document-contract.md](document-contract.md) — Document contract
+- [document-design.md](document-design.md) — Document requirements — Design tab (Word §5)
+- [document-dictate-editor.md](document-dictate-editor.md) — Document requirements — Dictate + Editor pane
+- [document-draw.md](document-draw.md) — Document requirements — Draw (Word parity §4)
+- [document-equations.md](document-equations.md) — Document requirements — Equations (§16)
+- [document-fields.md](document-fields.md) — Document requirements — Fields (§11)
+- [document-file-formats.md](document-file-formats.md) — Document requirements — file formats & round-trip fidelity (§22)
+- [document-header-footer.md](document-header-footer.md) — Document requirements — Insert > Header & Footer
+- [document-insert-pages.md](document-insert-pages.md) — Document requirements — Insert > Pages
+- [document-insert-pictures.md](document-insert-pictures.md) — Document requirements — Insert > Illustrations > Pictures (Word parity §3)
+- [document-insert-tables.md](document-insert-tables.md) — Document requirements — Insert > Tables (Word parity §3)
+- [document-insert-text.md](document-insert-text.md) — Document requirements — Insert > Text
+- [document-keyboard-shortcuts.md](document-keyboard-shortcuts.md) — Document requirements — keyboard shortcuts (Word parity §19)
+- [document-layout.md](document-layout.md) — Document requirements — Layout tab (§6)
+- [document-links.md](document-links.md) — Document requirements — Insert > Links (Word parity §3)
+- [document-lists.md](document-lists.md) — Document requirements — §15 Lists & Multilevel
+- [document-macros.md](document-macros.md) — Document requirements — macros / VBA status (§20)
+- [document-mailings.md](document-mailings.md) — Document requirements — §8 Mailings
+- [document-printing.md](document-printing.md) — Document requirements — Printing (§18)
+- [document-references.md](document-references.md) — Document requirements — §7 References
+- [document-review.md](document-review.md) — Document requirements — Review (§9)
+- [document-sections.md](document-sections.md) — Document requirements — Sections, Headers & Footers (§12)
+- [document-shapes-icons.md](document-shapes-icons.md) — Document requirements — Insert > Illustrations > Shapes & Icons (Word parity §3)
+- [document-smartart.md](document-smartart.md) — Document requirements — SmartArt (Insert > Illustrations)
+- [document-style-sets.md](document-style-sets.md) — Document requirements — styles & style sets (§13)
+- [document-symbols.md](document-symbols.md) — Document requirements — Insert > Symbols
+- [document-tables.md](document-tables.md) — Document requirements — Tables (§14)
+- [document-view.md](document-view.md) — Document requirements — View (§10)
+- [document.md](document.md) — Document — Microsoft Word Parity Checklist
 
 ### editor (1)
 
-- [editor.md](editor.md) — Editor and search tabs (dynamic) — requirements <!-- req:editor-0001 -->
+- [editor.md](editor.md) — Editor and search tabs (dynamic) — requirements
+
+### file (1)
+
+- [file-types-inventory.md](file-types-inventory.md) — File types inventory
 
 ### files (1)
 
-- [files.md](files.md) — Explorer requirements (`files`) <!-- req:files-0001 -->
+- [files.md](files.md) — Explorer requirements (`files`)
 
 ### flow (1)
 
-- [flow.md](flow.md) — Diagram requirements (`flow`) <!-- req:flow-0001 -->
+- [flow.md](flow.md) — Diagram requirements (`flow`)
 
 ### fusion360 (2)
 
-- [fusion360-editor.md](fusion360-editor.md) — CAD editor (Fusion 360 parity) — umbrella contract <!-- req:fusion360-editor-0001 -->
-- [fusion360.md](fusion360.md) — CAD — Autodesk Fusion 360 Parity Checklist <!-- req:fusion360-0001 -->
+- [fusion360-editor.md](fusion360-editor.md) — CAD editor (Fusion 360 parity) — umbrella contract
+- [fusion360.md](fusion360.md) — CAD — Autodesk Fusion 360 Parity Checklist
 
-### game (1)
+### game (2)
 
-- [game.md](game.md) — Game Development — Godot + Unity + Unreal (workflow) Parity Checklist <!-- req:game-0001 -->
+- [game-dev.md](game-dev.md) — Dockflow Game Development — Capability Plan
+- [game.md](game.md) — Game Development — Godot + Unity + Unreal (workflow) Parity Checklist
 
 ### git (1)
 
-- [git.md](git.md) — Source Control requirements (`git`) <!-- req:git-0001 -->
+- [git.md](git.md) — Source Control requirements (`git`)
 
-### github (1)
+### github (5)
 
-- [github.md](github.md) — GitHub — Full Client Parity Checklist <!-- req:github-0001 -->
+- [github-client.md](github-client.md) — Plan + contract: GitHub client (full parity)
+- [github-codespaces-copilot.md](github-codespaces-copilot.md) — GitHub Codespaces + Copilot settings (Repository slice 26)
+- [github-dependabot-fix.md](github-dependabot-fix.md) — Dependabot fix PR (Repository slice 44)
+- [github-without-gh-cli.md](github-without-gh-cli.md) — GitHub without the gh CLI — plan
+- [github.md](github.md) — GitHub — Full Client Parity Checklist
 
 ### global (1)
 
-- [global-toolbar.md](global-toolbar.md) — global toolbar <!-- req:global-toolbar-0001 -->
+- [global-toolbar.md](global-toolbar.md) — global toolbar
 
 ### golden (2)
 
-- [golden-eval-runs.md](golden-eval-runs.md) — Golden eval runs <!-- req:golden-eval-runs-0001 -->
-- [golden-tasks.md](golden-tasks.md) — Golden-task eval set <!-- req:golden-tasks-0001 -->
+- [golden-eval-runs.md](golden-eval-runs.md) — Golden eval runs
+- [golden-tasks.md](golden-tasks.md) — Golden-task eval set
 
 ### gotchas (1)
 
-- [gotchas.md](gotchas.md) — Gotchas <!-- req:gotchas-0001 -->
+- [gotchas.md](gotchas.md) — Gotchas
+
+### host (1)
+
+- [host-access.md](host-access.md) — Host access flag — contract
 
 ### i18n (1)
 
 - [i18n-help.md](i18n-help.md) — Internationalisation and help requirements — status: implemented for EN/CS/SK, installed language packs and in-app help; built-in pack folder migration remains
 
-### illustrator (1)
+### icon (1)
 
-- [illustrator.md](illustrator.md) — Illustrator — Adobe Illustrator Parity Checklist <!-- req:illustrator-0001 -->
+- [icon-size-tokens.md](icon-size-tokens.md) — Icon size tokens
+
+### illustrator (2)
+
+- [illustrator-editor.md](illustrator-editor.md) — Plan + contract: Illustrator-parity vector editor panel
+- [illustrator.md](illustrator.md) — Illustrator — Adobe Illustrator Parity Checklist
 
 ### image (4)
 
-- [image-detail-verification.md](image-detail-verification.md) — Image additional detail verification (§41, slice 26) <!-- req:image-detail-verification-0001 -->
-- [image-filter-verification.md](image-filter-verification.md) — Image filter-by-filter verification (§35, slice 20) <!-- req:image-filter-verification-0001 -->
-- [image-raw-verification.md](image-raw-verification.md) — Image Camera Raw panel-by-panel verification (§36, slice 21) <!-- req:image-raw-verification-0001 -->
+- [image-detail-verification.md](image-detail-verification.md) — Image additional detail verification (§41, slice 26)
+- [image-filter-verification.md](image-filter-verification.md) — Image filter-by-filter verification (§35, slice 20)
+- [image-raw-verification.md](image-raw-verification.md) — Image Camera Raw panel-by-panel verification (§36, slice 21)
 - [image.md](image.md) — Image requirements — status: partial
+
+### import (1)
+
+- [import-migrate.md](import-migrate.md) — Import / migrate (UX §1)
 
 ### improvements (1)
 
-- [improvements.md](improvements.md) — Improvements — current candidates <!-- req:improvements-0001 -->
+- [improvements.md](improvements.md) — Improvements — current candidates
 
 ### keychain (1)
 
-- [keychain.md](keychain.md) — Keychain requirements (`keychain`) <!-- req:keychain-0001 -->
+- [keychain.md](keychain.md) — Keychain requirements (`keychain`)
 
-### kicad (11)
+### kicad (12)
 
-- [kicad-board-canvas.md](kicad-board-canvas.md) — KiCad PCB canvas & navigation (slice 44) <!-- req:kicad-board-canvas-0001 -->
-- [kicad-board-navigation.md](kicad-board-navigation.md) — KiCad board navigation, inspect, measure, find (slice 40) <!-- req:kicad-board-navigation-0001 -->
-- [kicad-board-setup.md](kicad-board-setup.md) — KiCad board setup completion (slice 33) <!-- req:kicad-board-setup-0001 -->
-- [kicad-board-sync.md](kicad-board-sync.md) — KiCad board synchronisation (slice 31) <!-- req:kicad-board-sync-0001 -->
-- [kicad-custom-rules.md](kicad-custom-rules.md) — KiCad custom design rules (`.kicad_dru`) — slice 35 contract <!-- req:kicad-custom-rules-0001 -->
-- [kicad-design-rule-settings.md](kicad-design-rule-settings.md) — KiCad design-rule settings depth — slice 36 contract <!-- req:kicad-design-rule-settings-0001 -->
-- [kicad-placement-depth.md](kicad-placement-depth.md) — KiCad placement depth — slice 37 contract <!-- req:kicad-placement-depth-0001 -->
-- [kicad-schematic-clipboard.md](kicad-schematic-clipboard.md) — KiCad schematic clipboard + drag-keep-connections (slice 43) <!-- req:kicad-schematic-clipboard-0001 -->
-- [kicad-schematic-editor.md](kicad-schematic-editor.md) — KiCad schematic editor depth (slice 26) <!-- req:kicad-schematic-editor-0001 -->
-- [kicad-view3d-models.md](kicad-view3d-models.md) — KiCad 3D viewer models & presentation (slice 41, parity §6) <!-- req:kicad-view3d-models-0001 -->
-- [kicad.md](kicad.md) — KiCad — PCB Designer Parity Checklist <!-- req:kicad-0001 -->
+- [kicad-board-canvas.md](kicad-board-canvas.md) — KiCad PCB canvas & navigation (slice 44)
+- [kicad-board-navigation.md](kicad-board-navigation.md) — KiCad board navigation, inspect, measure, find (slice 40)
+- [kicad-board-setup.md](kicad-board-setup.md) — KiCad board setup completion (slice 33)
+- [kicad-board-sync.md](kicad-board-sync.md) — KiCad board synchronisation (slice 31)
+- [kicad-custom-rules.md](kicad-custom-rules.md) — KiCad custom design rules (`.kicad_dru`) — slice 35 contract
+- [kicad-design-rule-settings.md](kicad-design-rule-settings.md) — KiCad design-rule settings depth — slice 36 contract
+- [kicad-editor.md](kicad-editor.md) — Plan + contract: KiCad-parity PCB designer panel
+- [kicad-placement-depth.md](kicad-placement-depth.md) — KiCad placement depth — slice 37 contract
+- [kicad-schematic-clipboard.md](kicad-schematic-clipboard.md) — KiCad schematic clipboard + drag-keep-connections (slice 43)
+- [kicad-schematic-editor.md](kicad-schematic-editor.md) — KiCad schematic editor depth (slice 26)
+- [kicad-view3d-models.md](kicad-view3d-models.md) — KiCad 3D viewer models & presentation (slice 41, parity §6)
+- [kicad.md](kicad.md) — KiCad — PCB Designer Parity Checklist
+
+### language (1)
+
+- [language-pack-format.md](language-pack-format.md) — Language packs — VS Code format, extended
 
 ### layout (2)
 
-- [layout-edit-everything.md](layout-edit-everything.md) — Layout edit mode: everything editable <!-- req:layout-edit-everything-0001 -->
-- [layout.md](layout.md) — Layout editor — Settings app view requirements <!-- req:layout-0001 -->
+- [layout-edit-everything.md](layout-edit-everything.md) — Layout edit mode: everything editable
+- [layout.md](layout.md) — Layout editor — Settings app view requirements
 
 ### live (1)
 
-- [live-work.md](live-work.md) — Live work <!-- req:live-work-0001 -->
+- [live-work.md](live-work.md) — Live work
 
 ### login (1)
 
-- [login-2fa.md](login-2fa.md) — Login flow polish + two-factor authentication <!-- req:login-2fa-0001 -->
+- [login-2fa.md](login-2fa.md) — Login flow polish + two-factor authentication
 
 ### lsp (1)
 
 - [lsp.md](lsp.md) — LSP requirements — status: implemented (slices 0-5), remainder excluded for step 3
 
+### mcp (1)
+
+- [mcp-app-api.md](mcp-app-api.md) — Plan + contract: Dockflow MCP server (entire app API as MCP)
+
 ### motion (1)
 
-- [motion-and-focus.md](motion-and-focus.md) — Motion, micro-interactions and keyboard focus — requirements <!-- req:motion-and-focus-0001 -->
+- [motion-and-focus.md](motion-and-focus.md) — Motion, micro-interactions and keyboard focus — requirements
 
-### multipackage (1)
+### multipackage (2)
 
+- [multipackage-workspace.md](multipackage-workspace.md) — Multipackage workspace — plan
 - [multipackage.md](multipackage.md) — Multipackage workspace requirements — status: approved 2026-12-29; skeleton, lib, server, client packages and six plugin extractions landed; remaining plugins and resourcepacks migration in progress
 
 ### music (22)
 
-- [music-accessibility.md](music-accessibility.md) — Music accessibility & input (slice 24) <!-- req:music-accessibility-0001 -->
-- [music-acquisition.md](music-acquisition.md) — Music acquisition depth (slice 45) <!-- req:music-acquisition-0001 -->
-- [music-app.md](music-app.md) — Music app — umbrella contract (Spotify + Apple Music parity, personal files) <!-- req:music-app-0001 -->
-- [music-browsing-depth.md](music-browsing-depth.md) — Music browsing depth (slice 36) <!-- req:music-browsing-depth-0001 -->
-- [music-catalogue-depth.md](music-catalogue-depth.md) — Music catalogue depth — Discogs, artist/album pages, wishlist (slice 35) <!-- req:music-catalogue-depth-0001 -->
-- [music-dynamic-mixes.md](music-dynamic-mixes.md) — Music dynamic mixes (slice 38) <!-- req:music-dynamic-mixes-0001 -->
-- [music-formats.md](music-formats.md) — Music formats & codecs (slice 28) <!-- req:music-formats-0001 -->
-- [music-library-health.md](music-library-health.md) — Music library health (slice 30) <!-- req:music-library-health-0001 -->
-- [music-library-sources.md](music-library-sources.md) — Music library sources & ingestion (slice 39) <!-- req:music-library-sources-0001 -->
-- [music-lyrics-depth.md](music-lyrics-depth.md) — Music lyrics depth (slice 40) <!-- req:music-lyrics-depth-0001 -->
-- [music-mcp-automation.md](music-mcp-automation.md) — Music MCP & automation (slice 23) <!-- req:music-mcp-automation-0001 -->
-- [music-metadata-depth.md](music-metadata-depth.md) — Music metadata & artwork depth (slice 29) <!-- req:music-metadata-depth-0001 -->
-- [music-performance.md](music-performance.md) — Music performance & scale (slice 25) <!-- req:music-performance-0001 -->
-- [music-playback-engine.md](music-playback-engine.md) — Music playback engine depth (slice 32) <!-- req:music-playback-engine-0001 -->
-- [music-playlist-depth.md](music-playlist-depth.md) — Music playlist depth (slice 37) <!-- req:music-playlist-depth-0001 -->
-- [music-podcast-depth.md](music-podcast-depth.md) — Music podcast & audiobook depth (slice 41) <!-- req:music-podcast-depth-0001 -->
-- [music-privacy.md](music-privacy.md) — Music privacy, safety & legal (slice 26) <!-- req:music-privacy-0001 -->
-- [music-remote-sources.md](music-remote-sources.md) — Music free & legal remote sources (slice 33) <!-- req:music-remote-sources-0001 -->
-- [music-residency-depth.md](music-residency-depth.md) — Music library residency depth — client-device sources (slice 44) <!-- req:music-residency-depth-0001 -->
-- [music-residency.md](music-residency.md) — Music library residency — locations model (slice 34) <!-- req:music-residency-0001 -->
-- [music-settings-depth.md](music-settings-depth.md) — Music settings depth (slice 27) <!-- req:music-settings-depth-0001 -->
-- [music.md](music.md) — Music — Spotify + Apple Music Parity (and more) Checklist <!-- req:music-0001 -->
+- [music-accessibility.md](music-accessibility.md) — Music accessibility & input (slice 24)
+- [music-acquisition.md](music-acquisition.md) — Music acquisition depth (slice 45)
+- [music-app.md](music-app.md) — Music app — umbrella contract (Spotify + Apple Music parity, personal files)
+- [music-browsing-depth.md](music-browsing-depth.md) — Music browsing depth (slice 36)
+- [music-catalogue-depth.md](music-catalogue-depth.md) — Music catalogue depth — Discogs, artist/album pages, wishlist (slice 35)
+- [music-dynamic-mixes.md](music-dynamic-mixes.md) — Music dynamic mixes (slice 38)
+- [music-formats.md](music-formats.md) — Music formats & codecs (slice 28)
+- [music-library-health.md](music-library-health.md) — Music library health (slice 30)
+- [music-library-sources.md](music-library-sources.md) — Music library sources & ingestion (slice 39)
+- [music-lyrics-depth.md](music-lyrics-depth.md) — Music lyrics depth (slice 40)
+- [music-mcp-automation.md](music-mcp-automation.md) — Music MCP & automation (slice 23)
+- [music-metadata-depth.md](music-metadata-depth.md) — Music metadata & artwork depth (slice 29)
+- [music-performance.md](music-performance.md) — Music performance & scale (slice 25)
+- [music-playback-engine.md](music-playback-engine.md) — Music playback engine depth (slice 32)
+- [music-playlist-depth.md](music-playlist-depth.md) — Music playlist depth (slice 37)
+- [music-podcast-depth.md](music-podcast-depth.md) — Music podcast & audiobook depth (slice 41)
+- [music-privacy.md](music-privacy.md) — Music privacy, safety & legal (slice 26)
+- [music-remote-sources.md](music-remote-sources.md) — Music free & legal remote sources (slice 33)
+- [music-residency-depth.md](music-residency-depth.md) — Music library residency depth — client-device sources (slice 44)
+- [music-residency.md](music-residency.md) — Music library residency — locations model (slice 34)
+- [music-settings-depth.md](music-settings-depth.md) — Music settings depth (slice 27)
+- [music.md](music.md) — Music — Spotify + Apple Music Parity (and more) Checklist
 
 ### native (1)
 
 - [native-updates.md](native-updates.md) — Native shell and updates requirements — status: implemented for the Tauri shell, releases and signed host update manifests; in-app host update apply planned
 
+### oauth (1)
+
+- [oauth-grants.md](oauth-grants.md) — OAuth grants for MCP/API access — status: implemented
+
+### one (1)
+
+- [one-shell-sidebar.md](one-shell-sidebar.md) — One shell sidebar
+
 ### parity (1)
 
-- [parity-status.md](parity-status.md) — Parity status inventories <!-- req:parity-status-0001 -->
+- [parity-status.md](parity-status.md) — Parity status inventories
 
 ### passkeys (1)
 
-- [passkeys.md](passkeys.md) — Passkey support (WebAuthn) <!-- req:passkeys-0001 -->
+- [passkeys.md](passkeys.md) — Passkey support (WebAuthn)
 
-### photoshop (1)
+### pdf (1)
 
-- [photoshop.md](photoshop.md) — Image Editor — Adobe Photoshop Parity Checklist <!-- req:photoshop-0001 -->
+- [pdf.md](pdf.md) — PDF viewer requirements
+
+### photoshop (2)
+
+- [photoshop-editor.md](photoshop-editor.md) — Photoshop-Parity Raster Image Editor — Plan + Contract
+- [photoshop.md](photoshop.md) — Image Editor — Adobe Photoshop Parity Checklist
 
 ### plans (1)
 
-- [plans-coverage.md](plans-coverage.md) — Plans to requirements coverage <!-- req:plans-coverage-0001 -->
+- [plans-coverage.md](plans-coverage.md) — Plans to requirements coverage
 
 ### problems (1)
 
@@ -417,7 +501,7 @@ complete index of record. Do not hand-edit between the markers.
 
 ### project (1)
 
-- [project-management.md](project-management.md) — Project Management — Jira + Linear + Asana + ClickUp + MS Project Parity Checklist <!-- req:project-management-0001 -->
+- [project-management.md](project-management.md) — Project Management — Jira + Linear + Asana + ClickUp + MS Project Parity Checklist
 
 ### quality (1)
 
@@ -425,15 +509,18 @@ complete index of record. Do not hand-edit between the markers.
 
 ### release (1)
 
-- [release-assets.md](release-assets.md) — Release assets — requirements <!-- req:release-assets-0001 -->
+- [release-assets.md](release-assets.md) — Release assets — requirements
 
-### remote (1)
+### remote (4)
 
+- [remote-host-shell.md](remote-host-shell.md) — Remote host-shell
+- [remote-server-login.md](remote-server-login.md) — Remote server login — plan & contract
+- [remote-tailscale.md](remote-tailscale.md) — Remote — Tailscale client + SSH hosts, one tab
 - [remote.md](remote.md) — Remote requirements — status: partial
 
 ### repo (1)
 
-- [repo-selector.md](repo-selector.md) — Repo selector — requirements <!-- req:repo-selector-0001 -->
+- [repo-selector.md](repo-selector.md) — Repo selector — requirements
 
 ### security (1)
 
@@ -441,69 +528,83 @@ complete index of record. Do not hand-edit between the markers.
 
 ### server (1)
 
-- [server-processing-phase-1.md](server-processing-phase-1.md) — Server processing — phase 1: PDF + Typst serialization <!-- req:server-processing-phase-1-0001 -->
+- [server-processing-phase-1.md](server-processing-phase-1.md) — Server processing — phase 1: PDF + Typst serialization
 
 ### service (1)
 
-- [service-keys.md](service-keys.md) — Per-user service keys in Keychain — contract <!-- req:service-keys-0001 -->
+- [service-keys.md](service-keys.md) — Per-user service keys in Keychain — contract
 
-### settings (3)
+### settings (5)
 
-- [settings-inventory.md](settings-inventory.md) — Settings inventory <!-- req:settings-inventory-0001 -->
+- [settings-cleanup.md](settings-cleanup.md) — Settings cleanup — contract
+- [settings-inventory.md](settings-inventory.md) — Settings inventory
+- [settings-per-profile.md](settings-per-profile.md) — Settings per profile
 - [settings-theme.md](settings-theme.md) — Settings and theme requirements — status: implemented, with profile folder mirroring partial
-- [settings.md](settings.md) — Preferences (settings) — panel requirements <!-- req:settings-0001 -->
+- [settings.md](settings.md) — Preferences (settings) — panel requirements
 
-### setup (1)
+### setup (2)
 
-- [setup-state.md](setup-state.md) — Setup state + sync status (IMPROVEMENTS P0 #1, #2 element) <!-- req:setup-state-0001 -->
+- [setup-panel-redesign.md](setup-panel-redesign.md) — Setup modal + panel menu redesign
+- [setup-state.md](setup-state.md) — Setup state + sync status (IMPROVEMENTS P0 #1, #2 element)
 
-### sheet (22)
+### sheet (23)
 
-- [sheet-audit.md](sheet-audit.md) — Sheet requirements — Formulas > Formula Auditing <!-- req:sheet-audit-0001 -->
-- [sheet-calculation.md](sheet-calculation.md) — Sheet requirements — Formulas > Calculation <!-- req:sheet-calculation-0001 -->
-- [sheet-cell-styles.md](sheet-cell-styles.md) — Sheet requirements — Home Styles: cell styles core <!-- req:sheet-cell-styles-0001 -->
-- [sheet-charts.md](sheet-charts.md) — Sheet requirements — Insert > Charts core <!-- req:sheet-charts-0001 -->
-- [sheet-clipboard.md](sheet-clipboard.md) — Sheet requirements — Home Clipboard, Fill, AutoSum <!-- req:sheet-clipboard-0001 -->
-- [sheet-find-replace.md](sheet-find-replace.md) — Sheet requirements — Find & Replace, Go To, Go To Special <!-- req:sheet-find-replace-0001 -->
-- [sheet-forecast.md](sheet-forecast.md) — Sheet requirements — Data > Forecast <!-- req:sheet-forecast-0001 -->
-- [sheet-format.md](sheet-format.md) — Sheet requirements — Home Font, Alignment, Number formatting <!-- req:sheet-format-0001 -->
-- [sheet-functions.md](sheet-functions.md) — Sheet requirements — Function library breadth + Insert Function <!-- req:sheet-functions-0001 -->
-- [sheet-links-symbols.md](sheet-links-symbols.md) — Sheet requirements — Insert > Links & Symbols <!-- req:sheet-links-symbols-0001 -->
-- [sheet-outline.md](sheet-outline.md) — Sheet requirements — Data > Outline & Subtotal <!-- req:sheet-outline-0001 -->
-- [sheet-page-setup.md](sheet-page-setup.md) — Sheet requirements — Page Layout > Page Setup & Scale to Fit <!-- req:sheet-page-setup-0001 -->
-- [sheet-review.md](sheet-review.md) — Sheet requirements — Review: Comments, Notes, Statistics, Accessibility <!-- req:sheet-review-0001 -->
-- [sheet-sort-filter.md](sheet-sort-filter.md) — Sheet requirements — Sort & Filter, Data Tools core <!-- req:sheet-sort-filter-0001 -->
-- [sheet-structure.md](sheet-structure.md) — Sheet requirements — Cells structural operations <!-- req:sheet-structure-0001 -->
-- [sheet-styles.md](sheet-styles.md) — Sheet requirements — Home Styles (cell styles + table styles) <!-- req:sheet-styles-0001 -->
-- [sheet-tables.md](sheet-tables.md) — Sheet requirements — Insert > Tables (bound Table objects) <!-- req:sheet-tables-0001 -->
-- [sheet-themes.md](sheet-themes.md) — Sheet requirements — Page Layout > Themes <!-- req:sheet-themes-0001 -->
-- [sheet-view.md](sheet-view.md) — Sheet requirements — View: Workbook Views, Show, Zoom, Window <!-- req:sheet-view-0001 -->
-- [sheet-what-if.md](sheet-what-if.md) — Sheet requirements — Data Tools: What-If, Consolidate, Flash Fill <!-- req:sheet-what-if-0001 -->
-- [sheet-workbook-file.md](sheet-workbook-file.md) — Sheet requirements — workbook file / Backstage core <!-- req:sheet-workbook-file-0001 -->
-- [sheet.md](sheet.md) — Sheet — Excel Parity Checklist <!-- req:sheet-0001 -->
+- [sheet-app.md](sheet-app.md) — Sheet app — contract
+- [sheet-audit.md](sheet-audit.md) — Sheet requirements — Formulas > Formula Auditing
+- [sheet-calculation.md](sheet-calculation.md) — Sheet requirements — Formulas > Calculation
+- [sheet-cell-styles.md](sheet-cell-styles.md) — Sheet requirements — Home Styles: cell styles core
+- [sheet-charts.md](sheet-charts.md) — Sheet requirements — Insert > Charts core
+- [sheet-clipboard.md](sheet-clipboard.md) — Sheet requirements — Home Clipboard, Fill, AutoSum
+- [sheet-find-replace.md](sheet-find-replace.md) — Sheet requirements — Find & Replace, Go To, Go To Special
+- [sheet-forecast.md](sheet-forecast.md) — Sheet requirements — Data > Forecast
+- [sheet-format.md](sheet-format.md) — Sheet requirements — Home Font, Alignment, Number formatting
+- [sheet-functions.md](sheet-functions.md) — Sheet requirements — Function library breadth + Insert Function
+- [sheet-links-symbols.md](sheet-links-symbols.md) — Sheet requirements — Insert > Links & Symbols
+- [sheet-outline.md](sheet-outline.md) — Sheet requirements — Data > Outline & Subtotal
+- [sheet-page-setup.md](sheet-page-setup.md) — Sheet requirements — Page Layout > Page Setup & Scale to Fit
+- [sheet-review.md](sheet-review.md) — Sheet requirements — Review: Comments, Notes, Statistics, Accessibility
+- [sheet-sort-filter.md](sheet-sort-filter.md) — Sheet requirements — Sort & Filter, Data Tools core
+- [sheet-structure.md](sheet-structure.md) — Sheet requirements — Cells structural operations
+- [sheet-styles.md](sheet-styles.md) — Sheet requirements — Home Styles (cell styles + table styles)
+- [sheet-tables.md](sheet-tables.md) — Sheet requirements — Insert > Tables (bound Table objects)
+- [sheet-themes.md](sheet-themes.md) — Sheet requirements — Page Layout > Themes
+- [sheet-view.md](sheet-view.md) — Sheet requirements — View: Workbook Views, Show, Zoom, Window
+- [sheet-what-if.md](sheet-what-if.md) — Sheet requirements — Data Tools: What-If, Consolidate, Flash Fill
+- [sheet-workbook-file.md](sheet-workbook-file.md) — Sheet requirements — workbook file / Backstage core
+- [sheet.md](sheet.md) — Sheet — Excel Parity Checklist
 
 ### shell (1)
 
 - [shell.md](shell.md) — Shell requirements — status: implemented
 
-### slide (5)
+### slide (6)
 
-- [slide-record.md](slide-record.md) — Slide Record (§9, slice 19) <!-- req:slide-record-0001 -->
-- [slide-review.md](slide-review.md) — Slide Review (§10, slice 20) <!-- req:slide-review-0001 -->
-- [slide-show.md](slide-show.md) — Slide §8 Slide Show (slice 18) <!-- req:slide-show-0001 -->
-- [slide-transitions.md](slide-transitions.md) — Slide §6 Transitions (slice 16) <!-- req:slide-transitions-0001 -->
-- [slide.md](slide.md) — Slide — PowerPoint Parity Checklist <!-- req:slide-0001 -->
+- [slide-app.md](slide-app.md) — Plan + contract: Slide app (PowerPoint parity)
+- [slide-record.md](slide-record.md) — Slide Record (§9, slice 19)
+- [slide-review.md](slide-review.md) — Slide Review (§10, slice 20)
+- [slide-show.md](slide-show.md) — Slide §8 Slide Show (slice 18)
+- [slide-transitions.md](slide-transitions.md) — Slide §6 Transitions (slice 16)
+- [slide.md](slide.md) — Slide — PowerPoint Parity Checklist
+
+### ssh (1)
+
+- [ssh-hosts.md](ssh-hosts.md) — SSH hosts — plan & contract
 
 ### streaming (1)
 
-- [streaming-caps.md](streaming-caps.md) — streaming caps, one SSRF guard, redirect credential policy <!-- req:streaming-caps-0001 -->
+- [streaming-caps.md](streaming-caps.md) — streaming caps, one SSRF guard, redirect credential policy
 
-### styling (4)
+### styling (9)
 
-- [styling-engine.md](styling-engine.md) — Styling engine — interface inventory + shared parameter checklist <!-- req:styling-engine-0001 -->
-- [styling-geometry-probe.md](styling-geometry-probe.md) — Styling slice: live geometry probe (§X authoring + §Y assertions) <!-- req:styling-geometry-probe-0001 -->
-- [styling-minimize-effect.md](styling-minimize-effect.md) — Styling §H/§N — window minimize effect + minimise into icon <!-- req:styling-minimize-effect-0001 -->
-- [styling-structured-editors.md](styling-structured-editors.md) — Styling: structured theme-var editors + where-used <!-- req:styling-structured-editors-0001 -->
+- [styling-engine.md](styling-engine.md) — Styling engine — interface inventory + shared parameter checklist
+- [styling-geometry-probe.md](styling-geometry-probe.md) — Styling slice: live geometry probe (§X authoring + §Y assertions)
+- [styling-icon-pack.md](styling-icon-pack.md) — Styling §F — icon pack format + import
+- [styling-layer-diff.md](styling-layer-diff.md) — Styling §W — layer diff view + profile export completeness
+- [styling-minimize-effect.md](styling-minimize-effect.md) — Styling §H/§N — window minimize effect + minimise into icon
+- [styling-profile-inheritance.md](styling-profile-inheritance.md) — Styling §W — profile inheritance + per-profile keybindings layer
+- [styling-ratchet-gate.md](styling-ratchet-gate.md) — Styling DRY audit E — typography / spacing / iconography + enforcement
+- [styling-structured-editors.md](styling-structured-editors.md) — Styling: structured theme-var editors + where-used
+- [styling-theme-import.md](styling-theme-import.md) — Styling: import macOS / Windows / VS Code theme files (§X)
 
 ### terminal (1)
 
@@ -511,35 +612,73 @@ complete index of record. Do not hand-edit between the markers.
 
 ### test (1)
 
-- [test-floor.md](test-floor.md) — Test floor — requirements <!-- req:test-floor-0001 -->
+- [test-floor.md](test-floor.md) — Test floor — requirements
 
 ### trpc (1)
 
-- [trpc-inventory.md](trpc-inventory.md) — tRPC inventory <!-- req:trpc-inventory-0001 -->
+- [trpc-inventory.md](trpc-inventory.md) — tRPC inventory
 
 ### typed (1)
 
-- [typed-trpc-boundaries.md](typed-trpc-boundaries.md) — Typed tRPC boundaries — requirements <!-- req:typed-trpc-boundaries-0001 -->
+- [typed-trpc-boundaries.md](typed-trpc-boundaries.md) — Typed tRPC boundaries — requirements
 
-### ux (1)
+### update (1)
 
-- [ux.md](ux.md) — Dockflow — Production-Grade UX Programme <!-- req:ux-0001 -->
+- [update-and-version-switching.md](update-and-version-switching.md) — Host update + version switching — plan
+
+### uuidv7 (1)
+
+- [uuidv7-serial-migration.md](uuidv7-serial-migration.md) — Serial PK → UUIDv7 migration (issue #305)
+
+### ux (13)
+
+- [ux-p0-phase1.md](ux-p0-phase1.md) — UX P0 phase 1 — plan + contract
+- [ux-phase12.md](ux-phase12.md) — UX phase 12 — Empty-workspace launchpad
+- [ux-phase14.md](ux-phase14.md) — UX phase 14 — profile picker during onboarding
+- [ux-phase17.md](ux-phase17.md) — UX phase 17 — first-use coach marks
+- [ux-phase23.md](ux-phase23.md) — UX phase 23 — notification preferences and quiet hours
+- [ux-phase24.md](ux-phase24.md) — UX phase 24 — opt-in sound design
+- [ux-phase25.md](ux-phase25.md) — UX phase 25 — opt-in OS notifications
+- [ux-phase27.md](ux-phase27.md) — UX phase 27 — chat drafts survive reload, panel close and switching
+- [ux-phase29.md](ux-phase29.md) — UX phase 29 — input attributes by field kind
+- [ux-phase33.md](ux-phase33.md) — UX phase 33 — smart defaults from context
+- [ux-phase5.md](ux-phase5.md) — UX programme phase 5 — motion honoured everywhere
+- [ux-phase9.md](ux-phase9.md) — UX phase 9 — dangerous settings confirm on enable
+- [ux.md](ux.md) — Dockflow — Production-Grade UX Programme
 
 ### video (6)
 
-- [video-cast-dlna.md](video-cast-dlna.md) — Video UPnP/DLNA, Cast & Renderers (slice 20, §24) <!-- req:video-cast-dlna-0001 -->
-- [video-disc-navigation.md](video-disc-navigation.md) — Video slice 22 — Disc Navigation Depth (§22 remainder) <!-- req:video-disc-navigation-0001 -->
-- [video-extensions-control.md](video-extensions-control.md) — Video slice 21 — Extensions, Scripting & Control Interfaces (§25) <!-- req:video-extensions-control-0001 -->
-- [video-player.md](video-player.md) — Video player — umbrella contract (VLC parity) <!-- req:video-player-0001 -->
-- [video-sout-watch.md](video-sout-watch.md) — Video stream output + watch together (slice 19, §21/§20/§32) <!-- req:video-sout-watch-0001 -->
-- [video.md](video.md) — Video Player — VLC Parity Checklist (and more) <!-- req:video-0001 -->
+- [video-cast-dlna.md](video-cast-dlna.md) — Video UPnP/DLNA, Cast & Renderers (slice 20, §24)
+- [video-disc-navigation.md](video-disc-navigation.md) — Video slice 22 — Disc Navigation Depth (§22 remainder)
+- [video-extensions-control.md](video-extensions-control.md) — Video slice 21 — Extensions, Scripting & Control Interfaces (§25)
+- [video-player.md](video-player.md) — Video player — umbrella contract (VLC parity)
+- [video-sout-watch.md](video-sout-watch.md) — Video stream output + watch together (slice 19, §21/§20/§32)
+- [video.md](video.md) — Video Player — VLC Parity Checklist (and more)
 
-### vscode (1)
+### vscode (18)
 
-- [vscode.md](vscode.md) — VS Code — Full Parity Checklist <!-- req:vscode-0001 -->
+- [vscode-color-keys.md](vscode-color-keys.md) — VS Code theme colour keys (§29 batch)
+- [vscode-commands-batch3.md](vscode-commands-batch3.md) — VS Code commands batch 3 (parity §30)
+- [vscode-commands-batch4.md](vscode-commands-batch4.md) — VS Code commands batch 4 (parity §30)
+- [vscode-format-extended.md](vscode-format-extended.md) — VS Code format, extended — icons, settings, profiles
+- [vscode-keybindings-json.md](vscode-keybindings-json.md) — VS Code slice 9 remainder — keybindings.json schema + editor
+- [vscode-panel-preferred-themes.md](vscode-panel-preferred-themes.md) — VS Code panel alignment + preferred colour themes (slice 9 long tail 8)
+- [vscode-profile.md](vscode-profile.md) — VS Code profile — exact-match plan + contract
+- [vscode-settings-batch2.md](vscode-settings-batch2.md) — VS Code parity — settings batch 2 (§28)
+- [vscode-settings-batch3.md](vscode-settings-batch3.md) — VS Code parity — settings batch 3 (§28)
+- [vscode-settings-batch4.md](vscode-settings-batch4.md) — VS Code parity — settings batch 4 (§28)
+- [vscode-settings-batch5.md](vscode-settings-batch5.md) — VS Code parity next21 — settings batch 5 (§28) + colour batch 6 (§29)
+- [vscode-terminal-profiles.md](vscode-terminal-profiles.md) — VS Code terminal profiles & shell integration (slice 9 remainder)
+- [vscode-theme-format.md](vscode-theme-format.md) — VS Code theme format as Dockflow's theme format, extended
+- [vscode-when-clauses.md](vscode-when-clauses.md) — VS Code slice 9 remainder — when-clause keybindings
+- [vscode-workbench-behaviour.md](vscode-workbench-behaviour.md) — VS Code workbench behaviour settings (slice 9 long tail 6)
+- [vscode-workbench-chrome-2.md](vscode-workbench-chrome-2.md) — VS Code workbench chrome settings (slice 9 long tail 7)
+- [vscode-workbench-chrome.md](vscode-workbench-chrome.md) — VS Code workbench chrome & tree settings (slice 9 long tail 5)
+- [vscode.md](vscode.md) — VS Code — Full Parity Checklist
 
-### yaml (1)
+### yaml (2)
 
+- [yaml-swap.md](yaml-swap.md) — YAML swap (Decision: "swap all the json files to yaml")
 - [yaml.md](yaml.md) — YAML data format requirements — status: implemented for Dockflow-owned config/data; tool-mandated JSON remains
 
 <!-- generated-index:end -->

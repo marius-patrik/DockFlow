@@ -24,12 +24,32 @@ Status: implemented. Canonical matrix: `.dev/scripts/release-asset-matrix.ts` (i
 
 - **Headless** (`dockflow-headless-*`): server only, no UI, for linux/macos/windows x64+arm64 (`.tar.gz`, windows `.zip`). Exposes API + pairing endpoints for brainless clients. Archive: Bun binary, `server.js`, launchers, runtime files, migrations, sidecars, licence, settings schema, resourcepacks, `.env.example`, README, this file. No `dist/`, no web UI. <!-- req:release-assets-0013 -->
 
+<!-- req:release-assets-0049 -->
+
+| Platform | Runner | Target | Assets |
+| --- | --- | --- | --- |
+| macOS arm64 | macos-15-intel (cross-compile; arm64 runners queue-starve) | aarch64-apple-darwin | `.dmg`, `.app.tar.gz` | <!-- req:release-assets-0050 -->
+| macOS x64 | macos-15-intel | x86_64-apple-darwin | `.dmg`, `.app.tar.gz` | <!-- req:release-assets-0038 -->
+| Windows x64 | windows-2025 | x86_64-pc-windows-msvc | NSIS `.exe`, `.msi` | <!-- req:release-assets-0039 -->
+| Windows arm64 | windows-11-arm | aarch64-pc-windows-msvc | NSIS `.exe`, `.msi` | <!-- req:release-assets-0040 -->
+| Linux x64 | ubuntu-24.04 | x86_64-unknown-linux-gnu | `.deb`, `.rpm`, `.AppImage` | <!-- req:release-assets-0041 -->
+| Linux arm64 | ubuntu-24.04-arm | aarch64-unknown-linux-gnu | `.deb`, `.rpm`, `.AppImage` | <!-- req:release-assets-0042 -->
 - **Integrated** (`dockflow-integrated-*`): server + client in one desktop install (macOS dmg/app, Windows NSIS/MSI, Linux deb/rpm/AppImage, x64+arm64). The native shell spawns the bundled server (embedded Postgres, migrations, loopback API) and the client pairs with it locally and automatically; no server entry to configure. <!-- req:release-assets-0014 -->
 
 - **Brainless** (`dockflow-brainless-*`): client only, no embedded server or database. Desktop as integrated; Android arm64 APK+AAB and x64 APK; iOS arm64 simulator app. Pairs with a remote headless/integrated server; the API base is configurable in the app and persisted in the remote-server registry. <!-- req:release-assets-0015 -->
 
 - Mobile is brainless-only: iOS/Android cannot host the embedded Postgres + Bun server, so no integrated/headless mobile asset exists. <!-- req:release-assets-0016 -->
 
+<!-- req:release-assets-0051 -->
+
+| Platform | Runner | Asset |
+| --- | --- | --- |
+| Linux x64 | ubuntu-24.04 | `.tar.gz` | <!-- req:release-assets-0043 -->
+| Linux arm64 | ubuntu-24.04-arm | `.tar.gz` | <!-- req:release-assets-0044 -->
+| macOS arm64 | macos-26 | `.tar.gz` | <!-- req:release-assets-0045 -->
+| macOS x64 | macos-15-intel | `.tar.gz` | <!-- req:release-assets-0046 -->
+| Windows x64 | windows-2025 | `.zip` | <!-- req:release-assets-0047 -->
+| Windows arm64 | windows-11-arm | `.zip` | <!-- req:release-assets-0048 -->
 - Asset names: `dockflow-{headless,integrated,brainless}-v0.1.<build>[-dev]-<platform>-<arch>[suffix]`, plus `SHA256SUMS` covering every asset. <!-- req:release-assets-0017 -->
 
 - Headless provisioning: set `DATABASE_URL`, run `./dockflow-migrate`, then `./dockflow-server`. Integrated needs no provisioning. Brainless first run asks for a server origin and persists it. <!-- req:release-assets-0018 -->
@@ -71,12 +91,12 @@ Status: implemented. Canonical matrix: `.dev/scripts/release-asset-matrix.ts` (i
 
 - macOS signing gate: `.dev/scripts/apple-signing.ts` is the one definition of the Apple secret names; the canonical desktop matrix drops macOS rows unless all six `APPLE_*` secrets exist, a partial set fails the release early naming the missing secrets, and when configured Tauri signs, notarises and staples, verified before upload. <!-- req:release-assets-0037 -->
 
-- Desktop bundle outputs are cleared before each Tauri build: the cargo cache restores the whole target directory, and a previous release's bundles must never sit beside this build's for the collect gate to judge. Collection also refuses two bundles mapping to one asset name, naming both. <!-- req:release-assets-0038 -->
+- Desktop bundle outputs are cleared before each Tauri build: the cargo cache restores the whole target directory, and a previous release's bundles must never sit beside this build's for the collect gate to judge. Collection also refuses two bundles mapping to one asset name, naming both. <!-- req:release-assets-0052 -->
 
-- Android builds use the runner image's preset `ANDROID_HOME`/`ANDROID_NDK_HOME` machine environment (mapped to Tauri's `NDK_HOME` in the step, missing SDK/NDK/JDK named); workflow `env:` never re-exports them, because the env context does not contain runner machine variables and the override empties them. <!-- req:release-assets-0039 -->
+- Android builds use the runner image's preset `ANDROID_HOME`/`ANDROID_NDK_HOME` machine environment (mapped to Tauri's `NDK_HOME` in the step, missing SDK/NDK/JDK named); workflow `env:` never re-exports them, because the env context does not contain runner machine variables and the override empties them. <!-- req:release-assets-0053 -->
 
-- The integrated Linux AppImage builds with linuxdeploy `NO_STRIP=true`: the server-bundle sidecars (Bun, embedded Postgres, dugite, sharp) are prebuilt binaries linuxdeploy must not strip. <!-- req:release-assets-0040 -->
+- The integrated Linux AppImage builds with linuxdeploy `NO_STRIP=true`: the server-bundle sidecars (Bun, embedded Postgres, dugite, sharp) are prebuilt binaries linuxdeploy must not strip. <!-- req:release-assets-0054 -->
 
-- Client asset collection considers only Tauri bundle outputs — files directly inside a bundle-type directory (`deb/`, `appimage/`, `nsis/`, `macos/`, …). Tauri's downloaded linuxdeploy tool (`appimage/tools/`) and the staged `Dockflow.AppDir/` contents are never bundle outputs and never collide with or substitute for one (issue #1953). <!-- req:release-assets-0041 -->
+- Client asset collection considers only Tauri bundle outputs — files directly inside a bundle-type directory (`deb/`, `appimage/`, `nsis/`, `macos/`, …). Tauri's downloaded linuxdeploy tool (`appimage/tools/`) and the staged `Dockflow.AppDir/` contents are never bundle outputs and never collide with or substitute for one (issue #1953). <!-- req:release-assets-0055 -->
 
-- A staged server tree (headless archive and integrated resource alike) ships only its own platform/arch native prebuilds: sidecar packages' foreign `prebuilds/` directories are pruned at packaging, so no android/darwin/win32/other-arch ELF reaches an archive or the integrated AppDir, where linuxdeploy would try to deploy its dependencies (issue #1953). <!-- req:release-assets-0042 -->
+- A staged server tree (headless archive and integrated resource alike) ships only its own platform/arch native prebuilds: sidecar packages' foreign `prebuilds/` directories are pruned at packaging, so no android/darwin/win32/other-arch ELF reaches an archive or the integrated AppDir, where linuxdeploy would try to deploy its dependencies (issue #1953). <!-- req:release-assets-0056 -->

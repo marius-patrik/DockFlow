@@ -10,7 +10,7 @@
  * clips) returns a named error so export stays honest instead of
  * silently dropping art. Coordinates come out in font units
  * (1000/em, y up, baseline at the viewBox bottom).
- * Contract: .agents/plans/vscode-format-extended.md §2
+ * Contract: .agents/requirements/vscode-format-extended.md §2
  */
 export interface GlyphPoint {
   x: number;

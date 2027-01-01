@@ -1,6 +1,6 @@
 /**
  * Music slice 28: formats & codecs engine
- * (.agents/plans/music-formats.md). Pure data + decisions: the format
+ * (.agents/requirements/music-formats.md). Pure data + decisions: the format
  * catalogue with playback routes, quality badges, transcode
  * profiles, adaptive-quality choice, CUE-sheet virtual tracks,
  * chapter normalisation, and channel-layout/downmix decisions.

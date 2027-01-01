@@ -2,7 +2,7 @@
  * Renamed setting keys: old name -> current name. Old names are read
  * aliases only (stored records, imported profiles, per-profile
  * snapshots); everything writes the current name. See
- * .agents/plans/settings-cleanup.md.
+ * .agents/requirements/settings-cleanup.md.
  *
  * Frozen at runtime, not just `Readonly` at type level: a stray
  * mutation would silently corrupt every later migration in the

@@ -8,7 +8,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * Music playback engine (slice 32, contract
- * .agents/plans/music-playback-engine.md): resolves the same gain/DSP
+ * .agents/requirements/music-playback-engine.md): resolves the same gain/DSP
  * spec the panel executes, for MCP/agent callers. Pure computation,
  * no media access.
  */

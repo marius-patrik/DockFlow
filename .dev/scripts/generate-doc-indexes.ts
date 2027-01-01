@@ -73,10 +73,22 @@ export function parseFrontmatter(text: string): {
   return { frontmatter, body: text.slice(end + 5) };
 }
 
+/**
+ * Requirements rows carry `<!-- req:<slug>-<number> -->` id carriers on
+ * their first line, H1 included. An index entry is a projection of the
+ * document, not the row itself: copying the carrier into the index
+ * duplicates the id (the generated block carries no req ids — see
+ * requirements-rows.ts), so strip carriers from every rendered field.
+ */
+export function stripReqIdCarriers(text: string): string {
+  return text.replace(/\s*<!-- req:[a-z0-9-]+ -->/g, '').trim();
+}
+
 export function parseDocEntry(file: string, text: string): DocEntry {
   const { frontmatter, body } = parseFrontmatter(text);
   const h1 = /^#\s+(.+)$/m.exec(body)?.[1]?.trim();
-  return { file, title: frontmatter.title || h1 || file.replace(/\.md$/, ''), frontmatter, body };
+  const title = stripReqIdCarriers(frontmatter.title || h1 || file.replace(/\.md$/, ''));
+  return { file, title, frontmatter, body };
 }
 
 /** Every indexable document in a directory, sorted by file name. */
@@ -120,7 +132,7 @@ export function firstParagraph(body: string): string {
     if (paragraph.length > 0 && /^[-*]\s+/.test(line)) break;
     paragraph.push(line.trim());
   }
-  return firstSentence(paragraph.join(' ').replace(/^[-*]\s+/, ''));
+  return stripReqIdCarriers(firstSentence(paragraph.join(' ').replace(/^[-*]\s+/, '')));
 }
 
 /**
@@ -138,7 +150,9 @@ export function renderGroupedIndex(entries: DocEntry[]): string {
   for (const [family, members] of [...families.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     lines.push(`### ${family} (${members.length})`, '');
     for (const entry of members) {
-      const status = entry.frontmatter.status ? ` — status: ${entry.frontmatter.status}` : '';
+      const status = entry.frontmatter.status
+        ? ` — status: ${stripReqIdCarriers(entry.frontmatter.status)}`
+        : '';
       lines.push(`- [${entry.file}](${entry.file}) — ${escapeLinkText(entry.title)}${status}`);
     }
     lines.push('');
@@ -168,7 +182,7 @@ export function renderDecisionsIndex(entries: DocEntry[]): string {
           break;
         }
       }
-      const status = firstSentence(statusLines.join(' ')).replace(/\.$/, '');
+      const status = stripReqIdCarriers(firstSentence(statusLines.join(' '))).replace(/\.$/, '');
       const amendments = [...entry.body.matchAll(/^## Amendment \((\d{4}-\d{2}-\d{2})\)/gm)].map(
         (match) => match[1] ?? '',
       );

@@ -1,6 +1,6 @@
 /**
  * Pure server audio-analysis logic for the Music panel (slice 11,
- * .agents/plans/music-app.md): loudness parsing (ffmpeg loudnorm JSON),
+ * .agents/requirements/music-app.md): loudness parsing (ffmpeg loudnorm JSON),
  * BPM detection (onset-envelope autocorrelation), musical key
  * detection (chromagram + Krumhansl profiles, Camelot notation),
  * energy/danceability/valence estimation, and silence/segment

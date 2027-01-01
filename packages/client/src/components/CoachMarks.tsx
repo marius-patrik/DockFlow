@@ -21,7 +21,7 @@ interface AnchorRect {
 }
 
 /**
- * First-use coach marks (UX phase 17, .agents/plans/ux-phase17.md):
+ * First-use coach marks (UX phase 17, .agents/requirements/ux-phase17.md):
  * one at a time over the omnibar, global toolbar, pinned placement
  * and context menus. Anchors are shell-element ids, so profiles
  * restyle/place them as data; a hidden element's mark waits unseen.

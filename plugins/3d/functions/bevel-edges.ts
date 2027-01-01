@@ -9,7 +9,7 @@ import { faceCentroid } from './face-centroid';
 import { faceNormal } from './face-normal';
 import type { BlenderMesh, Vec3 } from './scene-types';
 
-/** Bevel + loop cut (.agents/plans/blender-editor.md slice 4, parity §6).
+/** Bevel + loop cut (.agents/requirements/blender-editor.md slice 4, parity §6).
  * Pure operators over the editable mesh model, executed server-side via
  * blender.meshOperator so the panel and MCP agents share one path.
  *

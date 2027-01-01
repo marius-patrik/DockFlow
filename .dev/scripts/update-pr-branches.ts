@@ -4,7 +4,7 @@
  * based branches if no conflicts", "via bot push", "and formatting
  * should also bot push").
  *
- * Contract: .agents/plans/ci-up-to-date-branches.md
+ * Contract: .agents/requirements/ci-up-to-date-branches.md
  * Usage: bun .dev/scripts/update-pr-branches.ts --base dev|main|all [--pr N]
  *        [--force] [--dry-run]
  * Env: GITHUB_TOKEN, GITHUB_REPOSITORY (owner/repo).

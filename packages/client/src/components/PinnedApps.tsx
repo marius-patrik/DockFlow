@@ -3,7 +3,7 @@
  * - sidebar: the pinned-list shell element (shell-elements.tsx)
  * - activity-bar: VS Code-style vertical icon bar on either edge,
  *   independent of the main sidebar's side, as a section of the one
- *   shell sidebar (.agents/plans/one-shell-sidebar.md)
+ *   shell sidebar (.agents/requirements/one-shell-sidebar.md)
  * - activity-bar-top/bottom: horizontal activity bar; bottom +
  *   centred alignment + omnibar in the bar is the Windows taskbar
  *   look — general customisation, no taskbar component

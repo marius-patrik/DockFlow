@@ -124,7 +124,7 @@
   --leading-row: 1.25rem;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-display: var(--font-sans);
-  /* Icon scale: exactly three shared tokens (.agents/plans/icon-size-tokens.md).
+  /* Icon scale: exactly three shared tokens (.agents/requirements/icon-size-tokens.md).
      --icon-size is the base; small/large derive from it unless a profile
      or theme-editor override pins either token directly. */
   --icon-size: 1rem;

@@ -7,7 +7,7 @@ import { getAgentHost } from './agent-host/get-agent-host';
 
 /**
  * Executes MCP UI-intent commands queued by agents
- * (.agents/plans/mcp-app-api.md) through the same registries a click
+ * (.agents/requirements/mcp-app-api.md) through the same registries a click
  * uses: open panel, keybinding command, toolbar/context action.
  */
 export function McpUiCommandHost() {

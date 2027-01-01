@@ -1,5 +1,5 @@
 /**
- * Declarative language-server registry (.agents/plans/lsp.md). Entries are
+ * Declarative language-server registry (.agents/requirements/lsp.md). Entries are
  * data: adding a server is a registry row, never a new code path
  * through the host. Slice 3 ships the tier-1 breadth: command
  * candidates resolved workspace-local -> managed install -> bundled ->

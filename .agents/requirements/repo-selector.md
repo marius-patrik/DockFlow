@@ -15,9 +15,9 @@ Source Control, GitHub and new Terminal sessions operate on.
 
 | Id form | Meaning | Local root |
 | --- | --- | --- |
-| `local:<name>` | Workspace folder: Dockflow itself or a sibling folder in the projects directory | that folder |
-| `clone:<owner>/<repo>` | GitHub repo cloned by Dockflow | `data/repos/<owner>/<repo>` |
-| `github:<owner>/<repo>` | GitHub repo not cloned yet (selection offers clone / open in-app) | — |
+| `local:<name>` | Workspace folder: Dockflow itself or a sibling folder in the projects directory | that folder | <!-- req:repo-selector-0029 -->
+| `clone:<owner>/<repo>` | GitHub repo cloned by Dockflow | `data/repos/<owner>/<repo>` | <!-- req:repo-selector-0030 -->
+| `github:<owner>/<repo>` | GitHub repo not cloned yet (selection offers clone / open in-app) | — | <!-- req:repo-selector-0031 -->
 
 - Ids are validated server-side against an allowlist of roots (Dockflow <!-- req:repo-selector-0007 -->
   root, its parent projects directory, `data/repos/`); symlink-resolved

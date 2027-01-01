@@ -15,7 +15,7 @@ const MAX_OUTPUT = 4 * 1024 * 1024;
 /**
  * Run a command on the selected host: local spawn for Local, system
  * OpenSSH for remote. Same result shape either way — the one transport
- * every host-bound feature routes through (.agents/plans/ssh-hosts.md).
+ * every host-bound feature routes through (.agents/requirements/ssh-hosts.md).
  */
 export async function runOnHost(
   host: HostInfo,

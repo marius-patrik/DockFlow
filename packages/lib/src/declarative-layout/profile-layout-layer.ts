@@ -8,7 +8,7 @@ import { WHOLE_SHELL_SEED_KEYS } from './whole-shell-layout-document';
  * by node id over the parent layer, or an explicit tree inside
  * `settings['general.declarativeLayout']`. Structure lives in the
  * tree; `settings` carries the layer's non-structural values.
- * Contract: .agents/plans/declarative-layout.md
+ * Contract: .agents/requirements/declarative-layout.md
  */
 export interface ProfileLayoutLayer {
   label?: string | undefined;

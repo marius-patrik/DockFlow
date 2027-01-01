@@ -1,5 +1,5 @@
 /**
- * Manufacturing outputs (slice 3, .agents/plans/kicad-editor.md §9): Gerber
+ * Manufacturing outputs (slice 3, .agents/requirements/kicad-editor.md §9): Gerber
  * RS-274X with X2 file-function attributes, Excellon drill, pick-and-place,
  * grouped BOM, IPC-D-356 netlist, Gerber job file, and a preflight report.
  * Pure functions over the board/schematic models; the server exposes them

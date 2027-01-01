@@ -1,6 +1,6 @@
 /**
  * CAD slice 17 pure logic: accessibility (§18) + internationalisation
- * foundations (§19) — contract .agents/plans/cad-accessibility-i18n.md.
+ * foundations (§19) — contract .agents/requirements/cad-accessibility-i18n.md.
  * Prefs/alt-text normalisation, colour-independent state descriptors,
  * colour-vision-safe sequential colour maps, viewport contrast checks,
  * screen-reader announcements, the accessible browser/timeline tree

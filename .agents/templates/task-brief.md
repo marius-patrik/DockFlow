@@ -2,14 +2,14 @@
 
 Copy per dispatched agent task. A brief is complete when an agent with
 fresh context can execute and prove done without asking — or knows
-exactly when to stop and ask. See `.agents/plans/autonomy.md`.
+exactly when to stop and ask. See `.agents/requirements/autonomy.md`.
 
 ```markdown
 # Task: <one-line outcome>
 
 - Id / slot / branch: <id> / slot <n> / agent/slot-<n>-<slug>
 - Risk tier: <0|1|2|3> (bun .dev/scripts/risk-tier.ts)
-- Spec/plan: <.agents/plans/… or parity section + requirement ids>
+- Spec/plan: <.agents/requirements/… or parity section + requirement ids>
 - Depends on / blocked by: <ids, or none>
 - Stack: <independent (base dev) | stacked on agent/<parent> via
   dispatch --stack-on — PR bases on the parent, lands bottom-up

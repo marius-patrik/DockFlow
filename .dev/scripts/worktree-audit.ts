@@ -1,5 +1,5 @@
 /**
- * Worktree/branch lifetime audit (.agents/plans/autonomy.md item 14).
+ * Worktree/branch lifetime audit (.agents/requirements/autonomy.md item 14).
  *
  * Parallel dispatch leaves hundreds of worktrees and agent branches;
  * without an inventory, merged slices linger, stale slices rot

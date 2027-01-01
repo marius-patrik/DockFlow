@@ -31,4 +31,4 @@ Form follows function.
   upstream product's own customisation options ship as variants.
 - Non-default profile layers lazy-load; keep them out of the initial
   bundle (perf budget). New pack = register in `BUILTIN_PROFILES`
-  + theme-stack tests. Contract: `.agents/plans/data-folder.md`.
+  + theme-stack tests. Contract: `.agents/requirements/data-folder.md`.

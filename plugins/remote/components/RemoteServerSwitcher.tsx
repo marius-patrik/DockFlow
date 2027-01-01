@@ -61,7 +61,7 @@ import {
 import { getRemoteHost } from './remote-host/get-remote-host';
 
 /**
- * Remote server picker/login UI (.agents/plans/remote-server-login.md):
+ * Remote server picker/login UI (.agents/requirements/remote-server-login.md):
  * the client-side registry of Dockflow environments the user can log
  * in to, wherever each server runs — via that machine's system login
  * or an SSH key. Starts empty; no server is built in or hardcoded.

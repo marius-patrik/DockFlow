@@ -5,7 +5,7 @@ import { commitCountFromVersion } from './commit-count-from-version';
  * Single source for the app version shown in Settings, About, diagnostics
  * and the app-version shell element.
  *
- * Commit-count versioning (.agents/plans/commit-count-versioning.md):
+ * Commit-count versioning (.agents/requirements/commit-count-versioning.md):
  * version is `<major>.<minor>.<build>` with the build number equal
  * to the total git commit count, never resetting, e.g. build 7915 at
  * base `0.1.x` is `0.1.7915`. The client bundle gets the exact count injected at

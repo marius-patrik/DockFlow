@@ -194,7 +194,7 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
     // ('fill') instead of propagating into the form/validation.
   }
   // Settings are per profile: a legacy global record seeds the active
-  // profile's snapshot from its current values (.agents/plans/
+  // profile's snapshot from its current values (.agents/requirements/
   // settings-per-profile.md). Every load path passes through here.
   return migrateLegacyProfileSettings(merged);
 }

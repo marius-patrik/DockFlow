@@ -12,7 +12,7 @@ import { applyFilterRaw, type FilterId } from './image-filters';
  * destructive, smart (50% opacity, must attenuate), and masked (left-half
  * selection, right half must stay byte-identical) — plus a determinism
  * re-run and alpha preservation. Contract:
- * .agents/plans/image-filter-verification.md.
+ * .agents/requirements/image-filter-verification.md.
  */
 
 export { filterCatalogueSummary };

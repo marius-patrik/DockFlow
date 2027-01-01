@@ -1,7 +1,7 @@
 /**
  * Agent-closable verification harness for PLAN rows 88 + 90
  * (diagram cursors two-window verification; deep links installed-app
- * verification), runbook `.agents/plans/cursors-deeplinks-verification.md`.
+ * verification), runbook `.agents/requirements/cursors-deeplinks-verification.md`.
  *
  * What this proves without a live host, an installed app or a real
  * browser — through the real modules, never reimplementations:

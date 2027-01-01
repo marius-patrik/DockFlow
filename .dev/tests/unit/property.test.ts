@@ -1,5 +1,5 @@
 /**
- * Property tests (.agents/plans/autonomy.md): invariants over seeded-random
+ * Property tests (.agents/requirements/autonomy.md): invariants over seeded-random
  * inputs, no new dependency. Seed is fixed; a failure prints the case so
  * it replays deterministically. (fast-check adoption is a dependency
  * decision for the owner — see autonomy plan.)

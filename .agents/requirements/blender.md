@@ -77,7 +77,7 @@ controls.
 
 - PRD §5.18: [`../../PRD.md`](../PRD.md) <!-- req:blender-0030 -->
 - Requirements: [`blender.md`](blender.md) <!-- req:blender-0031 -->
-- Plan: [`../plans/blender-editor.md`](../plans/blender-editor.md) <!-- req:blender-0032 -->
+- Contract: [`blender-editor.md`](blender-editor.md) <!-- req:blender-0032 -->
   (slice plans alongside it: `blender-animation.md`,
   `blender-armature.md`, `blender-geometry-nodes.md`,
   `blender-grease-pencil.md`, `blender-particles.md`,
@@ -124,7 +124,7 @@ controls.
   operators and sculpt strokes; debounced/coalesced operator batches over
   websocket; streamed evaluated-geometry diffs for server-originated change
   (modifier re-evaluation, simulation frames, co-author edits). Full split,
-  interaction tiers and measured latency (no budget gate): `.agents/plans/blender-editor.md`.
+  interaction tiers and measured latency (no budget gate): `.agents/requirements/blender-editor.md`.
 - Corollaries: offline = queued operators replayed on reconnect (the client <!-- req:blender-0041 -->
   keeps a view model, the engine stays server-side); large scenes stream
   evaluated buffers per object/collection; render/simulation jobs run as

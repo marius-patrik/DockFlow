@@ -186,21 +186,6 @@ export function useWysiwygStyleActions({
       editor.off('update', onUpdate);
     };
   }, [editor]);
-  useEffect(() => {
-    const disposers = DOCUMENT_SHORTCUTS.map((shortcut) =>
-      registerCommand({
-        id: shortcut.id,
-        label: shortcut.labels.en,
-        category: 'Document',
-        defaultBinding: shortcut.binding,
-        webBinding: shortcut.webBinding,
-        allowInInput: true,
-      }),
-    );
-    return () => {
-      for (const dispose of disposers) dispose();
-    };
-  }, []);
   const runShortcut = useCallback(
     (slug: string) => {
       if (!editor) return;
@@ -262,6 +247,28 @@ export function useWysiwygStyleActions({
   );
   const runShortcutRef = useRef(runShortcut);
   runShortcutRef.current = runShortcut;
+  // Registry handlers for the whole catalogue (#1773): palette/omnibar
+  // runs dispatch through the same editor action switch as the capture
+  // keydown listener. The function gate keeps the global binding from
+  // firing outside the focused editor (where the capture listener owns
+  // the key and native rows keep browser/Tiptap behaviour at default).
+  useEffect(() => {
+    const disposers = DOCUMENT_SHORTCUTS.map((shortcut) =>
+      registerCommand({
+        id: shortcut.id,
+        label: shortcut.labels.en,
+        category: 'Document',
+        defaultBinding: shortcut.binding,
+        webBinding: shortcut.webBinding,
+        allowInInput: true,
+        when: () => editor?.isFocused ?? false,
+        handler: () => runShortcutRef.current(shortcut.slug),
+      }),
+    );
+    return () => {
+      for (const dispose of disposers) dispose();
+    };
+  }, [editor]);
   useEffect(() => {
     if (!editor) return;
     const dom = editor.view.dom;

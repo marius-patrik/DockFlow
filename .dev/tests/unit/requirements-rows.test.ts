@@ -81,6 +81,44 @@ describe('requirements row schema (issue #1814)', () => {
     expect(parsed.classifiedLines).toBe(parsed.nonBlankLines);
   });
 
+  test('table body lines are enumerable table rows with stable ids and state', () => {
+    const parsed = parseRequirementsFile(
+      FILE,
+      [
+        '# Demo <!-- req:demo-0001 -->',
+        '',
+        '<!-- req:demo-0002 -->',
+        '',
+        '| Entry | Status |',
+        '| --- | --- |',
+        '| `alpha` | linked | <!-- req:demo-0003 -->',
+        '| `beta` | unmapped | <!-- req:demo-0004 -->',
+        '',
+      ].join('\n'),
+    );
+    expect(parsed.diagnostics).toEqual([]);
+    expect(validateRequirements([parsed])).toEqual([]);
+    expect(parsed.rows.map((r) => [r.id, r.kind, r.state, r.line])).toEqual([
+      ['demo-0001', 'heading', 'none', 1],
+      ['demo-0002', 'table', 'none', 5],
+      ['demo-0003', 'table-row', 'none', 7],
+      ['demo-0004', 'table-row', 'none', 8],
+    ]);
+    expect(parsed.rows[2]?.section).toBe('demo-0001');
+    expect(parsed.rows[2]?.text).toBe('| `alpha` | linked |');
+    expect(parsed.classifiedLines).toBe(parsed.nonBlankLines);
+    // A table row without an id is a named missing-id, and --assign
+    // allocates inline at the end of its line, idempotently.
+    const bare = '# Demo <!-- req:demo-0001 -->\n\n| A |\n| --- |\n| `x` |\n';
+    expect(codes(bare)).toEqual(['missing-id', 'missing-id']);
+    const { changed, assigned } = assignMissingIds(new Map([[FILE, bare]]));
+    const migrated = changed.get(FILE) ?? '';
+    expect(assigned).toBe(2);
+    expect(migrated).toContain('| `x` | <!-- req:demo-0003 -->');
+    expect(validateRequirements([parseRequirementsFile(FILE, migrated)])).toEqual([]);
+    expect(assignMissingIds(new Map([[FILE, migrated]])).assigned).toBe(0);
+  });
+
   test('link bullets are bullets, not malformed checkboxes', () => {
     const parsed = parseRequirementsFile(
       FILE,

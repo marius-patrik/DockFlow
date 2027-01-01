@@ -26,7 +26,7 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * Surface modelling depth procedures (Fusion parity §5, slice 32;
- * contract .agents/plans/cad-surface-depth.md): catalogue, feature
+ * contract .agents/requirements/cad-surface-depth.md): catalogue, feature
  * resolution, continuity/zebra/project/wrap/silhouette analysis,
  * surface-body browser. Auto-MCP (dockflow_cad_surface_*).
  */

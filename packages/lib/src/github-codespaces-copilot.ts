@@ -1,6 +1,6 @@
 /**
  * Pure engine for GitHub Codespaces + Copilot settings (Repository slice
- * 26, .agents/plans/github-codespaces-copilot.md): state/machine labels,
+ * 26, .agents/requirements/github-codespaces-copilot.md): state/machine labels,
  * start/stop eligibility, create-input validation, secret-name rules and
  * Copilot plan/policy/seat summaries. Shared by the panel and the server
  * procedures so both validate identically.

@@ -40,7 +40,7 @@ import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 /**
- * Empty main area (UX phase 12, .agents/plans/ux-phase12.md): an empty
+ * Empty main area (UX phase 12, .agents/requirements/ux-phase12.md): an empty
  * grid group stays (lib/layout ensureMainGroup) and paints the card;
  * its header paints only while appearance.tabBarVisibility keeps it
  * (Windows/macOS profiles hide the empty tab bar), so this is the

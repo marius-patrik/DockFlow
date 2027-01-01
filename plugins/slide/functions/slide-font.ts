@@ -5,7 +5,7 @@ import type { SlideDeck, SlideShape, SlideTheme } from './slide-model';
 
 /** Shared slide type scale (pt): every default/placeholder text size in
  * the slide domain comes from here, never a bare literal at the call
- * site (styling ratchet, .agents/plans/styling-ratchet-gate.md). */
+ * site (styling ratchet, .agents/requirements/styling-ratchet-gate.md). */
 export const SLIDE_FONT_SIZE = {
   footnote: 12,
   caption: 14,

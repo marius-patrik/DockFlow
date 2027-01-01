@@ -80,3 +80,42 @@ Pure engine `packages/client/src/lib/music-privacy.ts`: <!-- req:music-privacy-0
   index/search — stated in the Privacy view.
 - CC licence display covers sources that declare one; a track with <!-- req:music-privacy-0026 -->
   no declared licence shows its source attribution only.
+
+## Preserved contract detail (former plan: music-privacy.md; disposition: preserved) <!-- req:music-privacy-0027 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:music-privacy-0028 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for `.agents/requirements/music.md` § Privacy, safety & legal. <!-- req:music-privacy-0029 -->
+No new dependencies. Everything below is general mechanism, no
+profile special cases; every new procedure auto-projects as MCP.
+
+### Pure engine `plugins/music/functions/music-privacy.ts` <!-- req:music-privacy-0030 -->
+
+  outright, double-extension (`song.mp3.exe`, `song.exe.mp3`) refused, <!-- req:music-privacy-0031 -->
+  extension/header mismatch refused. Returns `{ ok, format }` or
+  `{ ok: false, reason }`. Uploads are only ever probed/decoded by
+  ffprobe/ffmpeg, never executed.
+
+- `buildMusicDataExport(rows)` — versioned JSON export shape: <!-- req:music-privacy-0032 -->
+  tracks (incl. favourites), playlists, queue, history, stations,
+
+  Server file locations and other accounts' data never included.
+
+### Server `packages/server/src/music-privacy.ts` <!-- req:music-privacy-0033 -->
+
+- `music.exportMyData` — full per-account JSON export (above shape). <!-- req:music-privacy-0034 -->
+
+  before staging; refusal is a plain `BAD_REQUEST` with the reason.
+
+- Catalogue `fetchJson` goes through per-provider token bucket + <!-- req:music-privacy-0035 -->
+
+- Panel: new **Privacy** sidebar section (customisable like the <!-- req:music-privacy-0036 -->
+  rest) — protections, licences/attribution, rate limits, export
+  download, delete-my-data with typed confirmation, private-mode
+  state. EN/CS/SK strings.
+
+  per item behind the rights attestation (existing), no bundled
+  piracy index/search (existing) — stated in the Privacy view.

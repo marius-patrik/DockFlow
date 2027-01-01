@@ -11,7 +11,7 @@ export const databaseQueryProcedure = {
     .input(base.extend({ sql: z.string().min(1).max(100_000), readOnly: z.boolean() }))
     .mutation(async ({ ctx, input }) => {
       // Write SQL is host access; read-only SQL stays open to every
-      // signed-in account (.agents/plans/host-access.md).
+      // signed-in account (.agents/requirements/host-access.md).
       if (!input.readOnly) await requireHostAccess(ctx.session.user.id);
       const driver = await resolveDatabaseDriver(ctx.session.user.id, input.connectionId);
       // Built-in connection + internal tables not revealed: raw SQL runs

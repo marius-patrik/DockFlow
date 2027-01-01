@@ -24,7 +24,7 @@ import type { LayoutDocument } from './types';
  * no (or two) window areas, or duplicated region containers all
  * fall back to the derived whole-shell tree — the app can never
  * compose itself into a blank screen.
- * Contract: .agents/plans/declarative-layout.md
+ * Contract: .agents/requirements/declarative-layout.md
  */
 export type DeclarativeShellMode = 'auto' | 'tree' | 'legacy';
 

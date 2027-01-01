@@ -36,7 +36,7 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * Bodies & components procedures (Fusion parity §4; contract
- * .agents/plans/cad-bodies.md): body records/material,
+ * .agents/requirements/cad-bodies.md): body records/material,
  * body↔component conversion, active component, grounding, rigid
  * groups, independent origins, per-body properties, plus motion
  * study keyframes/playback (§8). Auto-MCP (dockflow_cad_bodies_*).

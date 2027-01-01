@@ -97,3 +97,16 @@ Ribbon keytips: `keytipsFor(labels)` assigns each ribbon tab/command a
 unique keytip sequence; Alt in the editor toggles the keytip overlay
 state consumed by the toolbar, F6 cycles panes, Ctrl+F1 collapses the
 ribbon (toolbar visibility setting).
+
+## Command registry dispatch <!-- req:document-keyboard-shortcuts-0021 -->
+
+Every catalogue command registers in the central keybinding registry <!-- req:document-keyboard-shortcuts-0022 -->
+with a handler while the WYSIWYG editor is mounted, so palette and
+omnibar runs dispatch through the same editor action switch as the
+capture-phase keydown listener (128 switch cases plus the three
+line-spacing slugs). The registry binding is gated on the editor being
+focused, so the global listener never steals the key from another
+panel or input; inside the editor, native rows keep browser/Tiptap
+behaviour at their Word default binding and dispatch through the
+catalogue only when rebound. The commands inventory Handler column
+states this per command.

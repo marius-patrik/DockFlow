@@ -63,7 +63,7 @@ PR screenshots of the live client.
 ## Links <!-- req:browser-0021 -->
 
 - [PRD §5.9](../PRD.md) <!-- req:browser-0022 -->
-- Plans: [browser/keychain trust boundary](browser-keychain-trust-boundary.md), <!-- req:browser-0023 -->
+- Contracts: [browser/keychain trust boundary](browser-keychain-trust-boundary.md), <!-- req:browser-0023 -->
   [streaming caps](../requirements/streaming-caps.md)
 - Decisions: [0014 Scramjet browser, deferred extension](../decisions/0014-scramjet-browser-deferred-extension.md), <!-- req:browser-0024 -->
   [0015 keychain crypto and virtual authenticator](../decisions/0015-keychain-client-crypto-virtual-authenticator.md),

@@ -1,6 +1,6 @@
 /**
  * `workbench.treeExpandMode` resolved with the stock fallback
- * (.agents/plans/vscode-workbench-chrome.md): folders expand on single
+ * (.agents/requirements/vscode-workbench-chrome.md): folders expand on single
  * click (today) or only on double click / twistie click. Junk/missing
  * values resolve to `singleClick`.
  */

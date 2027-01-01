@@ -10,7 +10,7 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * Hole + thread procedures (Fusion parity §4, slice 28; contract
- * .agents/plans/cad-hole-thread.md): thread catalogue, spec resolution
+ * .agents/requirements/cad-hole-thread.md): thread catalogue, spec resolution
  * and hole planning. Auto-MCP (dockflow_cad_holeThread_*).
  */
 

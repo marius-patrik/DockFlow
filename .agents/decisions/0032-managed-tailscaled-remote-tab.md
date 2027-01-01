@@ -16,7 +16,7 @@ Alternatives: Go tsnet sidecar (clean embedding, but a bespoke Go
 binary + toolchain to ship/supervise; contract stays engine-agnostic
 so it can replace the engine later), system-tailscale-only (no
 per-account identity or login management), JS FFI over experimental
-libtailscale (immature). Full comparison: .agents/plans/remote-tailscale.md.
+libtailscale (immature). Full comparison: .agents/requirements/remote-tailscale.md.
 
 Consequences: no root/TUN needed anywhere Dockflow runs; node state
 under `data/tailscale/<userId>/` is credential-grade; host-wide

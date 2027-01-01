@@ -24,7 +24,7 @@ import { PayloadTooLargeError } from './read-body-with-cap';
 import { resolveWorkspacePath } from './resolve-workspace-path';
 
 /**
- * Video slice 5 (.agents/plans/video-player.md §9.5): network breadth.
+ * Video slice 5 (.agents/requirements/video-player.md §9.5): network breadth.
  * HLS/DASH/progressive HTTP play direct in Shaka; everything the browser
  * cannot speak (RTSP cameras, RTMP, SRT, RTP/UDP, FTP, WebDAV, radio
  * mounts) relays through a server ffmpeg into a live HLS playlist —

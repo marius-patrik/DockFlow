@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { Context } from '../procedure';
 
-/** Contract: .agents/plans/mcp-app-api.md. */
+/** Contract: .agents/requirements/mcp-app-api.md. */
 
 export type McpToolClass = 'read' | 'write' | 'gated';
 

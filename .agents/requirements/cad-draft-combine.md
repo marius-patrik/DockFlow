@@ -69,3 +69,34 @@ move (translate/rotate/copy) are the base this depth completes.
 Draft & modify section: draft angle/pull axis/parting/split, <!-- req:cad-draft-combine-0022 -->
 combine operation/tool/keep-tool, move point-to-point, align
 axis/face/target; readouts from the shared engine. EN/CS/SK.
+
+## Preserved contract detail (former plan: cad-draft-combine.md; disposition: preserved) <!-- req:cad-draft-combine-0023 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:cad-draft-combine-0024 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### CAD draft / combine / move / align depth (parity §4, slice 31) <!-- req:cad-draft-combine-0025 -->
+
+Contract for the Fusion 360 §4 dress-up/modify remainder. No new <!-- req:cad-draft-combine-0026 -->
+dependencies; OCCT kernel (`packages/server/src/cad/kernel.py`) stays geometry
+authority, `packages/client/src/lib/cad/modify.ts` is the pure catalogue/resolution
+
+move (translate/rotate/copy) already landed; this slice completes <!-- req:cad-draft-combine-0027 -->
+the section boxes below.
+
+### Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid) <!-- req:cad-draft-combine-0028 -->
+
+### Engine (`packages/client/src/lib/cad/modify.ts`) <!-- req:cad-draft-combine-0029 -->
+
+### Parity flips (§4) <!-- req:cad-draft-combine-0030 -->
+
+Draft about plane/edge + parting line, split-face draft, combine <!-- req:cad-draft-combine-0031 -->
+join/cut/intersect + keep-tool, move/copy point-to-point, align
+face-to-plane/axis. Honest partials: draft faces are the planar
+side-face set (click-picked faces pending), parting edge is the
+parting plane (edge-picked neutral pending), combine tool is a
+primitive body (named second body pending multi-body), align is
+bbox face/centre (click-picked face pairs pending), free-drag
+triad pending.
