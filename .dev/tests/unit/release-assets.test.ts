@@ -10,7 +10,7 @@ import {
 } from '../../scripts/apple-signing';
 import { assertArchiveComplete } from '../../scripts/assert-archive-complete';
 import { buildReleaseNotes } from '../../scripts/build-release-notes';
-import { clientAssetName } from '../../scripts/collect-client-assets';
+import { clientAssetName, planClientAssets } from '../../scripts/collect-client-assets';
 import { collectSidecarClosure } from '../../scripts/collect-sidecar-closure';
 import { formatBytes } from '../../scripts/format-bytes';
 import { formatChecksumLine } from '../../scripts/format-checksum-line';
@@ -182,6 +182,37 @@ describe('client asset names', () => {
     expect(clientAssetName('Dockflow-0.0.2348-1.x86_64.rpm', prefix)).toBe(`${prefix}.rpm`);
     expect(clientAssetName('Dockflow_0.0.2348_aarch64.dmg', prefix)).toBe(`${prefix}.dmg`);
     expect(clientAssetName('Dockflow.app.tar.gz.sig', prefix)).toBe(`${prefix}.app.tar.gz.sig`);
+  });
+
+  test('collection plan refuses stale-version and duplicate bundles by name', () => {
+    // Run 53120815176: the restored target cache held a stale
+    // 0.1.0 MSI beside the fresh 0.1.8328 one; the stamp was
+    // correct and collection must refuse, never pick one silently.
+    const prefix = 'dockflow-brainless-v0.1.8328-dev-windows-x64';
+    expect(
+      planClientAssets(
+        [
+          'bundle/nsis/Dockflow_0.1.8328_x64-setup.exe',
+          'bundle/msi/Dockflow_0.1.8328_x64_en-US.msi',
+        ],
+        prefix,
+        '0.1.8328',
+      ).map((planned) => planned.assetName),
+    ).toEqual([`${prefix}-setup.exe`, `${prefix}.msi`]);
+    expect(() =>
+      planClientAssets(
+        ['bundle/msi/Dockflow_0.1.0_x64_en-US.msi', 'bundle/msi/Dockflow_0.1.8328_x64_en-US.msi'],
+        prefix,
+        '0.1.8328',
+      ),
+    ).toThrow('Dockflow_0.1.0_x64_en-US.msi carries version 0.1.0');
+    expect(() =>
+      planClientAssets(
+        ['a/Dockflow_0.1.8328_x64_en-US.msi', 'b/Dockflow_0.1.8328_x64_en-US.msi'],
+        prefix,
+        '0.1.8328',
+      ),
+    ).toThrow(`both map to asset ${prefix}.msi`);
   });
 });
 
