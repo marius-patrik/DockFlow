@@ -1,5 +1,5 @@
 #!/bin/sh
-# Worktree-by-default (.agents/plans/autonomy.md phase 2): direct commits
+# Worktree-by-default (.agents/requirements/autonomy.md phase 2): direct commits
 # on main are blocked; implementation happens in agent slot worktrees
 # and integrates via .dev/scripts/merge-queue.ts (merge commits do not run
 # pre-commit). Integration/human escape is explicit:

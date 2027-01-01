@@ -6,7 +6,7 @@ import { VSCODE_TO_DOCKFLOW_KEYS } from './vscode-settings-key-map';
 
 /**
  * VS Code `settings.json` → Dockflow settings patch (UX §1 import,
- * contracts .agents/plans/import-migrate.md and
+ * contracts .agents/requirements/import-migrate.md and
  * vscode-format-extended.md §3). Pure: the caller previews
  * `mapped`/`skipped`, applies `patch`, and undoes by restoring
  * the prior values of the patch keys. Keys Dockflow cannot apply

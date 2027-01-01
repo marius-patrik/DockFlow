@@ -230,7 +230,7 @@ async function musicBrainzJson(url: string): Promise<unknown> {
   return JSON.parse(Buffer.from(result.body).toString('utf8')) as unknown;
 }
 
-/** Metadata & artwork depth (slice 29, .agents/plans/music-metadata-depth.md). */
+/** Metadata & artwork depth (slice 29, .agents/requirements/music-metadata-depth.md). */
 export const musicMetadataDepthProcedures = {
   trackMetadataDetail: protectedProcedure
     .input(z.object({ id: z.number().int() }))

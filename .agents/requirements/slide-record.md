@@ -53,3 +53,24 @@ Status: implemented. This file is the module contract code links to; parity stat
 ## Verification <!-- req:slide-record-0019 -->
 
 Unit tests `.dev/tests/unit/slide-record.test.ts`; smoke checks in `.dev/scripts/slide-smoke.ts`. <!-- req:slide-record-0020 -->
+
+## Preserved contract detail (former plan: slide-record.md; disposition: preserved) <!-- req:slide-record-0021 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:slide-record-0022 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### Slide slice 19 contract — Record (§9) <!-- req:slide-record-0023 -->
+
+Stacked on slice 18 (`agent/slide-parity-slice18`). No new dependencies, <!-- req:slide-record-0024 -->
+no profile special cases. Old decks parse unchanged (all fields defaulted).
+
+- WMV encode: browsers cannot encode WMV; format recorded in plan, <!-- req:slide-record-0025 -->
+  export falls back to mp4/webm the browser supports.
+- Publish to Stream/SharePoint/OneDrive: no Microsoft account <!-- req:slide-record-0026 -->
+  integration; target recorded only.
+- Captions: browser speech recognition where available; no server <!-- req:slide-record-0027 -->
+  transcription model.
+- PPTX narration media part embedding (§23 round-trip) not in slice; <!-- req:slide-record-0028 -->
+  narration persists in the Dockflow deck.

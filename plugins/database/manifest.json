@@ -1,0 +1,10 @@
+{
+  "id": "database",
+  "title": "Database",
+  "version": "0.1.0",
+  "clientEntry": null,
+  "serverEntry": "functions/plugin-entry.ts",
+  "inject": [],
+  "provides": [],
+  "permissions": []
+}

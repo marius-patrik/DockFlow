@@ -1,5 +1,5 @@
 /**
- * Golden eval runner (.agents/plans/autonomy.md item 6): scripted scoring
+ * Golden eval runner (.agents/requirements/autonomy.md item 6): scripted scoring
  * of .agents/requirements/golden-tasks.md. The runner does not dispatch agents —
  * attempts are run per the protocol in golden-tasks.md (fresh context,
  * task brief, scorer != implementer) and recorded as a results JSON;

@@ -1,5 +1,5 @@
 /**
- * Music catalogue depth (slice 35, .agents/plans/music-catalogue-depth.md):
+ * Music catalogue depth (slice 35, .agents/requirements/music-catalogue-depth.md):
  * Discogs result parsing, MusicBrainz artist/discography and release
  * tracklist models, wishlist dedupe/matching, catalogue hit actions
  * and provider status. Pure and junk-tolerant so panel, server

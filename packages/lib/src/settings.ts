@@ -121,7 +121,7 @@ import { resolveWorkbenchOptions } from './workbench-options/resolve-workbench-o
  * (`user_settings` table via the `settings` tRPC router). Settings are
  * scoped per profile: the record holds the active profile's live values
  * plus every profile's snapshot inside `appearance.profileState`
- * (.agents/plans/settings-per-profile.md).
+ * (.agents/requirements/settings-per-profile.md).
  */
 
 // --- reactive current values -------------------------------------------------

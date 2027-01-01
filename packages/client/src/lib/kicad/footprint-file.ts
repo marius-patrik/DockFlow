@@ -1,6 +1,6 @@
 /**
  * KiCad `.kicad_mod` footprint + `.pretty` library file format (slices 8/13,
- * .agents/plans/kicad-editor.md §4): pads with margins/clearance/zone
+ * .agents/requirements/kicad-editor.md §4): pads with margins/clearance/zone
  * connection/custom primitives, graphics, and 3D model assignments with
  * offset/scale/rotate. Unknown s-expression nodes are preserved verbatim.
  * Re-exported from library-files for existing importers.

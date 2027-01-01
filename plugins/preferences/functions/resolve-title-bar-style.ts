@@ -1,11 +1,11 @@
 /**
  * `window.titleBarStyle` resolved with the stock fallback
- * (.agents/plans/vscode-workbench-chrome-2.md,
- * .agents/plans/vscode-settings-batch2.md): `custom` renders the
+ * (.agents/requirements/vscode-workbench-chrome-2.md,
+ * .agents/requirements/vscode-settings-batch2.md): `custom` renders the
  * Dockflow title bar, `native` hides it so the OS / browser chrome
  * is the title bar. Composes with `window.customTitleBarVisibility`
  * — either one hiding wins. Junk/missing values resolve to `custom`.
- * .agents/plans/vscode-settings-batch2.md): `custom` renders/shows
+ * .agents/requirements/vscode-settings-batch2.md): `custom` renders/shows
  * Dockflow's title bar chrome, `native` hides it (the window frame /
  * OS / browser chrome is the title bar). Composes with
  * `window.customTitleBarVisibility` — either one hiding wins.

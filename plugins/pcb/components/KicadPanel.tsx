@@ -9,7 +9,7 @@ import { type KicadPanelState, useKicadPanelState } from './use-kicad-panel-stat
 import { useKicadSchematicCanvas } from './use-kicad-schematic-canvas';
 
 /**
- * KiCad panel slice 1 (.agents/plans/kicad-editor.md §9.1-2): schematic
+ * KiCad panel slice 1 (.agents/requirements/kicad-editor.md §9.1-2): schematic
  * editor over the native .kicad_sch model — symbol library sidebar,
  * placement, orthogonal wiring, labels, ERC/netlist status, import and
  * export of real KiCad files. Tools live in the global toolbar.

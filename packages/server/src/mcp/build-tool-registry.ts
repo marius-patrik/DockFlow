@@ -8,7 +8,7 @@ import type { McpToolDefinition } from './types';
 
 /**
  * Project the whole tRPC app router into MCP tools by introspection
- * (.agents/plans/mcp-app-api.md): a new procedure becomes a tool the
+ * (.agents/requirements/mcp-app-api.md): a new procedure becomes a tool the
  * moment it lands. The mcp.* router is transport plumbing for this
  * feature and is the one exclusion.
  */

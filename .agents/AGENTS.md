@@ -4,10 +4,11 @@
 updates it in the same change when a rule, convention or gotcha changes,
 replacing stale lines so it stays short, accurate and positive-only.
 Product = `.agents/PRD.md`; orchestration/work list = `.agents/PLAN.md`;
-the maintainer's verbatim asks = `.agents/requests/`; detailed plans =
-`.agents/plans/`; task brief template = `.agents/templates/`; skills =
+the maintainer's verbatim asks = `.agents/requests/`; live plans =
+owning GitHub issues (full plan, acceptance, progress); contracts =
+`.agents/requirements/`; task brief template = `.agents/templates/`; skills =
 `.agents/skills/`; agent definitions = `.agents/agents/`; decisions,
-plans, requests and requirements live directly under `.agents/`, and
+requests and requirements live directly under `.agents/`, and
 area notes live in `.agents/notes/`
 (e.g. `.agents/notes/resourcepacks.md`) --- never as an `AGENTS.md`
 inside a data/resource-pack folder. Secrets/personal data stay out.
@@ -94,26 +95,27 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
 - **No profile or person special cases** (hard rule; app is for anyone, no hardcoded assistant/owner identity — per-install config e.g. `DOCKFLOW_ASSISTANT_NAME`): everything
   goes through the customisation system; no profile gets special-case
   components or `if (profile === …)` branches. If a profile look (e.g.
-  VS Code exact match, `.agents/plans/vscode-profile.md`) needs something,
+  VS Code exact match, `.agents/requirements/vscode-profile.md`) needs something,
   add a general customisation option usable by all profiles.
 - **Plan first, proper contracts**: before building a
-  feature/system, write the plan + contract in `.agents/plans/` (types,
-  APIs, JSON schemas, hook interfaces, persistence, migration); build
-  against it. Implemented behaviour is requirements: every implemented
-  panel and system has current requirements in `.agents/requirements/`
-  (index `.agents/requirements/README.md`, coverage gate-tested against
-  the panel registry), updated in the same change when reality changes,
-  linking the detailed future plans in `.agents/plans/`. Every block in
+  feature/system, write the full plan, acceptance and progress in the
+  owning GitHub issue (one task per issue) and the contract in
+  `.agents/requirements/` (types, APIs, JSON schemas, hook interfaces,
+  persistence, migration); build against both. Implemented behaviour is
+  requirements: every implemented panel and system has current
+  requirements in `.agents/requirements/` (index
+  `.agents/requirements/README.md`, coverage gate-tested against the
+  panel registry), updated in the same change when reality changes.
+  Every block in
   a requirements file is an enumerable row with a stable `req:` id
   under the one canonical schema in `.dev/scripts/requirements-rows.ts`
   (generated `.agents/requirements/index.json`, gate `--check`); new
-  rows get ids from its `--assign`, never by hand-renumbering. There is no
-  contracts directory: a contract is either a plan (future) or
-  requirements (implemented). Architecture decisions live in
+  rows get ids from its `--assign`, never by hand-renumbering. There is
+  no plans or contracts directory. Architecture decisions live in
   `.agents/decisions/`.
 
 - **Docs positive-only and always current**: PLAN, PRD, AGENTS, README,
-  notes and plans state what the system is and does, with current facts
+  notes and requirements state what the system is and does, with current facts
   and next actions. Past info that is useless now is removed, not kept:
   no changelogs, maintenance logs, dated one-off audit/review reports,
   raw evidence dumps or superseded sections in artefacts --- git history
@@ -301,7 +303,7 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
 - Apps may have their own sidebars, consistent with the main sidebar.
 
 - Everything persists localStorage + Postgres per account ("data
-  everywhere"); DB contract `.agents/plans/database-design.md`
+  everywhere"); DB contract `.agents/requirements/database-design.md`
   (owner-scoped + FK-indexed tables enforced by
   `.dev/scripts/db-audit.ts`, UUIDv7 for new user-visible tables via
   `uuidv7PrimaryKey()` (`packages/client/src/db/uuidv7.ts`; legacy
@@ -446,8 +448,7 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
 
 - Parity: Sheet/Slide/Document (Office), Database, KiCad PCB, Blender
   3D, Fusion 360 CAD --- implemented requirements and checklists in
-  `.agents/requirements/`, detailed future slice plans in
-  `.agents/plans/` (`kicad-editor`, `blender-editor`,
+  `.agents/requirements/` (`kicad-editor`, `blender-editor`,
   `fusion360-editor`), inventories in
   `.agents/requirements/parity-status.md` (editor parity checklist work
   lives in PLAN BACKLOG; everything else is TODO). Parity means every
@@ -464,7 +465,7 @@ server spawns lives under `packages/server/src/` (`.dev/AGENTS.md`).
 
 - Dockflow-owned repo config/data is YAML (profile layers ship
   `context-menu.yaml`/`keybindings.yaml`); tool-mandated JSON stays
-  (`.agents/plans/yaml-swap.md`).
+  (`.agents/requirements/yaml-swap.md`).
 
 ## Performance (lag/input latency first, load second)
 
@@ -791,7 +792,7 @@ binding cores that stay here:
 
 ## Autonomy & gates
 
-Plan: `.agents/plans/autonomy.md`. Bottleneck is
+Requirements: `.agents/requirements/autonomy.md`. Bottleneck is
 verification/integration: deterministic gates first, LLM review second,
 human only for irreversible risk.
 

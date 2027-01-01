@@ -85,3 +85,55 @@ collaborator's own tracks are matched by title/artist when present
 in the owner's library, otherwise reported unmatched. Multi-select
 move is button/keyboard driven; drag reorder is the playlist view's
 existing path.
+
+## Preserved contract detail (former plan: music-playlist-depth.md; disposition: preserved) <!-- req:music-playlist-depth-0033 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:music-playlist-depth-0034 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for closing Playlists boxes in `.agents/requirements/music.md`. <!-- req:music-playlist-depth-0035 -->
+
+`music_playlists` gains `details jsonb` (db:push on merge), junk-repaired <!-- req:music-playlist-depth-0036 -->
+by `normalizePlaylistDetails` in `plugins/music/functions/music-playlist-depth.ts`:
+
+- `history` — version snapshots `{at, action, actorId, trackIds, name}` <!-- req:music-playlist-depth-0037 -->
+  capped at 50, newest last; every depth mutation records one
+
+### Engine (`plugins/music/functions/music-playlist-depth.ts`, pure) <!-- req:music-playlist-depth-0038 -->
+
+- `playlistPage(playlist, tracks)` — custom cover or up-to-4 collage, <!-- req:music-playlist-depth-0039 -->
+  description, stats (count/duration/size/lossless/artists/albums/
+  genres/decades), collaborators, visibility, pinned
+
+- `playlistAccess(details, ownerId, userId)` — owner/editor/viewer/none <!-- req:music-playlist-depth-0040 -->
+
+### Server (`packages/server/src/music-playlist-depth.ts`, auto-MCP) <!-- req:music-playlist-depth-0041 -->
+
+Owner procedures: `playlistPage`, `playlistFolders`, <!-- req:music-playlist-depth-0042 -->
+`updatePlaylistDetails` (description/cover/folder/pinned/visibility),
+`addToPlaylistSelection` (tracks/album/artist), `removePlaylistPositions`,
+`movePlaylistPositions`, `sortPlaylist` (returns undo snapshot),
+`undoPlaylistSort`, `enhancePlaylist`, `playlistRadio`,
+`trashPlaylist`, `restorePlaylist`, `purgePlaylist`, `trashedPlaylists`,
+`playlistHistory`, `restorePlaylistVersion`,
+`setPlaylistCollaborators`. Collaborator editor access:
+`collaborativePlaylists` lists playlists shared with the caller;
+editor collaborators may add/remove tracks through the same
+position/selection procedures, every change in activity + history.
+Delete becomes trash (existing `deletePlaylist` soft-deletes).
+
+New **Playlist pages** section in Music sidebar: folder tree with <!-- req:music-playlist-depth-0043 -->
+pinned first, playlist page (collage/custom cover, description edit,
+stats, collaborators, visibility, pin, folder), in-playlist filter,
+multi-select remove/move, sort with undo, enhance suggestions
+accept/reject, playlist radio play, trash with restore/purge,
+version history with diff + restore. EN/CS/SK.
+
+- Sharing link stays the slice-17 share system; visibility flag here <!-- req:music-playlist-depth-0044 -->
+  governs listing, link creation remains in Share & social.
+
+  in the owner's library, otherwise reported unmatched.
+- Drag reorder already exists in the playlist view; multi-select <!-- req:music-playlist-depth-0045 -->
+  move is button/keyboard driven here.

@@ -1,5 +1,5 @@
 /**
- * Invite signup grants (.agents/plans/anyone-ssh-and-invites.md,
+ * Invite signup grants (.agents/requirements/anyone-ssh-and-invites.md,
  * PLAN row 61): host login is the gate, and a valid workspace invite
  * link also admits registration. The client presents the invite
  * token + the email it will register with (`workspaces.

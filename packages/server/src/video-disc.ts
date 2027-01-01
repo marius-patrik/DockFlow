@@ -1,5 +1,5 @@
 /**
- * Video slice 6 (.agents/plans/video-player.md §9.6): disc + capture.
+ * Video slice 6 (.agents/requirements/video-player.md §9.6): disc + capture.
  * Discs are inspected server-side (folder structures and ISO9660/Joliet
  * images parsed directly — no mounting, no root), titles extract to
  * one playable file via stream copy, audio-CD CUE images split to FLAC

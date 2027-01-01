@@ -1,5 +1,5 @@
 /**
- * Music lyrics depth (slice 40, .agents/plans/music-lyrics-depth.md).
+ * Music lyrics depth (slice 40, .agents/requirements/music-lyrics-depth.md).
  * Pure engine: enhanced (A2 word-tag) LRC parsing, karaoke word
  * progress, embedded-tag and sidecar extraction, translation
  * alignment, romanisation, availability badges, snippet sharing

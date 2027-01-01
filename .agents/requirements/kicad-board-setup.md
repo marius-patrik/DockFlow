@@ -55,3 +55,15 @@ snap on cursor placement.
 ## Verification <!-- req:kicad-board-setup-0019 -->
 
 Unit tests `.dev/tests/unit/kicad-board-appearance.test.ts` and `.dev/tests/unit/kicad-board-setup.test.ts`; smoke checks in `.dev/scripts/kicad-smoke.ts`. <!-- req:kicad-board-setup-0020 -->
+
+## Preserved contract detail (former plan: kicad-board-setup.md; disposition: preserved) <!-- req:kicad-board-setup-0021 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:kicad-board-setup-0022 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### KiCad board setup completion (PCB slice 33) <!-- req:kicad-board-setup-0023 -->
+
+Contract for §5 Board setup and stackup remainder. No new dependencies, <!-- req:kicad-board-setup-0024 -->
+no profile special cases: appearance is general board data.

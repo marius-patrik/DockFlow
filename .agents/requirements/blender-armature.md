@@ -76,3 +76,28 @@ pose rotation sliders + clear pose, collections add/assign/solo/
 hide, display type + names/axes/in-front, rest/pose toggle,
 pose library save/apply, skin selected mesh (automatic/envelope/
 empty) + weight tools, evaluated posed-bone readout.
+
+## Preserved contract detail (former plan: blender-armature.md; disposition: preserved) <!-- req:blender-armature-0024 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:blender-armature-0025 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### Blender Armature & Rigging — slice 30 (§12 core) <!-- req:blender-armature-0026 -->
+
+Contract for parity §12 (.agents/requirements/blender.md). Stacked on slice 29 <!-- req:blender-armature-0027 -->
+(physics, §11). No new dependencies, no profile special cases.
+Compound parity boxes stay unchecked with slice annotations.
+
+  groups (paint data, slice 17) named after deform bones — one <!-- req:blender-armature-0028 -->
+  weight store, as in Blender.
+
+  (Euler pose rotation about head, inherit flags honoured), <!-- req:blender-armature-0029 -->
+
+Pose evaluation is FK through the parent chain; IK/spline-IK/ <!-- req:blender-armature-0030 -->
+stretch-to constraints are modelled and catalogued but not
+solved yet. Automatic weights are inverse-distance, not
+heat-diffusion. Weight-paint brushes stay in §6 paint; this
+slice adds the rigging weight tools. Rigify generation,
+retargeting and shape-key drivers remain (§12 remainder).

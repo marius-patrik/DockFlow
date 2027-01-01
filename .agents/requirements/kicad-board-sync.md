@@ -65,3 +65,15 @@ single footprint, onBoard/power exclusion, pad-net recompile,
 back-annotation rename/value/footprint + collision refusal,
 cross-probe both ways, `(path …)` round-trip. Smoke: procedure
 presence + MCP tool count. Parity boxes flip only for verified items.
+
+## Preserved contract detail (former plan: kicad-board-sync.md; disposition: preserved) <!-- req:kicad-board-sync-0021 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:kicad-board-sync-0022 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for parity §2 "Netlist and board synchronisation": forward <!-- req:kicad-board-sync-0023 -->
+annotation (F8) with options + change-report preview, back-annotation,
+and cross-probing between schematic and board. No new dependencies;
+the approved stack (custom engine, s-expression round-trip) covers it.

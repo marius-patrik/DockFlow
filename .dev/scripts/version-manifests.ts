@@ -6,7 +6,7 @@
  * .dev/scripts/workspace-registry.ts — never a hand list of parent
  * directories here), and every `apps/*` package.json, Cargo.toml
  * and Tauri config, plus Cargo.toml in any workspace. One scheme
- * everywhere (.agents/plans/commit-count-versioning.md): 0.1.<build>, patch is the
+ * everywhere (.agents/requirements/commit-count-versioning.md): 0.1.<build>, patch is the
  * total commit count. Stamping also rewrites the
  * workspace versions recorded in bun.lock, so a committed stamp
  * keeps `bun install --frozen-lockfile` green. `app-version.ts

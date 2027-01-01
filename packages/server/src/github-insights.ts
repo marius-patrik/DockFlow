@@ -12,7 +12,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub insights + packages (parity slice 13, .agents/requirements/github.md
- * §3 Insights / §8 Packages; contract .agents/plans/github-client.md).
+ * §3 Insights / §8 Packages; contract .agents/requirements/github-client.md).
  * Insights aggregates the statistics + traffic endpoints (pulse,
  * contributors, commit activity, code frequency, participation,
  * punch card, traffic views/clones/top paths/referrers, fork network);

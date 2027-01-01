@@ -7,7 +7,7 @@ updated: 2026-12-30
 
 # Autonomy <!-- req:autonomy-0002 -->
 
-Converted 2026-12-30 from `.agents/plans/autonomy.md` (issue #1587). <!-- req:autonomy-0003 -->
+Converted 2026-12-30 from former plan `autonomy.md` (issue #1587). <!-- req:autonomy-0003 -->
 The bottleneck is verification, integration and review capacity, not
 generation: deterministic gates first, LLM review second, human
 judgement only where risk is irreversible. Parallelise independent,
@@ -228,3 +228,29 @@ and ask on spec/code conflict or budget exhaustion.
   [golden-eval-runs.md](golden-eval-runs.md),
   [architecture.md](architecture.md), [code-quality.md](code-quality.md),
   [test-floor.md](test-floor.md)
+
+## Preserved contract detail (former plan: autonomy.md; disposition: preserved) <!-- req:autonomy-0065 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:autonomy-0066 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+testing is installed (`@stryker-mutator/core` devDependency, <!-- req:autonomy-0067 -->
+config, adapter, nightly CI; ADR-0038 accepted 2026-12-30).
+fast-check is installed and in use. Current gates require
+
+<!-- req:autonomy-0068 -->
+
+| Rules in agent instructions | `.agents/AGENTS.md` § Gates |
+
+   DWG/image-provider validators). Installed: <!-- req:autonomy-0069 -->
+   `@stryker-mutator/core` devDependency + `stryker.config.json` +
+   `.dev/scripts/mutation-status.ts` (`bun run test:mutation`,
+   extra args forward to Stryker; exit 2 with no score if the
+   dependency is ever removed) + `.github/workflows/mutation.yml`
+   nightly with a package-presence fail-closed guard. Score
+   reported, never gated (no thresholds/ratchet). ADR-0038
+   accepted 2026-12-30. Local runs heavy-gated.
+
+   (`packages/lib/src/omit-undefined.ts`) strips explicit-undefined keys at <!-- req:autonomy-0070 -->

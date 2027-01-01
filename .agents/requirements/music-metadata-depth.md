@@ -145,3 +145,81 @@ subset. Acoustic fingerprint identification depends on a
 Chromaprint binary + AcoustID key (per-account service key with env
 fallback); without them it reports its status rather than faking a
 match.
+
+## Preserved contract detail (former plan: music-metadata-depth.md; disposition: preserved) <!-- req:music-metadata-depth-0036 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:music-metadata-depth-0037 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for the Metadata & artwork parity section <!-- req:music-metadata-depth-0038 -->
+(`.agents/requirements/music.md`). Slice 6 delivered the core fields, facets and
+single/batch editor; this slice completes the depth around them without
+new dependencies: ffprobe/ffmpeg and sharp are already in the stack,
+MusicBrainz and Cover Art Archive are free and keyless.
+
+`music_tracks` gains two jsonb columns (db:push on merge): <!-- req:music-metadata-depth-0039 -->
+
+- `extended_metadata` — the current extended record: split `artists`, <!-- req:music-metadata-depth-0040 -->
+  `barcode`, `catalogueNumber`, `label`, `copyright`, `compilation`,
+  classical `work`/`movement`/`conductor`/`orchestra`/`soloist`,
+  `artistSort`/`albumSort`/`titleSort`, MusicBrainz recording/release/
+  artist ids, embedded `lyrics` (+ `lyricsSynced` flag), ReplayGain
+  track/album gain + peak, tag `playCount`, artwork provenance
+  (`artworkSource`, server artwork object name, artist image object
+  name) and the normalised `genrePath`.
+
+path that matters; unknown keys are dropped, strings bounded, numbers <!-- req:music-metadata-depth-0041 -->
+clamped.
+
+### Pure engine — `plugins/music/functions/music-metadata-depth.ts` <!-- req:music-metadata-depth-0042 -->
+
+  album together regardless of track artist; disc numbers stay in the <!-- req:music-metadata-depth-0043 -->
+  ordering, not the key.
+
+- `artworkCandidateNames()`: folder-artwork and artist-image filename <!-- req:music-metadata-depth-0044 -->
+  priority (`cover`, `folder`, `front`, `album`, `artist`, …).
+
+### Server — `packages/server/src/music-metadata-depth.ts` (auto-MCP) <!-- req:music-metadata-depth-0045 -->
+
+  front cover (then booklet images) into the content-addressed artwork <!-- req:music-metadata-depth-0046 -->
+  store, and falls back to folder artwork / artist images beside the
+  source file on host import. Artwork is served same-origin at
+  `GET /api/music/artwork/:trackId` (session + ownership checked);
+  `artworkUrl` points there for server artwork.
+
+- `music.refreshTrackFileMetadata({ trackId, apply })` — re-reads the <!-- req:music-metadata-depth-0047 -->
+  server file's tags into `file_metadata`; `apply: 'none' |
+  'fill-missing' | 'file-wins'` controls whether database fields move.
+- `music.updateTrackMetadata` (existing) also accepts the extended <!-- req:music-metadata-depth-0048 -->
+  fields, splits core/extended server-side, and every metadata
+  mutation returns an `undo` payload (previous core + extended values
+  per track). `music.undoMetadataEdit({ entries })` restores it —
+  batch edits are undoable from the panel and from MCP.
+
+  confirmation-gated. Source is an image URL (SSRF-guarded fetch), an
+  uploaded image (base64), Cover Art Archive front cover for the
+  track's MusicBrainz release, or `remove`. Bytes are validated as an
+  image (sharp), stored content-addressed, and optionally embedded
+  into the audio file through the same copy-on-write remux.
+
+- `music.filenamePattern({ pattern, trackId?, filename? })` — preview <!-- req:music-metadata-depth-0049 -->
+  both directions for agents and the panel.
+
+- New customisable **Metadata** sidebar section <!-- req:music-metadata-depth-0050 -->
+  (`music-metadata-view.tsx`) for the current track: extended fields,
+  embedded lyrics/ReplayGain/identifiers, file-vs-database conflict
+  table with refresh + apply choices, artwork (current image, replace
+  from file/URL/Cover Art Archive, remove, embed toggle), write-tags
+  action, auto-tag candidates with scores and per-candidate apply,
+  genre tree with rename/merge, filename-pattern preview both ways,
+  split-artist preview with rule toggles.
+- The batch editor gains the extended fields (identifiers, label, <!-- req:music-metadata-depth-0051 -->
+
+Acoustic fingerprint identification (Chromaprint/AcoustID) needs a <!-- req:music-metadata-depth-0052 -->
+binary + API key decision with the maintainer and stays annotated. Tag
+write-back covers the containers ffmpeg can remux with metadata
+(MP3/ID3, FLAC/Ogg/Opus Vorbis comments, M4A atoms, WAV/AIFF, APE-tag
+carriers where the muxer supports them); anything else reports
+plainly per track instead of pretending.

@@ -1,7 +1,7 @@
 import { resolveServerPort } from '../resolve-server-config';
 
 /**
- * ACP consumption of the MCP server (.agents/plans/mcp-app-api.md):
+ * ACP consumption of the MCP server (.agents/requirements/mcp-app-api.md):
  * spawned agents get Dockflow itself as an MCP server when a bearer
  * token is configured (agents cannot use the browser session cookie).
  */

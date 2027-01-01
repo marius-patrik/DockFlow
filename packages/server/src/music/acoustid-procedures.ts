@@ -13,7 +13,7 @@ import { OBJECTS_DIR } from './music-store-constants';
 import { runCommand } from './run-command';
 
 /**
- * Chromaprint/AcoustID identification (.agents/plans/
+ * Chromaprint/AcoustID identification (.agents/requirements/
  * service-keys.md): fingerprint a server-resident track with fpcalc,
  * look it up at AcoustID with the account's key from Keychain service
  * keys (ACOUSTID_API_KEY env fallback for the host). Every missing

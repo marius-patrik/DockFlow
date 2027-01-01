@@ -1,5 +1,5 @@
 /**
- * PCB canvas view maths (slice 44, .agents/plans/kicad-board-canvas.md):
+ * PCB canvas view maths (slice 44, .agents/requirements/kicad-board-canvas.md):
  * anchored zoom, pan, screen↔board conversion with mirror flip, copper
  * layer cycling / pair swap, drag-box mode. Pure; BoardEditor renders.
  */

@@ -54,7 +54,7 @@ import { resolveWorkspacePath } from './resolve-workspace-path';
  * media server, Chromecast/AirPlay status. Auto-MCP via video.*.
  * Device access is host-gated; every device URL passes the stream
  * SSRF guard (LAN allowed for host users, metadata never).
- * Contract: .agents/plans/video-cast-dlna.md.
+ * Contract: .agents/requirements/video-cast-dlna.md.
  */
 
 const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';

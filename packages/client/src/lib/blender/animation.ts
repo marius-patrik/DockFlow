@@ -1,6 +1,6 @@
 /** Animation engine (slice 31, §13): F-curves, actions, NLA, drivers,
  * markers, shape keys, keying sets, bake. Pure + deterministic;
- * contract .agents/plans/blender-animation.md. */
+ * contract .agents/requirements/blender-animation.md. */
 
 /** Split into declaration parts under ./animation/ so no single file is a god-file. */
 export {

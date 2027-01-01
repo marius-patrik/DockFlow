@@ -23,7 +23,7 @@ import { Input } from '@dockflow/lib/components/ui/input';
 import { Label } from '@dockflow/lib/components/ui/label';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
-import type { PdfSource } from '../functions/pdf';
+import { type PdfSource, pdfShortcutAction } from '../functions/pdf';
 import type { PDFDocumentProxy } from '../functions/pdf-engine';
 import { usePdfViewer } from './PdfPanel/use-pdf-viewer';
 import { usePdfViewerCore } from './PdfPanel/use-pdf-viewer-core';
@@ -106,6 +106,7 @@ export function PdfViewer({
     saveNoteDraft,
     stepMatch,
     print,
+    handleCommand,
     uploadFile,
     highlightsByPage,
     annotationsByPage,
@@ -126,9 +127,11 @@ export function PdfViewer({
       onKeyDown={(event) => {
         const target = event.target as HTMLElement;
         if (target.closest('input, textarea, [contenteditable="true"]')) return;
-        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'p') {
+        const pdfAction = pdfShortcutAction(event);
+        if (pdfAction) {
           event.preventDefault();
-          print();
+          if (pdfAction === 'print') print();
+          else handleCommand(pdfAction);
           return;
         }
         switch (event.key) {

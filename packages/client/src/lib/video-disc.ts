@@ -1,5 +1,5 @@
 /**
- * Video slice 6 pure logic (.agents/plans/video-player.md §9.6): disc
+ * Video slice 6 pure logic (.agents/requirements/video-player.md §9.6): disc
  * structure classification (DVD-Video / Blu-ray / VCD / SVCD / audio CD),
  * ISO9660 (+Joliet) directory parsing, CUE sheet + freedb disc-id,
  * disc-title extraction argv, and capture-device argv builders.

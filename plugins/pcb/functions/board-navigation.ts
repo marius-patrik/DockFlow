@@ -1,5 +1,5 @@
 /**
- * Board navigation engine (slice 40, .agents/plans/kicad-board-navigation.md):
+ * Board navigation engine (slice 40, .agents/requirements/kicad-board-navigation.md):
  * item catalogue, selection filter, box select, click cycling, find,
  * measure with snap, net/length/clearance inspectors, zoom-to-fit and
  * visibility-toggle state. Pure over the board model; panel renders,

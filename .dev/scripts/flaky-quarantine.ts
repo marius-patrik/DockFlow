@@ -1,5 +1,5 @@
 /**
- * Flaky-test quarantine (.agents/plans/autonomy.md item 13): the only
+ * Flaky-test quarantine (.agents/requirements/autonomy.md item 13): the only
  * legal way to skip a test. A `.skip`/`.todo`/`xit`/`xdescribe` in
  * .dev/tests/ must be registered in flaky-quarantine.yaml with an owner, a
  * reason and an expiry at most 30 days out; expired entries, stale
@@ -154,7 +154,7 @@ export function evaluateQuarantine(
   }
   if (entries.length > 0) {
     warnings.push(
-      `${entries.length} test(s) quarantined — count must trend to zero (.agents/plans/autonomy.md item 13)`,
+      `${entries.length} test(s) quarantined — count must trend to zero (.agents/requirements/autonomy.md item 13)`,
     );
   }
   return { ok: violations.length === 0, violations, warnings, active: entries.length };

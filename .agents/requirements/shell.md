@@ -176,7 +176,7 @@ console.
 ## Plan-converted requirements (2026-12-30) <!-- req:shell-0034 -->
 
 Converted from the diagram-cursor half of <!-- req:shell-0035 -->
-`.agents/plans/cursors-deeplinks-verification.md` (#1088 two-window,
+`.agents/requirements/cursors-deeplinks-verification.md` (#1088 two-window,
 #1091 cursor relay; deep links are in
 [custom-links.md](custom-links.md)).
 

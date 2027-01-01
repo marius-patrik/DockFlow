@@ -6,7 +6,7 @@ import { animatedIconSubsetPath } from './.dev/scripts/animated-icon-subset';
 import { deriveAppVersion } from './packages/server/src/derive-app-version';
 
 /**
- * Commit-count version (.agents/plans/commit-count-versioning.md):
+ * Commit-count version (.agents/requirements/commit-count-versioning.md):
  * `<major>.<minor>.<build>`, build = total git commit count, never
  * resetting. Release builds pass DOCKFLOW_COMMIT_COUNT from the
  * version job so this shallow checkout derives the canonical build.

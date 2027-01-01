@@ -86,3 +86,25 @@ changes, recompute errors), viewport `aria-label` carries the design
 alt text, sidebar honours large targets + text scale. Section strings
 in i18next EN/CS/SK (`cadA11y.*`); language switch is live (engine
 formatting follows `i18n.language`, no design reload).
+
+## Preserved contract detail (former plan: cad-accessibility-i18n.md; disposition: preserved) <!-- req:cad-accessibility-i18n-0021 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:cad-accessibility-i18n-0022 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### CAD accessibility & internationalisation (parity §18 + §19 core) <!-- req:cad-accessibility-i18n-0023 -->
+
+Slice 17 contract. §18 Accessibility complete; §19 locale foundations <!-- req:cad-accessibility-i18n-0024 -->
+(number/date/plural formatting, terminology, shortcut help, localised
+diagnostics) that the remaining full-string translation builds on.
+
+### Pure engine — `packages/client/src/lib/cad/accessibility.ts` <!-- req:cad-accessibility-i18n-0025 -->
+
+from `plugins/music/functions/music-accessibility.ts` (one implementation app-wide). <!-- req:cad-accessibility-i18n-0026 -->
+
+§19 full-string translation of every CAD surface, drawing title-block <!-- req:cad-accessibility-i18n-0027 -->
+localisation, material/tool library name localisation and exported
+report language remain open boxes; this slice lands the locale engine,
+terminology and the section's own strings they build on.

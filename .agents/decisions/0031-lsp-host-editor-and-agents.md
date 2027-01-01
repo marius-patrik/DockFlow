@@ -2,14 +2,14 @@
 
 Status: Accepted 2026-12-27 (the maintainer approved native MonacoLspClient +
 `vscode-languageserver-protocol` types; slice 0+1 building).
-Contract: `.agents/plans/lsp.md`.
+Contract: `.agents/requirements/lsp.md`.
 
 ## Decision
 
 Language intelligence comes from real language servers speaking LSP,
 hosted by one server-side LSP host (`packages/server/src/lsp/`): one process
 per (user, host, workspace root, server), spawned locally or over
-SSH on the selected host (.agents/plans/ssh-hosts.md), shared by every
+SSH on the selected host (.agents/requirements/ssh-hosts.md), shared by every
 client.
 
 - The editor connects through Monaco's native LSP client

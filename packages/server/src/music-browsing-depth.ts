@@ -13,7 +13,7 @@ import { requireDb } from './require-db';
 
 /**
  * Browsing depth procedures (slice 36,
- * .agents/plans/music-browsing-depth.md): album/artist/genre/composer
+ * .agents/requirements/music-browsing-depth.md): album/artist/genre/composer
  * pages, artist grouping toggle, folder tree and column catalogue
  * over the account library. Play counts come from music_history.
  * All auto-projected as MCP tools.

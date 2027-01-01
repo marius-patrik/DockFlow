@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { getPreferencesHost } from './preferences-host/get-preferences-host';
 
 /**
- * Settings → Language Servers (.agents/plans/lsp.md slice 5): registry
+ * Settings → Language Servers (.agents/requirements/lsp.md slice 5): registry
  * browser over `lsp.servers` — detected source/version, live state,
  * diagnostics totals, stderr tail, explicit managed install,
  * restart/stop. Same host-access-gated procedures agents use via MCP;

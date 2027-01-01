@@ -1,6 +1,6 @@
 /**
  * Onboarding profile picker ordering (UX phase 14,
- * .agents/plans/ux-phase14.md): the six built-ins in canonical order,
+ * .agents/requirements/ux-phase14.md): the six built-ins in canonical order,
  * then user profiles in stored order. Pure — manifest data in,
  * picker entries out; activation lives in the component.
  */

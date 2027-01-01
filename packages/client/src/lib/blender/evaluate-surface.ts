@@ -1,7 +1,7 @@
 import { bsplineBasis, bsplineKnots } from './evaluate-curve';
 import type { BlenderMesh, BlenderSurface, BlenderSurfacePoint, Vec3 } from './scene-types';
 
-/** NURBS surface evaluation (slice 10, .agents/plans/blender-editor.md
+/** NURBS surface evaluation (slice 10, .agents/requirements/blender-editor.md
  * §5): tensor-product rational B-spline over a control net, sampled
  * into a quad grid mesh. Pure and deterministic; the server is
  * authoritative and the viewport echoes the same evaluation. */

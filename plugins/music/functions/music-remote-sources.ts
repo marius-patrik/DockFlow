@@ -1,6 +1,6 @@
 /**
  * Free & legal remote sources pure logic (music slice 33,
- * .agents/plans/music-remote-sources.md): the source-plugin registry,
+ * .agents/requirements/music-remote-sources.md): the source-plugin registry,
  * Internet Archive / Jamendo / Audius response parsers, licence and
  * download-eligibility decisions, and unified-search ranking.
  * No I/O here — the server fetches, the panel renders.

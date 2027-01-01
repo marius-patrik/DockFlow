@@ -39,3 +39,23 @@ per architecture rule), procedures on `cad.viewport.*` (auto-MCP:
 `measure`/`section`/`selectBy`/`visibility`), panel surface in
 `ViewportSection`, EN/CS/SK i18n, unit tests
 `.dev/tests/unit/cad-viewport-interaction.test.ts`.
+
+## Preserved contract detail (former plan: cad-viewport-interaction.md; disposition: preserved) <!-- req:cad-viewport-interaction-0015 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:cad-viewport-interaction-0016 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### CAD slice 35 — Viewport interaction depth (Fusion parity §2 remainder + §1 close) <!-- req:cad-viewport-interaction-0017 -->
+
+Contract, top-down after slice 34 (history depth merged, dev 607 checked / 142 open): <!-- req:cad-viewport-interaction-0018 -->
+
+- §2 SpaceMouse: honest support-status surface (WebHID availability + <!-- req:cad-viewport-interaction-0019 -->
+  axis mapping catalogue); driver remains a dependency decision, not faked.
+
+Engine `packages/client/src/lib/cad/viewport-interaction.ts` (pure, server-side processing <!-- req:cad-viewport-interaction-0020 -->
+per architecture rule), procedures on `cad.viewport.*` (auto-MCP), panel
+surface in `ViewportSection`, EN/CS/SK i18n, unit tests
+`.dev/tests/unit/cad-viewport-interaction.test.ts`, requirements/TODO/requests updated
+same change. Form follows function.

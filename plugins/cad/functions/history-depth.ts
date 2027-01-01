@@ -3,7 +3,7 @@ import { deleteFeatureWithHealing } from './history';
 
 /**
  * History depth engine (parity §9, slice 34; contract
- * .agents/plans/cad-history-depth.md): dependency graph, checked
+ * .agents/requirements/cad-history-depth.md): dependency graph, checked
  * reorder, delete preview, edit-feature fields, lost-reference
  * repair, per-component timeline, capture position, history
  * capture toggle / direct-to-parametric conversion, configured

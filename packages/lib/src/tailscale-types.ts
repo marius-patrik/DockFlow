@@ -1,4 +1,4 @@
-/** Shared Remote/Tailscale contract (.agents/plans/remote-tailscale.md). */
+/** Shared Remote/Tailscale contract (.agents/requirements/remote-tailscale.md). */
 
 export interface TailscalePeer {
   id: string;

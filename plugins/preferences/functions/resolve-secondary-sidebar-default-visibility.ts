@@ -1,6 +1,6 @@
 /**
  * `workbench.secondarySideBarDefaultVisibility` resolved with the
- * stock fallback (.agents/plans/vscode-workbench-behaviour.md).
+ * stock fallback (.agents/requirements/vscode-workbench-behaviour.md).
  * Junk/missing values resolve to `hidden`.
  */
 export type SecondarySidebarDefaultVisibility = 'hidden' | 'visible';

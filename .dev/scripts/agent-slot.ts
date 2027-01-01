@@ -1,5 +1,5 @@
 /**
- * Agent slot allocator (.agents/plans/autonomy.md): one agent = one slot =
+ * Agent slot allocator (.agents/requirements/autonomy.md): one agent = one slot =
  * one worktree/branch/port-block/DB-schema/scratch-dir. Worktrees isolate
  * files only; slots isolate the rest. State: data/agent-slots.json
  * (DOCKFLOW_SLOT_STATE overrides, for tests; DOCKFLOW_SLOT_REPO

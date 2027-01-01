@@ -81,3 +81,41 @@ pattern/scale/opacity controls for texture brushes, fill
 threshold/leakage controls with fill-at-centre, layers, materials,
 keyframe insert/duplicate/blank, frame scrub, onion toggle,
 modifiers/effects add, SVG export readout.
+
+## Preserved contract detail (former plan: blender-grease-pencil.md; disposition: preserved) <!-- req:blender-grease-pencil-0023 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:blender-grease-pencil-0024 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### Blender Grease Pencil — slice 32 (§14) <!-- req:blender-grease-pencil-0025 -->
+
+Contract for the Grease Pencil 2D core. Compound parity boxes in <!-- req:blender-grease-pencil-0026 -->
+`.agents/requirements/blender.md` §14 stay unchecked until every clause is
+verified end-to-end (standing convention, slices 28–31); §14 lines
+are annotated with what this slice lands.
+
+  fill, texture, textureFill, eraser point/stroke/soft with radius/strength/hardness/ <!-- req:blender-grease-pencil-0027 -->
+
+`blender.greasePencilOperator`. <!-- req:blender-grease-pencil-0028 -->
+
+Edits run server-side; readout echoes the same engine. <!-- req:blender-grease-pencil-0029 -->
+
+Honest partials: viewport does not yet render evaluated strokes <!-- req:blender-grease-pencil-0030 -->
+Raster fill (leakage/threshold) and texture brushes landed after
+live (panel/server readout + draw pad echo, as physics/animation
+slice 32 (issue #1609): `fillRegion` flood operator and
+slices); fill leakage/threshold raster fill, texture brushes,
+texture/textureFill brushes, contract in
+geometry-nodes/compositor integration and PDF export stay open.
+`.agents/requirements/blender-grease-pencil.md`.
+
+slices); geometry-nodes/compositor integration and PDF export stay <!-- req:blender-grease-pencil-0031 -->
+
+(position, radius, opacity, rotation, UV, vertex colour, weight). <!-- req:blender-grease-pencil-0032 -->
+fill, eraser point/stroke/soft with radius/strength/hardness/
+aspect/angle/jitter/stabilizer/pressure-curve defaults.
+capture → server stroke), brush picker + radius/strength,
+layers, materials, keyframe insert/duplicate/blank, frame scrub,
+onion toggle, modifiers/effects add, SVG export readout.

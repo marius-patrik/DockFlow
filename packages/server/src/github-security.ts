@@ -20,7 +20,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub security surfaces (parity slice 12, .agents/requirements/github.md §15;
- * contract .agents/plans/github-client.md): security policy file +
+ * contract .agents/requirements/github-client.md): security policy file +
  * private vulnerability reporting, repository advisories
  * (create/edit/publish/close, CVE request), dependency graph (SBOM
  * export + dependency-review diff), Dependabot config file, CodeQL

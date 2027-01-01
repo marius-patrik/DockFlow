@@ -1,6 +1,6 @@
 /**
  * Fillet + chamfer dress-up depth engine (Fusion parity §4, slice 29;
- * contract .agents/plans/cad-dress-up.md). Pure catalogue + resolution
+ * contract .agents/requirements/cad-dress-up.md). Pure catalogue + resolution
  * shared by the panel, the cad.dressUp.* procedures (auto-MCP) and
  * tests; the OCCT kernel re-derives geometry from the same fields.
  * Units are mm. Junk-tolerant: never throws on persisted shapes.

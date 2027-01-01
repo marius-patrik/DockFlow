@@ -71,3 +71,41 @@ are the boundary. Magnatune has no public catalogue API; the plugin
 registry is the path in. YouTube embed/auto-match is owned by the
 catalogue contract ([music-catalogue-depth.md](music-catalogue-depth.md),
 [music-acquisition.md](music-acquisition.md)).
+
+## Preserved contract detail (former plan: music-remote-sources.md; disposition: preserved) <!-- req:music-remote-sources-0017 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:music-remote-sources-0018 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for the Free & legal remote sources parity section. No new <!-- req:music-remote-sources-0019 -->
+dependencies: direct REST clients we write (music-app.md §862
+recommendation) over the shared SSRF-guarded `fetchUpstream`; pure
+parsing/ranking/licence logic in `plugins/music/functions/music-remote-sources.ts` so
+panel, server procedures (auto-MCP) and tests share one implementation.
+
+- **Source plugin registry**: every source is a descriptor <!-- req:music-remote-sources-0020 -->
+  (`id`, name, kind `catalogue|link-out`, capabilities
+
+  parser + one fetcher; panel/search/download code is source-agnostic.
+
+  (search + browse by collection/popularity), item metadata expansion
+  to playable files, stream from `archive.org/download/…`, licence
+  from item `licenseurl`.
+
+  slice-26 `ccLicenceBadge` parser, public-domain detection, honest
+  "licence not stated" state. This lights up the slice-26 privacy box.
+
+- Panel: new **Free sources** section (sidebar-customisable like every <!-- req:music-remote-sources-0021 -->
+
+  play (stream), download-to-library, link-out cards. EN/CS/SK.
+
+Out of scope, stated plainly: YouTube embed/auto-match (catalogue <!-- req:music-remote-sources-0022 -->
+section owns it), remote track as playlist stream-reference and
+offline cache of remote streams (need the residency/location model),
+Magnatune (no public catalogue API; plugin registry is the path in).
+Their boxes stay open.
+
+licenceBadge, downloadable, attribution, needsResolve }`. <!-- req:music-remote-sources-0023 -->
+Archive search returns item-level tracks with `needsResolve: true`;

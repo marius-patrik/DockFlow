@@ -5,7 +5,7 @@ import { sshSpawnEnv } from '../hosts/ssh-spawn-env';
 import { buildTerminalEnv } from '../terminal-env';
 
 /**
- * Language-server process spawn (.agents/plans/lsp.md slice 4): local
+ * Language-server process spawn (.agents/requirements/lsp.md slice 4): local
  * Bun.spawn, or system OpenSSH stdio to the selected host with the
  * same argv discipline as run-on-host (BatchMode, alias, quoted
  * remote command). The remote command execs in the workspace root so

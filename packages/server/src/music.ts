@@ -44,7 +44,7 @@ export { handleMusicArtwork } from './music/handle-music-artwork';
 export { handleMusicStream } from './music/handle-music-stream';
 
 /**
- * Music slice 1 (.agents/plans/music-app.md): catalogue search
+ * Music slice 1 (.agents/requirements/music-app.md): catalogue search
  * (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, library with client-device
  * or server-DB residency, WebAudio playback client-side, acquisition
  * pipeline (magnet via aria2, YouTube via yt-dlp, free-provider/HTTP

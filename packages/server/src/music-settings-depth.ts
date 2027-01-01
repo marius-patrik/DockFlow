@@ -1,6 +1,6 @@
 /**
  * Music slice 27: settings depth server procedures
- * (.agents/plans/music-settings-depth.md). Library-root status through
+ * (.agents/requirements/music-settings-depth.md). Library-root status through
  * the shared workspace guard (host-gated, like every filesystem
  * root), and autoplay-similar ranking over the owned library.
  * Every procedure auto-projects as an MCP tool.

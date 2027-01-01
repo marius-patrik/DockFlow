@@ -6,7 +6,7 @@ import { getStoredGitHubConnection } from '../github-auth';
 import { providerAccessToken } from '../provider-access-token';
 
 /**
- * GitHub client (contract: .agents/plans/github-client.md). Octokit for
+ * GitHub client (contract: .agents/requirements/github-client.md). Octokit for
  * the signed-in user: Better Auth OAuth provider token when GitHub is
  * linked that way, else the encrypted token stored by the GitHub CLI
  * device flow (packages/server/src/github-auth.ts), which needs no OAuth app.

@@ -25,7 +25,7 @@ import { useSheetPanel } from './SheetPanel/use-sheet-panel';
 
 /**
  * Sheet panel: Univer renders the grid; calculation, xlsx conversion and
- * persistence run on the server (.agents/plans/sheet-app.md). Tools live in
+ * persistence run on the server (.agents/requirements/sheet-app.md). Tools live in
  * the global toolbar, per shell rules.
  */
 export function SheetPanel() {

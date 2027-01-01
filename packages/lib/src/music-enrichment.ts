@@ -1,5 +1,5 @@
 /**
- * Music slice 16: artist/album enrichment (.agents/plans/music-app.md).
+ * Music slice 16: artist/album enrichment (.agents/requirements/music-app.md).
  * Pure logic over the owned library plus MusicBrainz / Cover Art Archive
  * / Wikidata / Wikipedia payloads (parsed here, fetched server-side):
  * release-variant grouping (deluxe/remaster/regional/explicit/clean),

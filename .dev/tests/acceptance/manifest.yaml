@@ -2,4 +2,4 @@
 # .dev/tests/unit/standing-rules-gates.test.ts. Updating a hash is
 # a tier-3 change alongside the acceptance edit it pins.
 files:
-  spec-acceptance.test.ts: f8f05de158e6261518ec82acb9831e40fbc5af2792623c0a8d9097b7bf8a8cad
+  spec-acceptance.test.ts: 3072301858ca40c5516e6edd49f5cd1d96d9e54dd10062c4664bce33c0963c8b

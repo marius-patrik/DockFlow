@@ -17,7 +17,7 @@ import type { BlenderMesh, Vec3 } from './scene-types';
 
 export { faceNormal, meshEdges } from './mesh-geometry';
 
-/** Mesh modelling operators (.agents/plans/blender-editor.md slice 2,
+/** Mesh modelling operators (.agents/requirements/blender-editor.md slice 2,
  * parity §4). Pure functions over the editable mesh model: shared
  * vertices, polygon faces, derived edges. The server executes them
  * (blender.meshOperator) so MCP agents and the panel share one path;

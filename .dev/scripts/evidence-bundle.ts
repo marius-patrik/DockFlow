@@ -1,5 +1,5 @@
 /**
- * Evidence bundle (.agents/plans/autonomy.md item 13): deterministic
+ * Evidence bundle (.agents/requirements/autonomy.md item 13): deterministic
  * review packet for a slice branch, so review capacity — the stated
  * bottleneck — is spent on judgement, not on re-deriving facts.
  *
