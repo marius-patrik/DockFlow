@@ -4,11 +4,13 @@ Dockflow is a desktop-style web app suite for anyone: one dockable
 workspace holding the apps its user works in, with per-account state and
 server-side processing. This file states what the product is, what it
 does now, and its intended direction. Rules and conventions live in
-`.agents/AGENTS.md`; the work list and orchestration live in
-`.agents/PLAN.md`; architecture decisions live in `.agents/decisions/`;
-implemented-surface requirements and feature-by-feature parity detail
-live in `.agents/requirements/`; live plans live in owning GitHub
-issues. Every change that adds or removes a panel or feature,
+`.agents/AGENTS.md`; the work list is defined once in
+`.agents/skills/issue-planning.md` (GitHub issues + project
+status); architecture decisions live in `.agents/decisions/`;
+reconstructable requirements (intended and implemented
+behaviour, defined in `.agents/AGENTS.md` § Binding rules) and
+feature-by-feature parity detail live in
+`.agents/requirements/`. Every change that adds or removes a panel or feature,
 or changes a requirement or product status, updates this file in the
 same change. Statuses are honest: `done` = implemented and verified in
 the live client, `partial` = implemented with named gaps, `planned` =
@@ -29,8 +31,9 @@ Tauri native shell (`apps/native/`). Each app aims at parity with the
 best dedicated tool for its job (VS Code, TablePlus, 1Password,
 Word/Excel/PowerPoint, Photoshop, Illustrator, KiCad, Fusion 360,
 Blender, Spotify/Apple Music, VLC), tracked feature-by-feature in
-`.agents/requirements/`. Editor parity checklist work lives in PLAN
-BACKLOG (§10); the checklists remain the parity record.
+`.agents/requirements/`. Editor parity work is tracked on
+GitHub issues like any other work (§10); the checklists remain
+the parity record.
 
 ## 2. Users and access
 
@@ -39,7 +42,7 @@ cases: every capability works through general mechanisms and per-account
 or per-install configuration. Self-hosting is the primary deployment ---
 the server runs anywhere its operator chooses, and anyone running
 Dockflow can open it on their own devices. A hosted instance is
-explicitly later BACKLOG work, not a primary target. Access is gated by
+explicitly later work, not a primary target. Access is gated by
 the host's login; an invite mechanism is under rethink and is not
 approved product direction, so new access paths wait for that decision
 (§10). The maintainer is the first user; locale, region, and timezone
@@ -133,7 +136,7 @@ consistently across the whole UI (ADR-0010).
   Stacking themes and profiles (ADR-0024): a profile is a resource pack of YAML layers in `.data/resourcepacks/<pack>/` (languages/layouts/profiles/icons/themes); built-in packs are Dockflow, VS Code (Dark/Light Modern layers), Claude, ChatGPT, macOS, Windows, Windows XP, and Zed, with no profile special-case components --- general customisation options only. Ordered stack editor, settings scoped per profile (switching restores each profile's own settings), folder/zip import-export, VS Code theme import, icon packs/mappings/custom SVG uploads                                                                                                                                                                                                                                                                                                                                                                                                                                                                     partial (built and smoke/headless verified; data/profiles folder mirroring awaits a server restart on the serving host)
   Density (compact/comfortable/spacious) scales rows, controls, menus, tables, and bars; the accent colour derives primary/ring/tints/selection                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          done
   Animated icons wherever an equivalent exists, parent-hover trigger, reduced-motion support, `appearance.animateIcons` toggle; three adjustable icon-size tokens                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        done
-  Languages EN/CS/SK (i18next, `packages/client/src/i18n/`) with a language-button location setting; runtime-editable language packs inside resource packs (ICU MessageFormat, import/export, installed-pack layering, `packages/client/src/lib/language-pack/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         partial (pack payload/distribution and RTL constituents remain in PLAN)
+  Languages EN/CS/SK (i18next, `packages/client/src/i18n/`) with a language-button location setting; runtime-editable language packs inside resource packs (ICU MessageFormat, import/export, installed-pack layering, `packages/client/src/lib/language-pack/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         partial (pack payload/distribution and RTL constituents remain open issues)
   One Settings app (Preferences) holds every setting: Appearance (layout/appearance sections, profiles and themes, theme variables, pinned panels, window rules) and the Layout editor are views inside it, enumerated once in the canonical definition (`packages/lib/src/settings-app.ts`) that navigation, omnibar, toolbar and deep links derive from — nothing duplicated, no separate Appearance/Layout panels. The preferences system is schema-driven (`settings.yaml`) with a custom renderer, adjustable in-panel section navigation, JSON view, rebindable keybindings, pinned editor, and theme editor; sections load lazily so the panel opens instantly                                                                                                                                                                                                                                                                                                                                                                    done
   Context menu fully customisable per target type (show/hide/rename/reorder/regroup, submenu structure, custom command/panel/file/URL/shell actions) via Preferences → Context menu and the stackable `context-menu.yaml` resource-pack layer; clipboard actions always render at the root                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               done
   Revisioned save queue for Document/Diagram/Preferences/Layout (single-flight, coalescing, delete tombstone), optimistic concurrency on whole-record saves, per-account mirrors with account-epoch guards, vault lock epoch, deterministic shell-layout ids (ADR-0027)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  done
@@ -223,7 +226,7 @@ default connection. App-internal tables stay hidden and unreachable ---
 raw SQL runs under a restricted role --- until the machine-owner account
 reveals them in Preferences. Parity 33/191
 (`.agents/requirements/database.md`); the database-foundations wiring
-programme runs after TODO zero (§10).
+programme is sequenced on its owning issues (§10).
 
 ### 5.7 Diagram --- partial
 
@@ -512,7 +515,7 @@ tools through search/call meta-tools, coding agents through
 
 Per-user API keys (AI providers, media services) belong in the Keychain,
 encrypted per user; `.env` holds server secrets only. That wiring is
-TODO work (§10); today provider keys are host configuration.
+open issue work (§10); today provider keys are host configuration.
 
 ## 7. Auth requirements
 
@@ -584,19 +587,24 @@ panel renders signed in from its own host (`.dev/scripts/e2e-flow.ts`).
 
 ## 10. Direction and scope boundaries
 
-TODO holds everything except editor parity checklist work and explicitly
-later work (companion browser extension, hosted instance, dual licence),
-which live in BACKLOG; approval-gated rows live in DECISIONS. The work
-list itself lives in `.agents/PLAN.md`; this section records the product
-direction that list implements.
+Work is tracked as GitHub issues with project status (defined
+once in `.agents/skills/issue-planning.md`, derivation in
+`.agents/skills/reconcile-issues.md`): fixes and
+landed-with-remaining work queue as Todo, human decisions wait
+at Draft, other open work is Backlog, and parity or
+explicitly-later work (companion browser extension, hosted
+instance, dual licence) is expressed by labels and priority,
+never by a separate section. This section records the product
+direction those issues implement.
 
-- **TODO sequence:** the human-run first-success check, auth/secrets
+- **Sequence:** the human-run first-success check, auth/secrets
   foundations, database-foundations wiring (workspace tenancy, identity,
   search projection, and the contracts in
   `.agents/requirements/database-contracts.md`) and the remaining
-  non-editor-parity programmes in PLAN order. Editor parity checklists
-  in `.agents/requirements/` remain the record for the BACKLOG parity
-  rows.
+  non-editor-parity programmes, ordered by priority and dependency
+  on their owning issues. Editor parity checklists
+  in `.agents/requirements/` remain the record for the parity
+  issues.
 
 - **Under review, approval deferred:** the Cordis plugin system (each
   plugin package removable, disableable, and addable at runtime, one
@@ -621,37 +629,51 @@ direction that list implements.
   step. The native shell is Tauri; the database is plain PostgreSQL;
   windows live in the dockable shell.
 
-- **Scope:** the panel set is §5; new panels arrive through PLAN rows.
+- **Scope:** the panel set is §5; new panels arrive through owning GitHub issues.
   DRM content plays through licensed paths, and macro-execution parity
   is tracked as a status item in the parity checklists.
 
 ## Contributing
 
-`dev` is the integration branch and integrates by direct-push batches;
-`main` is promoted from `dev` on demand. External contributions come
-through pull requests into `dev` and merge with the maintainer's
-approval --- branch off `origin/dev`, keep the change scoped to one
-concern, and open the PR against `dev`. The pull request template
-(`.github/pull_request_template.md`) asks for the summary, scope, risk
-tier, and exact verification run. Use the issue templates
-(`.github/ISSUE_TEMPLATE/`) for bug reports, feature requests, and
-questions; secrets, tokens and `.env` values stay out of issues and pull
-requests.
+`dev` is the integration branch; finished work lands on it
+only through a pull request — a single task's own PR, or one
+book PR folding many finished branches (the one landing model
+is defined in `.agents/skills/book-merge.md`). `main` is
+promoted from `dev` on demand. External contributions come
+through pull requests into `dev` and merge with the
+maintainer's approval --- branch off `origin/dev`, keep the
+change to one task, bind the owning GitHub issue in the PR
+body with an Advances or Closes completed-vs-remaining
+checklist, and open the PR against `dev`. A PR is ready only
+when it is ready to merge (the one definition is in
+`.agents/skills/branch-and-stack.md`); until then it stays a
+draft. The pull request template
+(`.github/pull_request_template.md`) asks for the binding,
+summary, scope, risk tier, and exact verification run. Use the
+issue templates (`.github/ISSUE_TEMPLATE/`) for bug reports,
+feature requests, tasks, decisions and questions; secrets,
+tokens and `.env` values stay out of issues and pull requests.
 
 Before opening a PR:
 
-    bun installbun run typecheckbun test ./.dev/tests/unit/<touched-area>.test.ts   # targeted testsbun run lint                                 # Biome
+    bun install
+    bun run typecheck
+    bun test ./.dev/tests/unit/<touched-area>.test.ts   # targeted tests
+    bun run lint                                        # Biome
 
 `bun run verify` is the full gate (docs, format, lint, typecheck, unit
 tests, build, smokes, headless checks) and CI requires defect counts at
 zero; size and latency measurements report real numbers. For UI changes,
-attach a screenshot or say plainly that the change is not verified in
-the live app --- headless checks alone are not UI acceptance. Update the
-owning row in the canonical `.agents/PLAN.md` (TODO/BACKLOG/DECISIONS
-sections, root `PLAN.md` symlink) in the same change when a slice lands
-or its status changes. Binding repo rules live in `.agents/AGENTS.md`
-(also symlinked as `CONTRIBUTING.md`); never commit secrets or `.env`
-values.
+the canonical screenshot for each changed surface lives at
+`.dev/screenshots/<surface-id>.png` (one per surface, replaced in
+place; ordering against exact-head CI is in `.agents/AGENTS.md`
+§ Verification) --- or say plainly that the change is not verified in
+the live app, since headless checks alone are not UI acceptance.
+Update the owning GitHub issue (plan, acceptance, progress) and the
+requirements in the same change when behaviour changes. Binding repo
+rules live in `.agents/AGENTS.md` (symlinked as root `AGENTS.md` and
+`CONTRIBUTING.md`; this PRD is symlinked as root `README.md`); never
+commit secrets or `.env` values.
 
 Security reports: see `SECURITY.md` for private reporting.
 
