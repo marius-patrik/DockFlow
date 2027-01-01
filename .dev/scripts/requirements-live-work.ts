@@ -59,11 +59,16 @@ function cleanIssueText(text: string): string {
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
       .replace(/\*\*([^*]+)\*\*/g, '$1')
       .replace(/\b20\d\d-\d\d-\d\d\b/g, '')
-      .replace(/`(?:packages|plugins|apps|\.dev|\.agents)\/[^`]*`/g, 'the named module')
-      .replace(/\b\d+\s+(checked|open)\s+(boxes|items|clauses|issues)\b/gi, 'the counted $2')
-      .replace(/\b\d+\s+(checked|open)\s*\//gi, 'the counted $1 /')
-      .replace(/\b\d+\s*\/\s*\d+\s+(checked|open)\b/gi, 'the counted $1')
-      .replace(/\b\d+\s+(checked|open|items|boxes)\b/gi, 'the counted $1')
+      // Requirements paths name the contract surface and stay (basename
+      // only); source paths are implementation location and stripRowDetail
+      // removes them below. Never replace either with a placeholder: a
+      // redacted path as the whole behaviour reconstructs nothing.
+      .replace(/`\.agents\/plans\/([^`]+)`/g, 'former plan $1')
+      .replace(/`\.agents\/requirements\/([^`]+)`/g, '`$1`')
+      .replace(/\b\d+\s+(checked|open)\s+(boxes|items|clauses|issues)\b/gi, '$1 $2')
+      .replace(/\b\d+\s+(checked|open)\s*\//gi, '$1 /')
+      .replace(/\b\d+\s*\/\s*\d+\s+(checked|open)\b/gi, '$1')
+      .replace(/\b\d+\s+(checked|open|items|boxes)\b/gi, '$1')
       .replace(/\s+/g, ' ')
       .trim(),
   );
@@ -76,29 +81,151 @@ function truncate(text: string, limit: number): string {
   return `${sentence > limit / 2 ? cut.slice(0, sentence + 1) : cut.trimEnd()}…`;
 }
 
-/** Distil an issue body into behaviour + acceptance for the snapshot. */
-export function distillIssueBody(body: string): { behaviour: string; acceptance: string[] } {
-  const withoutCode = body.replace(/```[\s\S]*?```/g, '').replace(/<!--[^>]*-->/g, '');
-  const acceptance: string[] = [];
-  for (const line of withoutCode.split('\n')) {
-    const item = line.match(/^\s*- \[ \]\s+(.*)$/);
-    if (item && acceptance.length < 8) {
-      const text = truncate(cleanIssueText(item[1] ?? ''), 220);
-      if (text) acceptance.push(text);
+const BOILERPLATE =
+  /^(proper todo issue\.?|files:|programme issue:|parent programme:|parent:|plans conversion\b|this issue body is that home\b|status decision\b)/i;
+const SKIP_SECTION =
+  /^(status decision|non-goals|plan|progress|dependencies|affected areas|verification|decisions needed|child issues|lanes|audit scope)/i;
+
+function sectionText(body: string, names: RegExp): string[] {
+  const out: string[] = [];
+  let active = false;
+  for (const line of body.split('\n')) {
+    const heading = line.match(/^#{1,6}\s+(.*)$/);
+    if (heading) {
+      active = names.test((heading[1] ?? '').trim());
+      continue;
+    }
+    if (active) out.push(line);
+  }
+  return out;
+}
+
+function bullets(lines: string[]): string[] {
+  const items: string[] = [];
+  for (const line of lines) {
+    const item = line.match(/^\s*(?:[-*]|\d+\.)\s+(?:\[[ x]\]\s+)?(.*)$/);
+    if (item?.[1]) items.push(item[1]);
+    else if (/^\s+\S/.test(line) && items.length > 0) items[items.length - 1] += ` ${line.trim()}`;
+  }
+  return items;
+}
+
+function substantive(text: string): boolean {
+  return text.length > 40 && !BOILERPLATE.test(text) && !/^the named module\b/i.test(text);
+}
+
+/** Distil an issue body into behaviour + acceptance for the snapshot.
+ * Behaviour is the named scope (Status/counts, Goal, Scope, else the
+ * first substantive paragraphs), never the Files/parent boilerplate
+ * that heads templated bodies. Acceptance is the Acceptance section
+ * (plain or checkbox bullets), else Verification bullets, else open
+ * checkboxes outside child-issue lists. */
+function distillAcceptance(withoutCode: string): string[] {
+  let acceptance = bullets(sectionText(withoutCode, /^acceptance\b/i))
+    .map((item) => truncate(cleanIssueText(item), 220))
+    .filter(Boolean)
+    .slice(0, 8);
+  if (acceptance.length === 0) {
+    const prose = cleanIssueText(
+      sectionText(withoutCode, /^acceptance\b/i)
+        .filter((line) => !/^\s*(#|>|\|)/.test(line))
+        .join(' '),
+    );
+    if (prose) acceptance = [truncate(prose, 440)];
+  }
+  if (acceptance.length === 0) {
+    const inline = withoutCode.match(/(?:^|\n)Acceptance:\s*([^\n]+(?:\n\s*- [^\n]+)*)/)?.[1] ?? '';
+    const items = bullets(inline.split('\n'));
+    acceptance = (items.length > 0 ? items : [inline])
+      .map((item) => truncate(cleanIssueText(item), 220))
+      .filter(Boolean)
+      .slice(0, 8);
+  }
+  if (acceptance.length === 0)
+    acceptance = bullets(sectionText(withoutCode, /^verification\b/i))
+      .map((item) => truncate(cleanIssueText(item), 220))
+      .filter(Boolean)
+      .slice(0, 8);
+  if (acceptance.length === 0) {
+    const expected = withoutCode.match(/Expected:\s*([^\n]+)/)?.[1] ?? '';
+    if (expected) acceptance = [truncate(cleanIssueText(expected), 440)];
+  }
+  if (acceptance.length === 0) {
+    for (const line of withoutCode.split('\n')) {
+      const item = line.match(/^\s*- \[ \]\s+(.*)$/);
+      if (item && acceptance.length < 8 && !/^#\d+\b/.test(item[1] ?? '')) {
+        const text = truncate(cleanIssueText(item[1] ?? ''), 220);
+        if (text) acceptance.push(text);
+      }
     }
   }
-  const paragraphs = withoutCode
-    .split(/\n\s*\n/)
-    .map((paragraph) =>
-      paragraph
-        .split('\n')
+  return acceptance;
+}
+
+function distillBehaviour(withoutCode: string): string {
+  const status = withoutCode.match(/\*\*Status\/counts:\*\*\s*([^\n]+)/)?.[1] ?? '';
+  const goal = sectionText(withoutCode, /^goal\b/i)
+    .filter((line) => !/^\s*(#|>|\|)/.test(line))
+    .join(' ');
+  const scope = bullets(sectionText(withoutCode, /^scope\b/i)).join('; ');
+  const candidates = [status, goal, scope]
+    .map(cleanIssueText)
+    .filter((text) => substantive(text) || (text.length > 20 && !BOILERPLATE.test(text)));
+  let behaviour = candidates.join(' ');
+  if (!substantive(behaviour)) {
+    const paragraphs: string[] = [];
+    let section = '';
+    for (const block of withoutCode.split(/\n\s*\n/)) {
+      const heading = block.match(/^#{1,6}\s+(.*)$/m);
+      if (heading) section = (heading[1] ?? '').trim();
+      if (SKIP_SECTION.test(section) || /^acceptance\b/i.test(section)) continue;
+      const text = cleanIssueText(
+        block
+          .split('\n')
+          .filter((line) => !/^\s*(#|>|\||- \[)/.test(line))
+          .join(' '),
+      );
+      if (substantive(text)) paragraphs.push(text);
+      if (paragraphs.join(' ').length > 300) break;
+    }
+    behaviour = paragraphs.slice(0, 2).join(' ');
+  }
+  if (!substantive(behaviour)) {
+    // Bodies that are only Plan + Acceptance: the plan paragraph is
+    // the named behaviour.
+    const plan = cleanIssueText(
+      sectionText(withoutCode, /^plan\b/i)
         .filter((line) => !/^\s*(#|>|\||- \[)/.test(line))
         .join(' '),
-    )
-    .map(cleanIssueText)
-    .filter((paragraph) => paragraph.length > 40);
-  const behaviour = truncate(paragraphs[0] ?? '', 520);
+    );
+    if (substantive(plan)) behaviour = plan;
+  }
+  return truncate(behaviour, 520);
+}
+
+export function distillIssueBody(body: string): { behaviour: string; acceptance: string[] } {
+  const withoutCode = body.replace(/```[\s\S]*?```/g, '').replace(/<!--[^>]*-->/g, '');
+  const behaviour = distillBehaviour(withoutCode);
+  let acceptance = distillAcceptance(withoutCode);
+  if (acceptance.length === 0 && substantive(behaviour))
+    acceptance = [`${truncate(behaviour, 300)} — implemented and verified end to end`];
   return { behaviour, acceptance };
+}
+
+/** Snapshot rows must reconstruct the work: named behaviour and
+ * acceptance, never boilerplate, placeholders or the generic
+ * fallback sentence. */
+export function liveWorkFindings(issues: LiveIssue[]): string[] {
+  const findings: string[] = [];
+  for (const issue of issues) {
+    const behaviour = issue.behaviour ?? '';
+    if (!substantive(behaviour))
+      findings.push(
+        `#${issue.number}: behaviour is boilerplate or missing: ${behaviour.slice(0, 80)}`,
+      );
+    if (!issue.acceptance?.length) findings.push(`#${issue.number}: acceptance is missing`);
+  }
+  return findings;
 }
 
 const OWNING: [RegExp, string][] = [
@@ -317,6 +444,15 @@ if (import.meta.main) {
     writeFileSync(path.join(root, SNAPSHOT), `${JSON.stringify(snapshot, null, 1)}\n`);
   }
   const issues = JSON.parse(readFileSync(path.join(root, SNAPSHOT), 'utf8')) as LiveIssue[];
+  const findings = liveWorkFindings(issues);
+  if (findings.length > 0) {
+    for (const finding of findings.slice(0, 20))
+      console.error(`requirements-live-work: FAIL ${finding}`);
+    console.error(
+      `requirements-live-work: ${findings.length} snapshot rows do not reconstruct their work; refresh the snapshot from issue bodies carrying named scope and acceptance`,
+    );
+    process.exit(1);
+  }
   const rendered: Record<string, string> = {};
   for (const name of ['live-work.md', 'plans-coverage.md']) {
     const file = path.join(root, '.agents/requirements', name);

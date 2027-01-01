@@ -11,11 +11,11 @@
   ],
   "totals": {
     "files": 279,
-    "rows": 24144,
+    "rows": 24145,
     "byKind": {
       "frontmatter": 19,
       "heading": 2557,
-      "checkbox": 9518,
+      "checkbox": 9519,
       "bullet": 4406,
       "numbered": 416,
       "prose": 1796,
@@ -27,8 +27,8 @@
     },
     "checkbox": {
       "done": 5064,
-      "open": 4454,
-      "total": 9518
+      "open": 4455,
+      "total": 9519
     },
     "filesWithCheckboxes": 33,
     "filesWithoutCheckboxes": 246
@@ -11232,7 +11232,8 @@
         ["live-work-0346", "checkbox", "open", 1314, "live-work-0278", null],
         ["live-work-0347", "checkbox", "open", 1318, "live-work-0278", null],
         ["live-work-0348", "checkbox", "open", 1322, "live-work-0278", null],
-        ["live-work-0349", "checkbox", "open", 1326, "live-work-0278", null]
+        ["live-work-0349", "checkbox", "open", 1326, "live-work-0278", null],
+        ["live-work-0350", "checkbox", "open", 1330, "live-work-0278", null]
       ]
     },
     {

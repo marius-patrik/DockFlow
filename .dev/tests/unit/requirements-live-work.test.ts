@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   distillIssueBody,
+  liveWorkFindings,
   owningChecklist,
   planCoverage,
   renderLiveWork,
@@ -72,7 +73,42 @@ describe('requirements live work', () => {
         '- [x] already done\n',
     );
     expect(distilled.behaviour).toContain('frozen panes on reload');
-    expect(distilled.acceptance).toEqual(['frozen panes survive reload (the counted boxes)']);
+    expect(distilled.acceptance).toEqual(['frozen panes survive reload (open boxes)']);
     expect(owningChecklist({ number: 1, title: 'Sheet grid', labels: [] })).toBe('sheet.md');
+  });
+
+  test('templated TODO body distils scope and plain acceptance, not Files boilerplate', () => {
+    const distilled = distillIssueBody(
+      'Proper TODO issue.\n\n' +
+        '**Files:** `.dev/tests/`, `.agents/AGENTS.md`\n\n' +
+        '**Status/counts:** serial integrator direct-push, explicit enqueue, ' +
+        'held/conflict handling, branch cleanup automation · Issue #577\n\n' +
+        'Programme issue: #577\n\n## Acceptance\n' +
+        '- Scope above complete, whole task not a fragment\n' +
+        '- Positive behaviour tests pass\n',
+    );
+    expect(distilled.behaviour).toContain('serial integrator direct-push');
+    expect(distilled.acceptance).toEqual([
+      'Scope above complete, whole task not a fragment',
+      'Positive behaviour tests pass',
+    ]);
+    expect(liveWorkFindings([{ number: 7, title: 'x', labels: [], ...distilled }])).toEqual([]);
+  });
+
+  test('programme child distils goal and scope, acceptance sections named', () => {
+    const distilled = distillIssueBody(
+      'Parent programme: #282 (Image parity backlog). Plans conversion step 3.\n\n' +
+        '## Goal\n\nClose the open requirement boxes listed under Acceptance, ' +
+        'to production grade, without regressing the implemented contract.\n\n' +
+        '## Scope\n\n- The exact open boxes in the sections listed under Acceptance ' +
+        'in `.agents/requirements/photoshop.md`.\n- Named remainder: EPS licence.\n\n' +
+        '## Acceptance (checkable)\n\n' +
+        '- [ ] `photoshop.md` § "1. File / Backstage" — open boxes at conversion\n' +
+        '- [ ] Positive behaviour tests pass\n',
+    );
+    expect(distilled.behaviour).toContain('production grade');
+    expect(distilled.behaviour).toContain('EPS licence');
+    expect(distilled.acceptance[0]).toContain('File / Backstage');
+    expect(liveWorkFindings([{ number: 8, title: 'x', labels: [] }])).toHaveLength(2);
   });
 });
