@@ -1,4 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { parseYaml } from '@/lib/parse-yaml';
 import { decideUpdate } from '../../scripts/decide-update';
 import { formattableFiles } from '../../scripts/formattable-files';
 import type { PullRequestSummary } from '../../scripts/update-pr-branches';
@@ -56,6 +59,50 @@ describe('formattableFiles', () => {
       'packages/client/src/b.tsx',
       'data.json',
       'x.css',
+    ]);
+  });
+});
+
+describe('update-branches workflow trigger', () => {
+  test('dispatch single-PR only; no push sweep resetting every head', () => {
+    // Regression (2027-01-01): the push-triggered sweep rebased
+    // every open PR on every dev push; GITHUB_TOKEN bot pushes
+    // retrigger no workflows, so every head reset to a commit
+    // whose exact-head CI never ran (action_required) and
+    // landing could not serialize.
+    const workflow = parseYaml<{
+      on: Record<
+        string,
+        { inputs: Record<string, { description: string; type: string; required: boolean }> }
+      >;
+      concurrency: { group: string; 'cancel-in-progress': boolean };
+      jobs: Record<string, { steps: Array<{ uses?: string; run?: string }> }>;
+    }>(
+      readFileSync(
+        path.join(import.meta.dir, '../../../.github/workflows/update-branches.yml'),
+        'utf8',
+      ),
+    );
+    // Exact parsed structure: the sole trigger is a manual
+    // dispatch taking one required PR number, and the sole
+    // script invocation is the single-PR form.
+    expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch']);
+    expect(workflow.on.workflow_dispatch?.inputs).toEqual({
+      pr: {
+        description: 'Single PR number to rebase onto its base',
+        type: 'string',
+        required: true,
+      },
+    });
+    expect(workflow.concurrency).toEqual({
+      group: 'update-branches-pr-${{ inputs.pr }}',
+      'cancel-in-progress': false,
+    });
+    expect(workflow.jobs['auto-update']?.steps.map((step) => step.run ?? step.uses)).toEqual([
+      'actions/checkout@v4',
+      'oven-sh/setup-bun@v2',
+      'bun install --frozen-lockfile',
+      'bun .dev/scripts/update-pr-branches.ts --pr "$PR"',
     ]);
   });
 });

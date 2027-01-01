@@ -41,7 +41,17 @@ IDLE_TIMEOUT = int(os.environ.get("DOCKFLOW_AUTOSCALER_IDLE", "180"))
 # Orphan instance dirs (autoscaler crashed/restarted, or a delete
 # failed) are swept once older than this and not registered online.
 ORPHAN_AGE = int(os.environ.get("DOCKFLOW_AUTOSCALER_ORPHAN_AGE",
-                                _cfg.get("orphanAgeSeconds", 3600)))
+                                _cfg.get("orphanAgeSeconds", 300)))
+# Cleanup is automatic or it is a leak: leaked instance dirs
+# reached 149 on desktop (1 online) and 67 on Mac (8 online)
+# 2027-01-01 because deletes aborted on ENOENT, the orphan
+# sweep waited 3600s, and spawning never checked the delete
+# backlog. Canonical knobs: config.json cleanup{} here and
+# dynamic.minFreeDiskGb for the disk gate (one disk floor,
+# no per-host duplicate). Spawn stops while the delete
+# backlog exceeds maxPendingDeletes so cleanup drains
+# instead of competing with new spawns.
+MAX_PENDING_DELETES = int(_cfg.get("cleanup", {}).get("maxPendingDeletes", 8))
 # API economy (2027-01-01): three hosts polling runners + live
 # runs + jobs-per-run every poll on one shared token triggered
 # GitHub secondary rate limit (403); the old fixed 120s sleep
@@ -66,8 +76,10 @@ _delete_lock = threading.Lock()
 # Bounded file-heavy concurrency: unbounded delete threads plus
 # parallel copytree spawns exhaust the fd limit and thrash the
 # disk (Mac 2027-01-01: EMFILE on every spawn/delete, autoscaler
-# itself at 80% CPU). Two deletes, four spawns at a time.
-_delete_sem = threading.Semaphore(2)
+# itself at 80% CPU). Four deletes, four spawns at a time: two
+# deletes could not drain a backlog spawning kept refilling.
+_delete_sem = threading.Semaphore(4)
+_spawning = set()  # names between copytree and children registration
 _spawn_sem = threading.Semaphore(4)
 
 
@@ -107,12 +119,23 @@ def _chmod_and_retry(func, path, exc):
     # Mac log 2027-01-01) masking the real error. For those, clear
     # the bit and re-raise the original so delete_instance retries
     # the whole tree.
+    # Already gone is deleted. Files vanish mid-rmtree (job
+    # children exiting, bun hardlink trees); treating ENOENT as
+    # failure aborted the whole tree delete and restarted it
+    # 5x, so delete throughput collapsed behind spawn rate —
+    # 149 leaked dirs desktop / 67 Mac, 2027-01-01, every
+    # attempt failing ENOENT on a different already-gone file.
+    if isinstance(exc, FileNotFoundError):
+        return True
     try:
         os.chmod(path, stat.S_IRWXU)
     except OSError:
         pass
     if func in (os.remove, os.rmdir, getattr(os, "unlink", None)):
-        func(path)
+        try:
+            func(path)
+        except FileNotFoundError:
+            pass
         return True
     if exc is not None:
         raise exc
@@ -131,18 +154,26 @@ def delete_instance(dest, attempts=5, delay=1.0):
     Retry with backoff, clear read-only bits, and report success
     only when the dir is gone.
     """
+    # Windows MAX_PATH: node_modules trees exceed 260 chars and
+    # plain rmtree fails partway; extended-length prefix opts out.
+    target = dest
+    if WINDOWS and not dest.startswith("\\\\?\\"):
+        target = "\\\\?\\" + os.path.abspath(dest)
     for attempt in range(attempts):
         if not os.path.lexists(dest):
             return True
         try:
+            if os.path.islink(dest):
+                os.unlink(dest)
+                return True
             # onexc is Python 3.12+; Mac system python3 is older
             # and every delete failed with TypeError, leaking
             # instance dirs (measured in Mac autoscaler log
             # 2027-01-01). onerror is the pre-3.12 spelling.
             if sys.version_info >= (3, 12):
-                shutil.rmtree(dest, onexc=_chmod_and_retry)
+                shutil.rmtree(target, onexc=_chmod_and_retry)
             else:
-                shutil.rmtree(dest, onerror=lambda f, p, e: _chmod_and_retry(f, p, e[1]))
+                shutil.rmtree(target, onerror=lambda f, p, e: _chmod_and_retry(f, p, e[1]))
         except Exception as e:
             print(f"delete {dest} attempt {attempt + 1}/{attempts} failed: {e}",
                   flush=True)
@@ -217,9 +248,17 @@ def sweep_orphans(all_runners, now=None):
         dest = os.path.join(instances_dir(), name)
         if dest in pending_deletes or not os.path.isdir(dest):
             continue
+        if name in _spawning:
+            continue
         try:
-            age = (now or time.time()) - os.path.getmtime(dest)
-        except OSError:
+            # Age from the spawn birth stamp when present:
+            # copytree preserves template mtimes, so dir mtime
+            # can lie in either direction.
+            born_file = os.path.join(dest, ".autoscaler-born")
+            born = float(pathlib.Path(born_file).read_text()) \
+                if os.path.exists(born_file) else os.path.getmtime(dest)
+            age = (now or time.time()) - born
+        except (OSError, ValueError):
             continue
         if should_sweep(age, by_name.get(name), dest in tracked):
             print(f"sweeping orphan instance dir {dest} age={int(age)}s", flush=True)
@@ -378,9 +417,24 @@ def free_disk_gb(path=None):
         return None
 
 
+def delete_backlog():
+    """Instance dirs not owned by a live/spawning runner.
+
+    The leak gauge: dirs on disk minus tracked children minus
+    in-flight spawns. Above MAX_PENDING_DELETES spawning stops
+    (spawn_budget) until cleanup drains it — spawning into an
+    undrained backlog is how 149 dirs accumulated."""
+    try:
+        names = [n for n in os.listdir(instances_dir()) if "-eph-" in n]
+    except OSError:
+        return 0
+    return max(0, len(names) - len(children) - len(_spawning))
+
+
 def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count,
                  measured_ram_gb=None, reserve_cpu=None, reserve_ram_gb=None,
-                 disk_free_gb=None, min_free_disk_gb=None):
+                 disk_free_gb=None, min_free_disk_gb=None,
+                 backlog=0, max_pending_deletes=None):
     """Runners to spawn this poll (pure; unit-tested).
 
     Reserve agents/app first: CI slots = 2*(cpu - reserve_cpu), IO-bound oversubscription.
@@ -389,7 +443,9 @@ def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count,
     RAM above reserve at measured runner-tree RSS; unmeasured
     hosts spawn at most one probe runner to measure, never an
     estimated budget. No spawn at or below the free-disk floor
-    (desktop C: filled full while CPU/RAM still allowed spawns).
+    (desktop C: filled full while CPU/RAM still allowed spawns),
+    and none while the delete backlog exceeds the cleanup bound
+    (cleanup drains instead of competing with new spawns).
     """
     want = queued - idle
     if want <= 0:
@@ -398,6 +454,9 @@ def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count,
         return 0
     floor = MIN_FREE_DISK_GB if min_free_disk_gb is None else min_free_disk_gb
     if disk_free_gb is not None and disk_free_gb <= floor:
+        return 0
+    mp = MAX_PENDING_DELETES if max_pending_deletes is None else max_pending_deletes
+    if backlog > mp:
         return 0
     rc = RESERVE_CPU if reserve_cpu is None else reserve_cpu
     rr = RESERVE_RAM_GB if reserve_ram_gb is None else reserve_ram_gb
@@ -688,7 +747,8 @@ def host_running(all_runners):
                and r["name"].startswith(f"{HOST}-eph-"))
 
 def stale_spawn_budget(last_queued, idle, running, avail_gb, load1,
-                       cpu_count, measured_ram_gb=None, disk_free_gb=None):
+                       cpu_count, measured_ram_gb=None, disk_free_gb=None,
+                       backlog=0):
     """Spawn bound from last known queue while API is down (pure).
 
     Same reserve/density/RAM formula as a live poll, fed the
@@ -700,7 +760,7 @@ def stale_spawn_budget(last_queued, idle, running, avail_gb, load1,
         return 0
     return spawn_budget(last_queued, idle, running, avail_gb, load1,
                         cpu_count, measured_ram_gb,
-                        disk_free_gb=disk_free_gb)
+                        disk_free_gb=disk_free_gb, backlog=backlog)
 
 
 # Last registration token fetched (valid ~1h): stale spawns
@@ -726,6 +786,21 @@ def _spawn(use_cached_token=False):
               flush=True)
         return
     name = f"{HOST}-eph-{uuid.uuid4().hex[:8]}"
+    _spawning.add(name)
+    try:
+        _spawn_inner(name, use_cached_token)
+    except Exception as e:
+        # Any spawn failure queues its dir for delete; an
+        # uncaught config timeout leaked the dir with no record
+        # (desktop 2027-01-01). Log type only: argv carries the
+        # registration token.
+        print(f"spawn failed {name}: {type(e).__name__}", flush=True)
+        queue_delete(os.path.join(instances_dir(), name))
+    finally:
+        _spawning.discard(name)
+
+
+def _spawn_inner(name, use_cached_token=False):
     token = None
     if use_cached_token and _token_cache.get("token") \
             and time.time() - _token_cache.get("at", 0) < 3000:
@@ -740,8 +815,9 @@ def _spawn(use_cached_token=False):
     try:
         shutil.copytree(TEMPLATE, dest, ignore=shutil.ignore_patterns(
             "_work", "_diag", ".credentials*", ".runner", ".env", "runner-instances"))
+        pathlib.Path(dest, ".autoscaler-born").write_text(str(time.time()))
     except Exception as e:
-        print(f"copytree failed {name}: {e}", flush=True)
+        print(f"copytree failed {name}: {type(e).__name__}", flush=True)
         queue_delete(dest); return
     for f in os.listdir(dest):
         if f.startswith((".runner", ".credentials")): os.remove(os.path.join(dest, f))
@@ -883,6 +959,9 @@ def main():
         (2027-01-01). Sleep honours Retry-After / rate reset."""
         nonlocal failures
         failures += 1
+        # Pending deletes retry while the API is down too:
+        # cleanup must not wait out a rate-limit window.
+        retry_pending_deletes()
         age = time.time() - last_known.get("at", 0)
         if last_known and age <= STALE_MAX_AGE:
             _, avail_gb = mem_gb()
@@ -890,7 +969,7 @@ def main():
             want = stale_spawn_budget(
                 last_known["queued"], last_known["idle"], running,
                 avail_gb, load_signal(), CPU_COUNT, measure_runner_ram(),
-                disk_free_gb=free_disk_gb())
+                disk_free_gb=free_disk_gb(), backlog=delete_backlog())
             if want:
                 print(f"{reason}; stale spawn={want} "
                       f"(last queued={last_known['queued']} age={int(age)}s)",
@@ -908,6 +987,7 @@ def main():
 
     while True:
         try:
+            retry_pending_deletes()
             all_runners = runners()
             if all_runners is None:
                 api_down("runner list unavailable")
@@ -928,12 +1008,15 @@ def main():
                           "running": running, "at": time.time()}
             measured = measure_runner_ram()
             disk_free = free_disk_gb()
+            backlog = delete_backlog()
             want = spawn_budget(q, idle, running,
                                 avail_gb, load1, CPU_COUNT, measured,
-                                disk_free_gb=disk_free)
+                                disk_free_gb=disk_free, backlog=backlog)
             print(f"queued={q} running={running} avail_gb={avail_gb} "
                   f"load1={load1} reserve_cpu={RESERVE_CPU} reserve_ram_gb={RESERVE_RAM_GB} "
                   f"free_disk_gb={disk_free} min_free_disk_gb={MIN_FREE_DISK_GB} "
+                  f"delete_backlog={backlog} max_pending_deletes={MAX_PENDING_DELETES} "
+                  f"pending_deletes={len(pending_deletes)} "
                   f"measured_ram_gb={measured} spawn={want}", flush=True)
             ts=[threading.Thread(target=spawn) for _ in range(want)]
             [t.start() for t in ts]; [t.join() for t in ts]
