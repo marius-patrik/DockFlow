@@ -53,9 +53,9 @@ export function poolRoute(input: {
    * Changes job (actions:read). Undefined = probe failed or not
    * run: fail open to the pool, never strand on a guess.
    */
-  queuedPortableJobs?: number;
+  queuedPortableJobs?: number | undefined;
   /** Canonical threshold: .dev/ci-runners/config.json pool.overflowQueuedJobs. */
-  overflowThreshold?: number;
+  overflowThreshold?: number | undefined;
 }): PoolRoute {
   const { variable } = input;
   if (variable === undefined || variable === '')

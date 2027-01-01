@@ -1,3 +1,5 @@
+import { legacySettingsPanelTarget } from './settings-app';
+
 /**
  * Migrate a persisted pinned-panel list: the legacy Code panel
  * (`editor`) becomes the Code app (`code`),

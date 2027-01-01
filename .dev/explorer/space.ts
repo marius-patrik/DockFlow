@@ -36,8 +36,6 @@ export const EXPLORER_PANELS = [
   'music',
   'video',
   'settings',
-  'layout',
-  'appearance',
 ] as const;
 
 export const EXPLORER_PROFILES = [

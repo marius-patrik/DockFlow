@@ -35,9 +35,9 @@ describe('explorer registry enumeration', () => {
   test('unified entries cover every registry with real counts', () => {
     const { entries, countsByKind } = all();
     expect(countsByKind).toEqual({
-      panel: 25,
+      panel: 23,
       'setting-section': 17,
-      setting: 483,
+      setting: 484,
       keybinding: 282,
       'context-menu-target': 45,
       'context-menu-action': 171,
@@ -61,7 +61,7 @@ describe('explorer registry enumeration', () => {
     expect(panels.map((e) => e.id)).toContain('settings');
     expect(panels[0]?.source).toBe('packages/lib/src/panel-ids.ts#PANEL_IDS');
     const settings = all().entries.filter((e) => e.kind === 'setting');
-    expect(new Set(settings.map((e) => e.id)).size).toBe(483);
+    expect(new Set(settings.map((e) => e.id)).size).toBe(484);
     expect(settings.map((e) => e.id)).toContain('general.language');
     const sections = all().entries.filter((e) => e.kind === 'setting-section');
     expect(sections.map((e) => e.id)).toContain('appearance');

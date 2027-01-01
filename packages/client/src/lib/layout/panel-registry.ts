@@ -317,7 +317,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
  * app; the legacy PDF panel restores as Document
  * (see .agents/requirements/document-code-merge.md). Legacy Appearance
  * / Layout editor panels restore as the one Settings app at the
- * matching section/view (settings-app.ts).
+ * matching section/view (settings-app.ts). */
 export const DYNAMIC_PANEL_SOURCES = {
   browserPage: {
     loader: () =>
