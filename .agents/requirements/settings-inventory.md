@@ -73,6 +73,7 @@ description names; a key that changes nothing is a dead-setting bug.
 | Layout (layout) | `appearance.sidebarWidth` | Sidebar width (px) | slider | `256` | Expanded sidebar width. Drag the sidebar edge to resize; double-click the edge to reset. |
 | Layout (layout) | `appearance.sidebarVisible` | Sidebar | boolean | `true` | Show the main sidebar. Off hides it completely (its elements stay placed and reappear when shown again). Applies immediately. |
 | Layout (layout) | `appearance.titlebarVisible` | Titlebar | boolean | `true` | Show the titlebar (menubar, window title and global toolbar). Off hides it completely; panels then render their own toolbars. Applies immediately. |
+| Layout (layout) | `appearance.toolbarVisible` | Toolbar bar | boolean | `true` | Show the second bar below the titlebar (the global toolbar in the Dockflow layout). Off hides it completely; its elements stay placed and reappear when shown again. Applies immediately. |
 | Layout (layout) | `appearance.titlebarPlacement` | Titlebar placement | select | `"inset"` | Full width spans over the sidebar; next to sidebar insets it beside the sidebar. |
 | Layout (layout) | `appearance.statusbarVisible` | Status bar | boolean | `true` | Show the status bar. Off hides it completely (its elements stay placed and reappear when shown again). Applies immediately. |
 | Layout (layout) | `appearance.statusbarPlacement` | Status bar placement | select | `"inset"` | Full width spans under the sidebar; next to sidebar insets it beside the sidebar. |
@@ -215,7 +216,7 @@ description names; a key that changes nothing is a dead-setting bug.
 | Appearance (appearance) | `appearance.iconSize` | Icon size (px) | slider | `16` | Base size for panel and file icons. |
 | Appearance (appearance) | `appearance.iconStrokeWidth` | Icon stroke width | slider | `2` | Base stroke width for every icon, animated and static; small and large icons adjust optically around it. |
 | Appearance (appearance) | `appearance.tabBarPosition` | Tab bar position | select | `"top"` | Which edge of each panel group the tab bar sits on. Drag the tab bar in layout edit mode to change it. Applies immediately. |
-| Appearance (appearance) | `appearance.tabBarVisibility` | Tab bar visibility | select | `"always"` | Always show each group's tab bar, or hide it while the group has no tabs. Windows and macOS profiles hide the empty tab bar. Applies immediately. |
+| Appearance (appearance) | `appearance.tabBarVisibility` | Tab bar visibility | select | `"auto-hide-empty"` | Always show each group's tab bar, or hide it while the group has no tabs (the Dockflow default). Applies immediately. |
 | Appearance (appearance) | `workbench.preferredDarkColorTheme` | Preferred dark colour theme | text | `""` | Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves dark. Empty keeps the active profile. |
 | Appearance (appearance) | `workbench.preferredLightColorTheme` | Preferred light colour theme | text | `""` | Profile id (for example vscode, dockflow, macos) activated when Theme is System and the OS scheme resolves light. Empty keeps the active profile. |
 | Editor (editor) | `editor.tabSize` | Tab size | number | `2` | Spaces per indentation level in the code editor. |

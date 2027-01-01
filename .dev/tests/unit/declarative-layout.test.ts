@@ -162,6 +162,7 @@ describe('whole-shell declarative tree (slice 2)', () => {
     const root = parsed.root as { children: { id: string; children: { id?: string }[] }[] };
     expect(root.children[0]!.children.map((n) => n.id)).toEqual([
       'titlebar',
+      'toolbar',
       'main-split',
       'activity-bar',
       'statusbar',

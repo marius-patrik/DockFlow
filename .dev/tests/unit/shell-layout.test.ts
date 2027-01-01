@@ -79,11 +79,21 @@ describe('customize layout', () => {
     expect(windows.hiddenRegions).toEqual(['titlebar', 'statusbar', 'sidebar']);
   });
 
-  test('default titlebar carries omnibar before the global toolbar', () => {
+  test('global toolbar lives in the second bar below the titlebar', () => {
     const config = defaultShellLayout();
-    const ids = config.regions.titlebar.map((instance) => instance.elementId);
+    const ids = (config.regions.titlebar ?? []).map((instance) => instance.elementId);
     expect(ids.indexOf('separator')).toBeLessThan(ids.indexOf('omnibar'));
-    expect(ids.indexOf('omnibar')).toBeLessThan(ids.indexOf('toolbar-actions'));
+    expect(ids).toEqual([
+      'menubar',
+      'repo-selector',
+      'separator',
+      'omnibar',
+      'app-version',
+      'layout-controls',
+    ]);
+    expect((config.regions.toolbar ?? []).map((instance) => instance.elementId)).toEqual([
+      'toolbar-actions',
+    ]);
   });
 
   test('layout-controls is in the default layout and migrated into v7 layouts', () => {
@@ -95,7 +105,7 @@ describe('customize layout', () => {
       regions: { titlebar: [], statusbar: [], sidebar: [] },
     };
     const parsed = parseShellLayout(v7);
-    expect(parsed?.version).toBe(9);
+    expect(parsed?.version).toBe(11);
     expect(parsed && findShellElementInstance(parsed, 'layout-controls')).not.toBeNull();
     // A v9 layout without it (user removed it) stays without it.
     const removed = parseShellLayout({ ...v7, version: 9 });

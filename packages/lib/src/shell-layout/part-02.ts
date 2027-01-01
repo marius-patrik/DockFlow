@@ -1,10 +1,18 @@
 /** Part 2 of 2 — split from ../shell-layout.ts; entry re-exports all parts. */
-import type { ShellElementInstance, ShellLayoutConfig, ShellRegionId } from './part-01';
+import type {
+  BuiltinShellRegionId,
+  ShellBarInstance,
+  ShellElementInstance,
+  ShellLayoutConfig,
+  ShellRegionId,
+} from './part-01';
 import {
   createShellInstance,
+  isElementAllowedInBar,
   isRecord,
+  parseShellBars,
+  resolveShellBars,
   SHELL_ELEMENT_MAP,
-  SHELL_REGIONS,
   withShellRegionVisible,
 } from './part-01';
 
@@ -12,11 +20,14 @@ export function parseInstance(
   raw: unknown,
   region: ShellRegionId,
   index: number,
+  bar?: ShellBarInstance,
 ): ShellElementInstance | null {
   if (!isRecord(raw)) return null;
   const elementId = typeof raw.elementId === 'string' ? raw.elementId : '';
   const def = SHELL_ELEMENT_MAP.get(elementId);
-  if (!def?.allowedRegions.includes(region)) return null;
+  if (!def) return null;
+  if (bar ? !isElementAllowedInBar(elementId, bar) : !def.allowedRegions.includes(region))
+    return null;
   // Missing ids derive deterministically (element + region + position):
   // parseShellLayout runs on every settings write and ids are React keys.
   const instanceId =
@@ -76,12 +87,15 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   if (!isRecord(raw) || !isRecord(raw.regions)) return null;
   const seenSingletons = new Set<string>();
   const seenInstances = new Set<string>();
-  const regions = {} as Record<ShellRegionId, ShellElementInstance[]>;
-  for (const { id: region } of SHELL_REGIONS) {
+  const bars = parseShellBars(raw.bars);
+  const regions = {} as Record<BuiltinShellRegionId, ShellElementInstance[]> &
+    Record<string, ShellElementInstance[]>;
+  for (const bar of bars) {
+    const region = bar.id;
     const list = Array.isArray(raw.regions[region]) ? raw.regions[region] : [];
     regions[region] = [];
     for (const [index, entry] of list.entries()) {
-      const instance = parseInstance(entry, region, index);
+      const instance = parseInstance(entry, region, index, bar);
       if (!instance || seenInstances.has(instance.instanceId)) continue;
       const def = SHELL_ELEMENT_MAP.get(instance.elementId);
       if (def && !def.multi) {
@@ -92,19 +106,21 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
       regions[region].push(instance);
     }
   }
-  // Migration: layouts saved before the clipboard element existed may
-  // also lack the secondary-panel toggle (invisible button bug). If
-  // neither is placed anywhere, append both to the status bar. Removing
-  // just one later sticks; only removing both re-adds them.
-  const hiddenRegions = SHELL_REGIONS.map(({ id }) => id).filter(
-    (id) => Array.isArray(raw.hiddenRegions) && raw.hiddenRegions.includes(id),
-  );
+  // Migration (pre-v1 only, #1898): layouts saved before the clipboard
+  // element existed may also lack the secondary-panel toggle (invisible
+  // button bug). Append both once for those layouts. Any versioned
+  // layout that lacks them removed them deliberately — removal must
+  // persist, so never re-add on versioned configs.
+  const hiddenRegions = bars
+    .map(({ id }) => id)
+    .filter((id) => Array.isArray(raw.hiddenRegions) && raw.hiddenRegions.includes(id));
   const statusbarHidden = hiddenRegions.includes('statusbar');
   const placed = new Set(
-    SHELL_REGIONS.flatMap(({ id }) => regions[id].map((instance) => instance.elementId)),
+    bars.flatMap(({ id }) => (regions[id] ?? []).map((instance) => instance.elementId)),
   );
   if (
     !statusbarHidden &&
+    !(typeof raw.version === 'number' && raw.version >= 1) &&
     !placed.has('clipboard-button') &&
     !placed.has('secondary-panel-toggle')
   ) {
@@ -195,9 +211,9 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   // every element can be moved back in shell layout edit mode.
   if (!(typeof raw.version === 'number' && raw.version >= 9)) {
     const take = (elementId: string) => {
-      for (const { id } of SHELL_REGIONS) {
-        const index = regions[id].findIndex((entry) => entry.elementId === elementId);
-        if (index >= 0) return regions[id].splice(index, 1)[0];
+      for (const { id } of bars) {
+        const index = (regions[id] ?? []).findIndex((entry) => entry.elementId === elementId);
+        if (index >= 0) return regions[id]!.splice(index, 1)[0];
       }
       return undefined;
     };
@@ -226,12 +242,17 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
       );
     }
   }
-  return { version: 9, regions, ...(hiddenRegions.length ? { hiddenRegions } : {}) };
+  // v9 -> v10 (#1897): the generic toolbar bar instance now exists.
+  // Saved/profile layouts keep their items where they are (other
+  // profiles keep the toolbar in the titlebar); the Dockflow profile
+  // data and the fresh default place the global toolbar in the new
+  // bar. An empty toolbar bar renders nothing outside edit mode.
+  return { version: 11, bars, regions, ...(hiddenRegions.length ? { hiddenRegions } : {}) };
 }
 
 export function isShellElementPlaced(config: ShellLayoutConfig, elementId: string): boolean {
-  return SHELL_REGIONS.some(({ id }) =>
-    config.regions[id].some((instance) => instance.elementId === elementId),
+  return resolveShellBars(config).some(({ id }) =>
+    (config.regions[id] ?? []).some((instance) => instance.elementId === elementId),
   );
 }
 
@@ -239,9 +260,10 @@ export function findShellInstance(
   config: ShellLayoutConfig,
   instanceId: string,
 ): { region: ShellRegionId; index: number; instance: ShellElementInstance } | null {
-  for (const { id: region } of SHELL_REGIONS) {
-    const index = config.regions[region].findIndex((entry) => entry.instanceId === instanceId);
-    if (index >= 0) return { region, index, instance: config.regions[region][index]! };
+  for (const { id: region } of resolveShellBars(config)) {
+    const list = config.regions[region] ?? [];
+    const index = list.findIndex((entry) => entry.instanceId === instanceId);
+    if (index >= 0) return { region, index, instance: list[index]! };
   }
   return null;
 }
@@ -252,8 +274,8 @@ export function removeShellInstance(
   instanceId: string,
 ): ShellLayoutConfig {
   const regions = { ...config.regions };
-  for (const { id } of SHELL_REGIONS) {
-    regions[id] = regions[id].filter((entry) => entry.instanceId !== instanceId);
+  for (const { id } of resolveShellBars(config)) {
+    regions[id] = (regions[id] ?? []).filter((entry) => entry.instanceId !== instanceId);
   }
   return { ...config, regions };
 }
@@ -263,9 +285,10 @@ export function findShellElementInstance(
   config: ShellLayoutConfig,
   elementId: string,
 ): { region: ShellRegionId; index: number; instance: ShellElementInstance } | null {
-  for (const { id: region } of SHELL_REGIONS) {
-    const index = config.regions[region].findIndex((entry) => entry.elementId === elementId);
-    if (index >= 0) return { region, index, instance: config.regions[region][index]! };
+  for (const { id: region } of resolveShellBars(config)) {
+    const list = config.regions[region] ?? [];
+    const index = list.findIndex((entry) => entry.elementId === elementId);
+    if (index >= 0) return { region, index, instance: list[index]! };
   }
   return null;
 }
@@ -291,7 +314,7 @@ export function withShellElementLocation(
   if (region === null) {
     return existing ? removeShellInstance(config, existing.instanceId) : config;
   }
-  if (existing && config.regions[region].some((entry) => entry.elementId === elementId)) {
+  if (existing && (config.regions[region] ?? []).some((entry) => entry.elementId === elementId)) {
     return withShellRegionVisible(config, region, true);
   }
   const without = existing ? removeShellInstance(config, existing.instanceId) : config;
@@ -299,7 +322,7 @@ export function withShellElementLocation(
     existing ?? createShellInstance(elementId, region, { instanceId: `${elementId}@${region}` });
   const moved: ShellLayoutConfig = {
     ...without,
-    regions: { ...without.regions, [region]: [...without.regions[region], instance] },
+    regions: { ...without.regions, [region]: [...(without.regions[region] ?? []), instance] },
   };
   return withShellRegionVisible(moved, region, true);
 }

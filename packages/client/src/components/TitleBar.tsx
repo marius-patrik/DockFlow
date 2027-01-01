@@ -1,7 +1,7 @@
 import { resolveCustomTitleBarVisibility } from '@dockflow/plugin-preferences/functions/resolve-custom-title-bar-visibility';
 import { resolveTitleBarStyle } from '@dockflow/plugin-preferences/functions/resolve-title-bar-style';
 import { useEffect, useState } from 'react';
-import { ShellRegion } from '@/components/ShellLayout';
+import { TopShellBars } from '@/components/shell-bar';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
 import { useAppStore } from '@/store/app-store';
@@ -63,14 +63,10 @@ export function TitleBar() {
   }, []);
   const settingHidden =
     nativeStyle || visibility === 'never' || (visibility === 'windowed' && fullscreen);
-  if ((hidden || settingHidden) && !editMode) return null;
-  return (
-    <header
-      data-shell-titlebar
-      data-shell-region-chrome="titlebar"
-      className="relative z-20 flex h-(--titlebar-height-px) shrink-0 items-center bg-(--titlebar-background) px-(--shell-spacing) text-(--titlebar-foreground) border-b border-(--titlebar-border) select-none"
-    >
-      <ShellRegion region="titlebar" className="flex-1 gap-(--shell-spacing) self-stretch" />
-    </header>
-  );
+  // Generic top bars (#1897): titlebar instance, then the toolbar bar
+  // below it. Titlebar-specific settings hide only the titlebar
+  // instance; the toolbar bar follows its own visibility/emptiness.
+  void hidden;
+  void editMode;
+  return <TopShellBars titlebarHiddenBySetting={settingHidden} />;
 }
