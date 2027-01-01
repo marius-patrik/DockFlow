@@ -3,6 +3,11 @@ import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { serveWebClient } from '../../../packages/server/src/serve-web-client';
+import {
+  APPLE_SIGNING_SECRETS,
+  appleSigningStatus,
+  clientMatrix,
+} from '../../scripts/apple-signing';
 import { assertArchiveComplete } from '../../scripts/assert-archive-complete';
 import { buildReleaseNotes } from '../../scripts/build-release-notes';
 import { clientAssetName } from '../../scripts/collect-client-assets';
@@ -17,6 +22,7 @@ import {
 } from '../../scripts/package-server';
 import { parseReleaseTag } from '../../scripts/parse-release-tag';
 import { releaseVersionFromCommitCount } from '../../scripts/release-version-from-commit-count';
+import { assessCodesignDetails } from '../../scripts/verify-macos-bundle';
 
 describe('release version = commit count', () => {
   test('tag and bundle forms, monotonic, never resets', () => {
@@ -184,5 +190,85 @@ describe('server archive completeness (fail-closed)', () => {
     expect(() => assertArchiveComplete(['settings.yaml'])).toThrow(
       'incomplete archive, refusing to package; missing: settings.yaml',
     );
+  });
+});
+
+describe('macOS signing gate (issue #1944)', () => {
+  const full = Object.fromEntries(APPLE_SIGNING_SECRETS.map((name) => [name, 'set']));
+
+  test('no secrets = absent (withhold macOS), partial = named missing, full = configured', () => {
+    expect(appleSigningStatus({})).toEqual({
+      configured: false,
+      absent: true,
+      missing: [...APPLE_SIGNING_SECRETS],
+    });
+    const partial = appleSigningStatus(Object.fromEntries([['APPLE_CERTIFICATE', 'x']]));
+    expect(partial.configured).toBe(false);
+    expect(partial.absent).toBe(false);
+    expect(partial.missing).not.toContain('APPLE_CERTIFICATE');
+    expect(partial.missing).toContain('APPLE_TEAM_ID');
+    expect(appleSigningStatus(full)).toEqual({ configured: true, absent: false, missing: [] });
+    // Empty string is absent, never a signing identity.
+    expect(
+      appleSigningStatus({ ...full, ...Object.fromEntries([['APPLE_ID', '']]) }).configured,
+    ).toBe(false);
+  });
+
+  test('client matrix carries macOS only when signing is configured', () => {
+    const unsigned = clientMatrix(false).map((entry) => entry.label);
+    expect(unsigned).toEqual(['windows-x64', 'windows-arm64', 'linux-x64', 'linux-arm64']);
+    const signed = clientMatrix(true);
+    expect(signed.map((entry) => entry.label)).toEqual(['macos-arm64', 'macos-x64', ...unsigned]);
+    expect(signed[0]).toMatchObject({ target: 'aarch64-apple-darwin', bundles: 'dmg,app' });
+  });
+
+  test('the shipped v7952-dev ad-hoc bundle is refused, a Developer ID bundle passes', () => {
+    // Real `codesign -dvvv` output from the v7952-dev DMG that
+    // Gatekeeper called damaged (issue #1944).
+    const adhoc = [
+      'Identifier=dockflow',
+      'Format=app bundle with Mach-O thin (arm64)',
+      'CodeDirectory v=20400 size=211144 flags=0x20002(adhoc,linker-signed) hashes=6595+0 location=embedded',
+      'Signature=adhoc',
+      'Info.plist=not bound',
+      'TeamIdentifier=not set',
+      'Sealed Resources=none',
+    ].join('\n');
+    const problems = assessCodesignDetails(adhoc, 'ABCDE12345');
+    expect(problems).toContain('signature is ad-hoc');
+    expect(problems).toContain('no Developer ID Application authority');
+    expect(problems).toContain('hardened runtime flag missing');
+    expect(problems).toContain('resources are not sealed');
+    expect(problems.length).toBe(6);
+
+    const signed = [
+      'Identifier=com.patrik.dockflow',
+      'CodeDirectory v=20500 size=1000 flags=0x10000(runtime) hashes=100+7 location=embedded',
+      'Authority=Developer ID Application: Patrik Marius (ABCDE12345)',
+      'Authority=Developer ID Certification Authority',
+      'TeamIdentifier=ABCDE12345',
+      'Sealed Resources version=2 rules=13 files=42',
+    ].join('\n');
+    expect(assessCodesignDetails(signed, 'ABCDE12345')).toEqual([]);
+    expect(assessCodesignDetails(signed, 'ZZZZZ99999')).toEqual([
+      'TeamIdentifier is not ZZZZZ99999',
+    ]);
+  });
+
+  test('release notes withhold macOS honestly and claim signing only with the asset', () => {
+    const base = { tag: 'v7952-dev', previousTag: null, subjects: [] };
+    const withheld = buildReleaseNotes({
+      ...base,
+      assets: [{ name: 'dockflow-client-v7952-dev-windows-x64-setup.exe', bytes: 1 }],
+    });
+    expect(withheld).toContain('No macOS client asset is published');
+    expect(withheld).toContain('APPLE_CERTIFICATE');
+    expect(withheld).not.toContain('right-click');
+    const signed = buildReleaseNotes({
+      ...base,
+      assets: [{ name: 'dockflow-client-v7952-dev-macos-arm64.dmg', bytes: 1 }],
+    });
+    expect(signed).toContain('Developer ID signed, notarised and stapled');
+    expect(signed).toContain('drag Dockflow to Applications');
   });
 });
