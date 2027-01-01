@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { SettingsNav } from '@dockflow/plugin-preferences/components/SettingsNav';
 import { KeybindingsEditor } from '@dockflow/plugin-preferences/components/settings/KeybindingsEditor';
 import { SettingsForm } from '@dockflow/plugin-preferences/components/settings/SettingsForm';
-import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { registerCommand } from '../../../packages/client/src/lib/register-command';
@@ -26,6 +26,8 @@ describe('preferences layout', () => {
             onSelect: () => {},
           },
         ],
+        width: 176,
+        onWidthChange: () => {},
       }),
     );
     expect(html).toContain('flex-col items-stretch justify-start');
