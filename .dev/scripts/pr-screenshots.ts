@@ -471,14 +471,16 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
       }
       // Unpinned panels: account menu carries Preferences;
       // View > Panels carries the rest, as a user would open them.
-      for (const menuName of ['Account', 'View']) {
+      for (const menuName of surface.id === 'preferences' ? ['Account', 'View'] : ['View']) {
         const menu = page.getByRole('button', { name: menuName, exact: true }).first();
         if ((await menu.count().catch(() => 0)) === 0) continue;
         await menu.click({ timeout: 10_000 }).catch(() => undefined);
         await page.waitForTimeout(800);
         for (const name of [surface.label, ...surface.aliases, 'Panels']) {
-          const item = page.getByRole('menuitem', { name, exact: true }).first();
+          const item = page.locator('[role="menuitem"]', { hasText: name }).first();
           if ((await item.count().catch(() => 0)) === 0) continue;
+          await item.hover({ timeout: 10_000 }).catch(() => undefined);
+          await page.waitForTimeout(800);
           await item.click({ timeout: 10_000 }).catch(() => undefined);
           await page.waitForTimeout(800);
           if (name !== 'Panels') {
@@ -488,7 +490,7 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
           }
           // Panels submenu opened: now click the panel itself.
           for (const panelName of [surface.label, ...surface.aliases]) {
-            const panelItem = page.getByRole('menuitem', { name: panelName, exact: true }).first();
+            const panelItem = page.locator('[role="menuitem"]', { hasText: panelName }).first();
             if ((await panelItem.count().catch(() => 0)) > 0) {
               await panelItem.click({ timeout: 10_000 }).catch(() => undefined);
               await page.waitForTimeout(2500);
