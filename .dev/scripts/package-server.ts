@@ -33,7 +33,7 @@ import path from 'node:path';
 import { assertArchiveComplete } from './assert-archive-complete';
 import { collectSidecarClosure } from './collect-sidecar-closure';
 import { missingArchivePaths } from './missing-archive-paths';
-import { pruneForeignPrebuilds } from './prune-foreign-prebuilds';
+import { pruneForeignPrebuilds, prunePlpythonExtensions } from './prune-foreign-prebuilds';
 
 /** Packages kept external to the server bundle; keep in sync with
  *  the --external flags in .github/workflows/release.yml. */
@@ -183,6 +183,15 @@ if (import.meta.main) {
   if (pruned.length > 0) {
     console.log(
       `package-server: pruned ${pruned.length} foreign prebuild dirs: ${pruned.join(', ')}`,
+    );
+  }
+  // PL/Python extensions are never created by Dockflow and link a
+  // libpython no current system provides; linuxdeploy fails the
+  // integrated Linux bundle deploying their dependencies.
+  const plpython = prunePlpythonExtensions(staging);
+  if (plpython.length > 0) {
+    console.log(
+      `package-server: pruned ${plpython.length} plpython extensions: ${plpython.join(', ')}`,
     );
   }
   const allMissing = [...missing, ...closure.missingRequired, ...missingArchivePaths(staging)];
