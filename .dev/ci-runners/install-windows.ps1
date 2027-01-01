@@ -20,7 +20,7 @@ $Env = @{ DOCKFLOW_AUTOSCALER_HOST = $HostCfg.namePrefix; DOCKFLOW_AUTOSCALER_HO
 # Persist env for the task via a launcher so the task itself stays canonical.
 $Launcher = "$InstallDir\launch.ps1"
 $Env.GetEnumerator() | ForEach-Object { "`$env:$($_.Key) = '$($_.Value)'" } | Set-Content $Launcher
-Add-Content $Launcher "& '$Python' '$InstallDir\autoscaler.py'"
+Add-Content $Launcher "& '$Python' -u '$InstallDir\autoscaler.py' *>> '$InstallDir\autoscaler.log'"
 $Action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File $Launcher" -WorkingDirectory $InstallDir
 # Defender exclusions (measured 2027-01-01: zero exclusions,
 # MsMpEng top CPU, disk queue 50-53 at ~64MB/s on NVMe while
