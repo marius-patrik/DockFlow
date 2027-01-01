@@ -34,7 +34,7 @@ import {
 import { parseReleaseTag } from '../../scripts/parse-release-tag';
 import {
   pruneForeignPrebuilds,
-  prunePlpythonExtensions,
+  pruneProceduralLanguageExtensions,
 } from '../../scripts/prune-foreign-prebuilds';
 import {
   expectedReleaseAssets,
@@ -298,21 +298,24 @@ describe('foreign prebuild pruning (issue #1953)', () => {
     expect(existsSync(path.join(root, 'node_modules/bare-url/lib'))).toBe(true);
   });
 
-  test('prunes embedded-Postgres plpython extensions, keeps the rest', () => {
-    // Run 53176754184: plpython3.so links libpython3.6m.so.1.0,
-    // which linuxdeploy cannot find, failing integrated Linux.
+  test('prunes embedded-Postgres procedural extensions, keeps plpgsql', () => {
+    // Runs 53176754184/53182812296: plpython3.so links
+    // libpython3.6m and hstore_plperl.so links libperl, neither
+    // findable by linuxdeploy, failing integrated Linux.
     const root = mkdtempSync(path.join(tmpdir(), 'dockflow-staging-'));
     const lib = path.join(root, 'node_modules/@embedded-postgres/linux-x64/native/lib/postgresql');
     mkdirSync(lib, { recursive: true });
-    for (const name of ['plpython3.so', 'ltree_plpython3.so', 'plpgsql.so']) {
+    const names = ['plpython3.so', 'ltree_plpython3.so', 'hstore_plperl.so', 'pltcl.so'];
+    for (const name of [...names, 'plpgsql.so']) {
       writeFileSync(path.join(lib, name), 'x');
     }
-    const removed = prunePlpythonExtensions(root);
+    const removed = pruneProceduralLanguageExtensions(root);
+    const base = 'node_modules/@embedded-postgres/linux-x64/native/lib/postgresql';
     expect(removed).toEqual([
-      path.join(
-        'node_modules/@embedded-postgres/linux-x64/native/lib/postgresql/ltree_plpython3.so',
-      ),
-      path.join('node_modules/@embedded-postgres/linux-x64/native/lib/postgresql/plpython3.so'),
+      path.join(base, 'hstore_plperl.so'),
+      path.join(base, 'ltree_plpython3.so'),
+      path.join(base, 'plpython3.so'),
+      path.join(base, 'pltcl.so'),
     ]);
     expect(existsSync(path.join(lib, 'plpgsql.so'))).toBe(true);
   });
