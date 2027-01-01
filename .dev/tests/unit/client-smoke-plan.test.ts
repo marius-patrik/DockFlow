@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { caseNotExercised } from '../../scripts/case-not-exercised';
 import { classifySmokeControl } from '../../scripts/classify-smoke-control';
 import { dedupeBlockers } from '../../scripts/dedupe-blockers';
 import { isSmokeBlockerConsole } from '../../scripts/is-smoke-blocker-console';
@@ -275,6 +276,11 @@ describe('no-client-errors gate classification (planted errors)', () => {
     ).toContain('other precondition');
     expect(isTrpcUrl('http://127.0.0.1:5173/api/trpc/layouts.save')).toBe(true);
     expect(isTrpcUrl('http://127.0.0.1:5173/api/health')).toBe(false);
+  });
+
+  test('a deterministic case that did not exercise blocks, exercised passes', () => {
+    expect(caseNotExercised('layout-concurrency', false)).toContain('did not exercise');
+    expect(caseNotExercised('layout-concurrency', true)).toBeNull();
   });
 
   test('rejection capture init script installs an unhandledrejection listener', () => {
