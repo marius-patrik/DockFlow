@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
+import { animatedIconSubsetPath } from './.dev/scripts/animated-icon-subset';
 import { deriveAppVersion } from './packages/server/src/derive-app-version';
 
 /**
@@ -43,6 +44,11 @@ export default defineConfig({
       '@dockflow/client': path.resolve(import.meta.dirname, 'packages/client/src'),
       '@dockflow/lib': path.resolve(import.meta.dirname, 'packages/lib/src'),
       '@dockflow/server': path.resolve(import.meta.dirname, 'packages/server/src'),
+      // lucide-animated's barrel does not tree-shake; bundle only the
+      // icons packages/ + plugins/ actually import (generated subset,
+      // .dev/scripts/animated-icon-subset.ts). Exact-match alias so
+      // type resolution still reaches the real package.
+      'lucide-animated$': animatedIconSubsetPath(import.meta.dirname),
     },
   },
   html: {
@@ -62,14 +68,6 @@ export default defineConfig({
     rspack: {
       module: {
         rules: [
-          {
-            // lucide-animated ships one 1.4 MB barrel without
-            // "sideEffects": false, so every animated icon lands in the
-            // initial chunk. It is pure icon components — mark it
-            // side-effect-free so unused icons tree-shake away.
-            test: /node_modules[\\/]lucide-animated[\\/]/,
-            sideEffects: false,
-          },
           {
             // jassub's worker loads its WASM glue via a runtime URL
             // (import(data.wasmWorkerUrl), already webpackIgnore'd);
