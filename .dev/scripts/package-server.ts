@@ -33,10 +33,7 @@ import path from 'node:path';
 import { assertArchiveComplete } from './assert-archive-complete';
 import { collectSidecarClosure } from './collect-sidecar-closure';
 import { missingArchivePaths } from './missing-archive-paths';
-import {
-  pruneForeignPrebuilds,
-  prunePlpythonExtensions,
-} from './prune-foreign-prebuilds';
+import { pruneForeignPrebuilds, prunePlpythonExtensions } from './prune-foreign-prebuilds';
 
 /** Packages kept external to the server bundle; keep in sync with
  *  the --external flags in .github/workflows/release.yml. */
