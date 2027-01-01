@@ -43,7 +43,7 @@ describe('one version scheme across every manifest', () => {
     const stamped = new Set(Object.values(versions));
     expect(stamped.size).toBe(1);
     const [version] = [...stamped] as [string];
-    // Parts sum to a real commit count, and bun.lock records the same
+    // Patch is a real build number, and bun.lock records the same
     // workspace versions so frozen installs stay green.
     expect(commitCountFromVersion(version)).toBeGreaterThan(0);
     const lockVersions = lockWorkspaceVersions(
@@ -125,10 +125,10 @@ describe('one version scheme across every manifest', () => {
   });
 
   test('release version is the same scheme and updater-ordered', () => {
-    expect(releaseVersionFromCommitCount(7915, '0.1.6241')).toEqual({
-      commitCount: 7915,
-      version: '0.1.7915',
-      tag: 'v0.1.7915',
+    expect(releaseVersionFromCommitCount(6347, '3.6340.0')).toEqual({
+      commitCount: 6347,
+      version: '3.6340.6347',
+      tag: 'v3.6340.6347',
     });
     // Successive commits, then minor and major increments, each
     // outrank the previous under semver comparison — and every one
@@ -140,8 +140,6 @@ describe('one version scheme across every manifest', () => {
       releaseVersionFromCommitCount(6118, '0.2.0').version,
       releaseVersionFromCommitCount(6119, '1.2.0').version,
     ];
-    // Patch is the commit count itself (canonical 0.1.<build>), so
-    // each successive count lands verbatim in the version.
     expect(sequence).toEqual(['0.1.6116', '0.1.6117', '0.2.6118', '1.2.6119']);
     for (let i = 1; i < sequence.length; i++) {
       expect(compareSemver(sequence[i] as string, sequence[i - 1] as string)).toBeGreaterThan(0);

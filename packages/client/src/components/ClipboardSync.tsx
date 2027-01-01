@@ -7,6 +7,7 @@ import {
   setClipboardSyncHandler,
 } from '@/lib/clipboard';
 import { fetchAllClipboardItems } from '@/lib/clipboard/fetch-all-clipboard-items';
+import { sessionUserId } from '@/lib/session-user-id';
 import { useTRPCClient } from '@/lib/trpc';
 
 /** Account sync wiring for clipboard history. Kept separate from the
@@ -14,7 +15,7 @@ import { useTRPCClient } from '@/lib/trpc';
 export function ClipboardSync() {
   const client = useTRPCClient();
   const { data: session } = useSession();
-  const userId = session?.user.id ?? null;
+  const userId = sessionUserId(session);
   const loadedFor = useRef<string | null>(null);
 
   useEffect(() => {

@@ -10,7 +10,7 @@
  * total commit count. Stamping also rewrites the
  * workspace versions recorded in bun.lock, so a committed stamp
  * keeps `bun install --frozen-lockfile` green. `app-version.ts
- * --write` (promotion snapshot) and `release-version.ts --stamp`
+ * --write` (promotion snapshot) and `release-version.ts --stamp-version`
  * (CI checkout) both stamp through here, so no manifest can drift
  * onto its own scheme.
  */

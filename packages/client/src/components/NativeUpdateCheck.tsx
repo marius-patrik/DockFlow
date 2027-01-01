@@ -1,4 +1,3 @@
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { resolveUpdateChannel } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
 import { captureMigrationSnapshot } from '@dockflow/plugin-remote/functions/native-update/capture-migration-snapshot';
 import { checkNativeUpdate } from '@dockflow/plugin-remote/functions/native-update/check-native-update';
@@ -6,6 +5,7 @@ import { clearUpdateRollback } from '@dockflow/plugin-remote/functions/native-up
 import { formatNativeUpdateNotes } from '@dockflow/plugin-remote/functions/native-update/format-native-update-notes';
 import { installSeed } from '@dockflow/plugin-remote/functions/native-update/install-seed';
 import { markRollbackOffered } from '@dockflow/plugin-remote/functions/native-update/mark-rollback-offered';
+import { nativeUpdateErrorText } from '@dockflow/plugin-remote/functions/native-update/native-update-error-text';
 import { parseRolloutDirectives } from '@dockflow/plugin-remote/functions/native-update/parse-rollout-directives';
 import { readUpdateRollback } from '@dockflow/plugin-remote/functions/native-update/read-update-rollback';
 import { recordUpdateRollback } from '@dockflow/plugin-remote/functions/native-update/record-update-rollback';
@@ -27,7 +27,9 @@ import { useSetting } from '@/lib/settings';
  * serves the current client. `update.channel` gates the check:
  * `none` never checks, stable/insider check once per channel value
  * (switching from none to a channel in-session checks then). A failed
- * check (offline, no manifest yet) stays silent; next launch retries.
+ * check or install surfaces the updater's exact error text in a toast
+ * — never swallowed, never generic-only (#1770/#1905: a silent 404 /
+ * version mismatch shipped unnoticed); next launch retries.
  * Installing records the version being left; launches after the
  * restart offer a bounded rollback route to that exact previous
  * signed release (row 69).
@@ -65,11 +67,11 @@ export function NativeUpdateCheck() {
     checkedChannel.current = channel;
     void (async () => {
       const update = await checkNativeUpdate(undefined, undefined, channel).catch((error) => {
-        ignoreCaughtError(
-          'check for native update',
-          error,
-          'a failed update check offers no update; the next launch retries',
-        );
+        toast.add({
+          title: t('nativeUpdate.checkFailed'),
+          description: nativeUpdateErrorText(error),
+          type: 'error',
+        });
         return null;
       });
       if (!update) return;
@@ -107,9 +109,13 @@ export function NativeUpdateCheck() {
                     },
                   },
             });
-          } catch {
+          } catch (error) {
             clearUpdateRollback();
-            toast.add({ title: t('nativeUpdate.failed'), type: 'error' });
+            toast.add({
+              title: t('nativeUpdate.failed'),
+              description: nativeUpdateErrorText(error),
+              type: 'error',
+            });
           }
         })();
       };
