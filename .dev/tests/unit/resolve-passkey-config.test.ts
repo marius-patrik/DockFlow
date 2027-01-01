@@ -63,7 +63,7 @@ describe('resolvePasskeyConfig', () => {
     // resolve-server-config always trusts the Tauri shell origins for
     // credentialed CORS/CSRF; https://tauri.localhost must not become
     // the sole-https-host RP derivation or break localhost derivation.
-    const shell = ['http://tauri.localhost', 'https://tauri.localhost'];
+    const shell = ['http://tauri.localhost', 'https://tauri.localhost', 'tauri://localhost'];
     expect(
       resolvePasskeyConfig(
         {},
@@ -71,7 +71,7 @@ describe('resolvePasskeyConfig', () => {
       ),
     ).toEqual({
       rpId: 'localhost',
-      origins: ['http://localhost:3001', 'http://tauri.localhost'],
+      origins: ['http://localhost:3001'],
       source: 'derived',
     });
     expect(
