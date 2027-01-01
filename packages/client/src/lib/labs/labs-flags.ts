@@ -7,11 +7,13 @@
  * setting key is what the surface itself reads — a flag with no
  * reader does not belong here.
  */
+import type { SettingKey } from '@/lib/settings-defaults';
+
 export interface LabsFlag {
   /** Stable flag id, also the feedback-issue title tag. */
   id: string;
   /** Boolean setting key the surface reads. */
-  key: string;
+  key: SettingKey;
   label: string;
   description: string;
   /** Value when the user has never touched the toggle. */

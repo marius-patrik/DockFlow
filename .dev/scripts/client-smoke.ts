@@ -453,6 +453,9 @@ try {
               disabled: button.disabled || button.getAttribute('aria-disabled') === 'true',
               visible: true,
               smokeOptOut: button.dataset.smoke === 'skip',
+              ...(button.dataset.smoke === 'safe' || button.dataset.smoke === 'skip'
+                ? { smokeEffect: button.dataset.smoke }
+                : {}),
               scope,
               ...(panel?.dataset.panelId
                 ? { panelId: panel.dataset.panelId }

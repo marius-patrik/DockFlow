@@ -160,7 +160,7 @@ describe('profile export completeness (§W)', () => {
     'general.pinnedDockShowLabels',
     'general.pinnedDockRunningIndicator',
     'general.pinnedDockShowSettings',
-  ];
+  ] as const;
 
   test('every dock/rail key is theme-managed, so profiles carry it', () => {
     const managed = new Set(THEME_MANAGED_KEYS);

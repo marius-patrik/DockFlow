@@ -15,7 +15,12 @@ export function checkFile(rawFile: string, text: string): Violation[] {
   for (const ref of extractImports(text)) {
     const target = targetZone(file, ref.specifier);
     const runtimeBad = !ref.typeOnly && (RUNTIME_FORBIDDEN[zone]?.includes(target) ?? false);
-    const anyBad = ANY_FORBIDDEN[zone]?.includes(target) ?? false;
+    const anyBad =
+      (ANY_FORBIDDEN[zone]?.includes(target) ?? false) &&
+      // Type-only server import from core is the tRPC contract
+      // (AppRouter in @dockflow/lib/trpc), erased at runtime exactly
+      // as in the client zone.
+      !(zone === 'core' && ref.typeOnly && target === 'server');
     const typeDbBad = zone === 'client' && ref.typeOnly && target === 'db';
     const ownPlugin = file.match(/^plugins\/([^/]+)\//)?.[1];
     const targetPlugin =

@@ -20,7 +20,7 @@ import {
   SCHEMA_DEFAULTS,
 } from '@/lib/theme-stack';
 
-const FIELD_LABELS = new Map(ALL_FIELDS.map((field) => [field.key, field.label]));
+const FIELD_LABELS = new Map<string, string>(ALL_FIELDS.map((field) => [field.key, field.label]));
 const DEFAULTS = { ...SCHEMA_DEFAULTS, ...PROFILE_EXTRA_DEFAULTS };
 const STACK_TARGET = '__stack__';
 
