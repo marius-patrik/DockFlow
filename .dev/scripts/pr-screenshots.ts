@@ -500,32 +500,43 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
         }
         await page.keyboard.press('Escape').catch(() => undefined);
       }
-      // Last resort, as a user would: command centre search by
+      // Last resort, as a user would: command palette search by
       // surface label (problems has no labelled opener in the
-      // default layout).
+      // default layout). The palette input is focused on open;
+      // type into it, then click the matching option. If search
+      // finds nothing, the Panels tab lists every panel.
       await page.keyboard.press('Control+k').catch(() => undefined);
       await page.waitForTimeout(800);
-      const search = page.locator('input[placeholder*="Search files and commands"]').first();
-      if ((await search.count().catch(() => 0)) > 0) {
-        await search.fill(surface.label).catch(() => undefined);
-        await page.waitForTimeout(1200);
-        const option = page.locator('[role="option"]', { hasText: surface.label }).first();
-        if ((await option.count().catch(() => 0)) > 0) {
-          await domClick(option);
-          await page.waitForTimeout(2500);
-          return true;
+      await page.keyboard.type(surface.label).catch(() => undefined);
+      await page.waitForTimeout(1200);
+      let option = page.locator('[role="option"]', { hasText: surface.label }).first();
+      if ((await option.count().catch(() => 0)) === 0) {
+        const panelsTab = page.locator('button', { hasText: /^Panels$/ }).first();
+        if ((await panelsTab.count().catch(() => 0)) > 0) {
+          await domClick(panelsTab);
+          await page.waitForTimeout(800);
+          option = page.locator('[role="option"]', { hasText: surface.label }).first();
         }
+      }
+      if ((await option.count().catch(() => 0)) > 0) {
+        await domClick(option);
+        await page.waitForTimeout(2500);
+        return true;
       }
       await page.keyboard.press('Escape').catch(() => undefined);
       const labels = await page
         .evaluate(() =>
           [...document.querySelectorAll('button, [role="menuitem"]')]
-            .map((el) => el.getAttribute('aria-label') ?? el.textContent?.trim().replace(/\s+/g, ' '))
+            .map(
+              (el) => el.getAttribute('aria-label') ?? el.textContent?.trim().replace(/\s+/g, ' '),
+            )
             .filter(Boolean)
             .slice(0, 120),
         )
         .catch(() => []);
-      console.log(`pr-screenshots: open failed for ${surface.id}; labels=${JSON.stringify(labels)}`);
+      console.log(
+        `pr-screenshots: open failed for ${surface.id}; labels=${JSON.stringify(labels)}`,
+      );
       return false;
     };
 
