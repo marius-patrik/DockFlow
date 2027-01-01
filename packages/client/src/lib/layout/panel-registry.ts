@@ -6,11 +6,7 @@
  */
 
 import { terminalSessionNumber } from '@dockflow/lib/terminal-sessions/terminal-session-number';
-import {
-  DOCUMENT_FILE_COMPONENT,
-  documentPathFromPanelId,
-  LEGACY_PDF_FILE_COMPONENT,
-} from '@dockflow/plugin-document/functions/document';
+import { documentPathFromPanelId } from '@dockflow/plugin-document/functions/document';
 import type { SettingsPanelProps } from '@dockflow/plugin-preferences/components/SettingsPanel';
 import {
   isTerminalPanelId,

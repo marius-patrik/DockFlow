@@ -45,7 +45,7 @@ describe('explorer registry enumeration', () => {
       'file-extension': 191,
       'trpc-procedure': 3299,
     });
-    expect(entries.length).toBe(4970);
+    expect(entries.length).toBe(4969);
     // Every entry is traceable and uniquely keyable for the
     // unit 1/4 accounting (which throws on duplicate ids).
     for (const entry of entries) {
