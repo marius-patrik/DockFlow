@@ -14,37 +14,60 @@ same run; name what needs a maintainer decision instead of guessing.
 
 ## Canonical status, derived not stored twice
 
-Derive each issue's one canonical status from live facts, in order:
+Derive each issue's one canonical status from live facts, in
+this precedence order — the first matching rule wins:
 
-1. Closed issue: **Done**. Named terminal exceptions keep their own
-   label where the repo defines them (DarkFactory `Superseded`,
-   `Dropped`); they are never silently rewritten to Done.
-2. Open issue bound by a ready (non-draft) PR: **In Review**.
-3. Open issue bound only by draft PRs: **In Progress**. A ready
-   binding wins over a draft binding.
-4. Open unbound fix issue: **Todo**.
-5. Any other open issue: **Backlog**.
+1. Closed issue: **Done**, unless it was closed as dropped or
+   superseded, which keeps its terminal label (`status/dropped`,
+   `status/superseded`) and is never rewritten to Done.
+2. Open human-decision issue awaiting the maintainer's decision
+   (label `decision`, created from the decision template):
+   **Draft**. Draft here is a project status for issues, not a
+   draft PR. It wins over every rule below: a decision issue
+   that is also a fix, or is bound by a PR, stays Draft while
+   the decision is pending, because the work cannot proceed
+   past it. It clears when the decision is recorded (see
+   [decision-asking](decision-asking.md)); the issue is then
+   closed or converted to a task and its status re-derived.
+3. Open issue bound by a truly ready PR: **In Review**. Ready
+   is defined once in [branch-and-stack](branch-and-stack.md);
+   a non-draft flag alone never makes an issue In Review.
+4. Open issue bound by a PR that is not truly ready (draft, or
+   ready-flagged with CI pending or red): **In Progress**. A
+   truly-ready binding wins over a not-ready binding.
+5. Open unbound fix issue, or open issue whose bound work has
+   landed with rows remaining (an Advances binding merged, the
+   remaining checklist rows still open, no open PR bound):
+   **Todo**. Landed-with-remaining is Todo, not Backlog and
+   not Done: the next slice is unbound work on a known issue.
+6. Any other open issue: **Backlog**.
 
-Ready means contract complete; ready to merge additionally means
-exact-head CI green, mergeable, not behind, code review complete,
-screenshots reviewed where UI changed. Draft means implementation
-genuinely unfinished. A PR marked ready with unfinished contract
-rows is a contradiction: finish the rows or return it to draft.
+Parity work and explicitly-later work are expressed by labels
+and priority, never by status: a parity issue bound by a draft
+PR is In Progress, an unbound parity feature is Backlog, and a
+parity fix unbound is Todo, exactly like any other issue.
+
+A PR marked ready with unfinished contract rows is a
+contradiction: finish the rows or return it to draft.
 
 ## Labels and project boards match the derivation
 
 - Every issue carries exactly one status label, equal to its
-  canonical status: `Backlog`, `Todo`, `In Progress`, `In Review`,
-  or `Done` (plus named terminal exceptions above). Zero or two
-  status labels is a defect; fix it in the run.
+  canonical status: `Draft`, `Backlog`, `Todo`, `In Progress`,
+  `In Review`, or `Done` (plus named terminal exceptions
+  above). Zero or two status labels is a defect; fix it in the
+  run. Every open issue also carries exactly one priority
+  label (`priority/p0`..`priority/p3`) and a checklist; missing
+  priority or checklist is a gap to fix or name, not a state.
 - Every project board the issue sits on shows the same status:
   DockFlow project, DarkFactory project, and the Global project.
   Issue state, label, and every board agreeing is the bar; one
   surface disagreeing (for example label `Backlog`, board
   `In Progress`) is a mismatch to fix, not a nuance.
 - Spelling is canonical everywhere: `Todo`, not `ToDo`. A board
-  whose Status field lacks an option (`In Review` missing, `ToDo`
-  enforced by automation) cannot hold the canonical status: fix
+  whose Status field lacks an option (`Draft` or `In Review`
+  missing, `ToDo` enforced by automation) cannot hold the
+  canonical status: fix
   the taxonomy in the owning code/config, never by repeated live
   edits that automation reverts and that clear item values. Until
   the taxonomy lands, report the board as blocked with the owning
@@ -64,9 +87,12 @@ rows is a contradiction: finish the rows or return it to draft.
   carrying `bug` is mislabelled: remove the label. Only fix issues
   carry `bug` (or the repo's pipeline-failure label).
 - Unbound fix issues are **Todo** (status and label), so the fix
-  queue is enumerable at a glance. Bound fixes follow their PR:
-  ready-bound In Review, draft-bound In Progress. Closed fixes
-  are Done. Todo is never a parking lot for features or tasks.
+  queue is enumerable at a glance, as are landed-with-remaining
+  issues under rule 5 above. Bound fixes follow their PR:
+  truly-ready-bound In Review, otherwise In Progress; a fix
+  awaiting a maintainer decision is Draft (rule 2). Closed
+  fixes are Done. Todo is never a parking lot for features or
+  tasks that have not landed anything.
 
 ## PR bindings
 
@@ -85,6 +111,15 @@ rows is a contradiction: finish the rows or return it to draft.
   does not own the work. If no genuine owning issue exists, the
   PR stays draft and the missing binding is the named blocker,
   or the maintainer decides the binding.
+
+## Cross-repo precedence
+
+This derivation is canonical for DockFlow and DarkFactory
+status vocabulary. Repo-specific exceptions (terminal labels,
+board names) live in the table in this skill; where DarkFactory
+governance states a different status rule, this derivation
+wins for status and the conflict is named as a finding in the
+repo that diverges, never resolved by silently following both.
 
 ## Staleness, gaps, contradictions
 
