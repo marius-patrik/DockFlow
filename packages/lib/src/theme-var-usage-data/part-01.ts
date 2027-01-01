@@ -98,7 +98,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--activitybar-button-size': [
     {
       area: 'client',
-      count: 9,
+      count: 12,
     },
   ],
   '--activitybar-foreground': [
