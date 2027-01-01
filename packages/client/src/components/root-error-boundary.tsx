@@ -43,7 +43,9 @@ export class RootErrorBoundary extends Component<
         }}
       >
         <div style={{ maxWidth: '36rem', display: 'grid', gap: '1rem' }}>
-          <p style={{ fontSize: '1.25rem', fontWeight: 600, margin: 0 }}>Dockflow failed to start</p>
+          <p style={{ fontSize: '1.25rem', fontWeight: 600, margin: 0 }}>
+            Dockflow failed to start
+          </p>
           <p style={{ margin: 0, lineHeight: 1.5 }}>
             The interface crashed while loading. Reloading usually recovers; if it keeps happening,
             the error below is the report to share.
