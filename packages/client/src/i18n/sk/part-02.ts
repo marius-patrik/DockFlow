@@ -488,6 +488,7 @@ export default {
     channelStable: 'Stabilný kanál',
     channelInsider: 'Insider kanál',
     failed: 'Aktualizácia zlyhala — skúste to pri ďalšom spustení',
+    checkFailed: 'Kontrola aktualizácií zlyhala',
     stagedTitle: 'Dockflow {{version}} sa zavádza postupne',
     stagedBody:
       'Táto aktualizácia najprv dorazí k {{percent}} % inštalácií, aby sa problémy prejavili skoro. Vaša inštalácia príde na rad v ďalšej fáze — alebo nainštalujte hneď.',
