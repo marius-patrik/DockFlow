@@ -48,6 +48,14 @@ export function poolRoute(input: {
   eventName: string | undefined;
   headRepo: string | undefined;
   repository: string | undefined;
+  /**
+   * Queued dockflow-ci jobs across live runs, probed by the
+   * Changes job (actions:read). Undefined = probe failed or not
+   * run: fail open to the pool, never strand on a guess.
+   */
+  queuedPortableJobs?: number;
+  /** Canonical threshold: .dev/ci-runners/config.json pool.overflowQueuedJobs. */
+  overflowThreshold?: number;
 }): PoolRoute {
   const { variable } = input;
   if (variable === undefined || variable === '')
@@ -76,6 +84,26 @@ export function poolRoute(input: {
       reason:
         `fork head (${input.headRepo ?? 'unknown'} != ${input.repository ?? 'unknown'}); ` +
         'portable jobs route to hosted runners (untrusted code never runs self-hosted).',
+    };
+  // Hosted overflow (2027-01-01): runs-on labels are AND, so
+  // there is no pool-or-hosted route; portable jobs pinned
+  // all-or-nothing to the pool left hosted running only its
+  // fixed slice (3 jobs) while 24 runs queued and the single
+  // desktop disk saturated (queue 33, CPU 19%). Past the
+  // canonical threshold this run's portable jobs go hosted and
+  // older runs drain the pool.
+  if (
+    input.queuedPortableJobs !== undefined &&
+    input.overflowThreshold !== undefined &&
+    input.queuedPortableJobs > input.overflowThreshold
+  )
+    return {
+      runner: HOSTED_RUNNER,
+      route: 'hosted',
+      reason:
+        `queued dockflow-ci jobs ${input.queuedPortableJobs} > overflow threshold ` +
+        `${input.overflowThreshold}; portable jobs overflow to hosted runners, ` +
+        'older runs drain the self-hosted pool.',
     };
   return {
     runner: POOL_RUNNER,
