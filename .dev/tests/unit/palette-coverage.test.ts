@@ -24,5 +24,4 @@ describe('paletteCoverageOrphans', () => {
       ]),
     ).toEqual(['a', 'b', 'c']);
   });
-
 });
