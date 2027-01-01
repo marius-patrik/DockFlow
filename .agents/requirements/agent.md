@@ -19,6 +19,12 @@ and confirmation gates as the UI.
 - Models: AI SDK streaming chat over a LiteLLM gateway, with <!-- req:agent-0006 -->
   attachments, stop/regenerate/edit-last, a model picker plus
   free-text model entry, and XSS-safe markdown.
+- [x] The model selector sizes to the selected model name up to a <!-- req:agent-0051 -->
+  cap, its menu sizes to the longest entry, and the custom-model
+  input is wide, with full names readable in tooltips when capped;
+  gateway status is readable text beside the status dot when the
+  gateway is unreachable and a status tooltip in both states, never
+  colour alone.
 - Coding agents: Claude Code/Codex/Gemini/Mock ACP presets spawned <!-- req:agent-0007 -->
   on action over stdio, streamed output with replay, and a
   permission queue.
