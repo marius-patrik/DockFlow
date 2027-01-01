@@ -20,7 +20,7 @@ describe('shared commit-count derivation', () => {
     // A missing directory: no checkout can be read from it, wherever
     // the system temp dir happens to live.
     const nowhere = path.join(mkdtempSync(path.join(tmpdir(), 'dockflow-')), 'no-checkout');
-    expect(deriveAppVersion({ baseVersion: '0.1.0', cwd: nowhere })).toBe('0.1.6347');
+    expect(deriveAppVersion({ baseVersion: '3.6340.0', cwd: nowhere })).toBe('3.6340.6347');
   });
 
   test('no checkout and no override falls back to the stamped version', () => {
@@ -33,7 +33,16 @@ describe('shared commit-count derivation', () => {
     );
   });
 
-  test('derived version patch is this checkout commit count', () => {
+  test('a shallow miscount below the stamped build never derives down', () => {
+    // Issue #1905: shallow checkout counts 1; stamped 0.1.7915 stands.
+    process.env.DOCKFLOW_COMMIT_COUNT = '1';
+    const nowhere = path.join(mkdtempSync(path.join(tmpdir(), 'dockflow-')), 'no-checkout');
+    expect(deriveAppVersion({ baseVersion: '0.1.7915', cwd: nowhere })).toBe('0.1.7915');
+    process.env.DOCKFLOW_COMMIT_COUNT = '7915';
+    expect(deriveAppVersion({ baseVersion: '0.1.7915', cwd: nowhere })).toBe('0.1.7915');
+  });
+
+  test('derived version patch equals this checkout commit count', () => {
     delete process.env.DOCKFLOW_COMMIT_COUNT;
     const count = readCommitCount(repoRoot);
     expect(count).toBeGreaterThan(0);
