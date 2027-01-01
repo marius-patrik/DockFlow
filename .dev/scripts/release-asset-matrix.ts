@@ -45,7 +45,15 @@ export interface ReleaseAssetRow {
   signing: string;
 }
 
-const DESKTOP: Array<Omit<ReleaseAssetRow, 'class' | 'pairing' | 'updaterManifest'>> = [
+interface DesktopRow extends Omit<ReleaseAssetRow, 'class' | 'pairing' | 'updaterManifest'> {
+  /** Integrated-only bundle override when the integrated class
+   *  cannot produce every brainless bundle on this platform. */
+  integratedBundles?: string;
+  integratedSuffixes?: string[];
+  integratedSigning?: string;
+}
+
+const DESKTOP: DesktopRow[] = [
   {
     label: 'macos-arm64',
     runner: 'macos-15-intel', // cross-compile; arm64 runners queue-starve
@@ -93,6 +101,18 @@ const DESKTOP: Array<Omit<ReleaseAssetRow, 'class' | 'pairing' | 'updaterManifes
     bundles: 'deb,rpm,appimage',
     suffixes: ['.deb', '.rpm', '.AppImage'],
     signing: 'unsigned packages; AppImage updates via signed updater manifest',
+    // Integrated linux-arm64 AppImage is withheld (named loss, run
+    // 53191437331): linuxdeploy patchelf-sets rpath $ORIGIN on the
+    // staged server-bundle Bun binary and its gtk plugin pass then
+    // fails `ldd` on that binary (exit 1), aborting the bundle.
+    // Brainless linux-arm64 AppImage (no server bundle) and
+    // integrated linux-x64 AppImage both build. Integrated arm64
+    // ships deb/rpm; restore AppImage when linuxdeploy can leave
+    // prebuilt resource ELF alone.
+    integratedBundles: 'deb,rpm',
+    integratedSuffixes: ['.deb', '.rpm'],
+    integratedSigning:
+      'unsigned packages; AppImage withheld (linuxdeploy patchelf breaks staged Bun arm64, run 53191437331)',
   },
 ];
 
@@ -189,13 +209,16 @@ export const RELEASE_ASSET_MATRIX: ReleaseAssetRow[] = [
     pairing: 'exposes' as const,
     updaterManifest: 'host-manifest.json',
   })),
-  ...DESKTOP.map((row) => ({
+  ...DESKTOP.map(({ integratedBundles, integratedSuffixes, integratedSigning, ...row }) => ({
     ...row,
+    bundles: integratedBundles ?? row.bundles,
+    suffixes: integratedSuffixes ?? row.suffixes,
+    signing: integratedSigning ?? row.signing,
     class: 'integrated' as const,
     pairing: 'local-automatic' as const,
     updaterManifest: 'latest-integrated.json',
   })),
-  ...DESKTOP.map((row) => ({
+  ...DESKTOP.map(({ integratedBundles, integratedSuffixes, integratedSigning, ...row }) => ({
     ...row,
     class: 'brainless' as const,
     pairing: 'remote-configurable' as const,

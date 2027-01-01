@@ -95,7 +95,7 @@ Status: implemented. Canonical matrix: `.dev/scripts/release-asset-matrix.ts` (i
 
 - Android builds use the runner image's preset `ANDROID_HOME`/`ANDROID_NDK_HOME` machine environment (mapped to Tauri's `NDK_HOME` in the step, missing SDK/NDK/JDK named); workflow `env:` never re-exports them, because the env context does not contain runner machine variables and the override empties them. <!-- req:release-assets-0053 -->
 
-- The integrated Linux AppImage builds with linuxdeploy `NO_STRIP=true`: the server-bundle sidecars (Bun, embedded Postgres, dugite, sharp) are prebuilt binaries linuxdeploy must not strip. <!-- req:release-assets-0054 -->
+- The integrated Linux AppImage builds with linuxdeploy `NO_STRIP=true`: the server-bundle sidecars (Bun, embedded Postgres, dugite, sharp) are prebuilt binaries linuxdeploy must not strip. Integrated linux-arm64 AppImage is withheld (deb/rpm only, named loss): linuxdeploy patchelf-sets rpath on the staged server-bundle Bun arm64 binary and its gtk plugin pass then fails `ldd` on it (run 53191437331); brainless linux-arm64 and integrated linux-x64 AppImages build and ship. <!-- req:release-assets-0054 -->
 
 - Client asset collection considers only Tauri bundle outputs — files directly inside a bundle-type directory (`deb/`, `appimage/`, `nsis/`, `macos/`, …). Tauri's downloaded linuxdeploy tool (`appimage/tools/`) and the staged `Dockflow.AppDir/` contents are never bundle outputs and never collide with or substitute for one (issue #1953). <!-- req:release-assets-0055 -->
 

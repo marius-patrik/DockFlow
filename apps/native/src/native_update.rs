@@ -6,8 +6,15 @@
 //! frontend therefore sends only the resolved `update.channel` name
 //! and this module owns the channel → endpoint mapping:
 //! `stable` reads the rolling `updater` manifest release, `insider`
-//! reads `updater-dev` (mirrored by every green dev release), and
-//! anything else — including `none`, which the frontend gates before
+//! reads `updater-dev` (mirrored by every green dev release). The
+//! manifest file is per asset class (`latest-brainless.json` /
+//! `latest-integrated.json`, requirements release-assets-0026): an
+//! integrated install must never be offered the brainless bundle
+//! (it would silently lose its bundled server), which the previous
+//! single `latest.json` endpoint did. Class comes from the bundle
+//! identifier (`com.patrik.dockflow.integrated`, set by
+//! tauri.integrated.conf.json), never from the webview. Anything
+//! else — including `none`, which the frontend gates before
 //! invoking — is refused here too, so the native boundary fails
 //! closed on its own. The pubkey and Windows install mode still come
 //! from `tauri.conf.json` `plugins.updater`; only the endpoint is
@@ -23,19 +30,32 @@ use std::sync::Mutex;
 
 use serde::Serialize;
 
-const STABLE_ENDPOINT: &str =
-    "https://github.com/marius-patrik/DockFlow/releases/download/updater/latest.json";
-const INSIDER_ENDPOINT: &str =
-    "https://github.com/marius-patrik/DockFlow/releases/download/updater-dev/latest.json";
-
-/// The manifest endpoint for a channel name, or `None` for a channel
-/// that must not check (`none` and anything unrecognised).
-fn endpoint_for_channel(channel: &str) -> Option<&'static str> {
-    match channel {
-        "stable" => Some(STABLE_ENDPOINT),
-        "insider" => Some(INSIDER_ENDPOINT),
+/// The manifest endpoint for a channel + asset class, or `None`
+/// for a channel that must not check (`none` and anything
+/// unrecognised).
+fn endpoint_for_channel(channel: &str, integrated: bool) -> Option<&'static str> {
+    match (channel, integrated) {
+        ("stable", false) => Some(
+            "https://github.com/marius-patrik/DockFlow/releases/download/updater/latest-brainless.json",
+        ),
+        ("stable", true) => Some(
+            "https://github.com/marius-patrik/DockFlow/releases/download/updater/latest-integrated.json",
+        ),
+        ("insider", false) => Some(
+            "https://github.com/marius-patrik/DockFlow/releases/download/updater-dev/latest-brainless.json",
+        ),
+        ("insider", true) => Some(
+            "https://github.com/marius-patrik/DockFlow/releases/download/updater-dev/latest-integrated.json",
+        ),
         _ => None,
     }
+}
+
+/// Asset class from the bundle identifier: the integrated build
+/// overrides it to `com.patrik.dockflow.integrated`
+/// (tauri.integrated.conf.json); brainless is `com.patrik.dockflow`.
+fn is_integrated(identifier: &str) -> bool {
+    identifier.ends_with(".integrated")
 }
 
 /// What the frontend needs to render the update offer. Field names
@@ -66,7 +86,8 @@ pub async fn check_native_update(
 ) -> Result<Option<NativeUpdateInfo>, String> {
     use tauri_plugin_updater::UpdaterExt;
 
-    let endpoint = endpoint_for_channel(&channel)
+    let integrated = is_integrated(&app.config().identifier);
+    let endpoint = endpoint_for_channel(&channel, integrated)
         .ok_or_else(|| format!("update channel \"{channel}\" does not check for updates"))?;
     let url = endpoint
         .parse::<url::Url>()
@@ -98,7 +119,7 @@ pub async fn check_native_update(
 ) -> Result<Option<NativeUpdateInfo>, String> {
     // The updater plugin is desktop-only; mobile shells get the same
     // honest refusal the missing plugin used to produce.
-    let _ = endpoint_for_channel(&channel)
+    let _ = endpoint_for_channel(&channel, is_integrated(&_app.config().identifier))
         .ok_or_else(|| format!("update channel \"{channel}\" does not check for updates"))?;
     Err("native updates are desktop-only".to_string())
 }
@@ -135,29 +156,47 @@ mod tests {
     use super::*;
 
     #[test]
-    fn stable_channel_reads_the_stable_manifest() {
+    fn stable_channel_reads_the_stable_manifest_per_class() {
         assert_eq!(
-            endpoint_for_channel("stable"),
+            endpoint_for_channel("stable", false),
             Some(
-                "https://github.com/marius-patrik/DockFlow/releases/download/updater/latest.json"
+                "https://github.com/marius-patrik/DockFlow/releases/download/updater/latest-brainless.json"
+            )
+        );
+        assert_eq!(
+            endpoint_for_channel("stable", true),
+            Some(
+                "https://github.com/marius-patrik/DockFlow/releases/download/updater/latest-integrated.json"
             )
         );
     }
 
     #[test]
-    fn insider_channel_reads_the_dev_manifest() {
+    fn insider_channel_reads_the_dev_manifest_per_class() {
         assert_eq!(
-            endpoint_for_channel("insider"),
+            endpoint_for_channel("insider", false),
             Some(
-                "https://github.com/marius-patrik/DockFlow/releases/download/updater-dev/latest.json"
+                "https://github.com/marius-patrik/DockFlow/releases/download/updater-dev/latest-brainless.json"
             )
         );
+        assert_eq!(
+            endpoint_for_channel("insider", true),
+            Some(
+                "https://github.com/marius-patrik/DockFlow/releases/download/updater-dev/latest-integrated.json"
+            )
+        );
+    }
+
+    #[test]
+    fn integrated_class_comes_from_the_bundle_identifier() {
+        assert!(is_integrated("com.patrik.dockflow.integrated"));
+        assert!(!is_integrated("com.patrik.dockflow"));
     }
 
     #[test]
     fn none_and_unknown_channels_do_not_check() {
-        assert_eq!(endpoint_for_channel("none"), None);
-        assert_eq!(endpoint_for_channel("beta"), None);
-        assert_eq!(endpoint_for_channel(""), None);
+        assert_eq!(endpoint_for_channel("none", false), None);
+        assert_eq!(endpoint_for_channel("beta", true), None);
+        assert_eq!(endpoint_for_channel("", false), None);
     }
 }
