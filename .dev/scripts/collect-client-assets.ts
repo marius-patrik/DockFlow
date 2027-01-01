@@ -41,10 +41,58 @@ export function bundleVersion(fileName: string): string | null {
 }
 
 function walk(dir: string): string[] {
-  return readdirSync(dir).flatMap((entry) => {
-    const full = path.join(dir, entry);
-    return statSync(full).isDirectory() ? walk(full) : [full];
-  });
+  return readdirSync(dir)
+    .sort()
+    .flatMap((entry) => {
+      const full = path.join(dir, entry);
+      return statSync(full).isDirectory() ? walk(full) : [full];
+    });
+}
+
+export interface PlannedClientAsset {
+  file: string;
+  assetName: string;
+}
+
+/**
+ * Plan the collection, refusing (throwing, naming the offender) when
+ * a bundle carries a version other than the release version, or when
+ * two bundles map to the same asset name — the stale-bundle-in-a-
+ * restored-target-cache case (run 53120815176: fresh
+ * `Dockflow_0.1.8328_x64_en-US.msi` beside a cached
+ * `Dockflow_0.1.0_x64_en-US.msi`), where collecting either one
+ * silently would ship whichever the walk visited last.
+ */
+export function planClientAssets(
+  files: string[],
+  namePrefix: string,
+  version: string | null,
+): PlannedClientAsset[] {
+  const planned: PlannedClientAsset[] = [];
+  const byAssetName = new Map<string, string>();
+  for (const file of files) {
+    const assetName = clientAssetName(path.basename(file), namePrefix);
+    if (!assetName) continue;
+    if (version !== null) {
+      const carried = bundleVersion(path.basename(file));
+      if (carried !== null && carried !== version) {
+        throw new Error(
+          `bundle ${path.basename(file)} carries version ` +
+            `${carried}, release version is ${version}; refusing to collect`,
+        );
+      }
+    }
+    const previous = byAssetName.get(assetName);
+    if (previous !== undefined) {
+      throw new Error(
+        `bundles ${path.basename(previous)} and ${path.basename(file)} both ` +
+          `map to asset ${assetName}; refusing to collect either`,
+      );
+    }
+    byAssetName.set(assetName, file);
+    planned.push({ file, assetName });
+  }
+  return planned;
 }
 
 if (import.meta.main) {
@@ -65,20 +113,15 @@ if (import.meta.main) {
     process.exit(1);
   }
   mkdirSync(outDir, { recursive: true });
+  let planned: PlannedClientAsset[];
+  try {
+    planned = planClientAssets(walk(bundleDir), namePrefix, version);
+  } catch (error) {
+    console.error(`collect-client-assets: ${(error as Error).message}`);
+    process.exit(1);
+  }
   const collected: string[] = [];
-  for (const file of walk(bundleDir)) {
-    const assetName = clientAssetName(path.basename(file), namePrefix);
-    if (!assetName) continue;
-    if (version !== null) {
-      const carried = bundleVersion(path.basename(file));
-      if (carried !== null && carried !== version) {
-        console.error(
-          `collect-client-assets: bundle ${path.basename(file)} carries version ` +
-            `${carried}, release version is ${version}; refusing to collect`,
-        );
-        process.exit(1);
-      }
-    }
+  for (const { file, assetName } of planned) {
     copyFileSync(file, path.join(outDir, assetName));
     collected.push(assetName);
   }

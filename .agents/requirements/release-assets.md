@@ -40,7 +40,7 @@ Status: implemented. Canonical matrix: `.dev/scripts/release-asset-matrix.ts` (i
 
 - Build jobs are read-only; only the release job gets `contents: write` (+ `id-token`/`attestations`). Job matrices come from the canonical matrix via `--github-matrix`. <!-- req:release-assets-0021 -->
 
-- `.dev/scripts/release-checksums.ts` writes sorted `SHA256SUMS`; the matrix gate runs before checksums and publishing. <!-- req:release-assets-0022 -->
+- `.dev/scripts/release-checksums.ts` writes sorted `SHA256SUMS` before the matrix gate, because `SHA256SUMS` is itself a required matrix asset and the gate judges the final asset list; publishing runs only after the gate passes. <!-- req:release-assets-0022 -->
 
 - Release notes generate from commit subjects since the previous canonical tag, the asset table, class/pairing install instructions, checksum verification and signing status. <!-- req:release-assets-0023 -->
 
@@ -70,3 +70,9 @@ Status: implemented. Canonical matrix: `.dev/scripts/release-asset-matrix.ts` (i
 - Brainless first run with no saved server opens the server picker; integrated never does. <!-- req:release-assets-0036 -->
 
 - macOS signing gate: `.dev/scripts/apple-signing.ts` is the one definition of the Apple secret names; the canonical desktop matrix drops macOS rows unless all six `APPLE_*` secrets exist, a partial set fails the release early naming the missing secrets, and when configured Tauri signs, notarises and staples, verified before upload. <!-- req:release-assets-0037 -->
+
+- Desktop bundle outputs are cleared before each Tauri build: the cargo cache restores the whole target directory, and a previous release's bundles must never sit beside this build's for the collect gate to judge. Collection also refuses two bundles mapping to one asset name, naming both. <!-- req:release-assets-0038 -->
+
+- Android builds use the runner image's preset `ANDROID_HOME`/`ANDROID_NDK_HOME` machine environment (mapped to Tauri's `NDK_HOME` in the step, missing SDK/NDK/JDK named); workflow `env:` never re-exports them, because the env context does not contain runner machine variables and the override empties them. <!-- req:release-assets-0039 -->
+
+- The integrated Linux AppImage builds with linuxdeploy `NO_STRIP=true`: the server-bundle sidecars (Bun, embedded Postgres, dugite, sharp) are prebuilt binaries linuxdeploy must not strip. <!-- req:release-assets-0040 -->
