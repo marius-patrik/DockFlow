@@ -293,21 +293,21 @@ default.
 
 ## Implemented slice inventory (contracts without their own file) <!-- req:video-player-0049 -->
 
-- **Slice 1 — player core**: panel `video` (Shaka playback, <!-- req:video-player-0050 -->
+- **player core**: panel `video` (Shaka playback, <!-- req:video-player-0050 -->
   transport overlay, global-toolbar actions, subtitle menu with
   JASSUB ASS + native WebVTT, rate, PiP, fullscreen, position
   heartbeat), server `video.*` (capabilities/probe/open/session/
   state/close, host-gated file sources), HTTP `/api/video/stream`,
   `/api/video/hls`, `/api/video/sub`.
-- **Slice 2 — transcode + ladder**: ABR ladder 1080–240 + master <!-- req:video-player-0051 -->
+- **transcode + ladder**: ABR ladder 1080–240 + master <!-- req:video-player-0051 -->
   playlist + quality menu, burn-in bitmap/text subtitles,
   deinterlace bwdif/yadif/w3fdif, eq/hue adjustments via server
   filter chain, audio-track switching, snapshot, storyboard seek
   preview, chapter markers/menu.
-- **Slice 3 — library**: library scan + filename parse, playlists <!-- req:video-player-0052 -->
+- **library**: library scan + filename parse, playlists <!-- req:video-player-0052 -->
   manual/smart/M3U, watch state/continue watching, bookmarks,
   stats. Pure logic `packages/client/src/lib/video-library.ts`.
-- **Slice 4 — convert/record/sout core**: convert profiles incl. <!-- req:video-player-0053 -->
+- **convert/record/sout core**: convert profiles incl. <!-- req:video-player-0053 -->
   custom API profiles, batch queue of 2 encoder slots with
   progress/log-tail/cancel, trim/split-by-chapters/merge with
   re-encode fallback/extract audio-subs-frames, text-subtitle
@@ -317,10 +317,10 @@ default.
   Record·Stream section + job list. Jobs/schedules are in-memory:
   survive panel close, not API restart. Depth:
   [video-sout-watch.md](video-sout-watch.md).
-- **Slice 5 — network breadth**: HLS/DASH/progressive direct, <!-- req:video-player-0054 -->
+- **network breadth**: HLS/DASH/progressive direct, <!-- req:video-player-0054 -->
   RTSP/RTMP/SRT/RTP/FTP/WebDAV/radio relay to HLS, podcast +
   Icecast.
-- **Slice 6 — disc + capture**: DVD/Blu-ray/VCD/SVCD/audio-CD <!-- req:video-player-0055 -->
+- **disc + capture**: DVD/Blu-ray/VCD/SVCD/audio-CD <!-- req:video-player-0055 -->
   classification, ISO9660/Joliet parsing server-side without
   mounting, title/track extraction stream-copy, CUE track split to
   FLAC + freedb lookup, CSS/AACS/BD+ status plain, drive
@@ -329,7 +329,7 @@ default.
   gdigrab/dshow capture to live HLS remuxed to file on stop, capture
   profiles. Disc navigation depth:
   [video-disc-navigation.md](video-disc-navigation.md).
-- **Slice 7 — and-more core**: transcript + spoken-word search from <!-- req:video-player-0056 -->
+- **and-more core**: transcript + spoken-word search from <!-- req:video-player-0056 -->
   text subtitle tracks with click-to-seek, dual-subtitle cue data,
   scene-detection chapter index, skip intro/credits, EBU R128
   loudness scan, dialogue-enhancement filter builder, clip
@@ -337,13 +337,13 @@ default.
   prune, duplicate/quality-upgrade detection, private playback
   analytics, ambient colour bleed, theatre mode; More sidebar
   section.
-- **Slice 8 — open/sources (§1)**: workspace file/folder picker, <!-- req:video-player-0057 -->
+- **open/sources (§1)**: workspace file/folder picker, <!-- req:video-player-0057 -->
   folder + playlist (M3U/PLS/XSPF/ASX/WPL/CUE) resolution into a
   queue, enqueue vs replace, panel drag-drop + paste classification
   incl. magnet status, recent media pin/remove/clear/search,
   open-with start/end/rate/external subtitle/open-paused,
   inspectSource health (zero-byte/corrupt/encrypted/no-streams).
-- **Slice 9 — playback controls + seeking (§5/§6)**: transport bar, <!-- req:video-player-0058 -->
+- **playback controls + seeking (§5/§6)**: transport bar, <!-- req:video-player-0058 -->
   hold-to-scrub jump buttons, configurable jumps, chapter-aware
   prev/next, frame stepping at probe fps, rate presets 0.1–31.25× +
   fine steps + pitch toggle, time display + ms, go-to-time, A–B
@@ -353,8 +353,8 @@ default.
   behaviour, mid-stream retry with backoff at position, audio-only
   display toggle. Pure logic
   `packages/client/src/lib/video-playback.ts`.
-- **Slice 10 — subtitles (§7)**: the subtitles pipeline above. <!-- req:video-player-0059 -->
-- **Slice 11 — display & adjustments (§8) + window (§9)**: <!-- req:video-player-0060 -->
+- **subtitles (§7)**: the subtitles pipeline above. <!-- req:video-player-0059 -->
+- **display & adjustments (§8) + window (§9)**: <!-- req:video-player-0060 -->
   client-live aspect/crop/zoom+pan/fit/rotate/flip with hotkeys,
   server effect chain, logo/marquee/timecode/scope overlays, VLC
   deinterlace modes as ffmpeg equivalents, detelecine,
@@ -364,7 +364,7 @@ default.
   cursor/controls auto-hide, touch gestures. Pure logic
   `packages/client/src/lib/video-display.ts`;
   `video.displayCatalogue`.
-- **Slice 12 — audio output & effects (§10)**: ordered server `-af` <!-- req:video-player-0061 -->
+- **audio output & effects (§10)**: ordered server `-af` <!-- req:video-player-0061 -->
   chain (loudnorm targets, 10-band EQ + presets + preamp,
   compressor/night presets, spatial widen/mono/reverse/bs2b
   crossfeed/binaural, rubberband pitch, karaoke centre cut,
@@ -377,14 +377,14 @@ default.
   preload. Future remainder (tracked in #1708): true HRTF
   headphone virtualisation beyond the bs2b crossfeed/binaural
   status above (the music spatial/HRTF item in #1698 is separate).
-- **Slice 13 — playlist & queue (§11) + chapters/bookmarks (§14)**: <!-- req:video-player-0062 -->
+- **playlist & queue (§11) + chapters/bookmarks (§14)**: <!-- req:video-player-0062 -->
   virtualised playlist table with column sort/filter, drag-reorder,
   duplicates, dead-entry + duplicate clean, metadata edit, M3U/XSPF
   export + M3U/PLS/XSPF/ASX/WPL/CUE import, seeded shuffle; play
   queue distinct from playlists; chapter menu + timeline markers;
   bookmark rename + JSON export/import, Postgres-synced;
   `video.playlist*`, `video.queuePlan`, `video.bookmark*`.
-- **Slice 14 — library views (§12) + metadata (§13)**: <!-- req:video-player-0063 -->
+- **library views (§12) + metadata (§13)**: <!-- req:video-player-0063 -->
   movies/shows/music-videos/other classification, season grouping
   with missing episodes, collections, duplicate detection, grid/list
   browse with filters, embedded + folder poster art, cached server
@@ -395,7 +395,7 @@ default.
   `video.thumbnail`, `video.mediaInfo`, `video.editTags`,
   `video.extractAttachment`, `video.checksum`,
   `video.playbackStatistics`, `video.libraryExport/Import/Rebuild`.
-- **Slice 15 — network remainder (§15) + frame handling (§16)**: <!-- req:video-player-0064 -->
+- **network remainder (§15) + frame handling (§16)**: <!-- req:video-player-0064 -->
   manual HLS quality override/cap, digest+basic auth probe,
   advanced-open UI, proxy, cache/reconnect settings + plan, SAP/SDP
   sessions, page-URL yt-dlp format extraction, UPnP/DLNA browse,
@@ -404,7 +404,7 @@ default.
   refresh judder, VFR + TS recovery);
   `video.streamingCatalogue/qualitySelect/cachePolicy/digestProbe/
   sapParse/pageUrlProbe/upnpBrowse/frameAnalysis`.
-- **Slice 16 — preferences (§17)**: 48-knob typed catalogue over all <!-- req:video-player-0065 -->
+- **preferences (§17)**: 48-knob typed catalogue over all <!-- req:video-player-0065 -->
   eight VLC preference areas as canonical `video.*` settings keys,
   Settings → Video + panel Preferences with simple/advanced
   searchable tree, per-area/all reset with confirmation, versioned
@@ -417,7 +417,7 @@ default.
   stream-chain defaults) — a preference that changes nothing in
   playback is a dead setting, so each default either wires into
   playback or is explicitly reclassified.
-- **Slice 17 — snapshot & frame capture (§18)**: PNG/JPEG snapshot <!-- req:video-player-0066 -->
+- **snapshot & frame capture (§18)**: PNG/JPEG snapshot <!-- req:video-player-0066 -->
   with subtitles/adjustments/crop toggles, original vs display
   resolution, sequential naming into a workspace save folder (shared
   path guard, never overwrites), copy frame to system + Dockflow
@@ -425,7 +425,7 @@ default.
   120 frames, preview gallery. Pure logic
   `packages/client/src/lib/video-snapshot.ts`;
   `video.snapshotCatalogue/snapshot/frameExtraction`.
-- **Slice 18 — recording/timeshift (§19) + convert remainder <!-- req:video-player-0067 -->
+- **recording/timeshift (§19) + convert remainder <!-- req:video-player-0067 -->
   (§20)**: rolling MPEG-TS timeshift ring with behind-live clamp +
   buffered-range export, recording directory/pattern wired into
   record/schedule/export, convert dialog with custom-profile editor
@@ -434,42 +434,42 @@ default.
   `packages/client/src/lib/video-recording.ts`;
   `video.timeshiftStart/Status/Stop/Export/recordingNamePreview/
   customProfileValidate`.
-- **Slices 19–20**: [video-sout-watch.md](video-sout-watch.md), <!-- req:video-player-0068 -->
+- [video-sout-watch.md](video-sout-watch.md), <!-- req:video-player-0068 -->
   [video-cast-dlna.md](video-cast-dlna.md).
-- **Slices 21–22**: [video-extensions-control.md](video-extensions-control.md), <!-- req:video-player-0069 -->
+- [video-extensions-control.md](video-extensions-control.md), <!-- req:video-player-0069 -->
   [video-disc-navigation.md](video-disc-navigation.md).
-- **Slice 27 — hard limits (§30)**: Hard limits sidebar section <!-- req:video-player-0070 -->
+- **hard limits (§30)**: Hard limits sidebar section <!-- req:video-player-0070 -->
   states all 8 limits with live client probe (EME key systems,
   MediaCapabilities hardware decode) + workaround;
   `video.hardLimitsCatalogue/Assess`. Proprietary decode itself
   remains unavailable as stated.
-- **Slice 28 — server pipeline (§31)**: 15-entry catalogue + <!-- req:video-player-0071 -->
+- **server pipeline (§31)**: 15-entry catalogue + <!-- req:video-player-0071 -->
   decision/cache/queue/range/watch-merge engine, probe cache +
   conditional Range wired in server, Server pipeline sidebar
   section, `video.pipeline*` incl. HMAC signed URLs.
-- **Slice 29/35 — and more (§32)**: continue-watching home row, <!-- req:video-player-0072 -->
+- **and more (§32)**: continue-watching home row, <!-- req:video-player-0072 -->
   storage prune policies, multi-view/theatre/profile-defaults/
   release-calendar/HDR depth
   (`packages/client/src/lib/video-and-more.ts`), And more sidebar
   section, `video.more*`.
-- **Slice 30 — menus (§33)**: Menus sidebar section, 8-menu <!-- req:video-player-0073 -->
+- **menus (§33)**: Menus sidebar section, 8-menu <!-- req:video-player-0073 -->
   catalogue (`packages/client/src/lib/video-menus.ts`),
   `video.menusCatalogue/menusEvaluate`, disabled items state why.
-- **Slice 31 — effects & filters (§34)**: Effects sidebar section, <!-- req:video-player-0074 -->
+- **effects & filters (§34)**: Effects sidebar section, <!-- req:video-player-0074 -->
   catalogue (`packages/client/src/lib/video-effects.ts`), chain
   editor + presets + CPU cost, threshold, channel matrix, live
   adjustments, `video.effects*`.
-- **Slice 32 — encoding/muxing matrix (§35)**: catalogue <!-- req:video-player-0075 -->
+- **encoding/muxing matrix (§35)**: catalogue <!-- req:video-player-0075 -->
   (`packages/client/src/lib/video-encoding.ts`), advanced options
   in convert dialog, `video.encodingCatalogue/jobRetry`.
-- **Slice 33 — access modules (§36)**: catalogue <!-- req:video-player-0076 -->
+- **access modules (§36)**: catalogue <!-- req:video-player-0076 -->
   (`packages/client/src/lib/video-access.ts`), classifier, human
   error mapping + action buttons, Access sidebar section,
   `video.access*`.
-- **Slice 34 — multi-window/session/state (§37)**: engine <!-- req:video-player-0077 -->
+- **multi-window/session/state (§37)**: engine <!-- req:video-player-0077 -->
   (`packages/client/src/lib/video-session.ts`), Session sidebar
   section, `video.session*`.
-- **Slice 37 — containers & formats (§2)**: pure <!-- req:video-player-0078 -->
+- **containers & formats (§2)**: pure <!-- req:video-player-0078 -->
   `packages/client/src/lib/video-containers.ts` catalogue of every
   container family (ISO BMFF, Matroska, WebM, AVI, MPEG-TS/PS,
   FLV/F4V + SWF status, ASF/WMV/WTV, Ogg, RealMedia, 3GP/GXF/MXF/DV,
@@ -484,7 +484,7 @@ default.
   `video.containersCatalogue/containerClassify/containerPlan/
   containerImageSequence/containerAnimated`; Containers sidebar
   section. Status-only families state status + workaround in-app.
-- **Slice 38 — video codecs (§3)**: pure <!-- req:video-player-0079 -->
+- **video codecs (§3)**: pure <!-- req:video-player-0079 -->
   `packages/client/src/lib/video-codecs.ts` catalogue of every codec
   family (H.264 incl. Hi10P, HEVC, AV1/VP9/VP8, MPEG-4 Part 2/
   MPEG-2/MPEG-1/H.263, VC-1/WMV + RealVideo status, Theora, Dirac,
@@ -500,7 +500,7 @@ default.
   route, rotation), `hdrPlan`, `displayGeometryPlan`;
   `video.codecsCatalogue/codecClassify/codecPlan/codecHdr/
   codecGeometry`; Codecs sidebar section.
-- **Slice 39 — audio codecs & tracks (§4)**: pure <!-- req:video-player-0080 -->
+- **audio codecs & tracks (§4)**: pure <!-- req:video-player-0080 -->
   `packages/client/src/lib/video-audio-codecs.ts` catalogue (AAC
   LC/HE-AAC v1/v2, MP3, MP2, Opus, Vorbis, FLAC, ALAC, AC-3, E-AC-3,
   DTS/DTS-HD MA/DTS:X status, TrueHD/Atmos status, PCM, ADPCM,

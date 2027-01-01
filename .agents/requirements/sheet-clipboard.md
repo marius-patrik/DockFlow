@@ -72,4 +72,4 @@ Unit tests `.dev/tests/unit/sheet-clipboard.test.ts` (copy/paste modes, <!-- req
 reference shifting with anchors/strings, operations, skip-blanks,
 transpose, paste link, cut overlap, fill four directions, series
 linear/growth/date/weekday/stop, AutoSum above/left/none);
-`.dev/scripts/sheet-smoke.ts` slice-9 checks; i18n parity.
+`.dev/scripts/sheet-smoke.ts` checks; i18n parity.

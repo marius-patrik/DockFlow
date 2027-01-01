@@ -244,7 +244,7 @@ transcode, analysis, enrichment) with progress and cancel.
 - Queue is persisted per account (`music_queue` item snapshots, <!-- req:music-app-0038 -->
   context label, shuffle/repeat, debounced write-back); device
   handoff transfers queue + extrapolated position + volume
-  (slice 18 below).
+  (below).
 - Errors are visible, never silent stalls: corrupt file skips with <!-- req:music-app-0039 -->
   a surface, stream stall retries, unavailable copies explain
   themselves.
@@ -305,30 +305,30 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
 
 ## Implemented slice inventory (contracts without their own file) <!-- req:music-app-0050 -->
 
-- **Slice 1 — library + playback core**: panel `music`, `music.*` <!-- req:music-app-0051 -->
+- **library + playback core**: panel `music`, `music.*` <!-- req:music-app-0051 -->
   auto-MCP, tables `music_tracks`/`music_playlists`/
   `music_acquisitions`, server objects in `data/music/objects` +
   range stream `/api/music/stream/:id`, client-device registration +
   local playback, catalogue search/lyrics/YouTube match, acquisition
   magnet/YouTube/HTTP with rights attestation.
-- **Slice 2 — queue/playlists**: persisted `music_queue`, queue view <!-- req:music-app-0052 -->
+- **queue/playlists**: persisted `music_queue`, queue view <!-- req:music-app-0052 -->
   (play-next/append, drag+button reorder, jump, remove, clear,
   shuffle-in-place, dedupe, total duration, save-as-playlist),
   playlists sidebar + detail, transport in panel + titlebar toolbar,
   auto-advance on ended.
-- **Slice 3 — browsing/history**: songs/albums/artists/favourites/ <!-- req:music-app-0053 -->
+- **browsing/history**: songs/albums/artists/favourites/ <!-- req:music-app-0053 -->
   recent views, diacritics-insensitive search + sort, album/artist
   grouping with play-context, `music_history` +
   `recordPlay`/`history`/`statistics`/`exportLibrary`/
   `exportPlaylist`, M3U8/CSV/JSON export, Media Session, synced LRC
   lyrics with click-to-seek. Pure logic
   `packages/client/src/lib/music-library.ts`.
-- **Slice 4 — playback controls**: WebAudio 10-band EQ, speed, <!-- req:music-app-0054 -->
+- **playback controls**: WebAudio 10-band EQ, speed, <!-- req:music-app-0054 -->
   volume/mute, seek −10 s/+30 s, A-B loop, sleep timer, buffering
   indicator, error-skip recovery, next-track preload; prefs persist
   in localStorage. Pure logic
   .
-- **Slice 5 — smart playlists**: rule builder (field/operator/value, <!-- req:music-app-0055 -->
+- **smart playlists**: rule builder (field/operator/value, <!-- req:music-app-0055 -->
   all/any), live server evaluation (`kind`/`rules` on
   `music_playlists`, trackIds resolved on read), limit by
   most/least recent, most played, day-seeded random, templates,
@@ -336,7 +336,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   `music.createSmartPlaylist/updateSmartPlaylistRules/
   previewSmartPlaylist/smartPlaylistTemplates/snapshotSmartPlaylist`.
   Pure logic `packages/client/src/lib/music-smart-playlist.ts`.
-- **Slice 6 — metadata core**: album-artist/composer/genre/year/ <!-- req:music-app-0056 -->
+- **metadata core**: album-artist/composer/genre/year/ <!-- req:music-app-0056 -->
   track/disc/rating/BPM/musical-key columns, ffprobe tag extraction
   + filename-pattern fallback on import, single + batch tag editor, <!-- req:music-app-0057 -->
   Genres/Composers/Years views, metadata search/sort/statistics/ <!-- req:music-app-0058 -->
@@ -344,14 +344,14 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   `music.updateTrackMetadata`/`music.metadataFacets`. Pure logic
   . Depth:
   [music-metadata-depth.md](music-metadata-depth.md).
-- **Slice 7 — stats + history**: period dashboard (7/30/90/365 days, <!-- req:music-app-0059 -->
+- **stats + history**: period dashboard (7/30/90/365 days, <!-- req:music-app-0059 -->
   all time), top tracks/artists/albums/genres, listening-clock
   heatmap, streaks, milestones, taste profile, searchable history
   with CSV/JSON export, delete-history, private listening mode;
   `music.statistics`, `music.history`, `music.exportHistory`,
   `music.deleteHistory`. Pure logic
   `plugins/music/functions/music-stats.ts`.
-- **Slice 8 — internet radio**: Radio Browser search/browse <!-- req:music-app-0060 -->
+- **internet radio**: Radio Browser search/browse <!-- req:music-app-0060 -->
   (server-side, hidebroken, click-ordered, deduped), custom station
   URLs with PLS/M3U resolution, `music_stations`, favourites +
   recently played, same-origin SSRF-guarded stream proxy (HLS
@@ -360,14 +360,14 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   radioToggleFavourite/radioRemoveStation/radioRecordPlay/
   radioNowPlaying`. Pure logic
   `packages/client/src/lib/music-radio.ts`.
-- **Slice 9 — podcasts**: subscribe by RSS/Atom or Apple directory, <!-- req:music-app-0061 -->
+- **podcasts**: subscribe by RSS/Atom or Apple directory, <!-- req:music-app-0061 -->
   episode sync (guid dedupe), resume + played state, timestamped
   bookmarks, OPML import/export, same-origin episode proxy with
   Range forwarding; `music.podcast*`, tables `music_podcasts`/
   `music_podcast_episodes`/`music_podcast_bookmarks`. Pure logic
   `packages/client/src/lib/music-podcast.ts`. Depth:
   [music-podcast-depth.md](music-podcast-depth.md).
-- **Slice 10 — Now Playing + visualizers**: full Now Playing view <!-- req:music-app-0062 -->
+- **Now Playing + visualizers**: full Now Playing view <!-- req:music-app-0062 -->
   (artwork, blurred backdrop, palette theme, transport/favourite/
   add-to-playlist/go-to-artist-album/queue/fullscreen), canvas
   visualizers on an AnalyserNode tap (spectrum, waveform,
@@ -376,7 +376,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   ffmpeg mono-8 kHz peaks, cached, owned server-resident tracks),
   synced lyrics with per-track offset, opt-in notifications. Pure
   logic .
-- **Slice 11 — server audio analysis**: loudness via ffmpeg <!-- req:music-app-0063 -->
+- **server audio analysis**: loudness via ffmpeg <!-- req:music-app-0063 -->
   loudnorm (integrated LUFS, true peak, LRA, peak-capped gain), BPM
   (onset-envelope autocorrelation), key + Camelot (chromagram +
   Krumhansl), energy/danceability/valence estimation, silence
@@ -387,14 +387,14 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   `music.analyzeTrack/analyzeLibrary/analysisQueue/
   analysisQueueControl/analysisOverview`. Pure logic
   `packages/client/src/lib/music-analysis.ts`.
-- **Slice 12 — automix**: transition scoring over slice-11 analysis <!-- req:music-app-0064 -->
+- **automix**: transition scoring over analysis <!-- req:music-app-0064 -->
   (Camelot relation, BPM half/double-time folding, energy-arc fit,
   loudness step), crossfade plan per pair, greedy set ordering with
   artist spacing and energy arcs, harmonic-next candidates,
   deterministic seeded smart shuffle; `music.automixPlan/
   harmonicNext/automixSavePlaylist`. Pure logic
   `packages/client/src/lib/music-automix.ts`.
-- **Slice 13 — creation tools**: server ffmpeg trim/convert <!-- req:music-app-0065 -->
+- **creation tools**: server ffmpeg trim/convert <!-- req:music-app-0065 -->
   (MP3/M4A/FLAC/OGG/Opus/WAV, bitrate, fades, loudnorm to −14 LUFS),
   sample (≤120 s) and ringtone (≤40 s) clips with optional
   save-back, playlist-to-mixtape export (equal-power crossfades,
@@ -402,7 +402,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   non-server-resident tracks skipped and reported);
   `music.clipExport/convertTrack/mixtapeExport`. Pure logic
   `packages/client/src/lib/music-creation.ts`.
-- **Slice 14 — playlist import/export + tools**: import <!-- req:music-app-0066 -->
+- **playlist import/export + tools**: import <!-- req:music-app-0066 -->
   M3U/M3U8/PLS/XSPF, Spotify/Apple CSV/TSV + JSON + plain-text
   tracklists, iTunes/Music library XML; matching by ISRC, file
   location, or normalised artist+title with album/duration
@@ -415,7 +415,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   playlistStats`. Pure logic
    +
   `music-playlist-tools.ts`.
-- **Slice 15 — global search + discovery**: typo-tolerant <!-- req:music-app-0067 -->
+- **global search + discovery**: typo-tolerant <!-- req:music-app-0067 -->
   diacritics-folded search across tracks/albums/artists/playlists
   with filters and facets, recent searches, browse home rows, local
   recommendation engine with per-track reasons, similar artists,
@@ -423,7 +423,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   `music.globalSearch/home/recommendations/similarArtists/
   artistTopTracks/audioNeighbours`. Pure logic
   `packages/client/src/lib/music-discovery.ts`.
-- **Slice 16 — enrichment**: artist pages with Wikipedia bio + <!-- req:music-app-0068 -->
+- **enrichment**: artist pages with Wikipedia bio + <!-- req:music-app-0068 -->
   Wikidata/Commons image, MusicBrainz discography completeness +
   missing-album detection, follow-artist new-release alerts, related
   artists, album credits + booklet/liner images, release-variant
@@ -432,7 +432,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   albumCredits/releaseVariants/trackPopularity`, 1 h upstream cache
   + serialised MusicBrainz requests. Pure logic <!-- req:music-app-0069 -->
   `packages/client/src/lib/music-enrichment.ts`. <!-- req:music-app-0070 -->
-- **Slice 17 — social & sharing**: per-surface privacy profile (all <!-- req:music-app-0071 -->
+- **social & sharing**: per-surface privacy profile (all <!-- req:music-app-0071 -->
   default private), token share links with start-at timestamps,
   visibility, expiry and revocation, save-shared-to-library
   (metadata copy only, deduped), 1200×630 share-card PNGs, follows +
@@ -443,7 +443,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   deleteShareComment/reportShare/saveSharedToLibrary/shareCard/
   activityFeed`. Pure logic
   `packages/client/src/lib/music-social.ts`.
-- **Slice 18 — devices & remote control**: per-account device <!-- req:music-app-0072 -->
+- **devices & remote control**: per-account device <!-- req:music-app-0072 -->
   registry (in-memory; survives panel close, not API restart),
   4 s heartbeat with remote-command drain, Devices view with
   extrapolated now-playing position, remote transport + volume,
@@ -452,7 +452,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   disappearing pauses playback; `music.deviceHeartbeat/devices/
   deviceCommand/transferPlayback/deviceForget`. Pure logic
   .
-- **Slice 19 — offline & downloads**: Offline view downloads <!-- req:music-app-0073 -->
+- **offline & downloads**: Offline view downloads <!-- req:music-app-0073 -->
   albums/artists/playlists/smart playlists/favourites into Cache
   Storage at original/high-256/normal-128/low-64 quality (AAC
   transcode tiers cached server-side, served by `?quality=`),
@@ -463,7 +463,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   `music.offlineCollections/offlinePlan/offlineStorage/
   clearTranscodeCache/portableExport/syncManifest`. Pure logic
   .
-- **Slice 20 — settings & customisation**: canonical `music.*` <!-- req:music-app-0074 -->
+- **settings & customisation**: canonical `music.*` <!-- req:music-app-0074 -->
   settings section synced per account (Settings → Music + Music →
   Settings view editing the same values): stream/download quality
   per network, normalisation/crossfade/gapless/automix/autoplay
@@ -473,7 +473,7 @@ Exact engine/gate contract: [music-acquisition.md](music-acquisition.md).
   section order/visibility, custom EQ presets, scrobble service
   config. Pure logic .
   Depth: [music-settings-depth.md](music-settings-depth.md).
-- **Slices 21–22 — shell integration**: now-playing snapshot store, <!-- req:music-app-0075 -->
+- **shell integration**: now-playing snapshot store, <!-- req:music-app-0075 -->
   `music-status` shell element, rebindable transport commands,
   omnibar contribution, toolbar shuffle/repeat/lyrics +
   send-track-to-chat, focused-target toolbar/context actions,

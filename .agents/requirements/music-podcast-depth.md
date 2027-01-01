@@ -1,4 +1,4 @@
-# Music podcast & audiobook depth (slice 41) <!-- req:music-podcast-depth-0001 -->
+# Music podcast & audiobook depth <!-- req:music-podcast-depth-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-podcast-depth-0002 -->
 parity state and open clauses live in the owning checklist

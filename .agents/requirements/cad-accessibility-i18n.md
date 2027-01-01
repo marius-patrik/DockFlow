@@ -1,4 +1,4 @@
-# CAD accessibility & internationalisation — contract (Fusion parity §18 + §19 core, slice 17) <!-- req:cad-accessibility-i18n-0001 -->
+# CAD accessibility & internationalisation — contract (Fusion parity §18 + §19 core) <!-- req:cad-accessibility-i18n-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:cad-accessibility-i18n-0002 -->
 parity state and open clauses live in the owning requirements

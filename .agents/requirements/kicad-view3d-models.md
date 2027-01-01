@@ -1,4 +1,4 @@
-# KiCad 3D viewer models & presentation (slice 41, parity §6) <!-- req:kicad-view3d-models-0001 -->
+# KiCad 3D viewer models & presentation (parity §6) <!-- req:kicad-view3d-models-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [kicad.md](kicad.md) §6. <!-- req:kicad-view3d-models-0002 -->
 

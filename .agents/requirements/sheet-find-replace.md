@@ -58,5 +58,5 @@ EN/CS/SK `sheet.find.*`.
 Unit tests `.dev/tests/unit/sheet-find-replace.test.ts` (wildcards, case, <!-- req:sheet-find-replace-0013 -->
 entire-cell, formulas vs values, row/column order, replace coercion,
 go-to name/sheet/range, special kinds incl. precedents/dependents and
-row/column differences); `.dev/scripts/sheet-smoke.ts` slice-7 checks;
+row/column differences); `.dev/scripts/sheet-smoke.ts` checks
 i18n parity.

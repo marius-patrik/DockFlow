@@ -1,4 +1,4 @@
-# Music settings depth (slice 27) <!-- req:music-settings-depth-0001 -->
+# Music settings depth <!-- req:music-settings-depth-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-settings-depth-0002 -->
 parity state and open clauses live in the owning checklist

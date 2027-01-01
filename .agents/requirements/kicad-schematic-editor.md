@@ -1,4 +1,4 @@
-# KiCad schematic editor depth (slice 26) <!-- req:kicad-schematic-editor-0001 -->
+# KiCad schematic editor depth <!-- req:kicad-schematic-editor-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [kicad.md](kicad.md) §2. <!-- req:kicad-schematic-editor-0002 -->
 

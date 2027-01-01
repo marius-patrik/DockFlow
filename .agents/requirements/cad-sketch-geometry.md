@@ -1,4 +1,4 @@
-# CAD sketch geometry — contract (Fusion parity §3, slice 25) <!-- req:cad-sketch-geometry-0001 -->
+# CAD sketch geometry — contract (Fusion parity §3) <!-- req:cad-sketch-geometry-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:cad-sketch-geometry-0002 -->
 

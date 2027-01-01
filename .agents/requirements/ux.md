@@ -1848,7 +1848,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   open, e done, r mark read, s save — `packages/lib/src/github-triage/`,
   `useTriageList`) and filter/grouping persisted across sessions;
   EN/CS/SK copy, unit tests github-triage 5/5. Verified by code audit
-  (slices 36-38 included); live GitHub account view not exercised.)
+  (included); live GitHub account view not exercised.)
 - [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps <!-- req:ux-0213 -->
   viewer with per-job logs, annotations and download; search filters
   case-insensitively keeping two context lines and the log's own line
@@ -1947,7 +1947,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   before migrate to the server once) —
   `packages/server/src/database/export-schedules/`, unit-tested.
   Duplicate-key diff rows match in order with surplus rows
-  reported added/removed (PLAN row 48). EN/CS/SK.)
+  reported added/removed . EN/CS/SK.)
 
 ### Diagram <!-- req:ux-0223 -->
 - [x] **P0** Canvas keyboard model (select/move/connect/label), zoom <!-- req:ux-0224 -->

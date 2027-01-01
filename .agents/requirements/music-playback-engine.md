@@ -1,4 +1,4 @@
-# Music playback engine depth (slice 32) <!-- req:music-playback-engine-0001 -->
+# Music playback engine depth <!-- req:music-playback-engine-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-playback-engine-0002 -->
 parity state and open clauses live in the owning checklist

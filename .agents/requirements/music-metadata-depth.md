@@ -1,4 +1,4 @@
-# Music metadata & artwork depth (slice 29) <!-- req:music-metadata-depth-0001 -->
+# Music metadata & artwork depth <!-- req:music-metadata-depth-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-metadata-depth-0002 -->
 parity state and open clauses live in the owning checklist

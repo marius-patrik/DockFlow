@@ -1,4 +1,4 @@
-# VS Code workbench chrome settings (slice 9 long tail 7) <!-- req:vscode-workbench-chrome-2-0001 -->
+# VS Code workbench chrome settings (long tail 7) <!-- req:vscode-workbench-chrome-2-0001 -->
 
 Preserved contract detail (former plan: vscode-workbench-chrome-2.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:vscode-workbench-chrome-2-0002 -->
 

@@ -1,4 +1,4 @@
-# Slide Record (§9, slice 19) <!-- req:slide-record-0001 -->
+# Slide Record (§9) <!-- req:slide-record-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [slide.md](slide.md) §9. Old decks parse unchanged (all fields defaulted). No new dependencies, no profile special cases. <!-- req:slide-record-0002 -->
 

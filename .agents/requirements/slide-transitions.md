@@ -1,4 +1,4 @@
-# Slide §6 Transitions (slice 16) <!-- req:slide-transitions-0001 -->
+# Slide §6 Transitions <!-- req:slide-transitions-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:slide-transitions-0002 -->
 

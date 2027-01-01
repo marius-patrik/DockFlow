@@ -62,7 +62,7 @@ interface SheetTable {
   id: string; name: string;           // workbook-unique, defined-name rules
   range: SheetRange;                  // includes header + totals rows
   headerRow: boolean; totalRow: boolean;
-  styleId: string;                    // slice-12 gallery id / custom:<name>
+  styleId: string; // gallery id / custom:<name>
   options: { bandedRows; bandedColumns; firstColumn; lastColumn; filterButtons };
   columns: { name: string;
              totalFunction?: TotalFunction; totalLabel?: string;

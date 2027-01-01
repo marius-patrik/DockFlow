@@ -762,7 +762,7 @@
 
 ### 3D milling <!-- req:fusion360-0618 -->
 
-Slice 13: strategies over analytic/heightfield target surfaces inside the operation boundary (`plugins/cad/functions/cam-surface.ts`), verified `.dev/tests/unit/cad-cam-advanced.test.ts` + `.dev/scripts/cad-smoke.ts`. B-rep face picking for CAM geometry remains. <!-- req:fusion360-0619 -->
+strategies over analytic/heightfield target surfaces inside the operation boundary (`plugins/cad/functions/cam-surface.ts`), verified `.dev/tests/unit/cad-cam-advanced.test.ts` + `.dev/scripts/cad-smoke.ts`. B-rep face picking for CAM geometry remains. <!-- req:fusion360-0619 -->
 
 - [x] 3D adaptive clearing (rest machining from previous stock) <!-- req:fusion360-0620 -->
 - [x] Pocket clearing / horizontal clearing <!-- req:fusion360-0621 -->
@@ -780,7 +780,7 @@ Slice 13: strategies over analytic/heightfield target surfaces inside the operat
 
 ### Turning <!-- req:fusion360-0633 -->
 
-Slice 13: profile-polyline lathe operations + lathe setup (`plugins/cad/functions/cam-turning.ts`), G76/G50 posts, verified as above. <!-- req:fusion360-0634 -->
+profile-polyline lathe operations + lathe setup (`plugins/cad/functions/cam-turning.ts`), G76/G50 posts, verified as above. <!-- req:fusion360-0634 -->
 
 - [x] Lathe setup: chuck, stock, spindle speed limits <!-- req:fusion360-0635 -->
 - [x] Turning profile roughing (grooving-aware) <!-- req:fusion360-0636 -->
@@ -793,7 +793,7 @@ Slice 13: profile-polyline lathe operations + lathe setup (`plugins/cad/function
 
 ### Additive, cutting, inspection <!-- req:fusion360-0643 -->
 
-Slice 13: `plugins/cad/functions/cam-additive.ts` + `cad.camAdditive/camCutting/camInspection/camProbeOffset` auto-MCP, verified as above. Additive shapes are box/cylinder/sphere/heightfield; body-mesh slicing remains. <!-- req:fusion360-0644 -->
+`plugins/cad/functions/cam-additive.ts` + `cad.camAdditive/camCutting/camInspection/camProbeOffset` auto-MCP, verified as above. Additive shapes are box/cylinder/sphere/heightfield; body-mesh slicing remains. <!-- req:fusion360-0644 -->
 
 - [x] Additive setup: FFF/SLA/SLS/metal machine definitions <!-- req:fusion360-0645 -->
 - [x] Build orientation optimisation, support generation <!-- req:fusion360-0646 -->
@@ -806,7 +806,7 @@ Slice 13: `plugins/cad/functions/cam-additive.ts` + `cad.camAdditive/camCutting/
 
 ## 14. Drawings <!-- req:fusion360-0653 -->
 
-Slice 14: drawings persist with the design (); <!-- req:fusion360-0654 -->
+drawings persist with the design; <!-- req:fusion360-0654 -->
 server projection from the recompute mesh in `plugins/cad/functions/drawings.ts`
 (feature/silhouette/tangent edges, midpoint-occlusion hidden lines, shaded
 faces), tables/tolerances in `drawing-tables.ts`, SVG/layered-DXF/multi-page
@@ -869,7 +869,7 @@ path; tessellation edges are the current geometry source.
 
 ## 15. Render and Animation <!-- req:fusion360-0700 -->
 
-Slice 15: render scenes + storyboards persist with the design <!-- req:fusion360-0701 -->
+render scenes + storyboards persist with the design <!-- req:fusion360-0701 -->
 (`plugins/cad/functions/render-types.ts`); deterministic server rasterizer in
 `plugins/cad/functions/render.ts` (physical appearance + per-face overrides,
 procedural/custom environments, ground shadow catcher + planar

@@ -3,10 +3,10 @@
 ## Implemented requirements <!-- req:music-0002 -->
 
 Status: partial (PRD §5.19). Panel id `music`, component <!-- req:music-0564 -->
-`plugins/music/components/MusicPanel.tsx`. Parity 364/492 in
-[`music.md`](music.md) (measured by
-`bun .dev/scripts/parity-count.ts`); full MIDI
-parity is later direction. Parity work is deferred behind the
+`plugins/music/components/MusicPanel.tsx`. The checklist below is
+the parity record; counts derive from
+`bun .dev/scripts/parity-count.ts`. Full MIDI parity is later
+direction. Parity work is deferred behind the
 client-working freeze.
 
 ### Purpose <!-- req:music-0004 -->
@@ -732,7 +732,7 @@ discovery and listening history, for anyone.
 - [x] No DRM circumvention; no bundled piracy index/search (stated in Music → Privacy protections; acquisition stays user-supplied links only, CSS/AACS-style protections are never stripped) <!-- req:music-0553 -->
 - [x] Acquisition is user-initiated per item with rights attestation; user responsibility stated in UI (plan §6.1) (attestation checkbox + `attested: literal(true)` server gate, responsibility restated in Privacy view) <!-- req:music-0554 -->
 - [x] Client folder handles/absolute paths never leave the device; server sees relative manifest only (`validateClientRelPath` enforced in `registerClientTrack` — absolute/drive/UNC/`..` refused, backslashes normalised) <!-- req:music-0555 -->
-- [x] Licence/attribution shown for remote CC content — per-track CC badge + attribution in Free sources (on slice-26 catalogue/parser) <!-- req:music-0556 -->
+- [x] Licence/attribution shown for remote CC content — per-track CC badge + attribution in Free sources (on catalogue/parser) <!-- req:music-0556 -->
 - [x] Private session and history controls (private mode + history export/delete; state surfaced in Privacy view) <!-- req:music-0557 -->
 - [x] Per-account isolation of library/history/playlists (every music query account-scoped incl. export/delete; verified across router) <!-- req:music-0558 -->
 - [x] Path traversal protection on library roots and downloads (workspace path guard + internal-dir refusal; client manifest guard + delete-my-data unlink confined to object store) <!-- req:music-0559 -->

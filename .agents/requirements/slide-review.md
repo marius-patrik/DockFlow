@@ -1,4 +1,4 @@
-# Slide Review (§10, slice 20) <!-- req:slide-review-0001 -->
+# Slide Review (§10) <!-- req:slide-review-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [slide.md](slide.md) §10. Old decks parse unchanged (all fields defaulted). No new dependencies, no profile special cases. <!-- req:slide-review-0002 -->
 
@@ -35,7 +35,7 @@ Status: implemented. This file is the module contract code links to; parity stat
   whole deck, insert translation as new shape / replace text.
 - Language: set proofing language, detect language from stopwords. <!-- req:slide-review-0015 -->
 - Comments: new / delete / previous / next navigation over deck <!-- req:slide-review-0016 -->
-  comments, show-comments toggle (reuses slice 12 comment model).
+  comments, show-comments toggle (reuses comment model).
 - Compare: diff another deck slide-by-slide/shape-by-shape into <!-- req:slide-review-0017 -->
   revisions; accept/reject one/all; End Review accepts all and stops
   tracking.

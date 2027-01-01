@@ -1,4 +1,4 @@
-# Music dynamic mixes (slice 38) <!-- req:music-dynamic-mixes-0001 -->
+# Music dynamic mixes <!-- req:music-dynamic-mixes-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-dynamic-mixes-0002 -->
 parity state and open clauses live in the owning checklist

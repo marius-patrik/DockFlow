@@ -1,4 +1,4 @@
-# Blender Grease Pencil — contract (parity §14, slice 32) <!-- req:blender-grease-pencil-0001 -->
+# Blender Grease Pencil — contract (parity §14) <!-- req:blender-grease-pencil-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:blender-grease-pencil-0002 -->
 parity state and open clauses live in the owning requirements
