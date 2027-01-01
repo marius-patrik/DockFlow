@@ -123,8 +123,20 @@ export async function snapshotCadVersion(
   const db = requireDb();
   const { versionInfo: _stripped, ...content } = design;
   const contentHash = cadDesignContentHash(content as CadDesign);
-  const existing = await versionRows(author.id, designId);
-  const latest = existing[0] ? infoOf(existing[0]) : null;
+  // Latest version only: loading every version row (each a full
+  // document) on every save made save cost grow with version count.
+  const [latestRow] = await db
+    .select()
+    .from(cadDesigns)
+    .where(
+      and(eq(cadDesigns.userId, author.id), like(cadDesigns.name, `__version__:${designId}:%`)),
+    )
+    .orderBy(desc(cadDesigns.id))
+    .limit(1);
+  const latest =
+    latestRow && parseCadVersionRowName(latestRow.name)?.designId === designId
+      ? infoOf(latestRow)
+      : null;
   if (
     latest &&
     latest.contentHash === contentHash &&
