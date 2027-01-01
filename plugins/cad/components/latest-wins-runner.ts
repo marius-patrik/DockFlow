@@ -1,3 +1,5 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+
 /**
  * Serial latest-wins runner: one job in flight, a newer submission
  * replaces the queued one instead of stacking behind it. CAD save
@@ -20,19 +22,22 @@ export function createLatestWinsRunner<T>(
       pending = value;
       if (inFlight) return;
       inFlight = true;
-      void (async () => {
-        try {
-          while (pending !== null) {
-            const current = pending;
-            pending = null;
-            await job(current);
+      fireAndForget(
+        'latest-wins runner',
+        (async () => {
+          try {
+            while (pending !== null) {
+              const current = pending;
+              pending = null;
+              await job(current);
+            }
+          } catch (error) {
+            onError(error);
+          } finally {
+            inFlight = false;
           }
-        } catch (error) {
-          onError(error);
-        } finally {
-          inFlight = false;
-        }
-      })();
+        })(),
+      );
     },
   };
 }

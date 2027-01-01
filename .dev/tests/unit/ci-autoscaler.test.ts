@@ -61,8 +61,8 @@ describe('ci autoscaler dynamic capacity', () => {
     // Mac avail was None and RAM reserve never enforced.
     const vmStat =
       "'Mach Virtual Memory Statistics: (page size of 16384 bytes)\\n" +
-      "Pages free: 100000.\\nPages inactive: 500000.\\n" +
-      "Pages speculative: 10000.\\nPages purgeable: 40000.\\n" +
+      'Pages free: 100000.\\nPages inactive: 500000.\\n' +
+      'Pages speculative: 10000.\\nPages purgeable: 40000.\\n' +
       "Pages active: 300000.'";
     expect(evaluate(`round(mod.parse_vm_stat_gb(${vmStat}), 2)`)).toBe(9.92);
   });

@@ -42,7 +42,7 @@ import { CadSections } from './cad/CadSections';
 import { CadSketchCanvas } from './cad/CadSketchCanvas';
 import { HistorySection } from './cad/HistorySection';
 import { getCadHost } from './cad-host/get-cad-host';
-import { createLatestWinsRunner } from './latest-wins-runner';
+import { useCadDesignRunners } from './use-cad-design-runners';
 import { useCadToolbar } from './useCadToolbar';
 
 /** Tuple components (position/rotation/size/…) are identified by their
@@ -129,25 +129,13 @@ export function CadPanel() {
   const importStep = useMutation(trpc.cad.importStep.mutationOptions());
   const solveSketch = useMutation(trpc.cad.solveSketch.mutationOptions());
 
-  const recomputeRunner = useRef(
-    createLatestWinsRunner<CadDesign>(
-      async (doc) => {
-        setResult(await recompute.mutateAsync({ document: doc }));
-        setError(null);
-      },
-      (e) => setError(e instanceof Error ? e.message : 'Recompute failed'),
-    ),
-  );
-  const runRecompute = useCallback(async (doc: CadDesign) => recomputeRunner.current.run(doc), []);
-  const saveRunner = useRef(
-    createLatestWinsRunner<{ id: number; document: CadDesign }>(
-      async ({ id, document }) => {
-        const saved = await save.mutateAsync({ id, document, baseUpdatedAt: baseUpdatedAt.current });
-        baseUpdatedAt.current = saved.updatedAt;
-      },
-      (e) => setError(e instanceof Error ? e.message : 'Save failed'),
-    ),
-  );
+  const { runRecompute, saveRunner } = useCadDesignRunners({
+    save: save.mutateAsync,
+    recompute: recompute.mutateAsync,
+    baseUpdatedAt,
+    setResult,
+    setError,
+  });
 
   useEffect(() => {
     if (!session || designId !== null || list.isPending) return;
