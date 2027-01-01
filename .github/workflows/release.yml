@@ -106,6 +106,8 @@ jobs:
   headless:
     name: Headless ${{ matrix.label }}
     needs: version
+    env:
+      DOCKFLOW_COMMIT_COUNT: ${{ needs.version.outputs.count }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -138,8 +140,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-bun-
       - run: bun install --frozen-lockfile
-      - name: Stamp version 0.1.<build>
-        run: bun .dev/scripts/release-version.ts --stamp
+      - name: Stamp canonical version from the version job
+        run: bun .dev/scripts/release-version.ts --stamp-version "${{ needs.version.outputs.version }}"
       - name: Bundle headless server + stage Bun runtime
         shell: bash
         run: |
@@ -176,6 +178,8 @@ jobs:
   desktop:
     name: ${{ matrix.class }} ${{ matrix.label }}
     needs: version
+    env:
+      DOCKFLOW_COMMIT_COUNT: ${{ needs.version.outputs.count }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -220,8 +224,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ matrix.target }}-cargo-
       - run: bun install --frozen-lockfile
-      - name: Stamp version 0.1.<build>
-        run: bun .dev/scripts/release-version.ts --stamp
+      - name: Stamp canonical version from the version job
+        run: bun .dev/scripts/release-version.ts --stamp-version "${{ needs.version.outputs.version }}"
       # macOS jobs exist only when Apple signing is fully configured
       # (matrix gate above); --require re-checks inside the job so a
       # macOS client can never build unsigned by accident (#1944).
@@ -327,6 +331,7 @@ jobs:
           bun .dev/scripts/collect-client-assets.ts \
             --bundle-dir "apps/native/target/${{ matrix.target }}/release/bundle" \
             --name-prefix "dockflow-${{ matrix.class }}-${{ needs.version.outputs.tag }}-${{ matrix.label }}" \
+            --version "${{ needs.version.outputs.version }}" \
             --out-dir release-assets
       - uses: actions/upload-artifact@v4
         with:
@@ -337,6 +342,8 @@ jobs:
   mobile:
     name: brainless ${{ matrix.label }}
     needs: version
+    env:
+      DOCKFLOW_COMMIT_COUNT: ${{ needs.version.outputs.count }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -355,8 +362,8 @@ jobs:
           rustup default stable
           rustup target add ${{ matrix.target }}
       - run: bun install --frozen-lockfile
-      - name: Stamp version 0.1.<build>
-        run: bun .dev/scripts/release-version.ts --stamp
+      - name: Stamp canonical version from the version job
+        run: bun .dev/scripts/release-version.ts --stamp-version "${{ needs.version.outputs.version }}"
       # Brainless only: mobile cannot host embedded Postgres + Bun.
       # Android: debug-signed APK + unsigned AAB until a release
       # keystore secret exists. iOS: unsigned simulator .app until

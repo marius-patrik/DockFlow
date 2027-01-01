@@ -11,6 +11,7 @@ import {
   isShellRegionHidden,
   parseShellLayout,
 } from '@/lib/shell-layout';
+import tauriConf from '../../../apps/native/tauri.conf.json';
 import packageJson from '../../../package.json';
 
 // Built-in profiles ship as resource packs; the layout layer is YAML.
@@ -33,16 +34,20 @@ function profileShellLayout(layout: { settings: Record<string, unknown> }) {
 }
 
 describe('app version display', () => {
-  test('APP_VERSION falls back to stamped package.json', () => {
+  test('APP_VERSION falls back to stamped package.json, Tauri in sync', () => {
     // No rsbuild define under bun test: stamped version is the fallback.
     // In the client bundle the exact commit count is injected instead.
     expect(APP_VERSION).toBe(packageJson.version);
+    expect(tauriConf.version).toBe(packageJson.version);
     expect(APP_COMMIT_COUNT).toBe(commitCountFromVersion(packageJson.version));
   });
 
-  test('canonical 0.1.<build>: patch is the commit count (#1900)', () => {
+  test('version is <major>.<minor>.<build>, build = commit count exactly', () => {
+    // 2026-12-31: build 7915 is 0.1.7915 everywhere, never 0.1.7914.
     expect(versionForCommitCount('0.1.0', 7915)).toBe('0.1.7915');
-    expect(versionForCommitCount('0.1.6241', 7915)).toBe('0.1.7915');
+    expect(versionForCommitCount('3.6340.0', 6347)).toBe('3.6340.6347');
+    expect(versionForCommitCount('1.0.2314', 2315)).toBe('1.0.2315');
+    expect(versionForCommitCount('2.3.9', 5001)).toBe('2.3.5001');
     expect(commitCountFromVersion('0.1.7915')).toBe(7915);
     // Monotonic: every commit increments by exactly one.
     for (let count = 1; count < 50; count++) {

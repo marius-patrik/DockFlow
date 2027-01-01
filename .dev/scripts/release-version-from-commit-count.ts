@@ -11,12 +11,11 @@ export function releaseVersionFromCommitCount(
   }
   const version = versionForCommitCount(baseVersion, commitCount);
   // Windows MSI caps the third version field at 65535; patch is the
-  // build number, so it grows with the commit count.
-  const patch = Number(version.split('.')[2]);
-  if (patch > 65535) {
+  // build number, so it is the field that grows with the commit count.
+  if (commitCount > 65535) {
     throw new Error(
       `version ${version} patch exceeds the MSI version field cap (65535); ` +
-        'increment major/minor and reset the build numbering deliberately',
+        'the build number no longer fits the installer version field',
     );
   }
   return {
