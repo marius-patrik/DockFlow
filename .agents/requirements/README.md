@@ -129,7 +129,7 @@ complete index of record. Do not hand-edit between the markers.
 
 <!-- generated-index:start -->
 
-277 documents, generated from this directory.
+278 documents, generated from this directory.
 
 ### agent (1)
 
@@ -476,6 +476,10 @@ complete index of record. Do not hand-edit between the markers.
 ### passkeys (1)
 
 - [passkeys.md](passkeys.md) — Passkey support (WebAuthn)
+
+### pdf (1)
+
+- [pdf.md](pdf.md) — PDF viewer requirements
 
 ### photoshop (2)
 

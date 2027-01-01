@@ -11,10 +11,12 @@ import {
   collectFileTypes,
   collectProcedures,
   collectSettings,
+  handlerFor,
   INVENTORY_FILES,
   withCarriers,
 } from '../../scripts/requirements-inventories';
 import { parseRequirementsFile } from '../../scripts/requirements-rows';
+import { PDF_SHORTCUTS, pdfShortcutAction } from '../../../plugins/document/functions/pdf-shortcuts';
 
 const root = path.resolve(import.meta.dir, '../../..');
 
@@ -38,6 +40,29 @@ describe('requirements inventories', () => {
     expect(commands.some((c) => c.id.startsWith('video.') || c.source.includes('video'))).toBe(
       true,
     );
+  }, 120_000);
+
+  test('handler column is honest: document dispatch, pdf panel scope, video reveal-only', () => {
+    const commands = collectCommands();
+    const byId = new Map(commands.map((c) => [c.id, c]));
+    expect(handlerFor(byId.get('document.bold')!)).toContain('editor dispatch');
+    expect(commands.filter((c) => c.source.includes('document catalogue'))).toHaveLength(131);
+    expect(commands.filter((c) => handlerFor(c).startsWith('reveal-only'))).toHaveLength(42);
+    for (const shortcut of PDF_SHORTCUTS) {
+      expect(byId.has(shortcut.id)).toBe(true);
+      expect(handlerFor(byId.get(shortcut.id)!)).toContain('panel-scoped');
+    }
+    const key = (k: string, shiftKey = false) =>
+      pdfShortcutAction({ key: k, ctrlKey: false, metaKey: true, shiftKey });
+    expect(key('p')).toBe('print');
+    expect(key('P', true)).toBe('presentation');
+    expect(key('f')).toBe('search');
+    expect(key('=')).toBe('zoom-in');
+    expect(key('-')).toBe('zoom-out');
+    expect(key('H', true)).toBe('highlight');
+    expect(key('N', true)).toBe('note');
+    expect(key('R', true)).toBe('rotate');
+    expect(pdfShortcutAction({ key: 'f', ctrlKey: false, metaKey: false, shiftKey: false })).toBeNull();
   }, 120_000);
 
   // Issue #1773 rerun: the collector used to miss every tuple-defined
@@ -69,7 +94,8 @@ describe('requirements inventories', () => {
 
     // Template families enumerate their canonical catalogues exactly.
     expect(family('panel.open.')).toHaveLength(PANEL_CATALOGUE.length);
-    expect(byId.get('panel.open.code')?.label).toBe('Open Code');
+    for (const panel of PANEL_CATALOGUE)
+      expect(byId.get(`panel.open.${panel.id}`)?.label).toBe(`Open ${panel.title}`);
     expect(family('view.editor-layout-')).toHaveLength(EDITOR_GROUP_LAYOUTS.length);
     expect(family('window.tiling-')).toHaveLength(TILING_LAYOUTS.length);
     const generated = (prefix: string) =>

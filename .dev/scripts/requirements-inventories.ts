@@ -45,7 +45,7 @@ import { FILE_TYPE_FAMILIES, routeForPath } from '../../packages/client/src/lib/
 import { PCB_COMMANDS } from '../../packages/client/src/lib/kicad/customisation';
 import { MUSIC_COMMANDS } from '../../packages/client/src/lib/music-shell';
 import { VIDEO_HOTKEYS } from '../../packages/client/src/lib/video-hotkeys';
-import { VIDEO_MENU_ITEMS } from '../../packages/client/src/lib/video-menus';
+import { VIDEO_MENU_ITEMS, videoMenuCommandPlan } from '../../packages/client/src/lib/video-menus';
 import { PANEL_CATALOGUE } from '../../packages/lib/src/panel-ids';
 import { TILING_LAYOUTS } from '../../packages/lib/src/window-manager/window-types';
 import { CAD_COMMANDS } from '../../plugins/cad/functions/customisation';
@@ -53,6 +53,7 @@ import { EDITOR_ACTION_COMMANDS } from '../../plugins/code/functions/editor-acti
 import { EDITOR_GROUP_LAYOUTS } from '../../plugins/code/functions/editor-group-layout';
 import { VSCODE_COMMAND_ALIASES } from '../../plugins/code/functions/vscode-command-aliases';
 import { DOCUMENT_SHORTCUTS } from '../../plugins/document/functions/keyboard-shortcut-catalogue';
+import { PDF_SHORTCUTS } from '../../plugins/document/functions/pdf-shortcuts';
 import { assignMissingIds, listRequirementsFiles } from './requirements-rows';
 
 const root = path.resolve(import.meta.dir, '../..');
@@ -200,6 +201,14 @@ export function collectCommands(): CommandEntry[] {
       category: `Document ${c.category}`,
       binding: c.binding,
       source: 'document catalogue',
+    });
+  for (const c of PDF_SHORTCUTS)
+    add({
+      id: c.id,
+      label: c.label,
+      category: 'PDF',
+      binding: c.binding,
+      source: 'pdf catalogue',
     });
   for (const c of PCB_COMMANDS)
     add({
@@ -855,6 +864,27 @@ export function collectFileTypes(): FileTypeEntry[] {
 
 // --- Rendering ---------------------------------------------------------------
 
+/** What actually runs a command, per its defining source (#1773):
+ * a row must never imply a palette handler that does not exist. */
+export function handlerFor(command: CommandEntry): string {
+  const sources = command.source.split(', ');
+  if (sources.includes('document catalogue'))
+    return 'editor dispatch; registry handler while the document editor is mounted and focused';
+  if (sources.includes('pdf catalogue')) return 'PDF viewer key handler (panel-scoped)';
+  if (sources.includes('video hotkey catalogue')) return 'video dispatcher action';
+  if (sources.includes('video menu catalogue')) {
+    const item = VIDEO_MENU_ITEMS.find((entry) => entry.commandId === command.id);
+    const plan = item ? videoMenuCommandPlan(item) : null;
+    if (plan?.kind === 'reveal') return `reveal-only: reveals the ${plan.section} sidebar section`;
+    if (plan?.kind === 'close') return 'closes the video panel';
+    if (plan?.kind === 'action') return `video dispatcher action ${plan.action}`;
+  }
+  if (sources.includes('vscode alias catalogue')) return 'alias: runs its target command';
+  if (sources.includes('dynamic registry')) return 'dynamic handler minted from user data';
+  if (sources.includes('editor action catalogue')) return 'code editor action handler';
+  return 'registry handler';
+}
+
 function renderCommands(commands: CommandEntry[]): string {
   const lines = [
     '# Native commands inventory',
@@ -870,14 +900,19 @@ function renderCommands(commands: CommandEntry[]): string {
     'user data at runtime under that pattern. Requirement: every listed',
     'command runs its labelled behaviour from the palette, its',
     'menu/toolbar surface, and its binding when one is listed; aliases run',
-    'their target command, and every alias target is itself listed.',
+    'their target command, and every alias target is itself listed. The',
+    'Handler column states what actually runs each command: document',
+    'catalogue commands dispatch in the mounted document editor, PDF',
+    'commands are panel-scoped viewer shortcuts, and video menu commands',
+    'marked reveal-only only reveal their sidebar section — they do not',
+    'run the named operation.',
     '',
-    '| Command | Label | Category | Default binding | Source |',
-    '| --- | --- | --- | --- | --- |',
+    '| Command | Label | Category | Default binding | Source | Handler |',
+    '| --- | --- | --- | --- | --- | --- |',
   ];
   for (const c of commands)
     lines.push(
-      `| \`${c.id}\` | ${escapeCell(c.label)} | ${escapeCell(c.category)} | ${c.binding ? `\`${escapeCell(c.binding)}\`` : ''} | ${escapeCell(c.source)} |`,
+      `| \`${c.id}\` | ${escapeCell(c.label)} | ${escapeCell(c.category)} | ${c.binding ? `\`${escapeCell(c.binding)}\`` : ''} | ${escapeCell(c.source)} | ${escapeCell(handlerFor(c))} |`,
     );
   return `${lines.join('\n')}\n`;
 }
