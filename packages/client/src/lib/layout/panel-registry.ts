@@ -28,12 +28,9 @@ import { PanelToolbar } from '@/components/GlobalToolbar';
 import { PanelErrorBoundary } from '@/components/PanelStates';
 import i18n from '@/i18n';
 import { createPrefetchScheduler } from '@/lib/create-prefetch-scheduler';
+import { applyPanelConstraints } from '@/lib/layout/apply-panel-constraints';
 import { edgeThemeSize } from '@/lib/layout/edge-areas-edge-theme-size';
-import {
-  PANEL_MIN_HEIGHT_DEFAULT,
-  PANEL_MIN_WIDTH_DEFAULT,
-  panelConstraints,
-} from '@/lib/layout/panel-constraints';
+import { PANEL_MIN_HEIGHT_DEFAULT, PANEL_MIN_WIDTH_DEFAULT } from '@/lib/layout/panel-constraints';
 import {
   BROWSER_PAGE_COMPONENT,
   BROWSER_PAGE_PREFIX,
@@ -466,29 +463,38 @@ function RegistryPanel(props: IDockviewPanelProps) {
   // tokens, so no group can be sash-dragged or restored into a narrow
   // strip that fragments text and clips buttons. Applied here, the
   // one renderer every panel mounts through, so restored layouts are
-  // re-clamped on mount too. Re-read on every render (profile/token
-  // edits re-render the shell) and on location change (grid <-> edge
-  // swaps which axis the edge token bounds); the ref keeps
-  // setConstraints to actual changes only. Tokens are read via
+  // re-clamped on mount too. Applied to the panel's group, the object
+  // Dockview actually enforces constraints on — `props.api`'s own
+  // setConstraints is a no-op in dockview 8.11.1 (see
+  // apply-panel-constraints.ts). Re-read on every render
+  // (profile/token edits re-render the shell), on location change
+  // (grid <-> edge swaps which axis the edge token bounds) and on
+  // group change (a moved panel must constrain its new group); the
+  // ref keeps setConstraints to actual changes only, keyed by group
+  // so the same values still land on a new group. Tokens are read via
   // edgeThemeSize directly rather than edge-areas' `edgeMinSize` to
   // avoid an import cycle (edge-areas -> sync -> this module); same
   // fallback and clamp as there.
   const appliedConstraints = useRef('');
   useEffect(() => {
     const apply = () => {
-      const constraints = panelConstraints(props.api.location, {
+      const tokens = {
         minWidth: edgeThemeSize('--panel-min-width', PANEL_MIN_WIDTH_DEFAULT, 0, 640),
         minHeight: edgeThemeSize('--panel-min-height', PANEL_MIN_HEIGHT_DEFAULT, 0, 480),
         edgeMinSize: edgeThemeSize('--secondary-panel-min-size', 96, 48, 400),
-      });
-      const key = JSON.stringify(constraints);
+      };
+      const key = `${props.api.group.id}:${JSON.stringify(tokens)}:${JSON.stringify(props.api.location)}`;
       if (key === appliedConstraints.current) return;
       appliedConstraints.current = key;
-      props.api.setConstraints(constraints);
+      applyPanelConstraints(props.api, tokens);
     };
     apply();
-    const subscription = props.api.onDidLocationChange(apply);
-    return () => subscription.dispose();
+    const locationSubscription = props.api.onDidLocationChange(apply);
+    const groupSubscription = props.api.onDidGroupChange(apply);
+    return () => {
+      locationSubscription.dispose();
+      groupSubscription.dispose();
+    };
   });
   return createElement(
     'div',
