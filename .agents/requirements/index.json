@@ -11,14 +11,14 @@
   ],
   "totals": {
     "files": 203,
-    "rows": 15372,
+    "rows": 15373,
     "byKind": {
       "frontmatter": 18,
       "heading": 1849,
       "checkbox": 9403,
       "bullet": 2968,
       "numbered": 68,
-      "prose": 950,
+      "prose": 951,
       "quote": 39,
       "table": 27,
       "code": 44,
@@ -226,7 +226,8 @@
         ["appearance-0039", "bullet", "none", 156, "appearance-0033", null],
         ["appearance-0040", "bullet", "none", 159, "appearance-0033", null],
         ["appearance-0041", "prose", "none", 166, "appearance-0033", null],
-        ["appearance-0042", "prose", "none", 175, "appearance-0033", null]
+        ["appearance-0043", "prose", "none", 175, "appearance-0033", null],
+        ["appearance-0042", "prose", "none", 188, "appearance-0033", null]
       ]
     },
     {

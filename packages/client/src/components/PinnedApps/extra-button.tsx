@@ -20,7 +20,7 @@ export function ExtraButton({
     <Tip content={label} side={tooltipSide}>
       <Button
         variant="ghost"
-        size="default"
+        size={className ? 'default' : 'icon'}
         type="button"
         aria-label={label}
         onClick={onClick}
@@ -28,7 +28,10 @@ export function ExtraButton({
         style={
           className
             ? { minWidth: buttonSize, height: buttonSize }
-            : { width: buttonSize, height: buttonSize }
+            : ({
+                '--square-button-size':
+                  typeof buttonSize === 'number' ? `${buttonSize}px` : buttonSize,
+              } as React.CSSProperties)
         }
       >
         {children}
