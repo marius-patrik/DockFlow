@@ -43,7 +43,9 @@ describe('canonical switch alignment', () => {
       expect(tokens).toContain('h-(--_switch-height)');
       expect(tokens).toContain('w-(--_switch-width)');
       expect(tokens).toContain('size-(--_switch-thumb)');
-      expect(tokens).toContain('[margin-inline-start:max(0px,calc(var(--_switch-inset)-1px))]');
+      // No lower clamp: sm inset (0.9px) is below the 1px border, so
+      // the margin must be allowed to go negative (-0.1px).
+      expect(tokens).toContain('[margin-inline-start:calc(var(--_switch-inset)-1px)]');
       expect(tokens).toContain(
         'data-checked:translate-x-[max(0px,calc(var(--_switch-width)-var(--_switch-thumb)-2*var(--_switch-inset)))]',
       );
@@ -59,16 +61,23 @@ describe('canonical switch alignment', () => {
     }
   });
 
-  test('default geometry is concentric: equal gap on all sides, both states', () => {
-    const width = themeDefaultPx('--switch-width');
-    const height = themeDefaultPx('--switch-height');
-    const thumb = themeDefaultPx('--switch-thumb-size');
-    const inset = Math.max(0, (height - thumb) / 2);
-    const travel = Math.max(0, width - thumb - 2 * inset);
-    // Unchecked: thumb starts at inset (1px border + inset-1px margin).
-    expect(1 + Math.max(0, inset - 1)).toBeCloseTo(inset);
-    // Checked: right gap equals the unchecked/vertical inset.
-    expect(width - (inset + travel) - thumb).toBeCloseTo(inset);
-    expect(inset).toBeGreaterThan(0);
+  test('both sizes are concentric: equal gap on all sides, both states', () => {
+    for (const scale of [1, 0.75]) {
+      const width = themeDefaultPx('--switch-width') * scale;
+      const height = themeDefaultPx('--switch-height') * scale;
+      const thumb = themeDefaultPx('--switch-thumb-size') * scale;
+      const inset = Math.max(0, (height - thumb) / 2);
+      const travel = Math.max(0, width - thumb - 2 * inset);
+      // Unchecked: thumb starts at inset (1px border + inset-1px
+      // margin; negative at sm, where inset < 1px).
+      expect(1 + (inset - 1)).toBeCloseTo(inset);
+      // Checked: right gap equals the unchecked/vertical inset.
+      expect(width - (inset + travel) - thumb).toBeCloseTo(inset);
+      expect(inset).toBeGreaterThan(0);
+    }
+    // The sm case that regressed: inset below the 1px border.
+    const smInset =
+      ((themeDefaultPx('--switch-height') - themeDefaultPx('--switch-thumb-size')) * 0.75) / 2;
+    expect(smInset).toBeLessThan(1);
   });
 });
