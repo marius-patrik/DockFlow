@@ -64,7 +64,7 @@ function classifyProfileWords(words: string[]): Pick<TerminalProfile, 'args' | '
 /**
  * Parse the `terminal.profiles` text form: semicolon-separated
  * `name=path [args...] [cwd=<dir>] [env:KEY=value ...]` entries
- * (contract `.agents/notes/plans/vscode-terminal-profiles.md`). `cwd=` and
+ * (contract `.agents/requirements/vscode-terminal-profiles.md`). `cwd=` and
  * `env:` tokens are pulled out of the argv wherever they appear after
  * the path; quote values containing spaces. Junk entries are dropped,
  * the first definition of a name wins, caps bound the result.

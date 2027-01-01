@@ -42,7 +42,7 @@ function exportText(): string {
 }
 
 /**
- * keybindings.json view (.agents/notes/plans/vscode-keybindings-json.md): the
+ * keybindings.json view (.agents/requirements/vscode-keybindings-json.md): the
  * user keybinding layer as a VS Code-format document with live schema
  * validation. Apply replaces the user layer through the same settings
  * records the list editor writes.

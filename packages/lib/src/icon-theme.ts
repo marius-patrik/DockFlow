@@ -7,7 +7,7 @@
  * `folder`, `folder-open` and `folder:<name>` keys included), and
  * customIcons ([{id,name,svg}] uploaded SVGs, per account). Standalone
  * packs import/export via `packages/lib/src/icon-pack/` (native JSON + VS Code
- * file/product icon themes), contract .agents/notes/plans/styling-icon-pack.md.
+ * file/product icon themes), contract .agents/requirements/styling-icon-pack.md.
  */
 
 import { parseIconMappings } from '@dockflow/lib/icon-pack/parse-icon-mappings';

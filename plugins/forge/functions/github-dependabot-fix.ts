@@ -1,6 +1,6 @@
 /**
  * Dependabot fix-PR engine (Repository slice 44, contract
- * .agents/notes/plans/github-dependabot-fix.md). Pure: bump one dependency in
+ * .agents/requirements/github-dependabot-fix.md). Pure: bump one dependency in
  * a manifest's text to the alert's first patched version. Refuses
  * plainly (never a silent no-op) when the manifest kind is
  * unsupported or the package is not a direct entry (transitive).
