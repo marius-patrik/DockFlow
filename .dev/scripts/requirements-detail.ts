@@ -20,6 +20,12 @@
  * Re-run with --write after rebasing onto the plans-conversion contracts
  * (#1597-#1602): the strip is a derivation over whatever text lands.
  *
+ * Generated evidence surfaces are exempt: `live-work.md` and
+ * `plans-coverage.md` are rendered from the open-issue snapshot and
+ * the former-plan map, so their slice/PLAN references are the issue
+ * record verbatim, not a requirement restating history; editing
+ * them here would only make the generator stale.
+ *
  * Preserved contract detail is exempt: from a
  * `disposition: preserved` marker to the end of the file, the text is
  * the former plan contract carried verbatim (evidence that deleting
@@ -374,7 +380,9 @@ if (import.meta.main) {
   const write = process.argv.includes('--write');
   let findings = 0;
   let changed = 0;
+  const generatedEvidence = new Set(['live-work.md', 'plans-coverage.md']);
   for (const name of files) {
+    if (generatedEvidence.has(name)) continue;
     const file = `.agents/requirements/${name}`;
     const text = readFileSync(path.join(dir, name), 'utf8');
     if (write) {
@@ -397,6 +405,6 @@ if (import.meta.main) {
   }
   if (write) console.log(`requirements-detail: stripped ${changed} files`);
   else if (findings === 0)
-    console.log(`requirements-detail: ok — no implementation detail in ${files.length} files`);
+    console.log(`requirements-detail: ok — no implementation detail in ${files.length - generatedEvidence.size} files`);
   process.exit(write || findings === 0 ? 0 : 1);
 }
