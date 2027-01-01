@@ -17,9 +17,10 @@ with the token, live, inside layout edit mode where the fix happens.
 Pure engine, no DOM (`packages/client/src/lib/geometry-probe/`): <!-- req:styling-geometry-probe-0006 -->
 
 - `ProbeRect` — `{ id, label, left, top, right, bottom }` in viewport px. <!-- req:styling-geometry-probe-0007 -->
-- `ProbeInput` — `{ spacing, mainGap, viewport, regions, mainCard?, <!-- req:styling-geometry-probe-0008 -->
-  pinned?, dockOffset? }`; a region is `{ id, label, axis, rect,
-  elements }` (`axis: 'x'` for bars, `'y'` for the sidebar column).
+- `ProbeInput` — `{ spacing, mainGap, viewport, regions, shellRoot?, <!-- req:styling-geometry-probe-0008 -->
+  mainCard?, pinned?, dockOffset? }`; a region is `{ id, label, axis,
+  rect, elements }` (`axis: 'x'` for bars, `'y'` for the sidebar
+  column).
 - `measureGeometry(input): ProbeMeasurement[]` — each measurement is <!-- req:styling-geometry-probe-0009 -->
   `{ id, kind, label, value, expected, status, segment }` where
   `segment` is the line to draw (`{ x1, y1, x2, y2 }`) and status is
@@ -29,6 +30,11 @@ Pure engine, no DOM (`packages/client/src/lib/geometry-probe/`): <!-- req:stylin
     legitimate), smaller or overlapping fails;
   - region start/end insets (first/last element to the region edge) <!-- req:styling-geometry-probe-0011 -->
     vs the token for bars; the sidebar column checks its block insets;
+  - shell root insets vs the viewport, expected 0 on every side: the <!-- req:styling-geometry-probe-0023 -->
+    fixed-height frame fills the window exactly, so any inset is dead
+    space on that edge alone (a reserved root scrollbar gutter once
+    measured 10px right vs 0px left, issue #1824); the headless pass
+    fails when the shell root is absent or unmeasured;
   - main positioning-box inset vs `--main-gap / 2` on each side that <!-- req:styling-geometry-probe-0012 -->
     faces chrome or a window edge (the visible card border sits the
     other half inside the Dockview slot, so the full visible gap is
@@ -44,7 +50,8 @@ DOM collection + rendering (`packages/client/src/components/GeometryProbeOverlay
 lazy with the edit panel, so zero shell-chunk cost):
 
 - Reads `[data-shell-region]` containers, `[data-shell-element]` <!-- req:styling-geometry-probe-0017 -->
-  wrappers, `.dockflow-main-card`, `[data-pinned-surface]` and its
+  wrappers, `[data-window-backdrop]` (the shell root),
+  `.dockflow-main-card`, `[data-pinned-surface]` and its
   buttons, and the live `--shell-spacing` / `--main-gap` computed
   values — the same rects any profile produces, no profile branches.
 - Re-measures on resize and on a 300ms tick while enabled (dragging an <!-- req:styling-geometry-probe-0018 -->

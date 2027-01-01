@@ -17,7 +17,7 @@ import type { ImageOutputs } from '../image-host/image-host-types';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';
-const inputCls = 'w-full rounded border bg-transparent px-1 py-0.5 text-xs';
+const inputCls = 'w-full rounded-(--input-radius) border bg-transparent px-1 py-0.5 text-xs';
 
 function download(name: string, content: string | Uint8Array, type: string) {
   const url = URL.createObjectURL(new Blob([content as BlobPart], { type }));
@@ -121,7 +121,7 @@ export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => voi
           Button mode
         </Button>
         <ChoiceSelect
-          className="rounded border bg-transparent px-1 py-0.5 text-xs"
+          className="rounded-(--input-radius) border bg-transparent px-1 py-0.5 text-xs"
           value={mode}
           onValueChange={(e) => setMode(e as typeof mode)}
           aria-label="Playback mode"

@@ -1,8 +1,6 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { endpointFetch, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useEndpointEpoch } from '@dockflow/plugin-remote/functions/remote-servers/use-active-remote-server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { DockviewReact, themeDark, themeLight } from 'dockview-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppFooter } from '@/components/AppFooter';
@@ -43,12 +41,14 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
+import { createDockflowTrpcClient } from '@/lib/create-dockflow-trpc-client';
 import { currentAccountEpoch } from '@/lib/current-account-epoch';
 import { resolveDeclarativeShell } from '@/lib/declarative-layout/resolve-declarative-shell';
 import { wholeShellLayoutDocument } from '@/lib/declarative-layout/whole-shell-layout-document';
 import { isCurrentAccount } from '@/lib/is-current-account';
 import { resolveEditModeRegion } from '@/lib/layout-edit-forms';
 import { installMotionOriginCapture } from '@/lib/motion-origin/install-motion-origin-capture';
+import { sessionUserId } from '@/lib/session-user-id';
 import { setCurrentAccount } from '@/lib/set-current-account';
 
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
@@ -119,7 +119,6 @@ const KeychainShareRedeemHost = lazy(() =>
 
 import { preferredProfileForScheme } from '@dockflow/plugin-preferences/functions/preferred-profile-for-scheme';
 import { resolveSecondarySidebarDefaultVisibility } from '@dockflow/plugin-preferences/functions/resolve-secondary-sidebar-default-visibility';
-import type { AppRouter } from '@dockflow/server/trpc';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
 import { handleKeybindingEvent } from '@/lib/keybindings';
 import {
@@ -404,7 +403,7 @@ function DockflowShell() {
   // Account identity for async work + mirrors: on sign-in/out/switch,
   // apply that account's own local settings before any sync write, so
   // values only ever belong to the current account.
-  const shellUserId = session?.user.id ?? null;
+  const shellUserId = sessionUserId(session);
   // Identity is set synchronously during render (idempotent; epoch
   // bumps only on change) so children rendering after this point —
   // panel initialisers reading account-scoped mirrors — already see
@@ -942,22 +941,7 @@ function AppProviders() {
         },
       }),
   );
-  const [trpcClient] = useState(() =>
-    createTRPCClient<AppRouter>({
-      links: [
-        httpBatchLink({
-          url: endpointUrl('/api/trpc'),
-          // FetchEsque's signal is `AbortSignal | undefined`; RequestInit's is
-          // `AbortSignal | null` — drop an absent signal instead of passing it.
-          fetch: (input, init) => {
-            if (!init) return endpointFetch(input);
-            const { signal, ...rest } = init;
-            return endpointFetch(input, { ...rest, ...(signal ? { signal } : {}) });
-          },
-        }),
-      ],
-    }),
-  );
+  const [trpcClient] = useState(() => createDockflowTrpcClient());
 
   return (
     <QueryClientProvider client={queryClient}>

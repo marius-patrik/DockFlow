@@ -15,7 +15,7 @@ type Format = 'png' | 'jpeg' | 'gif' | 'svg';
 type Metadata = 'none' | 'copyright' | 'contact' | 'all';
 type ColourSpace = 'srgb' | 'adobe-rgb' | 'prophoto' | 'display-p3';
 type Location = 'assets-folder' | 'document-folder' | 'custom';
-const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
+const inputCls = 'rounded-(--input-radius) border bg-transparent px-1 py-0.5 text-xs';
 const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
 
 /** Slice 35 panel section: generators & asset export (§1) — layer-name

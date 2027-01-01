@@ -282,6 +282,16 @@ export default {
         point3:
           'Export varuje pred stratovou konverziou, takže prekvapenia s vernosťou prídu pred zápisom súboru.',
       },
+      code: {
+        title: 'Kód',
+        summary:
+          'Editor kódu Monaco ako vlastná aplikácia s prázdnym bufferom pripraveným na písanie.',
+        point1:
+          'Začnite písať do nepomenovaného buffera; koncept prežije obnovenie, kým ho neuložíte.',
+        point2: 'Uložiť ako zapíše buffer na cestu a otvorí ho ako bežnú kartu súboru.',
+        point3:
+          'Súbory otvorené z Prieskumníka dostanú vlastné karty editora s jazykovými nástrojmi.',
+      },
       sheet: {
         title: 'Tabuľka',
         summary:

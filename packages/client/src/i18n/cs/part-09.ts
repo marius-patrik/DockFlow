@@ -37,6 +37,10 @@ export default {
     notConnectedDescription:
       'Připojte se jednorázovým kódem zařízení (bez OAuth aplikace) nebo propojte GitHub z nabídky účtu. Repozitáře, kód, issue, pull requesty, akce, vydání a oznámení se otevírají zde v aplikaci.',
     connect: 'Připojit GitHub',
+    reconnect: 'Znovu připojit GitHub',
+    authorizationExpired: 'Autorizace GitHubu vypršela',
+    authorizationExpiredDescription:
+      'Vaše autorizace GitHubu vypršela nebo byla odvolána. Znovu se připojte jednorázovým kódem zařízení a repozitáře se načtou.',
     viaCli: 'přes GitHub CLI',
     selectRepository: 'Vyberte repozitář',
     selectRepositoryDescription:

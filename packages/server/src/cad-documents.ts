@@ -1,5 +1,8 @@
 import type { CadDesign, CadDocumentMeta } from '@dockflow/plugin-cad/functions/cad-types';
-import { isCadCollabRowName } from '@dockflow/plugin-cad/functions/collaboration';
+import {
+  CAD_COLLAB_PREFIX,
+  isCadCollabRowName,
+} from '@dockflow/plugin-cad/functions/collaboration';
 import {
   CAD_RECOVERY_PREFIX,
   CAD_TEMPLATES,
@@ -15,7 +18,7 @@ import {
 } from '@dockflow/plugin-cad/functions/documents';
 import { CAD_VERSION_PREFIX, isCadVersionRowName } from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, like } from 'drizzle-orm';
+import { and, desc, eq, like, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { designInput, documentMetaInput } from './cad-input';
 import { syncCadProject } from './cad-project-metadata';
@@ -69,16 +72,24 @@ async function ownedRows(userId: string, excludeNodeTrashed = false): Promise<Ro
     .select()
     .from(cadDesigns)
     .where(
-      excludeNodeTrashed
-        ? creatorListWhere({
-            userId: cadDesigns.userId,
-            updatedAt: cadDesigns.updatedAt,
-            id: cadDesigns.id,
-            ownerId: userId,
-            kind: 'cad',
-            cursor: null,
-          })
-        : eq(cadDesigns.userId, userId),
+      and(
+        excludeNodeTrashed
+          ? creatorListWhere({
+              userId: cadDesigns.userId,
+              updatedAt: cadDesigns.updatedAt,
+              id: cadDesigns.id,
+              ownerId: userId,
+              kind: 'cad',
+              cursor: null,
+            })
+          : eq(cadDesigns.userId, userId),
+        // Hidden rows excluded in SQL, not after loading them: every
+        // save mints a version row holding a full document copy, so
+        // filtering in JS made the library load every version.
+        sql`not starts_with(${cadDesigns.name}, ${CAD_RECOVERY_PREFIX})`,
+        sql`not starts_with(${cadDesigns.name}, ${CAD_COLLAB_PREFIX})`,
+        sql`${cadDesigns.name} !~ ${`^${CAD_VERSION_PREFIX}[0-9]+:[0-9]+$`}`,
+      ),
     )
     .orderBy(desc(cadDesigns.updatedAt), desc(cadDesigns.id));
   return rows.filter(

@@ -8,6 +8,10 @@ import { Checkbox } from '@dockflow/lib/components/ui/checkbox';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { alignShapes } from '@dockflow/plugin-slide/functions/align-shapes';
 import { distributeShapes } from '@dockflow/plugin-slide/functions/distribute-shapes';
+import {
+  STANDARD_FILL_SWATCHES,
+  themeFillSwatches,
+} from '@dockflow/plugin-slide/functions/fill-swatches';
 import { galleryShape } from '@dockflow/plugin-slide/functions/gallery-shape';
 import { groupMemberIds } from '@dockflow/plugin-slide/functions/group-member-ids';
 import { groupShapes } from '@dockflow/plugin-slide/functions/group-shapes';
@@ -110,33 +114,7 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
   const gallery = query
     ? searchShapeGallery(query)
     : searchShapeGallery('').filter((s) => s.category === category);
-  const themeColors = [
-    deck.theme.accent,
-    deck.theme.text,
-    deck.theme.background,
-    '#16a34a',
-    '#f59e0b',
-    '#dc2626',
-    '#9333ea',
-    '#0891b2',
-  ];
-  const standardColors = [
-    '#000000',
-    '#404040',
-    '#808080',
-    '#c0c0c0',
-    '#ffffff',
-    '#c00000',
-    '#ff0000',
-    '#ffc000',
-    '#ffff00',
-    '#92d050',
-    '#00b050',
-    '#00b0f0',
-    '#0070c0',
-    '#002060',
-    '#7030a0',
-  ];
+  const themeSwatches = themeFillSwatches(deck.theme);
 
   return (
     <section className="flex flex-col gap-2 border-t pt-3">
@@ -268,31 +246,31 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
             <>
               <span className="text-xs text-muted-foreground">Theme colours</span>
               <div className="flex flex-wrap gap-1">
-                {themeColors.map((c) => (
+                {themeSwatches.map((swatch) => (
                   <Button
                     variant="plain"
                     size="none"
-                    key={c}
+                    key={swatch.slot}
                     type="button"
-                    aria-label={`Fill ${c}`}
+                    aria-label={`Fill ${swatch.color}`}
                     className="h-5 w-5 rounded border"
-                    style={{ background: c }}
-                    onClick={() => shape({ fill: c })}
+                    style={{ background: swatch.color }}
+                    onClick={() => shape({ fill: swatch.color })}
                   />
                 ))}
               </div>
               <span className="text-xs text-muted-foreground">Standard colours</span>
               <div className="flex flex-wrap gap-1">
-                {standardColors.map((c) => (
+                {STANDARD_FILL_SWATCHES.map((swatch) => (
                   <Button
                     variant="plain"
                     size="none"
-                    key={c}
+                    key={swatch.slot}
                     type="button"
-                    aria-label={`Fill ${c}`}
+                    aria-label={`Fill ${swatch.color}`}
                     className="h-5 w-5 rounded border"
-                    style={{ background: c }}
-                    onClick={() => shape({ fill: c })}
+                    style={{ background: swatch.color }}
+                    onClick={() => shape({ fill: swatch.color })}
                   />
                 ))}
               </div>

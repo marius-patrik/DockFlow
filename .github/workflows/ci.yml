@@ -96,6 +96,9 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           CI_POOL_VAR: ${{ vars.DOCKFLOW_CI_POOL }}
+          # actions:read (top-level permissions) lets the overflow
+          # probe count queued dockflow-ci jobs; fail-open to pool.
+          GITHUB_TOKEN: ${{ github.token }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
         run: bun .dev/scripts/ci-changes.ts
 
@@ -112,26 +115,16 @@ jobs:
           # .dev/scripts/verify.ts checks documentation freshness from Git history.
           fetch-depth: 0
 
+      # Every job sets up its full environment unconditionally:
+      # no runner is assumed to provide Bun (or have it on PATH),
+      # whatever happens to be installed on the host.
       - name: Set up Bun
-        if: runner.environment == 'github-hosted'
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
-      # Linux self-hosted (Percy VM ephemeral) runners ship Bun
-      # installed (e.g. /opt/hatch-image/bin/bun) but not on the
-      # runner PATH, and setup-bun's download is proxy-blocked
-      # there; expose the installed Bun instead. GITHUB_PATH
-      # applies to subsequent steps, so this precedes the shard.
-      - name: Add installed Bun to PATH (Linux self-hosted)
-        if: runner.environment != 'github-hosted' && runner.os != 'Windows'
-        shell: bash
-        run: |
-          for dir in /opt/hatch-image/bin "$HOME/.bun/bin"; do
-            if [ -x "$dir/bun" ]; then
-              echo "$dir" >> "$GITHUB_PATH"
-            fi
-          done
+      - name: Verify Bun
+        run: bun --version
 
       # Dependency-free gates: no bun install, no cache restore.
       - name: Verify docs shard
@@ -293,15 +286,16 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
+      - name: Bun + dependencies
+        uses: ./.github/actions/bun-deps
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
+      - name: Set up Docker Buildx (layer cache)
+        uses: docker/setup-buildx-action@v3
+
       - name: Create database schema
-        run: |
-          bun install --frozen-lockfile
-          bun run db:push
+        run: bun run db:push
         timeout-minutes: 5
 
       - name: Build app image and run smokes inside it
@@ -347,6 +341,14 @@ jobs:
         uses: ./.github/actions/bun-deps
         with:
           bun-version: ${{ env.BUN_VERSION }}
+
+      # Explorer sandbox dumps the postgres:17 service with pg_dump;
+      # the runner default client (16) refuses a newer server.
+      - name: Install PostgreSQL 17 client
+        if: ${{ matrix.part == 'explorer' }}
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
 
       # Headless e2e tooling lives outside the repo (no repo dependency,
       # same layout as ~/workspace/tools/pwtest locally). Pinned to the
@@ -468,7 +470,11 @@ jobs:
     name: Lint
     needs: changes
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
+    # OS-independent gate: hosted elastic pool, not the desktop
+    # portable queue (measured 2026-12-31 queue 31, portable jobs
+    # median 2.5-2.7m each waiting behind desktop contention while
+    # hosted runners idle). Same script, same coverage.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Check out repository
@@ -484,7 +490,11 @@ jobs:
     name: Format
     needs: changes
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
+    # OS-independent gate: hosted elastic pool, not the desktop
+    # portable queue (measured 2026-12-31 queue 31, portable jobs
+    # median 2.5-2.7m each waiting behind desktop contention while
+    # hosted runners idle). Same script, same coverage.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Check out repository

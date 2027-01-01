@@ -36,6 +36,6 @@ export {
 export {
   CAD_SKETCH_BUILDERS,
   CAD_SKETCH_TRANSFORMS,
-  sketchHealth,
   snapCandidates,
 } from '@dockflow/plugin-cad/functions/sketch-geometry/part-02';
+export { sketchHealth } from '@dockflow/plugin-cad/functions/sketch-geometry/sketch-health';

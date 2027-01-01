@@ -1,6 +1,5 @@
 import type { PageSetup, PdfFormField, RedactRect } from '@dockflow/lib/document-types';
 import type Editor from '@monaco-editor/react';
-import type { ComponentType } from 'react';
 import type { DocumentChart } from '../../functions/chart';
 import type {
   DocumentCommandAction,
@@ -206,8 +205,8 @@ export interface DocumentMonaco {
  * (store/register-document-host): session, server document + PDF
  * APIs, the document command dispatch the PDF search keybinding
  * falls back to, the active panel id command dispatch targets, the
- * Monaco surface and the code-mode editor loader (the Code surface
- * is another plugin's; cooperation is through the host, never a
+ * Monaco surface and panel opening (the Code app is another
+ * plugin's panel; cooperation is through the host, never a
  * plugin-to-plugin import). Shell components and functions
  * (account mirror, caught-error, settings, toolbar, omnibar,
  * keybindings, form errors, ui primitives) live in @dockflow/lib
@@ -226,7 +225,6 @@ export interface DocumentHost {
   useMonacoTheme: () => string;
   useMonacoOptions: () => DocumentMonacoOptions;
   registerMonacoClipboard: (editor: DocumentMonacoEditor) => () => void;
-  loadUntitledCodeEditor: () => Promise<{
-    default: ComponentType<{ panelId: string }>;
-  }>;
+  /** Open a registered app panel by id (View > Code opens `code`). */
+  openPanel: (panelId: string) => void;
 }

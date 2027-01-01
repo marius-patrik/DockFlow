@@ -1,3 +1,4 @@
+import { CONTEXT_MENU_GROUP_ORDER } from '@dockflow/lib/context-menu-registry';
 import type { ComponentType } from 'react';
 
 export type ToolbarIcon = ComponentType<{ className?: string }>;
@@ -26,8 +27,9 @@ export interface ToolbarAction {
   /**
    * Context-menu grouping. `'primary'` (or `priority >= 100`) renders
    * top-level in the right-click menu; anything else goes into a submenu
-   * named by the group (default `'Panel'`). Canonical groups, in order:
-   * Clipboard, Panel, Window, Layout, View, App — custom groups follow.
+   * named by the group (default `'Panel'`). Canonical group order is
+   * `CONTEXT_MENU_GROUP_ORDER` in context-menu-registry.ts — custom
+   * groups follow.
    */
   group?: string | undefined;
   /**
@@ -43,7 +45,7 @@ export interface ContextActionGroup {
   items: ToolbarAction[];
 }
 
-export const CONTEXT_GROUP_ORDER = ['Clipboard', 'Panel', 'Window', 'Layout', 'View', 'App'];
+export const CONTEXT_GROUP_ORDER: readonly string[] = CONTEXT_MENU_GROUP_ORDER;
 
 /** One entry in a status item's picker menu (branch/indentation/…). */
 export interface ToolbarStatusMenuItem {

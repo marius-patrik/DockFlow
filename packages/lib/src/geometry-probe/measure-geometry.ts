@@ -1,5 +1,5 @@
 import { measureAlignment } from './measure-alignment';
-import { measureMainCard, measurePinned } from './measure-surfaces';
+import { measureMainCard, measurePinned, measureShellRoot } from './measure-surfaces';
 import { measureTargets } from './measure-targets';
 import { gapStatus, insetStatus, mid } from './probe-status';
 import type { ProbeInput, ProbeMeasurement, ProbeRect } from './probe-types';
@@ -99,6 +99,7 @@ export function measureGeometry(input: ProbeInput): ProbeMeasurement[] {
   }
 
   out.push(
+    ...measureShellRoot(input),
     ...measureMainCard(input),
     ...measurePinned(input),
     ...measureTargets(input),

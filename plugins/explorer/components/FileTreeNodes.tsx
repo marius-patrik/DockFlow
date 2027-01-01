@@ -274,7 +274,13 @@ export function DirectoryNode({
         ) : null}
       </Button>
     );
-  const displayRow =
+  // The hover-preview Tip wraps the collapsible trigger, never the
+  // other way round: Tip outside, trigger inside, row as the trigger
+  // target — the same composition as the toolbar's menu triggers.
+  // Passing the Tip element as the trigger's render target put a
+  // wrapper between the trigger and the row, and folder clicks
+  // expanded nothing in the sidebar or the Explorer (issue #1829).
+  const withHoverPreview = (node: React.ReactNode) =>
     hoverPreview && inlineEditor?.renamePath !== entry.path ? (
       <Tip
         side="right"
@@ -296,10 +302,10 @@ export function DirectoryNode({
           </span>
         }
       >
-        {row as React.ReactElement}
+        {node as React.ReactElement}
       </Tip>
     ) : (
-      row
+      node
     );
   const createNode = creatingHere ? inlineEditor?.node : null;
   const content = children.isPending ? (
@@ -332,14 +338,14 @@ export function DirectoryNode({
   if (doubleClickExpand) {
     return (
       <div className="min-w-0">
-        {displayRow}
+        {withHoverPreview(row)}
         {open ? content : null}
       </div>
     );
   }
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="min-w-0">
-      <CollapsibleTrigger render={displayRow as React.ReactElement} />
+      {withHoverPreview(<CollapsibleTrigger render={row as React.ReactElement} />)}
       <CollapsibleContent className="min-w-0">{content}</CollapsibleContent>
     </Collapsible>
   );

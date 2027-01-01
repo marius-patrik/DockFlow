@@ -20,6 +20,7 @@ export const remoteSessionState = {
     effective: RemoteServerEntry;
     deps: ConnectRemoteServerDeps;
     verifiedUsername: string | null;
+    challengeIdentity: string | null;
     version: string | null;
   } | null,
   listeners: new Set<() => void>(),

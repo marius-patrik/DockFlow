@@ -240,8 +240,25 @@ describe('shell context keys', () => {
     expect(context.auxiliaryBarVisible).toBe(false);
     expect(context.terminalFocus).toBe(true);
     expect(context.editorTextFocus).toBe(false);
+    expect(context.isInDiffEditor).toBe(false);
     expect(whenClauseMatches("panelVisible && activePanelId == 'terminal'", context)).toBe(true);
     expect(whenClauseMatches("'files' in openPanelIds", context)).toBe(true);
+    publishShellContextKeys(
+      {
+        hiddenRegions: [],
+        zenMode: false,
+        secondaryOpen: false,
+        secondarySidebarOpen: false,
+        activePanelId: null,
+        panelIds: [],
+      },
+      {
+        closest: (selector: string) =>
+          selector === '.monaco-editor' || selector === '.monaco-diff-editor' ? {} : null,
+      },
+    );
+    expect(getContextKeys().editorTextFocus).toBe(true);
+    expect(getContextKeys().isInDiffEditor).toBe(true);
     clearContextKeys();
   });
 });
