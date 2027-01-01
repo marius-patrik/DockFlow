@@ -682,11 +682,12 @@ async function postToDevLanding(input: {
   captured: CapturedSurface[];
   omitted: string[];
 }): Promise<void> {
-  await uploadCaptures({
-    ...input,
-    branch: 'dev',
-    label: `dev landing ${input.sha.slice(0, 9)}`,
-  });
+  // No upload on dev landing: dev is PR-protected, so a direct
+  // canonical commit is rejected. It is also unnecessary — every
+  // change reaches dev through a PR whose branch already replaced
+  // the canonical screenshots in place before merge, and missing
+  // surfaces are force-planned on PRs. The dev run only publishes
+  // the summary pointing at the canonical files on dev.
   const summary = screenshotSummary(input);
   writeFileSync(path.join(input.outDir, 'summary.md'), summary);
   if (process.env.GITHUB_STEP_SUMMARY) {
@@ -712,11 +713,23 @@ if (import.meta.main) {
         .filter(Boolean)
     : gitFiles(base, head);
   const behind = !filesArg && !isAncestor(base, head);
-  const plan = behind
-    ? { surfaces: [], omitted: [], uiFiles: [], keepTour: false }
-    : planScreenshots(files, existingCanonicalScreenshotIds(process.cwd()));
+  // A canonical-screenshot commit re-triggers this workflow via the
+  // dispatched CI/synchronize; planning from the whole PR diff
+  // would re-capture the same surfaces, commit differing image
+  // bytes, and loop forever, resetting exact-head checks each time.
+  const headSubject = Bun.spawnSync(['git', 'log', '-1', '--format=%s', head], {
+    stdout: 'pipe',
+    stderr: 'pipe',
+  })
+    .stdout.toString()
+    .trim();
+  const screenshotCommit = headSubject.startsWith('screenshots:');
+  const plan =
+    behind || screenshotCommit
+      ? { surfaces: [], omitted: [], uiFiles: [], keepTour: false }
+      : planScreenshots(files, existingCanonicalScreenshotIds(process.cwd()));
   console.log(
-    `pr-screenshots: ${files.length} changed file(s), ${plan.uiFiles.length} UI, surfaces=[${plan.surfaces.map((s) => s.id).join(', ')}]${plan.omitted.length ? ` omitted=[${plan.omitted.join(', ')}]` : ''}${behind ? ' (behind base: skipped)' : ''}`,
+    `pr-screenshots: ${files.length} changed file(s), ${plan.uiFiles.length} UI, surfaces=[${plan.surfaces.map((s) => s.id).join(', ')}]${plan.omitted.length ? ` omitted=[${plan.omitted.join(', ')}]` : ''}${behind ? ' (behind base: skipped)' : ''}${screenshotCommit ? ' (screenshot commit: skipped)' : ''}`,
   );
   if (process.env.GITHUB_OUTPUT) {
     const { appendFileSync } = await import('node:fs');

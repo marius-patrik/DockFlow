@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { caseNotExercised } from '../../scripts/case-not-exercised';
 import { classifySmokeControl } from '../../scripts/classify-smoke-control';
 import { dedupeBlockers } from '../../scripts/dedupe-blockers';
 import { isSmokeBlockerConsole } from '../../scripts/is-smoke-blocker-console';
@@ -171,6 +172,23 @@ describe('client smoke safe-click classification', () => {
     expect(classifySmokeControl({ label: '  ' }).click).toBe(false);
     expect(classifySmokeControl({ label: 'Refresh', smokeOptOut: true }).click).toBe(false);
   });
+
+  test('declared effect at the definition site beats label verbs', () => {
+    // A view-only control whose label carries an unsafe verb is
+    // clicked when it declares data-smoke="safe"; a declared skip
+    // is never clicked however benign the label.
+    expect(classifySmokeControl({ label: 'Delete view', smokeEffect: 'safe' })).toEqual({
+      click: true,
+    });
+    expect(classifySmokeControl({ label: 'Refresh', smokeEffect: 'skip' }).click).toBe(false);
+    // Declaration never overrides submit/disabled/hidden.
+    expect(
+      classifySmokeControl({ label: 'Delete view', smokeEffect: 'safe', type: 'submit' }).click,
+    ).toBe(false);
+    expect(
+      classifySmokeControl({ label: 'Delete view', smokeEffect: 'safe', disabled: true }).click,
+    ).toBe(false);
+  });
 });
 
 describe('client smoke blocker classification', () => {
@@ -258,6 +276,11 @@ describe('no-client-errors gate classification (planted errors)', () => {
     ).toContain('other precondition');
     expect(isTrpcUrl('http://127.0.0.1:5173/api/trpc/layouts.save')).toBe(true);
     expect(isTrpcUrl('http://127.0.0.1:5173/api/health')).toBe(false);
+  });
+
+  test('a deterministic case that did not exercise blocks, exercised passes', () => {
+    expect(caseNotExercised('layout-concurrency', false)).toContain('did not exercise');
+    expect(caseNotExercised('layout-concurrency', true)).toBeNull();
   });
 
   test('rejection capture init script installs an unhandledrejection listener', () => {
