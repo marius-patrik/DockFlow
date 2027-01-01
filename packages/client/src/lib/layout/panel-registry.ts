@@ -6,11 +6,7 @@
  */
 
 import { terminalSessionNumber } from '@dockflow/lib/terminal-sessions/terminal-session-number';
-import {
-  DOCUMENT_FILE_COMPONENT,
-  documentPathFromPanelId,
-  LEGACY_PDF_FILE_COMPONENT,
-} from '@dockflow/plugin-document/functions/document';
+import { documentPathFromPanelId } from '@dockflow/plugin-document/functions/document';
 import type { SettingsPanelProps } from '@dockflow/plugin-preferences/components/SettingsPanel';
 import {
   isTerminalPanelId,
@@ -317,7 +313,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
  * app; the legacy PDF panel restores as Document
  * (see .agents/requirements/document-code-merge.md). Legacy Appearance
  * / Layout editor panels restore as the one Settings app at the
- * matching section/view (settings-app.ts).
+ * matching section/view (settings-app.ts). */
 export const DYNAMIC_PANEL_SOURCES = {
   browserPage: {
     loader: () =>

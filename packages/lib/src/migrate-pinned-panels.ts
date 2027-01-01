@@ -1,8 +1,11 @@
+import { legacySettingsPanelTarget } from './settings-app';
+
 /**
- * Migrate a persisted pinned-panel list: the legacy Code panel
- * (`editor`) becomes the Code app (`code`),
- * Appearance / Layout editor panels become the one Settings app;
- * duplicates collapse, order is preserved, non-string entries drop.
+ * Migrate a persisted pinned-panel list after panel merges: the legacy
+ * Code panel (`editor`) becomes the Code app (`code`), and the legacy
+ * Appearance / Layout editor panels become the one Settings app
+ * (settings-app.ts). Duplicates collapse, order is preserved,
+ * non-string entries drop.
  */
 export function migratePinnedPanels(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];

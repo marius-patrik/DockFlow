@@ -76,9 +76,9 @@ export function portableRoute(input: {
    * job (actions:read). Undefined = probe failed or not run:
    * fail to hosted-first, never overflow on a guess.
    */
-  queuedHostedJobs?: number;
+  queuedHostedJobs?: number | undefined;
   /** Overflow threshold; canonical value HOSTED_OVERFLOW_QUEUED_JOBS. */
-  overflowThreshold?: number;
+  overflowThreshold?: number | undefined;
 }): PortableRoute {
   const { variable } = input;
   if (variable !== undefined && variable !== '' && variable !== 'true' && variable !== 'false')

@@ -75,7 +75,7 @@ export async function queuedHostedJobs(input: {
   repository: string;
   token: string;
   threshold: number;
-  currentRunId?: string;
+  currentRunId?: string | undefined;
   fetchFn?: typeof fetch;
 }): Promise<number | undefined> {
   const fetchFn = input.fetchFn ?? fetch;

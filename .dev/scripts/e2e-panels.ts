@@ -65,9 +65,9 @@ const PANEL_PROBES: Record<PanelId, string> = {
   cad: 'CAD',
   music: 'Music',
   video: 'Video',
-  // Preferences/Appearance probes are nav labels only that surface owns
-  // (settings-surface partition), so a blank panel or the wrong surface
-  // cannot pass on the panel title alone (TODO rows 6-7).
+  // The one Settings app probes its unified nav content: a nav label
+  // only that app owns, so a blank panel or the wrong surface cannot
+  // pass on the panel title alone.
   settings: 'Profiles & themes',
 };
 
