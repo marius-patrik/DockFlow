@@ -6,13 +6,17 @@
  * script renders one open row per open issue into
  * `.agents/requirements/live-work.md`, grouped by priority, from the
  * checked-in snapshot `requirements-live-work-issues.json` (refresh:
- * `gh issue list --state open --limit 500 --json number,title,labels`
- * then `--write --issues-json <file>`). The gate checks the rendered
- * file against the snapshot, never the network. A row flips only when
- * the issue behaviour is implemented and verified end to end; the
- * owning checklist carries the behaviour detail, the issue carries
- * sequencing and discussion. Regeneration preserves `req:` id carriers
- * by issue number and heading text.
+ * `gh issue list --state open --limit 500 --json number,title,labels,body`
+ * then `--write --issues-json <file>`). The snapshot distils each issue
+ * body into the behaviour it names and its acceptance checklist, so a
+ * row reconstructs the work from requirements alone (#1773: 326/326
+ * rows were tautological title restatements). The gate checks the
+ * rendered file against the snapshot, never the network. A row flips
+ * only when the issue behaviour is implemented and verified end to
+ * end; the owning checklist named in the row carries the long-lived
+ * behaviour detail, the issue carries sequencing and discussion.
+ * Regeneration preserves `req:` id carriers by issue number and
+ * heading text.
  *
  * It also renders `.agents/requirements/plans-coverage.md`: every
  * former plan (the plans directory is deleted; live plans are owning
@@ -42,6 +46,86 @@ export interface LiveIssue {
   number: number;
   title: string;
   labels: string[];
+  /** Behaviour named by the issue body, distilled at snapshot refresh. */
+  behaviour?: string;
+  /** Acceptance checklist items from the issue body, distilled. */
+  acceptance?: string[];
+}
+
+function cleanIssueText(text: string): string {
+  return stripRowDetail(
+    text
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\b20\d\d-\d\d-\d\d\b/g, '')
+      .replace(/`(?:packages|plugins|apps|\.dev|\.agents)\/[^`]*`/g, 'the named module')
+      .replace(/\b\d+\s+(checked|open)\s+(boxes|items|clauses|issues)\b/gi, 'the counted $2')
+      .replace(/\b\d+\s+(checked|open)\s*\//gi, 'the counted $1 /')
+      .replace(/\b\d+\s*\/\s*\d+\s+(checked|open)\b/gi, 'the counted $1')
+      .replace(/\b\d+\s+(checked|open|items|boxes)\b/gi, 'the counted $1')
+      .replace(/\s+/g, ' ')
+      .trim(),
+  );
+}
+
+function truncate(text: string, limit: number): string {
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit);
+  const sentence = cut.lastIndexOf('. ');
+  return `${(sentence > limit / 2 ? cut.slice(0, sentence + 1) : cut.trimEnd())}…`;
+}
+
+/** Distil an issue body into behaviour + acceptance for the snapshot. */
+export function distillIssueBody(body: string): { behaviour: string; acceptance: string[] } {
+  const withoutCode = body.replace(/```[\s\S]*?```/g, '').replace(/<!--[^>]*-->/g, '');
+  const acceptance: string[] = [];
+  for (const line of withoutCode.split('\n')) {
+    const item = line.match(/^\s*- \[ \]\s+(.*)$/);
+    if (item && acceptance.length < 8) {
+      const text = truncate(cleanIssueText(item[1] ?? ''), 220);
+      if (text) acceptance.push(text);
+    }
+  }
+  const paragraphs = withoutCode
+    .split(/\n\s*\n/)
+    .map((paragraph) =>
+      paragraph
+        .split('\n')
+        .filter((line) => !/^\s*(#|>|\||- \[)/.test(line))
+        .join(' '),
+    )
+    .map(cleanIssueText)
+    .filter((paragraph) => paragraph.length > 40);
+  const behaviour = truncate(paragraphs[0] ?? '', 520);
+  return { behaviour, acceptance };
+}
+
+const OWNING: [RegExp, string][] = [
+  [/\b(sheet|spreadsheet|workbook)\b/i, 'sheet.md'],
+  [/\b(slide|presentation|pptx)\b/i, 'slide.md'],
+  [/\b(document|docx|pdf|word)\b/i, 'document.md'],
+  [/\b(video|vlc)\b/i, 'video.md'],
+  [/\b(music|audio player)\b/i, 'music.md'],
+  [/\b(kicad|pcb|schematic)\b/i, 'kicad.md'],
+  [/\b(blender|3d editor)\b/i, 'blender.md'],
+  [/\b(cad|fusion)\b/i, 'fusion360.md'],
+  [/\b(vs ?code|editor|monaco)\b/i, 'vscode.md'],
+  [/\b(github|source control|git)\b/i, 'github.md'],
+  [/\b(settings|preferences)\b/i, 'settings.md'],
+  [/\b(explorer|files?)\b/i, 'files.md'],
+  [/\b(terminal)\b/i, 'terminal.md'],
+  [/\b(browser)\b/i, 'browser.md'],
+  [/\b(database|postgres|sql|db)\b/i, 'data.md'],
+  [/\b(agent|assistant)\b/i, 'agent.md'],
+  [/\b(ci|runner|workflow|actions)\b/i, 'quality-ci.md'],
+  [/\b(requirements?)\b/i, 'README.md'],
+];
+
+/** Owning requirements checklist for an issue, by named surface. */
+export function owningChecklist(issue: LiveIssue): string {
+  const text = `${issue.title} ${issue.behaviour ?? ''}`;
+  return OWNING.find(([pattern]) => pattern.test(text))?.[1] ?? 'live-work.md';
 }
 
 const GROUPS: { heading: string; match: (issue: LiveIssue) => boolean }[] = [
@@ -80,7 +164,7 @@ export function renderLiveWork(issues: LiveIssue[], existing = ''): string {
     '',
     withCarrier(
       'intro',
-      'Generated by `.dev/scripts/requirements-live-work.ts` from the open-issue snapshot. Do not edit by hand. Every open issue has exactly one open row here; the row flips only when the named behaviour is implemented and verified end to end, and the owning requirements checklist carries the behaviour detail.',
+      'Generated by `.dev/scripts/requirements-live-work.ts` from the open-issue snapshot. Do not edit by hand. Every open issue has exactly one open row here carrying the behaviour the issue names, its acceptance checklist and its owning requirements checklist, distilled from the issue body at snapshot refresh; the row flips only when that behaviour is implemented and verified end to end.',
     ),
     '',
   ];
@@ -95,9 +179,15 @@ export function renderLiveWork(issues: LiveIssue[], existing = ''): string {
       lines.push(
         withCarrier(
           `issue:${issue.number}`,
-          `- [ ] Issue #${issue.number}: ${title} — Remaining: implement and verify the behaviour named in the issue end to end (issue #${issue.number})`,
+          `- [ ] Issue #${issue.number}: ${title} — Remaining: the behaviour below, verified end to end (issue #${issue.number})`,
         ),
       );
+      if (issue.behaviour) lines.push(`  Behaviour: ${issue.behaviour}`);
+      const acceptance = issue.acceptance?.length
+        ? issue.acceptance
+        : ['the behaviour above is implemented and verified end to end in the live client'];
+      lines.push(`  Acceptance: ${acceptance.join('; ')}`);
+      lines.push(`  Owning checklist: ${owningChecklist(issue)}`);
     }
     lines.push('');
   }
@@ -214,12 +304,14 @@ if (import.meta.main) {
       number: number;
       title: string;
       labels: { name: string }[] | string[];
+      body?: string;
     }[];
     const snapshot: LiveIssue[] = raw
       .map((issue) => ({
         number: issue.number,
         title: issue.title,
         labels: issue.labels.map((label) => (typeof label === 'string' ? label : label.name)),
+        ...distillIssueBody(issue.body ?? ''),
       }))
       .sort((a, b) => a.number - b.number);
     writeFileSync(path.join(root, SNAPSHOT), `${JSON.stringify(snapshot, null, 1)}\n`);
