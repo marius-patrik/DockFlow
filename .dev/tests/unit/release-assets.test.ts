@@ -302,10 +302,7 @@ describe('foreign prebuild pruning (issue #1953)', () => {
     // Run 53176754184: plpython3.so links libpython3.6m.so.1.0,
     // which linuxdeploy cannot find, failing integrated Linux.
     const root = mkdtempSync(path.join(tmpdir(), 'dockflow-staging-'));
-    const lib = path.join(
-      root,
-      'node_modules/@embedded-postgres/linux-x64/native/lib/postgresql',
-    );
+    const lib = path.join(root, 'node_modules/@embedded-postgres/linux-x64/native/lib/postgresql');
     mkdirSync(lib, { recursive: true });
     for (const name of ['plpython3.so', 'ltree_plpython3.so', 'plpgsql.so']) {
       writeFileSync(path.join(lib, name), 'x');
@@ -315,9 +312,7 @@ describe('foreign prebuild pruning (issue #1953)', () => {
       path.join(
         'node_modules/@embedded-postgres/linux-x64/native/lib/postgresql/ltree_plpython3.so',
       ),
-      path.join(
-        'node_modules/@embedded-postgres/linux-x64/native/lib/postgresql/plpython3.so',
-      ),
+      path.join('node_modules/@embedded-postgres/linux-x64/native/lib/postgresql/plpython3.so'),
     ]);
     expect(existsSync(path.join(lib, 'plpgsql.so'))).toBe(true);
   });
