@@ -16,14 +16,18 @@ change here, re-run the install script for that host.
   backup only). Machine copy: `~/workspace/ci-autoscaler/`.
 - `install-windows.ps1` — desktop: copies autoscaler+config to
   `C:\dockflow-ci-autoscaler`, registers `DockFlow-CI-Autoscaler`
-  Scheduled Task at startup with restart-on-failure. Replaces the three
+  Scheduled Task at boot and logon (S4U, IgnoreNew) with
+  restart-on-failure and Defender exclusions. Replaces the three
   fixed runner services (disable them only after dynamic pool verified).
 
 Jobs set up their own full environment in the workflow; runners provide
 only OS, template runner binaries, and `gh` auth for the autoscaler.
 
 Pool: hosted + VM dynamic + desktop dynamic when on. Desktop is not always on and nothing depends on it being reachable; routing is by job requirements with hosted fallback, never stall waiting for a host.
-- `install-macos.sh` — Mac: launchd agent, same canonical autoscaler.
+- `install-macos.sh` — Mac: LaunchDaemon (RunAtLoad+KeepAlive,
+  UserName=owner, NumberOfFiles 8192) so it rejoins at boot and
+  survives logout; LaunchAgent fallback without sudo. Idle
+  sleep held by `caffeinate -i` exactly while runners run.
 Reserve first, CI remaining whole CPU: VM reserves agents (Patrik's
 app is not on the VM), desktop reserves Patrik's app/server + user,
 Mac reserves user session. Runner RAM is runtime-measured tree RSS,
