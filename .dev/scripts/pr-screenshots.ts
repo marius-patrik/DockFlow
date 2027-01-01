@@ -109,6 +109,16 @@ export function surfacePanel(surface: ScreenshotSurface) {
  */
 export const SIGN_IN_BUTTON_TEXT = /^Sign in$/;
 export const COMMENT_MARKER = '<!-- dockflow-pr-screenshots -->';
+/**
+ * The Agent surface's composer toolbar (#1851): the model picker only
+ * renders inside a model conversation, so opening the panel alone
+ * (empty state, or the pinned Assistant) leaves the selector and the
+ * gateway status out of frame. Capture opens a model conversation
+ * first and requires the picker — its trigger aria-label is
+ * `Model: <selected model>` — before the screenshot counts.
+ */
+export const AGENT_MODEL_PICKER_SELECTOR = '[aria-label^="Model:"]';
+export const AGENT_NEW_CONVERSATION_LABEL = 'New agent';
 
 /**
  * Path-prefix rules: first match wins per file. Panel areas map to
@@ -116,11 +126,13 @@ export const COMMENT_MARKER = '<!-- dockflow-pr-screenshots -->';
  * Preferences where the change is appearance-owned); everything else
  * under packages/client/src/components is a shell surface. Server/db/.dev/scripts/.dev/tests/
  * docs map to nothing — except this mechanism's own files, which map
- * to shell so the PR that changes screenshot capture proves itself.
+ * to shell so the PR that changes screenshot capture proves itself;
+ * this file also maps to agent, whose capture opens a model
+ * conversation so the composer toolbar is in frame (#1851).
  */
 export const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: '.github/workflows/pr-screenshots.yml', surfaces: ['shell'] },
-  { prefix: '.dev/scripts/pr-screenshots.ts', surfaces: ['shell'] },
+  { prefix: '.dev/scripts/pr-screenshots.ts', surfaces: ['shell', 'agent'] },
   { prefix: '.dev/scripts/screenshot-', surfaces: ['shell'] },
   { prefix: '.dev/scripts/screenshots-gate.ts', surfaces: ['shell'] },
   { prefix: 'plugins/appearance/', surfaces: ['preferences'] },
@@ -549,12 +561,42 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
       return false;
     };
 
+    // Agent capture must show the composer toolbar, not the empty
+    // state or the Assistant view (#1851): the model picker and the
+    // gateway status render only inside a model conversation. Open
+    // one as a user would (the sidebar/empty-state "New agent"
+    // button) when no picker is in frame, then require the picker.
+    const ensureAgentComposer = async (): Promise<boolean> => {
+      const picker = page.locator(AGENT_MODEL_PICKER_SELECTOR).first();
+      const pickerVisible = () =>
+        picker
+          .waitFor({ state: 'visible', timeout: 3_000 })
+          .then(() => true)
+          .catch(() => false);
+      if (await pickerVisible()) return true;
+      const newAgent = page
+        .getByRole('button', { name: AGENT_NEW_CONVERSATION_LABEL, exact: true })
+        .first();
+      if ((await newAgent.count().catch(() => 0)) === 0) return false;
+      await domClick(newAgent);
+      return picker
+        .waitFor({ state: 'visible', timeout: 20_000 })
+        .then(() => true)
+        .catch(() => false);
+    };
+
     for (const surface of plan.surfaces) {
       errors = [];
       const label = surface.label ?? 'Shell';
       const file = `${surface.id}.png`;
       try {
-        const opened = await openSurface(surface);
+        let opened = await openSurface(surface);
+        if (opened && surface.id === 'agent' && !(await ensureAgentComposer())) {
+          // A capture without the composer toolbar must never
+          // replace the canonical agent screenshot.
+          opened = false;
+          errors.push('agent composer model picker not in frame at capture');
+        }
         await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => undefined);
         await page.waitForTimeout(1000);
         // Tour guard: if a coach mark still overlays the surface
