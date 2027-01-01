@@ -120,8 +120,12 @@ describe('release version = commit count', () => {
     // Integrated linux-arm64 AppImage withheld (linuxdeploy
     // patchelf breaks staged Bun arm64, run 53191437331);
     // brainless arm64 AppImage still ships.
-    expect(complete).not.toContain('dockflow-integrated-v0.1.7915-dev-linux-arm64.AppImage');
-    expect(complete).toContain('dockflow-integrated-v0.1.7915-dev-linux-arm64.deb');
+    expect(
+      complete.filter((name) => name.startsWith('dockflow-integrated-v0.1.7915-dev-linux-arm64')),
+    ).toEqual([
+      'dockflow-integrated-v0.1.7915-dev-linux-arm64.deb',
+      'dockflow-integrated-v0.1.7915-dev-linux-arm64.rpm',
+    ]);
     expect(complete).toContain('dockflow-brainless-v0.1.7915-dev-linux-arm64.AppImage');
   });
 });
