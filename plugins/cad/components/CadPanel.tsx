@@ -42,6 +42,7 @@ import { CadSections } from './cad/CadSections';
 import { CadSketchCanvas } from './cad/CadSketchCanvas';
 import { HistorySection } from './cad/HistorySection';
 import { getCadHost } from './cad-host/get-cad-host';
+import { createLatestWinsRunner } from './latest-wins-runner';
 import { useCadToolbar } from './useCadToolbar';
 
 /** Tuple components (position/rotation/size/…) are identified by their
@@ -73,13 +74,6 @@ export function CadPanel() {
   const fileRef = useRef<HTMLInputElement>(null);
   const baseUpdatedAt = useRef<string | undefined>(undefined);
   const saveTimer = useRef<number | null>(null);
-  // One save/recompute in flight, latest design wins: overlapping
-  // saves shared one baseUpdatedAt and 409'd against each other, and
-  // every click stacked another full-document recompute behind them.
-  const saveInFlight = useRef(false);
-  const pendingSave = useRef<CadDesign | null>(null);
-  const recomputeInFlight = useRef(false);
-  const pendingRecompute = useRef<CadDesign | null>(null);
   const [announcement, setAnnouncement] = useState({ polite: '', assertive: '' });
   const prevFeatureCount = useRef<number | null>(null);
   const prevError = useRef<string | null>(null);
@@ -135,28 +129,24 @@ export function CadPanel() {
   const importStep = useMutation(trpc.cad.importStep.mutationOptions());
   const solveSketch = useMutation(trpc.cad.solveSketch.mutationOptions());
 
-  const runRecompute = useCallback(
-    async (doc: CadDesign) => {
-      if (recomputeInFlight.current) {
-        pendingRecompute.current = doc;
-        return;
-      }
-      recomputeInFlight.current = true;
-      try {
-        let current: CadDesign | null = doc;
-        while (current) {
-          pendingRecompute.current = null;
-          setResult(await recompute.mutateAsync({ document: current }));
-          setError(null);
-          current = pendingRecompute.current;
-        }
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Recompute failed');
-      } finally {
-        recomputeInFlight.current = false;
-      }
-    },
-    [recompute],
+  const recomputeRunner = useRef(
+    createLatestWinsRunner<CadDesign>(
+      async (doc) => {
+        setResult(await recompute.mutateAsync({ document: doc }));
+        setError(null);
+      },
+      (e) => setError(e instanceof Error ? e.message : 'Recompute failed'),
+    ),
+  );
+  const runRecompute = useCallback(async (doc: CadDesign) => recomputeRunner.current.run(doc), []);
+  const saveRunner = useRef(
+    createLatestWinsRunner<{ id: number; document: CadDesign }>(
+      async ({ id, document }) => {
+        const saved = await save.mutateAsync({ id, document, baseUpdatedAt: baseUpdatedAt.current });
+        baseUpdatedAt.current = saved.updatedAt;
+      },
+      (e) => setError(e instanceof Error ? e.message : 'Save failed'),
+    ),
   );
 
   useEffect(() => {
@@ -223,32 +213,10 @@ export function CadPanel() {
     fireAndForget('run cad recompute', runRecompute(next));
     if (designId === null || normalizeCadDocumentMeta(next.documentMeta).readOnly) return;
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => {
-      pendingSave.current = next;
-      if (saveInFlight.current) return;
-      saveInFlight.current = true;
-      fireAndForget(
-        'save cad design',
-        (async () => {
-          try {
-            while (pendingSave.current) {
-              const document = pendingSave.current;
-              pendingSave.current = null;
-              const saved = await save.mutateAsync({
-                id: designId,
-                document,
-                baseUpdatedAt: baseUpdatedAt.current,
-              });
-              baseUpdatedAt.current = saved.updatedAt;
-            }
-          } catch (e) {
-            setError(e instanceof Error ? e.message : 'Save failed');
-          } finally {
-            saveInFlight.current = false;
-          }
-        })(),
-      );
-    }, 600);
+    saveTimer.current = window.setTimeout(
+      () => saveRunner.current.run({ id: designId, document: next }),
+      600,
+    );
   };
 
   const sketch = design.features.find((f) => f.kind === 'sketch');
