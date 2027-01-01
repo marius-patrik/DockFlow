@@ -92,7 +92,14 @@ def delete_instance(dest, attempts=5, delay=1.0):
         if not os.path.lexists(dest):
             return True
         try:
-            shutil.rmtree(dest, onexc=_chmod_and_retry)
+            # onexc is Python 3.12+; Mac system python3 is older
+            # and every delete failed with TypeError, leaking
+            # instance dirs (measured in Mac autoscaler log
+            # 2027-01-01). onerror is the pre-3.12 spelling.
+            if sys.version_info >= (3, 12):
+                shutil.rmtree(dest, onexc=_chmod_and_retry)
+            else:
+                shutil.rmtree(dest, onerror=lambda f, p, _e: _chmod_and_retry(f, p, None))
         except Exception as e:
             print(f"delete {dest} attempt {attempt + 1}/{attempts} failed: {e}",
                   flush=True)
