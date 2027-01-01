@@ -1,7 +1,7 @@
-import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
+import { SETTING_DEFAULTS, type SettingKey } from '@/lib/settings-defaults';
 import { VIDEO_MANAGED_KEYS } from './part-01';
 
-export const THEME_MANAGED_KEYS: readonly string[] = [
+export const THEME_MANAGED_KEYS: readonly SettingKey[] = [
   // layout
   'appearance.density',
   'appearance.densityChrome',
@@ -319,7 +319,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   ...VIDEO_MANAGED_KEYS,
 ];
 
-export const MANAGED = new Set(THEME_MANAGED_KEYS);
+export const MANAGED: ReadonlySet<string> = new Set(THEME_MANAGED_KEYS);
 
 /** Schema defaults: the diff baseline before any stack was ever applied. */
 export const SCHEMA_DEFAULTS: Record<string, unknown> = SETTING_DEFAULTS;

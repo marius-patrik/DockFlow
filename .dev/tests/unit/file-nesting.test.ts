@@ -118,7 +118,7 @@ describe('file nesting settings contract', () => {
     'explorer.fileNesting.enabled',
     'explorer.fileNesting.patterns',
     'explorer.fileNesting.expand',
-  ];
+  ] as const;
   test('schema field, default, theme-managed, workspace key', () => {
     const sections = (schemaJson as { sections: { fields: { key: string }[] }[] }).sections;
     const schemaKeys = new Set(sections.flatMap((s) => s.fields.map((f) => f.key)));

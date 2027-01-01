@@ -63,8 +63,9 @@ name: CI
     # too, so every checklist tick retriggered (and cancelled)
     # full CI; the trigger cannot distinguish a base retarget
     # from a body edit. A retargeted stack child gets CI on its
-    # next synchronize (the update-branches sweep rebases it onto
-    # the new base), on ready_for_review, or by workflow_dispatch.
+    # next synchronize (single-PR Update PR branches dispatch
+    # rebases it onto the new base when it is next to land), on
+    # ready_for_review, or by workflow_dispatch.
     # Drafts skip every job, so ready_for_review triggers the
     # first full run.
     branches: [dev, main]
@@ -89,7 +90,11 @@ concurrency:
   # while the newest push run proves the newest tree. (Trade-off:
   # if the newest tree is red, bisecting which merge broke it is
   # on us — the queue was costing more than that is worth.)
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  # Keyed by head branch, not PR number: a workflow_dispatch on the
+  # branch and the pull_request run for the same head share one
+  # group, so same-head duplicates cancel instead of both running
+  # full CI (wave two job cost, #1950).
+  group: ci-${{ github.head_ref || github.ref_name }}
   # Cancel stale dev/PR runs; main push + promotion PRs queue
   # (every main tree gets its full proof).
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.base_ref != 'main' }}
@@ -371,7 +376,7 @@ jobs:
       # Explorer sandbox dumps the postgres:17 service with pg_dump;
       # the runner default client (16) refuses a newer server.
       - name: Install PostgreSQL 17 client
-        if: ${{ matrix.part == 'explorer' }}
+        if: ${{ contains(matrix.part, 'explorer') }}
         run: |
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo apt-get install -y -qq postgresql-client-17

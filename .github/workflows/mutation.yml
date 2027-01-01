@@ -67,9 +67,9 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install dependencies
+      - name: Bun + dependencies
         if: steps.detect.outputs.installed == 'true'
-        run: bun install --frozen-lockfile
+        uses: ./.github/actions/bun-deps
 
       - name: Run mutation testing
         if: steps.detect.outputs.installed == 'true'

@@ -248,10 +248,21 @@ describe('workflow trigger, concurrency and routing contract', () => {
     expect(upToDate.on['pull_request']?.types).toContain('edited');
   });
 
-  test('one live CI run per PR: concurrency group per PR, cancel superseded', () => {
+  test('one live CI run per head branch: dispatch and PR share a group', () => {
     const ci = workflow('ci.yml');
-    expect(ci.concurrency.group).toContain('github.event.pull_request.number');
-    expect(String(ci.concurrency['cancel-in-progress'])).toContain("github.base_ref != 'main'");
+    // Head-branch key (wave two, #1950): workflow_dispatch on the
+    // branch and the pull_request run for the same head cancel each
+    // other instead of duplicating full CI.
+    expect(ci.concurrency).toEqual({
+      group: 'ci-${{ github.head_ref || github.ref_name }}',
+      'cancel-in-progress': "${{ github.ref != 'refs/heads/main' && github.base_ref != 'main' }}",
+    });
+    expect(workflow('pr-screenshots.yml').concurrency.group).toBe(
+      'ui-screenshots-${{ github.head_ref || github.ref_name }}',
+    );
+    expect(workflow('up-to-date.yml').concurrency.group).toBe(
+      'up-to-date-${{ github.head_ref || github.ref_name }}',
+    );
   });
 
   test('portable jobs consume portable_runner; Linux/Docker/service jobs stay hosted', () => {

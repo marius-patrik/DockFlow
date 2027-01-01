@@ -138,7 +138,7 @@ function PaletteItem({ elementId }: { elementId: string }) {
   );
 }
 
-const SETTING_FIELD_MAP = new Map(
+const SETTING_FIELD_MAP = new Map<string, SettingField>(
   SETTINGS_SCHEMA.sections.flatMap((section) =>
     section.fields.map((field) => [field.key, field] as const),
   ),
