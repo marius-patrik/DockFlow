@@ -59,6 +59,38 @@ describe('resolvePasskeyConfig', () => {
     });
   });
 
+  test('native shell origin never derives as the RP ID', () => {
+    // resolve-server-config always trusts the Tauri shell origins for
+    // credentialed CORS/CSRF; https://tauri.localhost must not become
+    // the sole-https-host RP derivation or break localhost derivation.
+    const shell = ['http://tauri.localhost', 'https://tauri.localhost', 'tauri://localhost'];
+    expect(
+      resolvePasskeyConfig(
+        {},
+        { publicUrl: 'http://localhost:3001', trustedOrigins: ['http://localhost:3001', ...shell] },
+      ),
+    ).toEqual({
+      rpId: 'localhost',
+      origins: ['http://localhost:3001'],
+      source: 'derived',
+    });
+    expect(
+      resolvePasskeyConfig(
+        {},
+        { publicUrl: 'http://127.0.0.1:3001', trustedOrigins: ['http://127.0.0.1:3001', ...shell] },
+      ),
+    ).toBeUndefined();
+    expect(
+      resolvePasskeyConfig(
+        {},
+        {
+          publicUrl: 'http://127.0.0.1:5173',
+          trustedOrigins: [...desktop.trustedOrigins, ...shell],
+        },
+      )?.rpId,
+    ).toBe('desktop.example.ts.net');
+  });
+
   test('plain loopback-IP deployment stays off', () => {
     expect(
       resolvePasskeyConfig(
