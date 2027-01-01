@@ -591,7 +591,7 @@
   --tabbar-control-radius: var(--button-radius);
   --tab-active-border-top: transparent;
   --tab-active-border-top-width: 0px;
-  --tab-min-width: 0px;
+  --tab-min-width: 120px;
   --tab-fixed-width: 160px;
   --tab-max-width: none;
   --tab-separator-width: 1px;

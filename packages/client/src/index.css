@@ -2813,13 +2813,28 @@ html {
   line-height: var(--leading-flat);
 }
 /* Tab width bounds + group header surface (STYLING-ENGINE §O):
-   defaults (0 / none / tab colours / 0 border) reproduce stock;
-   the label truncates inside the bound instead of widening the tab. */
+   a labelled tab keeps at least --tab-min-width (default 120px) so
+   short panel titles (Music / Vector / Image) are not cramped
+   hug-content pills; overflowing tabs scroll in the strip instead
+   of crushing (tabs are flex-shrink: 0). Icon-only tabs carry no
+   label and keep their compact width, vertical headers keep the
+   pill-height width below, and shrink/fixed sizing own their width
+   outright. The label flex-grows into the extra width so the close
+   slot stays pinned to the trailing --tab-spacing inset, and it
+   truncates inside --tab-max-width instead of widening the tab. */
 .dv-tab {
-  min-width: var(--tab-min-width);
   max-width: var(--tab-max-width);
 }
+html:not([data-tab-sizing="shrink"]):not([data-tab-sizing="fixed"])
+  .dv-groupview:not(.dv-groupview-header-left):not(.dv-groupview-header-right)
+  .dv-tab:has(.dockflow-tab-label) {
+  min-width: var(--tab-min-width);
+}
 .dv-tab .dockflow-tab-content {
+  min-width: 0;
+}
+.dv-tab .dockflow-tab-label {
+  flex: 1 1 auto;
   min-width: 0;
 }
 /* Preview (ephemeral) tab label (STYLING-ENGINE §O): stock italic,
