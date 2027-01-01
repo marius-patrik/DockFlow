@@ -60,3 +60,33 @@ Copy/move and delete-copy are validated plans with ordered steps and <!-- req:mu
 an only-copy confirmation gate; the plan contract does not claim an
 execution transport behind it. Folder handles and absolute paths
 never leave the device. The audio element lives in the panel.
+
+## Preserved contract detail (former plan: music-residency-depth.md; disposition: preserved) <!-- req:music-residency-depth-0013 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:music-residency-depth-0014 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for the Library residency parity section depth on top of <!-- req:music-residency-depth-0015 -->
+slice 34 (`.agents/requirements/music-residency.md`). No new dependencies, no
+schema change. Pure logic in `packages/client/src/lib/music-residency-depth.ts`;
+procedures in `packages/server/src/music-residency-depth.ts` (auto-MCP);
+panel surface in the existing Residency view.
+
+  `deleteCopyPlan` validate a client ⇄ server copy/move or a <!-- req:music-residency-depth-0016 -->
+  copy deletion (quota, device-online, hash-verify steps,
+  only-copy confirmation gate) and return the ordered steps.
+  Execution transport (chunked upload of the chosen file, queued
+  server → client writes) stays open and is stated as such.
+
+Out of scope, stated plainly: Tauri native folder source (no Rust <!-- req:music-residency-depth-0017 -->
+on the VM), owner-device relay transport, transient transcode of
+exotic client codecs, tag write-back through a client handle, and
+shell-level playback (the audio element still lives in the panel;
+that is shell work, not music files). Their boxes stay open.
+
+Unit tests over capability detection, path parsing, manifest sync <!-- req:music-residency-depth-0018 -->
+planning, prefs/source normalisation, recovery actions, copy/delete
+plans and the device registry; smoke checks procedure presence;
+i18n parity EN/CS/SK; scoped typecheck of touched files.

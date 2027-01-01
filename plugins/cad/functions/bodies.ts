@@ -4,7 +4,7 @@
  * conversion, active-component feature ownership, grounding, rigid
  * groups, independent component origins and per-body properties.
  * Pure and shared by panel + server (`cad.bodies.*` MCP mirrors it).
- * Contract: .agents/plans/cad-bodies.md.
+ * Contract: .agents/requirements/cad-bodies.md.
  */
 
 import { applyMatrix, type CadMatrix, multiplyMatrix, transformMatrix } from './assembly';

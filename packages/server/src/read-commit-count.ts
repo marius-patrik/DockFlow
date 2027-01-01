@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 /**
  * Total commit count of the checkout at `cwd`
- * (.agents/plans/commit-count-versioning.md), or null when git or the
+ * (.agents/requirements/commit-count-versioning.md), or null when git or the
  * checkout is unavailable (packaged source without a .git directory).
  * The one `git rev-list --count HEAD` derivation: rsbuild, the server
  * and the .dev version scripts all read the count through here, so

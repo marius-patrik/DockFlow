@@ -145,7 +145,7 @@ function assertXlsxPath(rel: string) {
 }
 
 /**
- * Sheet workbooks (.agents/plans/sheet-app.md). Calculation and xlsx
+ * Sheet workbooks (.agents/requirements/sheet-app.md). Calculation and xlsx
  * conversion run here on the server; every procedure is an MCP tool
  * automatically (dockflow_sheet_*).
  */

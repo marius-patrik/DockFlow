@@ -13,7 +13,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * Surface creation + boundary editing procedures (Fusion parity §5,
- * slice 32; contract .agents/plans/cad-surfaces.md): catalogue and
+ * slice 32; contract .agents/requirements/cad-surfaces.md): catalogue and
  * feature resolution. Auto-MCP (dockflow_cad_surface_*).
  */
 

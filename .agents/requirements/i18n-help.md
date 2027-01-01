@@ -108,8 +108,8 @@ verification.
   work list: GitHub issues
 - Decisions: [ADR-0024 stacking themes](../decisions/0024-stacking-themes-profiles.md), <!-- req:i18n-help-0026 -->
   [ADR-0019 settings schema](../decisions/0019-settings-schema-custom-renderer.md)
-- Plans: [language-pack-format](../plans/language-pack-format.md), <!-- req:i18n-help-0027 -->
-  [app-version-display](../plans/app-version-display.md)
+- Contracts: [language-pack-format](language-pack-format.md), <!-- req:i18n-help-0027 -->
+  [app-version-display](app-version-display.md)
 - Requirements: [github.md](github.md), <!-- req:i18n-help-0028 -->
   [vscode.md](vscode.md)
 - Sibling contracts: [settings-theme.md](settings-theme.md), <!-- req:i18n-help-0029 -->
@@ -117,7 +117,7 @@ verification.
 
 ## Plan-converted requirements (2026-12-30) <!-- req:i18n-help-0030 -->
 
-Converted from `.agents/plans/language-pack-format.md` (programme <!-- req:i18n-help-0031 -->
+Converted from former plan `language-pack-format.md` (programme <!-- req:i18n-help-0031 -->
 #301, constituents #1083-#1085 RTL, #1086 pack payload/ICU, #1087
 distribution/loading). Settled: translations live inside each
 resourcepack — there are no separate en/cs/sk language packs — so the
@@ -272,8 +272,9 @@ preserved), and no profile gets a special case.
   string with English fallback listed in the install report, empty
   strings treated as missing); provenance (publisher + version +
   licence) shown before install, signature/hash recorded per account.
-  File/URL install is the baseline and works offline; a
-  gallery/marketplace is a later decision (§8.3, open).
+  File/URL install is the baseline and works offline.
+- [ ] Language-pack gallery/marketplace — Remaining: decide and build <!-- req:i18n-help-0059 -->
+  the gallery/marketplace (§8.3); file/URL install is the baseline.
 - [ ] Importing an official/community VS Code language pack: a <!-- req:i18n-help-0050 -->
   `vscode-language-pack-cs` `.vsix` installs as-is; its `vscode`
   file feeds the semantic-equivalence map (maintained

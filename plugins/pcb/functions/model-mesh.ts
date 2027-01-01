@@ -1,5 +1,5 @@
 /**
- * Triangulated 3D model mesh (PCB slice 41, .agents/plans/kicad-view3d-models.md):
+ * Triangulated 3D model mesh (PCB slice 41, .agents/requirements/kicad-view3d-models.md):
  * the one evaluated form STEP/VRML parsers produce and the board scene,
  * canvas and exporters consume. Vertices are mm in right-handed z-up
  * model space (x right, y back, z up); faces are index triples.

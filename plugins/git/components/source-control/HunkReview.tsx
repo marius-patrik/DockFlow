@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { getGitHost } from '../git-host/get-git-host';
 
 /**
- * Per-hunk agent-diff review (.agents/plans/context-bus.md §7 slice 4):
+ * Per-hunk agent-diff review (.agents/requirements/context-bus.md §7 slice 4):
  * accept stages exactly that hunk, reject reverse-applies it away.
  * The server re-derives the patch from the live diff; this component
  * names only {path, staged, hunkIndex}.

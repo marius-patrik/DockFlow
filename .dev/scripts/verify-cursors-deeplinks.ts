@@ -8,7 +8,7 @@
  * checklist — this script never claims it.
  *
  * Run: bun run verify:cursors-deeplinks
- * Runbook: .agents/plans/cursors-deeplinks-verification.md
+ * Runbook: .agents/requirements/cursors-deeplinks-verification.md
  */
 import path from 'node:path';
 import { LIVE_REMAINDER, runCursorsDeeplinksHarness } from './cursors-deeplinks-harness';

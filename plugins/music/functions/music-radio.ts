@@ -1,5 +1,5 @@
 /**
- * Internet radio pure logic (music slice 8, .agents/plans/music-app.md):
+ * Internet radio pure logic (music slice 8, .agents/requirements/music-app.md):
  * station normalisation, Radio Browser directory mapping, playlist
  * (PLS/M3U) stream extraction, and ICY now-playing metadata parsing.
  * No I/O here — the server fetches, the panel renders.

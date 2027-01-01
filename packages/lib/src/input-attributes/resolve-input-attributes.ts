@@ -62,7 +62,7 @@ const CODE_LIKE_TOKENS = new Set([
 
 /**
  * Attribute defaults for a field kind (UX phase 29,
- * .agents/plans/ux-phase29.md). Type decides the keyboard; an
+ * .agents/requirements/ux-phase29.md). Type decides the keyboard; an
  * identity name/id earns its autocomplete token; code-like text
  * fields keep text hygiene even rendered as type="text"
  * (password reveal). Plain and non-text fields resolve empty —

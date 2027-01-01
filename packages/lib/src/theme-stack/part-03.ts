@@ -264,7 +264,7 @@ export function profileActivationPatch(
  * on top of the new stack. Changed active profile: a settings switch —
  * capture the outgoing bucket's live values, reset to defaults, inherit
  * non-managed values on first visit, apply the stack, then restore the
- * incoming bucket's snapshot. See .agents/plans/settings-per-profile.md.
+ * incoming bucket's snapshot. See .agents/requirements/settings-per-profile.md.
  */
 export function stackPatch(
   values: Record<string, unknown>,
@@ -383,7 +383,7 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
     }
   };
   // Foreign theme files import as colour-only profiles, recognised by
-  // content (.agents/plans/styling-theme-import.md): VS Code colour theme
+  // content (.agents/requirements/styling-theme-import.md): VS Code colour theme
   // JSON, Zed theme family JSON, Windows Terminal scheme JSON, Windows
   // `.theme` INI, iTerm2 `.itermcolors` plist.
   const manifest = parse('profile');

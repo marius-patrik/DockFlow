@@ -5,7 +5,7 @@ import { runOnHost } from './run-on-host';
 import { shellQuote } from './shell-quote';
 
 /**
- * Remote workspace routing (SSH slice 2, .agents/plans/ssh-hosts.md):
+ * Remote workspace routing (SSH slice 2, .agents/requirements/ssh-hosts.md):
  * Explorer files, git and search execute on the selected SSH host
  * through runOnHost. The remote root is the host's defaultPath, or the
  * login home when unset. Client paths stay root-relative POSIX; the

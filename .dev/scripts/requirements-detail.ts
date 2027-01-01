@@ -15,6 +15,14 @@
  * Re-run with --write after rebasing onto the plans-conversion contracts
  * (#1597-#1602): the strip is a derivation over whatever text lands.
  *
+ * Preserved contract detail is exempt: from a
+ * `disposition: preserved` marker to the end of the file, the text is
+ * the former plan contract carried verbatim (evidence that deleting
+ * the plans directory lost nothing), so its historical counts and
+ * paths are part of the preserved record, not a current row
+ * restating them. Preserved detail is therefore a terminal section;
+ * current rows above the marker stay fully gated.
+ *
  *   bun .dev/scripts/requirements-detail.ts          # gate (check only)
  *   bun .dev/scripts/requirements-detail.ts --write  # strip in place
  */
@@ -33,7 +41,7 @@ const ROW = /^\s*- \[[ x]\] /;
 const SOURCE_PATH = /`((?:packages|plugins|apps|\.dev|\.agents)\/[^`\s]+)`/g;
 
 const ROW_PATTERNS: { kind: string; pattern: RegExp }[] = [
-  { kind: 'slice-ref', pattern: /\bslices?\s+\d/i },
+  { kind: 'slice-ref', pattern: /\b(?:slices?\s+\d|next\d+\b)/i },
   { kind: 'batch-ref', pattern: /\bbatch\s+\d/i },
   { kind: 'date', pattern: /\b20\d\d-\d\d-\d\d\b/ },
   { kind: 'branch-ref', pattern: /\bagent\/[a-z0-9]/i },
@@ -50,13 +58,108 @@ const ROW_PATTERNS: { kind: string; pattern: RegExp }[] = [
 const PROSE_COUNT =
   /\b\d+\s+(?:checked|open|items|boxes)\b|\b\d+\s*\/\s*\d+\s+(?:checked|open)\b|parity\s+\d+\s*→\s*\d+\s+checked/i;
 
+const PRESERVED_MARKER = /disposition: preserved\b/;
+
+/** First line index of the preserved contract detail, or Infinity. */
+function preservedStart(lines: string[]): number {
+  const index = lines.findIndex((line) => PRESERVED_MARKER.test(line));
+  return index === -1 ? Number.POSITIVE_INFINITY : index;
+}
+
+const NAMED_EVIDENCE =
+  /test|smoke|procedure|catalogue|gate|unit|auto-MCP|registry|inventory|consumer|\bvar\b/i;
+
+/** Evidence suffix of a checked row: the annotation after the last
+ * ` — `, or a trailing parenthetical naming evidence. */
+function evidenceSuffix(body: string): string {
+  const parts = body.split(' — ');
+  if (parts.length >= 2) return parts[parts.length - 1] ?? '';
+  const paren = body.match(/\(([^()]*)\)\s*$/)?.[1] ?? '';
+  return NAMED_EVIDENCE.test(paren) ? `(${paren})` : '';
+}
+
+/** Identical evidence suffixes shared by >=3 checked rows in one file
+ * must carry the `shared evidence:` marker and name the test, smoke,
+ * procedure or catalogue covering each row (README rule); generic
+ * wording or a bare batch label cannot distinguish which clause of
+ * which row was verified (#1773). */
+export function sharedEvidenceFindings(file: string, text: string): DetailFinding[] {
+  const groups = new Map<string, number[]>();
+  const lines = text.split('\n');
+  const preserved = preservedStart(lines);
+  lines.forEach((line, index) => {
+    if (index >= preserved || !line.startsWith('- [x]')) return;
+    const body = line.replace(/\s*<!-- req:[^>]+-->/, '');
+    const suffix = evidenceSuffix(body);
+    if (suffix) groups.set(suffix, [...(groups.get(suffix) ?? []), index + 1]);
+  });
+  const findings: DetailFinding[] = [];
+  for (const [suffix, group] of groups) {
+    if (group.length < 3) continue;
+    const marker = suffix.match(/^shared evidence:\s*(.+)$/i)?.[1] ?? '';
+    if (marker && NAMED_EVIDENCE.test(marker)) continue;
+    findings.push({
+      file,
+      line: group[0] ?? 0,
+      kind: 'shared-evidence',
+      text: `${group.length} checked rows share unmarked evidence suffix: ${suffix.slice(0, 120)}`,
+    });
+  }
+  return findings;
+}
+
+/** Derivation for the marker rule: identical evidence suffixes gain
+ * the `shared evidence:` marker (batch labels stripped); a trailing
+ * evidence parenthetical becomes the marked annotation. */
+function markSharedEvidence(lines: string[], preserved: number): string[] {
+  // Repair marked suffixes whose parenthetical lost its closing paren.
+  lines = lines.map((line, index) => {
+    if (index >= preserved || !line.startsWith('- [x]') || !line.includes('shared evidence:'))
+      return line;
+    const carrier = line.match(/\s*<!-- req:[a-z0-9-]+ -->\s*$/)?.[0] ?? '';
+    const body = carrier ? line.slice(0, -carrier.length) : line;
+    const opens = (body.match(/\(/g) ?? []).length;
+    const closes = (body.match(/\)/g) ?? []).length;
+    return opens > closes ? `${body}${')'.repeat(opens - closes)}${carrier}` : line;
+  });
+  const groups = new Map<string, number[]>();
+  lines.forEach((line, index) => {
+    if (index >= preserved || !line.startsWith('- [x]')) return;
+    const body = line.replace(/\s*<!-- req:[^>]+-->/, '');
+    const suffix = evidenceSuffix(body);
+    if (suffix) groups.set(suffix, [...(groups.get(suffix) ?? []), index]);
+  });
+  const out = [...lines];
+  for (const [suffix, group] of groups) {
+    if (group.length < 3 || /^shared evidence:/i.test(suffix)) continue;
+    const cleaned = suffix
+      .replace(/^\(|\)$/g, '')
+      .replace(/\s+-\d+(?=\s*(?:\(|,|$))/g, '')
+      .replace(/\s+slice-\d+ checks\b/g, '')
+      .trim();
+    for (const index of group) {
+      const line = out[index] ?? '';
+      const carrier = line.match(/\s*<!-- req:[a-z0-9-]+ -->\s*$/)?.[0] ?? '';
+      const body = carrier ? line.slice(0, -carrier.length) : line;
+      const marked = body.includes(' — ')
+        ? `${body.slice(0, body.lastIndexOf(' — '))} — shared evidence: ${cleaned}`
+        : `${body.replace(/\s*\([^()]*\)\s*$/, '')} — shared evidence: ${cleaned}`;
+      out[index] = `${marked}${carrier}`;
+    }
+  }
+  return out;
+}
+
 export function detailFindings(
   file: string,
   text: string,
   pathExists: (candidate: string) => boolean,
 ): DetailFinding[] {
   const findings: DetailFinding[] = [];
-  text.split('\n').forEach((line, index) => {
+  const lines = text.split('\n');
+  const preserved = preservedStart(lines);
+  lines.forEach((line, index) => {
+    if (index >= preserved) return;
     if (ROW.test(line)) {
       for (const { kind, pattern } of ROW_PATTERNS) {
         if (pattern.test(line))
@@ -109,6 +212,7 @@ export function stripRowDetail(line: string): string {
   // Slice / batch / plan-row references, keeping the behaviour after them.
   text = text.replace(/\bslices?\s+\d+(?:\s*[-–/]\s*\d+)?\s*[:;,]?\s*/gi, '');
   text = text.replace(/\bslices?\d+\b\s*/gi, '');
+  text = text.replace(/\bnext\d+(?:\/\d+(?:-\d+)?)*(?:[:\s,]+|$)/gi, '');
   text = text.replace(/\bbatch\s+\d+\s*[:;,]?\s*/gi, '');
   text = text.replace(/\bPLAN row\s+\d+\s*[:;,]?\s*/gi, '');
   text = text.replace(/\(?\bre-audit\)?\s*:?\s*/gi, '');
@@ -143,7 +247,10 @@ export function stripChecklistDetail(
   text: string,
   resolve: (candidate: string) => string | null,
 ): string {
-  const lines = text.split('\n').map((line) => {
+  const sourceLines = text.split('\n');
+  const preserved = preservedStart(sourceLines);
+  const lines = sourceLines.map((line, index) => {
+    if (index >= preserved) return line;
     if (ROW.test(line)) return stripRowDetail(line);
     // Slice-log prose (photoshop header): keep the honest scope, drop
     // the slice/date/count framing.
@@ -170,7 +277,10 @@ export function stripChecklistDetail(
     }
     return line;
   });
-  return fixDeadPaths(lines.join('\n'), resolve).replace(/\n{3,}/g, '\n\n');
+  const marked = markSharedEvidence(lines, preserved);
+  const head = fixDeadPaths(marked.slice(0, preserved).join('\n'), resolve);
+  const tail = lines.slice(preserved).join('\n');
+  return (tail ? `${head}\n${tail}` : head).replace(/\n{3,}/g, '\n\n');
 }
 
 function buildResolver(root: string): (candidate: string) => string | null {
@@ -224,7 +334,10 @@ if (import.meta.main) {
         changed++;
       }
     } else {
-      for (const finding of detailFindings(file, text, (c) => resolve(c) === c)) {
+      for (const finding of [
+        ...detailFindings(file, text, (c) => resolve(c) === c),
+        ...sharedEvidenceFindings(file, text),
+      ]) {
         findings++;
         console.error(
           `requirements-detail: FAIL ${finding.file}:${finding.line} ${finding.kind}: ${finding.text}`,

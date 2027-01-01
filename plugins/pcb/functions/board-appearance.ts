@@ -1,5 +1,5 @@
 /**
- * Board appearance engine (slice 33, .agents/plans/kicad-board-setup.md):
+ * Board appearance engine (slice 33, .agents/requirements/kicad-board-setup.md):
  * colour themes with JSON import/export, per-layer opacity/solo/
  * high-contrast display resolution, layer presets/favourites, grid
  * presets and magnetic-point snapping, stackup entry editing.

@@ -86,5 +86,5 @@ click-to-locate landing on the diagnostic.
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md),
   [ADR-0008 omnibar](../decisions/0008-omnibar-contributions.md)
 - Requirements: [lsp](lsp.md) (master contract) <!-- req:problems-0024 -->
-- Plans: [ssh-hosts](../plans/ssh-hosts.md) (remote LSP spawn) <!-- req:problems-0026 -->
+- Contracts: [ssh-hosts](ssh-hosts.md) (remote LSP spawn) <!-- req:problems-0026 -->
 - Sibling contracts: [shell.md](shell.md), [terminal.md](terminal.md) <!-- req:problems-0025 -->

@@ -476,7 +476,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'var(--muted-foreground)',
     'var(--muted-foreground)',
   ),
-  // Setup checklist (flat list) + dialog (.agents/plans/setup-panel-redesign.md).
+  // Setup checklist (flat list) + dialog (.agents/requirements/setup-panel-redesign.md).
   length('Setup', 'setup-width', 'List width', '36rem', 16, 48, 1, 'rem'),
   length('Setup', 'setup-radius', 'Surface corner radius', 'var(--radius-xl)', 0, 2, 0.125, 'rem'),
   length('Setup', 'setup-padding', 'Surface padding', '0px', 0, 3, 0.125, 'rem'),

@@ -28,7 +28,7 @@ import { githubCreatePrefill } from '../../functions/github-create-prefill';
 import { getForgeHost } from '../forge-host/get-forge-host';
 
 /**
- * Branch-from-issue (.agents/plans/context-bus.md §5): issue rows gain a
+ * Branch-from-issue (.agents/requirements/context-bus.md §5): issue rows gain a
  * "Create branch" context action; the dialog prefills
  * `issue-<n>-<slug>`, branches from the default branch + checks out,
  * and can send the issue to an agent through the context bus.

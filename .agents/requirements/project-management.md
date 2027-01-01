@@ -4,7 +4,7 @@
 
 > **Parity = every box checked + verified.** Checked only when working <!-- req:project-management-0003 -->
 > end-to-end and verified against reference behaviour, not UI-only.
-> Work top-down by slice (plan: `.agents/plans/project-management.md`).
+> Work top-down by slice (plan: `.agents/requirements/project-management.md`).
 > Reference union: Jira (issues/workflows/boards/reports), Linear
 > (speed/keyboard/cycles/triage), Asana (tasks/timeline/portfolios/goals),
 > ClickUp (custom fields/views/docs), MS Project (scheduling/Gantt/EVM),

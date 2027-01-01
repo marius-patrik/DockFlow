@@ -1,5 +1,5 @@
 import { ignoreCaughtError } from '../caught-error/ignore-caught-error';
-/** Tokenizer for when-clause expressions (.agents/plans/vscode-when-clauses.md). */
+/** Tokenizer for when-clause expressions (.agents/requirements/vscode-when-clauses.md). */
 
 export type WhenClauseToken =
   | { kind: 'identifier'; value: string }

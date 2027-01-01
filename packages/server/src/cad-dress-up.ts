@@ -13,7 +13,7 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * Fillet + chamfer dress-up procedures (Fusion parity §4, slice 29;
- * contract .agents/plans/cad-dress-up.md): mode catalogue and feature
+ * contract .agents/requirements/cad-dress-up.md): mode catalogue and feature
  * resolution, plus delete-face-with-heal resolution (extend neighbours
  * to their triple-plane intersections, or patch the boundary loop).
  * Auto-MCP (dockflow_cad_dressUp_*).

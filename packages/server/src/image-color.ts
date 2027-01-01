@@ -1,5 +1,5 @@
 /**
- * Image slice 5: colour + print (.agents/plans/photoshop-editor.md §8 slice 5).
+ * Image slice 5: colour + print (.agents/requirements/photoshop-editor.md §8 slice 5).
  * Colour modes, working-space assign/convert, soft proof + gamut warning,
  * histogram, CMYK separations + ink limits, Save for Web, print PDF with
  * marks, and recorded-action / batch execution. All server-side, no new

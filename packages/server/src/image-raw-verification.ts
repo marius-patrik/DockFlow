@@ -12,7 +12,7 @@ import { BUILTIN_RAW_PRESETS, parseXmpSettings, settingsToXmp } from './image-ra
  * the catalogue develops a deterministic reference photo with probe
  * settings/masks and asserts directional evidence (luminance, saturation,
  * hue, edge energy, noise, mask locality, crop, spots, round-trips).
- * Contract: .agents/plans/image-raw-verification.md.
+ * Contract: .agents/requirements/image-raw-verification.md.
  */
 
 export const RAW_REFERENCE = { width: 96, height: 72 };

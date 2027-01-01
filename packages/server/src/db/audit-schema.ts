@@ -18,7 +18,7 @@ import { workspaceIdColumn } from './workspace-id-column';
 /**
  * DB slice 3 foundation (PLAN row 116, issue #296): append-only
  * `audit_events` + transactional `outbox_events`, per
- * .agents/plans/database-design.md. Tenant key is `user_id` plus the expand-phase
+ * .agents/requirements/database-design.md. Tenant key is `user_id` plus the expand-phase
  * `workspace_id` (row 27 backfill); both are nullable so system/token actors and
  * account erasure do not lose the audit trail (FK set-null, never cascade).
  * Writers must insert in the same transaction as the business write —

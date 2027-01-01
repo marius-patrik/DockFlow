@@ -1,5 +1,5 @@
 /**
- * Music slice 9: podcasts (.agents/plans/music-app.md). Pure feed logic —
+ * Music slice 9: podcasts (.agents/requirements/music-app.md). Pure feed logic —
  * RSS 2.0 / Atom parsing with iTunes + Podcasting 2.0 tags, OPML
  * import/export, Apple podcast directory mapping, and episode progress
  * rules. The server fetches feeds through the shared SSRF guard; this

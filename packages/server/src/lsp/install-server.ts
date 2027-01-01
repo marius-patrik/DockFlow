@@ -16,7 +16,7 @@ export interface InstallResult {
 const INSTALL_TIMEOUT_MS = 5 * 60 * 1000;
 
 /**
- * Explicit managed install (.agents/plans/lsp.md: no silent installs).
+ * Explicit managed install (.agents/requirements/lsp.md: no silent installs).
  * npm recipes install the exact pinned package into
  * data/language-servers/local/<serverId>/ with Bun (lockfile records
  * integrity); hint recipes return instructions and install nothing.

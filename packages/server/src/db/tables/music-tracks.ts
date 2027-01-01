@@ -23,7 +23,7 @@ import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
-/** Music library tracks (.agents/plans/music-app.md): one logical recording,
+/** Music library tracks (.agents/requirements/music-app.md): one logical recording,
  *  residency client|server|remote; server bytes in data/music/objects. */
 /** Closed provenance set for `music_tracks.source` (database.md §14):
  *  every writer names one of these; the CHECK below mirrors it. */

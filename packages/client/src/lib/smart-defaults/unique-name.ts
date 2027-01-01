@@ -1,5 +1,5 @@
 /**
- * First free variant of `base` against `taken` (.agents/plans/ux-phase33.md):
+ * First free variant of `base` against `taken` (.agents/requirements/ux-phase33.md):
  * `base`, then `base-2`, `base-3`, … Comparison is case-insensitive so
  * a suggestion never collides on case-insensitive filesystems either,
  * and taken numbered variants are skipped, never reused.

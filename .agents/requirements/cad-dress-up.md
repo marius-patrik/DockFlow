@@ -84,4 +84,34 @@ end radius / chord / setback / continuity / face-set / tangent-chain
 controls, chamfer mode + angle + flip, resolved-law readout
 (radius at 0/50/100%), add fillet / add chamfer buttons. EN/CS/SK.
 
-- [x] Fillet & chamfer controls share the inspector layout: registered inspector spacing/label variables, minmax(0,1fr) field grid with wrapping captions, default-size selects matching numeric-field height and input radius, action buttons at the input radius with the primary action and checked checkboxes following the accent variable, no native select/checkbox and no clipping in the narrow sidebar. <!-- req:cad-dress-up-0033 -->
+- [x] Fillet & chamfer controls share the inspector layout: registered inspector spacing/label variables, minmax(0,1fr) field grid with wrapping captions, default-size selects matching numeric-field height and input radius, action buttons at the input radius with the primary action and checked checkboxes following the accent variable, no native select/checkbox and no clipping in the narrow sidebar. <!-- req:cad-dress-up-0042 -->
+
+## Preserved contract detail (former plan: cad-dress-up.md; disposition: preserved) <!-- req:cad-dress-up-0033 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:cad-dress-up-0034 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+### CAD dress-up depth: fillet + chamfer (parity §4, slice 29) <!-- req:cad-dress-up-0035 -->
+
+Contract for the Fusion 360 §4 dress-up boxes. No new dependencies; <!-- req:cad-dress-up-0036 -->
+
+`packages/client/src/lib/cad/dress-up.ts` is the pure catalogue/resolution engine <!-- req:cad-dress-up-0037 -->
+shared by panel, server procedures (auto-MCP) and tests. Stacked on
+slice 28 (hole/thread); merging the tip lands 26+27+28+29.
+
+### Model (`packages/client/src/lib/cad-types.ts`, all optional — old saves valid) <!-- req:cad-dress-up-0038 -->
+
+### Engine (`packages/client/src/lib/cad/dress-up.ts`) <!-- req:cad-dress-up-0039 -->
+
+### Parity flips (§4) <!-- req:cad-dress-up-0040 -->
+
+Fillet constant + edge chain, variable radius stations, chord-length, <!-- req:cad-dress-up-0041 -->
+face fillet, full-round, corner blend/setback, chamfer
+distance-distance / distance-angle / two distances, chamfer tangent
+propagation. Honest partials annotated in parity: face/full-round
+selection is by face set (top/bottom/side), not click-picked face
+sets; setback is a radius-law taper, not a true three-face corner
+patch; distance-angle resolves through the two-distance kernel path
+(face orientation follows the edge's first face).

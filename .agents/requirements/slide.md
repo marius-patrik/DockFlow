@@ -214,7 +214,7 @@ pdf-lib. No other dependency decision is recorded in the plan.
 - Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md), <!-- req:slide-0025 -->
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plan: [slide-app](../plans/slide-app.md) (future remainder and <!-- req:slide-0700 -->
+- Contract: [slide-app](slide-app.md) (future remainder and <!-- req:slide-0700 -->
   sequencing; the implemented contract is the Contract sections
   above)
 - Module contracts: [slide-show.md](slide-show.md), <!-- req:slide-0026 -->
@@ -263,13 +263,13 @@ pdf-lib. No other dependency decision is recorded in the plan.
 
 ## 1. File / Backstage <!-- req:slide-0041 -->
 
-- [x] New presentation (blank) (slide-smoke) <!-- req:slide-0042 -->
-- [x] New from template gallery (built-in templates, search, categories) (slide-smoke) <!-- req:slide-0043 -->
+- [x] New presentation (blank) — shared evidence: slide-smoke <!-- req:slide-0042 -->
+- [x] New from template gallery (built-in templates, search, categories) — shared evidence: slide-smoke <!-- req:slide-0043 -->
 - [ ] New from custom / organisation templates <!-- req:slide-0044 -->
 - [ ] Open local file (`.pptx`, `.pptm`, `.ppt`, `.odp`, `.potx`, `.ppsx`, `.thmx`) <!-- req:slide-0045 -->
 - [ ] Open from cloud / recent / shared-with-me <!-- req:slide-0046 -->
 - [x] Recent presentations list (pin, remove, clear unpinned, slide count/size/final; slide-file tests) <!-- req:slide-0047 -->
-- [x] Save (in-place, dirty indicator, Ctrl+S) (slide-smoke) <!-- req:slide-0048 -->
+- [x] Save (in-place, dirty indicator, Ctrl+S) — shared evidence: slide-smoke <!-- req:slide-0048 -->
 - [x] Save As (name + Dockflow/.pptx/PDF format picker; slide-smoke) <!-- req:slide-0049 -->
 - [x] Save a Copy (presentations.duplicate) <!-- req:slide-0050 -->
 - [ ] AutoSave toggle + status (cloud documents) <!-- req:slide-0051 -->
@@ -312,73 +312,74 @@ pdf-lib. No other dependency decision is recorded in the plan.
 
 ### 2.1 Clipboard <!-- req:slide-0087 -->
 
-- [x] Cut / Copy / Paste (Ctrl+X/C/V) for text, shapes, slides, media (slide-clipboard unit + slide-smoke) <!-- req:slide-0088 -->
-- [x] Paste Special (keep source formatting, use destination theme, picture, unformatted text, embed/link) (slide-clipboard unit + slide-smoke) <!-- req:slide-0089 -->
-- [x] Paste options floating button + default paste behaviour setting (slide-clipboard unit + slide-smoke) <!-- req:slide-0090 -->
-- [x] Format Painter (single use, double-click lock, Esc cancel) (slide-clipboard unit + slide-smoke) <!-- req:slide-0091 -->
-- [x] Clipboard pane (history, paste all, clear all, item preview) (slide-clipboard unit + slide-smoke) <!-- req:slide-0092 -->
-- [x] Copy as picture (slide-clipboard unit + slide-smoke) <!-- req:slide-0093 -->
+- [x] Cut / Copy / Paste (Ctrl+X/C/V) for text, shapes, slides, media — shared evidence: slide-clipboard unit + slide-smoke <!-- req:slide-0088 -->
+- [x] Paste Special (keep source formatting, use destination theme, picture, unformatted text, embed/link) — shared evidence: slide-clipboard unit + slide-smoke <!-- req:slide-0089 -->
+- [x] Paste options floating button + default paste behaviour setting — shared evidence: slide-clipboard unit + slide-smoke <!-- req:slide-0090 -->
+- [x] Format Painter (single use, double-click lock, Esc cancel) — shared evidence: slide-clipboard unit + slide-smoke <!-- req:slide-0091 -->
+- [x] Clipboard pane (history, paste all, clear all, item preview) — shared evidence: slide-clipboard unit + slide-smoke <!-- req:slide-0092 -->
+- [x] Copy as picture — shared evidence: slide-clipboard unit + slide-smoke <!-- req:slide-0093 -->
 - [ ] Drag-and-drop move/copy (Ctrl-drag) within and between presentations (Ctrl-drag copies shape, thumbnail block drag; between presentations via clipboard) <!-- req:slide-0094 -->
 - [ ] Cross-app paste fidelity (Word, Excel, browser, image files) (text/HTML/image paste; rich fidelity remains) <!-- req:slide-0095 -->
 
 ### 2.2 Slides <!-- req:slide-0096 -->
 
-- [x] New Slide (Ctrl+M) with current layout (slide-smoke) <!-- req:slide-0097 -->
+- [x] New Slide (Ctrl+M) with current layout — shared evidence: slide-smoke <!-- req:slide-0097 -->
 - [ ] New Slide dropdown: layout gallery with live previews (8-layout submenu + inspector picker) <!-- req:slide-0098 -->
 - [ ] New Slide from reuse-slides pane (browse file, keep source formatting, insert all) <!-- req:slide-0099 -->
-- [x] Layout picker for existing slide (reflow placeholders, preserve content) (slide-smoke) <!-- req:slide-0100 -->
-- [x] Reset slide to layout defaults (position, size, formatting) (slide-smoke) <!-- req:slide-0101 -->
-- [x] Duplicate slide (Ctrl+D in thumbnail pane) (slide-smoke) <!-- req:slide-0102 -->
+- [x] Layout picker for existing slide (reflow placeholders, preserve content) — shared evidence: slide-smoke <!-- req:slide-0100 -->
+- [x] Reset slide to layout defaults (position, size, formatting) — shared evidence: slide-smoke <!-- req:slide-0101 -->
+- [x] Duplicate slide (Ctrl+D in thumbnail pane) — shared evidence: slide-smoke <!-- req:slide-0102 -->
 - [x] Delete slide(s) (slide-smoke; UI deletes current, op multi) <!-- req:slide-0103 -->
-- [x] Hide / unhide slide (slide-smoke) <!-- req:slide-0104 -->
-- [x] Slide thumbnail pane: multi-select (Ctrl/Shift), drag reorder, context menu (slide-clipboard unit + slide-smoke) <!-- req:slide-0105 -->
-- [x] Copy/cut/paste slides between presentations (theme handling prompt) (slide-clipboard unit + slide-smoke) <!-- req:slide-0106 -->
+- [x] Hide / unhide slide — shared evidence: slide-smoke <!-- req:slide-0104 -->
+- [x] Slide thumbnail pane: multi-select (Ctrl/Shift), drag reorder, context menu — shared evidence: slide-clipboard unit + slide-smoke <!-- req:slide-0105 -->
+- [x] Copy/cut/paste slides between presentations (theme handling prompt) — shared evidence: slide-clipboard unit + slide-smoke <!-- req:slide-0106 -->
 
 ### 2.3 Font <!-- req:slide-0107 -->
 
-- [x] Font family picker (recent, theme fonts, all fonts, search, preview) (slide-font unit + slide-smoke) <!-- req:slide-0108 -->
-- [x] Font size picker + custom size, increase/decrease font size (Ctrl+]/[) (slide-font unit + slide-smoke) <!-- req:slide-0109 -->
-- [x] Bold, Italic, Underline (Ctrl+B/I/U) (slide-smoke) <!-- req:slide-0110 -->
-- [x] Strikethrough, subscript, superscript (slide-font unit + slide-smoke) <!-- req:slide-0111 -->
-- [x] Text shadow, outline, glow, reflection, 3-D rotation (Text Effects) (slide-font unit + slide-smoke) <!-- req:slide-0112 -->
-- [x] Character spacing (very tight/tight/normal/loose/very loose, custom pt) (slide-font unit + slide-smoke) <!-- req:slide-0113 -->
-- [x] Kerning toggle, ligatures, number spacing/forms, stylistic sets (slide-font unit + slide-smoke) <!-- req:slide-0114 -->
-- [x] Change case (sentence, lower, upper, capitalize each word, toggle) (slide-font unit + slide-smoke) <!-- req:slide-0115 -->
-- [x] Clear all formatting (slide-font unit + slide-smoke) <!-- req:slide-0116 -->
-- [x] Font colour (theme, standard, custom, recent, eyedropper) (slide-font unit + slide-smoke) <!-- req:slide-0117 -->
-- [x] Highlight colour (slide-font unit + slide-smoke) <!-- req:slide-0118 -->
-- [x] Font dialog (all character options, preview) (slide-font unit + slide-smoke) <!-- req:slide-0119 -->
-- [x] Small caps / all caps, equalize character height, baseline offset (slide-font unit + slide-smoke) <!-- req:slide-0120 -->
-- [x] Embedded / missing font substitution warning (slide-font unit + slide-smoke) <!-- req:slide-0121 -->
+- [x] Font family picker (recent, theme fonts, all fonts, search, preview) — shared evidence: slide-font unit + slide-smoke <!-- req:slide-0108 -->
+- [x] Font size picker + custom size, increase/decrease font size (Ctrl+]/[) — shared evidence: slide-font unit + slide-smoke <!-- req:slide-0109 -->
+- [x] Bold, Italic, Underline (Ctrl+B/I/U) — shared evidence: slide-smoke <!-- req:slide-0110 -->
+- [x] Strikethrough, subscript, superscript — shared evidence: slide-font unit + slide-smoke <!-- req:slide-0111 -->
+- [x] Text shadow, outline, glow, reflection, 3-D rotation (Text Effects) — shared evidence: slide-font unit + slide-smoke <!-- req:slide-0112 -->
+- [x] Character spacing (very tight/tight/normal/loose/very loose, custom pt) — shared evidence: slide-font unit + slide-smoke <!-- req:slide-0113 -->
+- [x] Kerning toggle, ligatures, number spacing/forms, stylistic sets — shared evidence: slide-font unit + slide-smoke <!-- req:slide-0114 -->
+- [x] Change case (sentence, lower, upper, capitalize each word, toggle) — shared evidence: slide-font unit + slide-smoke <!-- req:slide-0115 -->
+- [x] Clear all formatting — shared evidence: slide-font unit + slide-smoke <!-- req:slide-0116 -->
+- [x] Font colour (theme, standard, custom, recent, eyedropper) — shared evidence: slide-font unit + slide-smoke <!-- req:slide-0117 -->
+- [x] Highlight colour — shared evidence: slide-font unit + slide-smoke <!-- req:slide-0118 -->
+- [x] Font dialog (all character options, preview) — shared evidence: slide-font unit + slide-smoke <!-- req:slide-0119 -->
+- [x] Small caps / all caps, equalize character height, baseline offset — shared evidence: slide-font unit + slide-smoke <!-- req:slide-0120 -->
+- [x] Embedded / missing font substitution warning — shared evidence: slide-font unit + slide-smoke <!-- req:slide-0121 -->
 
 ### 2.4 Paragraph <!-- req:slide-0122 -->
 
-- [x] Bullets: on/off, bullet gallery, custom bullet character/picture, colour, size, indent (slide-paragraph unit + slide-smoke); picture bullet canvas-only, PPTX buBlip open <!-- req:slide-0123 -->
+- [x] Bullets: on/off, bullet gallery, custom bullet character/picture, colour, size, indent — shared evidence: slide-paragraph unit + slide-smoke <!-- req:slide-0123 -->
+- [ ] Bullets: on/off, bullet gallery, custom bullet character/picture, colour, size, indent (slide-paragraph unit + slide-smoke); picture bullet canvas-only, PPTX buBlip open: remaining part — Remaining: picture bullet canvas-only, PPTX buBlip open <!-- req:slide-0702 -->
 - [x] Numbering: on/off, numbering styles, start at, custom format (slide-paragraph unit + slide-smoke); custom format canvas-only, PPTX carries style/start <!-- req:slide-0124 -->
-- [x] Multilevel list promotion/demotion (Tab/Shift+Tab, Alt+Shift+arrows) (slide-paragraph unit + slide-smoke) <!-- req:slide-0125 -->
-- [x] Decrease/increase list level (slide-paragraph unit + slide-smoke) <!-- req:slide-0126 -->
-- [x] Line spacing (single, 1.5, double, exact, multiple; space before/after) (slide-paragraph unit + slide-smoke) <!-- req:slide-0127 -->
-- [x] Paragraph alignment: left, centre, right, justify, distributed (Ctrl+L/E/R/J) (slide-paragraph unit + slide-smoke) <!-- req:slide-0128 -->
-- [x] Text direction (horizontal, rotate 90°/270°, stacked) (slide-paragraph unit + slide-smoke) <!-- req:slide-0129 -->
-- [x] Align text in shape: top, middle, bottom; more options (slide-smoke) <!-- req:slide-0130 -->
+- [x] Multilevel list promotion/demotion (Tab/Shift+Tab, Alt+Shift+arrows) — shared evidence: slide-paragraph unit + slide-smoke <!-- req:slide-0125 -->
+- [x] Decrease/increase list level — shared evidence: slide-paragraph unit + slide-smoke <!-- req:slide-0126 -->
+- [x] Line spacing (single, 1.5, double, exact, multiple; space before/after) — shared evidence: slide-paragraph unit + slide-smoke <!-- req:slide-0127 -->
+- [x] Paragraph alignment: left, centre, right, justify, distributed (Ctrl+L/E/R/J) — shared evidence: slide-paragraph unit + slide-smoke <!-- req:slide-0128 -->
+- [x] Text direction (horizontal, rotate 90°/270°, stacked) — shared evidence: slide-paragraph unit + slide-smoke <!-- req:slide-0129 -->
+- [x] Align text in shape: top, middle, bottom; more options — shared evidence: slide-smoke <!-- req:slide-0130 -->
 - [x] Convert to SmartArt (see §16) (layout picker by category + suggested layout, grouped/flat/top-only paragraph grouping, adjustable node cap with overflow merged into last node, in-place conversion keeping source text, convert back to text round-trips levels; server `presentations.convertToSmartArt`/`convertFromSmartArt`, slide-paragraph unit) <!-- req:slide-0131 -->
-- [x] Columns in text box (number, spacing) (slide-paragraph unit + slide-smoke) <!-- req:slide-0132 -->
-- [x] Paragraph dialog (indents, spacing, tabs, line/page breaks) (slide-paragraph unit + slide-smoke) <!-- req:slide-0133 -->
-- [x] Ruler: indent markers, tab stops (left/centre/right/decimal), margins (slide-paragraph unit + slide-smoke) <!-- req:slide-0134 -->
-- [x] Tabs and backtab behaviour inside placeholders vs text boxes (slide-paragraph unit + slide-smoke) <!-- req:slide-0135 -->
-- [x] AutoFit: shrink text on overflow, resize shape to fit text, do not autofit (slide-paragraph unit + slide-smoke) <!-- req:slide-0136 -->
-- [x] Word wrap in shape, internal margins, anchor point (slide-paragraph unit + slide-smoke) <!-- req:slide-0137 -->
-- [x] Right-to-left paragraph direction, complex-script support (slide-paragraph unit + slide-smoke) <!-- req:slide-0138 -->
+- [x] Columns in text box (number, spacing) — shared evidence: slide-paragraph unit + slide-smoke <!-- req:slide-0132 -->
+- [x] Paragraph dialog (indents, spacing, tabs, line/page breaks) — shared evidence: slide-paragraph unit + slide-smoke <!-- req:slide-0133 -->
+- [x] Ruler: indent markers, tab stops (left/centre/right/decimal), margins — shared evidence: slide-paragraph unit + slide-smoke <!-- req:slide-0134 -->
+- [x] Tabs and backtab behaviour inside placeholders vs text boxes — shared evidence: slide-paragraph unit + slide-smoke <!-- req:slide-0135 -->
+- [x] AutoFit: shrink text on overflow, resize shape to fit text, do not autofit — shared evidence: slide-paragraph unit + slide-smoke <!-- req:slide-0136 -->
+- [x] Word wrap in shape, internal margins, anchor point — shared evidence: slide-paragraph unit + slide-smoke <!-- req:slide-0137 -->
+- [x] Right-to-left paragraph direction, complex-script support — shared evidence: slide-paragraph unit + slide-smoke <!-- req:slide-0138 -->
 
 ### 2.5 Drawing (Home) <!-- req:slide-0139 -->
 
 - [x] Shape gallery (recently used, lines, rectangles, basic, block arrows, equation, flowchart, stars/banners, callouts) (slide-drawing unit + slide-smoke; 100+ presets, search, recently used) <!-- req:slide-0140 -->
-- [x] Arrange: bring forward/to front, send backward/to back (slide-smoke) <!-- req:slide-0141 -->
-- [x] Arrange: selection pane entry (slide-drawing unit + slide-smoke) <!-- req:slide-0142 -->
+- [x] Arrange: bring forward/to front, send backward/to back — shared evidence: slide-smoke <!-- req:slide-0141 -->
+- [x] Arrange: selection pane entry — shared evidence: slide-drawing unit + slide-smoke <!-- req:slide-0142 -->
 - [x] Arrange: align (left/centre/right/top/middle/bottom, relative to slide/selection) (slide-drawing unit + slide-smoke; slide/selection) <!-- req:slide-0143 -->
-- [x] Arrange: distribute horizontally/vertically (slide-drawing unit + slide-smoke) <!-- req:slide-0144 -->
+- [x] Arrange: distribute horizontally/vertically — shared evidence: slide-drawing unit + slide-smoke <!-- req:slide-0144 -->
 - [x] Arrange: rotate (90° L/R, flip horizontal/vertical, free rotate handle, exact angle) (slide-drawing unit + slide-smoke; free-rotate handle + exact angle field) <!-- req:slide-0145 -->
-- [x] Arrange: group / ungroup / regroup (slide-drawing unit + slide-smoke) <!-- req:slide-0146 -->
+- [x] Arrange: group / ungroup / regroup — shared evidence: slide-drawing unit + slide-smoke <!-- req:slide-0146 -->
 - [x] Quick Styles gallery for shapes (slide-drawing unit + slide-smoke; 12 theme-derived styles) <!-- req:slide-0147 -->
 - [x] Shape Fill (theme, standard, custom, picture, gradient, texture, no fill) (slide-drawing unit + slide-smoke; picture/texture canvas, PPTX solid fallback) <!-- req:slide-0148 -->
 - [x] Shape Outline (colour, weight, dashes, arrows, no outline) (slide-drawing unit + slide-smoke; cap/join/arrows PPTX round-trip) <!-- req:slide-0149 -->
@@ -405,7 +406,8 @@ pdf-lib. No other dependency decision is recorded in the plan.
 - [x] Table: insert via grid picker (rows × columns preview) (10×8 hover grid picker, slide-insert unit + slide-smoke) <!-- req:slide-0165 -->
 - [x] Table: Insert Table dialog (exact rows/columns) (exact rows/columns inputs) <!-- req:slide-0166 -->
 - [x] Table: Draw Table (freeform grid drawing, eraser) (drag border + divider clicks + eraser, unequal geometry PPTX round-trip) <!-- req:slide-0167 -->
-- [x] Table: Excel spreadsheet embed (insert/edit embedded workbook) (embedded sheet with formula evaluation; PPTX writes computed table, OLE container open) <!-- req:slide-0168 -->
+- [x] Table: Excel spreadsheet embed (insert/edit embedded workbook) (embedded sheet with formula evaluation) <!-- req:slide-0168 -->
+- [ ] Table: Excel spreadsheet embed (insert/edit embedded workbook) (embedded sheet with formula evaluation; PPTX writes computed table, OLE container open): remaining part — Remaining: PPTX writes computed table, OLE container open <!-- req:slide-0703 -->
 - [x] Pictures: from device (all common image formats, multi-select) (multi-select, aspect fit + cascade) <!-- req:slide-0169 -->
 - [x] Pictures: stock images library (search, categories, licence-safe) (built-in generated licence-safe catalogue, search + categories) <!-- req:slide-0170 -->
 - [x] Pictures: online pictures search (Bing, Creative Commons filter) (Openverse Creative Commons server search; Bing needs-key stated in-app) <!-- req:slide-0171 -->
@@ -419,7 +421,8 @@ pdf-lib. No other dependency decision is recorded in the plan.
 - [x] Shapes gallery (full set, see §13) (gallery, Illustrations search entry) <!-- req:slide-0177 -->
 - [x] Icons: library search, categories, insert as SVG shape, recolour (36-icon categorised library, first-class icon shape, PPTX SVG round-trip) <!-- req:slide-0178 -->
 - [ ] 3D Models: from device, from online sources (see §17) <!-- req:slide-0179 -->
-- [x] SmartArt: gallery by category (list, process, cycle, hierarchy, relationship, matrix, pyramid, picture) (16 layouts, editable items, PPTX preset-shape export; graphic-frame SmartArt open §16) <!-- req:slide-0180 -->
+- [x] SmartArt: gallery by category (list, process, cycle, hierarchy, relationship, matrix, pyramid, picture) (16 layouts, editable items, PPTX preset-shape export) <!-- req:slide-0180 -->
+- [ ] SmartArt: gallery by category (list, process, cycle, hierarchy, relationship, matrix, pyramid, picture) (16 layouts, editable items, PPTX preset-shape export; graphic-frame SmartArt open §16): remaining part — Remaining: graphic-frame SmartArt open §16 <!-- req:slide-0705 -->
 - [x] Chart: gallery (column, line, pie, bar, area, scatter, map, stock, surface, radar, treemap, sunburst, histogram, box & whisker, waterfall, funnel, combo) (18-type gallery, canvas renders 15, stock/surface/map status-noted §15, PPTX native/nearest type) <!-- req:slide-0181 -->
 - [x] Chart data editor (embedded Excel sheet, see §15) (tab-separated category×series grid, add category/series; full sheet object §15) <!-- req:slide-0182 -->
 
@@ -435,57 +438,57 @@ pdf-lib. No other dependency decision is recorded in the plan.
 
 ### 3.4 Comments <!-- req:slide-0191 -->
 
-- [x] New comment on slide / selected object / text range (slide-smoke) <!-- req:slide-0192 -->
-- [x] Comment thread reply, resolve/reopen, delete (see §22) (slide-smoke) <!-- req:slide-0193 -->
+- [x] New comment on slide / selected object / text range — shared evidence: slide-smoke <!-- req:slide-0192 -->
+- [x] Comment thread reply, resolve/reopen, delete (see §22) — shared evidence: slide-smoke <!-- req:slide-0193 -->
 
 ### 3.5 Text <!-- req:slide-0194 -->
 
-- [x] Text Box: draw horizontal / vertical text box (slide-smoke) <!-- req:slide-0195 -->
+- [x] Text Box: draw horizontal / vertical text box — shared evidence: slide-smoke <!-- req:slide-0195 -->
 - [x] Header & Footer dialog (slide: date/time, footer, slide number, don't show on title; notes/handouts variants) (slide-smoke; notes/handout variants recorded on deck) <!-- req:slide-0196 -->
-- [x] WordArt gallery + WordArt styles (slide-smoke) <!-- req:slide-0197 -->
-- [x] Date & Time insert (fixed vs auto-update, calendar types, language) (slide-smoke) <!-- req:slide-0198 -->
-- [x] Slide Number placeholder insert (slide-smoke) <!-- req:slide-0199 -->
-- [x] Object: insert embedded/linked OLE object (create new / from file, icon display) (slide-smoke) <!-- req:slide-0200 -->
-- [x] Equation: built-in equations gallery, insert new equation (slide-smoke) <!-- req:slide-0201 -->
-- [x] Equation editor: structures (fractions, scripts, radicals, integrals, matrices, accents, limits, operators, brackets, functions) (slide-smoke) <!-- req:slide-0202 -->
+- [x] WordArt gallery + WordArt styles — shared evidence: slide-smoke <!-- req:slide-0197 -->
+- [x] Date & Time insert (fixed vs auto-update, calendar types, language) — shared evidence: slide-smoke <!-- req:slide-0198 -->
+- [x] Slide Number placeholder insert — shared evidence: slide-smoke <!-- req:slide-0199 -->
+- [x] Object: insert embedded/linked OLE object (create new / from file, icon display) — shared evidence: slide-smoke <!-- req:slide-0200 -->
+- [x] Equation: built-in equations gallery, insert new equation — shared evidence: slide-smoke <!-- req:slide-0201 -->
+- [x] Equation editor: structures (fractions, scripts, radicals, integrals, matrices, accents, limits, operators, brackets, functions) — shared evidence: slide-smoke <!-- req:slide-0202 -->
 - [ ] Equation: professional/linear format, ink equation recognition (linear→professional Unicode conversion; ink recognition status-only, needs recogniser decision) <!-- req:slide-0203 -->
-- [x] Symbol dialog (font, subset, character code, insert, recent symbols) (slide-smoke) <!-- req:slide-0204 -->
-- [x] Emoji / special characters insert (slide-smoke) <!-- req:slide-0205 -->
+- [x] Symbol dialog (font, subset, character code, insert, recent symbols) — shared evidence: slide-smoke <!-- req:slide-0204 -->
+- [x] Emoji / special characters insert — shared evidence: slide-smoke <!-- req:slide-0205 -->
 
 ### 3.6 Media: Audio / Video <!-- req:slide-0206 -->
 
 - [x] Video: from device (mp4/mov/wmv/avi etc.), online video embed (YouTube etc.) (slide-smoke; wmv/avi classified needs-conversion) <!-- req:slide-0207 -->
 - [ ] Video: stock videos library (category catalogue + search, provider not connected) <!-- req:slide-0208 -->
-- [x] Audio: from device, record audio clip in-place (slide-smoke) <!-- req:slide-0209 -->
-- [x] Audio/video playback controls on slide (play/pause, seek, volume, mute, fullscreen) (slide-smoke) <!-- req:slide-0210 -->
-- [x] Media trim (start/end), fade in/out (slide-smoke) <!-- req:slide-0211 -->
+- [x] Audio: from device, record audio clip in-place — shared evidence: slide-smoke <!-- req:slide-0209 -->
+- [x] Audio/video playback controls on slide (play/pause, seek, volume, mute, fullscreen) — shared evidence: slide-smoke <!-- req:slide-0210 -->
+- [x] Media trim (start/end), fade in/out — shared evidence: slide-smoke <!-- req:slide-0211 -->
 - [ ] Media poster frame (current frame / image / reset) (poster image + reset; current-frame capture open) <!-- req:slide-0212 -->
 - [ ] Playback options: start on click / automatically / in click sequence, loop, rewind after playing, hide when not playing, play across slides, volume (all fields + playback plan, autoplay/loop/mute wired; hide/across-slides present-mode enforcement open) <!-- req:slide-0213 -->
-- [x] Captions/subtitles for media: insert caption file (WebVTT), show/hide (slide-smoke) <!-- req:slide-0214 -->
-- [x] Alt text for media (see §18) (slide-smoke) <!-- req:slide-0215 -->
+- [x] Captions/subtitles for media: insert caption file (WebVTT), show/hide — shared evidence: slide-smoke <!-- req:slide-0214 -->
+- [x] Alt text for media (see §18) — shared evidence: slide-smoke <!-- req:slide-0215 -->
 - [x] Screen Recording: select area, record pointer/audio, insert recording as video (browser area picker + audio, inserted as video shape) <!-- req:slide-0216 -->
 - [ ] Cameo: live camera feed placeholder, camera preview, effects, shape/format of cameo (placeholder + shape/effect fields; live preview stream open) <!-- req:slide-0217 -->
-- [x] Animated GIF insert + playback, SVG insert + convert to shape (slide-smoke) <!-- req:slide-0218 -->
-- [x] Linked vs embedded media management (file size, break links) (slide-smoke) <!-- req:slide-0219 -->
+- [x] Animated GIF insert + playback, SVG insert + convert to shape — shared evidence: slide-smoke <!-- req:slide-0218 -->
+- [x] Linked vs embedded media management (file size, break links) — shared evidence: slide-smoke <!-- req:slide-0219 -->
 
 ## 4. Draw <!-- req:slide-0220 -->
 
-- [x] Drawing tools: pen (colour, thickness), highlighter, pencil (slide-smoke) <!-- req:slide-0221 -->
-- [x] Eraser: stroke eraser, point eraser, erase all ink on slide (slide-smoke) <!-- req:slide-0222 -->
-- [x] Lasso select ink strokes; move/resize/delete ink (slide-smoke) <!-- req:slide-0223 -->
-- [x] Ruler tool (on-canvas, rotate, draw straight lines against edge, degrees) (slide-smoke) <!-- req:slide-0224 -->
-- [x] Ink to Shape (recognise freeform → geometric shape) (slide-smoke) <!-- req:slide-0225 -->
+- [x] Drawing tools: pen (colour, thickness), highlighter, pencil — shared evidence: slide-smoke <!-- req:slide-0221 -->
+- [x] Eraser: stroke eraser, point eraser, erase all ink on slide — shared evidence: slide-smoke <!-- req:slide-0222 -->
+- [x] Lasso select ink strokes; move/resize/delete ink — shared evidence: slide-smoke <!-- req:slide-0223 -->
+- [x] Ruler tool (on-canvas, rotate, draw straight lines against edge, degrees) — shared evidence: slide-smoke <!-- req:slide-0224 -->
+- [x] Ink to Shape (recognise freeform → geometric shape) — shared evidence: slide-smoke <!-- req:slide-0225 -->
 - [ ] Ink to Text (handwriting recognition) <!-- req:slide-0226 -->
 - [ ] Ink to Math (handwritten equation → typeset equation) <!-- req:slide-0227 -->
-- [x] Ink Replay (replay strokes, pause/speed) (slide-smoke) <!-- req:slide-0228 -->
-- [x] Draw with touch / stylus / mouse toggle; pressure sensitivity, tilt (slide-smoke) <!-- req:slide-0229 -->
-- [x] Ink colour picker, thickness presets, custom pen sets, add/remove pen (slide-smoke) <!-- req:slide-0230 -->
-- [x] Convert ink to freeform shape objects for formatting (slide-smoke) <!-- req:slide-0231 -->
+- [x] Ink Replay (replay strokes, pause/speed) — shared evidence: slide-smoke <!-- req:slide-0228 -->
+- [x] Draw with touch / stylus / mouse toggle; pressure sensitivity, tilt — shared evidence: slide-smoke <!-- req:slide-0229 -->
+- [x] Ink colour picker, thickness presets, custom pen sets, add/remove pen — shared evidence: slide-smoke <!-- req:slide-0230 -->
+- [x] Convert ink to freeform shape objects for formatting — shared evidence: slide-smoke <!-- req:slide-0231 -->
 - [ ] Ink annotations during slideshow saved/kept/discarded prompt <!-- req:slide-0232 -->
-- [x] Ink formatting: colour, width, transparency, line style after drawing (slide-smoke) <!-- req:slide-0233 -->
+- [x] Ink formatting: colour, width, transparency, line style after drawing — shared evidence: slide-smoke <!-- req:slide-0233 -->
 - [x] Freeform shape drawing (polygon / scribble / curve) — also Insert > Shapes (slide-smoke) <!-- req:slide-0234 -->
 - [ ] Edit points of freeform / shape (add/delete point, smooth/corner, Bezier handles) <!-- req:slide-0235 -->
-- [x] Touch mode toggle (larger ribbon spacing) (slide-smoke) <!-- req:slide-0236 -->
+- [x] Touch mode toggle (larger ribbon spacing) — shared evidence: slide-smoke <!-- req:slide-0236 -->
 
 ## 5. Design <!-- req:slide-0237 -->
 
@@ -496,15 +499,16 @@ pdf-lib. No other dependency decision is recorded in the plan.
 - [x] Variant: fonts picker + customise fonts (heading/body, scripts) <!-- req:slide-0242 -->
 - [x] Variant: effects picker (line/fill effect styles) (none/subtle/moderate/intense recorded on theme) <!-- req:slide-0243 -->
 - [x] Variant: background styles gallery (light/dark/accent/gradient/pattern) <!-- req:slide-0244 -->
-- [x] Slide Size: standard 4:3, widescreen 16:9, widescreen 16:10 (slide-smoke) <!-- req:slide-0245 -->
+- [x] Slide Size: standard 4:3, widescreen 16:9, widescreen 16:10 — shared evidence: slide-smoke <!-- req:slide-0245 -->
 - [x] Slide Size: custom width/height, orientation portrait/landscape, maximize/fit on resize prompt (maximize/fit/none geometry scaling) <!-- req:slide-0246 -->
 - [x] Slide Size: presets (A4, Letter, banner, overhead, 35mm, custom shows sizes) (12 presets) <!-- req:slide-0247 -->
 - [x] Format Background pane: solid fill (colour, transparency) <!-- req:slide-0248 -->
 - [x] Format Background: gradient fill (stops, type, direction, angle) <!-- req:slide-0249 -->
-- [x] Format Background: picture/texture fill (file, clipboard, texture, tiling offsets/scale, alignment) (file + named textures; clipboard paste open) <!-- req:slide-0250 -->
+- [x] Format Background: picture/texture fill (file, clipboard, texture, tiling offsets/scale, alignment) (file + named textures) <!-- req:slide-0250 -->
+- [ ] Format Background: picture/texture fill (file, clipboard, texture, tiling offsets/scale, alignment) (file + named textures; clipboard paste open): remaining part — Remaining: clipboard paste open <!-- req:slide-0704 -->
 - [x] Format Background: pattern fill (pattern, foreground/background) <!-- req:slide-0251 -->
 - [x] Hide background graphics toggle (per slide) (backgroundGraphic shapes) <!-- req:slide-0252 -->
-- [x] Apply background to all slides (slide-smoke) <!-- req:slide-0253 -->
+- [x] Apply background to all slides — shared evidence: slide-smoke <!-- req:slide-0253 -->
 - [x] Reset slide background to theme <!-- req:slide-0254 -->
 - [ ] Design Ideas pane (AI layout suggestions, apply, dismiss, refresh) (rule-based suggestions with apply/dismiss/refresh; AI provider not faked) <!-- req:slide-0255 -->
 - [x] Designer: title/section/closing slide suggestions, picture layout suggestions <!-- req:slide-0256 -->
@@ -513,16 +517,16 @@ pdf-lib. No other dependency decision is recorded in the plan.
 
 ## 6. Transitions <!-- req:slide-0259 -->
 
-- [x] Transition gallery: None (slide-smoke) <!-- req:slide-0260 -->
+- [x] Transition gallery: None — shared evidence: slide-smoke <!-- req:slide-0260 -->
 - [x] Subtle: Fade, Push, Wipe, Split, Reveal, Random Bars, Shape, Uncover, Cover, Flash Once, Appear, Cut (full gallery, CSS plan, pptx round-trip) <!-- req:slide-0261 -->
 - [ ] Exciting: Morph (see §17), Dissolve, Checkerboard, Blinds, Clock, Ripple, Honeycomb, Glitter, Vortex, Shred, Switch, Flip, Gallery, Cube, Doors, Box, Zoom, Ferris Wheel, Conveyor, Rotate, Window, Orbit, Pan, Dynamic Content (all kinds in gallery + present CSS + pptx elements; Morph interpolation §17, Dynamic Content placeholder animation open) <!-- req:slide-0262 -->
 - [x] Effect Options per transition (direction, from edge, shape, horizontal/vertical, through black, etc.) (per-kind option spec, pruned on normalize) <!-- req:slide-0263 -->
 - [x] Preview transition (play, auto-preview on apply) <!-- req:slide-0264 -->
-- [x] Timing: duration (seconds, spinner) (slide-smoke) <!-- req:slide-0265 -->
+- [x] Timing: duration (seconds, spinner) — shared evidence: slide-smoke <!-- req:slide-0265 -->
 - [x] Timing: sound (built-in sounds, other sound file, loop until next sound) (synthesised built-ins, custom file, loop honoured in present) <!-- req:slide-0266 -->
-- [x] Timing: advance on mouse click toggle (slide-smoke) <!-- req:slide-0267 -->
-- [x] Timing: advance after time (auto-advance) (slide-smoke) <!-- req:slide-0268 -->
-- [x] Apply To All slides (slide-smoke) <!-- req:slide-0269 -->
+- [x] Timing: advance on mouse click toggle — shared evidence: slide-smoke <!-- req:slide-0267 -->
+- [x] Timing: advance after time (auto-advance) — shared evidence: slide-smoke <!-- req:slide-0268 -->
+- [x] Apply To All slides — shared evidence: slide-smoke <!-- req:slide-0269 -->
 - [x] Per-slide transition stored; thumbnail star indicator; sorter view transition icons (star + sorter summary label) <!-- req:slide-0270 -->
 - [x] Transition on section / first slide behaviour with Morph pairing (apply-to-section, pairing report, first-slide note) <!-- req:slide-0271 -->
 - [ ] Dynamic Content transitions animate placeholders vs whole slide (scope recorded, whole-slide render) <!-- req:slide-0272 -->
@@ -550,7 +554,7 @@ pdf-lib. No other dependency decision is recorded in the plan.
 - [ ] Text animation: group text by 1st/2nd/… level paragraphs, automatically after (modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23) <!-- req:slide-0289 -->
 - [ ] Chart animation: as one object / by series / by category / by element in series/category (modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23) <!-- req:slide-0290 -->
 - [ ] SmartArt animation: one object / all at once / one by one / level by level (modelled in engine — units/trigger/copy ops; present renders whole-object, sub-shape timing §23) <!-- req:slide-0291 -->
-- [x] Start: On Click, With Previous, After Previous (slide-smoke) <!-- req:slide-0292 -->
+- [x] Start: On Click, With Previous, After Previous — shared evidence: slide-smoke <!-- req:slide-0292 -->
 - [x] Duration, delay (spinner + custom) <!-- req:slide-0293 -->
 - [x] Move earlier / later in sequence (reorder) <!-- req:slide-0294 -->
 - [x] Effect dialog: enhancement (sound, after animation: don't dim / dim / hide after / hide on next click, dim colour) <!-- req:slide-0295 -->
@@ -575,7 +579,7 @@ pdf-lib. No other dependency decision is recorded in the plan.
 
 ## 8. Slide Show <!-- req:slide-0312 -->
 
-- [x] Start: From Beginning (F5), From Current Slide (Shift+F5) (slide-smoke) <!-- req:slide-0313 -->
+- [x] Start: From Beginning (F5), From Current Slide (Shift+F5) — shared evidence: slide-smoke <!-- req:slide-0313 -->
 - [ ] Start: Present in Teams / present online (partial — see .agents/requirements/slide-show.md) <!-- req:slide-0314 -->
 - [x] Custom Slide Show: create named show (slide subset/order), edit, copy, remove, show <!-- req:slide-0315 -->
 - [x] Set Up Slide Show: presented by speaker (full screen) / browsed by individual (window) / browsed at kiosk (full screen, loop, Esc only) <!-- req:slide-0316 -->
@@ -648,7 +652,7 @@ pdf-lib. No other dependency decision is recorded in the plan.
 
 ### 11.1 Presentation views <!-- req:slide-0378 -->
 
-- [x] Normal view (thumbnails pane + slide canvas + notes pane) (slide-smoke) <!-- req:slide-0379 -->
+- [x] Normal view (thumbnails pane + slide canvas + notes pane) — shared evidence: slide-smoke <!-- req:slide-0379 -->
 - [ ] Outline view (title/body text outline, promote/demote, move up/down, show formatting, collapse/expand levels, collapse all) (partial — outline engine + inspector list with promote/demote/move/collapse/show-formatting built; full shell outline surface pending) <!-- req:slide-0380 -->
 - [ ] Slide Sorter view (grid thumbnails, zoom, drag reorder, multi-select, sections, transition/animation indicators, slide timings shown) (grid + drag reorder + transition/hidden indicators) (sorter summary + zoom + timing/animation/section indicators built on grid) <!-- req:slide-0381 -->
 - [ ] Notes Page view (slide image + notes placeholder, header/footer, page setup) (partial — notes-page model + inspector rendering built; print surface §19) <!-- req:slide-0382 -->

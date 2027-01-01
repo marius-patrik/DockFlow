@@ -7,7 +7,7 @@ import { protectedProcedure } from './procedure';
 /**
  * GitHub profile / social / repository-creation procedures (parity
  * slice 4, .agents/requirements/github.md §1-2; contract
- * .agents/plans/github-client.md). Same rules as packages/server/src/github.ts:
+ * .agents/requirements/github-client.md). Same rules as packages/server/src/github.ts:
  * Octokit server-side with the signed-in user's token, zod-validated
  * inputs, capped payloads, everything renders in-app.
  */

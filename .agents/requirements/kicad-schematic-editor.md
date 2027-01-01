@@ -70,3 +70,14 @@ duplicate, delete, nudge) unchanged.
 Unit tests `.dev/tests/unit/kicad-schematic-editor.test.ts`; smoke checks <!-- req:kicad-schematic-editor-0018 -->
 in `.dev/scripts/kicad-smoke.ts` incl. MCP projection count; parity boxes
 flipped only for behaviour wired in the panel.
+
+## Preserved contract detail (former plan: kicad-schematic-editor.md; disposition: preserved) <!-- req:kicad-schematic-editor-0019 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:kicad-schematic-editor-0020 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for §2 canvas/navigation/selection/find/inspector depth. <!-- req:kicad-schematic-editor-0021 -->
+
+### Engine (`plugins/pcb/functions/schematic-editor.ts`, pure) <!-- req:kicad-schematic-editor-0022 -->

@@ -1,7 +1,7 @@
 import { faceNormal } from './face-normal';
 import type { BlenderMesh, Vec3 } from './scene-types';
 
-/** Vertex bevel (Ctrl+Shift+B, .agents/plans/blender-editor.md slice 5,
+/** Vertex bevel (Ctrl+Shift+B, .agents/requirements/blender-editor.md slice 5,
  * parity §4). Pure operator executed server-side via
  * blender.meshOperator so the panel and MCP agents share one path.
  *

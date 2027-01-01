@@ -8,7 +8,7 @@ import { SHELL_ELEMENTS } from '@dockflow/lib/shell-layout';
  * and every panel as `panel:<id>`. One list feeds the palette,
  * diagnostics (known-element set) and the renderer placeholder
  * decision, so they can never drift apart.
- * Contract: .agents/plans/declarative-layout.md
+ * Contract: .agents/requirements/declarative-layout.md
  */
 export interface LayoutCatalogueEntry {
   elementId: string;

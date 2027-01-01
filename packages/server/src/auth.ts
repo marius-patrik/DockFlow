@@ -144,7 +144,7 @@ function createAuth() {
     user: {
       additionalFields: {
         // Read-only on the session user; clients cannot set it at
-        // sign-up or profile update (.agents/plans/host-access.md).
+        // sign-up or profile update (.agents/requirements/host-access.md).
         hostAccess: {
           type: 'boolean',
           required: false,

@@ -1,6 +1,6 @@
 /**
  * Pure library-residency logic for the Music panel (slice 34,
- * .agents/plans/music-residency.md): the track-locations model (multiple
+ * .agents/requirements/music-residency.md): the track-locations model (multiple
  * copies per recording), the playback resolver that picks the best
  * available copy for this device, residency badges + storage filters,
  * the client-scan manifest diff, the unified source-capability

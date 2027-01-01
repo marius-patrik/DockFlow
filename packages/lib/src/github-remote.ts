@@ -1,5 +1,5 @@
 /**
- * Pure helpers for the create-PR loop (.agents/plans/context-bus.md §5):
+ * Pure helpers for the create-PR loop (.agents/requirements/context-bus.md §5):
  * resolve GitHub repo identity from a git remote URL, name a branch
  * from an issue, and prefill a pull-request title/body from the branch
  * and its commits. Shared by client (dialog prefill) and server/smoke.

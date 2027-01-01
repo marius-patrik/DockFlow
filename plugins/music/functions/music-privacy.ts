@@ -1,6 +1,6 @@
 /**
  * Music slice 26: privacy, safety & legal pure engine
- * (.agents/plans/music-privacy.md). No I/O: upload validation,
+ * (.agents/requirements/music-privacy.md). No I/O: upload validation,
  * client-manifest path guard, explicit labelling, remote-source
  * licence catalogue, token-bucket rate limiting and the
  * data-export shape. Server and panel share this exactly.

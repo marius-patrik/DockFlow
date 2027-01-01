@@ -8,7 +8,7 @@ import type { JsonValue } from './types';
  * else is literal JSON data, passed through unchanged. A binding
  * whose key is absent resolves to `null` (data, never a crash), so
  * an element can render its empty state.
- * Contract: .agents/plans/declarative-layout.md
+ * Contract: .agents/requirements/declarative-layout.md
  */
 export interface LayoutBindingSources {
   settings?: Record<string, unknown> | undefined;

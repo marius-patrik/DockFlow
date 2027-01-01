@@ -7,7 +7,7 @@ updated: 2026-12-30
 
 # YAML swap <!-- req:yaml-0002 -->
 
-Converted 2026-12-30 from `.agents/plans/yaml-swap.md` (issue #222, <!-- req:yaml-0003 -->
+Converted 2026-12-30 from former plan `yaml-swap.md` (issue #222, <!-- req:yaml-0003 -->
 closed). Decision: swap all the JSON files to YAML.
 
 ## Contract <!-- req:yaml-0004 -->

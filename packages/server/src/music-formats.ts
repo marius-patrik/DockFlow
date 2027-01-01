@@ -1,6 +1,6 @@
 /**
  * Music slice 28: formats & codecs server procedures
- * (.agents/plans/music-formats.md). Real ffprobe reads for
+ * (.agents/requirements/music-formats.md). Real ffprobe reads for
  * server-resident tracks, profile transcodes rendered once into
  * the shared transcode cache and served by the stream endpoint
  * (`?profile=`), CUE virtual-track plans, adaptive-quality

@@ -2,7 +2,7 @@
  * drawing/eraser/sculpt/paint strokes, layers, materials,
  * keyframes + interpolation + onion skinning, modifiers, shader
  * effects, SVG/convert. Pure + deterministic; contract
- * .agents/plans/blender-grease-pencil.md. */
+ * .agents/requirements/blender-grease-pencil.md. */
 
 export type {
   GreasePencilFillOptions,

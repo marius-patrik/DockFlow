@@ -1,7 +1,7 @@
 import { uniqueName } from './unique-name';
 
 /**
- * Suggested name for a new table (.agents/plans/ux-phase33.md):
+ * Suggested name for a new table (.agents/requirements/ux-phase33.md):
  * `new_table`, uniquified snake_case against the schema's existing
  * tables (`new_table_2`, …) so Create never collides on submit.
  */

@@ -28,7 +28,7 @@ const toastManager = ToastPrimitive.createToastManager();
 /**
  * The one toast manager every call site shares, gated by the user's
  * notification preferences and quiet hours (UX phase 23,
- * .agents/plans/ux-phase23.md). A suppressed add returns a synthetic id
+ * .agents/requirements/ux-phase23.md). A suppressed add returns a synthetic id
  * and remembers its options, so a later update into an allowed
  * category (the promise loading → success path) still appears, and
  * close/update on a suppressed id never leak a toast. Opt-in sound

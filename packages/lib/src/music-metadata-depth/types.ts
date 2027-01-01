@@ -1,6 +1,6 @@
 /**
  * Extended music metadata record (slice 29,
- * .agents/plans/music-metadata-depth.md). Stored as jsonb beside the core
+ * .agents/requirements/music-metadata-depth.md). Stored as jsonb beside the core
  * columns; every read path junk-repairs through
  * `normalizeExtendedMetadata`.
  */

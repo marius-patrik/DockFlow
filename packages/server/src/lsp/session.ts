@@ -66,7 +66,7 @@ const PUSH_DIAGNOSTICS_SETTLE_MS = 750;
  * One language-server process per (user, workspace root, server).
  * The host performs initialize once; editor connections and agent
  * calls share the process, the document registry and the diagnostics
- * cache, so both always see the same buffers (.agents/plans/lsp.md).
+ * cache, so both always see the same buffers (.agents/requirements/lsp.md).
  */
 export class LspSession {
   readonly key: string;

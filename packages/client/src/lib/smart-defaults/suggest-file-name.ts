@@ -13,7 +13,7 @@ function extensionOf(name: string): string {
 }
 
 /**
- * Suggested name for a new file in a folder (.agents/plans/ux-phase33.md):
+ * Suggested name for a new file in a folder (.agents/requirements/ux-phase33.md):
  * `untitled` plus the extension most sibling files use, so a new file
  * in a TypeScript folder starts as `untitled.ts`. Dotfiles and
  * extensionless files do not vote; ties break alphabetically so the

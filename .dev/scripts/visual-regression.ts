@@ -1,5 +1,5 @@
 /**
- * Visual regression (.agents/plans/autonomy.md phase 2 item 8;
+ * Visual regression (.agents/requirements/autonomy.md phase 2 item 8;
  * STYLING-ENGINE §Y headless screenshot diff per profile): scoped to
  * shell/design-system surfaces. Captures the signed-out shell plus the
  * shell under every built-in profile (profileState seeded into the

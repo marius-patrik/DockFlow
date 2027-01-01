@@ -1,5 +1,5 @@
 /**
- * Drawing document contract (Fusion parity §14, .agents/plans/
+ * Drawing document contract (Fusion parity §14, .agents/requirements/
  * fusion360-editor.md): sheets, views, dimensions and annotations
  * persisted with the design. All lengths are millimetres; sheet
  * positions are sheet millimetres from the sheet's bottom-left corner,

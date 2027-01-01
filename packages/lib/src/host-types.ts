@@ -1,6 +1,6 @@
 export type HostAuthMethod = 'agent' | 'identity-file' | 'keychain-key' | 'keychain-password';
 
-/** SSH host contract (.agents/plans/ssh-hosts.md). Local is the built-in host. */
+/** SSH host contract (.agents/requirements/ssh-hosts.md). Local is the built-in host. */
 export interface HostInfo {
   id: 'local' | number;
   /** Account that owns this host's SSH identity; null for Local. */

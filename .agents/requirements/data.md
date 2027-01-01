@@ -58,8 +58,8 @@ verification against the named engine.
 ## Links <!-- req:data-0020 -->
 
 - [PRD §5.6](../PRD.md) · [Database requirements](database.md) <!-- req:data-0021 -->
-- Plans: [database design](../plans/database-design.md), <!-- req:data-0022 -->
-  [database contracts](../plans/database-contracts.md)
+- Contracts: [database design](database-design.md), <!-- req:data-0022 -->
+  [database contracts](database-contracts.md)
 - Decisions: [0002 plain Postgres](../decisions/0002-plain-postgres-not-supabase.md), <!-- req:data-0023 -->
   [0017 server processing](../decisions/0017-server-processing-client-frontend.md),
   [0022 parity checklists](../decisions/0022-parity-checklists.md)

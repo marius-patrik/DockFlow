@@ -1,5 +1,5 @@
 /**
- * Server formula engine (.agents/plans/sheet-app.md): recursive-descent parser
+ * Server formula engine (.agents/requirements/sheet-app.md): recursive-descent parser
  * + dependency-resolving evaluator. Supports arithmetic, comparison,
  * concatenation, percent, cell/range refs (incl. cross-sheet), and the core
  * Excel function set. Errors use Excel codes (#DIV/0!, #VALUE!, #REF!,

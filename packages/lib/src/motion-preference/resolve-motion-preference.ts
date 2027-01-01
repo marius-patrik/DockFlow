@@ -1,5 +1,5 @@
 /**
- * Pure motion-preference resolver (contract .agents/plans/ux-phase5.md):
+ * Pure motion-preference resolver (contract .agents/requirements/ux-phase5.md):
  * `appearance.motion` (system | full | reduced | off) plus the OS
  * `prefers-reduced-motion` query resolve to full | reduced | off.
  * `full` overrides the OS, `reduced`/`off` always still motion, and

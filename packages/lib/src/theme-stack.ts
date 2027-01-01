@@ -14,7 +14,7 @@
  *   keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
  *   video.yaml      {kind:'video', label, settings:{'video.*':…}}
  * A manifest may `extends` another profile: activation stacks the
- * parent's layers first, then the child's (.agents/plans/
+ * parent's layers first, then the child's (.agents/requirements/
  * styling-profile-inheritance.md).
  * Built-ins ship as folders in the repo (imported below); user profiles
  * are the same folder shape stored in the settings record (localStorage +
@@ -27,7 +27,7 @@
  * stored values and the last resolved stack snapshot (`base` in the
  * profile state), so built-ins are never mutated.
  *
- * Settings are per profile (.agents/plans/settings-per-profile.md): the
+ * Settings are per profile (.agents/requirements/settings-per-profile.md): the
  * profile state carries a settings snapshot per profile bucket, a
  * switch captures the outgoing profile's live values and restores the
  * incoming profile's, and tweaks never leak across profiles.

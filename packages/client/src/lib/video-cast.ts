@@ -3,7 +3,7 @@
  * and Dockflow-as-DLNA-server documents, plus Chromecast/AirPlay
  * status. Pure engine shared by server procedures, the panel section
  * and unit tests; the server owns sockets, fetching and ffmpeg.
- * Contract: .agents/plans/video-cast-dlna.md.
+ * Contract: .agents/requirements/video-cast-dlna.md.
  */
 // ----------------------------------------------------------------- SSDP ----
 

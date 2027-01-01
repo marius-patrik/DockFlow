@@ -15,7 +15,7 @@ import type { JsonValue, LayoutDocument, LayoutNode, LayoutSplitNode } from './t
  * migration seeds and recorded in `settings` so the seed is lossless;
  * the tree is the structure from then on. Pure data: the renderer
  * (slice 1) renders it, edit mode edits it, profiles ship it.
- * Contract: .agents/plans/declarative-layout.md
+ * Contract: .agents/requirements/declarative-layout.md
  */
 
 /** Element ids the whole-shell tree adds beyond the shell registry. */

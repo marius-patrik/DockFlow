@@ -1,6 +1,6 @@
 /**
  * `explorer.incrementalNaming` resolved with the stock fallback
- * (.agents/plans/vscode-workbench-chrome.md): `smart` sibling inference
+ * (.agents/requirements/vscode-workbench-chrome.md): `smart` sibling inference
  * (today's prefill), `simple` untitled/new-folder uniquified, or
  * `disabled` (empty prefill). Junk/missing values resolve to `smart`.
  */

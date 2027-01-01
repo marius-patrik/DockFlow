@@ -7,7 +7,7 @@ updated: 2026-12-30
 
 # Cordis plugin system <!-- req:cordis-0002 -->
 
-Converted 2026-12-30 from `.agents/plans/cordis-plugin-system.md` <!-- req:cordis-0003 -->
+Converted 2026-12-30 from former plan `cordis-plugin-system.md` <!-- req:cordis-0003 -->
 (issue #570, programme; runtime drop-ins #1068). Companion:
 [multipackage.md](multipackage.md) settles the tree; this file settles
 what makes a `plugins/*` package a real plugin.

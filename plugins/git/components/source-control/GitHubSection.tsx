@@ -32,7 +32,7 @@ import { getGitHost } from '../git-host/get-git-host';
 import type { GitApi } from '../git-host/git-host-types';
 
 /**
- * Source Control GitHub section (.agents/plans/context-bus.md §5): current
+ * Source Control GitHub section (.agents/requirements/context-bus.md §5): current
  * branch card with PR state/checks/review decision, create-PR dialog
  * (base picker, commit prefill, draft, labels/reviewers, push-first),
  * draft-with-agent through the context bus, and send-failing-checks.

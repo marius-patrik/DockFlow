@@ -21,7 +21,7 @@ import type { CSSProperties, ReactNode } from 'react';
  * a labelled placeholder in edit mode and nothing in normal mode.
  * Every visual value comes from the document — gap, align, size,
  * element style — so the tree stays fully configurable.
- * Contract: .agents/plans/declarative-layout.md
+ * Contract: .agents/requirements/declarative-layout.md
  */
 export interface LayoutNodeViewProps {
   node: LayoutNode;

@@ -1,10 +1,10 @@
 /**
- * Video server (.agents/plans/video-player.md): ffprobe probing, pipeline
+ * Video server (.agents/requirements/video-player.md): ffprobe probing, pipeline
  * decision, ffmpeg HLS segment cache, snapshots/storyboard, tRPC router
  * and the plain-HTTP streaming surface. Implementation is split one
  * function per file under ./video/; this barrel keeps the public API.
  *
- * Video slice 1 (.agents/plans/video-player.md): server probes with ffprobe,
+ * Video slice 1 (.agents/requirements/video-player.md): server probes with ffprobe,
  * decides direct / remux / audio-transcode / transcode from the client's
  * decode capabilities, and prepares every byte the client decodes —
  * Range-served file for direct play, ffmpeg HLS (fMP4) segment cache for

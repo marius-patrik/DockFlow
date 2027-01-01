@@ -1,5 +1,5 @@
 /**
- * Import boundaries (.agents/plans/autonomy.md item 4, no new
+ * Import boundaries (.agents/requirements/autonomy.md item 4, no new
  * dependency; issue #1730): the mandated client/server split
  * ("everything through the server, client frontend only") enforced
  * statically, so a stray runtime import cannot pull server code

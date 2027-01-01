@@ -1,7 +1,7 @@
 import { collectForecasts } from './collect-forecasts';
 import { summariseForecasts } from './summarise-forecasts';
 /**
- * Merge-conflict forecast (.agents/plans/autonomy.md item 16).
+ * Merge-conflict forecast (.agents/requirements/autonomy.md item 16).
  *
  * Max-parallel dispatch means dozens of agent branches are in flight
  * against a main that moves every few minutes. The recurring failure
@@ -43,7 +43,7 @@ export const HOT_PATTERNS: RegExp[] = [
   /^\.agents\/PRD\.md$/,
   /^\.agents\/requirements\//,
   /^\.agents\/AGENTS\.md$/,
-  /^\.agents\/plans\/autonomy\.md$/,
+  /^\.agents\/requirements\/autonomy\.md$/,
 ];
 
 export interface BranchForecast {

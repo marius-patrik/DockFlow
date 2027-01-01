@@ -157,7 +157,7 @@ screenshots. Parity boxes flip only on end-to-end verification
 - Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md), <!-- req:sheet-0025 -->
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
-- Plan: [sheet-app](../plans/sheet-app.md) (future remainder and <!-- req:sheet-0026 -->
+- Contract: [sheet-app](sheet-app.md) (future remainder and <!-- req:sheet-0026 -->
   sequencing; the implemented contract is the Contract section
   above plus the module contracts)
 - Module requirements: the `sheet-*.md` contracts in this <!-- req:sheet-0027 -->
@@ -250,10 +250,13 @@ screenshots. Parity boxes flip only on end-to-end verification
 
 ### Clipboard <!-- req:sheet-0086 -->
 
-- [x] Cut (Ctrl+X) cells/ranges/objects (sheet.cut moves range, overlap-safe; objects open) <!-- req:sheet-0087 -->
-- [x] Copy (Ctrl+C) cells/ranges/objects (sheet.copy payload; objects open) <!-- req:sheet-0088 -->
+- [x] Cut (Ctrl+X) cells/ranges/objects (sheet.cut moves range, overlap-safe) <!-- req:sheet-0087 -->
+- [ ] Cut (Ctrl+X) cells/ranges/objects (sheet.cut moves range, overlap-safe; objects open): remaining part — Remaining: objects open <!-- req:sheet-0967 -->
+- [x] Copy (Ctrl+C) cells/ranges/objects (sheet.copy payload) <!-- req:sheet-0088 -->
+- [ ] Copy (Ctrl+C) cells/ranges/objects (sheet.copy payload; objects open): remaining part — Remaining: objects open <!-- req:sheet-0968 -->
 - [x] Paste (Ctrl+V) (sheet.paste, relative references shift) <!-- req:sheet-0089 -->
-- [x] Paste Special dialog (all, formulas, values, formats, comments, validation, all using source theme, all except borders, column widths, formulas+number formats, values+number formats) (all/formulas/values/formats/all-except-borders/formulas+number-formats/values+number-formats; comments/validation/theme/column-widths open) <!-- req:sheet-0090 -->
+- [x] Paste Special dialog (all, formulas, values, formats, comments, validation, all using source theme, all except borders, column widths, formulas+number formats, values+number formats) (all/formulas/values/formats/all-except-borders/formulas+number-formats/values+number-formats) <!-- req:sheet-0090 -->
+- [ ] Paste Special dialog (all, formulas, values, formats, comments, validation, all using source theme, all except borders, column widths, formulas+number formats, values+number formats) (all/formulas/values/formats/all-except-borders/formulas+number-formats/values+number-formats; comments/validation/theme/column-widths open): remaining part — Remaining: comments/validation/theme/column-widths open <!-- req:sheet-0969 -->
 - [x] Paste Special operations (add, subtract, multiply, divide) <!-- req:sheet-0091 -->
 - [x] Paste Special: skip blanks, transpose <!-- req:sheet-0092 -->
 - [ ] Paste options floating toolbar after paste (keep source formatting, match destination, values only, etc.) <!-- req:sheet-0093 -->
@@ -268,19 +271,24 @@ screenshots. Parity boxes flip only on end-to-end verification
 
 ### Font <!-- req:sheet-0102 -->
 
-- [x] Font family picker (with recent fonts, theme fonts) (catalogue picker in Format section; recent/theme fonts open) <!-- req:sheet-0103 -->
+- [x] Font family picker (with recent fonts, theme fonts) (catalogue picker in Format section) <!-- req:sheet-0103 -->
+- [ ] Font family picker (with recent fonts, theme fonts) (catalogue picker in Format section; recent/theme fonts open): remaining part — Remaining: recent/theme fonts open <!-- req:sheet-0970 -->
 - [x] Font size picker + custom size <!-- req:sheet-0104 -->
 - [x] Increase/decrease font size buttons (fontSizeDelta) <!-- req:sheet-0105 -->
-- [x] Bold (Ctrl+B), Italic (Ctrl+I), Underline (Ctrl+U) (Format section toggles; grid keybindings open) <!-- req:sheet-0106 -->
+- [x] Bold (Ctrl+B), Italic (Ctrl+I), Underline (Ctrl+U) (Format section toggles) <!-- req:sheet-0106 -->
+- [ ] Bold (Ctrl+B), Italic (Ctrl+I), Underline (Ctrl+U) (Format section toggles; grid keybindings open): remaining part — Remaining: grid keybindings open <!-- req:sheet-0971 -->
 - [x] Double underline, accounting underline variants (single/double/single+double accounting) <!-- req:sheet-0107 -->
 - [x] Strikethrough <!-- req:sheet-0108 -->
 - [x] Superscript / subscript (baseline) <!-- req:sheet-0109 -->
-- [x] Font color picker (theme colors, standard colors, custom color, recent colors) (hex colour; theme/standard/recent galleries open) <!-- req:sheet-0110 -->
-- [x] Fill (background) color picker (theme/standard/custom/recent, no fill) (hex + no fill; galleries open) <!-- req:sheet-0111 -->
+- [x] Font color picker (theme colors, standard colors, custom color, recent colors) (hex colour) <!-- req:sheet-0110 -->
+- [ ] Font color picker (theme colors, standard colors, custom color, recent colors) (hex colour; theme/standard/recent galleries open): remaining part — Remaining: theme/standard/recent galleries open <!-- req:sheet-0972 -->
+- [x] Fill (background) color picker (theme/standard/custom/recent, no fill) (hex + no fill) <!-- req:sheet-0111 -->
+- [ ] Fill (background) color picker (theme/standard/custom/recent, no fill) (hex + no fill; galleries open): remaining part — Remaining: galleries open <!-- req:sheet-0973 -->
 - [x] Borders menu: bottom/top/left/right, all, outside, thick box, double bottom, etc. (presets incl. inside H/V) <!-- req:sheet-0112 -->
 - [x] Border line style and border color (13 styles + colour) <!-- req:sheet-0113 -->
 - [ ] Draw borders / draw border grid / erase border modes <!-- req:sheet-0114 -->
-- [x] More borders dialog (per-edge style/color, diagonal borders) (per-edge + diagonal data path; dialog surface open) <!-- req:sheet-0115 -->
+- [x] More borders dialog (per-edge style/color, diagonal borders) (per-edge + diagonal data path) <!-- req:sheet-0115 -->
+- [ ] More borders dialog (per-edge style/color, diagonal borders) (per-edge + diagonal data path; dialog surface open): remaining part — Remaining: dialog surface open <!-- req:sheet-0974 -->
 - [ ] Format Cells dialog: Font tab (all effects, preview) <!-- req:sheet-0116 -->
 - [ ] Mixed formatting within a cell (rich text runs: per-character font/size/color/bold/italic) <!-- req:sheet-0117 -->
 - [x] Clear formats (keeps content) <!-- req:sheet-0118 -->
@@ -289,9 +297,11 @@ screenshots. Parity boxes flip only on end-to-end verification
 ### Alignment <!-- req:sheet-0120 -->
 
 - [x] Horizontal align: left, center, right <!-- req:sheet-0121 -->
-- [x] Justify, distributed, fill, center across selection (fill/centerContinuous stored + xlsx; Univer render of those two open) <!-- req:sheet-0122 -->
+- [x] Justify, distributed, fill, center across selection (fill/centerContinuous stored + xlsx) <!-- req:sheet-0122 -->
+- [ ] Justify, distributed, fill, center across selection (fill/centerContinuous stored + xlsx; Univer render of those two open): remaining part — Remaining: Univer render of those two open <!-- req:sheet-0975 -->
 - [x] Vertical align: top, middle, bottom <!-- req:sheet-0123 -->
-- [x] Justify/distributed vertical (stored + xlsx; Univer render open) <!-- req:sheet-0124 -->
+- [x] Justify/distributed vertical (stored + xlsx) <!-- req:sheet-0124 -->
+- [ ] Justify/distributed vertical (stored + xlsx; Univer render open): remaining part — Remaining: Univer render open <!-- req:sheet-0976 -->
 - [x] Wrap text toggle <!-- req:sheet-0125 -->
 - [x] Shrink to fit <!-- req:sheet-0126 -->
 - [x] Merge & Center <!-- req:sheet-0127 -->
@@ -305,14 +315,19 @@ screenshots. Parity boxes flip only on end-to-end verification
 ### Number <!-- req:sheet-0134 -->
 
 - [x] Number format dropdown (General, Number, Currency, Accounting, Short/Long Date, Time, Percentage, Fraction, Scientific, Text, More) (preset catalogue + custom pattern) <!-- req:sheet-0135 -->
-- [x] Accounting format with currency symbol picker (USD/EUR accounting presets; full symbol picker open) <!-- req:sheet-0136 -->
-- [x] Percent style button (Ctrl+Shift+%) (Percent button; keybinding open) <!-- req:sheet-0137 -->
+- [x] Accounting format with currency symbol picker (USD/EUR accounting presets) <!-- req:sheet-0136 -->
+- [ ] Accounting format with currency symbol picker (USD/EUR accounting presets; full symbol picker open): remaining part — Remaining: full symbol picker open <!-- req:sheet-0977 -->
+- [x] Percent style button (Ctrl+Shift+%) (Percent button) <!-- req:sheet-0137 -->
+- [ ] Percent style button (Ctrl+Shift+%) (Percent button; keybinding open): remaining part — Remaining: keybinding open <!-- req:sheet-0978 -->
 - [x] Comma style (thousands separator, 2 decimals) <!-- req:sheet-0138 -->
 - [x] Increase/decrease decimal places (decimalsDelta) <!-- req:sheet-0139 -->
-- [x] Currency formats for all locales/currencies (USD/EUR presets + custom pattern for any symbol; locale catalogue open) <!-- req:sheet-0140 -->
-- [x] Date formats (short, long, custom orderings, locale variants) (short/long + custom pattern; locale variants open) <!-- req:sheet-0141 -->
+- [x] Currency formats for all locales/currencies (USD/EUR presets + custom pattern for any symbol) <!-- req:sheet-0140 -->
+- [ ] Currency formats for all locales/currencies (USD/EUR presets + custom pattern for any symbol; locale catalogue open): remaining part — Remaining: locale catalogue open <!-- req:sheet-0979 -->
+- [x] Date formats (short, long, custom orderings, locale variants) (short/long + custom pattern) <!-- req:sheet-0141 -->
+- [ ] Date formats (short, long, custom orderings, locale variants) (short/long + custom pattern; locale variants open): remaining part — Remaining: locale variants open <!-- req:sheet-0980 -->
 - [x] Time formats (12h/24h, AM/PM, elapsed [h]:mm:ss) <!-- req:sheet-0142 -->
-- [x] Fraction formats (up to 1/2/3 digits, halves/quarters/eighths/sixteenths/tenths/hundredths) (1/2-digit presets + preview; fixed-denominator variants open) <!-- req:sheet-0143 -->
+- [x] Fraction formats (up to 1/2/3 digits, halves/quarters/eighths/sixteenths/tenths/hundredths) (1/2-digit presets + preview) <!-- req:sheet-0143 -->
+- [ ] Fraction formats (up to 1/2/3 digits, halves/quarters/eighths/sixteenths/tenths/hundredths) (1/2-digit presets + preview; fixed-denominator variants open): remaining part — Remaining: fixed-denominator variants open <!-- req:sheet-0981 -->
 - [x] Scientific notation formats <!-- req:sheet-0144 -->
 - [x] Text format (numbers stored as text, leading zeros preserved) (@ pattern) <!-- req:sheet-0145 -->
 - [x] Special formats (ZIP code, ZIP+4, phone number, SSN, locale specials) (ZIP + phone presets; SSN/locale specials via custom pattern) <!-- req:sheet-0146 -->
@@ -321,14 +336,16 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [ ] General format auto-detection (numbers, dates, times, %, fractions, scientific entered as text) <!-- req:sheet-0149 -->
 - [ ] Numbers stored as text warning + convert to number <!-- req:sheet-0150 -->
 - [ ] 15-digit precision display, floating point behaviour matching Excel <!-- req:sheet-0151 -->
-- [x] Date system 1900 (incl. fictitious 1900-02-29) and 1904 date systems (1900 incl. serial-60 handling in preview; 1904 open) <!-- req:sheet-0152 -->
+- [x] Date system 1900 (incl. fictitious 1900-02-29) and 1904 date systems (1900 incl. serial-60 handling in preview) <!-- req:sheet-0152 -->
+- [ ] Date system 1900 (incl. fictitious 1900-02-29) and 1904 date systems (1900 incl. serial-60 handling in preview; 1904 open): remaining part — Remaining: 1904 open <!-- req:sheet-0982 -->
 
 ### Styles <!-- req:sheet-0153 -->
 
 - [x] Conditional Formatting entry point (see dedicated section) (Names & rules section; checked) <!-- req:sheet-0154 -->
 - [x] Format as Table gallery (light/medium/dark table styles) (Light 1-21/Medium 1-28/Dark 1-11, header/total/banded rows+columns/first+last column/filter buttons; bound Table object with structured references is the Insert > Tables slice) <!-- req:sheet-0155 -->
 - [x] Custom table styles (create/modify/delete, banded row/col definitions) (workbook tableStyles, applied by name with the same options) <!-- req:sheet-0156 -->
-- [x] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (built-in catalogue + sidebar gallery with preview swatches; theme-driven recolouring open in Themes & Styles) <!-- req:sheet-0157 -->
+- [x] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (built-in catalogue + sidebar gallery with preview swatches) <!-- req:sheet-0157 -->
+- [ ] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (built-in catalogue + sidebar gallery with preview swatches; theme-driven recolouring open in Themes & Styles): remaining part — Remaining: theme-driven recolouring open in Themes & Styles <!-- req:sheet-1020 -->
 - [x] Apply/modify/duplicate/delete cell styles (sheet.applyCellStyle/upsertCellStyle/duplicateCellStyle/deleteCellStyle; modify re-materialises onto assigned cells, delete keeps direct formatting, Normal delete-proof) <!-- req:sheet-0158 -->
 - [x] New cell style from selection (font, fill, border, number format, alignment, protection) (sheet.cellStyleFromSelection captures slice-11 attributes; protection flags stored on the definition, enforcement in Protection section) <!-- req:sheet-0159 -->
 - [x] Merge styles from another workbook (sheet.mergeCellStyles, explicit skip/overwrite/rename conflict policy with per-style report) <!-- req:sheet-0160 -->
@@ -339,23 +356,30 @@ screenshots. Parity boxes flip only on end-to-end verification
 
 - [x] Insert cells (shift right / shift down) (sheet.insertCells, band-only shift + reference rewriting) <!-- req:sheet-0164 -->
 - [x] Insert rows / columns (single and multiple, at selection) (sheet.insertRows/insertColumns by range) <!-- req:sheet-0165 -->
-- [x] Insert sheet (before/after, from template) (sheet.insertSheet before/after; from-template open) <!-- req:sheet-0166 -->
+- [x] Insert sheet (before/after, from template) (sheet.insertSheet before/after) <!-- req:sheet-0166 -->
+- [ ] Insert sheet (before/after, from template) (sheet.insertSheet before/after; from-template open): remaining part — Remaining: from-template open <!-- req:sheet-0983 -->
 - [x] Delete cells (shift left / shift up) (sheet.deleteCells) <!-- req:sheet-0167 -->
 - [x] Delete rows / columns (sheet.deleteRows/deleteColumns, #REF! semantics) <!-- req:sheet-0168 -->
-- [x] Delete sheet (with confirm if data present) (sheet.deleteSheet, references #REF!; confirm dialog open) <!-- req:sheet-0169 -->
-- [x] Clear All / Clear Formats / Clear Contents / Clear Comments / Clear Hyperlinks (sheet.clearRange all/formats/contents; comments open — no comment model yet; hyperlinks removable since) <!-- req:sheet-0170 -->
-- [x] Row height dialog + AutoFit row height (double-click boundary) (sheet.rowHeight pt + AutoFit estimate; double-click boundary open) <!-- req:sheet-0171 -->
+- [x] Delete sheet (with confirm if data present) (sheet.deleteSheet, references #REF!) <!-- req:sheet-0169 -->
+- [ ] Delete sheet (with confirm if data present) (sheet.deleteSheet, references #REF!; confirm dialog open): remaining part — Remaining: confirm dialog open <!-- req:sheet-0984 -->
+- [x] Clear All / Clear Formats / Clear Contents / Clear Comments / Clear Hyperlinks (sheet.clearRange all/formats/contents; hyperlinks removable since) <!-- req:sheet-0170 -->
+- [ ] Clear All / Clear Formats / Clear Contents / Clear Comments / Clear Hyperlinks: remaining part — Remaining: comments open — no comment model yet <!-- req:sheet-1016 -->
+- [x] Row height dialog + AutoFit row height (double-click boundary) (sheet.rowHeight pt + AutoFit estimate) <!-- req:sheet-0171 -->
+- [ ] Row height dialog + AutoFit row height (double-click boundary) (sheet.rowHeight pt + AutoFit estimate; double-click boundary open): remaining part — Remaining: double-click boundary open <!-- req:sheet-0985 -->
 - [x] Column width dialog + AutoFit column width (sheet.columnWidth units + AutoFit from longest line) <!-- req:sheet-0172 -->
 - [ ] Default column width setting <!-- req:sheet-0173 -->
 - [x] Hide/unhide rows, columns (sheet.setHidden) <!-- req:sheet-0174 -->
 - [x] Hide/unhide sheet, very-hidden sheet state (sheet.sheetHidden, last-visible guard, xlsx state round-trip) <!-- req:sheet-0175 -->
-- [x] Rename sheet (double-click tab, dialog) (sheet.renameSheet, Excel name rules + prefix rewriting; double-click tab open) <!-- req:sheet-0176 -->
-- [x] Move or Copy sheet (within workbook, to new/other workbook, create copy) (sheet.moveSheet/copySheet within workbook, self-refs follow copy; other-workbook open) <!-- req:sheet-0177 -->
+- [x] Rename sheet (double-click tab, dialog) (sheet.renameSheet, Excel name rules + prefix rewriting) <!-- req:sheet-0176 -->
+- [ ] Rename sheet (double-click tab, dialog) (sheet.renameSheet, Excel name rules + prefix rewriting; double-click tab open): remaining part — Remaining: double-click tab open <!-- req:sheet-0986 -->
+- [x] Move or Copy sheet (within workbook, to new/other workbook, create copy) (sheet.moveSheet/copySheet within workbook, self-refs follow copy) <!-- req:sheet-0177 -->
+- [ ] Move or Copy sheet (within workbook, to new/other workbook, create copy) (sheet.moveSheet/copySheet within workbook, self-refs follow copy; other-workbook open): remaining part — Remaining: other-workbook open <!-- req:sheet-0987 -->
 - [x] Sheet tab color (sheet.sheetTabColor + xlsx tabColor round-trip) <!-- req:sheet-0178 -->
 - [ ] Protect sheet entry point (see Protection) <!-- req:sheet-0179 -->
 - [ ] Lock/unlock cells entry point <!-- req:sheet-0180 -->
 - [ ] Sheet tab navigation: scroll buttons, right-click sheet list, Ctrl+PageUp/PageDown <!-- req:sheet-0181 -->
-- [x] Insert/delete rows/columns updates formulas, references, charts, pivots, named ranges correctly (formulas cross-sheet, defined names, merges, CF/DV/AutoFilter, freeze; charts/pivots open — no chart model yet) <!-- req:sheet-0182 -->
+- [x] Insert/delete rows/columns updates formulas, references, charts, pivots, named ranges correctly (formulas cross-sheet, defined names, merges, CF/DV/AutoFilter, freeze) <!-- req:sheet-0182 -->
+- [ ] Insert/delete rows/columns updates formulas, references, charts, pivots, named ranges correctly: remaining part — Remaining: charts/pivots open — no chart model yet <!-- req:sheet-1017 -->
 
 ### Editing <!-- req:sheet-0183 -->
 
@@ -364,16 +388,20 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Fill Down (Ctrl+D), Fill Right (Ctrl+R) (sheet.fill with reference adjustment) <!-- req:sheet-0186 -->
 - [x] Fill Up, Fill Left <!-- req:sheet-0187 -->
 - [ ] Fill Across Sheets (all/contents/formats) <!-- req:sheet-0188 -->
-- [x] Series fill (linear, growth, date units, trend, step/stop values) (linear/growth/date day-weekday-month-year, step + stop; trend open) <!-- req:sheet-0189 -->
+- [x] Series fill (linear, growth, date units, trend, step/stop values) (linear/growth/date day-weekday-month-year, step + stop) <!-- req:sheet-0189 -->
+- [ ] Series fill (linear, growth, date units, trend, step/stop values) (linear/growth/date day-weekday-month-year, step + stop; trend open): remaining part — Remaining: trend open <!-- req:sheet-0988 -->
 - [ ] Justify fill (redistribute text across width) <!-- req:sheet-0190 -->
 - [ ] Flash Fill (Ctrl+E) pattern extraction <!-- req:sheet-0191 -->
 - [ ] Fill handle drag: copy, series, months/weekdays, formulas, formatting only / without formatting options <!-- req:sheet-0192 -->
 - [ ] Clear (see Cells) <!-- req:sheet-0193 -->
 - [x] Sort & Filter entry points (see Data) (Sort & filter sidebar section) <!-- req:sheet-0194 -->
-- [x] Find (Ctrl+F): find all/next, by value/formula/comment, match case/entire cell, within sheet/workbook, search by rows/columns, formats search (sheet.find find-all values/formulas, match case, entire cell, sheet/workbook scope, rows/columns order, Excel wildcards; comment/format search open — no comment model yet) <!-- req:sheet-0195 -->
-- [x] Replace (Ctrl+H): replace/replace all, format replacement (sheet.replace all/single-cell in values or formulas with type coercion; format replacement open) <!-- req:sheet-0196 -->
+- [x] Find (Ctrl+F): find all/next, by value/formula/comment, match case/entire cell, within sheet/workbook, search by rows/columns, formats search (sheet.find find-all values/formulas, match case, entire cell, sheet/workbook scope, rows/columns order, Excel wildcards) <!-- req:sheet-0195 -->
+- [ ] Find (Ctrl+F): find all/next, by value/formula/comment, match case/entire cell, within sheet/workbook, search by rows/columns, formats search: remaining part — Remaining: comment/format search open — no comment model yet <!-- req:sheet-1018 -->
+- [x] Replace (Ctrl+H): replace/replace all, format replacement (sheet.replace all/single-cell in values or formulas with type coercion) <!-- req:sheet-0196 -->
+- [ ] Replace (Ctrl+H): replace/replace all, format replacement (sheet.replace all/single-cell in values or formulas with type coercion; format replacement open): remaining part — Remaining: format replacement open <!-- req:sheet-0989 -->
 - [x] Go To (Ctrl+G/F5): reference, named ranges (sheet.goTo resolves A1, ranges, Sheet!A1, quoted sheet names, defined names) <!-- req:sheet-0197 -->
-- [x] Go To Special: comments, constants, formulas (number/text/logical/error), blanks, current region/array, objects, row/column differences, precedents/dependents, last cell, visible cells only, conditional formats, data validation (sheet.goToSpecial constants/formulas type-filtered, blanks, current region, row/column differences, precedents/dependents, last cell, conditional-format and validation coverage; comments/objects/visible-only open) <!-- req:sheet-0198 -->
+- [x] Go To Special: comments, constants, formulas (number/text/logical/error), blanks, current region/array, objects, row/column differences, precedents/dependents, last cell, visible cells only, conditional formats, data validation (sheet.goToSpecial constants/formulas type-filtered, blanks, current region, row/column differences, precedents/dependents, last cell, conditional-format and validation coverage) <!-- req:sheet-0198 -->
+- [ ] Go To Special: comments, constants, formulas (number/text/logical/error), blanks, current region/array, objects, row/column differences, precedents/dependents, last cell, visible cells only, conditional formats, data validation (sheet.goToSpecial constants/formulas type-filtered, blanks, current region, row/column differences, precedents/dependents, last cell, conditional-format and validation coverage; comments/objects/visible-only open): remaining part — Remaining: comments/objects/visible-only open <!-- req:sheet-0990 -->
 - [ ] Select All (Ctrl+A, corner button; current region first press) <!-- req:sheet-0199 -->
 - [ ] Select row/column (header click, Shift+Space, Ctrl+Space) <!-- req:sheet-0200 -->
 - [ ] Select range by drag, Shift+click, Shift+arrows, Ctrl+Shift+arrows to edge <!-- req:sheet-0201 -->
@@ -399,7 +427,8 @@ screenshots. Parity boxes flip only on end-to-end verification
 
 ### Tables <!-- req:sheet-0220 -->
 
-- [x] Insert Table (Ctrl+T/Ctrl+L) from selection, headers checkbox (sheet.createTable, hasHeaders inserts Column1… row, blank/duplicate headers repaired, overlap/merged refused; Ctrl+T grid keybinding open) <!-- req:sheet-0221 -->
+- [x] Insert Table (Ctrl+T/Ctrl+L) from selection, headers checkbox (sheet.createTable, hasHeaders inserts Column1… row, blank/duplicate headers repaired, overlap/merged refused) <!-- req:sheet-0221 -->
+- [ ] Insert Table (Ctrl+T/Ctrl+L) from selection, headers checkbox (sheet.createTable, hasHeaders inserts Column1… row, blank/duplicate headers repaired, overlap/merged refused; Ctrl+T grid keybinding open): remaining part — Remaining: Ctrl+T grid keybinding open <!-- req:sheet-0991 -->
 - [x] Table name, resize table, convert to range (rename rewrites structured refs workbook-wide, resize re-derives columns, convert keeps formatting/values) <!-- req:sheet-0222 -->
 - [x] Table style options: header row, total row, banded rows/columns, first/last column emphasis, filter buttons (bound to the Table object, total-row toggle inserts/removes the row, slice-12 gallery styles) <!-- req:sheet-0223 -->
 - [x] Total row aggregate dropdown per column (sum, average, count, etc., custom formula) (SUBTOTAL 101-110 structured formulas, label, custom) <!-- req:sheet-0224 -->
@@ -512,10 +541,13 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Hyperlink to place in document (sheet/cell, defined name) (quoted sheet names, bare refs, defined names validated; xlsx #Sheet!A1) <!-- req:sheet-0321 -->
 - [x] Hyperlink to new document (newDocument kind; following creates a blank workbook under that name; xlsx exports as file link) <!-- req:sheet-0322 -->
 - [x] Hyperlink to e-mail address (subject) (mailto with subject, xlsx round-trip) <!-- req:sheet-0323 -->
-- [x] Edit/remove hyperlink, open hyperlink (Ctrl+click) (edit replaces intersecting link, remove keeps text, follow from sidebar list; Ctrl+click in Univer grid open) <!-- req:sheet-0324 -->
-- [x] HYPERLINK function rendering and navigation (evaluates to friendly name, listed + resolvable like inserted links; grid link styling of formula cells open) <!-- req:sheet-0325 -->
+- [x] Edit/remove hyperlink, open hyperlink (Ctrl+click) (edit replaces intersecting link, remove keeps text, follow from sidebar list) <!-- req:sheet-0324 -->
+- [ ] Edit/remove hyperlink, open hyperlink (Ctrl+click) (edit replaces intersecting link, remove keeps text, follow from sidebar list; Ctrl+click in Univer grid open): remaining part — Remaining: Ctrl+click in Univer grid open <!-- req:sheet-0992 -->
+- [x] HYPERLINK function rendering and navigation (evaluates to friendly name, listed + resolvable like inserted links) <!-- req:sheet-0325 -->
+- [ ] HYPERLINK function rendering and navigation (evaluates to friendly name, listed + resolvable like inserted links; grid link styling of formula cells open): remaining part — Remaining: grid link styling of formula cells open <!-- req:sheet-0993 -->
 - [ ] Auto-hyperlink detection for URLs/emails while typing (sheet.detectHyperlinks converts existing URL/e-mail cells; typing-time grid detection open) <!-- req:sheet-0326 -->
-- [x] Follow hyperlink to external workbook cell (Book.xlsx#Sheet!A1 and [Book.xlsx]Sheet!A1 resolve to external-workbook action; opening that file in Sheet open) <!-- req:sheet-0327 -->
+- [x] Follow hyperlink to external workbook cell (Book.xlsx#Sheet!A1 and [Book.xlsx]Sheet!A1 resolve to external-workbook action) <!-- req:sheet-0327 -->
+- [ ] Follow hyperlink to external workbook cell (Book.xlsx#Sheet!A1 and [Book.xlsx]Sheet!A1 resolve to external-workbook action; opening that file in Sheet open): remaining part — Remaining: opening that file in Sheet open <!-- req:sheet-0994 -->
 
 ### Text <!-- req:sheet-0328 -->
 
@@ -560,7 +592,8 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Theme fonts picker + custom theme fonts (major/minor pair from font catalogue) <!-- req:sheet-0360 -->
 - [x] Theme effects picker (Office/Subtle/Moderate/Intense effect style sets in theme part) <!-- req:sheet-0361 -->
 - [x] Save current theme (.thmx), browse for themes (named custom themes on workbook, .thmx export/import server-side) <!-- req:sheet-0362 -->
-- [x] Theme applied consistently to cells, tables, charts, shapes, pivots (slot/tint colours + major/minor fonts remap across cells, styles, rules, table styles, tab colours; theme part in xlsx themes charts/shapes/pivots in Excel — no drawing model yet) <!-- req:sheet-0363 -->
+- [x] Theme applied consistently to cells, tables, charts, shapes, pivots (slot/tint colours + major/minor fonts remap across cells, styles, rules, table styles, tab colours) <!-- req:sheet-0363 -->
+- [ ] Theme applied consistently to cells, tables, charts, shapes, pivots: remaining part — Remaining: theme part in xlsx themes charts/shapes/pivots in Excel — no drawing model yet <!-- req:sheet-1019 -->
 
 ### Page Setup <!-- req:sheet-0364 -->
 
@@ -570,7 +603,8 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Print area set/clear (multiple ranges each on own page, xlsx Print_Area defined name round-trip) <!-- req:sheet-0368 -->
 - [x] Print titles (repeat rows at top, repeat columns at left) (set/clear per axis, xlsx round-trip) <!-- req:sheet-0369 -->
 - [x] Page breaks: insert/remove manual breaks, reset all breaks (row breaks share slice-14 outline store, column breaks injected into sheet XML on export; both round-trip) <!-- req:sheet-0370 -->
-- [x] Background picture for sheet (screen only) (sheet.setBackgroundPicture: PNG/JPEG/GIF/BMP validated by magic bytes + 8 MiB cap, tiled preview + delete in Page Setup sidebar, copy-page-setup carries it, xlsx `<picture>`/media-part round-trip; Univer grid tiling open) <!-- req:sheet-0371 -->
+- [x] Background picture for sheet (screen only) (sheet.setBackgroundPicture: PNG/JPEG/GIF/BMP validated by magic bytes + 8 MiB cap, tiled preview + delete in Page Setup sidebar, copy-page-setup carries it, xlsx `<picture>`/media-part round-trip) <!-- req:sheet-0371 -->
+- [ ] Background picture for sheet (screen only) (sheet.setBackgroundPicture: PNG/JPEG/GIF/BMP validated by magic bytes + 8 MiB cap, tiled preview + delete in Page Setup sidebar, copy-page-setup carries it, xlsx `<picture>`/media-part round-trip; Univer grid tiling open): remaining part — Remaining: Univer grid tiling open <!-- req:sheet-0995 -->
 - [x] Print titles / headings toggle (row/col headings), gridlines print toggle (printHeadings/printGridlines flags, xlsx round-trip) <!-- req:sheet-0372 -->
 - [x] Page Setup dialog: page, margins, header/footer, sheet tabs (sidebar section with the four dialog groups) <!-- req:sheet-0373 -->
 - [x] Scaling: adjust to % normal size; fit to N pages wide x tall (scale 10-400% or fit W×H with 0 = as many as needed, xlsx round-trip) <!-- req:sheet-0374 -->
@@ -584,7 +618,8 @@ screenshots. Parity boxes flip only on end-to-end verification
 
 - [x] Width/height fit controls in ribbon (fit width/height controls in Page setup sidebar section) <!-- req:sheet-0381 -->
 - [x] Scale percentage control (scale % control switches out of fit mode) <!-- req:sheet-0382 -->
-- [x] Gridlines view toggle, headings view toggle (also View tab) (stored per sheet + xlsx sheetView round-trip; Univer grid honouring them open) <!-- req:sheet-0383 -->
+- [x] Gridlines view toggle, headings view toggle (also View tab) (stored per sheet + xlsx sheetView round-trip) <!-- req:sheet-0383 -->
+- [ ] Gridlines view toggle, headings view toggle (also View tab) (stored per sheet + xlsx sheetView round-trip; Univer grid honouring them open): remaining part — Remaining: Univer grid honouring them open <!-- req:sheet-0996 -->
 - [ ] Arrange objects (bring/send, selection pane, align, group, rotate) — Page Layout group <!-- req:sheet-0384 -->
 
 ## Formulas <!-- req:sheet-0385 -->
@@ -673,16 +708,21 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 ### Formula Auditing <!-- req:sheet-0461 -->
 
-- [x] Trace Precedents (arrows, levels, external references icon) (server trace with levels, cross-sheet + defined-name resolution, range expansion capped; sidebar list, grid arrows open) <!-- req:sheet-0462 -->
+- [x] Trace Precedents (arrows, levels, external references icon) (server trace with levels, cross-sheet + defined-name resolution, range expansion capped) <!-- req:sheet-0462 -->
+- [ ] Trace Precedents (arrows, levels, external references icon) (server trace with levels, cross-sheet + defined-name resolution, range expansion capped; sidebar list, grid arrows open): remaining part — Remaining: sidebar list, grid arrows open <!-- req:sheet-0997 -->
 - [x] Trace Dependents (reverse dependency graph, levels, sidebar list) <!-- req:sheet-0463 -->
 - [x] Remove arrows (all / precedents / dependents) (clears sidebar trace/evaluate state) <!-- req:sheet-0464 -->
-- [x] Show Formulas toggle (Ctrl+`) (per-sheet showFormulas persisted + sidebar toggle; Univer grid honouring it open) <!-- req:sheet-0465 -->
-- [x] Error Checking dialog (step through, help, show calculation steps, ignore, edit) (sidebar findings list, click sets audit ref, Evaluate shows steps; ignore/edit-in-place open) <!-- req:sheet-0466 -->
+- [x] Show Formulas toggle (Ctrl+`) (per-sheet showFormulas persisted + sidebar toggle) <!-- req:sheet-0465 -->
+- [ ] Show Formulas toggle (Ctrl+`) (per-sheet showFormulas persisted + sidebar toggle; Univer grid honouring it open): remaining part — Remaining: Univer grid honouring it open <!-- req:sheet-0998 -->
+- [x] Error Checking dialog (step through, help, show calculation steps, ignore, edit) (sidebar findings list, click sets audit ref, Evaluate shows steps) <!-- req:sheet-0466 -->
+- [ ] Error Checking dialog (step through, help, show calculation steps, ignore, edit) (sidebar findings list, click sets audit ref, Evaluate shows steps; ignore/edit-in-place open): remaining part — Remaining: ignore/edit-in-place open <!-- req:sheet-0999 -->
 - [ ] Error checking rules options (inconsistent formula, unlock cells containing formulas, empty cell refs, number as text, etc.) <!-- req:sheet-0467 -->
 - [ ] Trace Error (precedent arrows to error source) <!-- req:sheet-0468 -->
-- [x] Circular reference detection, status bar indicator, iteration settings (cycle detection with path in error check; status-bar indicator + iteration settings open in Calculation) <!-- req:sheet-0469 -->
+- [x] Circular reference detection, status bar indicator, iteration settings (cycle detection with path in error check) <!-- req:sheet-0469 -->
+- [ ] Circular reference detection, status bar indicator, iteration settings (cycle detection with path in error check; status-bar indicator + iteration settings open in Calculation): remaining part — Remaining: status-bar indicator + iteration settings open in Calculation <!-- req:sheet-1021 -->
 - [x] Evaluate Formula dialog (step in/out, restart, evaluate subexpressions) (subexpression steps with live values in sidebar) <!-- req:sheet-0470 -->
-- [x] Watch Window (add watches, value/formula/address live update, dockable) (workbook watches persisted, sidebar list with sheet/ref/formula/value; dockable window open) <!-- req:sheet-0471 -->
+- [x] Watch Window (add watches, value/formula/address live update, dockable) (workbook watches persisted, sidebar list with sheet/ref/formula/value) <!-- req:sheet-0471 -->
+- [ ] Watch Window (add watches, value/formula/address live update, dockable) (workbook watches persisted, sidebar list with sheet/ref/formula/value; dockable window open): remaining part — Remaining: dockable window open <!-- req:sheet-1000 -->
 - [ ] Formula view column width auto-adjust behaviour <!-- req:sheet-0472 -->
 - [ ] In-cell error indicator (green triangle) + smart tag options <!-- req:sheet-0473 -->
 - [x] Formula consistency / inconsistent formula in region detection (relative-pattern majority per column in error check, plus number-as-text and empty-reference findings) <!-- req:sheet-0474 -->
@@ -690,7 +730,8 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 ### Calculation <!-- req:sheet-0475 -->
 
 - [x] Calculation options: Automatic, Automatic Except Data Tables, Manual (workbook.calculation persisted + sidebar select + xlsx calcPr; manual keeps stored values stale on auto recalc, auto-except skips TABLE cells) <!-- req:sheet-0476 -->
-- [x] Calculate Now (F9), Calculate Sheet (Shift+F9), force full recalc (Ctrl+Alt+F9) (sheet.calculateNow/calculateSheet/calculateFull + sidebar buttons; keybindings open) <!-- req:sheet-0477 -->
+- [x] Calculate Now (F9), Calculate Sheet (Shift+F9), force full recalc (Ctrl+Alt+F9) (sheet.calculateNow/calculateSheet/calculateFull + sidebar buttons) <!-- req:sheet-0477 -->
+- [ ] Calculate Now (F9), Calculate Sheet (Shift+F9), force full recalc (Ctrl+Alt+F9) (sheet.calculateNow/calculateSheet/calculateFull + sidebar buttons; keybindings open): remaining part — Remaining: keybindings open <!-- req:sheet-1001 -->
 - [x] Iterative calculation settings (enable, max iterations, max change) (circular formulas iterate from stored values to fixed point, convergence + passes reported, xlsx iterate/iterateCount/iterateDelta) <!-- req:sheet-0478 -->
 - [x] Volatile functions recalc semantics (NOW, TODAY, RAND, OFFSET, INDIRECT, CELL, INFO, etc.) (volatile detection per formula, always dirty, re-rolled every pass; OFFSET/INDIRECT/CELL/INFO evaluation itself in Function Library) <!-- req:sheet-0479 -->
 - [x] Dependency tree / calc chain ordering, dirty-cell tracking (topological order + levels from direct precedents, dirty = stored vs computed, status report drives Calculate indicator) <!-- req:sheet-0480 -->
@@ -698,7 +739,8 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [x] Precision as displayed option (results round to number-format decimals before dependents consume them, percent patterns scale) <!-- req:sheet-0482 -->
 - [x] 1904 date system option (1,462-day epoch shift in DATE/TODAY/NOW/YEAR…/EDATE/EOMONTH + xlsx workbookPr date1904 round-trip) <!-- req:sheet-0483 -->
 - [x] Data Table (What-If) recalculation integration (Data Table writes real =TABLE(row,column) body formulas; Automatic Except Data Tables skips them on auto recalc) <!-- req:sheet-0484 -->
-- [x] Calculation progress / cancel for long calcs (engine progress callback per cell + AbortSignal between cells, stats report; streaming progress to panel open) <!-- req:sheet-0485 -->
+- [x] Calculation progress / cancel for long calcs (engine progress callback per cell + AbortSignal between cells, stats report) <!-- req:sheet-0485 -->
+- [ ] Calculation progress / cancel for long calcs (engine progress callback per cell + AbortSignal between cells, stats report; streaming progress to panel open): remaining part — Remaining: streaming progress to panel open <!-- req:sheet-1002 -->
 - [ ] Spill/dynamic array calc in dependency order <!-- req:sheet-0486 -->
 - [x] External link calculation update prompts (automatic/manual/never) (externalLinkUpdate setting + [Book] reference detection + prompt decision in status; live link refresh in Queries & Connections) <!-- req:sheet-0487 -->
 
@@ -771,16 +813,19 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 ### Sort & Filter <!-- req:sheet-0549 -->
 
 - [x] Sort A→Z, Z→A (text, numbers, dates, colors) (sheet.sort, Excel ordering numbers<text<logical<error, blanks last both directions) <!-- req:sheet-0550 -->
-- [x] Custom Sort dialog: multiple levels, sort by values/cell color/font color/cell icon, order lists (weekdays, months, custom) (levels + colour + weekday/month/user lists via procedure, panel single-level; cell icon open) <!-- req:sheet-0551 -->
+- [x] Custom Sort dialog: multiple levels, sort by values/cell color/font color/cell icon, order lists (weekdays, months, custom) (levels + colour + weekday/month/user lists via procedure, panel single-level) <!-- req:sheet-0551 -->
+- [ ] Custom Sort dialog: multiple levels, sort by values/cell color/font color/cell icon, order lists (weekdays, months, custom) (levels + colour + weekday/month/user lists via procedure, panel single-level; cell icon open): remaining part — Remaining: cell icon open <!-- req:sheet-1003 -->
 - [x] Sort options: case sensitive, orientation top-to-bottom/left-to-right, has headers <!-- req:sheet-0552 -->
 - [ ] Custom lists management (create from cells, type entries, delete) (workbook.customLists model + sort use; management UI open) <!-- req:sheet-0553 -->
-- [x] AutoFilter toggle (Ctrl+Shift+L) (sheet.autoFilter over a range; keybinding open) <!-- req:sheet-0554 -->
+- [x] AutoFilter toggle (Ctrl+Shift+L) (sheet.autoFilter over a range) <!-- req:sheet-0554 -->
+- [ ] AutoFilter toggle (Ctrl+Shift+L) (sheet.autoFilter over a range; keybinding open): remaining part — Remaining: keybinding open <!-- req:sheet-1004 -->
 - [ ] Filter dropdown: sort options, clear filter, filter by color/icon, text/number/date filters (equals, contains, begins with, between, top 10, above/below average, blanks) (criteria engine covers values/text/number/top10/average/blanks/cell-colour via sheet.applyFilter; dropdown UI partial — sidebar contains filter) <!-- req:sheet-0555 -->
 - [ ] Search box in filter dropdown, select all / checkbox value list (incl. grouped dates) <!-- req:sheet-0556 -->
 - [ ] Filter by selection / cell value (right-click) <!-- req:sheet-0557 -->
 - [x] Advanced Filter (list range, criteria range, copy to location, unique records only) (sheet.advancedFilter, OR rows/AND columns, operators, wildcards) <!-- req:sheet-0558 -->
 - [x] Clear filter (all / per column), Reapply filter (sheet.clearFilter + reapply on criteria change) <!-- req:sheet-0559 -->
-- [x] Filter state persistence in file, hidden rows from filtering (autoFilter on worksheet model, rowData.hd; xlsx autoFilter round-trip open) <!-- req:sheet-0560 -->
+- [x] Filter state persistence in file, hidden rows from filtering (autoFilter on worksheet model, rowData.hd) <!-- req:sheet-0560 -->
+- [ ] Filter state persistence in file, hidden rows from filtering (autoFilter on worksheet model, rowData.hd; xlsx autoFilter round-trip open): remaining part — Remaining: xlsx autoFilter round-trip open <!-- req:sheet-1005 -->
 - [x] SUBTOTAL/AGGREGATE ignore filtered rows correctly (calc ignores filter-hidden rows for SUBTOTAL, 10x codes also manually hidden, nested SUBTOTAL/AGGREGATE cells ignored, AGGREGATE options table) <!-- req:sheet-0561 -->
 - [ ] Sort warning: expand selection vs continue with current selection; sort with merged cells handling <!-- req:sheet-0562 -->
 
@@ -791,7 +836,8 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [x] Remove Duplicates dialog (column selection, headers) (sheet.removeDuplicates; panel all-columns) <!-- req:sheet-0566 -->
 - [ ] Data Validation entry (see dedicated section) <!-- req:sheet-0567 -->
 - [x] Consolidate dialog (function, references, top/left labels, create links) (sheet.consolidate sum/average/count/max/min/product/stdDev/var, label or position keys, create-links writes SUM-style formulas) <!-- req:sheet-0568 -->
-- [x] What-If Analysis: Scenario Manager (add/edit/delete/show/merge scenarios, summary/pivot report, changing cells) (workbook.scenarios persisted, upsert/delete/show/merge with rename-on-collision, summary report sheet; pivot report open) <!-- req:sheet-0569 -->
+- [x] What-If Analysis: Scenario Manager (add/edit/delete/show/merge scenarios, summary/pivot report, changing cells) (workbook.scenarios persisted, upsert/delete/show/merge with rename-on-collision, summary report sheet) <!-- req:sheet-0569 -->
+- [ ] What-If Analysis: Scenario Manager (add/edit/delete/show/merge scenarios, summary/pivot report, changing cells) (workbook.scenarios persisted, upsert/delete/show/merge with rename-on-collision, summary report sheet; pivot report open): remaining part — Remaining: pivot report open <!-- req:sheet-1006 -->
 - [x] What-If: Goal Seek (set cell, to value, by changing cell) (sheet.goalSeek secant solver, found/not-found reported honestly, dependents recalculated) <!-- req:sheet-0570 -->
 - [x] What-If: Data Table (row/column input cells, one/two variable) (sheet.dataTable one-var row/column + two-var grid, Excel layout with =TABLE formulas) <!-- req:sheet-0571 -->
 - [x] Forecast Sheet (see Forecast) <!-- req:sheet-0572 -->
@@ -810,12 +856,13 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 ### Outline <!-- req:sheet-0583 -->
 
-- [x] Group rows/columns (outline levels, +/- buttons, level buttons 1-8) (levels 1-7 rows+columns, sidebar group list with collapse/expand + level buttons; grid-gutter +/- rendering open — Univer surface) <!-- req:sheet-0584 -->
+- [ ] Group rows/columns (outline levels, +/- buttons, level buttons 1-8) (levels 1-7 rows+columns, sidebar group list with collapse/expand + level buttons; grid-gutter +/- rendering open — Univer surface) <!-- req:sheet-0584 -->
 - [x] Ungroup (sheet.ungroupRange lowers levels, stale collapse state pruned) <!-- req:sheet-0585 -->
 - [x] Auto Outline (from formulas/summary rows) (sheet.autoOutline groups blocks aggregated by SUM/AVERAGE/SUBTOTAL/… summary formulas, nested summaries nest) <!-- req:sheet-0586 -->
 - [x] Subtotal dialog (at each change in, use function, add subtotal to, replace, page break between groups, summary below data) (sheet.applySubtotals, SUBTOTAL(10x) rows + grand total, detail level 2 / subtotal level 1 outline, replace, row page breaks, summary below/above) <!-- req:sheet-0587 -->
 - [x] Remove subtotals (sheet.removeSubtotals recognises SUBTOTAL+Total rows incl. xlsx round-tripped, removes outline/breaks) <!-- req:sheet-0588 -->
-- [x] Show/hide detail, outline symbols toggle (collapse/expand per group + show-to-level, showSymbols setting stored/reported; gutter symbol rendering open) <!-- req:sheet-0589 -->
+- [x] Show/hide detail, outline symbols toggle (collapse/expand per group + show-to-level, showSymbols setting stored/reported) <!-- req:sheet-0589 -->
+- [ ] Show/hide detail, outline symbols toggle (collapse/expand per group + show-to-level, showSymbols setting stored/reported; gutter symbol rendering open): remaining part — Remaining: gutter symbol rendering open <!-- req:sheet-1007 -->
 - [x] Outline settings (summary rows below/right) (summaryBelow/summaryRight/showSymbols settings, xlsx outlineProperties + outlineLevel + rowBreaks round-trip) <!-- req:sheet-0590 -->
 
 ## Review <!-- req:sheet-0591 -->
@@ -823,15 +870,19 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [ ] Proofing: Spelling check (F7) dialog, suggestions, ignore/add to dictionary, options (ignore uppercase, numbers, URLs) <!-- req:sheet-0592 -->
 - [ ] Thesaurus pane <!-- req:sheet-0593 -->
 - [x] Workbook Statistics (sheets, cells with data, tables, pivots, formulas, etc.) (sheet.workbookStatistics — sheets/hidden, cells, formulas, numbers/text/booleans/errors, words, merged, tables, charts, hyperlinks, validations, conditional formats, defined names, comments/notes; sidebar grid) <!-- req:sheet-0594 -->
-- [x] Check Accessibility pane (errors/warnings/tips, fix actions, alt text, reading order) (sheet.reviewAccessibility — existing checker + chart-missing-alt-text + reading order, sidebar findings by severity, setChartAltText fix; grid fix actions open) <!-- req:sheet-0595 -->
+- [x] Check Accessibility pane (errors/warnings/tips, fix actions, alt text, reading order) (sheet.reviewAccessibility — existing checker + chart-missing-alt-text + reading order, sidebar findings by severity, setChartAltText fix) <!-- req:sheet-0595 -->
+- [ ] Check Accessibility pane (errors/warnings/tips, fix actions, alt text, reading order): remaining part — Remaining: grid fix actions open <!-- req:sheet-1008 -->
 - [ ] Smart Lookup / Insights pane (definitions, web search) concept <!-- req:sheet-0596 -->
 - [ ] Translate pane (selection/sheet translation, languages) <!-- req:sheet-0597 -->
 - [ ] Language settings (proofing languages, display language) <!-- req:sheet-0598 -->
-- [x] New Comment (threaded comments): add, reply, resolve/reopen, edit, delete, @mention (threaded comments model + add/reply/edit/delete/resolve/reopen, @mentions parsed, sidebar pane; grid popups open — Univer surface) <!-- req:sheet-0599 -->
-- [x] Notes (legacy comments): add/edit/delete, show/hide, author display, formatting (notes model + add/edit/delete, show/hide, author, size; sidebar pane, grid rendering open) <!-- req:sheet-0600 -->
+- [ ] New Comment (threaded comments): add, reply, resolve/reopen, edit, delete, @mention (threaded comments model + add/reply/edit/delete/resolve/reopen, @mentions parsed, sidebar pane; grid popups open — Univer surface) <!-- req:sheet-0599 -->
+- [x] Notes (legacy comments): add/edit/delete, show/hide, author display, formatting (notes model + add/edit/delete, show/hide, author, size) <!-- req:sheet-0600 -->
+- [ ] Notes (legacy comments): add/edit/delete, show/hide, author display, formatting (notes model + add/edit/delete, show/hide, author, size; sidebar pane, grid rendering open): remaining part — Remaining: sidebar pane, grid rendering open <!-- req:sheet-1009 -->
 - [x] Show Comments pane (all threads, navigate) (sidebar comments pane listing all threads with sheet!ref, resolved state) <!-- req:sheet-0601 -->
-- [x] Previous/Next comment navigation (sheet.commentNavigation wraps in sheet/row-major order, sidebar Previous/Next highlights current; grid jump open) <!-- req:sheet-0602 -->
-- [x] Show/hide comments/notes on sheet, comment indicators (review settings showComments/showNotes/showIndicators persisted + sidebar toggles; grid indicator rendering open) <!-- req:sheet-0603 -->
+- [x] Previous/Next comment navigation (sheet.commentNavigation wraps in sheet/row-major order, sidebar Previous/Next highlights current) <!-- req:sheet-0602 -->
+- [ ] Previous/Next comment navigation (sheet.commentNavigation wraps in sheet/row-major order, sidebar Previous/Next highlights current; grid jump open): remaining part — Remaining: grid jump open <!-- req:sheet-1010 -->
+- [x] Show/hide comments/notes on sheet, comment indicators (review settings showComments/showNotes/showIndicators persisted + sidebar toggles) <!-- req:sheet-0603 -->
+- [ ] Show/hide comments/notes on sheet, comment indicators (review settings showComments/showNotes/showIndicators persisted + sidebar toggles; grid indicator rendering open): remaining part — Remaining: grid indicator rendering open <!-- req:sheet-1011 -->
 - [x] Convert notes to threaded comments (sheet.convertNotesToComments one or all) <!-- req:sheet-0604 -->
 - [ ] Ink annotations review (see Draw) <!-- req:sheet-0605 -->
 - [ ] Protect Sheet / Protect Workbook entry points (see Protection) <!-- req:sheet-0606 -->
@@ -847,11 +898,14 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 ### Workbook Views <!-- req:sheet-0614 -->
 
 - [x] Normal view (view.mode normal/pageBreakPreview/pageLayout persisted, sidebar mode buttons, xlsx sheetView round-trip) <!-- req:sheet-0615 -->
-- [x] Page Break Preview (drag breaks, page numbers, print area shading) (sheet.pageBreakPreview pages from print area/used range + manual breaks + page order, sidebar page list; grid drag/shading open) <!-- req:sheet-0616 -->
-- [x] Page Layout view (headers/footers editing in place, rulers) (pageLayout mode + ruler toggle; header/footer model from in-place grid editing open) <!-- req:sheet-0617 -->
+- [x] Page Break Preview (drag breaks, page numbers, print area shading) (sheet.pageBreakPreview pages from print area/used range + manual breaks + page order, sidebar page list) <!-- req:sheet-0616 -->
+- [ ] Page Break Preview (drag breaks, page numbers, print area shading) (sheet.pageBreakPreview pages from print area/used range + manual breaks + page order, sidebar page list; grid drag/shading open): remaining part — Remaining: grid drag/shading open <!-- req:sheet-1012 -->
+- [x] Page Layout view (headers/footers editing in place, rulers) (pageLayout mode + ruler toggle) <!-- req:sheet-0617 -->
+- [ ] Page Layout view (headers/footers editing in place, rulers) (pageLayout mode + ruler toggle; header/footer model from in-place grid editing open): remaining part — Remaining: header/footer model from in-place grid editing open <!-- req:sheet-1013 -->
 - [x] Custom Views (add/show/delete, print settings + hidden rows/cols/filters inclusion) (add/show/delete with optional print-settings and hidden rows/cols + AutoFilter capture/restore) <!-- req:sheet-0618 -->
 - [x] Full Screen mode (persisted toggle + browser fullscreen API from sidebar) <!-- req:sheet-0619 -->
-- [x] Focus Cell (highlight row/column of active cell, color choice) (focusCell toggle + colour persisted; grid crosshair rendering open) <!-- req:sheet-0620 -->
+- [x] Focus Cell (highlight row/column of active cell, color choice) (focusCell toggle + colour persisted) <!-- req:sheet-0620 -->
+- [ ] Focus Cell (highlight row/column of active cell, color choice) (focusCell toggle + colour persisted; grid crosshair rendering open): remaining part — Remaining: grid crosshair rendering open <!-- req:sheet-1014 -->
 - [x] Sheet View (per-user sort/filter view, create/rename/exit/keep, temporary views in co-authoring) (create/rename/apply/exit/keep/delete, temporary drops on exit, AutoFilter snapshot per view) <!-- req:sheet-0621 -->
 
 ### Show <!-- req:sheet-0622 -->
@@ -874,7 +928,8 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [x] Arrange All (tiled, horizontal, vertical, cascade; active workbook windows only) (arrangeWindows percent rects for visible windows) <!-- req:sheet-0634 -->
 - [x] Freeze Panes (freeze top row, first column, custom at selection) (freezePanes topRow/firstColumn/custom, xlsx freeze round-trip) <!-- req:sheet-0635 -->
 - [x] Unfreeze panes (freezePanes kind none) <!-- req:sheet-0636 -->
-- [x] Split window (horizontal/vertical/both, draggable splitters) (per-sheet split panes model + sidebar; draggable grid splitters open) <!-- req:sheet-0637 -->
+- [x] Split window (horizontal/vertical/both, draggable splitters) (per-sheet split panes model + sidebar) <!-- req:sheet-0637 -->
+- [ ] Split window (horizontal/vertical/both, draggable splitters) (per-sheet split panes model + sidebar; draggable grid splitters open): remaining part — Remaining: draggable grid splitters open <!-- req:sheet-1015 -->
 - [x] Remove split (removeSplit) <!-- req:sheet-0638 -->
 - [x] Hide/Unhide workbook window (setWindowHidden, last visible window protected) <!-- req:sheet-0639 -->
 - [x] View Side by Side, synchronous scrolling, reset window position (setSideBySide + synchronousScrolling + resetWindowPosition) <!-- req:sheet-0640 -->

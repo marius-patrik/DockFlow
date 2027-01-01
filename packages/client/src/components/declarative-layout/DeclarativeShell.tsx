@@ -28,7 +28,7 @@ import { isFlexibleShellElement, SHELL_ELEMENT_MAP } from '@/lib/shell-layout';
  * node renders nothing instead of doubling chrome. Zen
  * (`chromeHidden`) collapses every chrome node, leaving the
  * window area full-bleed exactly as the legacy arrangement does.
- * Contract: .agents/plans/declarative-layout.md
+ * Contract: .agents/requirements/declarative-layout.md
  */
 export interface DeclarativeShellSurfaces {
   titlebar: ReactNode;

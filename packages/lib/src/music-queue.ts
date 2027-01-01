@@ -1,4 +1,4 @@
-/** Music queue model (.agents/plans/music-app.md §2/§5): queue items are
+/** Music queue model (.agents/requirements/music-app.md §2/§5): queue items are
  * snapshots referencing a logical library track when one exists, so
  * catalogue previews can queue before import. Pure ops, shared by the
  * panel and the smoke script; persistence is server-side music_queue. */

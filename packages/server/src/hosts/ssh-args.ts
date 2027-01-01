@@ -6,7 +6,7 @@ import { validateSshConfigText } from './validate-ssh-config-text';
 
 /**
  * OpenSSH argv for a host, under the owning account's SSH identity
- * (.agents/plans/anyone-ssh-and-invites.md): the account's own
+ * (.agents/requirements/anyone-ssh-and-invites.md): the account's own
  * config and known_hosts, never the server account's `~/.ssh`.
  * Imported hosts connect via their alias so the account config's
  * ProxyJump/agent/known_hosts apply; manual hosts pass explicit

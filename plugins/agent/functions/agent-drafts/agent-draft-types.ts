@@ -1,5 +1,5 @@
 /**
- * Agent draft recovery (UX phase 27, .agents/plans/ux-phase27.md).
+ * Agent draft recovery (UX phase 27, .agents/requirements/ux-phase27.md).
  * One draft per conversation across the Agent, ACP and Assistant
  * composers, persisted on this device so switching conversation,
  * closing the panel, reloading or crashing never loses typed text.

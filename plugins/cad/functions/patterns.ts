@@ -1,6 +1,6 @@
 /**
  * Patterns & mirror depth engine (Fusion parity §4, slice 30;
- * contract .agents/plans/cad-patterns.md). Pure catalogue + instance
+ * contract .agents/requirements/cad-patterns.md). Pure catalogue + instance
  * resolution shared by the panel, the cad.pattern.* procedures
  * (auto-MCP) and tests; the OCCT kernel re-derives geometry from
  * the same fields. Units are mm. Junk-tolerant: never throws.

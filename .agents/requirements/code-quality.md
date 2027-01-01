@@ -14,16 +14,16 @@ Measure and report real numbers; a nonzero count is a TODO item.
 
 | File | Lines | Next split |
 | --- | ---: | --- |
-| `packages/client/src/components/database/rows-tab.tsx` | 1335 | Row grid / cell editors / toolbar contributions |
-| `plugins/explorer/components/FileTree.tsx` | 1088 | Tree rows / drag-drop / context actions |
-| `plugins/terminal/components/TerminalPanel.tsx` | 1028 | Session tabs / xterm wiring / contributions |
-|  | 949 | Node/edge components, inspector |
-| `plugins/browser/components/BrowserPanel.tsx` | 919 | Tab strip / nav contributions / find bar |
-| `plugins/git/components/GitPanel/part-02.tsx` | 890 | Change list / diff / commit form |
-| `plugins/git/components/SourceControl.tsx` | 853 | Shared with Git panel; extract row + actions |
-| `plugins/document/components/document/DocumentBackstageBar.tsx` | 846 | Backstage sections per component |
-| `packages/client/src/components/video/VideoConvertSection/part-02.tsx` | 834 | Convert options per component |
-| `plugins/slide/components/slide/SlideParagraphSection.tsx` | 834 | Paragraph controls per component |
+| `packages/client/src/components/database/rows-tab.tsx` | 1335 | Row grid / cell editors / toolbar contributions | <!-- req:code-quality-0008 -->
+| `plugins/explorer/components/FileTree.tsx` | 1088 | Tree rows / drag-drop / context actions | <!-- req:code-quality-0009 -->
+| `plugins/terminal/components/TerminalPanel.tsx` | 1028 | Session tabs / xterm wiring / contributions | <!-- req:code-quality-0010 -->
+|  | 949 | Node/edge components, inspector | <!-- req:code-quality-0011 -->
+| `plugins/browser/components/BrowserPanel.tsx` | 919 | Tab strip / nav contributions / find bar | <!-- req:code-quality-0012 -->
+| `plugins/git/components/GitPanel/part-02.tsx` | 890 | Change list / diff / commit form | <!-- req:code-quality-0013 -->
+| `plugins/git/components/SourceControl.tsx` | 853 | Shared with Git panel; extract row + actions | <!-- req:code-quality-0014 -->
+| `plugins/document/components/document/DocumentBackstageBar.tsx` | 846 | Backstage sections per component | <!-- req:code-quality-0015 -->
+| `packages/client/src/components/video/VideoConvertSection/part-02.tsx` | 834 | Convert options per component | <!-- req:code-quality-0016 -->
+| `plugins/slide/components/slide/SlideParagraphSection.tsx` | 834 | Paragraph controls per component | <!-- req:code-quality-0017 -->
 
 Locale data (`packages/client/src/i18n/*/part-*.ts`, ~840 lines each) is data, not <!-- req:code-quality-0005 -->
 logic; split per namespace when touched. Split oversized files when

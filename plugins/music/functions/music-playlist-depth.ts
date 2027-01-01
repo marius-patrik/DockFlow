@@ -1,5 +1,5 @@
 /**
- * Music slice 37: playlist depth (.agents/plans/music-playlist-depth.md).
+ * Music slice 37: playlist depth (.agents/requirements/music-playlist-depth.md).
  * Pure logic: playlist details model (description, cover, folders,
  * pin, visibility, trash, collaborators, version history, activity),
  * playlist page stats + collage, enhance suggestions, playlist radio,

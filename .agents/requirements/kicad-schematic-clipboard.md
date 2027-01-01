@@ -69,3 +69,22 @@ one named history step ("Drag selection") lands on release.
 ## Verification <!-- req:kicad-schematic-clipboard-0011 -->
 
 Unit tests `.dev/tests/unit/kicad-schematic-clipboard.test.ts`; smoke checks in `.dev/scripts/kicad-smoke.ts`. <!-- req:kicad-schematic-clipboard-0012 -->
+
+## Preserved contract detail (former plan: kicad-schematic-clipboard.md; disposition: preserved) <!-- req:kicad-schematic-clipboard-0013 -->
+
+Contract detail from the former plan that the rows above do not carry <!-- req:kicad-schematic-clipboard-0014 -->
+verbatim, preserved here so deleting the plans directory loses no
+contract content. The rows above are the current state; this section
+is the preserved detail behind them.
+
+Contract for parity §2 "Canvas and navigation" remainder (435 checked / <!-- req:kicad-schematic-clipboard-0015 -->
+96 open on slice 42, which built the schematic canvas): the three
+unchecked editing items — copy/paste within sheet, across sheets and
+across projects; paste special (keep annotation / re-annotate pasted
+symbols); move/drag keeping wire connections (rotate/mirror already
+live, slice 26). Existing partials: `copySelection` duplicates in-place
+with a `keepAnnotation` option (slice 26), symbol drag moves the symbol
+only and breaks its wires. No new dependencies, no profile special
+cases; engine pure, panel renders, procedures auto-MCP. Stacked on
+slice 42 tip (`agent/pcb-parity-slice42`, unmerged) so slices 37–43
+land whole.
