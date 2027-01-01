@@ -88,7 +88,7 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
 export function GlobalToolbar({
   region,
 }: {
-  region: 'titlebar' | 'toolbar' | 'statusbar' | 'sidebar';
+  region: string;
 }) {
   const actionsLocation = resolveEditorActionsLocation(
     useSetting('workbench.editor.editorActionsLocation'),
@@ -106,7 +106,7 @@ function ToolbarRow({
   helpPanelId,
 }: {
   contributions: MergedContributions;
-  region: 'titlebar' | 'toolbar' | 'statusbar' | 'sidebar' | 'panel';
+  region: string;
   extraActions?: ToolbarAction[];
   /** Panel the contextual-help `?` explains, when it has a topic. */
   helpPanelId?: string | null;
