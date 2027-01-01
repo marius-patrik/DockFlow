@@ -232,6 +232,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: spacer
               id: spacer@titlebar
               size:
@@ -241,6 +242,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: command-centre
               id: command-centre@titlebar
               size:
@@ -250,6 +252,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: spacer
               id: spacer@titlebar-1
               size:
@@ -259,6 +262,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: toolbar-actions
               id: toolbar-actions@titlebar
               size:
@@ -268,6 +272,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: secondary-panel-toggle
               id: secondary-panel-toggle@titlebar
               size:
@@ -277,6 +282,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: secondary-sidebar-toggle
               id: secondary-sidebar-toggle@titlebar
               size:
@@ -286,6 +292,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
             - element: layout-controls
               id: layout-controls@titlebar
               size:
@@ -295,6 +302,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: titlebar
         - split: horizontal
           id: main-split
           panes:
@@ -318,6 +326,7 @@ root:
                     style: {}
                     extra:
                       align: auto
+                      region: sidebar
               size:
                 basis: 300px
               collapsible: true
@@ -350,6 +359,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: statusbar
             - element: problems-status
               id: problems-status@statusbar
               size:
@@ -359,6 +369,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: statusbar
             - element: sync-status
               id: sync-status@statusbar
               size:
@@ -368,6 +379,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: statusbar
             - element: spacer
               id: spacer@statusbar
               size:
@@ -377,6 +389,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: statusbar
             - element: app-version
               id: app-version@statusbar
               size:
@@ -386,6 +399,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: statusbar
             - element: panel-status
               id: panel-status@statusbar
               size:
@@ -395,6 +409,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: statusbar
             - element: notifications-status
               id: notifications-status@statusbar
               size:
@@ -404,6 +419,7 @@ root:
               style: {}
               extra:
                 align: auto
+                region: statusbar
     - container: overlay
       id: overlay-layer
       children:

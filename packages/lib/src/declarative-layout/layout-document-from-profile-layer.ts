@@ -1,4 +1,5 @@
 import {
+  type BuiltinShellRegionId,
   defaultShellLayout,
   parseShellLayout,
   SHELL_REGION_VISIBILITY_KEYS,
@@ -84,8 +85,9 @@ export function layoutDocumentFromProfileLayer(layer: ProfileLayoutLayer): Layou
   }
 
   const visibility: Partial<Record<ShellRegionId, boolean>> = {};
-  for (const region of Object.keys(SHELL_REGION_VISIBILITY_KEYS) as ShellRegionId[]) {
-    const choice = booleanSeed(settings, SHELL_REGION_VISIBILITY_KEYS[region]);
+  for (const region of Object.keys(SHELL_REGION_VISIBILITY_KEYS) as BuiltinShellRegionId[]) {
+    const key = SHELL_REGION_VISIBILITY_KEYS[region];
+    const choice = key ? booleanSeed(settings, key) : undefined;
     if (choice !== undefined) visibility[region] = choice;
   }
   const shell = withShellRegionVisibility(

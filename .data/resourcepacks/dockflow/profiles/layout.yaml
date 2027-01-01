@@ -164,6 +164,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: titlebar
                       - element: repo-selector
                         id: repo-selector@titlebar
                         size:
@@ -173,6 +174,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: titlebar
                       - element: separator
                         id: separator@titlebar
                         size:
@@ -182,6 +184,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: titlebar
                       - element: omnibar
                         id: omnibar@titlebar
                         size:
@@ -191,6 +194,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: titlebar
                       - element: app-version
                         id: app-version@titlebar
                         size:
@@ -200,6 +204,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: titlebar
                       - element: layout-controls
                         id: layout-controls@titlebar
                         size:
@@ -209,6 +214,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: titlebar
                   - container: row
                     id: toolbar
                     children:
@@ -221,6 +227,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: toolbar
                   - split: vertical
                     id: window-split
                     panes:
@@ -243,6 +250,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: statusbar
                       - element: setup-status
                         id: setup-status@statusbar
                         size:
@@ -252,6 +260,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: statusbar
                       - element: sync-status
                         id: sync-status@statusbar
                         size:
@@ -261,6 +270,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: statusbar
                       - element: clipboard-button
                         id: clipboard-button@statusbar
                         size:
@@ -270,6 +280,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: statusbar
                       - element: secondary-panel-toggle
                         id: secondary-panel-toggle@statusbar
                         size:
@@ -279,6 +290,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: statusbar
                       - element: secondary-sidebar-toggle
                         id: secondary-sidebar-toggle@statusbar
                         size:
@@ -288,6 +300,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: statusbar
                       - element: sidebar-toggle
                         id: sidebar-toggle@statusbar
                         size:
@@ -297,6 +310,7 @@ root:
                         style: {}
                         extra:
                           align: auto
+                          region: statusbar
             - node:
                 container: column
                 id: sidebar
@@ -310,6 +324,7 @@ root:
                     style: {}
                     extra:
                       align: auto
+                      region: sidebar
                   - element: file-tree
                     id: file-tree@sidebar
                     size:
@@ -319,6 +334,7 @@ root:
                     style: {}
                     extra:
                       align: auto
+                      region: sidebar
                   - element: account-menu
                     id: account-menu@sidebar
                     size:
@@ -328,6 +344,7 @@ root:
                     style: {}
                     extra:
                       align: auto
+                      region: sidebar
               size:
                 basis: 256px
               collapsible: true
