@@ -12,6 +12,19 @@ name: Up to date
     # retargeted, which fires `edited`); drafts skip below.
     branches: [dev, main]
     types: [opened, synchronize, reopened, ready_for_review, edited]
+  # Dispatched by the screenshots workflow after it commits the
+  # canonical screenshots to a PR branch (workflow-token pushes
+  # trigger no pull_request run for the new head).
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Base branch to compare against
+        required: false
+        default: dev
+      head_sha:
+        description: Head SHA to check (default: dispatched ref tip)
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -30,8 +43,8 @@ jobs:
       - name: Head contains base tip
         env:
           GH_TOKEN: ${{ github.token }}
-          BASE: ${{ github.event.pull_request.base.ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE: ${{ github.event.pull_request.base.ref || inputs.base }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.head_sha || github.sha }}
         run: |
           status=$(gh api "repos/${{ github.repository }}/compare/$BASE...$HEAD_SHA" --jq .status)
           echo "compare $BASE...$HEAD_SHA: $status"
