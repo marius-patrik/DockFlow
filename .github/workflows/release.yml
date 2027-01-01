@@ -334,6 +334,13 @@ jobs:
             # any residual reference from failing deployment
             # (runs 53176754184, 53182812296 blocked dev publish).
             export LINUXDEPLOY_EXCLUDED_LIBRARIES="libpython3.6m.so.1.0;libperl.so.5.26;libtcl8.6.so"
+            # Server-bundle sidecars are self-contained; ldd exits 1
+            # on the static Bun binary and aborts linuxdeploy's gtk
+            # plugin (run 53191437331). Shim ldd for those paths.
+            shim_dir="$(mktemp -d)"
+            cp .dev/scripts/linuxdeploy-ldd-shim.sh "$shim_dir/ldd"
+            chmod +x "$shim_dir/ldd"
+            export PATH="$shim_dir:$PATH"
             verbose_args=(--verbose)
           fi
           bun run tauri build --target ${{ matrix.target }} \
