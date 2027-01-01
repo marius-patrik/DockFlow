@@ -234,7 +234,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
     {
       area: 'client',
-      count: 8,
+      count: 10,
     },
     {
       area: 'diagram',
