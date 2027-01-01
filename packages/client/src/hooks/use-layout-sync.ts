@@ -11,6 +11,7 @@ import { advanceSaveVersion } from '@/lib/save-queue/advance-save-version';
 import { canonicalJson } from '@/lib/save-queue/canonical-json';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import { isStrictlyNewerTimestamp } from '@/lib/save-queue/is-strictly-newer-timestamp';
+import { sessionUserId } from '@/lib/session-user-id';
 import { saveLayoutWithConflictChoice } from '@/lib/sync-conflict/save-layout-with-conflict-choice';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
@@ -24,7 +25,7 @@ export function useLayoutSync() {
   const trpc = useTRPC();
   const client = useTRPCClient();
   const { data: session } = useSession();
-  const userId = session?.user.id ?? null;
+  const userId = sessionUserId(session);
   const appliedFor = useRef<string | null>(null);
   // Layout writes sequence through one revisioned queue; the debounce
   // only decides when to enqueue (.agents/requirements/async-ownership.md).
