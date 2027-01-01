@@ -49,6 +49,22 @@ describe('ci autoscaler dynamic capacity', () => {
     expect(budget('7, 0, 1, 0.9, 1, 12, 0.35, 2, 1')).toBe(0);
     // Idle runners cover queue.
     expect(budget('2, 2, 0, 20, 1, 4, 0.35, 2, 1.5')).toBe(0);
+    // Mac same as desktop (2027-01-01): macOS load1 19-62 at 68%
+    // CPU idle blocked every spawn; load signal is Linux-only, so
+    // 8cpu-2 reserve, avail 10.18, reserveRam 2, measured 0.91
+    // gives RAM slots 8, queue 7 spawns 7.
+    expect(evaluate("mod.load_signal('darwin')")).toBeNull();
+    expect(evaluate("mod.load_signal('win32')")).toBeNull();
+    expect(budget('7, 0, 0, 10.18, None, 8, 0.91, 2, 2')).toBe(7);
+    // macOS avail from vm_stat: (100000+500000+10000+40000) pages
+    // at 16384 B = 9.92 GiB; canonical mem_gb read /proc only, so
+    // Mac avail was None and RAM reserve never enforced.
+    const vmStat =
+      "'Mach Virtual Memory Statistics: (page size of 16384 bytes)\\n" +
+      "Pages free: 100000.\\nPages inactive: 500000.\\n" +
+      "Pages speculative: 10000.\\nPages purgeable: 40000.\\n" +
+      "Pages active: 300000.'";
+    expect(evaluate(`round(mod.parse_vm_stat_gb(${vmStat}), 2)`)).toBe(9.92);
   });
 
   test('reap kills only a runner proven idle, never unknown state', () => {

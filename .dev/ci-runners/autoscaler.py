@@ -198,6 +198,25 @@ def _load_measured():
 MEASURED_RAM_GB = _load_measured() or _host_cfg.get("measuredRunnerRamGbSeed")
 
 
+def parse_vm_stat_gb(out):
+    """Available GiB from macOS vm_stat output (pure; unit-tested)."""
+    page = 16384
+    pages = {}
+    for line in out.splitlines():
+        if "page size of" in line:
+            page = int(line.split("page size of")[1].split()[0])
+        elif ":" in line:
+            key, _, rest = line.partition(":")
+            try:
+                pages[key.strip()] = int(rest.strip().rstrip("."))
+            except ValueError:
+                pass
+    avail_pages = sum(pages.get(k, 0) for k in (
+        "Pages free", "Pages inactive", "Pages speculative",
+        "Pages purgeable"))
+    return avail_pages * page / 1024**3
+
+
 def mem_gb():
     """(total, available) GiB, or (None, None) when unmeasurable."""
     if WINDOWS:
@@ -225,6 +244,20 @@ def mem_gb():
         except Exception:
             pass
         return None, None
+    if sys.platform == "darwin":
+        # Deployed Mac autoscaler measured avail locally while
+        # canonical read /proc only, so avail was None and the RAM
+        # reserve never enforced on Mac (2027-01-01). vm_stat
+        # free+inactive+speculative+purgeable is the available pool.
+        try:
+            total = int(subprocess.run(
+                ["sysctl", "-n", "hw.memsize"], capture_output=True,
+                text=True, timeout=10).stdout) / 1024**3
+            out = subprocess.run(["vm_stat"], capture_output=True,
+                                 text=True, timeout=10).stdout
+            return total, parse_vm_stat_gb(out)
+        except Exception:
+            return None, None
     try:
         fields = {}
         with open("/proc/meminfo") as fh:
@@ -235,6 +268,27 @@ def mem_gb():
         return fields["MemTotal"] / kib_per_gib, fields["MemAvailable"] / kib_per_gib
     except Exception:
         return None, None
+
+
+def load_signal(platform=None):
+    """Load1 only where it measures CPU saturation (pure-ish; tested).
+
+    Linux VM: load1 tracks runnable agents, gate on it. macOS:
+    load average counts system-daemon threads (mds/contextstored/
+    opendirectoryd) and sat at 19-62 on the 8-cpu Mac at 68% CPU
+    idle with 10 GiB available (2027-01-01), so the gate blocked
+    every spawn while the desktop (no load signal on Windows)
+    scaled dynamically. Mac therefore uses the same formula as
+    desktop: slots = 3*(cpu-reserveCpu)-running, RAM above
+    reserve at measured runner RSS, below-normal priority.
+    """
+    platform = sys.platform if platform is None else platform
+    if not platform.startswith("linux"):
+        return None
+    try:
+        return os.getloadavg()[0]
+    except (AttributeError, OSError):
+        return None
 
 
 def spawn_budget(queued, idle, running, avail_gb, load1, cpu_count,
@@ -513,10 +567,7 @@ def main():
                 time.sleep(max(POLL, 120))
                 continue
             _, avail_gb = mem_gb()
-            try:
-                load1 = os.getloadavg()[0]
-            except (AttributeError, OSError):
-                load1 = None
+            load1 = load_signal()
             running = max(len(children), host_running(all_runners))
             measured = measure_runner_ram()
             want = spawn_budget(q, idle_runners(all_runners), running,
