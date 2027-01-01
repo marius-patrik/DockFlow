@@ -7,6 +7,8 @@ export interface GraphRow {
   hash: string;
   /** Lane index this commit's dot sits in. */
   lane: number;
+  /** A lane was already waiting for this commit, so a line enters the dot from above. */
+  hasIncoming: boolean;
   /** Lanes passing through this row (for vertical lines). */
   throughLanes: number[];
   /** Lane the first parent continues in (same as lane normally). */
@@ -41,6 +43,7 @@ export function commitGraphLanes(commits: readonly GraphCommit[]): GraphRow[] {
     return lanes.length - 1;
   };
   for (const commit of commits) {
+    const hasIncoming = lanes.includes(commit.hash);
     const lane = claimLane(commit.hash);
     const throughLanes = lanes
       .map((waiting, index) => (waiting !== null && index !== lane ? index : -1))
@@ -66,7 +69,15 @@ export function commitGraphLanes(commits: readonly GraphCommit[]): GraphRow[] {
       ...mergeLanes.map((index) => index + 1),
       parentLane === null ? 0 : parentLane + 1,
     );
-    rows.push({ hash: commit.hash, lane, throughLanes, parentLane, mergeLanes, laneCount });
+    rows.push({
+      hash: commit.hash,
+      lane,
+      hasIncoming,
+      throughLanes,
+      parentLane,
+      mergeLanes,
+      laneCount,
+    });
   }
   return rows;
 }
