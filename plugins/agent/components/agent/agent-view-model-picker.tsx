@@ -32,9 +32,20 @@ export function ModelPicker({
       ? `Model gateway up · ${gateway.models.length} model${gateway.models.length === 1 ? '' : 's'} available`
       : t('gatewayDown')
     : null;
+  // Base UI renders the trigger label from `items`; without it the
+  // sentinel values leak into the trigger ("__default" in frame).
+  const items: Record<string, string> = {
+    __default: 'Server default',
+    ...Object.fromEntries(models.map((entry) => [entry, entry])),
+    __custom: t('customModel'),
+  };
   return (
-    <div className="flex min-w-0 items-center gap-1.5">
+    // shrink-0: the picker must keep its content width in the
+    // composer toolbar; a shrinkable root let the following mic
+    // button overlap the trigger label in frame.
+    <div className="flex shrink-0 items-center gap-1.5">
       <Select
+        items={items}
         value={selectValue}
         onValueChange={(value) => {
           if (value === '__custom') {
