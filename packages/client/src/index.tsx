@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { RootErrorBoundary } from './components/root-error-boundary';
 import { i18nReady } from './i18n';
 import { installPixelSnapVars } from './lib/pixel-snap/install-pixel-snap-vars';
 import { generatedClientPlugins } from './lib/plugins.generated.client';
@@ -13,6 +14,11 @@ import './scrollbars.css';
 import './text-flow.css';
 import './ux-foundations.css';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { initializePersistedRemoteEndpoint } from '@dockflow/plugin-remote/functions/remote-servers/initialize-persisted-remote-endpoint';
+
+// Pair endpoints with the persisted server before any plugin,
+// auth or tRPC call can hit the native shell's dead same-origin.
+initializePersistedRemoteEndpoint();
 
 // Hairlines snap to the physical pixel grid at fractional scaling
 // (125%/150%) before first paint, and re-snap on display change.
@@ -46,7 +52,9 @@ void i18nReady
   .then(() => {
     createRoot(rootElement).render(
       <StrictMode>
-        <App />
+        <RootErrorBoundary>
+          <App />
+        </RootErrorBoundary>
       </StrictMode>,
     );
   });
