@@ -1,30 +1,29 @@
-# Keep PR branches rebased onto their base + formatted, bot-pushed
-# ( auto-rebase dev branches if no conflicts,
-# via bot push, formatting also bot push).
+# Rebase ONE PR branch onto its base + formatted, bot-pushed,
+# on manual dispatch only.
 # Contract: .agents/requirements/ci-up-to-date-branches.md
-# Automatic on push to dev/main: every open non-draft same-repo PR
-# targeting the pushed base whose head is behind is rebased onto the
-# base tip when conflict-free (conflicts abort, label needs-rebase).
-# Bot pushes use GITHUB_TOKEN, which does not retrigger workflows;
-# the updated head is proved when the PR is marked ready / edited.
-# workflow_dispatch does the same for one PR on demand. No
-# issue_comment trigger: it fired a skipped run on every comment.
+#
+# No push trigger (root fix 2027-01-01): the old sweep rebased
+# every open PR on every dev/main push. Bot pushes use
+# GITHUB_TOKEN, which does not retrigger workflows, so each
+# sweep reset every PR head to a commit whose exact-head CI
+# never ran (runs held action_required) — landing could never
+# serialize, because the PR about to land was never green on
+# its exact head. Landing now serializes instead: dispatch
+# this for the single PR about to land, its exact-head CI
+# runs, it merges, then the next PR is updated. Other PRs
+# keep their heads (and their CI) untouched until their turn.
+# No issue_comment trigger: it fired a skipped run on every
+# comment. The script keeps its --base mode for local/manual
+# use; this workflow deliberately exposes single-PR only.
 name: Update PR branches
 
 "on":
-  push:
-    branches: [dev, main]
   workflow_dispatch:
     inputs:
-      base:
-        description: Base branch whose PRs to update
-        type: choice
-        options: [dev, main, all]
-        default: dev
       pr:
-        description: Single PR number (overrides base)
+        description: Single PR number to rebase onto its base
         type: string
-        default: ""
+        required: true
 
 permissions:
   contents: write
@@ -32,16 +31,14 @@ permissions:
   issues: write
 
 concurrency:
-  group: update-branches-${{ github.event_name }}-${{ github.ref }}
-  # Never cancel a running sweep: dev pushes land minutes apart and a
-  # cancelled sweep rebases nothing. GitHub keeps only the newest
-  # pending run per group, and the script fetches the base tip per PR,
-  # so the queued sweep rebases onto the newest tip anyway.
+  # One update per PR at a time; different PRs never queue
+  # behind each other (there is no sweep to serialize).
+  group: update-branches-pr-${{ inputs.pr }}
   cancel-in-progress: false
 
 jobs:
   auto-update:
-    name: Auto-rebase PR branches
+    name: Auto-rebase PR branch
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -50,22 +47,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
+      # Shared cached provisioning (node_modules cache hit skips
+      # install entirely); an uncached bun install here paid full
+      # dependency cost on every branch update (wave two, #1950).
+      - name: Bun + dependencies
+        uses: ./.github/actions/bun-deps
         with:
           bun-version: 1.4.4
 
-      - name: Install Biome
-        run: bun install --frozen-lockfile
-
-      - name: Rebase PR branches and bot-push formatting
+      - name: Rebase the PR branch and bot-push formatting
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BASE: ${{ inputs.base || github.ref_name }}
+          GITHUB_TOKEN: ${{ github.token }}
           PR: ${{ inputs.pr }}
-        run: |
-          if [ -n "$PR" ]; then
-            bun .dev/scripts/update-pr-branches.ts --pr "$PR"
-          else
-            bun .dev/scripts/update-pr-branches.ts --base "$BASE"
-          fi
+        run: bun .dev/scripts/update-pr-branches.ts --pr "$PR"

@@ -406,7 +406,11 @@ one flipped box.
   returns `{ number, url, branch, from, to }`. Lockfiles are not
   regenerated; the PR body states CI/install will refresh them.
   Transitive dependencies whose manifest entry is absent refuse
-  plainly.
+  plainly, as do non-registry pins that a version bump would silently
+  re-source (workspace:/file:/git/path/direct-reference/hash-pinned
+  entries, Cargo workspace-inherited versions, go.mod replace
+  directives); name matching is exact per ecosystem (PEP 503 for pip,
+  dependency tables only for Cargo), never a prefix sibling.
 - [x] GitHub sign-in is OAuth only (see <!-- req:github-0230 -->
   [auth.md](auth.md); Patrik, 2026-12-31, issue #1839): own OAuth
   public client_id, OAuth device flow over plain HTTPS; `gh` CLI

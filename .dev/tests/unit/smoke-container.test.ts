@@ -20,7 +20,7 @@ describe('buildSmokeContainerCommands', () => {
       '--cache-from',
       'type=gha,scope=dockflow-smoke',
       '--cache-to',
-      'type=gha,scope=dockflow-smoke,mode=max',
+      'type=gha,scope=dockflow-smoke,mode=min',
       '--tag',
       'dockflow-smoke:test',
       '.',

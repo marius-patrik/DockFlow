@@ -401,7 +401,9 @@ if (inSection('headless') && noHeadless) {
     // CI shards the headless section across parallel jobs
     // (DOCKFLOW_HEADLESS_PART); unset/all runs every part locally.
     const headlessPart = process.env.DOCKFLOW_HEADLESS_PART ?? 'all';
-    const inPart = (...parts: string[]) => headlessPart === 'all' || parts.includes(headlessPart);
+    const headlessParts = headlessPart.split(',');
+    const inPart = (...parts: string[]) =>
+      headlessPart === 'all' || parts.some((part) => headlessParts.includes(part));
     const shot = path.join(tmpdir(), 'dockflow-verify.png');
     const okShot =
       inPart('shell') &&

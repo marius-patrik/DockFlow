@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { serveWebClient } from '../../../packages/server/src/serve-web-client';
@@ -10,7 +17,11 @@ import {
 } from '../../scripts/apple-signing';
 import { assertArchiveComplete } from '../../scripts/assert-archive-complete';
 import { buildReleaseNotes } from '../../scripts/build-release-notes';
-import { clientAssetName, planClientAssets } from '../../scripts/collect-client-assets';
+import {
+  clientAssetName,
+  listBundleFiles,
+  planClientAssets,
+} from '../../scripts/collect-client-assets';
 import { collectSidecarClosure } from '../../scripts/collect-sidecar-closure';
 import { formatBytes } from '../../scripts/format-bytes';
 import { formatChecksumLine } from '../../scripts/format-checksum-line';
@@ -21,6 +32,7 @@ import {
   SIDECAR_PACKAGES,
 } from '../../scripts/package-server';
 import { parseReleaseTag } from '../../scripts/parse-release-tag';
+import { pruneForeignPrebuilds } from '../../scripts/prune-foreign-prebuilds';
 import {
   expectedReleaseAssets,
   githubMatrix,
@@ -213,6 +225,74 @@ describe('client asset names', () => {
         '0.1.8328',
       ),
     ).toThrow(`both map to asset ${prefix}.msi`);
+  });
+
+  test('listing takes bundle outputs only, never linuxdeploy tooling or AppDir contents', () => {
+    // Run 53162065632 (issue #1953): the recursive walk found
+    // Tauri's downloaded linuxdeploy under appimage/tools/ and
+    // refused collection for colliding with the real AppImage.
+    const root = mkdtempSync(path.join(tmpdir(), 'dockflow-bundle-'));
+    const put = (relative: string) => {
+      mkdirSync(path.join(root, path.dirname(relative)), { recursive: true });
+      writeFileSync(path.join(root, relative), 'x');
+    };
+    put('appimage/Dockflow_0.1.8496_amd64.AppImage');
+    put('appimage/Dockflow_0.1.8496_amd64.AppImage.sig');
+    put('appimage/tools/linuxdeploy-07333c6-x86_64.AppImage');
+    put('appimage/tools/linuxdeploy-plugin-appimage-x86_64.AppImage');
+    put('appimage/Dockflow.AppDir/usr/lib/Dockflow/server-bundle/bun.exe');
+    put('deb/Dockflow_0.1.8496_amd64.deb');
+    put('rpm/Dockflow-0.1.8496-1.x86_64.rpm');
+    const prefix = 'dockflow-brainless-v0.1.8496-dev-linux-x64';
+    expect(
+      planClientAssets(listBundleFiles(root), prefix, '0.1.8496').map(
+        (planned) => planned.assetName,
+      ),
+    ).toEqual([`${prefix}.AppImage`, `${prefix}.AppImage.sig`, `${prefix}.deb`, `${prefix}.rpm`]);
+  });
+});
+
+describe('foreign prebuild pruning (issue #1953)', () => {
+  test('keeps only the host platform/arch prebuilds, removes the rest by name', () => {
+    // Run 53162065632: bare-url/prebuilds/android-ia32 in the
+    // integrated AppDir failed linuxdeploy (`libm.so` not found).
+    const root = mkdtempSync(path.join(tmpdir(), 'dockflow-staging-'));
+    const variants = [
+      'linux-x64',
+      'linux-x64-glibc',
+      'linux-arm64',
+      'android-ia32',
+      'android-arm64',
+      'darwin-arm64',
+      'win32-x64',
+    ];
+    for (const variant of variants) {
+      const dir = path.join(root, 'node_modules/bare-url/prebuilds', variant);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(path.join(dir, 'bare-url.bare'), 'x');
+    }
+    // A scoped package's nested prebuilds prune the same way, and
+    // non-prebuild trees are untouched.
+    mkdirSync(path.join(root, 'node_modules/@scope/pkg/prebuilds/darwin-x64'), {
+      recursive: true,
+    });
+    mkdirSync(path.join(root, 'node_modules/bare-url/lib'), { recursive: true });
+    const removed = pruneForeignPrebuilds(root, 'linux', 'x64');
+    expect(removed).toEqual([
+      path.join('node_modules/@scope/pkg/prebuilds/darwin-x64'),
+      path.join('node_modules/bare-url/prebuilds/android-arm64'),
+      path.join('node_modules/bare-url/prebuilds/android-ia32'),
+      path.join('node_modules/bare-url/prebuilds/darwin-arm64'),
+      path.join('node_modules/bare-url/prebuilds/linux-arm64'),
+      path.join('node_modules/bare-url/prebuilds/win32-x64'),
+    ]);
+    expect(
+      existsSync(path.join(root, 'node_modules/bare-url/prebuilds/linux-x64/bare-url.bare')),
+    ).toBe(true);
+    expect(existsSync(path.join(root, 'node_modules/bare-url/prebuilds/linux-x64-glibc'))).toBe(
+      true,
+    );
+    expect(existsSync(path.join(root, 'node_modules/bare-url/lib'))).toBe(true);
   });
 });
 

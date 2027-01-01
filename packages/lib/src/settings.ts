@@ -24,6 +24,7 @@ import { loadLanguagePacks } from './language-pack/language-pack-registry';
 import { applyHtmlDirection } from './layout-direction/apply-html-direction';
 import { migratePinnedPanels } from './migrate-pinned-panels';
 import { migrateSettingKeys } from './migrate-setting-keys';
+import type { SettingKey } from './settings-defaults';
 import {
   defaultValues,
   HIGHLIGHT_STYLES,
@@ -36,6 +37,7 @@ import {
   type TabStyle,
 } from './settings-values';
 
+export type { SettingKey } from './settings-defaults';
 export {
   defaultValues,
   loadLocalSettings,
@@ -158,7 +160,7 @@ export function subscribeSettings(listener: () => void): () => void {
  * previously a global version counter re-rendered every subscriber in the
  * shell on any settings write.
  */
-export function useSetting<T = unknown>(key: string): T {
+export function useSetting<T = unknown>(key: SettingKey): T {
   return useSyncExternalStore(
     subscribeSettings,
     () => currentValues[key] as T,

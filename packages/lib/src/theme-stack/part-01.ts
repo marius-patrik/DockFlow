@@ -14,7 +14,7 @@ import windowsManifestYaml from '../../../../.data/resourcepacks/windows/profile
 import windowsXpManifestYaml from '../../../../.data/resourcepacks/windows-xp/profiles/profile.yaml';
 import zedManifestYaml from '../../../../.data/resourcepacks/zed/profiles/profile.yaml';
 import { parseYaml } from '../parse-yaml';
-import { SETTING_DEFAULTS } from '../settings-defaults';
+import { SETTING_DEFAULTS, type SettingKey } from '../settings-defaults';
 
 export const chatgptManifest = parseYaml(chatgptManifestYaml);
 export const claudeManifest = parseYaml(claudeManifestYaml);
@@ -387,6 +387,6 @@ export async function ensureStackProfiles(state: ProfileState): Promise<boolean>
  */
 /** Video preference keys (settings.yaml "video" section) are theme-managed
  * so a profile's video.json layer can set them (parity §17). */
-export const VIDEO_MANAGED_KEYS: string[] = Object.keys(SETTING_DEFAULTS).filter((key) =>
-  key.startsWith('video.'),
-);
+export const VIDEO_MANAGED_KEYS: SettingKey[] = (
+  Object.keys(SETTING_DEFAULTS) as SettingKey[]
+).filter((key) => key.startsWith('video.'));

@@ -1,5 +1,5 @@
 import { parseYaml } from '@/lib/parse-yaml';
-import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
+import { SETTING_DEFAULTS, type SettingKey } from '@/lib/settings-defaults';
 import chatgptManifestYaml from '../../../../../.data/resourcepacks/chatgpt/profiles/profile.yaml';
 import claudeManifestYaml from '../../../../../.data/resourcepacks/claude/profiles/profile.yaml';
 import dockflowColorYaml from '../../../../../.data/resourcepacks/dockflow/profiles/color.yaml';
@@ -334,6 +334,6 @@ export const builtinLoadPromises = new Map<string, Promise<boolean>>();
 
 /** Video preference keys (settings.yaml "video" section) are theme-managed
  * so a profile's video.json layer can set them (parity §17). */
-export const VIDEO_MANAGED_KEYS: string[] = Object.keys(SETTING_DEFAULTS).filter((key) =>
-  key.startsWith('video.'),
-);
+export const VIDEO_MANAGED_KEYS: SettingKey[] = (
+  Object.keys(SETTING_DEFAULTS) as SettingKey[]
+).filter((key) => key.startsWith('video.'));

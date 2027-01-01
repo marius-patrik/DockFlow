@@ -33,7 +33,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: up-to-date-${{ github.ref }}
+  group: up-to-date-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -65,5 +65,5 @@ jobs:
           echo "compare $BASE...$HEAD_SHA: $status"
           case "$status" in
             ahead|identical) echo "Up to date with $BASE." ;;
-            *) echo "::error::Branch is behind $BASE ($status). Use the Update branch button or wait for the auto-rebase sweep."; exit 1 ;;
+            *) echo "::error::Branch is behind $BASE ($status). Use the Update branch button, or dispatch Update PR branches for this single PR when it is next to land."; exit 1 ;;
           esac

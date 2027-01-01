@@ -4,7 +4,7 @@ import type { SettingDanger } from './dangerous-setting/setting-danger';
 import { migratePinnedPanels } from './migrate-pinned-panels';
 import { migrateSettingKeys } from './migrate-setting-keys';
 import { SYNCED_SETTING_KEYS } from './profile-sync/synced-setting-keys';
-import { SETTING_DEFAULTS } from './settings-defaults';
+import { SETTING_DEFAULTS, type SettingKey } from './settings-defaults';
 import { migrateLegacyProfileSettings } from './theme-stack';
 
 /** Settings schema types, defaults/merge and localStorage
@@ -30,7 +30,7 @@ export interface SettingOption {
 }
 
 export interface SettingField {
-  key: string;
+  key: SettingKey;
   label: string;
   description?: string | undefined;
   type: SettingFieldType;

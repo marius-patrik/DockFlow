@@ -29,7 +29,7 @@ import type { Expectation, GeneratedCase } from './generate-types';
 
 export interface ExplorerSettingOption {
   value: string;
-  label?: string;
+  label?: string | undefined;
 }
 
 export interface ExplorerSettingField {
@@ -43,8 +43,8 @@ export interface ExplorerSettingField {
   min?: number | undefined;
   max?: number | undefined;
   step?: number | undefined;
-  placeholder?: string;
-  required?: boolean;
+  placeholder?: string | undefined;
+  required?: boolean | undefined;
 }
 
 export interface ExplorerSettingSection {

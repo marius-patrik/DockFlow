@@ -33,6 +33,7 @@ import path from 'node:path';
 import { assertArchiveComplete } from './assert-archive-complete';
 import { collectSidecarClosure } from './collect-sidecar-closure';
 import { missingArchivePaths } from './missing-archive-paths';
+import { pruneForeignPrebuilds } from './prune-foreign-prebuilds';
 
 /** Packages kept external to the server bundle; keep in sync with
  *  the --external flags in .github/workflows/release.yml. */
@@ -175,6 +176,15 @@ if (import.meta.main) {
     copyIfExists(closure.resolved[pkg] as string, path.join(staging, 'node_modules', pkg), missing);
   }
   console.log(`package-server: sidecars copied: ${closure.packages.join(', ')}`);
+  // Only this platform's native prebuilds ship (issue #1953):
+  // foreign ELF in the integrated AppDir breaks linuxdeploy, and
+  // every archive otherwise carries android/darwin/win32 binaries.
+  const pruned = pruneForeignPrebuilds(staging, process.platform, process.arch);
+  if (pruned.length > 0) {
+    console.log(
+      `package-server: pruned ${pruned.length} foreign prebuild dirs: ${pruned.join(', ')}`,
+    );
+  }
   const allMissing = [...missing, ...closure.missingRequired, ...missingArchivePaths(staging)];
   if (allMissing.length > 0) {
     rmSync(staging, { recursive: true, force: true });

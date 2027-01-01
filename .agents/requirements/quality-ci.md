@@ -154,10 +154,14 @@ serve PRs targeting `dev`/`main`.
   true` (Update branch button) and `allow_auto_merge: true`.
 - [x] Workflow `Up to date` (`.github/workflows/up-to-date.yml`, PRs <!-- req:quality-ci-0032 -->
   only, seconds): compare API ancestor check; failure message names
-  the fix (Update branch button / auto-rebase sweep).
-- [x] Easy updating (`.github/workflows/update-branches.yml`): on <!-- req:quality-ci-0033 -->
-  push to `dev`/`main`, every open non-draft same-repo PR targeting
-  that base whose head is behind is rebased onto the base tip by
+  the fix (Update branch button / single-PR Update PR branches dispatch).
+- [x] Easy updating (`.github/workflows/update-branches.yml`): <!-- req:quality-ci-0033 -->
+  manual dispatch for a single PR only — no push trigger, no mass
+  sweep (root fix 2027-01-01: rebasing every PR on every `dev` push
+  reset every head via `GITHUB_TOKEN` pushes that retrigger no
+  workflows, so exact-head CI never ran and landing could not
+  serialize). The dispatched PR, when behind its base, is rebased
+  onto the base tip by
   `github-actions[bot]` (`.dev/scripts/update-pr-branches.ts`,
   conflict-free only, pushed `--force-with-lease` guarded by the
   listed head SHA — never a merge commit). Biome formatting of the
@@ -167,18 +171,20 @@ serve PRs targeting `dev`/`main`.
   drafts are skipped. Conflicts abort clean, get the `needs-rebase`
   label + one comment, and the label clears on the next successful
   rebase.
-- [x] Manual dispatch takes a base (`dev`/`main`/`all`) or a single <!-- req:quality-ci-0034 -->
-  PR number. Sweeps never cancel mid-run; GitHub keeps only the
-  newest pending sweep per base and it fetches the base tip per PR,
-  so it rebases onto the newest tip.
+- [x] Manual dispatch takes a single PR number (required); landing <!-- req:quality-ci-0034 -->
+  serializes — update the PR about to land, its exact-head CI runs,
+  it merges, then the next PR is updated. One update per PR at a
+  time (per-PR concurrency group, never cancelled mid-run); the
+  script's `--base` mode is available locally/manually;
+  the workflow does not expose it.
 - [x] Promotion PR (`dev` to `main`) is never auto-updated by merging <!-- req:quality-ci-0035 -->
   `main` into `dev` directly (dev is PR-only for that direction):
   the workflow skips head=`dev` and the back-merge goes through its
   own PR (`main` to `dev`).
-- Costs/caveats: every `dev`/`main` push rebases all behind open PR <!-- req:quality-ci-0036 -->
-  heads targeting that base; bot pushes use `GITHUB_TOKEN`, which
-  does not retrigger workflows, so the sweep costs one workflow run
-  per base push; drafts and `no-auto-update` are the per-PR
+- Costs/caveats: only the dispatched PR's head moves; bot pushes <!-- req:quality-ci-0036 -->
+  use `GITHUB_TOKEN`, which does not retrigger workflows, so the
+  updated head is proved when the PR is marked ready / edited or
+  CI is dispatched on it; drafts and `no-auto-update` are the per-PR
   opt-outs; there is no issue_comment trigger (it fired a skipped
   run on every comment); stacked PRs whose base is another PR head
   are not targeted (only `dev`/`main` bases), and the lease guard

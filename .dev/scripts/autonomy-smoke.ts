@@ -250,7 +250,10 @@ check(
 );
 check(
   'boundaries: server node + db imports pass',
-  checkFile('packages/server/src/x.ts', "\nimport { user } from '@/db/schema';").length === 0,
+  checkFile(
+    'packages/server/src/x.ts',
+    "import { readFileSync } from 'node:fs';\nimport { user } from './db/schema';",
+  ).length === 0,
 );
 check(
   'boundaries: shared lib node import fails',
