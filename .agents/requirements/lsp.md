@@ -1,6 +1,6 @@
 ---
 title: LSP requirements
-status: implemented (slices 0-5), remainder excluded for step 3
+status: implemented, remainder excluded for step 3
 updated: 2026-12-30
 # req:lsp-0001
 ---
@@ -21,26 +21,26 @@ approved by the maintainer).
 
 ## Status <!-- req:lsp-0004 -->
 
-Slices 0–5 shipped 2026-12-27 per the source plan: host/session/ <!-- req:lsp-0005 -->
+Implemented: host/session/ <!-- req:lsp-0005 -->
 document registry, push+pull diagnostics, TypeScript `tsc --lsp`,
 editor client + definition opener, agent `lsp.*` read tools,
-`.dev/scripts/lsp-smoke.ts` (slice 0+1); agent rename/prepareRename/
+`.dev/scripts/lsp-smoke.ts`; agent rename/prepareRename/
 codeActions/applyCodeAction/format, applyEdit broker for editor-open
 buffers (through Monaco, undoable) + documentChanges resource
-operations, Problems panel (slice 2); tier-1 registry breadth (16
+operations, Problems panel; tier-1 registry breadth (16
 servers) with priority selection, generic resolution
 workspace-local → managed → bundled → PATH, pinned managed npm
 installs via explicit `lsp.install` (hint recipes for native
-binaries), editor language map, push-diagnostics wait (slice 3);
+binaries), editor language map, push-diagnostics wait;
 SSH spawn (probe + system OpenSSH stdio, project TypeScript ≥ 7 via
 node/bun or typescript-language-server on the host, standard install
 locations probed for non-login PATH), remote document read/write +
 applyEdit broker, watched-files mtime polling, host-switch session
 teardown, editor client reconnect per workspace root, live-verified
-against a configured Mac (initialize/diagnostics/hover) (slice 4);
+against a configured Mac (initialize/diagnostics/hover);
 Settings → Language Servers registry browser (search,
 state/source/version, diagnostics totals, stderr logs, explicit
-install, restart, `lsp.stop`) (slice 5). The remainder is excluded
+install, restart, `lsp.stop`). The remainder is excluded
 in the last section, not a current requirement.
 
 ## Purpose and principles <!-- req:lsp-0006 -->

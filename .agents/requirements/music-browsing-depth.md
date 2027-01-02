@@ -1,4 +1,4 @@
-# Music browsing depth (slice 36) <!-- req:music-browsing-depth-0001 -->
+# Music browsing depth <!-- req:music-browsing-depth-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-browsing-depth-0002 -->
 parity state and open clauses live in the owning checklist

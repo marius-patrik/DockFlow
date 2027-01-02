@@ -23,15 +23,25 @@
  *    (--scrollbar-width -> --scrollbar-hover-width), reflowing the
  *    scrolled content under the pointer. Width is now constant;
  *    hover feedback is the thumb colour instead.
+ *
+ * The gutter rule lives in `@layer base`, below Tailwind's utilities
+ * layer, so a surface that needs a different gutter can say so with a
+ * utility and win. Unlayered, this rule beat every layered utility:
+ * the diagram shape rail's `[scrollbar-gutter:stable_both-edges]`
+ * (issue #1744) never applied, the rail reserved a right-only gutter,
+ * and its items sat half a scrollbar left of centre (measured on the
+ * PR #1758 diagram screenshot: glyph centre x=27, rail centre x=33).
  */
-.overflow-auto,
-.overflow-y-auto,
-.overflow-x-auto,
-.overflow-scroll,
-.overflow-y-scroll,
-.overflow-x-scroll,
-.xterm .xterm-viewport {
-  scrollbar-gutter: stable;
+@layer base {
+  .overflow-auto,
+  .overflow-y-auto,
+  .overflow-x-auto,
+  .overflow-scroll,
+  .overflow-y-scroll,
+  .overflow-x-scroll,
+  .xterm .xterm-viewport {
+    scrollbar-gutter: stable;
+  }
 }
 
 *::-webkit-scrollbar:hover {

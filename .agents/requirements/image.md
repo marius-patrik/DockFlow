@@ -8,11 +8,9 @@ updated: 2026-12-30
 # Image <!-- req:image-0002 -->
 
 Status: partial (PRD §5.14). The Photoshop-parity raster editor is <!-- req:image-0003 -->
-live; checklist annotations in [photoshop.md](photoshop.md) record
-slices through 38, beyond the master plan's slice-24 status.
-Counted boxes at the last contract extraction:
-compound boxes that flip only as every clause verifies, so slice
-landing and box counts stay distinct. Open gaps include third-party
+live. The parity checklist is [photoshop.md](photoshop.md);
+counts derive from `bun .dev/scripts/parity-count.ts`, and compound
+boxes flip only as every clause verifies. Open gaps include third-party
 CMYK/gray/LUT profile conversion (authored profiles convert; unknown
 profiles refuse by name), HEIC/PSB/EPS export depth and HEIC/JXL gain-map
 authoring, Adobe-binary preset

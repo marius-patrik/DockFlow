@@ -75,5 +75,5 @@ merge, number format + preview). EN/CS/SK `sheet.format.*`.
 Unit tests `.dev/tests/unit/sheet-format.test.ts` (font/colour/border <!-- req:sheet-format-0017 -->
 presets + diagonals, alignment/indent/orientation, merge modes,
 number presets + preview matrix, decimals, clear formats, style-id
-resolution, whole-column range); `.dev/scripts/sheet-smoke.ts` slice-11
+resolution, whole-column range); `.dev/scripts/sheet-smoke.ts`
 checks incl. xlsx style round-trip; i18n parity.

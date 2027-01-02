@@ -1,4 +1,4 @@
-# Image filter-by-filter verification (§35, slice 20) <!-- req:image-filter-verification-0001 -->
+# Image filter-by-filter verification (§35) <!-- req:image-filter-verification-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [photoshop.md](photoshop.md) §35. Every named filter exists as a real server pixel engine, runs destructively and as a smart filter, and is verified against a deterministic reference image. <!-- req:image-filter-verification-0002 -->
 
@@ -15,7 +15,7 @@ Status: implemented. This file is the module contract code links to; parity stat
   kernel as relevant).
 - `searchFilters(query)`, `filterCatalogueSummary()` for panel + MCP. <!-- req:image-filter-verification-0007 -->
 
-The 47 classic filters from slice 4 keep their ids/engine <!-- req:image-filter-verification-0008 -->
+The 47 classic filters from keep their ids/engine <!-- req:image-filter-verification-0008 -->
 (`packages/server/src/image-filters.ts`). The 68 gallery filters added this slice
 live in `packages/server/src/image-filter-gallery.ts`; `FilterId` is the union and
 `applyFilterRaw` delegates, so destructive apply, smart-filter stacks,

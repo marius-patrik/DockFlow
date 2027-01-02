@@ -1,4 +1,4 @@
-# Image Camera Raw panel-by-panel verification (§36, slice 21) <!-- req:image-raw-verification-0001 -->
+# Image Camera Raw panel-by-panel verification (§36) <!-- req:image-raw-verification-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [photoshop.md](photoshop.md) §36. Every Camera Raw panel exists as data with its controls mapped to develop settings, the panel features are real server pixel work, and each panel is verified against a deterministic reference photo. <!-- req:image-raw-verification-0002 -->
 
@@ -24,7 +24,7 @@ Status: implemented. This file is the module contract code links to; parity stat
   width, hue/saturation/luminance shifts weighted by hue distance.
 - **AI masks** (`RawMask.kind` += `subject | sky | background | people | <!-- req:image-raw-verification-0010 -->
   objects | depth-range`): subject/sky/background/people/objects reuse
-  the slice-8 segmentation engine; depth-range uses an estimated depth
+  the segmentation engine; depth-range uses an estimated depth
   field (vertical position + blurred luminance) with centre/band.
   Mask overlay/refine/intersect ride the existing add/subtract/intersect
   + feather/invert machinery. <!-- req:image-raw-verification-0011 -->
@@ -41,7 +41,7 @@ Status: implemented. This file is the module contract code links to; parity stat
   from horizontal/vertical becomes the rotation correction.
 - **AI denoise / raw enhance** (`detail.aiDenoise`, `detail.rawEnhance`): <!-- req:image-raw-verification-0017 -->
   stronger edge-aware noise reduction; enhance = detail sharpening pass.
-  Deterministic classical engines, same honest scope as slice 8.
+  Deterministic classical engines, same honest scope as .
 
 All new fields are zod-bounded in `rawSettingsInput` / `rawMaskInput`; <!-- req:image-raw-verification-0018 -->
 develop stays non-destructive (source PNG + settings + masks on layer).

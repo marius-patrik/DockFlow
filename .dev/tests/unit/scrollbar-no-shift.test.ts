@@ -36,6 +36,17 @@ describe('scrollbars never shift layout (UX §6, row 42)', () => {
     ]);
   });
 
+  test('the stable gutter is layered below utilities so a surface can override it (issue #1744)', () => {
+    // Unlayered author CSS beats Tailwind's layered utilities, so an
+    // unlayered `stable` here silently overrode the diagram rail's
+    // `[scrollbar-gutter:stable_both-edges]` utility and its items sat
+    // half a scrollbar left of centre. In `@layer base` the utility
+    // wins where a surface declares one, and `stable` still applies
+    // everywhere else.
+    const gutter = sheet.rules.filter((rule) => rule.declarations['scrollbar-gutter']);
+    expect(gutter.map((rule) => rule.context)).toEqual([['@layer base']]);
+  });
+
   test('hover does not widen the scrollbar', () => {
     expect(sheet.declaration('*::-webkit-scrollbar:hover', 'width')).toBe('var(--scrollbar-width)');
     expect(sheet.declaration('*::-webkit-scrollbar:hover', 'height')).toBe(

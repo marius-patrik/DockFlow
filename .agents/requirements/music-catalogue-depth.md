@@ -1,4 +1,4 @@
-# Music catalogue depth — Discogs, artist/album pages, wishlist (slice 35) <!-- req:music-catalogue-depth-0001 -->
+# Music catalogue depth — Discogs, artist/album pages, wishlist <!-- req:music-catalogue-depth-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-catalogue-depth-0002 -->
 parity state and open clauses live in the owning checklist

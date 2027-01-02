@@ -1,4 +1,4 @@
-# CAD surface depth (Fusion parity §5, slice 32) <!-- req:cad-surface-depth-0001 -->
+# CAD surface depth (Fusion parity §5) <!-- req:cad-surface-depth-0001 -->
 
 Preserved contract detail (former plan: cad-surface-depth.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:cad-surface-depth-0002 -->
 

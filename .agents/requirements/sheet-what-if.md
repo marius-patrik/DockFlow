@@ -16,7 +16,7 @@ through the sheet procedures (auto-MCP), the panel renders.
   (row + column inputs). Writes the Excel layout at a destination:
   input values along the top row / left column, result formula reference
   in the corner, `=TABLE(rowInput,columnInput)` formulas in the body with
-  computed values. Body cells are real TABLE formulas, so slice-19
+  computed values. Body cells are real TABLE formulas, so
   Automatic Except Data Tables detection applies.
 - **Scenario Manager**: scenarios persist on the workbook <!-- req:sheet-what-if-0006 -->
   (`workbook.scenarios`: id, name, sheetId, changing cells ref+value,

@@ -169,7 +169,7 @@ as the primary sidebar.
 ## Desktop tiling and floating windows — exact contract <!-- req:layout-0044 -->
 
 First-class tiling AND first-class floating — both peers, neither a <!-- req:layout-0045 -->
-fallback. Status: implemented slices 1–13 below (engine, workspaces,
+fallback. Status: implemented below (engine, workspaces
 rules, presets, display zones, focus policy, modal modes, stacking,
 exact partition), unit-tested; live-view acceptance is claimed only
 where named elsewhere.

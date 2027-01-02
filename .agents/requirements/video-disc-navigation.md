@@ -1,4 +1,4 @@
-# Video slice 22 — Disc Navigation Depth (§22 remainder) <!-- req:video-disc-navigation-0001 -->
+# Video — Disc Navigation Depth (§22 remainder) <!-- req:video-disc-navigation-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:video-disc-navigation-0002 -->
 
@@ -18,7 +18,7 @@ returns `null` or partial structures, never throws):
   `{ clipFile, inSec, outSec, startSec }` for a 1-based angle: a
   multi-angle PlayItem resolves to that angle's clip (clamped to the
   angles present), other PlayItems keep their clip. This is the
-  playlist playback order slice 6 lacked.
+  playlist playback order lacked.
 - `parseDvdVmgIfo(bytes)` — `VIDEO_TS.IFO`: region mask byte 0x23 → <!-- req:video-disc-navigation-0007 -->
   allowed regions (bit set = prohibited; `0x00` = region-free),
   title-set count, TT_SRPT titles (title type, angle count, chapter
@@ -61,7 +61,7 @@ returns `null` or partial structures, never throws):
   plan: the selected-angle cell sector ranges are assembled from the
   title VOB set in playback order into a temp VOB, then stream-copied
   to MKV — angle/branch selection is real, not a label. Titles
-  without navigation data keep the slice-6 whole-file extraction.
+  without navigation data keep the whole-file extraction.
   Output names include the angle when > 1 or the title is a playlist.
 - New procedure `discNavigation({ path })` (host-gated, auto-MCP): <!-- req:video-disc-navigation-0016 -->
   the full parsed navigation model (playlists with segments/marks,
@@ -94,4 +94,4 @@ chapters), extract the playlist and probe the output duration;
 build a DVD folder with generated VOB + IFO fixtures, inspect
 (region/chapters/angles), extract angle 2.
 
-Status: built slice 22 (2026-12-27), parity 234 → . <!-- req:video-disc-navigation-0022 -->
+Status: built (2026-12-27), parity 234 → . <!-- req:video-disc-navigation-0022 -->

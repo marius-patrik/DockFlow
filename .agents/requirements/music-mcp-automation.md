@@ -1,4 +1,4 @@
-# Music MCP & automation (slice 23) <!-- req:music-mcp-automation-0001 -->
+# Music MCP & automation <!-- req:music-mcp-automation-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:music-mcp-automation-0002 -->
 

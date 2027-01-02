@@ -1,4 +1,4 @@
-# CAD hole + thread depth — contract (Fusion parity §4, slice 28) <!-- req:cad-hole-thread-0001 -->
+# CAD hole + thread depth — contract (Fusion parity §4) <!-- req:cad-hole-thread-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:cad-hole-thread-0002 -->
 parity state and open clauses live in the owning requirements

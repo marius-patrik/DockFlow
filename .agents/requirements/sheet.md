@@ -5,16 +5,12 @@
 ## Sheet <!-- req:sheet-0003 -->
 
 Status: partial (PRD §5.12). The Univer grid with a server formula <!-- req:sheet-0004 -->
-engine is live; counted boxes at the last contract extraction:
- in the checklist below, which is the
-parity record, and parity work resumes after the freeze
-(PRD §10). Checklist annotations record slices through 23,
-beyond the master plan's slice-15 status. The exact architecture,
-calculation and xlsx contract from the master plan is in the
-Contract section below, merged with the module contracts that
-carry the per-module detail; future remainder, open decisions
-and honest partials are not in this header and live in the open
-checklist boxes.
+engine is live. The checklist below is the parity record; counts
+derive from `bun .dev/scripts/parity-count.ts`. Parity work resumes
+after the freeze (PRD §10). The exact architecture, calculation
+and xlsx contract is in the Contract section below and the module
+contracts that carry the per-module detail; future remainder, open
+decisions and honest partials live in the open checklist boxes.
 
 ### Purpose <!-- req:sheet-0005 -->
 
@@ -347,7 +343,7 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (built-in catalogue + sidebar gallery with preview swatches) <!-- req:sheet-0157 -->
 - [ ] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (built-in catalogue + sidebar gallery with preview swatches; theme-driven recolouring open in Themes & Styles): remaining part — Remaining: theme-driven recolouring open in Themes & Styles <!-- req:sheet-1020 -->
 - [x] Apply/modify/duplicate/delete cell styles (sheet.applyCellStyle/upsertCellStyle/duplicateCellStyle/deleteCellStyle; modify re-materialises onto assigned cells, delete keeps direct formatting, Normal delete-proof) <!-- req:sheet-0158 -->
-- [x] New cell style from selection (font, fill, border, number format, alignment, protection) (sheet.cellStyleFromSelection captures slice-11 attributes; protection flags stored on the definition, enforcement in Protection section) <!-- req:sheet-0159 -->
+- [x] New cell style from selection (font, fill, border, number format, alignment, protection) (sheet.cellStyleFromSelection captures attributes; protection flags stored on the definition, enforcement in Protection section) <!-- req:sheet-0159 -->
 - [x] Merge styles from another workbook (sheet.mergeCellStyles, explicit skip/overwrite/rename conflict policy with per-style report) <!-- req:sheet-0160 -->
 - [ ] PivotTable styles gallery + custom pivot styles <!-- req:sheet-0161 -->
 - [ ] Slicer styles, timeline styles, chart styles (see respective sections) <!-- req:sheet-0162 -->
@@ -430,7 +426,7 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Insert Table (Ctrl+T/Ctrl+L) from selection, headers checkbox (sheet.createTable, hasHeaders inserts Column1… row, blank/duplicate headers repaired, overlap/merged refused) <!-- req:sheet-0221 -->
 - [ ] Insert Table (Ctrl+T/Ctrl+L) from selection, headers checkbox (sheet.createTable, hasHeaders inserts Column1… row, blank/duplicate headers repaired, overlap/merged refused; Ctrl+T grid keybinding open): remaining part — Remaining: Ctrl+T grid keybinding open <!-- req:sheet-0991 -->
 - [x] Table name, resize table, convert to range (rename rewrites structured refs workbook-wide, resize re-derives columns, convert keeps formatting/values) <!-- req:sheet-0222 -->
-- [x] Table style options: header row, total row, banded rows/columns, first/last column emphasis, filter buttons (bound to the Table object, total-row toggle inserts/removes the row, slice-12 gallery styles) <!-- req:sheet-0223 -->
+- [x] Table style options: header row, total row, banded rows/columns, first/last column emphasis, filter buttons (bound to the Table object, total-row toggle inserts/removes the row, gallery styles) <!-- req:sheet-0223 -->
 - [x] Total row aggregate dropdown per column (sum, average, count, etc., custom formula) (SUBTOTAL 101-110 structured formulas, label, custom) <!-- req:sheet-0224 -->
 - [x] Structured references (Table[Column], [@Column], [#Totals], [#Headers], [#All], [#Data], special item specifiers) (calc expansion incl. [[#Data],[Col]], [Col1]:[Col2], [@[Col]], escaped names, unknown → #REF!) <!-- req:sheet-0225 -->
 - [x] Calculated columns (formula auto-fill, exceptions flagged) (sheet.setCalculatedColumn fills data rows, differing cells reported as exceptions) <!-- req:sheet-0226 -->
@@ -602,7 +598,7 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Paper size (Letter, A4, Legal, Tabloid, etc.) (14-size catalogue with Excel codes, xlsx round-trip) <!-- req:sheet-0367 -->
 - [x] Print area set/clear (multiple ranges each on own page, xlsx Print_Area defined name round-trip) <!-- req:sheet-0368 -->
 - [x] Print titles (repeat rows at top, repeat columns at left) (set/clear per axis, xlsx round-trip) <!-- req:sheet-0369 -->
-- [x] Page breaks: insert/remove manual breaks, reset all breaks (row breaks share slice-14 outline store, column breaks injected into sheet XML on export; both round-trip) <!-- req:sheet-0370 -->
+- [x] Page breaks: insert/remove manual breaks, reset all breaks (row breaks share outline store, column breaks injected into sheet XML on export; both round-trip) <!-- req:sheet-0370 -->
 - [x] Background picture for sheet (screen only) (sheet.setBackgroundPicture: PNG/JPEG/GIF/BMP validated by magic bytes + 8 MiB cap, tiled preview + delete in Page Setup sidebar, copy-page-setup carries it, xlsx `<picture>`/media-part round-trip) <!-- req:sheet-0371 -->
 - [ ] Background picture for sheet (screen only) (sheet.setBackgroundPicture: PNG/JPEG/GIF/BMP validated by magic bytes + 8 MiB cap, tiled preview + delete in Page Setup sidebar, copy-page-setup carries it, xlsx `<picture>`/media-part round-trip; Univer grid tiling open): remaining part — Remaining: Univer grid tiling open <!-- req:sheet-0995 -->
 - [x] Print titles / headings toggle (row/col headings), gridlines print toggle (printHeadings/printGridlines flags, xlsx round-trip) <!-- req:sheet-0372 -->
@@ -626,7 +622,7 @@ screenshots. Parity boxes flip only on end-to-end verification
 
 ### Function Library (by category) <!-- req:sheet-0386 -->
 
-Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time, Lookup, Financial, Engineering, Information and Database categories (.agents/requirements/sheet-functions.md); boxes below stay open until each full category list is complete (distributions/tests, securities, cube/web, dynamic-array spill and LAMBDA remain). <!-- req:sheet-0387 -->
+landed broad coverage across Math & Trig, Statistical, Text, Date & Time, Lookup, Financial, Engineering, Information and Database categories (.agents/requirements/sheet-functions.md); boxes below stay open until each full category list is complete (distributions/tests, securities, cube/web, dynamic-array spill and LAMBDA remain). <!-- req:sheet-0387 -->
 
 - [x] Insert Function dialog (search, category browse, argument help) (sidebar section, catalogue search/category, signature+description, insert into cell; sheet.functionCatalogue auto-MCP) <!-- req:sheet-0388 -->
 - [ ] AutoSum / Recently Used / Financial / Logical / Text / Date & Time / Lookup & Reference / Math & Trig / More Functions menus <!-- req:sheet-0389 -->

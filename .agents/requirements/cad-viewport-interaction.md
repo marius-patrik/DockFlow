@@ -1,10 +1,10 @@
-# CAD viewport interaction depth — contract (Fusion parity §2 remainder + §1 close, slice 35) <!-- req:cad-viewport-interaction-0001 -->
+# CAD viewport interaction depth — contract (Fusion parity §2 remainder + §1 close) <!-- req:cad-viewport-interaction-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:cad-viewport-interaction-0002 -->
 parity state and open clauses live in the owning requirements
 checklist [`fusion360.md`](fusion360.md) §§1–2. The earlier viewport
-contract is [`cad-viewport.md`](cad-viewport.md) (slice 24); this
-file is the slice-35 depth on top of it. No new dependencies, no
+contract is [`cad-viewport.md`](cad-viewport.md); this
+file is the depth on top of it. No new dependencies, no
 profile special cases.
 
 ## Scope <!-- req:cad-viewport-interaction-0003 -->
@@ -35,7 +35,7 @@ Engine `plugins/cad/functions/viewport-interaction.ts` (pure, server-side proces
 per architecture rule), procedures on `cad.viewport.*` (auto-MCP:
 `closeDesign`, `explode`/`explodeTweak`/`explodeTweakCatalogue`,
 `lassoPaint`, `hover`, `inspectSurface`, `browserTree`/`browserOp`,
-`commands`, alongside the slice-24 `catalogue`/`resolve`/`namedView`/
+`commands`, alongside the `catalogue`/`resolve`/`namedView`/
 `measure`/`section`/`selectBy`/`visibility`), panel surface in
 `ViewportSection`, EN/CS/SK i18n, unit tests
 `.dev/tests/unit/cad-viewport-interaction.test.ts`.

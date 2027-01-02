@@ -1,4 +1,4 @@
-# VS Code workbench behaviour settings (slice 9 long tail 6) <!-- req:vscode-workbench-behaviour-0001 -->
+# VS Code workbench behaviour settings (long tail 6) <!-- req:vscode-workbench-behaviour-0001 -->
 
 Preserved contract detail (former plan: vscode-workbench-behaviour.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:vscode-workbench-behaviour-0002 -->
 
