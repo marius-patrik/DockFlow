@@ -962,7 +962,16 @@ def pid_alive(pid):
                 return True
             return False
         os.kill(pid, 0)
-        return True
+        # A live pid is not proof: after a VM replacement the pid in a
+        # stale lock is reused by an unrelated process (2027-01-02:
+        # pid 1802 became apt's https method and the autoscaler
+        # crash-looped against its own stale lock). The holder only
+        # counts when its command line is actually an autoscaler.
+        try:
+            cmdline = pathlib.Path(f"/proc/{pid}/cmdline").read_bytes()
+            return b"autoscaler" in cmdline
+        except OSError:
+            return True
     except OSError:
         return False
 
