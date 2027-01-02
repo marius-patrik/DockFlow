@@ -80,9 +80,12 @@ explicitly selected, and `none` turns checks off and wins over the
 default. The native check sends only the channel name to the Rust
 `check_native_update` command, which owns the endpoint mapping —
 `stable` reads the rolling `updater` manifest release, `insider`
-reads `updater-dev` — because the updater plugin's JS API cannot
-set endpoints; the webview never supplies a manifest URL. Pin, interval, and restart-to-apply are the planned
-Preferences → About/Updates controls. Signing
+reads `updater-dev`, and within either release the install's own
+class manifest (`latest.json` brainless, `latest-integrated.json`
+integrated, per the bundled-server class test) — because the
+updater plugin's JS API cannot set endpoints; the webview never
+supplies a manifest URL. Pin, interval, and restart-to-apply are
+the planned Preferences → About/Updates controls. Signing
 configuration is host/CI secrets: empty signing env stays unset, or
 Tauri codesigns with an empty identity. Deep links are under review
 with approval deferred, alongside the host-update mechanism.

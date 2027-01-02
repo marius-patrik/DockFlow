@@ -97,10 +97,12 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_deep_link::init());
     // Signed auto-update (TODO 111, issue #1770): pubkey + install
     // mode live in tauri.conf.json `plugins.updater`; the endpoint is
-    // chosen per `update.channel` in native_update.rs (stable →
-    // `updater` manifest, insider → `updater-dev`), because the JS
-    // plugin API cannot set endpoints. The frontend checks on launch
-    // and offers the install; signatures verify natively.
+    // chosen per `update.channel` and install class in
+    // native_update.rs (stable → `updater` manifest release, insider
+    // → `updater-dev`; integrated → `latest-integrated.json`),
+    // because the JS plugin API cannot set endpoints. The frontend
+    // checks on launch and offers the install; signatures verify
+    // natively.
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     builder
