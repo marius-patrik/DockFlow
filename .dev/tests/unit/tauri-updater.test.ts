@@ -45,6 +45,19 @@ describe('tauri updater + signing (row 111)', () => {
     );
   });
 
+  // Regression (#1770): the is_integrated refactor removed the
+  // launcher binding while keeping `.arg(&launcher)`, so every
+  // Tauri release job failed E0425 while CI (no cargo compile of
+  // the native lib) stayed green. The spawn must bind the launcher
+  // path it passes to Bun.
+  test('integrated spawn binds the launcher it passes to Bun', () => {
+    const source = read('apps/native/src/integrated_server.rs');
+    const binding = source.indexOf('let launcher = bundle.join("integrated-launcher.ts");');
+    const use = source.indexOf('.arg(&launcher)');
+    expect(binding).toBeGreaterThan(-1);
+    expect(use).toBeGreaterThan(binding);
+  });
+
   test('capability grants exactly the window permissions and macOS bundle is hardened', () => {
     // The updater runs through Rust commands (#1770), so the webview
     // needs no updater plugin permission; the exact set is the grant.

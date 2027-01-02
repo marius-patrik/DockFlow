@@ -35,6 +35,7 @@ pub fn spawn_if_bundled(app: &tauri::AppHandle) {
         return;
     };
     let bundle = resource_dir.join("server-bundle");
+    let launcher = bundle.join("integrated-launcher.ts");
     let bun = bundle.join(if cfg!(windows) { "bun.exe" } else { "bun" });
     let data_dir = app
         .path()
