@@ -58,8 +58,15 @@ runs:
       shell: powershell
       run: bun --version
 
+    # Windows is excluded from the node_modules cache: Bun's isolated
+    # linker creates junctions under node_modules/.bun that tar
+    # restores as unreadable links, so a cache hit skips install and
+    # the first bun script dies with EPERM reading them (dev release
+    # run 53233633571, headless windows jobs; fresh install passes).
+    # Windows jobs always install frozen; the Bun install cache
+    # below still makes that cheap.
     - name: Restore node_modules cache
-      if: runner.environment == 'github-hosted'
+      if: runner.environment == 'github-hosted' && runner.os != 'Windows'
       id: node-modules
       uses: actions/cache/restore@v4
       with:
@@ -129,7 +136,7 @@ runs:
       run: bun install --frozen-lockfile --concurrent-scripts=2
 
     - name: Save node_modules cache
-      if: runner.environment == 'github-hosted' && steps.node-modules.outputs.cache-hit != 'true'
+      if: runner.environment == 'github-hosted' && runner.os != 'Windows' && steps.node-modules.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
         # Glob every workspace: an explicit list drifted when plugins
