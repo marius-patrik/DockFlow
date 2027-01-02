@@ -37,7 +37,7 @@ describe('explorer registry enumeration', () => {
     expect(countsByKind).toEqual({
       panel: 23,
       'setting-section': 17,
-      setting: 485,
+      setting: 484,
       keybinding: 282,
       'context-menu-target': 45,
       'context-menu-action': 171,
@@ -45,7 +45,7 @@ describe('explorer registry enumeration', () => {
       'file-extension': 191,
       'trpc-procedure': 3299,
     });
-    expect(entries.length).toBe(4970);
+    expect(entries.length).toBe(4969);
     // Every entry is traceable and uniquely keyable for the
     // unit 1/4 accounting (which throws on duplicate ids).
     for (const entry of entries) {
@@ -61,7 +61,7 @@ describe('explorer registry enumeration', () => {
     expect(panels.map((e) => e.id)).toContain('settings');
     expect(panels[0]?.source).toBe('packages/lib/src/panel-ids.ts#PANEL_IDS');
     const settings = all().entries.filter((e) => e.kind === 'setting');
-    expect(new Set(settings.map((e) => e.id)).size).toBe(485);
+    expect(new Set(settings.map((e) => e.id)).size).toBe(484);
     expect(settings.map((e) => e.id)).toContain('general.language');
     const sections = all().entries.filter((e) => e.kind === 'setting-section');
     expect(sections.map((e) => e.id)).toContain('appearance');
