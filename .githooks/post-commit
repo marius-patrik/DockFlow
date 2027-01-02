@@ -11,9 +11,6 @@ case "$branch" in
   dev|main) exit 0 ;;
 esac
 if git push -q origin "refs/heads/$branch:refs/heads/$branch" 2>/dev/null; then
-  # Landing is automated: enqueue the pushed slice and ensure the
-  # integrator daemon is running (.dev/scripts/land-queue.ts).
-  bun .dev/scripts/land-queue.ts enqueue "$branch" --ensure >/dev/null 2>&1 || true
   exit 0
 fi
 # Rejected: the auto-update workflow likely merged the base into this

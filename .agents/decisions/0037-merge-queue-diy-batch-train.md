@@ -1,6 +1,8 @@
 # ADR-0037: Merge queue = DIY batch train, policy-encoded triggers
 
-- Status: Accepted 2026-12-28 (the maintainer approved lever C process work)
+- Status: Superseded 2027-01-02 by the book-PR landing model
+  (.agents/skills/book-merge.md, issue #1973); the DIY batch train
+  scripts are retired. Body kept as historical record.
 - Date: 2026-12-28
 
 ## Context

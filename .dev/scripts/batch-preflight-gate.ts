@@ -2,11 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
- * Batch verification gate shared by the manual integrators: run
- * the checkout's own preflight (changed-files format/lint/marker
- * checks) against the remote dev base, exactly as the land-queue
- * daemon does, so `bun run land` and merge-queue verify the batch
- * once before the direct push instead of pushing unverified.
+ * Batch verification gate: run the checkout's own preflight
+ * (changed-files format/lint/marker checks) against the remote
+ * dev base, so a batch is verified once before it lands by PR.
  * Checkouts without a preflight script (temp repos) pass.
  */
 export function batchPreflightGate(remote: string): (dir: string) => Promise<string | null> {

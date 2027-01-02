@@ -40,7 +40,7 @@ REST calls and a Dockflow-owned credential helper:
 - Repo tooling scripts (`branch-hygiene.ts`, `branch-protection.ts`, <!-- req:github-without-gh-cli-0008 -->
   `ci-changes.ts`, `cleanup-branches.ts`, `dispatch.ts`,
   `efficiency.ts`, `github-push.ts`, `github-sync-branches.ts`,
-  `land-queue.ts`, `pr-screenshots.ts` in `.dev/scripts/`): PR
+  `pr-screenshots.ts` in `.dev/scripts/`): PR
   listing/merge, protection rules, changed-files queries and
   `gh auth setup-git` credential storage — thin wrappers over REST
   endpoints Octokit already covers.
@@ -115,7 +115,7 @@ where release upload needs it.
 
 1. `.dev/scripts/github-api.ts` + token resolution + credential helper; <!-- req:github-without-gh-cli-0022 -->
    switch read-only scripts first (sync-branches list, ci-changes).
-2. Write scripts: land-all, merge-queue, branch-hygiene, <!-- req:github-without-gh-cli-0023 -->
+2. Write scripts: branch-hygiene, <!-- req:github-without-gh-cli-0023 -->
    cleanup-branches, github-push, branch-protection; delete
    Mac-mirror gh fallbacks after one verified land cycle.
 3. CI workflows off gh (up-to-date, then release on next release). <!-- req:github-without-gh-cli-0024 -->

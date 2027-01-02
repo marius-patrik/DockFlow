@@ -422,7 +422,7 @@ one flipped box.
   one shared  (Octokit) with token
   resolution `GH_TOKEN`/`GITHUB_TOKEN` env or a 0600 token file
   under `~/.config/dockflow/`, never the DB; write scripts
-  (land-all, merge-queue, branch-hygiene, cleanup-branches,
+  (branch-hygiene, cleanup-branches,
   github-push, branch-protection) and read scripts off `gh`;
   Mac-mirror gh fallbacks deleted after one verified land cycle;
   git push credential via a repo-shipped `git credential` helper

@@ -47,7 +47,7 @@ describe('PR screenshot surface planning', () => {
 
   test('non-UI changes plan no screenshots', () => {
     const plan = planScreenshots([
-      '.dev/scripts/land-all.ts',
+      '.dev/scripts/dispatch.ts',
       '.dev/tests/unit/ci-efficiency.test.ts',
       'packages/server/src/agent.ts',
       'README.md',

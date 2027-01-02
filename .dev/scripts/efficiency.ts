@@ -220,16 +220,6 @@ async function main(): Promise<number> {
     path.isAbsolute(common) ? common : path.resolve(root, common),
     'dockflow-land-queue/state.json',
   );
-  const daemonFile = path.join(path.dirname(queueFile), 'daemon.json');
-  if (existsSync(daemonFile)) {
-    const watchdog = Bun.spawn(['bun', path.join(root, '.dev/scripts/land-queue.ts'), 'watchdog'], {
-      cwd: root,
-      stdout: 'pipe',
-      stderr: 'pipe',
-      env: process.env,
-    });
-    await watchdog.exited;
-  }
   const queue = readJson<{
     entries: {
       branch: string;

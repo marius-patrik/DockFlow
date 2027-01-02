@@ -68,9 +68,7 @@
     "verify:fast": "bun run .dev/scripts/verify-fast.ts",
     "verify:cursors-deeplinks": "bun run .dev/scripts/verify-cursors-deeplinks.ts",
     "dispatch": "bun run .dev/scripts/dispatch.ts",
-    "merge-queue": "bun run .dev/scripts/merge-queue.ts",
     "strict-plus": "bun .dev/scripts/heavy-gate.ts -- bun .dev/scripts/strict-plus.ts",
-    "land": "bun run .dev/scripts/land-all.ts",
     "format:check": "biome format .",
     "dead-code": "bun run .dev/scripts/dead-code.ts",
     "cleanup:branches": "bun run .dev/scripts/cleanup-branches.ts",
@@ -95,7 +93,6 @@
     "client:ready": "bun run .dev/scripts/client-readiness-check.ts",
     "capacity": "bun run .dev/scripts/capacity-watchdog.ts",
     "test:mutation": "bun .dev/scripts/mutation-status.ts",
-    "land:queue": "bun run .dev/scripts/land-queue.ts",
     "efficiency": "bun run .dev/scripts/efficiency.ts"
   },
   "type": "module",

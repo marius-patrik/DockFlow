@@ -4,7 +4,8 @@
  * agent. Claims a slot, creates its worktree/branch (always — there
  * is no shared-checkout mode), writes the slot env file into the
  * worktree, and prints the task brief skeleton with the slot facts
- * filled in. Integration is the mirror: .dev/scripts/merge-queue.ts.
+ * filled in. Integration lands by PR or book PR
+ * (.agents/skills/book-merge.md).
  *
  * Usage: bun .dev/scripts/dispatch.ts <task-slug> [--stack-on <branch>]
  *        bun .dev/scripts/dispatch.ts --check --running <n>  (capacity watchdog)
@@ -274,9 +275,8 @@ console.log(
 );
 console.log(
   stackOn
-    ? '  integrate: stacked child — not landable until its parent merges and GitHub retargets this PR to dev; then explicitly enqueue it (bun run land:queue enqueue ' +
-        `${slot.branch}) and show queue state. Never auto-merge a child into its parent.`
-    : `  integrate: stack root — explicitly enqueue when ready (bun run land:queue enqueue ${slot.branch}) and show queue state (bun run land:queue status); pushed is not queued`,
+    ? '  integrate: dependent branch — collapses into the book PR when finished (.agents/skills/book-merge.md); never auto-merge a child into its parent.'
+    : '  integrate: finished work lands by its own PR or the book PR (.agents/skills/book-merge.md); no direct push, no integrator queue.',
 );
 console.log(
   `  pr base:  ${prBase}${stackOn ? ' (native GitHub stack: base = parent branch, merges bottom-up, GitHub retargets to dev after parent merges + branch deleted)' : ' (stack root: dependent follow-ups stack on this branch with --stack-on)'}`,

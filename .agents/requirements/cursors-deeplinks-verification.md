@@ -51,9 +51,9 @@ the real modules:
 
 ## Live remainder — DECISIONS rows (not agent-closable) <!-- req:cursors-deeplinks-verification-0011 -->
 
-PLAN section rule: a partially closable row keeps its agent part in <!-- req:cursors-deeplinks-verification-0012 -->
+Rule: a partially closable row keeps its agent part in <!-- req:cursors-deeplinks-verification-0012 -->
 TODO with its gated remainder as a DECISIONS row naming the exact
-blocker. The integrator owns PLAN edits; the remainder rows are:
+blocker. The remainder rows are:
 
 ### Row 88 remainder: diagram cursors two-window live verification <!-- req:cursors-deeplinks-verification-0013 -->
 
