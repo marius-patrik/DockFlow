@@ -400,7 +400,7 @@
     "number": 1003,
     "title": "Audit landing and queue gates",
     "labels": ["priority/p0", "Backlog"],
-    "behaviour": "serial integrator direct-push, explicit enqueue, held/conflict handling, branch/worktree cleanup automation · Issue #577",
+    "behaviour": "PR/book-PR landing gates, held/conflict handling, branch/worktree cleanup automation · Issue #577",
     "acceptance": [
       "Scope above complete, whole task not a fragment",
       "Positive behaviour tests pass; everything configurable where UI/behavioural",
