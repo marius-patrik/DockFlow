@@ -13,12 +13,22 @@ export const SHELL_REGION_CONTAINER_IDS = new Set(['titlebar', 'statusbar', 'sid
  * every surface identically — the auto-mode parity check.
  * Contract: .agents/requirements/declarative-layout.md
  */
-export function shellSurfaceTokens(root: LayoutNode): string[] {
+export function shellSurfaceTokens(
+  root: LayoutNode,
+  barContainerIds: Iterable<string> = [],
+): string[] {
+  // Generic bar containers (#1897: toolbar bar, activity bar,
+  // user-added bars) are surfaces too when the caller marks them
+  // active (holding items, or layout edit mode): a stored tree
+  // without that container then diverges from the derived tree, so
+  // the bar renders instead of vanishing. Inactive empty bars stay
+  // out of the parity check, so shipped profile trees keep matching.
+  const surfaces = new Set([...SHELL_REGION_CONTAINER_IDS, ...barContainerIds]);
   const tokens: string[] = [];
   const walk = (node: LayoutNode, parent: string) => {
     const id = node.id ?? parent;
     if ('container' in node) {
-      if (SHELL_REGION_CONTAINER_IDS.has(id)) {
+      if (surfaces.has(id)) {
         tokens.push(`${id}@${parent}`);
         return;
       }

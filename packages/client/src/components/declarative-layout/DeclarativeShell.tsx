@@ -48,6 +48,12 @@ export interface DeclarativeShellProps {
   renderGenericElement?:
     | ((node: LayoutElementNode, props: Record<string, unknown>) => ReactNode)
     | undefined;
+  /** Generic bar containers (#1897): a container whose id is a bar
+   * instance (toolbar bar, activity bar, user-added bar) claims that
+   * bar's surface — editable drop target included — instead of
+   * rendering its element children generically a second time. */
+  isShellBar?: ((id: string) => boolean) | undefined;
+  renderShellBar?: ((id: string) => ReactNode) | undefined;
 }
 
 const MARKER_ELEMENTS = new Set([
@@ -185,6 +191,9 @@ export function DeclarativeShell(props: DeclarativeShellProps) {
             ? props.surfaces.statusbar
             : props.surfaces.sidebar;
       return claim(id, surface);
+    }
+    if (props.isShellBar?.(id)) {
+      return claim(`bar:${id}`, props.renderShellBar?.(id) ?? null);
     }
     const stacked = node.container === 'stack' || node.container === 'overlay';
     const isRoot = path === '$.root';

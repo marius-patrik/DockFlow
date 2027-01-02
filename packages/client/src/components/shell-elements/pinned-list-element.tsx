@@ -14,6 +14,7 @@ import {
 import { useSession } from '@/lib/auth-client';
 import { ctxAttrs } from '@/lib/ctx-attrs';
 import { openPanel, PANEL_IDS, type PanelId, panelTitle } from '@/lib/layout';
+import { resolveShellBars, shellBarOrientation } from '@/lib/shell-layout';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 import type { ShellElementProps } from './part-01';
@@ -24,6 +25,7 @@ export function PinnedListElement({ region }: ShellElementProps) {
   const activePanelId = useAppStore((state) => state.activePanelId);
   const panelIds = useAppStore((state) => state.panelIds);
   const pinnedPanels = useAppStore((state) => state.pinnedPanels);
+  const shellLayout = useAppStore((state) => state.shellLayout);
   const gitStatus = useQuery({
     ...trpc.git.status.queryOptions(),
     enabled: Boolean(session),
@@ -52,8 +54,12 @@ export function PinnedListElement({ region }: ShellElementProps) {
   }
 
   if (region !== 'sidebar') {
+    // Inside a vertical bar (activity bar, user side bar) the pinned
+    // apps stack as a rail; in a horizontal bar they form a row.
+    const bar = resolveShellBars(shellLayout).find((entry) => entry.id === region);
+    const vertical = bar ? shellBarOrientation(bar.placement) === 'vertical' : false;
     return (
-      <div className="flex items-center gap-(--shell-spacing)">
+      <div className={`flex items-center gap-(--shell-spacing) ${vertical ? 'flex-col' : ''}`}>
         {pinned.map((id) => {
           const Icon = PANEL_ICONS[id];
           return (

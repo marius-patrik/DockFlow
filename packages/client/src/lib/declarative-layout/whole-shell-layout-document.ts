@@ -74,28 +74,20 @@ export function wholeShellLayoutDocument(
     !isShellRegionHidden(config, region) &&
     (region !== 'sidebar' || seeds.sidebarVisible !== false);
   const bars = resolveShellBars(config);
-  const barItems = (id: string) => (config.regions[id] ?? []).length;
-  const detached: LayoutNode[] = bars
-    .filter(({ id }) => !regionVisible(id))
-    .map(({ id }) => shellRegionNode(config, id));
-  // Generic bar instances (#1897): top/bottom bars stack in order;
-  // empty non-title bars render nothing. Side bars (activity bar,
-  // user left/right bars) become panes around the centre below.
-  const topBars = bars
-    .filter(
-      (bar) =>
-        bar.placement === 'top' &&
-        regionVisible(bar.id) &&
-        (bar.id === 'titlebar' || barItems(bar.id) > 0),
-    )
-    .sort((a, b) => a.order - b.order);
+  // Only the sidebar detaches when hidden: its pane carries a width,
+  // so a hidden sidebar must leave the split. Every other bar stays
+  // in the tree empty or hidden — the bar surface itself renders
+  // nothing outside layout edit mode and is the drop target inside
+  // it, so a user-added or activity bar is always reachable (#1897).
+  const detached: LayoutNode[] = regionVisible('sidebar')
+    ? []
+    : [shellRegionNode(config, 'sidebar')];
+  // Generic bar instances (#1897): top/bottom bars stack in order.
+  // Side bars (activity bar, user left/right bars) become panes
+  // around the centre below.
+  const topBars = bars.filter((bar) => bar.placement === 'top').sort((a, b) => a.order - b.order);
   const bottomBars = bars
-    .filter(
-      (bar) =>
-        bar.placement === 'bottom' &&
-        regionVisible(bar.id) &&
-        (bar.id === 'statusbar' || barItems(bar.id) > 0),
-    )
+    .filter((bar) => bar.placement === 'bottom')
     .sort((a, b) => a.order - b.order);
 
   // Window area, split with the secondary panel area on its edge.
@@ -157,9 +149,7 @@ export function wholeShellLayoutDocument(
     .filter(
       (entry) =>
         entry.id !== 'sidebar' &&
-        (entry.placement === 'left' || entry.placement === 'right' || entry.placement === 'side') &&
-        regionVisible(entry.id) &&
-        barItems(entry.id) > 0,
+        (entry.placement === 'left' || entry.placement === 'right' || entry.placement === 'side'),
     )
     .sort((a, b) => a.order - b.order)) {
     const side =
