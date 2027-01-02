@@ -9,9 +9,16 @@
 //! reads `updater-dev` (mirrored by every green dev release), and
 //! anything else — including `none`, which the frontend gates before
 //! invoking — is refused here too, so the native boundary fails
-//! closed on its own. The pubkey and Windows install mode still come
-//! from `tauri.conf.json` `plugins.updater`; only the endpoint is
-//! overridden per channel via `updater_builder().endpoints(...)`.
+//! closed on its own. The manifest file within that release is the
+//! install's own class: brainless reads `latest.json`, integrated
+//! reads `latest-integrated.json` (the endpoint
+//! `tauri.integrated.conf.json` declares), because overriding the
+//! endpoint for the channel must never silently downgrade an
+//! integrated install to a brainless bundle. The class test is the
+//! canonical one in `integrated_server::is_integrated`. The pubkey
+//! and Windows install mode still come from `tauri.conf.json`
+//! `plugins.updater`; only the endpoint is overridden per channel
+//! via `updater_builder().endpoints(...)`.
 //!
 //! A checked `Update` is held in managed state between the check and
 //! the user's Install click; `install_native_update` downloads and
@@ -23,19 +30,26 @@ use std::sync::Mutex;
 
 use serde::Serialize;
 
-const STABLE_ENDPOINT: &str =
-    "https://github.com/marius-patrik/DockFlow/releases/download/updater/latest.json";
-const INSIDER_ENDPOINT: &str =
-    "https://github.com/marius-patrik/DockFlow/releases/download/updater-dev/latest.json";
+const RELEASE_DOWNLOAD_BASE: &str =
+    "https://github.com/marius-patrik/DockFlow/releases/download";
 
-/// The manifest endpoint for a channel name, or `None` for a channel
-/// that must not check (`none` and anything unrecognised).
-fn endpoint_for_channel(channel: &str) -> Option<&'static str> {
-    match channel {
-        "stable" => Some(STABLE_ENDPOINT),
-        "insider" => Some(INSIDER_ENDPOINT),
-        _ => None,
-    }
+/// The manifest endpoint for a channel name and install class, or
+/// `None` for a channel that must not check (`none` and anything
+/// unrecognised). Channel picks the rolling release (`updater` /
+/// `updater-dev`); class picks the manifest file inside it, matching
+/// the endpoints the two Tauri configs declare for stable.
+fn endpoint_for_channel(channel: &str, integrated: bool) -> Option<String> {
+    let release = match channel {
+        "stable" => "updater",
+        "insider" => "updater-dev",
+        _ => return None,
+    };
+    let manifest = if integrated {
+        "latest-integrated.json"
+    } else {
+        "latest.json"
+    };
+    Some(format!("{RELEASE_DOWNLOAD_BASE}/{release}/{manifest}"))
 }
 
 /// What the frontend needs to render the update offer. Field names
@@ -66,7 +80,7 @@ pub async fn check_native_update(
 ) -> Result<Option<NativeUpdateInfo>, String> {
     use tauri_plugin_updater::UpdaterExt;
 
-    let endpoint = endpoint_for_channel(&channel)
+    let endpoint = endpoint_for_channel(&channel, crate::integrated_server::is_integrated(&app))
         .ok_or_else(|| format!("update channel \"{channel}\" does not check for updates"))?;
     let url = endpoint
         .parse::<url::Url>()
@@ -98,7 +112,7 @@ pub async fn check_native_update(
 ) -> Result<Option<NativeUpdateInfo>, String> {
     // The updater plugin is desktop-only; mobile shells get the same
     // honest refusal the missing plugin used to produce.
-    let _ = endpoint_for_channel(&channel)
+    let _ = endpoint_for_channel(&channel, false)
         .ok_or_else(|| format!("update channel \"{channel}\" does not check for updates"))?;
     Err("native updates are desktop-only".to_string())
 }
@@ -137,7 +151,7 @@ mod tests {
     #[test]
     fn stable_channel_reads_the_stable_manifest() {
         assert_eq!(
-            endpoint_for_channel("stable"),
+            endpoint_for_channel("stable", false).as_deref(),
             Some(
                 "https://github.com/marius-patrik/DockFlow/releases/download/updater/latest.json"
             )
@@ -147,17 +161,38 @@ mod tests {
     #[test]
     fn insider_channel_reads_the_dev_manifest() {
         assert_eq!(
-            endpoint_for_channel("insider"),
+            endpoint_for_channel("insider", false).as_deref(),
             Some(
                 "https://github.com/marius-patrik/DockFlow/releases/download/updater-dev/latest.json"
             )
         );
     }
 
+    // Regression (#1770): the channel override must keep the
+    // install's own class manifest — an integrated install offered
+    // the brainless `latest.json` would update itself into a
+    // brainless bundle and lose its bundled server.
+    #[test]
+    fn integrated_installs_read_the_integrated_manifest_on_both_channels() {
+        assert_eq!(
+            endpoint_for_channel("stable", true).as_deref(),
+            Some(
+                "https://github.com/marius-patrik/DockFlow/releases/download/updater/latest-integrated.json"
+            )
+        );
+        assert_eq!(
+            endpoint_for_channel("insider", true).as_deref(),
+            Some(
+                "https://github.com/marius-patrik/DockFlow/releases/download/updater-dev/latest-integrated.json"
+            )
+        );
+    }
+
     #[test]
     fn none_and_unknown_channels_do_not_check() {
-        assert_eq!(endpoint_for_channel("none"), None);
-        assert_eq!(endpoint_for_channel("beta"), None);
-        assert_eq!(endpoint_for_channel(""), None);
+        assert_eq!(endpoint_for_channel("none", false), None);
+        assert_eq!(endpoint_for_channel("none", true), None);
+        assert_eq!(endpoint_for_channel("beta", false), None);
+        assert_eq!(endpoint_for_channel("", true), None);
     }
 }
