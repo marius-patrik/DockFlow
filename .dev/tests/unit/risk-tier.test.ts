@@ -8,7 +8,7 @@ describe('risk tiers (AGENTS Autonomy & gates)', () => {
       '.dev/scripts/ratchets.ts',
       '.dev/scripts/merge-artefacts.ts',
       '.dev/scripts/preflight.ts',
-      '.dev/scripts/land-queue.ts',
+      '.dev/scripts/dispatch.ts',
       '.dev/scripts/risk-tier.ts',
       '.github/workflows/ci.yml',
       '.agents/AGENTS.md',

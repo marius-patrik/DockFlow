@@ -52,11 +52,12 @@ numbers are measured, timestamped, and reconciled before quoting.
   and the `dev` push proving the tree. Docs-only changes run the
   dependency-free docs shard plus aggregator. Checks are added in
   `.dev/scripts/verify.ts`, never in workflow YAML.
-- Landing: `dev` is the direct-push integration branch; `main` is <!-- req:quality-ci-0010 -->
-  promotion-only by PR with strict up-to-date and full required
-  checks. Slices are worktree commits off `dev`, one agent per
-  slot/worktree/branch; the integrator batch-merges locally, verifies
-  once per batch, and pushes `dev` directly — no vendor merge queue.
+- Landing: `dev` is the integration branch, landed only by PR <!-- req:quality-ci-0010 -->
+  (the task's own PR or one book PR, .agents/skills/book-merge.md);
+  `main` is promotion-only by PR with strict up-to-date and full
+  required checks. Tasks are worktree branches off `dev`, one
+  branch one task; no direct pushes, no integrator or land-queue
+  direct-push batches, no vendor merge queue.
   External PRs are never auto-merged; the owner approves any outside
   PR. Done means merged to `dev`, pushed, CI green on the `dev` push,
   cleaned up, and verified live on the client; merged branches and

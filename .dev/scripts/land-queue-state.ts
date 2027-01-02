@@ -2,7 +2,7 @@
  * Pure land-queue state transitions (no IO): enqueue/claim/settle,
  * stale-claim requeue, rule-resolved held requeue on dev advance,
  * stale-held prune verdicts, and the empty
- * pre-created slot guard. The daemon in land-queue.ts owns git,
+ * pre-created slot guard. The retired integrator daemon owned git,
  * locks and processes; everything here is unit-tested directly.
  */
 export type QueueStatus = 'queued' | 'claimed' | 'held' | 'landed';

@@ -38,7 +38,7 @@ export function evaluateGuard({ branch, allowMainCommit }: GuardInput): GuardVer
     reason:
       'direct commits on dev/main are blocked (worktree-by-default). ' +
       'Claim a slot: bun .dev/scripts/dispatch.ts <task-slug>, work in its ' +
-      'worktree, integrate via bun .dev/scripts/merge-queue.ts <branch>. ' +
+      'worktree, integrate via PR or book PR (.agents/skills/book-merge.md). ' +
       'Integration/human escape: DOCKFLOW_ALLOW_MAIN_COMMIT=1 git commit …',
   };
 }
