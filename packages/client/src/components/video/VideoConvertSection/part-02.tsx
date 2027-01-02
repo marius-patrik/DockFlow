@@ -521,9 +521,8 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
             ) : null}
             {job.status === 'running' || job.status === 'queued' ? (
               <Button
-                size="icon"
+                size="icon-xs"
                 variant="ghost"
-                className="h-6 w-6"
                 aria-label={`Stop ${job.label}`}
                 onClick={() => cancel.mutate({ id: job.id })}
               >

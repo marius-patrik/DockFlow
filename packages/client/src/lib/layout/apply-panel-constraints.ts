@@ -13,8 +13,18 @@
  * drag. Measured in a headless Dockview harness: panel-api call left
  * a 100px strip at 100px, group-api call re-clamped it to the 240px
  * token and a sash drag past the minimum stopped at 240px.
+ *
+ * Floating groups are the exception: their overlay resizes against
+ * Dockview's hardcoded 20px floor and ignores group constraints, so
+ * a floating panel restored below the minima stayed a strip
+ * (measured: 100x80 restore, constraints applied, still 102x82).
+ * The overlay container carries the tokens as its CSS minimum
+ * (index.css), which clamps rendered/serialized size on resize and
+ * restore; here a floating group found below the minima also gets
+ * an explicit size correction so api geometry agrees.
  */
 
+import { floatingPanelMinClamp, type PanelSize } from '@/lib/layout/floating-panel-min-clamp';
 import {
   type PanelConstraints,
   type PanelLocation,
@@ -27,7 +37,11 @@ export interface PanelConstraintTarget {
   location: PanelLocation;
   group: {
     id: string;
-    api: { setConstraints: (constraints: PanelConstraints) => void };
+    api: {
+      setConstraints: (constraints: PanelConstraints) => void;
+      boundingBox?: PanelSize | undefined;
+      setSize: (size: PanelSize) => void;
+    };
   };
 }
 
@@ -37,5 +51,7 @@ export function applyPanelConstraints(
 ): PanelConstraints {
   const constraints = panelConstraints(panel.location, tokens);
   panel.group.api.setConstraints(constraints);
+  const clamp = floatingPanelMinClamp(panel.location, panel.group.api.boundingBox, constraints);
+  if (clamp) panel.group.api.setSize(clamp);
   return constraints;
 }

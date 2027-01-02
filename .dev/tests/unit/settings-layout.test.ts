@@ -26,14 +26,15 @@ describe('preferences layout', () => {
             onSelect: () => {},
           },
         ],
-        width: 176,
         onWidthChange: () => {},
       }),
     );
+    expect(html).toContain('w-(--settings-nav-width)');
     expect(html).toContain('flex-col items-stretch justify-start');
     expect(html).toContain('overflow-y-auto');
     expect(html).toContain('w-full items-center justify-start');
     expect(html).toContain('min-w-0 flex-1 truncate text-start');
+    expect(html).toContain('aria-label="2 modified"');
     expect(html).toContain('General');
     expect(html).toContain('Editor');
   });

@@ -61,6 +61,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 10,
     },
     {
+      area: 'lib',
+      count: 2,
+    },
+    {
       area: 'client',
       count: 1,
     },
@@ -75,6 +79,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 2,
     },
     {
+      area: 'lib',
+      count: 2,
+    },
+    {
       area: 'document',
       count: 1,
     },
@@ -85,6 +93,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 5,
     },
     {
+      area: 'lib',
+      count: 2,
+    },
+    {
       area: 'client',
       count: 1,
     },
@@ -93,6 +105,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 3,
+    },
+    {
+      area: 'lib',
+      count: 2,
     },
     {
       area: 'client',
@@ -494,18 +510,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--drag-lift-scale': [
     {
       area: 'client',
-      count: 2,
-    },
-  ],
-  '--drag-lift-shadow': [
-    {
-      area: 'client',
-      count: 2,
-    },
-  ],
-  '--drop-indicator-background': [
-    {
-      area: 'index.css',
       count: 2,
     },
   ],

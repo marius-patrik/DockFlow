@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveSettingsNavWidth } from '@/lib/settings-intent-group';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { migratePinnedPanels } from '../../../packages/lib/src/migrate-pinned-panels';
 import { PANEL_IDS } from '../../../packages/lib/src/panel-ids';
@@ -81,15 +80,10 @@ describe('one Settings app', () => {
     expect(migratePinnedPanels(['appearance'])).toEqual(['settings']);
   });
 
-  test('nav width is adjustable and clamped to the schema range', () => {
-    expect(resolveSettingsNavWidth(undefined)).toBe(176);
-    expect(resolveSettingsNavWidth(220)).toBe(220);
-    expect(resolveSettingsNavWidth(10)).toBe(140);
-    expect(resolveSettingsNavWidth(9999)).toBe(320);
-    expect(resolveSettingsNavWidth('wide')).toBe(176);
+  test('nav grouping stays a schema field', () => {
     const field = SETTINGS_SCHEMA.sections
       .flatMap((section) => section.fields)
-      .find((candidate) => candidate.key === 'general.settingsNavWidth');
-    expect(field?.default).toBe(176);
+      .find((candidate) => candidate.key === 'general.settingsNavGrouping');
+    expect(field?.default).toBe('intent');
   });
 });

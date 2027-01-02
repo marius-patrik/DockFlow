@@ -1,25 +1,32 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
+import type { CSSProperties } from 'react';
 
 /**
  * Square icon-button geometry (#1903): an icon size is one token,
  * `--square-button-size`, and width, height, min/max bounds, aspect
- * ratio, flex behaviour and padding all derive from it. The geometry
- * classes are merged after the caller's className, so an asymmetric
- * caller override (`h-8 w-6`, `px-2`, `shrink`, `max-w-full`, a
- * labelled size's `min-h-*` leaking in) can never make an icon button
- * rectangular or shrink one axis in a chrome row. A caller that needs
- * a different square sets the one token
- * (`[--square-button-size:var(--chrome-element-height)]`); a legacy
- * square `size-*` class is honoured as that same token. Labelled
- * sizes are untouched: rectangular is their correct form.
+ * ratio, flex behaviour and padding all derive from it. The default
+ * token is the density control height for that size, so density and
+ * touch scaling move both axes together (the pre-token `size-*`
+ * classes were density-scaled by index.css; the token carries that
+ * adjustability instead of a fixed spacing multiple). Caller geometry
+ * is removed before the merge and geometry style keys are dropped, so
+ * no asymmetric override — `h-8 w-6`, `px-2`, `shrink`, `basis-6`,
+ * `sm:min-w-0`, `!max-w-none`, `[width:2rem]`, inline
+ * `style={{ minWidth: 0 }}`, a labelled size's `min-h-*` leaking in —
+ * can make an icon button rectangular or shrink one axis in a chrome
+ * row. A caller that needs a different square sets the one token
+ * (`[--square-button-size:var(--chrome-element-height)]` or the same
+ * custom property in style); a legacy square `size-*` class is
+ * honoured as that same token. Labelled sizes are untouched:
+ * rectangular is their correct form.
  */
 const ICON_BUTTON_TOKEN: Record<string, string> = {
-  icon: 'calc(var(--spacing)*8)',
-  'icon-xs': 'calc(var(--spacing)*6)',
-  'icon-sm': 'calc(var(--spacing)*7)',
-  'icon-lg': 'calc(var(--spacing)*9)',
+  icon: 'var(--density-control-height)',
+  'icon-xs': 'var(--density-control-height-xs)',
+  'icon-sm': 'var(--density-control-height-sm)',
+  'icon-lg': 'var(--density-control-height-lg)',
 };
 
 // Literal class strings only: Tailwind generates utilities from source
@@ -46,6 +53,67 @@ function callerSquareToken(className: string | undefined): string | undefined {
   const fraction = size.match(/^(\d+)\/(\d+)$/);
   if (fraction) return `calc(100%*${fraction[1]}/${fraction[2]})`;
   return undefined;
+}
+
+/** Caller classes that state button geometry. The cn merge alone only
+ * drops unprefixed conflicts: `sm:min-w-0`, `hover:h-6` and
+ * `!max-w-none` survive it and reopen one axis, and `basis-*`/`grow`
+ * are not merge conflicts at all. Geometry is the token's alone, so
+ * these are removed from an icon button's className outright. Glyph
+ * classes (`[&_svg]:size-3`) and display/direction (`flex`,
+ * `flex-col`) are not button geometry and stay. */
+const GEOMETRY_CLASS =
+  /^(?:[^\s:]+:)*!?-?(?:(?:min-|max-)?[hw]|size|basis|aspect|p[xytrblse]?)-|^(?:[^\s:]+:)*!?(?:shrink|grow)(?:-0)?!?$|^(?:[^\s:]+:)*!?flex-(?:\d|auto|initial|none)|^\[(?:--square-button-size|width|height|min-width|max-width|min-height|max-height|inline-size|block-size|min-inline-size|max-inline-size|min-block-size|max-block-size|flex|flex-shrink|flex-grow|flex-basis|aspect-ratio|padding(?:-[a-z-]+)?):/;
+
+function withoutCallerGeometry(className: string | undefined): string | undefined {
+  if (!className) return undefined;
+  return className
+    .split(/\s+/)
+    .filter(
+      (name) => name && (name.startsWith('[&') || !GEOMETRY_CLASS.test(name.replace(/!$/, ''))),
+    )
+    .join(' ');
+}
+
+/** Inline geometry keys: an inline `minWidth`/`maxHeight` overrides the
+ * token's class bounds, so they are dropped for icon sizes. The token
+ * custom property itself and every non-geometry key stay. */
+const GEOMETRY_STYLE_KEYS = new Set([
+  'width',
+  'height',
+  'minWidth',
+  'maxWidth',
+  'minHeight',
+  'maxHeight',
+  'inlineSize',
+  'blockSize',
+  'minInlineSize',
+  'maxInlineSize',
+  'minBlockSize',
+  'maxBlockSize',
+  'flex',
+  'flexBasis',
+  'flexShrink',
+  'flexGrow',
+  'aspectRatio',
+  'padding',
+  'paddingTop',
+  'paddingRight',
+  'paddingBottom',
+  'paddingLeft',
+  'paddingInline',
+  'paddingInlineStart',
+  'paddingInlineEnd',
+  'paddingBlock',
+  'paddingBlockStart',
+  'paddingBlockEnd',
+]);
+
+function withoutGeometryStyle(style: CSSProperties | undefined): CSSProperties | undefined {
+  if (!style) return undefined;
+  return Object.fromEntries(
+    Object.entries(style).filter(([key]) => !GEOMETRY_STYLE_KEYS.has(key)),
+  ) as CSSProperties;
 }
 
 const buttonVariants = cva(
@@ -83,10 +151,10 @@ const buttonVariants = cva(
         sm: "min-h-7 gap-1 px-2.5 py-0.5 text-xs has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         lg: 'min-h-9 gap-1.5 px-2.5 py-1 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2',
         xl: 'min-h-10 gap-2 px-5 py-1.5 text-sm has-data-[icon=inline-end]:pe-4 has-data-[icon=inline-start]:ps-4',
-        icon: `[--square-button-size:calc(var(--spacing)*8)] ${SQUARE_GEOMETRY}`,
-        'icon-xs': `[--square-button-size:calc(var(--spacing)*6)] ${SQUARE_GEOMETRY} [&_svg:not([class*='size-'])]:size-3`,
-        'icon-sm': `[--square-button-size:calc(var(--spacing)*7)] ${SQUARE_GEOMETRY}`,
-        'icon-lg': `[--square-button-size:calc(var(--spacing)*9)] ${SQUARE_GEOMETRY}`,
+        icon: `[--square-button-size:var(--density-control-height)] ${SQUARE_GEOMETRY}`,
+        'icon-xs': `[--square-button-size:var(--density-control-height-xs)] ${SQUARE_GEOMETRY} [&_svg:not([class*='size-'])]:size-3`,
+        'icon-sm': `[--square-button-size:var(--density-control-height-sm)] ${SQUARE_GEOMETRY}`,
+        'icon-lg': `[--square-button-size:var(--density-control-height-lg)] ${SQUARE_GEOMETRY}`,
         none: '',
       },
     },
@@ -107,29 +175,50 @@ function Button({
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   const iconToken = size ? ICON_BUTTON_TOKEN[size] : undefined;
+  // Base UI className/style may be state functions; resolve them here
+  // so the square contract applies to the resolved values too (passing
+  // a function into cva silently dropped the caller's classes).
+  const buildClassName = (caller: string | undefined) =>
+    cn(
+      buttonVariants({
+        variant,
+        shape,
+        size,
+        className: iconToken ? withoutCallerGeometry(caller) : caller,
+      }),
+      // Geometry last, after caller geometry was removed above: the
+      // one token is the only geometry statement left standing.
+      iconToken ? SQUARE_GEOMETRY : undefined,
+    );
+  const buildStyle = (
+    callerClass: string | undefined,
+    callerStyle: CSSProperties | undefined,
+  ): CSSProperties | undefined =>
+    iconToken
+      ? ({
+          '--square-button-size': callerSquareToken(callerClass) ?? iconToken,
+          ...withoutGeometryStyle(callerStyle),
+        } as CSSProperties)
+      : callerStyle;
   return (
     <ButtonPrimitive
       data-slot="button"
       data-variant={variant}
       data-shape={shape}
       data-size={size}
-      className={cn(
-        buttonVariants({ variant, shape, size, className }),
-        // Geometry last: cn merge drops every asymmetric caller
-        // width/height/padding/flex class in favour of the one token.
-        iconToken ? SQUARE_GEOMETRY : undefined,
-      )}
+      className={
+        typeof className === 'function'
+          ? (state) => buildClassName(className(state))
+          : buildClassName(className)
+      }
       style={
-        iconToken
-          ? {
-              ...({
-                '--square-button-size':
-                  callerSquareToken(typeof className === 'string' ? className : undefined) ??
-                  iconToken,
-              } as Record<string, string>),
-              ...style,
-            }
-          : style
+        typeof style === 'function' || typeof className === 'function'
+          ? (state) =>
+              buildStyle(
+                typeof className === 'function' ? className(state) : className,
+                typeof style === 'function' ? style(state) : style,
+              )
+          : buildStyle(className, style)
       }
       {...props}
     />

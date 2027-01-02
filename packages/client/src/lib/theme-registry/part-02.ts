@@ -51,6 +51,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   // and ui/sidebar read them via computedThemeVar + parseThemeVarNumber.
   length('Shell', 'sidebar-min-width', 'Sidebar min width', '180px', 120, 400, 4),
   length('Shell', 'sidebar-max-width', 'Sidebar max width', '480px', 240, 960, 4),
+  length('Shell', 'settings-nav-width', 'Settings navigation width', '10rem', 8, 20, 0.25, 'rem'),
   length(
     'Shell',
     'sidebar-footer-height',
