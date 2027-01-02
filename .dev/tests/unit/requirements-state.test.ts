@@ -5,10 +5,9 @@ import { reconcileChecklist, stateFindings } from '../../scripts/requirements-st
 
 describe('requirements checkbox state', () => {
   test('checked row with a bare evidence separator is a finding and reconciles', () => {
-    const text = '- [x] Topics edit — <!-- req:github-0001 -->\n- [x] Close issue — verified in smoke\n';
-    expect(stateFindings('github.md', text).map((f) => f.kind)).toEqual([
-      'checked-empty-evidence',
-    ]);
+    const text =
+      '- [x] Topics edit — <!-- req:github-0001 -->\n- [x] Close issue — verified in smoke\n';
+    expect(stateFindings('github.md', text).map((f) => f.kind)).toEqual(['checked-empty-evidence']);
     const next = reconcileChecklist(text);
     expect(next).toContain('- [x] Topics edit <!-- req:github-0001 -->');
     expect(stateFindings('github.md', next)).toEqual([]);
