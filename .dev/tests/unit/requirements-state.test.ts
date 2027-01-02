@@ -4,6 +4,14 @@ import path from 'node:path';
 import { reconcileChecklist, stateFindings } from '../../scripts/requirements-state';
 
 describe('requirements checkbox state', () => {
+  test('checked row with a bare evidence separator is a finding and reconciles', () => {
+    const text =
+      '- [x] Topics edit — <!-- req:github-0001 -->\n- [x] Close issue — verified in smoke\n';
+    expect(stateFindings('github.md', text).map((f) => f.kind)).toEqual(['checked-empty-evidence']);
+    const next = reconcileChecklist(text);
+    expect(next).toContain('- [x] Topics edit <!-- req:github-0001 -->');
+    expect(stateFindings('github.md', next)).toEqual([]);
+  });
   test('checked row with a remainder splits into checked + open remaining part', () => {
     const text = '- [x] Zoom fit, zoom window — zoom fit live (zoom window remains)\n';
     const next = reconcileChecklist(text);
