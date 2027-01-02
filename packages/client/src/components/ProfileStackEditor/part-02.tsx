@@ -765,30 +765,27 @@ export function ProfileStackEditor() {
                     }
                   />
                   <Button
-                    size="icon"
+                    size="icon-sm"
                     aria-label="Move layer up"
                     variant="ghost"
-                    className="size-7"
                     disabled={index === 0}
                     onClick={() => moveLayer(index, -1)}
                   >
                     <ArrowUp className="size-3.5" />
                   </Button>
                   <Button
-                    size="icon"
+                    size="icon-sm"
                     aria-label="Move layer down"
                     variant="ghost"
-                    className="size-7"
                     disabled={index === state.stack.length - 1}
                     onClick={() => moveLayer(index, 1)}
                   >
                     <ArrowDown className="size-3.5" />
                   </Button>
                   <Button
-                    size="icon"
+                    size="icon-sm"
                     aria-label="Remove layer"
                     variant="ghost"
-                    className="size-7"
                     onClick={() => applyStack(state.stack.filter((_, i) => i !== index))}
                   >
                     <X className="size-3.5" />

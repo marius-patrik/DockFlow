@@ -27,7 +27,6 @@ describe('selected surfaces use the highlight token hooks', () => {
           { id: 'general', label: 'General', group: 'Main', active: true, onSelect: () => {} },
           { id: 'editor', label: 'Editor', group: 'Main', active: false, onSelect: () => {} },
         ],
-        width: 176,
         onWidthChange: () => {},
       }),
     );

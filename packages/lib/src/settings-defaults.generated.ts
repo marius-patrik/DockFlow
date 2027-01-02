@@ -24,7 +24,6 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.timeZone': '',
   'general.autosave': true,
   'general.settingsNavGrouping': 'intent',
-  'general.settingsNavWidth': 176,
   'general.notificationsDoNotDisturb': false,
   'general.startPanel': 'none',
   'general.prefetchStrategy': 'pinned',
@@ -515,7 +514,6 @@ export type SchemaSettingKey =
   | 'general.timeZone'
   | 'general.autosave'
   | 'general.settingsNavGrouping'
-  | 'general.settingsNavWidth'
   | 'general.notificationsDoNotDisturb'
   | 'general.startPanel'
   | 'general.prefetchStrategy'
