@@ -73,6 +73,15 @@ children = {}  # name -> (proc, spawned_at, dir)
 pending_deletes = set()  # instance dirs whose delete has not succeeded yet
 _deleting = set()  # dirs with a delete thread already running
 _delete_lock = threading.Lock()
+# A dir locked by a live process (desktop 2027-01-01: an ephemeral
+# _work dir held open, WinError 32) cannot be deleted by retrying
+# harder: 5 attempts every poll grew the desktop log 753KB->1.7MB
+# in ~30min and burned autoscaler CPU. Pending deletes therefore
+# back off exponentially (30s doubling, cap 300s) and retries make
+# one attempt, not five. The record is still never dropped.
+_delete_failures = {}  # dest -> consecutive failed delete cycles
+_delete_next_try = {}  # dest -> earliest retry time
+_offline_seen = {}  # own-prefix runner name -> first seen offline
 # Bounded file-heavy concurrency: unbounded delete threads plus
 # parallel copytree spawns exhaust the fd limit and thrash the
 # disk (Mac 2027-01-01: EMFILE on every spawn/delete, autoscaler
@@ -175,8 +184,11 @@ def delete_instance(dest, attempts=5, delay=1.0):
             else:
                 shutil.rmtree(target, onerror=lambda f, p, e: _chmod_and_retry(f, p, e[1]))
         except Exception as e:
-            print(f"delete {dest} attempt {attempt + 1}/{attempts} failed: {e}",
-                  flush=True)
+            # One line per delete cycle, on the last attempt only:
+            # per-attempt lines from a locked dir flooded the log.
+            if attempt + 1 == attempts:
+                print(f"delete {dest} failed after {attempts} attempt(s): {e}",
+                      flush=True)
         if not os.path.lexists(dest):
             return True
         if attempt + 1 < attempts:
@@ -184,28 +196,45 @@ def delete_instance(dest, attempts=5, delay=1.0):
     return not os.path.lexists(dest)
 
 
+def delete_retry_delay(failures):
+    """Seconds before the next pending-delete retry (pure)."""
+    return min(300.0, 30.0 * (2 ** max(0, failures - 1)))
+
+
 def queue_delete(dest):
     """Delete in a background thread; if it does not go, keep it
-    pending and retry every poll until it does. The record is
-    never dropped early. Threaded because deleting a job's
-    node_modules takes minutes under load and must not block the
-    poll loop from reaping/spawning (observed 2026-12-31)."""
+    pending and retry with exponential backoff until it does. The
+    record is never dropped early. Threaded because deleting a
+    job's node_modules takes minutes under load and must not block
+    the poll loop from reaping/spawning (observed 2026-12-31)."""
     with _delete_lock:
         if dest in _deleting:
             return
+        if time.time() < _delete_next_try.get(dest, 0):
+            return
         _deleting.add(dest)
         pending_deletes.add(dest)
+        failures = _delete_failures.get(dest, 0)
 
     def run():
         try:
             with _delete_sem:
-                deleted = delete_instance(dest)
+                # First cycle retries in-process (children still
+                # exiting); backed-off retries get one attempt.
+                deleted = delete_instance(dest, attempts=5 if failures == 0 else 1)
             if deleted:
                 with _delete_lock:
                     pending_deletes.discard(dest)
+                    _delete_failures.pop(dest, None)
+                    _delete_next_try.pop(dest, None)
                 print(f"deleted instance dir {dest}", flush=True)
             else:
-                print(f"instance dir pending delete (will retry): {dest}",
+                with _delete_lock:
+                    n = _delete_failures.get(dest, 0) + 1
+                    _delete_failures[dest] = n
+                    _delete_next_try[dest] = time.time() + delete_retry_delay(n)
+                print(f"instance dir pending delete (retry in "
+                      f"{delete_retry_delay(n):.0f}s, failures={n}): {dest}",
                       flush=True)
         finally:
             with _delete_lock:
@@ -217,6 +246,36 @@ def queue_delete(dest):
 def retry_pending_deletes():
     for dest in list(pending_deletes):
         queue_delete(dest)
+
+
+def sweep_offline_registrations(all_runners, now=None):
+    """Deregister own-prefix ephemerals offline for >=600s.
+
+    Ephemeral runners auto-deregister after their one job, but a
+    killed/timed-out config or listener leaves an offline
+    registration forever (31 desktop-eph-* offline, 0 online,
+    2027-01-01). Only this host's prefix, never a tracked child
+    or in-flight spawn, and only after 600s continuously offline
+    so a runner still connecting is never swept."""
+    now = time.time() if now is None else now
+    seen = set()
+    for r in all_runners:
+        name = r.get("name", "")
+        if not name.startswith(f"{HOST}-eph-"):
+            continue
+        seen.add(name)
+        if r.get("status") != "offline" or name in children or name in _spawning:
+            _offline_seen.pop(name, None)
+            continue
+        first = _offline_seen.setdefault(name, now)
+        if now - first >= 600:
+            print(f"deregistering stale offline runner {name} "
+                  f"(offline {int(now - first)}s)", flush=True)
+            gh("-X", "DELETE", f"repos/{REPO}/actions/runners/{r['id']}")
+            _offline_seen.pop(name, None)
+    for name in list(_offline_seen):
+        if name not in seen:
+            _offline_seen.pop(name, None)
 
 
 def should_sweep(age_seconds, record, tracked):
@@ -995,6 +1054,7 @@ def main():
             reap(all_runners)
             retry_pending_deletes()
             sweep_orphans(all_runners)
+            sweep_offline_registrations(all_runners)
             q = queued_jobs()
             if q is None:
                 api_down("queued job count unavailable")

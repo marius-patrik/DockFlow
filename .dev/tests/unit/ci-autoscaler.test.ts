@@ -390,4 +390,38 @@ describe('ci autoscaler dynamic capacity', () => {
     );
     expect(result).toEqual([true, true, true, true]);
   });
+
+  test('pending-delete retry backs off exponentially, capped', () => {
+    // Deployed on all hosts 2027-01-01 (locked _work dir, WinError
+    // 32, flooded the desktop log); canonical must carry it so a
+    // reinstall from .dev does not regress cleanup.
+    const delay = (n: number) => evaluate(`mod.delete_retry_delay(${n})`);
+    expect(delay(1)).toBe(30);
+    expect(delay(2)).toBe(60);
+    expect(delay(3)).toBe(120);
+    expect(delay(10)).toBe(300);
+  });
+
+  test('stale offline own-prefix registrations deregister after 600s', () => {
+    const result = evaluateProgram(
+      [
+        'import contextlib, io, json',
+        'deleted = []',
+        'mod._mod.gh = lambda *a: deleted.append(a)',
+        'mod._mod.HOST = "desktop"',
+        'runners = [{"name": "desktop-eph-1", "status": "offline", "id": 7},',
+        '           {"name": "other-1", "status": "offline", "id": 8},',
+        '           {"name": "desktop-eph-2", "status": "online", "id": 9}]',
+        'with contextlib.redirect_stdout(io.StringIO()):',
+        '    mod.sweep_offline_registrations(runners, now=1000.0)',
+        '    early = list(deleted)',
+        '    mod.sweep_offline_registrations(runners, now=1700.0)',
+        'print(json.dumps([early, deleted]))',
+      ].join('\n'),
+    );
+    expect(result).toEqual([
+      [],
+      [['-X', 'DELETE', 'repos/marius-patrik/DockFlow/actions/runners/7']],
+    ]);
+  });
 });
