@@ -7,14 +7,19 @@ import { Button } from '../../../packages/client/src/components/ui/button';
 
 /**
  * Square icon-button contract (#1903): an icon size is one token,
- * `--square-button-size`; width, height, min/max bounds, aspect ratio,
- * flex behaviour and padding derive from it, and the geometry merge
- * runs after the caller's className so asymmetric overrides
- * (`h-8 w-6`, `px-2`, `shrink`, `max-w-full`) cannot make an icon
- * button rectangular or shrink one axis in a chrome row. A different
- * square is requested through the one token (or a legacy square
- * `size-*` class, honoured as the token). Shell chrome callers state
- * geometry only through the token or the icon size variant.
+ * `--square-button-size`, defaulting to that size's density control
+ * height so density/touch scaling moves both axes together; width,
+ * height, min/max bounds, aspect ratio, flex behaviour and padding
+ * derive from it. Caller geometry — unprefixed, variant-prefixed,
+ * important, arbitrary-property or inline style — is removed, so no
+ * asymmetric override (`h-8 w-6`, `px-2`, `shrink`, `basis-6`,
+ * `sm:min-w-0`, `!max-w-none`, `style={{ minWidth: 0 }}`) can make an
+ * icon button rectangular or shrink one axis in a chrome row. A
+ * different square is requested through the one token (or a legacy
+ * square `size-*` class, honoured as the token). Every caller states
+ * icon-button geometry only through the token or the icon size
+ * variant; the audit below walks all client components, shell chrome
+ * included.
  */
 const GEOMETRY = [
   'size-(--square-button-size)',
@@ -28,10 +33,10 @@ const GEOMETRY = [
   'p-0',
 ];
 const ICON_SIZES = {
-  'icon-xs': 'calc(var(--spacing)*6)',
-  'icon-sm': 'calc(var(--spacing)*7)',
-  icon: 'calc(var(--spacing)*8)',
-  'icon-lg': 'calc(var(--spacing)*9)',
+  'icon-xs': 'var(--density-control-height-xs)',
+  'icon-sm': 'var(--density-control-height-sm)',
+  icon: 'var(--density-control-height)',
+  'icon-lg': 'var(--density-control-height-lg)',
 } as const;
 
 function rendered(props: Record<string, unknown>): { classes: string[]; style: string } {
@@ -61,12 +66,53 @@ describe('square icon-button geometry', () => {
       'h-8 w-6 shrink px-2 py-1 max-w-full flex-1',
       'w-full h-full min-w-0 p-1.5',
       'h-[var(--chrome-element-height)] w-6',
+      // The cn merge alone lets these through: variant-prefixed and
+      // important bounds reopen one axis, basis/grow are not merge
+      // conflicts, arbitrary properties bypass utilities entirely.
+      'sm:min-w-0 sm:max-w-none hover:h-6 !max-h-none basis-6 grow data-[state=open]:h-6',
+      '[width:9rem] [min-height:0] aspect-video',
     ];
     for (const className of overrides) {
       const { classes, style } = rendered({ size: 'icon-sm', className });
       expect(geometryOf(classes)).toEqual(GEOMETRY);
       expect(style).toBe(`--square-button-size:${ICON_SIZES['icon-sm']}`);
     }
+    // Non-geometry caller classes and glyph sizing survive.
+    const kept = rendered({
+      size: 'icon',
+      className: 'flex flex-col bg-red-500 [&_svg]:size-3',
+    });
+    expect(kept.classes).toContain('flex');
+    expect(kept.classes).toContain('flex-col');
+    expect(kept.classes).toContain('bg-red-500');
+    expect(kept.classes.some((name) => name.endsWith(']:size-3'))).toBe(true);
+  });
+
+  test('inline geometry style cannot break squareness', () => {
+    const { style } = rendered({
+      size: 'icon',
+      style: {
+        minWidth: 0,
+        maxWidth: 'none',
+        width: 10,
+        height: 50,
+        flexShrink: 1,
+        padding: 8,
+        color: 'red',
+      },
+    });
+    expect(style).toBe(`--square-button-size:${ICON_SIZES.icon};color:red`);
+  });
+
+  test('function className and style resolve under the same contract', () => {
+    const { classes, style } = rendered({
+      size: 'icon',
+      className: () => 'h-6 w-10 text-blue-500',
+      style: () => ({ height: 99, opacity: 0.5 }),
+    });
+    expect(geometryOf(classes)).toEqual(GEOMETRY);
+    expect(classes).toContain('text-blue-500');
+    expect(style).toBe(`--square-button-size:${ICON_SIZES.icon};opacity:0.5`);
   });
 
   test('a caller square is honoured as the one token', () => {
@@ -101,37 +147,19 @@ describe('square icon-button geometry', () => {
   });
 });
 
-// Shell chrome scope: the surfaces the maintainer verdict named.
-const SHELL_FILES = [
-  'ConnectionBanner.tsx',
-  'ContextMenuEditor.tsx',
-  'DockviewTab.tsx',
-  'GlobalToolbar.tsx',
-  'GlobalToolbar-toolbar-button.tsx',
-  'GlobalToolbar-toolbar-row.tsx',
-  'GroupHeaderActions.tsx',
-  'GroupHeaderActions-new-tab-menu.tsx',
-  'LayoutControls.tsx',
-  'Omnibar-omnibar-bar.tsx',
-  'SidebarSection.tsx',
-  'activity-bar-omnibar.tsx',
-  'command-centre.tsx',
-  'floating-omnibar.tsx',
-  'group-header-actions.tsx',
-  'shell-settings-button.tsx',
-];
-const SHELL_DIRS = ['shell-elements', 'PinnedApps', 'AuthControls'];
-
+// Audit scope: every Dockflow-owned client component, shell chrome
+// included. Vendor libraries (hairline, react-bits) are outside it.
 function shellFiles(): string[] {
   const base = 'packages/client/src/components';
-  const fromDirs = SHELL_DIRS.flatMap((dir) =>
-    readdirSync(join(base, dir))
-      .filter((entry) => entry.endsWith('.tsx'))
-      .map((entry) => join(base, dir, entry)),
-  );
-  return [...SHELL_FILES.map((file) => join(base, file)), ...fromDirs].filter((file) =>
-    statSync(file).isFile(),
-  );
+  const walk = (dir: string): string[] =>
+    readdirSync(dir).flatMap((entry) => {
+      const path = join(dir, entry);
+      if (statSync(path).isDirectory()) {
+        return entry === 'hairline' || entry === 'react-bits' ? [] : walk(path);
+      }
+      return entry.endsWith('.tsx') ? [path] : [];
+    });
+  return walk(base);
 }
 
 function openingTag(source: string, start: number): string {
@@ -181,10 +209,10 @@ function classStrings(tag: string): string[] {
 }
 
 const ASYMMETRIC =
-  /(?<![\w-])((?:min-|max-)?[hw]-(?:\[[^\]]+\]|\([^)]+\)|[\w./-]+)|p[xytrblse]?-(?:\[[^\]]+\]|\([^)]+\)|[\w./-]+)|size-(?:\[[^\]]+\]|\([^)]+\)|[\w./-]+)|shrink(?:-0)?|flex-1)/g;
+  /(?<![\w-])((?:[a-z-]+:)*!?(?:min-|max-)?[hw]-(?:\[[^\]]+\]|\([^)]+\)|[\w./-]+)|(?:[a-z-]+:)*!?p[xytrblse]?-(?:\[[^\]]+\]|\([^)]+\)|[\w./-]+)|(?:[a-z-]+:)*!?size-(?:\[[^\]]+\]|\([^)]+\)|[\w./-]+)|(?:[a-z-]+:)*!?(?:shrink|grow)(?:-0)?|(?:[a-z-]+:)*!?(?:basis|aspect)-[\w./-]+|flex-1)/g;
 
-describe('shell chrome icon buttons state geometry through the token', () => {
-  test('no asymmetric geometry override on a shell chrome Button', () => {
+describe('icon buttons state geometry through the token', () => {
+  test('no asymmetric geometry override on an icon Button', () => {
     const offenders: string[] = [];
     for (const file of shellFiles()) {
       const source = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -203,22 +231,25 @@ describe('shell chrome icon buttons state geometry through the token', () => {
           for (const token of text.matchAll(ASYMMETRIC)) {
             const name = token[1] ?? '';
             if (iconSized || name.startsWith('size-')) {
-              // Labelled branches of a conditional icon button
-              // (showLabel/activity/label) keep their rectangular
-              // classes; the icon branch is geometry-free.
-              if (/showLabel|activity|label|className/.test(sizeValue)) continue;
+              // Labelled branches of a conditional icon button keep
+              // their rectangular classes; Button strips geometry in
+              // the icon branch at runtime (asserted above).
+              if (sizeValue.includes('?') && /'(?:default|xs|sm|lg|xl|none)'/.test(sizeValue))
+                continue;
               offenders.push(`${file}:${line} size=${sizeValue} ${name}`);
             }
           }
         }
-        // Inline width+height is the same asymmetric statement in
+        // Inline geometry keys are the same asymmetric statement in
         // style form; the token in style is the square form.
-        if (
-          /\bwidth:/.test(tag) &&
-          /\bheight:/.test(tag) &&
-          !tag.includes('--square-button-size')
-        ) {
-          offenders.push(`${file}:${line} size=${sizeValue} inline width+height`);
+        // Conditional labelled/icon buttons state labelled geometry
+        // in the labelled branch only, as with classes above.
+        const pureIcon = /^['"]?icon(-xs|-sm|-lg)?['"]?$/.test(sizeValue.trim());
+        const styleGeometry = tag.match(
+          /\b(width|height|minWidth|maxWidth|minHeight|maxHeight|flexBasis|flexShrink|flexGrow|padding[A-Za-z]*|aspectRatio):/,
+        );
+        if (pureIcon && styleGeometry) {
+          offenders.push(`${file}:${line} size=${sizeValue} inline ${styleGeometry[1]}`);
         }
       }
     }

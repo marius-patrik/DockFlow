@@ -33,7 +33,7 @@ import {
 import { recordSettingsHistory } from '@dockflow/lib/settings-history/settings-history-store';
 import {
   resolveSettingsNavGrouping,
-  resolveSettingsNavWidth,
+  withSettingsNavWidthOverride,
 } from '@dockflow/lib/settings-intent-group';
 import {
   noteSettingsServerUpdatedAt,
@@ -679,9 +679,16 @@ export function useSettingsPanel(initialSectionId?: string, initialView?: string
     ],
   });
 
-  const navWidth = resolveSettingsNavWidth(values['general.settingsNavWidth']);
+  // The nav column width is the --settings-nav-width theme variable:
+  // dragging writes it as a theme override (both modes), double-click
+  // removes the override. Base on the live themeVars so other
+  // overrides ride through.
   const setNavWidth = useCallback(
-    (width: number) => updateValue('general.settingsNavWidth', resolveSettingsNavWidth(width)),
+    (widthRem: number | null) =>
+      updateValue(
+        'appearance.themeVars',
+        withSettingsNavWidthOverride(getSettingsValues()['appearance.themeVars'], widthRem),
+      ),
     [updateValue],
   );
   const navItems = settingsNavItems({
@@ -716,7 +723,6 @@ export function useSettingsPanel(initialSectionId?: string, initialView?: string
     resetField,
     sectionsToRender,
     navItems,
-    navWidth,
     setNavWidth,
     displayValues,
     searchResultCount: searchResultKeys.length,

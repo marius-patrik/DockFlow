@@ -82,7 +82,6 @@ export function SettingsPanel(props: SettingsPanelProps = {}) {
     resetField,
     sectionsToRender,
     navItems,
-    navWidth,
     setNavWidth,
     displayValues,
     searchResultCount,
@@ -109,7 +108,7 @@ export function SettingsPanel(props: SettingsPanelProps = {}) {
   }, [t, updateValue]);
   return (
     <div ref={panelRef} className="flex h-full min-h-0">
-      <SettingsNav items={navItems} width={navWidth} onWidthChange={setNavWidth} />
+      <SettingsNav items={navItems} onWidthChange={setNavWidth} />
       {/* min-h-0: without it this column's min-content height can exceed
           the panel, pushing the scroll container past the bottom
           edge so the last row stays clipped even at max scroll. */}

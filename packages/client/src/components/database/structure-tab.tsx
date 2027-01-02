@@ -208,7 +208,6 @@ export function StructureTab({
                       size="icon"
                       aria-label="Rename column"
                       variant="ghost"
-                      className="size-7"
                       onClick={() => {
                         setRenameTarget(column.name);
                         setRenameValue(column.name);
@@ -225,7 +224,6 @@ export function StructureTab({
                       size="icon"
                       aria-label="Drop column"
                       variant="ghost"
-                      className="size-7"
                       onClick={() =>
                         setConfirm({
                           title: `Drop column ${column.name}?`,

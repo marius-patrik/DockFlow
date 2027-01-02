@@ -1,12 +1,12 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import {
-  resolveSettingsNavWidth,
-  SETTINGS_NAV_WIDTH_DEFAULT,
-  SETTINGS_NAV_WIDTH_MAX,
-  SETTINGS_NAV_WIDTH_MIN,
+  resolveSettingsNavWidthRem,
+  SETTINGS_NAV_WIDTH_DEFAULT_REM,
+  SETTINGS_NAV_WIDTH_MAX_REM,
+  SETTINGS_NAV_WIDTH_MIN_REM,
 } from '@dockflow/lib/settings-intent-group';
 import { cn } from 'cn';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export interface SettingsNavItem {
   id: string;
@@ -20,29 +20,53 @@ export interface SettingsNavItem {
 
 /**
  * Settings section navigation: grouped items with modified-count
- * badges. The column is adjustable — drag its edge, arrow-key it when
- * focused, double-click to reset — and the width persists through
- * `general.settingsNavWidth` (never a hardcoded column width).
+ * badges. The column width is the `--settings-nav-width` theme
+ * variable (registry default 10rem, adjustable in the Theme editor
+ * and by profile-layer data). Dragging its edge or arrow-keying it
+ * writes that same variable as a theme override; double-clicking
+ * removes the override, back to the registry default.
  */
 export function SettingsNav({
   items,
-  width,
   onWidthChange,
 }: {
   items: SettingsNavItem[];
-  width: number;
-  onWidthChange: (width: number) => void;
+  onWidthChange: (widthRem: number | null) => void;
 }) {
   const navItems = items;
-  const [dragWidth, setDragWidth] = useState<number | null>(null);
-  const dragRef = useRef<{ startX: number; startWidth: number; rtl: boolean } | null>(null);
-  const shownWidth = dragWidth ?? width;
+  const columnRef = useRef<HTMLDivElement>(null);
+  const [dragWidthRem, setDragWidthRem] = useState<number | null>(null);
+  const [measuredRem, setMeasuredRem] = useState(SETTINGS_NAV_WIDTH_DEFAULT_REM);
+  const dragRef = useRef<{
+    startX: number;
+    startWidthRem: number;
+    rootPx: number;
+    rtl: boolean;
+  } | null>(null);
+  const shownWidthRem = dragWidthRem ?? measuredRem;
+
+  // The rendered column is the truth for the current width, whatever
+  // set the variable (registry default, Theme editor, profile layer).
+  useEffect(() => {
+    const column = columnRef.current;
+    if (!column || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const rootPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 14;
+      setMeasuredRem(resolveSettingsNavWidthRem(column.getBoundingClientRect().width / rootPx));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(column);
+    return () => observer.disconnect();
+  }, []);
 
   const onPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
     event.preventDefault();
+    const rootPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 14;
     dragRef.current = {
       startX: event.clientX,
-      startWidth: width,
+      startWidthRem: shownWidthRem,
+      rootPx,
       rtl: event.currentTarget.closest('[dir="rtl"]') !== null,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -50,29 +74,33 @@ export function SettingsNav({
   const onPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
-    const delta = (event.clientX - drag.startX) * (drag.rtl ? -1 : 1);
-    setDragWidth(resolveSettingsNavWidth(drag.startWidth + delta));
+    const deltaRem = ((event.clientX - drag.startX) * (drag.rtl ? -1 : 1)) / drag.rootPx;
+    setDragWidthRem(resolveSettingsNavWidthRem(drag.startWidthRem + deltaRem));
   };
   const onPointerUp = () => {
-    if (dragRef.current && dragWidth !== null) onWidthChange(dragWidth);
+    if (dragRef.current && dragWidthRem !== null) onWidthChange(dragWidthRem);
     dragRef.current = null;
-    setDragWidth(null);
+    setDragWidthRem(null);
   };
   const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    const step = event.shiftKey ? 16 : 4;
+    const step = event.shiftKey ? 1 : 0.25;
     const rtl = event.currentTarget.closest('[dir="rtl"]') !== null;
     let next: number | null = null;
-    if (event.key === 'ArrowRight') next = width + (rtl ? -step : step);
-    else if (event.key === 'ArrowLeft') next = width + (rtl ? step : -step);
-    else if (event.key === 'Home') next = SETTINGS_NAV_WIDTH_MIN;
-    else if (event.key === 'End') next = SETTINGS_NAV_WIDTH_MAX;
+    if (event.key === 'ArrowRight') next = shownWidthRem + (rtl ? -step : step);
+    else if (event.key === 'ArrowLeft') next = shownWidthRem + (rtl ? step : -step);
+    else if (event.key === 'Home') next = SETTINGS_NAV_WIDTH_MIN_REM;
+    else if (event.key === 'End') next = SETTINGS_NAV_WIDTH_MAX_REM;
     if (next === null) return;
     event.preventDefault();
-    onWidthChange(resolveSettingsNavWidth(next));
+    onWidthChange(resolveSettingsNavWidthRem(next));
   };
 
   return (
-    <div className="relative flex shrink-0" style={{ width: shownWidth }}>
+    <div
+      ref={columnRef}
+      className="relative flex w-(--settings-nav-width) shrink-0"
+      style={dragWidthRem === null ? undefined : { width: `${dragWidthRem}rem` }}
+    >
       <nav
         aria-label="Settings sections"
         className="flex min-w-0 flex-1 flex-col items-stretch justify-start gap-0.5 overflow-y-auto border-e border-border p-2 text-start"
@@ -125,15 +153,15 @@ export function SettingsNav({
         role="separator"
         aria-orientation="vertical"
         aria-label="Resize settings navigation"
-        aria-valuemin={SETTINGS_NAV_WIDTH_MIN}
-        aria-valuemax={SETTINGS_NAV_WIDTH_MAX}
-        aria-valuenow={shownWidth}
+        aria-valuemin={SETTINGS_NAV_WIDTH_MIN_REM}
+        aria-valuemax={SETTINGS_NAV_WIDTH_MAX_REM}
+        aria-valuenow={shownWidthRem}
         className="absolute inset-y-0 end-0 w-1.5 cursor-col-resize touch-none hover:bg-accent focus-visible:bg-accent"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onKeyDown={onKeyDown}
-        onDoubleClick={() => onWidthChange(SETTINGS_NAV_WIDTH_DEFAULT)}
+        onDoubleClick={() => onWidthChange(null)}
       />
     </div>
   );
