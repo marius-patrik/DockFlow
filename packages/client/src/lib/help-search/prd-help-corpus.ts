@@ -140,6 +140,6 @@ export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
   },
   {
     title: 'Licence',
-    body: 'Dockflow is free software licensed under the GNU Affero General Public License v3.0 only AGPL-3.0-only. See LICENSELICENSE for the full text. In short: you may use, study, modify and share Dockflow, but distributed modifications --- and modified versions offered to users over a n',
+    body: 'Dockflow is free software licensed under the GNU Affero General Public License v3.0 only AGPL-3.0-only. See LICENSELICENSE at the repo root for the full text. In short: you may use, study, modify and share Dockflow, but distributed modifications --- and modified versions offered ',
   },
 ];
