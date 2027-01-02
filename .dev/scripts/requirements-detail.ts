@@ -66,7 +66,7 @@ const ROW_PATTERNS: { kind: string; pattern: RegExp }[] = [
   {
     kind: 'restated-count',
     pattern:
-      /\b\d+\s+checked\b|\b\d+\s+open\s+(?:boxes|items|clauses)\b|\b\d+\s*\/\s*\d+\s+(?:checked|open)\b/i,
+      /\b\d+\s+checked\b|\b\d+\s+open\s+(?:boxes|items|clauses)\b|\b\d+\s*\/\s*\d+\s+(?:checked|open)\b|\b\d{2,}\s+(?:[a-z-]+ )?(?:keys|tables|menu items)\b/i,
   },
 ];
 
@@ -287,6 +287,13 @@ export function stripRowDetail(line: string): string {
   text = text.replace(/\(?\b\d+\s*\/\s*\d+\s+(?:checked|open)\)?\s*/gi, '');
   text = text.replace(/\(?\b\d+\s+checked\)?\s*/gi, '');
   text = text.replace(/\(?\b\d+\s+open\s+(?:boxes|items|clauses)\)?\s*/gi, '');
+  // Measured inventory counts (keys/tables/menu items) derive from
+  // the generated inventories, never restated in a row.
+  text = text.replace(/\b\d+ of the \d+ menu items\b/g, 'some menu items');
+  text = text.replace(/\(\d{2,} tables, \d+ errors\)\s*/g, '');
+  text = text.replace(/\(\d{2,} tables\)\s*/g, '');
+  text = text.replace(/\(\d{2,} keys,\s*/g, '(');
+  text = text.replace(/\b\d{2,}\s+(?=(?:[a-z-]+ )?(?:keys|tables|menu items)\b)/gi, '');
   return cleanup(text);
 }
 
