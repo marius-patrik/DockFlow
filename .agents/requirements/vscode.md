@@ -400,7 +400,7 @@
 - [ ] Every VS Code colour is a color.json layer value over the shared --shell-*/theme vars <!-- req:vscode-0322 -->
 - [ ] Codicon/Seti icon sets are ui-icons/file-icons layer packs selectable by any profile <!-- req:vscode-0323 -->
 - [ ] Activity bar top/bottom/left/right/hidden is a general pinned-placement setting, usable by any profile <!-- req:vscode-0324 -->
-- [x] Command centre title bar is a general shell-layout element arrangement, usable by any profile — <!-- req:vscode-0325 -->
+- [x] Command centre title bar is a general shell-layout element arrangement, usable by any profile <!-- req:vscode-0325 -->
 - [ ] Menu bar contents/order are context-menu/menubar layer data, not hard-coded per profile <!-- req:vscode-0326 -->
 - [ ] Missing capability discovered by exact-match test lands as general customisation feature + setting, documented in AGENTS.md <!-- req:vscode-0327 -->
 - [ ] Switching profile changes only resolved settings; component tree identical across profiles <!-- req:vscode-0328 -->
