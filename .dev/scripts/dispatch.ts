@@ -9,19 +9,13 @@
  * Usage: bun .dev/scripts/dispatch.ts <task-slug> [--stack-on <branch>]
  *        bun .dev/scripts/dispatch.ts --check --running <n>  (capacity watchdog)
  *
- * Stacked PRs are GitHub's native feature (reaffirmed 2026-12-30):
- * use it as-is, no wrapper tooling. Child PR base = parent branch,
- * merge bottom-up (only roots with base dev are landable/enqueued),
- * GitHub retargets children to dev when the merged parent branch is
- * deleted. Related things stay on the same branch (one related
- * change, atomic commits); a new branch is a new stream or a
- * dependent layer, never a micro-slice.
- *
- * Dependent work stacks (2026-12-28, native GitHub PR stacks):
- * --stack-on <parent-branch> branches off the parent tip and the PR
- * bases on the parent, not dev — stacks on stacks, branches off stack
- * branches, independent streams landing bottom-up. Default for any
- * task that needs unlanded work; dev is only for independent work.
+ * No stacked PRs (2026-12-31): one branch = one task, finished work
+ * lands only by PR to dev (own PR or one book PR, finished-only).
+ * --stack-on <parent-branch> is only for dependent-unfinished work:
+ * it branches off the parent tip, stays draft, no ready PR is based
+ * on it, and it collapses into the book PR when finished. Related
+ * things stay on the same branch (one related change, atomic
+ * commits); a new branch is a new task, never a micro-slice.
  *
  * Related things belong on the same branch (2026-12-30): a branch
  * is one related change with atomic commits on it, merged when
@@ -41,9 +35,8 @@ import { refillDecision } from './refill-decision';
 
 const root = path.resolve(import.meta.dir, '../..');
 /** Unlanded tips + dirty worktrees cap for new production slices.
- * Landing itself is the land-queue daemon merging slice branches
- * into dev serially and pushing dev directly (.agents/AGENTS.md
- * § Landing); admission never keys off a ready-PR pile. */
+ * Landing is finished-only by PR to dev (own PR or book PR);
+ * admission never keys off a ready-PR pile. */
 const WIP_LIMIT = 16;
 // Capacity check (2026-12-28 21:23): --check delegates to the
 // watchdog — exit 1 with refill assignments while running < cap.
@@ -66,7 +59,7 @@ const prBase = stackOn ?? 'dev';
 // Admission (2026-12-28 16:57): production starts while
 // batches land; waiting for drain is not a mechanism. Pile size is
 // informational. Cap only by load headroom + CI queue depth; every
-// slice lands via the land-queue daemon. --check prints the
+// slice lands by PR to dev. --check prints the
 // admission/refill decision as JSON (hygiene/cron refill check,
 // exit 0 admit/refill, 75 wait) without claiming a slot.
 const checkOnly = task === '--check';

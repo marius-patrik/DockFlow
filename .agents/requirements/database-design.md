@@ -389,8 +389,8 @@ All tenant tables carry `workspace_id` + RLS policy; all instants <!-- req:datab
 # Database design — research integration plan <!-- req:database-design-0072 -->
 Governing contract: decisions and sliced migration for the database <!-- req:database-design-0073 -->
 programme. Plain PostgreSQL + Drizzle stays (never Supabase); the
-checklist and counts live in `.agents/notes/requirements/database.md`,
-sequencing in `.agents/PLAN.md`.
+checklist and counts live in `.agents/requirements/database.md`,
+sequencing in the owning GitHub issues and project status.
 ## Decisions (defaults; the maintainer can override) <!-- req:database-design-0074 -->
 - D1 Tenancy: keep shared schema; introduce `workspaces` (personal <!-- req:database-design-0075 -->
   workspace per user auto-created) + `workspace_id` on tenant rows
