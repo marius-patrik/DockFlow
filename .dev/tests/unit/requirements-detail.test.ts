@@ -25,12 +25,11 @@ describe('requirements implementation detail', () => {
   test('measured inventory counts are restated detail, stripped to behaviour', () => {
     const row =
       '- [x] Every FK indexed — gate (48 tables, 0 errors); namespace (2165 keys, parity-gated); all 57 menu items register';
-    expect(detailFindings('x.md', row, () => true).map((f) => f.kind)).toEqual([
-      'restated-count',
-    ]);
+    expect(detailFindings('x.md', row, () => true).map((f) => f.kind)).toEqual(['restated-count']);
     const next = stripRowDetail(row);
-    expect(next).not.toMatch(/\d+ (tables|keys|menu items)/);
-    expect(next).toContain('all menu items register');
+    expect(next).toBe(
+      '- [x] Every FK indexed — gate; namespace (parity-gated); all menu items register',
+    );
     expect(detailFindings('x.md', next, () => true)).toEqual([]);
   });
 
