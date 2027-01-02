@@ -769,10 +769,20 @@ body {
 
 /* Floating windows: rounded like the main card, content clipped to the
    radius on the inner grid view so resize handles (positioned outside the
-   container) stay usable. Straight via appearance.floatingCorners. */
+   container) stay usable. Straight via appearance.floatingCorners.
+   The panel minima are the container's CSS minimum (#1842): Dockview's
+   floating overlay resizes against its own hardcoded 20px floor and
+   never reads the group constraints that bound grid sashes, so without
+   this a floating panel could be drag-resized or restored below
+   --panel-min-width/--panel-min-height into a strip that fragments text
+   and clips buttons. CSS min wins over the overlay's inline size, so
+   rendered and serialized geometry clamp at the tokens (0 = opt out),
+   and token edits re-clamp live. */
 .dockview-theme-dark .dv-resize-container,
 .dockview-theme-light .dv-resize-container {
   border-radius: var(--floating-radius);
+  min-width: var(--panel-min-width);
+  min-height: var(--panel-min-height);
 }
 .dockview-theme-dark .dv-resize-container > .dv-grid-view,
 .dockview-theme-light .dv-resize-container > .dv-grid-view {
