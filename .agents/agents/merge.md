@@ -32,12 +32,12 @@ skill; this role owns doing it.
   verified on the merged head.
 - Constituent PRs closed and branches deleted once containment is
   verified, with exact counts before and after.
-- Bound issues at project status In Progress while the book is
-  open and not yet green, In Review only when the book is ready
-  to merge (contract complete and CI green on its exact head,
-  per the ready definition in the branch-and-stack skill), and
-  Advances checklists in the book PR body naming completed versus
-  remaining rows per issue.
+- Bound issues at the status derived in
+  [reconcile-issues](../skills/reconcile-issues.md) (In Progress
+  while the book is open and not truly ready, In Review only
+  while truly ready, Todo after landing with rows remaining),
+  and Advances checklists in the book PR body naming completed
+  versus remaining rows per issue.
 
 ## Boundaries
 
@@ -52,7 +52,12 @@ skill; this role owns doing it.
   finished work lands as it comes, through the book.
 - No native PR stacks: any ready PR stacked on another branch or
   based off `dev` is collapsed into the book by this role, and
-  its contained PRs are closed and branches deleted.
+  its contained PRs are closed and branches deleted under the
+  deletion rule in
+  [branch-and-stack](../skills/branch-and-stack.md).
+- The dfconfig guardrail (`.agents/AGENTS.md` § Binding rules)
+  binds this role: PR #886 is never merged, as a book
+  constituent or otherwise, until the maintainer lifts it.
 
 ## Handoff
 

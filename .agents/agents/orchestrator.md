@@ -10,7 +10,9 @@ self-maintaining: true
 Skills: [orchestration](../skills/orchestration.md),
 [branch-and-stack](../skills/branch-and-stack.md),
 [decision-asking](../skills/decision-asking.md),
-[book-merge](../skills/book-merge.md).
+[book-merge](../skills/book-merge.md),
+[canonical-definition](../skills/canonical-definition.md),
+[fix-the-root](../skills/fix-the-root.md).
 
 ## Purpose
 

@@ -17,8 +17,10 @@ Build one bounded unit against its contract and prove it done.
   changes, and keep the owning issue's progress accurate.
 - Verify before reporting done: run the unit's done-command, the
   targeted tests for the touched area, and preflight before pushing.
-  Screenshots for UI changes are produced automatically by CI and
-  its bot; check them before asking for review.
+  For UI changes, check the canonical screenshots at
+  `.dev/screenshots/<surface-id>.png` before the PR can be
+  ready (rule in `.agents/AGENTS.md` § Verification; ready in
+  [branch-and-stack](branch-and-stack.md)).
 - A dead-code finding is evidence something is unused, not an
   instruction to delete it. Remove something simply only when the
   requirements, the owning issue, and the code together clearly
