@@ -35,7 +35,7 @@ import path from 'node:path';
 export interface StateFinding {
   file: string;
   line: number;
-  kind: 'checked-remainder' | 'open-unlabelled-subset';
+  kind: 'checked-remainder' | 'checked-empty-evidence' | 'open-unlabelled-subset';
   text: string;
 }
 
@@ -289,6 +289,16 @@ export function stateFindings(file: string, text: string): StateFinding[] {
         text: block.text,
       });
     }
+    // A checked row ending in the bare evidence separator claims
+    // evidence it does not carry: state and text contradict.
+    if (block.checked && /\s—$/.test(block.text)) {
+      findings.push({
+        file,
+        line: block.start + 1,
+        kind: 'checked-empty-evidence',
+        text: block.text,
+      });
+    }
     if (!block.checked && hasImplementedSubset(block.text) && !/\bRemaining:/.test(block.text)) {
       findings.push({
         file,
@@ -508,6 +518,11 @@ function reconcileSingleLine(lines: string[], block: RowBlock): string[] {
     const carrier = rawBody.match(/\s*<!-- req:[a-z0-9-]+ -->\s*$/)?.[0].trim() ?? '';
     const body = carrier ? rawBody.replace(/\s*<!-- req:[a-z0-9-]+ -->\s*$/, '') : rawBody;
     const withCarrier = (row: string) => (carrier ? `${row} ${carrier}` : row);
+
+    if (checked && /\s—$/.test(body)) {
+      out.push(withCarrier(`${indent}- [x] ${body.replace(/\s—$/, '')}`));
+      continue;
+    }
 
     if (checked && hasRemainderClause(body) && !isStatusBehaviour(body)) {
       const { kept, remainder } = partitionRemainder(body);

@@ -730,7 +730,7 @@ documented) and does not link KiCad code.
 - [x] Pad connection styles: thermal, solid, none, THT thermal — round-trips `connect_pads` <!-- req:kicad-0382 -->
 - [x] Zone refill (B) all / selected, refill on save/export option — B/refill-all + refill-selected via server fill; policy toggles sync per account via `kicad.zoneRefillPolicy` in the Postgres settings record with local mirror (profile-sync tranche verified .dev/tests/unit/profile-sync.test.ts); save/export hooks wired refill-on-save before project archive, Save As and snapshot, refill-on-export before board .kicad_pcb export, fabrication bundle, manufacturing outputs (jobs/fab/variant/assembly) and DXF/STEP/IDF/SVG transfer export, fresh fill merged into the live board and a refill failure aborts the save/export (verified .dev/tests/unit/kicad-zone-refill-hooks.test.ts) <!-- req:kicad-0383 -->
 - [x] Zone fill islands removal policy (always/never/below area) — connected-component island removal <!-- req:kicad-0384 -->
-- [x] Zone corner smoothing (chamfer/fillet radius) — <!-- req:kicad-0385 -->
+- [x] Zone corner smoothing (chamfer/fillet radius) <!-- req:kicad-0385 -->
 - [x] Keepout / rule areas: tracks, vias, pads, copper pour, footprints — + violation list <!-- req:kicad-0386 -->
 - [x] Keepout layers and hatch display — multi-layer zones, dashed outline + hatch <!-- req:kicad-0387 -->
 - [x] Copper graphic shapes (filled polygons on copper layers) — `gr_poly` round-trip + Gerber region <!-- req:kicad-0388 -->
@@ -833,7 +833,7 @@ documented) and does not link KiCad code.
 - [x] Simulation symbols: voltage/current sources, probes, ground — V/I references with DC/AC/SIN/PULSE/PWL values, GND = node 0, auto-driven power nets, probe net toggles <!-- req:kicad-0471 -->
 - [x] Netlist generation for simulation with model inclusion — connectivity compiler → nodes, pin-name ordering (A/K, C/B/E, D/G/S, op-amp), .save probes, export .cir <!-- req:kicad-0472 -->
 - [x] Operating point analysis with node voltage annotation — node-voltage readout in Simulation tab <!-- req:kicad-0473 -->
-- [x] DC sweep analysis (source, range, step) — <!-- req:kicad-0474 -->
+- [x] DC sweep analysis (source, range, step) <!-- req:kicad-0474 -->
 - [x] AC analysis (decade/octave/linear, magnitude/phase) — magnitude dB + phase waveform modes <!-- req:kicad-0475 -->
 - [x] Transient analysis (stop time, step, initial conditions) — .ic via directives/custom command <!-- req:kicad-0476 -->
 - [x] Noise, distortion, pole-zero, transfer function analyses — .noise/.disto/.pz/.tf directives in analysis picker <!-- req:kicad-0477 -->
@@ -844,9 +844,9 @@ documented) and does not link KiCad code.
 - [ ] Simulation directives as schematic text (`.tran`, `.ac`, …) — Remaining: schematic text items pending. Implemented part: directive parser + custom-command editor <!-- req:kicad-0482 -->
 - [x] Custom simulation command editor — validated analysis directives only <!-- req:kicad-0483 -->
 - [x] Convergence options and ngspice option presets — default/convergence/accurate/fast presets <!-- req:kicad-0484 -->
-- [x] Export waveform data CSV; export SPICE netlist — <!-- req:kicad-0485 -->
+- [x] Export waveform data CSV; export SPICE netlist <!-- req:kicad-0485 -->
 - [x] Save/restore simulation setups per project — + profile-sync tranche named setups scope per project (root schematic uuid) inside the per-account `kicad.simulationSetups` Postgres settings record with account-scoped local mirror (pre-scoping account-global setups adopted by the first project opened) and store in the `.kicad_pro` project file (`schematic.simulation_setups`, typed project-settings view + `kicad.projectSettings.*` procedures, unknown keys preserved, junk-tolerant name-unique read): Project settings export embeds the current project's setups and import adopts the file's setups back (file wins name collisions), toggleable per account via synced `kicad.simulationSetupsInProjectFile` (default on, EN/CS/SK), verified .dev/tests/unit/profile-sync.test.ts + .dev/tests/unit/kicad-project-settings.test.ts <!-- req:kicad-0486 -->
-- [x] Model library browser with datasheet/model source links — <!-- req:kicad-0487 -->
+- [x] Model library browser with datasheet/model source links <!-- req:kicad-0487 -->
 - [x] Convergence failure diagnostics with suggested options — gmin/singular/timestep/iteration diagnostics <!-- req:kicad-0488 -->
 
 ## 8. Calculators <!-- req:kicad-0489 -->
