@@ -56,7 +56,7 @@
 - [ADR-0034: Text-safe foreground vars and shared type/icon scales](0034-verify-gate-text-safe-foregrounds.md) — Accepted 2026-12-28 — amended 2026-12-29
 - [ADR-0035: CI Verify environment parity and icon resolution](0035-ci-verify-environment-and-icon-resolution.md) — Accepted 2026-12-28 — amended 2026-12-29
 - [ADR-0036: CI desktop runner pool and stack-child queue guard](0036-ci-desktop-pool-stack-child-queue.md) — Accepted 2026-12-28 — amended 2026-12-29
-- [ADR-0037: Merge queue = DIY batch train, policy-encoded triggers](0037-merge-queue-diy-batch-train.md) — Accepted 2026-12-28 (the maintainer approved lever C process work) — amended 2026-12-29
+- [ADR-0037: Merge queue = DIY batch train, policy-encoded triggers](0037-merge-queue-diy-batch-train.md) — Superseded 2027-01-02 by the book-PR landing model (.agents/skills/book-merge.md, issue #1973); the DIY batch train scripts are retired — amended 2026-12-29
 - [ADR-0038: Stryker mutation testing on critical modules](0038-stryker-mutation-testing.md) — Accepted — maintainer approved the dependency 2026-12-30; `@stryker-mutator/core` is a root devDependency (installed 10.3.0, `^10.3.0` in `package.json`)
 - [ADR-0039: outbox_deliveries tenant FK = MATCH SIMPLE composite + retained event FK](0039-outbox-deliveries-match-simple-dual-fk.md) — Accepted 2026-12-30
 - [ADR-0040: Assistant over the direct API, no file mailbox](0040-assistant-direct-api.md) — Accepted 2026-12-31
