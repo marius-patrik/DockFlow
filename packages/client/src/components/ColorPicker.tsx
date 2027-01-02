@@ -45,14 +45,14 @@ export function ColorPicker({
           render={
             <Button
               variant="outline"
-              size="sm"
+              size={compact ? 'none' : 'icon'}
               disabled={disabled}
               id={compact ? id : undefined}
               type="button"
               aria-label={label ? `${label} colour picker` : 'Colour picker'}
               className={cn(
-                'size-8 shrink-0 cursor-pointer rounded-md border border-border shadow-inner',
-                compact && 'h-7 w-9',
+                'shrink-0 cursor-pointer rounded-md border border-border shadow-inner',
+                compact && 'h-7 w-9 p-0',
               )}
               style={{
                 background:

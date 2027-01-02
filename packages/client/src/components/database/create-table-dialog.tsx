@@ -147,10 +147,10 @@ export function CreateTableDialog({
                   Column {index + 1}
                 </span>
                 <Button
-                  size="icon"
+                  size="icon-sm"
                   aria-label="Remove column"
                   variant="ghost"
-                  className="ms-auto size-7"
+                  className="ms-auto"
                   disabled={columns.length === 1}
                   onClick={() => setColumns(columns.filter((_, i) => i !== index))}
                 >

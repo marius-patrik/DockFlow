@@ -657,10 +657,9 @@ export function RowsTab({
           <span className="flex justify-end gap-1">
             <Tip content={hasPk ? 'Edit row' : 'No primary key — edit via SQL'}>
               <Button
-                size="icon"
+                size="icon-sm"
                 aria-label="Edit row"
                 variant="ghost"
-                className="size-7"
                 disabled={!hasPk}
                 onClick={() => setRowForm({ mode: 'edit', row: row.original })}
               >
@@ -672,10 +671,9 @@ export function RowsTab({
               consequence={hasPk ? 'Undo stays available after deleting.' : undefined}
             >
               <Button
-                size="icon"
+                size="icon-sm"
                 aria-label="Delete row"
                 variant="ghost"
-                className="size-7"
                 disabled={!hasPk}
                 onClick={() =>
                   setConfirm({
@@ -1362,7 +1360,6 @@ export function RowsTab({
             size="icon"
             aria-label="Previous page"
             variant="ghost"
-            className="size-8"
             disabled={page === 0}
             onClick={() => setPage(page - 1)}
           >
@@ -1372,7 +1369,6 @@ export function RowsTab({
             size="icon"
             aria-label="Next page"
             variant="ghost"
-            className="size-8"
             disabled={page + 1 >= pageCount}
             onClick={() => setPage(page + 1)}
           >
