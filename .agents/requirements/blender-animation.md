@@ -1,4 +1,4 @@
-# Blender animation — contract (parity §13, slice 31) <!-- req:blender-animation-0001 -->
+# Blender animation — contract (parity §13) <!-- req:blender-animation-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:blender-animation-0002 -->
 parity state and open clauses live in the owning requirements

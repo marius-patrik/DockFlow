@@ -10,7 +10,8 @@ self-maintaining: true
 Skills: [implementation](../skills/implementation.md),
 [configurability](../skills/configurability.md),
 [performance](../skills/performance.md),
-[evidence](../skills/evidence.md).
+[evidence](../skills/evidence.md),
+[branch-and-stack](../skills/branch-and-stack.md).
 
 ## Purpose
 

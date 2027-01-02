@@ -37,7 +37,7 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
     }
   };
   // Foreign theme files import as colour-only profiles, recognised by
-  // content (.agents/notes/plans/styling-theme-import.md): VS Code colour theme
+  // content (.agents/requirements/styling-theme-import.md): VS Code colour theme
   // JSON, Zed theme family JSON, Windows Terminal scheme JSON, Windows
   // `.theme` INI, iTerm2 `.itermcolors` plist.
   const manifest = parse('profile');

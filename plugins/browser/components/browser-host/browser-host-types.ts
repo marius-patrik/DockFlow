@@ -6,7 +6,7 @@ export interface BrowserSession {
 /**
  * Browser router entry types, formerly derived from the inferred
  * tRPC router in the client's lib/browser-client
- * (.agents/notes/plans/typed-trpc-boundaries.md). The panel declares
+ * (.agents/requirements/typed-trpc-boundaries.md). The panel declares
  * the fields it reads; the client glue asserts every declared
  * procedure name against the real router, so drift fails typecheck
  * at registration, never at runtime.

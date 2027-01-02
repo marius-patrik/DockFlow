@@ -3,6 +3,7 @@ import {
   detailFindings,
   sharedEvidenceFindings,
   stripChecklistDetail,
+  stripProseDetail,
   stripRowDetail,
 } from '../../scripts/requirements-detail';
 
@@ -57,6 +58,31 @@ describe('requirements implementation detail', () => {
     expect(kinds).toContain('slice-ref');
     expect(kinds).toContain('restated-count');
   });
+  test('prose and headings carry no slice/batch or parity-count history', () => {
+    const text = [
+      '# KiCad board setup completion (slice 33)',
+      '',
+      'Status: partial, parity 172/176 in the requirements checklist.',
+      '',
+      '- [x] Recent projects — verified kicad-smoke slice-41 checks',
+      '',
+      '§5 9/2 · §6 5/3. The checked core is the foundation.',
+    ].join('\n');
+    const kinds = detailFindings('x.md', text, () => true).map((f) => f.kind);
+    expect(kinds).toEqual(['slice-ref', 'restated-count', 'slice-ref', 'restated-count']);
+    const stripped = stripChecklistDetail(text, resolve);
+    expect(detailFindings('x.md', stripped, () => true)).toEqual([]);
+    expect(stripped).toContain('# KiCad board setup completion');
+    expect(stripped).toContain('The checked core is the foundation.');
+    expect(stripProseDetail('Contract (parity §13, slice 31)')).toBe('Contract (parity §13)');
+    expect(stripProseDetail('Geometry Nodes core (slice 27, parity §9)')).toBe(
+      'Geometry Nodes core (parity §9)',
+    );
+    expect(stripProseDetail('VS Code commands batch 3 (parity §30)')).toBe(
+      'VS Code commands (parity §30)',
+    );
+  });
+
   test('shared evidence suffix must name its evidence; batch labels stripped', () => {
     const bare = ['- [x] A — next27', '- [x] B — next27', '- [x] C — next27'].join('\n');
     expect(sharedEvidenceFindings('x.md', bare)).toHaveLength(1);

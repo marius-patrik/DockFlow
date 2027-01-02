@@ -1,7 +1,7 @@
 import { resolveCustomTitleBarVisibility } from '@dockflow/plugin-preferences/functions/resolve-custom-title-bar-visibility';
 import { resolveTitleBarStyle } from '@dockflow/plugin-preferences/functions/resolve-title-bar-style';
 import { useEffect, useState } from 'react';
-import { TopShellBars } from '@/components/shell-bar';
+import { PlacementShellBars, ShellBarById } from '@/components/shell-bar';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
 import { useAppStore } from '@/store/app-store';
@@ -18,7 +18,14 @@ import { useAppStore } from '@/store/app-store';
  * the title bar, the window frame owns it), composing the same way.
  * Edit mode always shows it so it stays configurable.
  */
-export function TitleBar() {
+export function TitleBar({
+  includeSiblingTopBars = false,
+}: {
+  /** Legacy arrangement only: the declarative tree mounts every top
+   * bar at its own container, so siblings must not render here too
+   * (that doubled the toolbar bar). */
+  includeSiblingTopBars?: boolean;
+} = {}) {
   const hidden = useAppStore((state) => isShellRegionHidden(state.shellLayout, 'titlebar'));
   const editMode = useAppStore((state) => state.shellEditMode);
   const visibility = resolveCustomTitleBarVisibility(useSetting('window.customTitleBarVisibility'));
@@ -63,10 +70,14 @@ export function TitleBar() {
   }, []);
   const settingHidden =
     nativeStyle || visibility === 'never' || (visibility === 'windowed' && fullscreen);
-  // Generic top bars (#1897): titlebar instance, then the toolbar bar
-  // below it. Titlebar-specific settings hide only the titlebar
-  // instance; the toolbar bar follows its own visibility/emptiness.
+  // This surface is the titlebar instance only (#1897): the toolbar
+  // bar and user top bars are sibling instances with their own
+  // containers/hosts. Titlebar-specific settings hide only this bar.
   void hidden;
-  void editMode;
-  return <TopShellBars titlebarHiddenBySetting={settingHidden} />;
+  return (
+    <>
+      {settingHidden && !editMode ? null : <ShellBarById id="titlebar" />}
+      {includeSiblingTopBars ? <PlacementShellBars placement="top" exclude={['titlebar']} /> : null}
+    </>
+  );
 }

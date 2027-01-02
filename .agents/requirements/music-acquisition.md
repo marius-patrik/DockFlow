@@ -1,4 +1,4 @@
-# Music acquisition depth (slice 45) <!-- req:music-acquisition-0001 -->
+# Music acquisition depth <!-- req:music-acquisition-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-acquisition-0002 -->
 parity state and open clauses live in the owning checklist

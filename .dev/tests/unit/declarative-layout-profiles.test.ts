@@ -93,16 +93,23 @@ describe('declarative layout profiles as trees (PLAN 27)', () => {
     expect(document.settings?.['appearance.density']).toBe('compact');
   });
 
-  test('a hidden region is absent from the tree and kept detached', () => {
+  test('a hidden bar stays in the tree as an edit-mode drop target (#1897)', () => {
     const document = layoutDocumentFromProfileLayer({
       settings: {
         ...VSCODE_LIKE.settings,
         'appearance.statusbarVisible': false,
+        'appearance.sidebarVisible': false,
         'general.pinnedPlacement': 'dock-floating',
       },
     });
-    expect(findNode(document.root, 'statusbar')).toBeNull();
-    expect(document.detached?.some((node) => node.id === 'statusbar')).toBe(true);
+    // The hidden status bar keeps its node (its surface renders
+    // nothing outside layout edit mode); only the hidden sidebar
+    // detaches, because its pane carries a width.
+    expect(findNode(document.root, 'statusbar')).toMatchObject({ container: 'row' });
+    expect(findNode(document.root, 'git-status@statusbar')).toMatchObject({
+      element: 'git-status',
+    });
+    expect(document.detached?.some((node) => node.id === 'sidebar')).toBe(true);
     expect(findNode(document.root, 'floating-dock')).toMatchObject({ element: 'pinned-list' });
   });
 

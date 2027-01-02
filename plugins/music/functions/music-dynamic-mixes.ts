@@ -1,5 +1,5 @@
 /**
- * Dynamic mixes (Music slice 38, .agents/notes/plans/music-dynamic-mixes.md):
+ * Dynamic mixes (Music slice 38, .agents/requirements/music-dynamic-mixes.md):
  * daily/weekly generated mixes, on-repeat, repeat-rewind, discover,
  * release radar, blend, time capsule/decade, mood/activity and smart
  * shuffle seed mixes. Pure and deterministic: daily seeds from the

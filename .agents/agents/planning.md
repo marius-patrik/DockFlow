@@ -37,11 +37,13 @@ writes the code and never dispatches.
 ## Boundaries
 
 - No production code, no dispatch, no merging.
-- A plan is not approval. Until the maintainer approves it, the plan
-  is a proposal.
-- Dependency choices are maintainer decisions when they meet the
-  definition in the decision-asking skill; they are proposed with
-  trade-offs, never picked unilaterally.
+- A plan containing an outcome choice, or one the maintainer
+  reserved, is a proposal until decided under the
+  decision-asking protocol; a confirmed task with no such
+  choice proceeds on its plan without a separate approval gate.
+- Dependency choices follow the same protocol: proposed with
+  trade-offs, never picked unilaterally where they are
+  maintainer decisions.
 
 ## Handoff
 

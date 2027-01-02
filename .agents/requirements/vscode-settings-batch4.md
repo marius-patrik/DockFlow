@@ -1,4 +1,4 @@
-# VS Code parity — settings batch 4 (§28) <!-- req:vscode-settings-batch4-0001 -->
+# VS Code parity — settings (§28) <!-- req:vscode-settings-batch4-0001 -->
 
 Preserved contract detail (former plan: vscode-settings-batch4.md; disposition: preserved): this file carries the former plan contract verbatim, so deleting the plans directory loses no contract content. <!-- req:vscode-settings-batch4-0002 -->
 

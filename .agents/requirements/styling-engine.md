@@ -321,10 +321,10 @@ parameter values. Every row must be a Dockflow parameter:
   max 0 = unbounded; panel sidebars above)
 - [x] Panel minimum size vars (`--panel-min-width` 240px / <!-- req:styling-engine-0366 -->
   `--panel-min-height` 160px, 0 = opt out): Dockview constraints on
-  every grid/floating panel, applied in the one panel renderer so
-  sash drags and restored layouts cannot collapse a panel to a
-  narrow strip; edge areas keep `--secondary-panel-min-size` on
-  their resized axis (#1842)
+  every grid/floating panel's group (enforced object; panel-api
+  setConstraints is a no-op in dockview 8.11.1), applied in the one
+  panel renderer so sash drags/restored layouts cannot collapse a
+  panel to a narrow strip; edge areas keep `--secondary-panel-min-size` (#1842)
 - [x] Sidebar header/footer heights as vars <!-- req:styling-engine-0082 -->
   (`--sidebar-header-height` + `--sidebar-footer-height` min-height,
   defaults to the chrome element height)
@@ -465,7 +465,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Concentric-radius rule encoded: `--menu-item-radius` = <!-- req:styling-engine-0148 -->
   `max(0px, --menu-radius − --menu-padding)`, computed not hand-set;
   dialog footer follows `--dialog-radius`
-- [x] Radius scale tokens (xs/sm/md/lg/xl/2xl/3xl/4xl/full) derived from `--radius`; every surface radius default derives from it too (flush surfaces square), bare `rounded` rebound to `--radius-sm` (#1835) <!-- req:styling-engine-0149 -->
+- [x] Radius scale tokens (xs/sm/md/lg/xl/2xl/3xl/4xl/full) derived from `--radius`; every surface radius default derives from it too (flush surfaces square), bare `rounded` rebound to `--radius-sm` <!-- req:styling-engine-0149 -->
 - [x] Border style var (solid/dashed) per surface class <!-- req:styling-engine-0150 -->
 - [x] Menu/dialog/popover radius + shadow vars (currently shared) <!-- req:styling-engine-0151 -->
 - [x] Button/input radius vars independent of `--radius` <!-- req:styling-engine-0152 -->

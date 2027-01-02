@@ -4,7 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { DeclarativeShell } from '../../../packages/client/src/components/declarative-layout/DeclarativeShell';
 import { parseLayoutDocument } from '../../../packages/client/src/lib/declarative-layout/parse-layout-document';
 import { wholeShellLayoutDocument } from '../../../packages/client/src/lib/declarative-layout/whole-shell-layout-document';
-import { defaultShellLayout } from '../../../packages/client/src/lib/shell-layout';
+import { addShellBar, defaultShellLayout } from '../../../packages/client/src/lib/shell-layout';
 import { resolveDeclarativeShell } from '../../../packages/lib/src/declarative-layout/resolve-declarative-shell';
 import { shellSurfaceTokens } from '../../../packages/lib/src/declarative-layout/shell-surface-tokens';
 
@@ -134,6 +134,51 @@ describe('DeclarativeShell renderer (PLAN 27 slice 3)', () => {
         html.includes(label),
       ),
     ).toEqual(['TITLEBAR', 'SIDEBAR', 'MAIN', 'STATUSBAR']);
+  });
+
+  test('active user bar missing from stored tree diverges to derived (#1897)', () => {
+    const config = addShellBar(defaultShellLayout(), 'top');
+    config.regions['bar-1'] = [
+      {
+        instanceId: 'clock@bar-1',
+        elementId: 'clock',
+        flexGrow: 0,
+        flexShrink: 1,
+        flexBasis: 'auto',
+        align: 'auto',
+      },
+    ];
+    const resolved = resolveDeclarativeShell({
+      mode: 'auto',
+      stored: storedJson(),
+      derived: wholeShellLayoutDocument(config),
+      barContainerIds: ['toolbar', 'activitybar', 'bar-1'],
+    });
+    expect(resolved.source).toBe('derived-tree');
+    // Without the active-bar parity input the same pair matches, so
+    // shipped profile trees keep rendering when no bar is active.
+    const inactive = resolveDeclarativeShell({
+      mode: 'auto',
+      stored: storedJson(),
+      derived: derived(),
+    });
+    expect(inactive.source).toBe('stored-tree');
+  });
+
+  test('bar containers claim their bar surface once, never generic children', () => {
+    const html = renderToString(
+      createElement(DeclarativeShell, {
+        document: derived(),
+        surfaces,
+        isShellBar: (id: string) => ['toolbar', 'activitybar'].includes(id),
+        renderShellBar: (id: string) => createElement('span', null, `BAR:${id}`),
+        renderGenericElement: (node) => createElement('span', null, `EL:${node.element}`),
+      }),
+    );
+    expect(html.split('BAR:toolbar')).toHaveLength(2);
+    expect(html.split('BAR:activitybar')).toHaveLength(2);
+    // The global toolbar renders through its bar surface only.
+    expect(html.split('EL:toolbar-actions')).toHaveLength(1);
   });
 
   test('zen collapses chrome, window area remains', () => {

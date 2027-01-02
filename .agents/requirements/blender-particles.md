@@ -1,4 +1,4 @@
-# Particles & Hair core (slice 28, parity §10) <!-- req:blender-particles-0001 -->
+# Particles & Hair core (parity §10) <!-- req:blender-particles-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. <!-- req:blender-particles-0002 -->
 

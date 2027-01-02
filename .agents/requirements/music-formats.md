@@ -1,4 +1,4 @@
-# Music formats & codecs (slice 28) <!-- req:music-formats-0001 -->
+# Music formats & codecs <!-- req:music-formats-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:music-formats-0002 -->
 parity state and open clauses live in the owning checklist

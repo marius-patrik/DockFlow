@@ -186,8 +186,66 @@ root:
               extra:
                 align: auto
                 region: titlebar
-        - windowArea: true
-          id: window-area
+        - container: row
+          id: toolbar
+          children: []
+        - split: horizontal
+          id: main-split
+          panes:
+            - node:
+                container: column
+                id: activitybar
+                children: []
+              collapsible: true
+            - node:
+                container: column
+                id: centre-column
+                children:
+                  - windowArea: true
+                    id: window-area
+                  - container: row
+                    id: statusbar
+                    children:
+                      - element: git-status
+                        id: statusbar-git-status
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 0
+                        style: {}
+                        extra:
+                          align: auto
+                          region: statusbar
+                      - element: spacer
+                        id: statusbar-spacer
+                        size:
+                          basis: auto
+                          grow: 1
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                          region: statusbar
+                      - element: clipboard-button
+                        id: statusbar-clipboard-button
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 0
+                        style: {}
+                        extra:
+                          align: auto
+                          region: statusbar
+                      - element: clock
+                        id: statusbar-clock
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 0
+                        style: {}
+                        extra:
+                          align: auto
+                          region: statusbar
     - container: overlay
       id: overlay-layer
       children:
@@ -202,70 +260,3 @@ root:
           props:
             placement: dock-floating
             dockPosition: bottom
-detached:
-  - container: row
-    id: statusbar
-    children:
-      - element: git-status
-        id: statusbar-git-status
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: statusbar
-      - element: spacer
-        id: statusbar-spacer
-        size:
-          basis: auto
-          grow: 1
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: statusbar
-      - element: clipboard-button
-        id: statusbar-clipboard-button
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: statusbar
-      - element: clock
-        id: statusbar-clock
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: statusbar
-  - container: column
-    id: sidebar
-    children:
-      - element: pinned-list
-        id: sidebar-pinned-list
-        size:
-          basis: auto
-          grow: 0
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: sidebar
-      - element: file-tree
-        id: sidebar-file-tree
-        size:
-          basis: auto
-          grow: 1
-          shrink: 1
-        style: {}
-        extra:
-          align: auto
-          region: sidebar

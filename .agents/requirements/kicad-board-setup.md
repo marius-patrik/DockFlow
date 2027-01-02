@@ -1,4 +1,4 @@
-# KiCad board setup completion (slice 33) <!-- req:kicad-board-setup-0001 -->
+# KiCad board setup completion <!-- req:kicad-board-setup-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [kicad.md](kicad.md) §5. <!-- req:kicad-board-setup-0002 -->
 

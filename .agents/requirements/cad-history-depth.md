@@ -1,4 +1,4 @@
-# CAD history depth — contract (Fusion parity §9, slice 34) <!-- req:cad-history-depth-0001 -->
+# CAD history depth — contract (Fusion parity §9) <!-- req:cad-history-depth-0001 -->
 
 Status: implemented. This file is the module contract code links to; <!-- req:cad-history-depth-0002 -->
 parity state and open clauses live in the owning requirements
@@ -72,7 +72,7 @@ button, parameters component filter + link cell + sheet sync paste.
 
 ## Verification <!-- req:cad-history-depth-0026 -->
 
-Unit tests for every engine operation; cad-smoke slice-34 checks <!-- req:cad-history-depth-0027 -->
+Unit tests for every engine operation; cad-smoke checks <!-- req:cad-history-depth-0027 -->
 incl. MCP tool names; i18n EN/CS/SK for new labels.
 
 ## Preserved contract detail (former plan: cad-history-depth.md; disposition: preserved) <!-- req:cad-history-depth-0028 -->

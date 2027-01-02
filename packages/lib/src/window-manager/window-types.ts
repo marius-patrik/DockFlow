@@ -1,5 +1,5 @@
 /** Desktop window model: tiled and floating are peers in one system.
- * Contract: .agents/notes/plans/desktop-tiling.md. */
+ * Contract: .agents/requirements/desktop-tiling.md. */
 
 export interface WindowRect {
   x: number;

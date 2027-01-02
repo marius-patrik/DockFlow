@@ -209,6 +209,8 @@ with a visible reason in the plugins UI, never a crash.
   `keychain` as the client-only proof. (Document/sheet/image/vector/
   diagram/layout extractions have landed as packages; the pdf pilot
   proof as specified is the remaining acceptance.)
+  Remaining: the pdf pilot proof as specified, then the keychain
+  client-only proof.
 
 ## Lifecycle: disable / remove / add at runtime <!-- req:cordis-0041 -->
 

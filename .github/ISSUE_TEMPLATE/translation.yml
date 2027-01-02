@@ -1,7 +1,7 @@
 name: Translation issue
 description: A string is missing, wrong, or still in English in your language — or you want to contribute a translation.
 title: "[i18n] "
-labels: ["i18n"]
+labels: ["i18n", "Todo"]
 body:
   - type: markdown
     attributes:
@@ -36,6 +36,28 @@ body:
     attributes:
       label: Suggested text
       description: Your proposed translation. Keep `{{placeholders}}` intact and mind plural forms (1 / 2–4 / 5+ in CS/SK).
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Contract checklist
+      description: One row per deliverable; a PR binding names which rows it completes and which remain.
+      placeholder: |
+        - [ ] <row 1>
+        - [ ] <row 2>
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Applied as the matching priority/p0..p3 label; exactly one priority label per issue.
+      options:
+        - priority/p0
+        - priority/p1
+        - priority/p2
+        - priority/p3
+    validations:
+      required: true
   - type: checkboxes
     id: checks
     attributes:

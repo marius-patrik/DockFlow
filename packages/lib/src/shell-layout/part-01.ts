@@ -671,7 +671,10 @@ export function removeShellBar(config: ShellLayoutConfig, id: string): ShellLayo
   };
 }
 
-/** Move a user bar (or the activity bar) to another placement (pure). */
+/** Move a user bar (or the activity bar) to another placement (pure).
+ * Items the new orientation cannot host leave with the move, so the
+ * live config is exactly what parseShellLayout would keep on reload
+ * (no silent loss later). */
 export function withShellBarPlacement(
   config: ShellLayoutConfig,
   id: string,
@@ -679,13 +682,67 @@ export function withShellBarPlacement(
 ): ShellLayoutConfig {
   if (isBuiltinShellBar(id) && id !== 'activitybar') return config;
   const bars = resolveShellBars(config);
+  const current = bars.find((bar) => bar.id === id);
+  if (!current) return config;
   const order =
     bars
       .filter((bar) => bar.placement === placement && bar.id !== id)
       .reduce((max, bar) => Math.max(max, bar.order), -1) + 1;
+  const moved: ShellBarInstance = { ...current, placement, order };
   return {
     ...config,
-    bars: bars.map((bar) => (bar.id === id ? { ...bar, placement, order } : bar)),
+    bars: bars.map((bar) => (bar.id === id ? moved : bar)),
+    regions: {
+      ...config.regions,
+      [id]: (config.regions[id] ?? []).filter((instance) =>
+        isElementAllowedInBar(instance.elementId, moved),
+      ),
+    },
+  };
+}
+
+/** Swap a bar with its neighbour at the same placement (pure);
+ * `delta` -1 moves it earlier in the stack, +1 later. Orders at the
+ * placement normalise to 0..n-1, so repeated swaps stay stable. */
+export function withShellBarOrder(
+  config: ShellLayoutConfig,
+  id: string,
+  delta: -1 | 1,
+): ShellLayoutConfig {
+  const bars = resolveShellBars(config);
+  const current = bars.find((bar) => bar.id === id);
+  if (!current) return config;
+  const stack = bars
+    .filter((bar) => bar.placement === current.placement)
+    .sort((a, b) => a.order - b.order);
+  const index = stack.findIndex((bar) => bar.id === id);
+  const neighbour = stack[index + delta];
+  if (!neighbour) return config;
+  const swapped = [...stack];
+  swapped[index] = neighbour;
+  swapped[index + delta] = current;
+  const orderById = new Map(swapped.map((bar, position) => [bar.id, position]));
+  return {
+    ...config,
+    bars: bars.map((bar) =>
+      orderById.has(bar.id) ? { ...bar, order: orderById.get(bar.id) ?? bar.order } : bar,
+    ),
+  };
+}
+
+/** Rename a user bar instance (pure); builtin labels are canonical. */
+export function withShellBarLabel(
+  config: ShellLayoutConfig,
+  id: string,
+  label: string,
+): ShellLayoutConfig {
+  const trimmed = label.trim();
+  if (!trimmed || isBuiltinShellBar(id)) return config;
+  const bars = resolveShellBars(config);
+  if (!bars.some((bar) => bar.id === id)) return config;
+  return {
+    ...config,
+    bars: bars.map((bar) => (bar.id === id ? { ...bar, label: trimmed } : bar)),
   };
 }
 

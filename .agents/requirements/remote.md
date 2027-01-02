@@ -7,7 +7,7 @@ updated: 2026-12-30
 
 # Remote <!-- req:remote-0002 -->
 
-Status: partial (PRD §5.22). Slices 1–6 of the plan are merged — <!-- req:remote-0003 -->
+Status: partial (PRD §5.22). of the plan are merged — <!-- req:remote-0003 -->
 managed per-account Tailscale client plus SSH host management in one
 tab. Open gap: live login verification is a PLAN TODO row. Host update:
 manifest signing implemented, auto-update defaults approval in
@@ -118,11 +118,11 @@ gates unit tests, format, and UI screenshots. Live login against a real tailnet 
 
 ## Plan-converted requirements (2026-12-30) <!-- req:remote-0026 -->
 
-Converted from former plan `remote-tailscale.md` (slices 1-6), <!-- req:remote-0027 -->
-`.agents/requirements/ssh-hosts.md` (slice 4),
+Converted from former plan `remote-tailscale.md`, <!-- req:remote-0027 -->
+`.agents/requirements/ssh-hosts.md`
 `.agents/requirements/remote-host-shell.md` and
 `.agents/requirements/remote-server-login.md`. Tailscale behaviour above
-already covers slices 1-6; below is the contract residue. Where
+already covers below is the contract residue. Where
 ssh-hosts and anyone-ssh-and-invites conflict (server-account
 `~/.ssh`, identity files as server paths, config import reading a
 server file, ProxyCommand inheritance), [anyone.md](anyone.md) wins:

@@ -6,7 +6,12 @@
  * landed it, the date, the branch, a restated checkbox count, or a source
  * path: counts derive from `parity-count.ts`, code location derives from
  * the module contracts and the generated inventories (#1817), and history
- * is git. Prose contracts may name source paths, but a named source path
+ * is git. The same history rule binds prose and headings outside the
+ * preserved detail: no slice/batch/PLAN-row/re-audit references and no
+ * restated parity or section counts there either (a `parity N/M` header
+ * is stale the moment a box flips; the checklist is the record and
+ * `parity-count.ts` is the count). Prose contracts may name source
+ * paths, but a named source path
  * must exist — a moved file is rewritten to its current location when the
  * basename is unique, and an unresolvable source path is dropped rather
  * than left dead. Runtime data paths (`data/…`, `.data/…`) are behaviour
@@ -14,6 +19,12 @@
  *
  * Re-run with --write after rebasing onto the plans-conversion contracts
  * (#1597-#1602): the strip is a derivation over whatever text lands.
+ *
+ * Generated evidence surfaces are exempt: `live-work.md` and
+ * `plans-coverage.md` are rendered from the open-issue snapshot and
+ * the former-plan map, so their slice/PLAN references are the issue
+ * record verbatim, not a requirement restating history; editing
+ * them here would only make the generator stale.
  *
  * Preserved contract detail is exempt: from a
  * `disposition: preserved` marker to the end of the file, the text is
@@ -40,13 +51,17 @@ export interface DetailFinding {
 const ROW = /^\s*- \[[ x]\] /;
 const SOURCE_PATH = /`((?:packages|plugins|apps|\.dev|\.agents)\/[^`\s]+)`/g;
 
-const ROW_PATTERNS: { kind: string; pattern: RegExp }[] = [
-  { kind: 'slice-ref', pattern: /\b(?:slices?\s+\d|next\d+\b)/i },
+const HISTORY_PATTERNS: { kind: string; pattern: RegExp }[] = [
+  { kind: 'slice-ref', pattern: /\b(?:slices?(?:[\s-]\d|\s+through\s+\d)|next\d+\b)/i },
   { kind: 'batch-ref', pattern: /\bbatch\s+\d/i },
+  { kind: 'plan-row-ref', pattern: /\bPLAN rows?\s+\d/i },
+  { kind: 'reaudit-ref', pattern: /\bre-audit\b/i },
+];
+
+const ROW_PATTERNS: { kind: string; pattern: RegExp }[] = [
+  ...HISTORY_PATTERNS,
   { kind: 'date', pattern: /\b20\d\d-\d\d-\d\d\b/ },
   { kind: 'branch-ref', pattern: /\bagent\/[a-z0-9]/i },
-  { kind: 'plan-row-ref', pattern: /\bPLAN row\s+\d/i },
-  { kind: 'reaudit-ref', pattern: /\bre-audit\b/i },
   { kind: 'source-path', pattern: /`(?:packages|plugins|apps|\.dev)\// },
   {
     kind: 'restated-count',
@@ -56,7 +71,7 @@ const ROW_PATTERNS: { kind: string; pattern: RegExp }[] = [
 ];
 
 const PROSE_COUNT =
-  /\b\d+\s+(?:checked|open|items|boxes)\b|\b\d+\s*\/\s*\d+\s+(?:checked|open)\b|parity\s+\d+\s*→\s*\d+\s+checked/i;
+  /\b\d+\s+(?:checked|open|items|boxes)\b|\b\d+\s*\/\s*\d+\s+(?:checked|open)\b|parity\s+\d+\s*(?:→|\/)\s*\d+(?:\s+checked)?\b|§\d+\s+\d+\s*\/\s*\d+\b/i;
 
 const PRESERVED_MARKER = /disposition: preserved\b/;
 
@@ -165,8 +180,13 @@ export function detailFindings(
         if (pattern.test(line))
           findings.push({ file, line: index + 1, kind, text: line.slice(0, 160) });
       }
-    } else if (PROSE_COUNT.test(line) && !line.includes('parity-count')) {
-      findings.push({ file, line: index + 1, kind: 'restated-count', text: line.slice(0, 160) });
+    } else {
+      for (const { kind, pattern } of HISTORY_PATTERNS) {
+        if (pattern.test(line))
+          findings.push({ file, line: index + 1, kind, text: line.slice(0, 160) });
+      }
+      if (PROSE_COUNT.test(line) && !line.includes('parity-count'))
+        findings.push({ file, line: index + 1, kind: 'restated-count', text: line.slice(0, 160) });
     }
     for (const match of line.matchAll(SOURCE_PATH)) {
       const candidate = (match[1] ?? '').replace(/[:#].*$/, '').replace(/\/$/, '');
@@ -194,11 +214,59 @@ function cleanup(text: string): string {
     .replace(/—\s*[,;:]\s*/g, '— ')
     .replace(/:\s*[,;]\s*/g, ': ')
     .replace(/\s{2,}/g, ' ')
+    .replace(/\*\*—\s*/g, '**')
+    .replace(/\*\*\*\*:\s*/g, '')
+    .replace(/\s+\.(?=\s|$)/g, '.')
     .replace(/\s+—\s*$/, '')
     .replace(/[,;]\s*$/, '')
     .replace(/\(\s*$/, '')
     .replace(/\s+\($/, '')
     .trimEnd();
+}
+
+/** Strip slice/batch/PLAN-row/re-audit references, keeping the
+ * behaviour around them: parenthetical and clause forms first, then
+ * the bare label. */
+export function stripHistoryRefs(text: string): string {
+  let out = text;
+  // Whole parentheticals that are only history: `(slice 44)`,
+  // `(slices 1-5)`, `(PLAN rows 25 + 61, issue #275)` keeps the issue.
+  out = out.replace(/\(\s*slices?[\s-]\d+(?:\s*[-–/+]\s*\d+)*\s*\)\s*/gi, '');
+  out = out.replace(/\(\s*next\d+\s*\)\s*/gi, '');
+  // History inside a kept parenthetical: `(parity §13, slice 31)`,
+  // `(slice 27, parity §9)`, `(batch 2 vs chrome-2, same semantics)`.
+  out = out.replace(/,\s*slices?[\s-]\d+(?:\s*[-–/]\s*\d+)?(?=\s*\))/gi, '');
+  out = out.replace(/\(\s*slices?[\s-]\d+(?:\s*[-–/]\s*\d+)?\s*,\s*/gi, '(');
+  out = out.replace(/,\s*batch\s+\d+(?=\s*\))/gi, '');
+  out = out.replace(/\(\s*batch\s+\d+\s*,\s*/gi, '(');
+  // `slices through 36` / `slice-21 status history` clause labels.
+  out = out.replace(/\bslices?\s+through\s+\d+\s*/gi, '');
+  out = out.replace(/\bslice-\d+\s+status(?:\s+history)?\b\s*/gi, '');
+  // Bare labels: `slice 13:`, `slice-35 depth`, `settings batch 5`,
+  // `next21`, `PLAN rows 25 + 61`, `re-audit`.
+  out = out.replace(/\bslices?[\s-]\d+(?:\s*[-–/]\s*\d+)*\s*[:;,]?\s*/gi, '');
+  out = out.replace(/\bslices?\d+\b\s*/gi, '');
+  out = out.replace(/\bnext\d+(?:\/\d+(?:-\d+)?)*(?:[:\s,]+|$)/gi, '');
+  out = out.replace(/\bbatch\s+\d+(?:\s*\/\s*\d+)?\s*[:;,]?\s*/gi, '');
+  out = out.replace(/\bPLAN rows?\s+\d+(?:\s*[+/]\s*\d+)*\s*[:;,]?\s*/gi, '');
+  out = out.replace(/\(?\bre-audit\)?\s*:?\s*/gi, '');
+  out = out.replace(/\bPLAN\s+\d+(?:\+\d+)?\s*[:;,]?\s*/gi, '');
+  return out;
+}
+
+/** Strip history references and restated counts from a prose or
+ * heading line, preserving its leading indentation. */
+export function stripProseDetail(line: string): string {
+  const indent = line.match(/^\s*/)?.[0] ?? '';
+  let text = stripHistoryRefs(line.slice(indent.length));
+  // Restated parity / section counts derive from parity-count.ts.
+  text = text.replace(/\bparity\s+\d+\s*(?:→|\/)\s*\d+(?:\s+checked)?\b\s*/gi, '');
+  text = text.replace(/§\d+\s+\d+\s*\/\s*\d+\s*·?\s*/g, '');
+  text = text.replace(
+    /\(?\b\d+\s*(?:items|boxes|checked|open)(?:\s*\/\s*\d+\s*(?:checked|open))?\)?\s*/gi,
+    '',
+  );
+  return indent + cleanup(text);
 }
 
 /** Strip implementation-history detail from one requirement row. */
@@ -209,14 +277,7 @@ export function stripRowDetail(line: string): string {
   text = text.replace(/`[^`]*\.(?:test|spec)\.tsx?`/g, '');
   text = text.replace(/`[^`]*-smoke\.ts`/g, '');
   text = text.replace(/\bverified in\s*$/i, '');
-  // Slice / batch / plan-row references, keeping the behaviour after them.
-  text = text.replace(/\bslices?\s+\d+(?:\s*[-–/]\s*\d+)?\s*[:;,]?\s*/gi, '');
-  text = text.replace(/\bslices?\d+\b\s*/gi, '');
-  text = text.replace(/\bnext\d+(?:\/\d+(?:-\d+)?)*(?:[:\s,]+|$)/gi, '');
-  text = text.replace(/\bbatch\s+\d+\s*[:;,]?\s*/gi, '');
-  text = text.replace(/\bPLAN row\s+\d+\s*[:;,]?\s*/gi, '');
-  text = text.replace(/\(?\bre-audit\)?\s*:?\s*/gi, '');
-  text = text.replace(/\bPLAN\s+\d+(?:\+\d+)?\s*[:;,]?\s*/gi, '');
+  text = stripHistoryRefs(text);
   // Dates, branches, issue/PR changelog refs.
   text = text.replace(/\b20\d\d-\d\d-\d\d\b\s*[:;,]?\s*/g, '');
   text = text.replace(/\bon branch\s+`?agent\/[a-z0-9/_-]+`?\s*/gi, '');
@@ -265,16 +326,11 @@ export function stripChecklistDetail(
     // Header count restatements derive from parity-count.ts instead.
     if (/^\*\*Counts \(measured/.test(line) || /^Per section \(checked\/open\)/.test(line))
       return '';
-    if (PROSE_COUNT.test(line) && !line.includes('parity-count')) {
-      return cleanup(
-        line
-          .replace(
-            /\(?\b\d+\s*(?:items|boxes|checked|open)(?:\s*\/\s*\d+\s*(?:checked|open))?\)?/gi,
-            '',
-          )
-          .replace(/\bparity\s+\d+\s*→\s*\d+\s+checked\.?/i, ''),
-      );
-    }
+    if (
+      HISTORY_PATTERNS.some(({ pattern }) => pattern.test(line)) ||
+      (PROSE_COUNT.test(line) && !line.includes('parity-count'))
+    )
+      return stripProseDetail(line);
     return line;
   });
   const marked = markSharedEvidence(lines, preserved);
@@ -324,7 +380,9 @@ if (import.meta.main) {
   const write = process.argv.includes('--write');
   let findings = 0;
   let changed = 0;
+  const generatedEvidence = new Set(['live-work.md', 'plans-coverage.md']);
   for (const name of files) {
+    if (generatedEvidence.has(name)) continue;
     const file = `.agents/requirements/${name}`;
     const text = readFileSync(path.join(dir, name), 'utf8');
     if (write) {
@@ -347,6 +405,8 @@ if (import.meta.main) {
   }
   if (write) console.log(`requirements-detail: stripped ${changed} files`);
   else if (findings === 0)
-    console.log(`requirements-detail: ok — no implementation detail in ${files.length} files`);
+    console.log(
+      `requirements-detail: ok — no implementation detail in ${files.length - generatedEvidence.size} files`,
+    );
   process.exit(write || findings === 0 ? 0 : 1);
 }

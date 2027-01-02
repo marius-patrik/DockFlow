@@ -1,4 +1,4 @@
-# Image additional detail verification (§41, slice 26) <!-- req:image-detail-verification-0001 -->
+# Image additional detail verification (§41) <!-- req:image-detail-verification-0001 -->
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning checklist [photoshop.md](photoshop.md) §41. Compound boxes stay unchecked until every clause verifies. All pixel processing is server-side; the client renders previews/reports and sends parameters. Pure rules live in `plugins/image/functions/image-detail.ts` so the panel, server probes and unit tests share one implementation. <!-- req:image-detail-verification-0002 -->
 
@@ -83,7 +83,7 @@ Status: implemented. This file is the module contract code links to; parity stat
 ## Verification <!-- req:image-detail-verification-0021 -->
 
 Unit tests (`.dev/tests/unit/image-detail.test.ts`) over the pure engine, <!-- req:image-detail-verification-0022 -->
-`.dev/scripts/image-smoke.ts` slice-26 checks (catalogue, search, probes
+`.dev/scripts/image-smoke.ts` checks (catalogue, search, probes
 all-pass, report over a real document, `.act` round-trip, MCP tool
 names), Biome on touched files, bun-build syntax for panel + server.
 

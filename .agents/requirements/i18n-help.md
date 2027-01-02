@@ -186,7 +186,8 @@ preserved), and no profile gets a special case.
   per-pack overrides where the platform default is wrong. Suffix
   mapping landed in PR #1501 (`key#few` registers as the i18next
   plural suffix, CS 1/2–4/5+ forms render through `count`); the
-  CS/SK form migration and per-pack formatting overrides remain.
+  Remaining: the CS/SK form migration and per-pack formatting
+  overrides.
 - [x] ICU MessageFormat: parser, Intl-backed formatter, validator, <!-- req:i18n-help-0039 -->
   configurable `general.icuMissingValue`
   (`packages/client/src/lib/language-pack/`); plain strings remain the
@@ -226,7 +227,8 @@ preserved), and no profile gets a special case.
   The fallback-chain step landed in PR #1501 (truncation, declared
   pack fallback, English last, exact language beating fallback pack
   order, in resolution and `fallbackLng`); user overrides,
-  resourcepack layers and reorderable order remain (#1639).
+  Remaining: user overrides, resourcepack layers and reorderable
+  order (#1639).
 - [x] Switching is live, no restart: select, load namespace bundles, <!-- req:i18n-help-0045 -->
   i18next resource swap, retitle panels, sync `<html lang>` and
   `<html dir>`, switch `Intl` locale. `general.language` is a BCP-47
@@ -285,7 +287,8 @@ preserved), and no profile gets a special case.
   Foreign-file preservation landed in PR #1501 (non-Dockflow
   translation ids are kept verbatim, never merged into Dockflow
   keys, and re-exported); the semantic-equivalence map and the
-  plain-fraction coverage report remain (#1642).
+  Remaining: the semantic-equivalence map and the plain-fraction
+  coverage report (#1642).
 - [x] Importing `l10n` / `package.nls` bundles: <!-- req:i18n-help-0051 -->
   `bundle.l10n.<locale>.json` (source-as-key) matches source strings
   against the catalogue (exact, then normalised

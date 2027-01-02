@@ -1357,7 +1357,8 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   deadline refetched to no session and never warned —
   `effectiveSessionExpiry` keeps the last known expiry once passed,
   while signing out before the deadline stays silent; unit tests
-  `session-expiry` + `ux-delight-auth`. Live expiry run not done.)
+  `session-expiry` + `ux-delight-auth`.)
+- [ ] **P0** Session expiry: remaining part — Remaining: live expiry run verification <!-- req:ux-0343 -->
 - [x] **P1** Account menu: identity, sync status, connected services <!-- req:ux-0172 -->
   with manage/disconnect, devices/sessions list with revoke.
   (Identity + live sync state in the menu; social link + GitHub
@@ -1847,7 +1848,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   open, e done, r mark read, s save — `packages/lib/src/github-triage/`,
   `useTriageList`) and filter/grouping persisted across sessions;
   EN/CS/SK copy, unit tests github-triage 5/5. Verified by code audit
-  (slices 36-38 included); live GitHub account view not exercised.)
+  (included); live GitHub account view not exercised.)
 - [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps <!-- req:ux-0213 -->
   viewer with per-job logs, annotations and download; search filters
   case-insensitively keeping two context lines and the log's own line
@@ -1946,7 +1947,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   before migrate to the server once) —
   `packages/server/src/database/export-schedules/`, unit-tested.
   Duplicate-key diff rows match in order with surplus rows
-  reported added/removed (PLAN row 48). EN/CS/SK.)
+  reported added/removed . EN/CS/SK.)
 
 ### Diagram <!-- req:ux-0223 -->
 - [x] **P0** Canvas keyboard model (select/move/connect/label), zoom <!-- req:ux-0224 -->

@@ -1182,19 +1182,19 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `editor.action.gotoLine` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1060 -->
 - [x] Command `editor.action.quickOutline` — shared evidence: command catalogue and commands-inventory gate <!-- req:vscode-1061 -->
 
-## 31. Converted plan contracts (exact semantics) <!-- req:vscode-1062 -->
+## 31. Converted contracts (exact semantics) <!-- req:vscode-1062 -->
 
-Step 2 of the plans conversion (2026-12-30, base `origin/dev` <!-- req:vscode-1063 -->
-`e27992a78`): the exact, deduplicated requirements from the 17
-`.agents/requirements/vscode-*.md` plans live in this section; the LSP plan
-lives in [`lsp.md`](lsp.md). The plan files themselves are unchanged
-by this step; deleting them and owning the future remainder in
-issues is step 3. Status words below are checked against code at
-that base, not live-verified in the client: **implemented** means
+The exact, deduplicated requirements from the 17 <!-- req:vscode-1063 -->
+`.agents/requirements/vscode-*.md` files live in this section; the LSP
+contract lives in [`lsp.md`](lsp.md). Future remainder is owned by
+its GitHub issue with full plan, acceptance and progress; there is
+no plans directory. Status words below are checked against code at
+the recorded base `e27992a78`, not live-verified in the client:
+**implemented** means
 the named code/consumer exists, **gates-nothing** means the resolved
 value is published but no surface consumes it yet (a checked §28 box
 for such a key is not a finished feature), and **excluded** means
-future remainder listed in §31.11 for step 3, not a current
+future remainder listed in §31.11, owned by its issue, not a current
 requirement. The parity freeze in the header and the checkbox state
 in §1–§30 are unchanged by this section, which carries no boxes.
 Batch completion does not close the broad sections: the checklist
@@ -1295,15 +1295,14 @@ Governing contract for the whole checklist (formerly <!-- req:vscode-1066 -->
   switch away/back, and user tweaks surviving. A §1–§30 box flips
   only when its item passes the relevant part in the live client,
   with method/date noted.
-- Status against code: slices 1/2/4/5/6/7/8 and much of 9 are <!-- req:vscode-1073 -->
-  recorded done in the source plan (metrics/zero-gap, Dark/Light
+- Status against code: metrics/zero-gap, Dark/Light <!-- req:vscode-1073 -->
   Modern colour layers, activity-bar variants, command centre,
   Customize Layout, status bar item set, Explorer sections,
   preview/pinned tabs, settings/keybindings/commands data, Search
-  view); that record is plan/requirements evidence, not a live
-  exact-match pass. Theme data rule: Dark/Light Modern values are
-  transcribed data; no VS Code code or branding assets ship.
-  Remaining slices and dependency picks are excluded in §31.11.
+  view are recorded done; that record is requirements evidence,
+  not a live exact-match pass. Theme data rule: Dark/Light Modern
+  values are transcribed data; no VS Code code or branding assets
+  ship. Remaining work and dependency picks are excluded in §31.11.
 
 ### 31.2 Colour keys <!-- req:vscode-1074 -->
 
@@ -1400,11 +1399,11 @@ General mechanisms (usable by every profile): <!-- req:vscode-1081 -->
   no tasks → toast, palette stays closed), `editor.show-all-symbols`
   (registers `Symbol: <name>` dynamic commands opening file + line,
   palette prefilled `Symbol:`; no hits → toast).
-- Aliases: batch 3 added 15 (gotoLine, gotoSymbol, findInFiles, <!-- req:vscode-1089 -->
+- Aliases: gotoLine, gotoSymbol, findInFiles, <!-- req:vscode-1089 -->
   replaceInFiles, terminal.new, createTerminalEditor,
   focusFirstEditorGroup, navigateBack, navigateForward, openRecent,
   newWindow, closeWindow, movePanelToSecondarySideBar, git.branch,
-  git.checkout); batch 4 added 7 (`workbench.view.extensions`,
+  git.checkout, `workbench.view.extensions`,
   `workbench.action.files.openFolder`,
   `workbench.action.tasks.runTask`,
   `workbench.action.configureSnippets`,
@@ -1596,7 +1595,7 @@ wins, the alias is dropped so storage self-heals).
   closing/reloading with dirty editors triggers the browser
   leave-confirmation (`beforeunload`); `onExit`/
   `onExitAndWindowClose` never prompt. Junk resolves to `onExit`.
-- Batch 4/5 resolved-value keys (`telemetry.telemetryLevel`, <!-- req:vscode-1112 -->
+- Resolved-value keys (`telemetry.telemetryLevel`, <!-- req:vscode-1112 -->
   `update.channel`, `extensions.autoUpdate`,
   `extensions.ignoreRecommendations`,
   `git.openRepositoryInParentFolders`, `debug.toolBarLocation`,
@@ -1835,9 +1834,8 @@ activation. Those remnants are code state to reconcile in step 3,
 not requirements; the survivor column governs.
 
 Other duplicates, deduplicated above: `window.titleBarStyle` and <!-- req:vscode-1146 -->
-`workbench.editor.showTabs` (batch 2 vs chrome-2, same semantics;
-canonical VS Code key names, §31.5); walkthroughs (batch 4 vs
-chrome-2; batch-4 key canonical, §31.5); `files.associations`
+`workbench.editor.showTabs` (same semantics, canonical VS Code
+key names, §31.5); walkthroughs (canonical key, §31.5); `files.associations`
 (comma vs semicolon/JSON syntax; both accepted, §31.5);
 keybindings `args` (ignored-with-warning now, first-class later,
 §31.4/§31.11); `workbench.productIconTheme` (chrome-2 key retired
@@ -1861,7 +1859,7 @@ consumer is named below.
 | Key | Values / stock default | Published | Consumer status |
 | --- | --- | --- | --- |
 | `telemetry.telemetryLevel` | `off`/`error`/`crash`/`all`, stock `off`, VS Code profile `all` | `data-telemetry-level`, `telemetryAllows(level, kind)` predicate (`off` sends nothing, `error`/`crash` only their kind, `all` everything) | gates nothing: Dockflow sends no telemetry at any level | <!-- req:vscode-1172 -->
-| `update.channel` | `none`/`stable`/`insider`, stock/VS Code `stable` | `data-update-channel` | partly consumed since batch 4: check-for-updates command and native update check read it (`none` off, `insider` opt-in only); no web self-updater | <!-- req:vscode-1173 -->
+| `update.channel` | `none`/`stable`/`insider`, stock/VS Code `stable` | `data-update-channel` | partly consumed: check-for-updates command and native update check read it (`none` off, `insider` opt-in only); no web self-updater | <!-- req:vscode-1173 -->
 | `extensions.autoUpdate` | `true`/`false`/`onlyEnabledExtensions`, stock/VS Code `true` | `data-extensions-auto-update` | consumed by the extension-updates engine; no VS Code extension host is claimed | <!-- req:vscode-1174 -->
 | `extensions.ignoreRecommendations` | boolean, stock/VS Code `false` | `data-extensions-ignore-recommendations` | consumed by extension recommendation resolution (suppressed list); no recommendations UI surface claimed | <!-- req:vscode-1175 -->
 | `git.openRepositoryInParentFolders` | `never`/`always`/`prompt`, stock `never` | `data-open-repository-in-parent-folders` | gates nothing: no parent-folder repo discovery surface | <!-- req:vscode-1176 -->
@@ -1879,11 +1877,11 @@ issue state from the step-1 inventory: theme format has a proper
 issue, format-extended and profile have stubs, LSP had none — issue
 edits are outside this step). The parity freeze gates all of it.
 
-- Profile: slice 3 Codicon/Seti dependency pick (official <!-- req:vscode-1152 -->
+- Profile: Codicon/Seti dependency pick (official <!-- req:vscode-1152 -->
   `@vscode/codicons` font vs hand-drawn SVG; `seti-ui` data/font vs
-  extracted mappings) and icon slot audit; slice 10 debug, testing,
-  extensions, profiles/sync, chat surfaces as general panels; slice
-  11 Light Modern + high-contrast + variant screenshot suite in
+  extracted mappings) and icon slot audit; debug, testing
+  extensions, profiles/sync, chat surfaces as general panels;
+  Light Modern + high-contrast + variant screenshot suite in
   verify; menubar-as-data; extension status items; drag
   reorder/group labels; outline follow-cursor/sort; local-history
   timeline; live/headless check for the 2026-12-28 tab-menu work;

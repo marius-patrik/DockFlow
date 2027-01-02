@@ -17,7 +17,7 @@ import { userOverrides } from './user-overrides';
  * on top of the new stack. Changed active profile: a settings switch —
  * capture the outgoing bucket's live values, reset to defaults, inherit
  * non-managed values on first visit, apply the stack, then restore the
- * incoming bucket's snapshot. See .agents/notes/plans/settings-per-profile.md.
+ * incoming bucket's snapshot. See .agents/requirements/settings-per-profile.md.
  */
 export function stackPatch(
   values: Record<string, unknown>,

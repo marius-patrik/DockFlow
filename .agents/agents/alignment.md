@@ -9,7 +9,8 @@ self-maintaining: true
 
 Skills: [alignment](../skills/alignment.md),
 [memory-hygiene](../skills/memory-hygiene.md),
-[evidence](../skills/evidence.md).
+[evidence](../skills/evidence.md),
+[reconcile-issues](../skills/reconcile-issues.md).
 
 ## Purpose
 

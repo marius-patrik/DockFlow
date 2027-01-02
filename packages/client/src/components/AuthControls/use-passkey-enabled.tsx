@@ -6,7 +6,7 @@ import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { useTRPC } from '@/lib/trpc';
 
 /** Passkey UI shows only when the server has an RP config covering
- * this origin and the browser supports it (.agents/notes/plans/passkeys.md). */
+ * this origin and the browser supports it (.agents/requirements/passkeys.md). */
 export function usePasskeyEnabled() {
   const trpc = useTRPC();
   const { data: configured } = useQuery(trpc.authProviders.queryOptions());

@@ -1,5 +1,5 @@
 /**
- * Schematic editor depth engine (slice 26, .agents/notes/plans/kicad-schematic-editor.md):
+ * Schematic editor depth engine (slice 26, .agents/requirements/kicad-schematic-editor.md):
  * item bounds, box selection with kind filter, find/replace, block
  * operations, align/distribute, inspector model, net highlight, view
  * fitting and named undo history. Pure functions over the schematic

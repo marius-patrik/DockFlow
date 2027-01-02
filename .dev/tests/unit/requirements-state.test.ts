@@ -59,6 +59,40 @@ describe('requirements checkbox state', () => {
     expect(reconcileChecklist(text)).toBe(text);
   });
 
+  test('hedge words in a checked row are a remainder', () => {
+    const hedged = [
+      '- [x] Plugin packages extracted so far: diagram, layout',
+      '- [x] No bytes in Postgres — landed; the legacy column drops in a later migration',
+      '- [x] Naming (`host_access` is the exception to rename or bless)',
+      '- [x] Export — partially implemented, PDF only',
+      '- [x] Import — done for now, formats will be added',
+      '- [x] Sync — engine unit-tested (live run not done)',
+    ].join('\n');
+    const findings = stateFindings('x.md', hedged);
+    expect(findings.map((finding) => finding.line)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(findings.every((finding) => finding.kind === 'checked-remainder')).toBe(true);
+    const reconciled = reconcileChecklist(hedged);
+    expect(stateFindings('x.md', reconciled)).toEqual([]);
+    expect(reconcileChecklist(reconciled)).toBe(reconciled);
+    // Domain wording that merely contains a hedge substring stays clean.
+    const nouns = '- [x] Relative times with locale words for now/yesterday — unit-tested';
+    expect(stateFindings('x.md', nouns)).toEqual([]);
+  });
+
+  test('subset marker in a head parenthetical still needs a Remaining label', () => {
+    const text = [
+      '- [ ] Force fields (all live — falloff power/min/max in the model)',
+      '- [ ] Offset Path (partial: expanded form landed; see plan) — dialog fields live',
+      '- [ ] Live preview while dragging handles',
+    ].join('\n');
+    const findings = stateFindings('x.md', text);
+    expect(findings.map((finding) => finding.line)).toEqual([1, 2]);
+    expect(findings.every((finding) => finding.kind === 'open-unlabelled-subset')).toBe(true);
+    const reconciled = reconcileChecklist(text);
+    expect(stateFindings('x.md', reconciled)).toEqual([]);
+    expect(reconcileChecklist(reconciled)).toBe(reconciled);
+  });
+
   test('reconcile is idempotent', () => {
     const text = '- [ ] Bevel — partial slices 4-5: operators live, modal drag remains\n';
     const once = reconcileChecklist(text);
@@ -102,11 +136,13 @@ describe('requirements checkbox state', () => {
     expect(reconcileChecklist(next)).toBe(next);
   });
 
+  // The corpus is hundreds of files read from disk; under parallel
+  // agent load the read alone can exceed the default 5s budget.
   test('real requirements corpus state matches row text', () => {
     const dir = path.resolve(import.meta.dir, '../../../.agents/requirements');
     const findings = readdirSync(dir)
       .filter((name) => name.endsWith('.md'))
       .flatMap((name) => stateFindings(name, readFileSync(path.join(dir, name), 'utf8')));
     expect(findings).toEqual([]);
-  });
+  }, 30_000);
 });

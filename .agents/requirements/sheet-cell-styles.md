@@ -49,7 +49,7 @@ SheetCellStyle = { name, builtIn?, format: SheetCellStyleFormat,
                    protection?: { locked?, hidden? } }
 ```
 
-`SheetCellStyleFormat` is the serialisable subset of slice 11's <!-- req:sheet-cell-styles-0013 -->
+`SheetCellStyleFormat` is the serialisable subset of 's <!-- req:sheet-cell-styles-0013 -->
 `SheetFormatPatch` (no deltas, no clearFormats). Built-ins live as
 data in `plugins/sheet/functions/sheet-cell-style-catalogue.ts` and materialise into
 `cellStyles` on first modify/duplicate/apply so every operation
@@ -76,7 +76,7 @@ mergeCellStyles(workbook, { source, onConflict? }):
 ```
 
 Apply materialises the style's format onto target cells through <!-- req:sheet-cell-styles-0016 -->
-slice 11 `applyCellFormat` (direct formatting in `s`) and records
+`applyCellFormat` (direct formatting in `s`) and records
 the assignment. Modify re-materialises onto all assigned cells.
 Style names are unique case-insensitively, trimmed, 1–255 chars, no
 leading/trailing spaces in storage.
@@ -89,7 +89,7 @@ the sheet router, auto-MCP): `sheet.cellStyleCatalogue`,
 
 ## xlsx round-trip <!-- req:sheet-cell-styles-0018 -->
 
-Applied appearance round-trips as direct formatting (slice 11). <!-- req:sheet-cell-styles-0019 -->
+Applied appearance round-trips as direct formatting . <!-- req:sheet-cell-styles-0019 -->
 Named-style definitions and cell→style linkage round-trip through
 OOXML `xl/styles.xml`: export (`injectCellStylesIntoXlsx`) appends
 fonts/fills/borders/numFmts for each definition, writes
