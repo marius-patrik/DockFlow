@@ -1,4 +1,4 @@
-/** Blender editor scene document (.agents/notes/plans/blender-editor.md §2).
+/** Blender editor scene document (.agents/requirements/blender-editor.md §2).
  * Authoritative copy lives server-side; the panel holds a view model. */
 
 export * from './scene-types/animation-types';

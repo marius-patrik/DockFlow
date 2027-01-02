@@ -1,6 +1,6 @@
 /**
  * Clipper2 boolean geometry shared by the vector pathfinder
- * (.agents/notes/plans/illustrator-editor.md slice 3, parity §6) and
+ * (.agents/requirements/illustrator-editor.md slice 3, parity §6) and
  * the PCB zone fill: the Ring/ClipperLike contract plus the
  * Pathfinder boolean set over Clipper2 WASM. Lives in lib so neither
  * plugin imports the other (plugin→plugin edges stay zero); the

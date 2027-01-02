@@ -1,7 +1,7 @@
 import type { SnapZone } from './window-types';
 
 /**
- * Window rules (.agents/notes/plans/desktop-tiling.md slice 2): general
+ * Window rules (.agents/requirements/desktop-tiling.md slice 2): general
  * customisation data deciding how a panel opens — floating or tiled,
  * optionally snapped, always-on-top, or on a named workspace. Rules
  * are matched by panel id pattern: exact id, or a glob where `*`

@@ -1,8 +1,8 @@
 /**
  * Generate the `.agents/` directory indexes from the directories
  * themselves (issue #1730, formulation A: a hand-maintained index is
- * a second definition of the directory, and it drifts — the plans
- * index said 126 plans while 127 files existed, with
+ * a second definition of the directory, and it drifts — a hand
+ * index once said 126 documents while 127 files existed, with
  * `oauth-grants.md` unlinked).
  *
  * Each index README keeps its hand-written prose (retention rules,
@@ -22,8 +22,8 @@
  * `--check` is wired into the verify docs shard (`.dev/scripts/
  * verify.ts`), which is dependency-free; so is this script (node
  * builtins only). A directory that no longer exists is skipped, not
- * recreated: deleting a whole directory (plans conversion) deletes
- * its index with it and this gate stays green. A README that exists
+ * recreated: deleting a whole directory deletes its index with it
+ * and this gate stays green. A README that exists
  * without markers fails closed, naming the file.
  *
  * Writes are atomic (temp file + rename) and a no-change
@@ -39,7 +39,6 @@ export const GENERATED_INDEX_END = '<!-- generated-index:end -->';
 
 /** Index directories, relative to the repo root, in render order. */
 export const DOC_INDEX_DIRS = [
-  '.agents/plans',
   '.agents/requirements',
   '.agents/decisions',
   '.agents/skills',
@@ -136,7 +135,7 @@ export function firstParagraph(body: string): string {
 }
 
 /**
- * Plans/requirements: complete index grouped by file-name family
+ * Requirements: complete index grouped by file-name family
  * (first hyphen segment), so every retained file is linked exactly
  * once and the count is derived, never restated by hand.
  */
@@ -222,7 +221,6 @@ export function renderAgentsIndex(entries: DocEntry[]): string {
 }
 
 const RENDERERS: Record<string, (entries: DocEntry[]) => string> = {
-  '.agents/plans': renderGroupedIndex,
   '.agents/requirements': renderGroupedIndex,
   '.agents/decisions': renderDecisionsIndex,
   '.agents/skills': renderSkillsIndex,

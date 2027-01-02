@@ -1,5 +1,5 @@
 /**
- * GitHub URL -> in-app route parsing (contract: .agents/notes/plans/github-client.md).
+ * GitHub URL -> in-app route parsing (contract: .agents/requirements/github-client.md).
  * Markdown links, notification subjects and pasted URLs for the connected
  * host (github.com or the account's GitHub Enterprise Server hostname,
  * slice 41) route inside the GitHub tab; anything unrecognised falls back

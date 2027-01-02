@@ -3,7 +3,7 @@
  * bone constraints, skinning weights and FK pose evaluation with
  * linear-blend skinning. Pure and shared by the server evaluation
  * (authoritative) and the panel echo. Contract:
- * .agents/notes/plans/blender-armature.md. */
+ * .agents/requirements/blender-armature.md. */
 
 export { applyArmatureOperator } from './armature/apply-armature-operator';
 export type {

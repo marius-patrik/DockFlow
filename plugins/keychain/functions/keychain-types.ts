@@ -14,7 +14,7 @@
  * Vault/item wire shapes, owned by the plugin (plugin code imports
  * no client/server zones). Exactness against the inferred keychain
  * router is asserted in .dev/tests/unit/keychain-server-helpers.test.ts
- * (.agents/notes/plans/typed-trpc-boundaries.md).
+ * (.agents/requirements/typed-trpc-boundaries.md).
  */
 export interface VaultRecord {
   id: string;

@@ -6,7 +6,7 @@ import {
 } from '../pinned-placement';
 import type { DockPreviewInput, DockPreviewModel } from './dock-preview-types';
 
-/** Canonical shared icon-token sizes (.agents/notes/plans/icon-size-tokens.md). */
+/** Canonical shared icon-token sizes (.agents/requirements/icon-size-tokens.md). */
 function iconPxForButton(buttonPx: number): number {
   if (buttonPx <= 28) return 14;
   if (buttonPx <= 36) return 16;
