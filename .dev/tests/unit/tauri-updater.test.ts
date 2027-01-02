@@ -29,6 +29,22 @@ describe('tauri updater + signing (row 111)', () => {
     expect(updater.windows.installMode).toBe('passive');
   });
 
+  // Regression (#1770): each install class declares its own stable
+  // manifest endpoint, and the insider endpoint is that same manifest
+  // on the rolling dev release — the Rust channel override derives
+  // exactly this mapping (unit-tested in native_update.rs), so an
+  // integrated install is never offered the brainless bundle.
+  test('each class config declares its own manifest endpoint', () => {
+    const integrated = JSON.parse(read('apps/native/tauri.integrated.conf.json'));
+    const brainlessEndpoint = config.plugins.updater.endpoints[0];
+    const integratedEndpoint = integrated.plugins.updater.endpoints[0];
+    expect(brainlessEndpoint).toEndWith('/updater/latest.json');
+    expect(integratedEndpoint).toEndWith('/updater/latest-integrated.json');
+    expect(integratedEndpoint.replace('/updater/', '/updater-dev/')).toEndWith(
+      '/updater-dev/latest-integrated.json',
+    );
+  });
+
   test('capability grants exactly the window permissions and macOS bundle is hardened', () => {
     // The updater runs through Rust commands (#1770), so the webview
     // needs no updater plugin permission; the exact set is the grant.
