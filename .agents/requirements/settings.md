@@ -24,7 +24,9 @@ profile and user.
   history and JSON views — all derived from the canonical definition,
   search covering every section in the one app. The navigation column
   is adjustable (drag its edge, arrow keys, double-click resets) and
-  persists as `general.settingsNavWidth`; grouping is
+  persists as the `--settings-nav-width` theme variable (registry
+  default 10rem, Theme editor and profile-layer data set the same
+  variable); grouping is
   `general.settingsNavGrouping`. Legacy `appearance`/`layout` tabs,
   pins, start-panel values and deep links restore into this app at
   the matching section/view.

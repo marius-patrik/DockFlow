@@ -33,15 +33,43 @@ export function resolveSettingsNavGrouping(value: unknown): SettingsNavGrouping 
   return value === 'flat' || value === 'alphabetical' ? value : 'intent';
 }
 
-/** Navigation column width (`general.settingsNavWidth`, px): the
- * Settings nav is resizable by drag/keyboard and the width persists
- * as a setting, clamped to the schema range. */
-export const SETTINGS_NAV_WIDTH_DEFAULT = 176;
-export const SETTINGS_NAV_WIDTH_MIN = 140;
-export const SETTINGS_NAV_WIDTH_MAX = 320;
+/** Navigation column width: the `--settings-nav-width` theme variable
+ * is the one definition (registry default 10rem, adjustable in the
+ * Theme editor and by profile-layer data). Dragging or arrow-keying
+ * the column edge writes the same variable as a theme override in
+ * both modes; double-clicking removes the override. */
+export const SETTINGS_NAV_WIDTH_VAR = '--settings-nav-width';
+export const SETTINGS_NAV_WIDTH_DEFAULT_REM = 10;
+export const SETTINGS_NAV_WIDTH_MIN_REM = 8;
+export const SETTINGS_NAV_WIDTH_MAX_REM = 20;
 
-export function resolveSettingsNavWidth(value: unknown): number {
+export function resolveSettingsNavWidthRem(value: unknown): number {
   const width =
-    typeof value === 'number' && Number.isFinite(value) ? value : SETTINGS_NAV_WIDTH_DEFAULT;
-  return Math.min(SETTINGS_NAV_WIDTH_MAX, Math.max(SETTINGS_NAV_WIDTH_MIN, Math.round(width)));
+    typeof value === 'number' && Number.isFinite(value) ? value : SETTINGS_NAV_WIDTH_DEFAULT_REM;
+  const clamped = Math.min(SETTINGS_NAV_WIDTH_MAX_REM, Math.max(SETTINGS_NAV_WIDTH_MIN_REM, width));
+  return Math.round(clamped * 1000) / 1000;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * The `appearance.themeVars` record with the settings-nav width set
+ * (rem) or removed (`null`, back to the registry default), in both
+ * modes so the column keeps its width across light/dark. Every other
+ * override and the preset ride through unchanged.
+ */
+export function withSettingsNavWidthOverride(
+  themeVars: unknown,
+  widthRem: number | null,
+): Record<string, unknown> {
+  const base = isRecord(themeVars) ? themeVars : {};
+  const mode = (value: unknown): Record<string, unknown> => {
+    const next = { ...(isRecord(value) ? value : {}) };
+    if (widthRem === null) delete next[SETTINGS_NAV_WIDTH_VAR];
+    else next[SETTINGS_NAV_WIDTH_VAR] = `${resolveSettingsNavWidthRem(widthRem)}rem`;
+    return next;
+  };
+  return { ...base, dark: mode(base.dark), light: mode(base.light) };
 }

@@ -119,15 +119,6 @@ sections:
             value: flat
           - label: Alphabetical
             value: alphabetical
-      - key: general.settingsNavWidth
-        label: Preferences navigation width
-        description: Width of the Preferences navigation column in pixels. Drag the column edge, use the arrow keys on it, or set it here; double-clicking the edge resets it.
-        type: slider
-        unit: " px"
-        default: 176
-        min: 140
-        max: 320
-        step: 4
       - key: general.notificationsDoNotDisturb
         label: Do not disturb
         description: Suppress toast notifications; they still collect in the notification centre (status-bar bell) with an unread count.
