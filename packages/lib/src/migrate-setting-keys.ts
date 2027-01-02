@@ -1,4 +1,5 @@
 import { SETTING_KEY_ALIASES } from './setting-key-aliases';
+import { resolveSettingsNavWidthRem, SETTINGS_NAV_WIDTH_VAR } from './settings-intent-group';
 
 /** Final current key for an alias, following rename chains (a -> b -> c).
  *  A cycle stops at the first repeat so values are preserved, not lost. */
@@ -47,7 +48,16 @@ export function migrateSettingKeys(
   // workbench.productIconTheme animated/static overrode the UI icon pack.
   const legacyAutoDetect = Object.hasOwn(values, 'window.autoDetectColorScheme');
   const legacyProductIcon = Object.hasOwn(values, 'workbench.productIconTheme');
-  if (present.length === 0 && !legacyWordWrap && !legacyAutoDetect && !legacyProductIcon) {
+  // Removed duplicate: general.settingsNavWidth (px) is the
+  // --settings-nav-width theme variable now (#1764).
+  const legacyNavWidth = Object.hasOwn(values, 'general.settingsNavWidth');
+  if (
+    present.length === 0 &&
+    !legacyWordWrap &&
+    !legacyAutoDetect &&
+    !legacyProductIcon &&
+    !legacyNavWidth
+  ) {
     return values;
   }
   const migrated: Record<string, unknown> = { ...values };
@@ -66,6 +76,36 @@ export function migrateSettingKeys(
       migrated['appearance.uiIconPack'] = product;
     }
     delete migrated['workbench.productIconTheme'];
+  }
+  if (legacyNavWidth) {
+    // A stored width other than the old 176px default was chosen by
+    // drag/slider, so it carries over as a theme override (px at the
+    // default 14px root); the old default itself falls through to
+    // the narrower registry default. An explicit theme override
+    // already present wins per mode.
+    const px = values['general.settingsNavWidth'];
+    if (typeof px === 'number' && Number.isFinite(px) && px !== 176) {
+      const rem = `${resolveSettingsNavWidthRem(px / 14)}rem`;
+      const themeVars =
+        typeof migrated['appearance.themeVars'] === 'object' &&
+        migrated['appearance.themeVars'] !== null
+          ? (migrated['appearance.themeVars'] as Record<string, unknown>)
+          : {};
+      const mode = (value: unknown): Record<string, unknown> => {
+        const next =
+          typeof value === 'object' && value !== null
+            ? { ...(value as Record<string, unknown>) }
+            : {};
+        if (!(SETTINGS_NAV_WIDTH_VAR in next)) next[SETTINGS_NAV_WIDTH_VAR] = rem;
+        return next;
+      };
+      migrated['appearance.themeVars'] = {
+        ...themeVars,
+        dark: mode(themeVars.dark),
+        light: mode(themeVars.light),
+      };
+    }
+    delete migrated['general.settingsNavWidth'];
   }
   const fills = present
     .map((alias) => ({ alias, value: values[alias], ...resolveCurrentKey(alias, aliases) }))

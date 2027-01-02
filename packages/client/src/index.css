@@ -66,6 +66,7 @@
   --diagram-diamond-inset: 18%;
   --diagram-rail-width: 5.5rem;
   --image-tool-rail-width: 4rem;
+  --settings-nav-width: 10rem;
   --text-micro: calc(9 / 14 * 1rem);
   --text-mini: calc(10 / 14 * 1rem);
   --text-caption: calc(11 / 14 * 1rem);

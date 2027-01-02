@@ -374,6 +374,7 @@
   --inspector-label-font-size: 0.75rem;
   --sidebar-min-width: 180px;
   --sidebar-max-width: 480px;
+  --settings-nav-width: 10rem;
   --sidebar-footer-height: var(--chrome-element-height);
   --setup-checklist-max-width: 28rem;
   --setup-checklist-gap: 0.25rem;
