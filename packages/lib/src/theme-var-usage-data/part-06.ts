@@ -365,6 +365,18 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 2,
     },
   ],
+  '--panel-min-height': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--panel-min-width': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--panel-title-active-border': [
     {
       area: 'index.css',
@@ -477,18 +489,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 1,
-    },
-  ],
-  '--peek-view-title-label-foreground': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--pinned-hover-gap': [
-    {
-      area: 'client',
-      count: 2,
     },
   ],
 };
