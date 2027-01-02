@@ -130,7 +130,6 @@ export function FilterBuilder({
           <Button
             size="icon"
             variant="ghost"
-            className="size-8"
             aria-label={i18n.t('panelUx.filterRemoveCondition')}
             onClick={() => {
               setConditionIds(conditionIds.filter((_, at) => at !== index));
