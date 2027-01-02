@@ -268,23 +268,41 @@ describe('ci autoscaler dynamic capacity', () => {
     expect(cfg.dynamic.runnersPerRemainingCpu).toBe(2);
   });
 
-  test('singleton lock: live holder blocks, stale lock is taken over', () => {
+  test('singleton lock: live holder blocks, stale/reused-pid lock is taken over', () => {
     // Regression (desktop 2027-01-01): stopping the Scheduled
     // Task killed the PowerShell launcher, orphaned its python
     // child, and two autoscalers polled/spawned on one host.
+    // Regression (VM 2027-01-02): after a VM replacement the pid
+    // in a stale lock was reused by apt's https method and the
+    // autoscaler crash-looped against its own lock, because a
+    // live pid alone counted as a holder. The holder's command
+    // line must actually be an autoscaler (Linux /proc; where
+    // /proc is absent the check stays conservative and blocks).
     const result = evaluateProgram(
       [
-        'import os, pathlib, tempfile',
-        'lock = os.path.join(tempfile.mkdtemp(prefix="eph-lock-"), ".autoscaler.lock")',
-        'first = mod.acquire_singleton(lock)',
-        'pathlib.Path(lock).write_text(str(os.getppid()))',
-        'blocked = mod.acquire_singleton(lock)',
-        'pathlib.Path(lock).write_text("999999")',
-        'stale = mod.acquire_singleton(lock)',
-        'print(json.dumps([first, blocked, stale]))',
+        'import os, pathlib, subprocess, sys, tempfile, time',
+        'tmp = tempfile.mkdtemp(prefix="eph-lock-")',
+        'lock = os.path.join(tmp, ".autoscaler.lock")',
+        'holder_py = os.path.join(tmp, "autoscaler-holder.py")',
+        'pathlib.Path(holder_py).write_text("import time; time.sleep(60)")',
+        'holder = subprocess.Popen([sys.executable, holder_py])',
+        'reused = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])',
+        'try:',
+        '    first = mod.acquire_singleton(lock)',
+        '    pathlib.Path(lock).write_text(str(holder.pid))',
+        '    blocked = mod.acquire_singleton(lock)',
+        '    pathlib.Path(lock).write_text(str(reused.pid))',
+        '    reused_takeover = mod.acquire_singleton(lock)',
+        '    pathlib.Path(lock).write_text("999999")',
+        '    stale = mod.acquire_singleton(lock)',
+        '    print(json.dumps([first, blocked, reused_takeover, stale, sys.platform.startswith("linux")]))',
+        'finally:',
+        '    holder.terminate(); reused.terminate()',
       ].join('\n'),
     );
-    expect(result).toEqual([true, false, true]);
+    const [first, blocked, reusedTakeover, stale, linux] = result as boolean[];
+    expect([first, blocked, stale]).toEqual([true, false, true]);
+    expect(reusedTakeover).toBe(linux);
   });
 
   test('queued_jobs is unknown (None), never partial, when a page fails', () => {
